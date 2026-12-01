@@ -45,7 +45,7 @@ export function MobileMenu({ label, actions, children }: { label: string; action
         aria-label={label}
         aria-expanded={open}
         onClick={() => setOpen(true)}
-        className="flex size-10 cursor-pointer items-center justify-center rounded-full bg-foreground/[0.06] text-foreground"
+        className="flex size-10 cursor-pointer items-center justify-center rounded-[13px] [corner-shape:squircle] bg-foreground/[0.06] text-foreground"
       >
         <Menu className="size-[18px]" />
       </button>
@@ -73,7 +73,7 @@ export function MobileMenu({ label, actions, children }: { label: string; action
                     type="button"
                     aria-label={label}
                     onClick={() => setOpen(false)}
-                    className="flex size-10 cursor-pointer items-center justify-center rounded-full bg-foreground/[0.06] text-foreground"
+                    className="flex size-10 cursor-pointer items-center justify-center rounded-[13px] [corner-shape:squircle] bg-foreground/[0.06] text-foreground"
                   >
                     <X className="size-[18px]" />
                   </button>

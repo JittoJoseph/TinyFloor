@@ -10,7 +10,7 @@ import { cn } from "web-shared/lib/utils";
 export function PageCard({ href, title, description, image }: { href: string; title: string; description: string; image?: string | null }) {
   if (!image)
     return (
-      <Link href={href} className="group flex h-full flex-col rounded-[24px] bg-muted/80 p-6 transition-colors hover:bg-muted sm:p-7">
+      <Link href={href} className="group flex h-full flex-col rounded-[24px] bg-muted/80 p-6 transition-colors hover:bg-muted sm:p-7 [corner-shape:squircle]">
         <span className="flex items-center justify-between gap-3 text-[17px] font-semibold tracking-[-0.01em]">
           {title}
           <ArrowRight className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 rtl:rotate-180 rtl:group-hover:-translate-x-0.5" />
@@ -20,7 +20,7 @@ export function PageCard({ href, title, description, image }: { href: string; ti
     );
   return (
     <Link href={href} className="group flex h-full flex-col">
-      <span className="block overflow-hidden rounded-[22px] bg-muted">
+      <span className="block overflow-hidden rounded-[22px] bg-muted [corner-shape:squircle]">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={image}

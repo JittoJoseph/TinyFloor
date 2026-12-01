@@ -116,10 +116,10 @@ function Stage({
   children: ReactNode;
 }) {
   return (
-    <div className={cn("grid grid-cols-1 items-center gap-3 rounded-[44px] bg-muted p-3", flip ? "lg:grid-cols-[1.35fr_1fr]" : "lg:grid-cols-[1fr_1.15fr]")}>
+    <div className={cn("grid grid-cols-1 items-center gap-3 rounded-[44px] bg-muted p-3 [corner-shape:squircle]", flip ? "lg:grid-cols-[1.35fr_1fr]" : "lg:grid-cols-[1fr_1.15fr]")}>
       <div className={cn(PANEL_WORDS, flip && "lg:order-2")}>{words}</div>
       <div className={cn("relative", flip && "lg:order-1")}>
-        <div className={cn("overflow-hidden rounded-[34px] px-5 pt-12 sm:px-12 sm:pt-16", block)} style={lit(tone)}>
+        <div className={cn("overflow-hidden rounded-[34px] px-5 pt-12 sm:px-12 sm:pt-16 [corner-shape:squircle]", block)} style={lit(tone)}>
           <div
             data-reveal
             style={rise(0, { y: 40 })}
@@ -461,7 +461,7 @@ function Poster() {
       height={540}
       loading="lazy"
       decoding="async"
-      className="mt-2 aspect-video w-full max-w-[220px] rounded-[12px] object-cover ring-1 ring-border"
+      className="mt-2 aspect-video w-full max-w-[220px] rounded-[12px] object-cover ring-1 ring-border [corner-shape:squircle]"
     />
   );
 }
@@ -473,7 +473,7 @@ const VOICE_PEAKS = [22, 38, 64, 80, 55, 30, 48, 72, 90, 68, 40, 26, 52, 78, 60,
 function VoiceNote() {
   const heard = 0.38;
   return (
-    <span aria-hidden className="mt-1.5 flex w-[19rem] max-w-full items-center gap-3 rounded-[20px] border border-border bg-card py-2 pe-3.5 ps-2">
+    <span aria-hidden className="mt-1.5 flex w-[19rem] max-w-full items-center gap-3 rounded-[20px] border border-border bg-card py-2 pe-3.5 ps-2 [corner-shape:squircle]">
       <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-foreground text-background">
         <svg viewBox="0 0 16 16" className="size-4 fill-current">
           <rect x="3.5" y="2.5" width="3.2" height="11" rx="1.1" />
@@ -530,11 +530,11 @@ function Rail() {
           return (
             <span key={key} className="relative flex w-full flex-col items-center gap-1">
               {loop && <span className={cn("absolute start-0 top-1.5 h-7 w-[3px] rounded-e-full bg-foreground", loop, !active && "opacity-0")} />}
-              <span className="relative flex size-10 items-center justify-center rounded-[12px]">
+              <span className="relative flex size-10 items-center justify-center rounded-[12px] [corner-shape:squircle]">
                 {loop && (
                   <span
                     className={cn(
-                      "absolute inset-0 rounded-[12px] bg-card shadow-[0_1px_2px_rgb(0_0_0/0.08),0_0_0_1px_var(--ui-border)] dark:bg-muted",
+                      "absolute inset-0 rounded-[12px] bg-card shadow-[0_1px_2px_rgb(0_0_0/0.08),0_0_0_1px_var(--ui-border)] dark:bg-muted [corner-shape:squircle]",
                       loop,
                       !active && "opacity-0",
                     )}
@@ -579,7 +579,7 @@ export function ChatSection() {
   const side = "flex h-8 items-center gap-2 rounded-[9px] px-2.5 text-[13px]";
   return (
     <section id="chat" className={cn(COLUMN, ANCHOR, PANEL_SECTION)}>
-      <div className="rounded-[44px] bg-muted p-3">
+      <div className="rounded-[44px] bg-muted p-3 [corner-shape:squircle]">
         <div className={cn(PANEL_WORDS, "grid gap-6 pb-8 sm:pb-10 lg:grid-cols-2 lg:gap-16")}>
           <h2 data-reveal-words className={cn(TITLE, CJK_HEADLINE, "max-w-[16ch]")}>
             <Split text={t("title")} />
@@ -593,7 +593,7 @@ export function ChatSection() {
         </div>
 
         <div className="relative">
-          <div className="overflow-hidden rounded-[34px] px-3 pt-10 sm:px-14 sm:pt-14" style={lit("mint")}>
+          <div className="overflow-hidden rounded-[34px] px-3 pt-10 sm:px-14 sm:pt-14 [corner-shape:squircle]" style={lit("mint")}>
             <div
               data-reveal
               style={rise(0, { y: 40 })}
@@ -612,7 +612,7 @@ export function ChatSection() {
                     <span className="text-[14.5px] font-semibold tracking-[-0.01em]">{p("office")}</span>
                     <SquarePen className="size-4 text-muted-foreground" />
                   </div>
-                  <div className="mt-1 flex h-9 items-center gap-2 rounded-[10px] border border-border bg-background px-2.5 text-[12.5px] text-faint">
+                  <div className="mt-1 flex h-9 items-center gap-2 rounded-[10px] border border-border bg-background px-2.5 text-[12.5px] text-faint [corner-shape:squircle]">
                     <Search className="size-3.5" />
                     <span className="flex-1 truncate">{p("search")}</span>
                     <kbd className="rounded-[5px] border border-border px-1 font-sans text-[10px]">⌘K</kbd>
@@ -649,7 +649,7 @@ export function ChatSection() {
                     {s("invitePeople")}
                   </span>
 
-                  <div className="mt-auto flex items-center gap-2.5 rounded-[12px] bg-foreground/[0.04] p-2">
+                  <div className="mt-auto flex items-center gap-2.5 rounded-[12px] bg-foreground/[0.04] p-2 [corner-shape:squircle]">
                     <Face seed={emma.id} size={30} presence="available" />
                     <span className="min-w-0 flex-1 leading-tight">
                       <span className="block truncate text-[13px] font-semibold">{emma.name}</span>
@@ -867,12 +867,12 @@ export function Extras() {
       <ul className="mt-16 grid grid-cols-[minmax(0,1fr)] border-y border-border sm:mt-20 md:grid-cols-2">
         <li data-reveal style={rise(0)} className={cn(cell, "border-border max-md:border-b md:border-e")}>
           <div className="flex h-36 items-center justify-center font-(family-name:--font-app)">
-            <span className="flex w-full max-w-[340px] items-center gap-2 rounded-[14px] border border-border p-1.5 ps-4 text-[13px]">
+            <span className="flex w-full max-w-[340px] items-center gap-2 rounded-[14px] border border-border p-1.5 ps-4 text-[13px] [corner-shape:squircle]">
               <Link2 className="size-4 shrink-0 text-muted-foreground" />
               <span dir="ltr" className="min-w-0 flex-1 truncate font-mono text-[12.5px] text-muted-foreground">
                 tinyfloor.com/i/northwind
               </span>
-              <span className="flex h-8 items-center gap-1.5 rounded-[10px] bg-foreground px-3 text-[12.5px] font-semibold text-background">
+              <span className="flex h-8 items-center gap-1.5 rounded-[10px] bg-foreground px-3 text-[12.5px] font-semibold text-background [corner-shape:squircle]">
                 <Copy className="size-3.5" />
                 {t("copy")}
               </span>

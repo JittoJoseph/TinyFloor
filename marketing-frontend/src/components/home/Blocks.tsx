@@ -33,7 +33,7 @@ export const COLUMN = "mx-auto w-full max-w-[1120px] px-5 sm:px-8";
 export const ANCHOR = "scroll-mt-24";
 
 const PILL =
-  "inline-flex h-11 items-center justify-center gap-2 whitespace-nowrap rounded-full px-5 text-[15px] font-medium transition-[background-color,transform] active:scale-[0.98] sm:h-12 sm:px-6";
+  "inline-flex h-11 items-center justify-center gap-2 whitespace-nowrap rounded-[16px] [corner-shape:squircle] px-5 text-[15px] font-medium transition-[background-color,transform] active:scale-[0.98] sm:h-12 sm:px-6";
 
 /** The main ask: ink on the canvas. */
 export const INK = cn(PILL, "bg-foreground text-background hover:bg-foreground/85");
@@ -135,7 +135,7 @@ export function Hero({
         */}
         <HeroFilm
           label={t("film")}
-          className="rounded-[12px] shadow-[0_1px_2px_rgb(0_0_0/0.1),0_20px_50px_-20px_rgb(0_0_0/0.45)] min-[400px]:rounded-[14px] sm:rounded-[22px] sm:shadow-[0_1px_2px_rgb(0_0_0/0.1),0_30px_80px_-24px_rgb(0_0_0/0.45)] dark:shadow-[0_0_0_1px_rgb(255_255_255/0.08),0_30px_80px_-24px_rgb(0_0_0/0.9)]"
+          className="rounded-[12px] shadow-[0_1px_2px_rgb(0_0_0/0.1),0_20px_50px_-20px_rgb(0_0_0/0.45)] min-[400px]:rounded-[14px] sm:rounded-[22px] sm:shadow-[0_1px_2px_rgb(0_0_0/0.1),0_30px_80px_-24px_rgb(0_0_0/0.45)] dark:shadow-[0_0_0_1px_rgb(255_255_255/0.08),0_30px_80px_-24px_rgb(0_0_0/0.9)] [corner-shape:squircle]"
         />
       </div>
     </section>
@@ -143,25 +143,24 @@ export function Hero({
 }
 
 /**
- * The two ways in as one control: ink for looking around the demo office
- * first, the step most people take before making their own
- * (docs/analytics.md), and a quiet stone for making an office straight away.
- * On a phone they stack as two whole pills, the demo office on top, since in
- * Portuguese or Spanish the pair is wider than the screen; the text may wrap
- * there rather than run off the edge. A glare runs across the demo office's
- * now and then, as on the doors' buttons (shared.css).
+ * The two ways in, side by side as two squircles: ink for looking around
+ * the demo office first, the step most people take before making their own
+ * (docs/analytics.md), then a quiet stone for making an office straight
+ * away. On a phone they stack, whole width, the demo office on top; the text
+ * may wrap there rather than run off the edge. A glare runs across the demo
+ * office's now and then, as on the doors' buttons (shared.css).
  */
 export function Joined({ placement, className, style }: { placement: string; className?: string; style?: CSSProperties }) {
   const t = useTranslations("homepage.hero");
-  const half =
-    "inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-5 py-3 text-center text-[14px] font-medium leading-tight transition-colors min-[400px]:px-6 min-[400px]:text-[15px] sm:whitespace-nowrap";
+  const button =
+    "inline-flex min-h-12 items-center justify-center rounded-[16px] [corner-shape:squircle] px-6 py-3 text-center text-[15px] font-medium leading-tight transition-[background-color,transform] active:scale-[0.98] sm:whitespace-nowrap";
   return (
-    <div data-cta={placement} style={style} className={cn("flex w-full max-w-[22rem] flex-col-reverse gap-2 sm:w-auto sm:max-w-none sm:flex-row sm:gap-0", className)}>
-      <Link href="/create" className={cn(half, "bg-foreground/[0.09] text-foreground hover:bg-foreground/[0.14]", "sm:rounded-e-none")}>
-        {t("cta")}
-      </Link>
-      <Link href="/lobby" className={cn(half, "shine", "bg-foreground text-background hover:bg-foreground/85", "sm:rounded-s-none")}>
+    <div data-cta={placement} style={style} className={cn("flex w-full max-w-[22rem] flex-col gap-2.5 sm:w-auto sm:max-w-none sm:flex-row", className)}>
+      <Link href="/lobby" className={cn(button, "shine", "bg-foreground text-background hover:bg-foreground/85")}>
         {t("lobby")}
+      </Link>
+      <Link href="/create" className={cn(button, "bg-foreground/[0.07] text-foreground hover:bg-foreground/[0.11]")}>
+        {t("cta")}
       </Link>
     </div>
   );
@@ -206,7 +205,7 @@ export function FloorMoments({ className }: { className?: string }) {
   return (
     <section id="floor" className={cn(ANCHOR, "sm:px-4", className)}>
       {/* A band from edge to edge on a phone, so the cards get the whole width; a rounded panel wider. */}
-      <div className={cn(STAGE, "py-16 sm:rounded-[44px] sm:py-28")}>
+      <div className={cn(STAGE, "py-16 sm:rounded-[44px] sm:py-28 [corner-shape:squircle]")}>
         <div className={COLUMN}>
           <Heading title={t("title")} muted={t("muted")} body={t("body")} />
           {/*
@@ -221,10 +220,10 @@ export function FloorMoments({ className }: { className?: string }) {
                 id={one.id}
                 className={cn(
                   ANCHOR,
-                  "w-[84%] shrink-0 snap-start rounded-[24px] bg-white/[0.05] p-1.5 sm:grid sm:w-auto sm:grid-cols-[1.15fr_1fr] sm:items-center sm:gap-2 sm:rounded-[26px] lg:block",
+                  "w-[84%] shrink-0 snap-start rounded-[24px] bg-white/[0.05] p-1.5 sm:grid sm:w-auto sm:grid-cols-[1.15fr_1fr] sm:items-center sm:gap-2 sm:rounded-[26px] lg:block [corner-shape:squircle]",
                 )}
               >
-                <div className="overflow-hidden rounded-[18px] sm:rounded-[20px]">{one.scene}</div>
+                <div className="overflow-hidden rounded-[18px] sm:rounded-[20px] [corner-shape:squircle]">{one.scene}</div>
                 <div className="px-3.5 pb-4 pt-4 sm:px-5 sm:py-4 lg:pb-5 lg:pt-5">
                   <p className="text-[12px] tabular-nums text-faint">0{i + 1}</p>
                   <h3 className="mt-2 text-[17px] font-semibold tracking-[-0.01em]">{t(`${one.key}.title`)}</h3>
@@ -279,12 +278,12 @@ export function PlanCards({ className, level = "h3" }: { className?: string; lev
   const th = useTranslations("homepage.hero");
   const [free, pro] = PLANS;
   const action =
-    "inline-flex h-11 w-full items-center justify-center rounded-full text-[14.5px] font-medium transition-[background-color,transform] active:scale-[0.98]";
+    "inline-flex h-11 w-full items-center justify-center rounded-[14px] [corner-shape:squircle] text-[14.5px] font-medium transition-[background-color,transform] active:scale-[0.98]";
   const side = "flex flex-col p-6 sm:p-8";
 
   return (
     <div className={className}>
-      <div className="mx-auto grid max-w-[460px] overflow-hidden rounded-[28px] border border-border lg:max-w-[860px] lg:grid-cols-2">
+      <div className="mx-auto grid max-w-[460px] overflow-hidden rounded-[28px] border border-border lg:max-w-[860px] lg:grid-cols-2 [corner-shape:squircle]">
         <section className={cn(side, "lg:order-2")}>
           <PlanTop
             level={level}
@@ -385,7 +384,7 @@ function PlanList({ lead, items, warm = false }: { lead?: string; items: string[
  */
 /** The chips under the plans: the ask first, then what the code is. */
 const SOURCE_CHIP =
-  "inline-flex h-10 items-center gap-2.5 rounded-[12px] ps-2.5 pe-3.5 text-[14.5px] font-medium tracking-[-0.01em] transition-colors";
+  "inline-flex h-10 items-center gap-2.5 rounded-[12px] ps-2.5 pe-3.5 text-[14.5px] font-medium tracking-[-0.01em] transition-colors [corner-shape:squircle]";
 const SOURCE_MARK = "flex size-[22px] shrink-0 items-center justify-center rounded-[6px] shadow-[inset_0_-1px_0_rgb(0_0_0/0.18)]";
 
 /**
@@ -463,7 +462,7 @@ export function Questions({ items, title }: { items: Array<{ q: string; a: strin
         <div className="mt-12 sm:mt-16">
           {items.map((one, i) => (
             <details key={one.q} data-reveal style={rise(30 * Math.min(i, 6), { y: 10 })} className="group">
-              <summary className="-mx-4 flex cursor-pointer list-none items-center justify-between gap-6 rounded-[16px] px-4 py-4 text-[16.5px] font-medium tracking-[-0.01em] transition-colors hover:bg-foreground/[0.035] sm:text-[17px] [&::-webkit-details-marker]:hidden">
+              <summary className="-mx-4 flex cursor-pointer list-none items-center justify-between gap-6 rounded-[16px] px-4 py-4 text-[16.5px] font-medium tracking-[-0.01em] transition-colors hover:bg-foreground/[0.035] sm:text-[17px] [&::-webkit-details-marker]:hidden [corner-shape:squircle]">
                 {one.q}
                 <Plus className="size-4 shrink-0 text-faint transition-transform duration-200 group-open:rotate-45" />
               </summary>
@@ -502,7 +501,7 @@ export function Closing() {
   const tHero = useTranslations("homepage.hero");
   return (
     <section id="invites" className={cn(COLUMN, ANCHOR, "pb-12 pt-20 sm:pb-16 sm:pt-28")}>
-      <div className="relative isolate flex flex-col overflow-hidden rounded-[32px] sm:rounded-[44px]" style={lit(CLOSING_TONE)}>
+      <div className="relative isolate flex flex-col overflow-hidden rounded-[32px] sm:rounded-[44px] [corner-shape:squircle]" style={lit(CLOSING_TONE)}>
         {/* Wide screens set the words between its two ends, along the bottom; narrower ones show it whole under them. */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
@@ -527,10 +526,10 @@ export function Closing() {
           </h2>
           <div data-reveal style={rise(120, { y: 10 })} className="mt-9 flex w-full flex-col items-center sm:mt-10">
             <div data-cta="closing" className="flex w-full max-w-[22rem] flex-col gap-2 sm:w-auto sm:max-w-none sm:flex-row">
-              <Link href="/lobby" className="inline-flex min-h-12 items-center justify-center rounded-full bg-white px-6 text-[15px] font-medium text-[#16172e] transition-colors hover:bg-white/90">
+              <Link href="/lobby" className="inline-flex min-h-12 items-center justify-center rounded-[16px] [corner-shape:squircle] bg-white px-6 text-[15px] font-medium text-[#16172e] transition-colors hover:bg-white/90">
                 {tHero("lobby")}
               </Link>
-              <Link href="/create" className="inline-flex min-h-12 items-center justify-center rounded-full bg-[#16172e]/25 px-6 text-[15px] font-medium text-white transition-colors hover:bg-[#16172e]/35">
+              <Link href="/create" className="inline-flex min-h-12 items-center justify-center rounded-[16px] [corner-shape:squircle] bg-[#16172e]/25 px-6 text-[15px] font-medium text-white transition-colors hover:bg-[#16172e]/35">
                 {tHero("cta")}
               </Link>
             </div>

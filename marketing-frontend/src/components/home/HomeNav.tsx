@@ -113,7 +113,7 @@ export async function HomeNav({ fade = true }: { fade?: boolean }) {
   const toolName = (tool: (typeof TOP_TOOLS)[number]) => (tool.name ? t(`footer.${tool.name}`) : (FEW_TOOL_NAMES[locale as Locale]?.[tool.path] ?? ""));
   const tools = TOP_TOOLS.filter((tool) => toolName(tool));
   const plain =
-    "flex h-9 items-center rounded-full px-3.5 text-[14.5px] text-foreground/70 transition-colors hover:bg-foreground/[0.05] hover:text-foreground";
+    "flex h-9 items-center rounded-[12px] [corner-shape:squircle] px-3.5 text-[14.5px] text-foreground/70 transition-colors hover:bg-foreground/[0.05] hover:text-foreground";
   const demoStrip = <MenuStrip href="/lobby" title={t("nav.lobbyTitle")} line={t("nav.lobbyLine")} image="/illustrations/demo-office.webp" />;
   // Where the language has a blog, resources lead with it: its name and its newest post.
   const blog = BLOG_LOCALES.includes(locale as Locale) ? await blogUi(locale) : null;
@@ -132,7 +132,7 @@ export async function HomeNav({ fade = true }: { fade?: boolean }) {
         className={cn(
           "mx-auto grid h-16 max-w-[1200px] grid-cols-[1fr_auto_1fr] items-center gap-4 border border-transparent bg-background px-5 sm:px-8",
           "transition-[max-width,height,border-radius,background-color,border-color,box-shadow,padding] duration-300 ease-out",
-          "group-data-[scrolled=true]/header:h-14 group-data-[scrolled=true]/header:max-w-[1100px] group-data-[scrolled=true]/header:rounded-full",
+          "group-data-[scrolled=true]/header:h-14 group-data-[scrolled=true]/header:max-w-[1100px] group-data-[scrolled=true]/header:rounded-[22px] [corner-shape:squircle]",
           "group-data-[scrolled=true]/header:border-border/80 group-data-[scrolled=true]/header:bg-background/85 group-data-[scrolled=true]/header:backdrop-blur-xl",
           "group-data-[scrolled=true]/header:px-3 group-data-[scrolled=true]/header:shadow-[0_8px_24px_-10px_rgb(0_0_0/0.18)] sm:group-data-[scrolled=true]/header:px-4 sm:group-data-[scrolled=true]/header:ps-5",
         )}
@@ -216,13 +216,13 @@ export async function HomeNav({ fade = true }: { fade?: boolean }) {
               <>
                 <Link
                   href="/home?mode=signup"
-                  className="flex h-12 w-full items-center justify-center rounded-full bg-foreground text-[15px] font-medium text-background active:scale-[0.98]"
+                  className="flex h-12 w-full items-center justify-center rounded-[16px] [corner-shape:squircle] bg-foreground text-[15px] font-medium text-background active:scale-[0.98]"
                 >
                   {t("nav.start")}
                 </Link>
                 <Link
                   href="/auth"
-                  className="flex h-12 w-full items-center justify-center rounded-full bg-foreground/[0.07] text-[15px] font-medium text-foreground active:scale-[0.98]"
+                  className="flex h-12 w-full items-center justify-center rounded-[16px] [corner-shape:squircle] bg-foreground/[0.07] text-[15px] font-medium text-foreground active:scale-[0.98]"
                 >
                   {t("nav.signIn")}
                 </Link>
@@ -301,7 +301,7 @@ function MenuLink({ href, icon, label }: { href: string; icon: ReactNode; label:
     <li>
       <Link
         href={href}
-        className="group/item flex h-10 items-center gap-2.5 rounded-[10px] px-2 text-[13.5px] text-foreground/85 transition-colors hover:bg-foreground/[0.05] hover:text-foreground focus-visible:bg-foreground/[0.05]"
+        className="group/item flex h-10 items-center gap-2.5 rounded-[10px] px-2 text-[13.5px] text-foreground/85 transition-colors hover:bg-foreground/[0.05] hover:text-foreground focus-visible:bg-foreground/[0.05] [corner-shape:squircle]"
       >
         <span className="flex size-7 shrink-0 items-center justify-center rounded-[8px] bg-foreground/[0.06] text-foreground/70 transition-colors group-hover/item:bg-foreground/[0.1] group-hover/item:text-foreground [&_svg]:size-[15px]">
           {icon}
@@ -325,7 +325,7 @@ function Monogram({ name }: { name: string }) {
  */
 function MenuStrip({ href, title, line, image }: { href: string; title: string; line: string; image: string }) {
   return (
-    <Link href={href} className="group/strip flex items-center gap-3.5 rounded-[12px] bg-foreground/[0.04] p-2 pe-4 transition-colors hover:bg-foreground/[0.07]">
+    <Link href={href} className="group/strip flex items-center gap-3.5 rounded-[12px] bg-foreground/[0.04] p-2 pe-4 transition-colors hover:bg-foreground/[0.07] [corner-shape:squircle]">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={image} alt="" width={128} height={72} loading="lazy" decoding="async" className="h-[72px] w-[128px] shrink-0 rounded-[8px] object-cover" />
       <span className="min-w-0 flex-1">
@@ -350,7 +350,7 @@ function Menu({ label, strip, children }: { label: string; strip?: ReactNode; ch
       <button
         type="button"
         aria-haspopup="true"
-        className="flex h-9 cursor-default items-center gap-1 rounded-full px-3.5 text-[14.5px] text-foreground/70 transition-colors group-focus-within/menu:bg-foreground/[0.05] group-focus-within/menu:text-foreground group-hover/menu:bg-foreground/[0.05] group-hover/menu:text-foreground"
+        className="flex h-9 cursor-default items-center gap-1 rounded-[12px] [corner-shape:squircle] px-3.5 text-[14.5px] text-foreground/70 transition-colors group-focus-within/menu:bg-foreground/[0.05] group-focus-within/menu:text-foreground group-hover/menu:bg-foreground/[0.05] group-hover/menu:text-foreground"
       >
         {label}
         <ChevronDown className="size-3.5 opacity-60 transition-transform duration-200 group-focus-within/menu:rotate-180 group-hover/menu:rotate-180" />
@@ -363,7 +363,7 @@ function Menu({ label, strip, children }: { label: string; strip?: ReactNode; ch
           "group-hover/menu:visible group-hover/menu:translate-y-0 group-hover/menu:scale-100 group-hover/menu:opacity-100 group-hover/menu:delay-0",
         )}
       >
-        <div className="rounded-[18px] border border-border bg-card p-2 shadow-[0_24px_60px_-24px_rgb(0_0_0/0.3),0_2px_6px_-2px_rgb(0_0_0/0.08)]">
+        <div className="rounded-[18px] border border-border bg-card p-2 shadow-[0_24px_60px_-24px_rgb(0_0_0/0.3),0_2px_6px_-2px_rgb(0_0_0/0.08)] [corner-shape:squircle]">
           <Later>
             <div className="grid grid-cols-2 gap-2">{children}</div>
             {strip && <div className="mt-2.5">{strip}</div>}
@@ -382,7 +382,7 @@ function MobileItem({ href, icon, title, accent }: { href: string; icon?: ReactN
         {icon && (
           <span
             className={cn(
-              "flex size-8 shrink-0 items-center justify-center rounded-[10px] [&_svg]:size-4",
+              "flex size-8 shrink-0 items-center justify-center rounded-[10px] [&_svg]:size-4 [corner-shape:squircle]",
               accent ? "bg-brand/12 text-brand" : "bg-foreground/[0.06] text-foreground/75",
             )}
           >

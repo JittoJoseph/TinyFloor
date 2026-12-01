@@ -176,7 +176,7 @@ export async function LandingPage({ page, locale }: { page: Landing; locale: str
                     <li key={other.slug}>
                       <Link
                         href={`/${other.slug}`}
-                        className="group flex items-center justify-between gap-3 rounded-[16px] bg-muted/80 px-4 py-3.5 text-[14.5px] transition-colors hover:bg-muted"
+                        className="group flex items-center justify-between gap-3 rounded-[16px] bg-muted/80 px-4 py-3.5 text-[14.5px] transition-colors hover:bg-muted [corner-shape:squircle]"
                       >
                         {t(`pages.${other.key}.label`)}
                         <ArrowRight className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 rtl:rotate-180 rtl:group-hover:-translate-x-0.5" />
@@ -218,8 +218,8 @@ function Points({ items }: { items: Array<{ icon: ReactNode; title: string; body
     <section className={cn(COLUMN, SECTION)}>
       <ul className="mx-auto grid max-w-[1040px] gap-3 md:grid-cols-3">
         {items.map((one) => (
-          <li key={one.title} className="flex flex-col rounded-[24px] bg-muted/80 p-6 sm:p-7">
-            <span className="flex size-11 items-center justify-center rounded-[14px] bg-background text-foreground shadow-[0_1px_2px_rgb(0_0_0/0.06)] [&_svg]:size-5">
+          <li key={one.title} className="flex flex-col rounded-[24px] bg-muted/80 p-6 sm:p-7 [corner-shape:squircle]">
+            <span className="flex size-11 items-center justify-center rounded-[14px] bg-background text-foreground shadow-[0_1px_2px_rgb(0_0_0/0.06)] [&_svg]:size-5 [corner-shape:squircle]">
               {one.icon}
             </span>
             <h2 className="mt-5 text-[18px] font-semibold tracking-[-0.01em]">{one.title}</h2>
@@ -253,7 +253,7 @@ function Compare({
     <section className={cn(COLUMN, SECTION)}>
       <h2 className={cn(H2, CJK_HEADLINE, "mx-auto max-w-[22ch] text-center")}>{title}</h2>
 
-      <div className="mx-auto mt-14 hidden max-w-[960px] overflow-hidden rounded-[24px] sm:block">
+      <div className="mx-auto mt-14 hidden max-w-[960px] overflow-hidden rounded-[24px] sm:block [corner-shape:squircle]">
         <div className={cn("grid gap-px bg-background", others.length === 1 ? "grid-cols-[28%_1fr_1fr]" : "grid-cols-[22%_1fr_1fr_1fr]")}>
           <span className="bg-foreground/[0.035] px-6 py-5" />
           <span className="flex items-center gap-2 bg-foreground/[0.075] px-6 py-5 text-[16px] font-semibold">
@@ -281,7 +281,7 @@ function Compare({
 
       <dl className="mt-12 grid gap-2 sm:hidden">
         {rows.map((row) => (
-          <div key={row} className="rounded-[18px] bg-muted/80 p-4">
+          <div key={row} className="rounded-[18px] bg-muted/80 p-4 [corner-shape:squircle]">
             <dt className="text-[12.5px] text-muted-foreground">{t(`rows.${row}`)}</dt>
             <dd className={cn("mt-2 grid gap-3 text-[14px] leading-snug", others.length === 1 ? "grid-cols-2" : "grid-cols-3")}>
               <span className="min-w-0">

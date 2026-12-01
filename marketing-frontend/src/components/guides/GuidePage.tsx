@@ -88,7 +88,7 @@ export async function GuidePage({ guide, locale }: { guide: Guide; locale: strin
           <div className={READ}>
             <ArticleSections sections={sections} />
 
-            <aside className="mt-16 rounded-[24px] bg-brand/[0.07] p-6 sm:mt-20 sm:p-8">
+            <aside className="mt-16 rounded-[24px] bg-brand/[0.07] p-6 sm:mt-20 sm:p-8 [corner-shape:squircle]">
               <h2 className="text-[22px] font-semibold tracking-[-0.02em]">{copy.fit.title}</h2>
               <p className="mt-3 text-[16px] leading-[1.7] text-foreground/80">{copy.fit.body}</p>
               <div className="mt-6 flex flex-wrap items-center gap-2">
@@ -143,7 +143,7 @@ export async function GuidePage({ guide, locale }: { guide: Guide; locale: strin
 /** A guide's cover, the illustration made for it: under its headline and on its card. Decorative, so it has no alt text of its own. */
 export function GuideImage({ guide, alt, priority = false, className }: { guide: Guide; alt: string; priority?: boolean; className?: string }) {
   return (
-    <div className={cn("overflow-hidden rounded-[22px] bg-muted", className)}>
+    <div className={cn("overflow-hidden rounded-[22px] bg-muted [corner-shape:squircle]", className)}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src={guideCover(guide)}

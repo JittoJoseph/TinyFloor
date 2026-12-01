@@ -82,7 +82,7 @@ function SeatCompare() {
   const most = Math.max(...rows.map((row) => row.total));
   return (
     <section className="sm:px-4">
-      <div className={cn(STAGE, "py-16 sm:rounded-[44px] sm:py-28")}>
+      <div className={cn(STAGE, "py-16 sm:rounded-[44px] sm:py-28 [corner-shape:squircle]")}>
         <div className={COLUMN}>
           <Heading title={t("title")} muted={t("muted")} body={t("body")} />
           <div className="mx-auto mt-12 grid max-w-[720px] gap-7 sm:mt-16">

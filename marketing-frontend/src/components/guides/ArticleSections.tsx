@@ -46,7 +46,7 @@ export function linked(text: string): ReactNode {
 /** A list of the sections, each linking to its place below. */
 export function ArticleContents({ sections, label }: { sections: GuideSection[]; label: string }) {
   return (
-    <div className={cn(READ, "rounded-[22px] bg-muted/80 p-6 sm:p-7")}>
+    <div className={cn(READ, "rounded-[22px] bg-muted/80 p-6 sm:p-7 [corner-shape:squircle]")}>
       <p className="text-[15px] font-semibold tracking-[-0.01em]">{label}</p>
       <ol className="mt-4 grid gap-2.5 text-[15px]">
         {sections.map((section, index) => (
@@ -79,7 +79,7 @@ export function ArticleSections({ sections, first = 1 }: { sections: Numbered[];
       ))}
       {section.image && (
         <figure className="mt-8">
-          <div className="overflow-hidden rounded-[20px] bg-muted">
+          <div className="overflow-hidden rounded-[20px] bg-muted [corner-shape:squircle]">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={section.image.src} alt={section.image.alt} width={1600} height={1000} loading="lazy" decoding="async" className="aspect-[16/10] h-auto w-full" />
           </div>
@@ -98,7 +98,7 @@ export function ArticleSections({ sections, first = 1 }: { sections: Numbered[];
       ) : section.items && section.items.some((item) => item.number) ? (
         <ol className="mt-8 grid gap-3">
           {section.items.map((item) => (
-            <li key={item.title} className="rounded-[20px] bg-muted/80 p-5 sm:p-6">
+            <li key={item.title} className="rounded-[20px] bg-muted/80 p-5 sm:p-6 [corner-shape:squircle]">
               <div className="flex items-baseline gap-3">
                 <span className="shrink-0 text-[15px] font-semibold tabular-nums text-brand">{item.number}.</span>
                 <div className="min-w-0">
@@ -125,7 +125,7 @@ export function ArticleSections({ sections, first = 1 }: { sections: Numbered[];
       {section.table && (
         <figure className="mt-8">
           {/* Wide on a phone: the table scrolls inside its card rather than the page. */}
-          <div className="overflow-x-auto rounded-[20px] bg-muted/80">
+          <div className="overflow-x-auto rounded-[20px] bg-muted/80 [corner-shape:squircle]">
             <table className="w-full min-w-[34rem] border-collapse text-start text-[14.5px] leading-[1.5]">
               <thead>
                 <tr>

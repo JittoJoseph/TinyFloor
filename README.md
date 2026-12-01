@@ -11,7 +11,7 @@
 
 <p align="center">
   <b>Your remote team on one floor, in the browser.</b><br>
-  See who's in, walk over to talk, and meet down the hall. Free for up to 3 people.
+  See who's in, walk over to talk, and meet in the meeting room. Free for up to 3 people.
 </p>
 
 <p align="center">
@@ -35,14 +35,14 @@
   <a href="https://www.tinyfloor.com/lobby">
     <picture>
       <source srcset=".github/readme/tour.avif" type="image/avif">
-      <img src=".github/readme/tour.gif" width="100%" alt="TinyFloor virtual office: the whole office at work, a message comes in and the team chat opens, then a walk down the hall to call a teammate">
+      <img src=".github/readme/tour.gif" width="100%" alt="TinyFloor virtual office: the whole office at work, a message comes in and the team chat opens, then a walk over to a teammate to ask to talk">
     </picture>
   </a>
 </p>
 
 ## What is TinyFloor?
 
-TinyFloor is a **virtual office** for remote teams: a shared pixel-art floor in the browser where everyone has a desk and a status. You can see who's in, walk over to a teammate's desk and call them in one click, and meet in the meeting room down the hall. The office stays open all day, so a quick question stays quick and nobody has to schedule a call to say hello.
+TinyFloor is a **virtual office** for remote teams: a shared pixel-art floor in the browser where everyone has a desk and a status. You can see who's in, walk over to a teammate's desk and ask to talk in one click, and meet in the meeting room. The office stays open all day, so a quick question stays quick and nobody has to schedule a call to say hello.
 
 Talking to a teammate shouldn't need a calendar invite. TinyFloor makes it one click, with nothing to install.
 
@@ -52,12 +52,12 @@ It's a hosted service at **[tinyfloor.com](https://www.tinyfloor.com)**: make an
 
 <table>
   <tr>
-    <td width="33%"><img src=".github/readme/walk-up.webp" alt="Walking over to a teammate's desk in the virtual office and calling them"></td>
+    <td width="33%"><img src=".github/readme/walk-up.webp" alt="Walking over to a teammate's desk in the virtual office and asking to talk"></td>
     <td width="33%"><img src=".github/readme/chat.webp" alt="Team chat with channels, messages and reactions"></td>
     <td width="33%"><img src=".github/readme/people.webp" alt="Team presence on the floor: who is free, away or in a meeting"></td>
   </tr>
   <tr>
-    <td><b>Walk over, then talk</b><br>Walk to a teammate's desk and call them in one click.</td>
+    <td><b>Walk over, then talk</b><br>Walk to a teammate's desk and press Talk.</td>
     <td><b>Team chat</b><br>Channels, direct messages, replies and reactions that stay.</td>
     <td><b>Team presence</b><br>See who's free, heads down or in a meeting.</td>
   </tr>
@@ -106,9 +106,9 @@ TinyFloor keeps the core of a virtual office and does it well: presence, calls, 
 
 An online space where a remote team works together during the day: everyone can see who's around and talk without scheduling a meeting. It's software, not a business address. In TinyFloor it's a floor of desks in the browser, with calls, a meeting room and chat.
 
-### How do calls work?
+### How does talking work?
 
-Walk your character to a teammate's desk and a card appears beside them with a Call button. A call starts with voice, and the camera and screen sharing are one click away. Three or more people meet in the meeting room. Calls run over WebRTC through Cloudflare's network, so they connect on any office or home network.
+Walk your character to a teammate's desk and a card appears beside them with a Talk button. Press it and they're asked to talk; once they say yes you're talking, with voice first, and the camera and screen sharing are one click away. Three or more people meet in the meeting room. Calls run over WebRTC through Cloudflare's network, so they connect on any office or home network.
 
 ### Do I need to install anything?
 

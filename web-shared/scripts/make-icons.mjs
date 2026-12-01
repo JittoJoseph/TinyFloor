@@ -1,5 +1,5 @@
 // Draws TinyFloor's mark (components/app/Logo.tsx: two diamonds, white and mint,
-// overlapping on a cobalt squircle) into every icon both sites ship. Run it again
+// overlapping on a cobalt squircle, a pale fold across the mint one) into every icon both sites ship. Run it again
 // if the mark changes, with sharp installed somewhere, pointed at if it isn't
 // resolvable from here:
 //
@@ -40,7 +40,7 @@ function svg({ shape = "squircle", scale = MARK, id = "tf" } = {}) {
 <linearGradient id="${id}-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".38"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/></linearGradient>
 <linearGradient id="${id}-b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5effc4"/><stop offset="1" stop-color="#14eaa0"/></linearGradient>
 <linearGradient id="${id}-s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".3"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient>
-<clipPath id="${id}-c">${diamond(L)}</clipPath>
+<clipPath id="${id}-c"><rect x="${L - S / 2}" y="${50 - S / 2}" width="${S}" height="${S}" rx="${R}" transform="rotate(45 ${Rx} 50) rotate(45 ${L} 50)"/></clipPath>
 </defs>
 <g fill="url(#${id}-t)">${tile}</g>
 <g fill="url(#${id}-r)">${tile}</g>

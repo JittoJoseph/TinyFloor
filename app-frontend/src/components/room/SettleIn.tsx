@@ -12,7 +12,7 @@ import { useOfficeMaybe } from "@/components/app/OfficeShell";
 import { deskOf, useDesks } from "@/lib/desks";
 import { usePieceChanges } from "@/lib/pieces";
 import { calendarAvailable, useCalendar } from "@/lib/calendar";
-import { FLOOR_ARRIVED_EVENT, floorArrivedAt, onFloorShown } from "@/lib/floor";
+import { FLOOR_ARRIVED_EVENT, floorArrivedAt, leanInOnFloor, onFloorShown } from "@/lib/floor";
 import { busyNow } from "@/lib/attention";
 import { characterCreatorShown } from "@/components/character/creatorOpen";
 import { cheer, did, getFloorSpot, isDone, isSkipped, settleAs, skip, startSettling, stillSettling, useSettle, type SettleStep } from "@/lib/settle";
@@ -245,6 +245,13 @@ export function SettleIn({ demo }: { demo: boolean }) {
   useEffect(() => {
     if (cue) startSettling();
   }, [cue]);
+
+  // Pointing at Claim on the desk you sat at: the view leans in on it a little, and back once that's done or put off.
+  const claiming = cue?.step === "desk" && cue.words === "claim";
+  useEffect(() => {
+    leanInOnFloor(claiming);
+    return () => leanInOnFloor(false);
+  }, [claiming]);
 
   // Walking, next to try: the floor marks a spot a few steps away (WalkSpot), and the pointer points there.
   const wantsWalk = active && !isDone("move") && !isSkipped("move");

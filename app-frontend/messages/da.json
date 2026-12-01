@@ -277,6 +277,7 @@
   },
   "proximity": {
     "talk": "Snak",
+    "asking": "Spørger…",
     "wave": "Vink",
     "poke": "Prik",
     "onCall": "I opkald med dig"
@@ -1059,11 +1060,11 @@
     "next": "Afspil noget andet"
   },
   "christmas": {
-    "title": "En nissehue",
-    "body": "Til dig, fra gaverne. Alle på etagen kan se den.",
+    "title": "Nissehue",
+    "body": "Alle på etagen kan se den",
     "wear": "Tag den på",
     "notNow": "Ikke nu",
-    "thanks": "Glædelig jul!"
+    "thanks": "Glædelig jul"
   },
   "calendar": {
     "title": "Kalender",

@@ -7,10 +7,12 @@ const TILE = "M100.0 50.0L100.0 66.8L99.8 72.1L99.6 76.0L99.3 79.1L98.9 81.8L98.
 const diamond = (cx: number) => ({ x: cx - 23, y: 27, width: 46, height: 46, rx: 12, transform: `rotate(45 ${cx} 50)` });
 const LEFT = diamond(37.5);
 const RIGHT = diamond(62.5);
+/** The pale fold on the mint diamond: the white diamond's shape turned a further 45 degrees about the mint one's centre, so it sits across the mint diamond's upper half. */
+const FOLD = { ...LEFT, transform: "rotate(45 62.5 50) rotate(45 37.5 50)" };
 
 /**
  * TinyFloor's mark: two diamonds side by side and overlapping, white and
- * mint, on a cobalt tile; where they meet is a pale mint of its own. Drawn
+ * mint, on a cobalt tile, with a pale mint fold across the mint one's top. Drawn
  * here so it is sharp at any size; the icons and favicons in each app's
  * public folder are the same drawing, made by web-shared/scripts/make-icons.mjs.
  */
@@ -40,7 +42,7 @@ export function Logo({ size = 36, className }: { size?: number; className?: stri
           <stop offset=".5" stopColor="#fff" stopOpacity="0" />
         </linearGradient>
         <clipPath id={`${id}c`}>
-          <rect {...LEFT} />
+          <rect {...FOLD} />
         </clipPath>
       </defs>
       <path d={TILE} fill={`url(#${id}t)`} />
@@ -50,7 +52,9 @@ export function Logo({ size = 36, className }: { size?: number; className?: stri
       <g transform="translate(7 7) scale(0.86)">
         <rect {...LEFT} fill="#fff" />
         <rect {...RIGHT} fill={`url(#${id}b)`} />
-        <rect {...RIGHT} fill="#c4ffea" clipPath={`url(#${id}c)`} />
+        <g clipPath={`url(#${id}c)`}>
+          <rect {...RIGHT} fill="#c4ffea" />
+        </g>
         <rect {...LEFT} fill={`url(#${id}s)`} />
         <rect {...RIGHT} fill={`url(#${id}s)`} />
       </g>

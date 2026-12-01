@@ -64,7 +64,9 @@ export const ProximityActions = memo(function ProximityActions({
   const tSpotify = useTranslations("spotify");
   const router = useRouter();
   const place = usePlace();
-  const { peers } = useCall();
+  const { peers, outgoing } = useCall();
+  // Asked them already: the button says so until they answer, or it rings out.
+  const asking = outgoing?.id === player.id;
   // Already talking to someone else: a third person makes it a meeting, in offices.
   const meetingPath = place.paths.meetings;
   const asMeeting = peers.length > 0 && !!meetingPath;
@@ -169,9 +171,14 @@ export const ProximityActions = memo(function ProximityActions({
           {tMeetings("makeMeeting")}
         </button>
       ) : (
-        <button type="button" onClick={() => callManager.invite(player.id, player.name)} className={go}>
+        <button
+          type="button"
+          aria-disabled={asking}
+          onClick={() => !asking && callManager.invite(player.id, player.name)}
+          className={cn(go, asking && "cursor-default bg-ok/15 text-ok hover:bg-ok/15 active:scale-100 dark:text-ok")}
+        >
           <AudioLines className={touch ? "size-4" : "size-3.5"} strokeWidth={2.25} />
-          {t("talk")}
+          {asking ? t("asking") : t("talk")}
         </button>
       )}
     </div>

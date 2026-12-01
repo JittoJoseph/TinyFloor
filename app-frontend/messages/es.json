@@ -277,6 +277,7 @@
   },
   "proximity": {
     "talk": "Hablar",
+    "asking": "Preguntando…",
     "wave": "Saludar",
     "poke": "Dar un toque",
     "onCall": "En llamada contigo"
@@ -1059,11 +1060,11 @@
     "next": "Poner otra cosa"
   },
   "christmas": {
-    "title": "Un gorro de Navidad",
-    "body": "Para ti, de los regalos. Todos en la planta lo verán.",
+    "title": "Gorro de Navidad",
+    "body": "Todos en la planta lo verán",
     "wear": "Ponérmelo",
     "notNow": "Ahora no",
-    "thanks": "¡Feliz Navidad!"
+    "thanks": "Feliz Navidad"
   },
   "calendar": {
     "title": "Calendario",

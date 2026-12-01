@@ -258,6 +258,17 @@ export function onFloorRename(listener: (name: string) => void): () => void {
   return () => window.removeEventListener(RENAME_EVENT, hear);
 }
 
+export const LEAN_IN_EVENT = "floorLeanIn";
+let leaning = false;
+
+/** The floor's camera a little closer, while the tour points at something there (Claim on the desk you sat at); back as it was after. */
+export function leanInOnFloor(on: boolean) {
+  if (on === leaning) return;
+  leaning = on;
+  window.dispatchEvent(new CustomEvent(LEAN_IN_EVENT, { detail: { on } }));
+}
+export const leaningIn = () => leaning;
+
 const LOOK_EVENT = "floorLook";
 
 /** How you look now, told to the floor you're on (the API has it already): you change over where you are. */

@@ -277,6 +277,7 @@
   },
   "proximity": {
     "talk": "Rozmowa",
+    "asking": "Prośba…",
     "wave": "Pomachaj",
     "poke": "Zaczep",
     "onCall": "Rozmawiacie"
@@ -1060,10 +1061,10 @@
   },
   "christmas": {
     "title": "Czapka Mikołaja",
-    "body": "Dla ciebie, z prezentów. Wszyscy na piętrze ją zobaczą.",
+    "body": "Wszyscy na piętrze ją zobaczą",
     "wear": "Załóż",
     "notNow": "Nie teraz",
-    "thanks": "Wesołych Świąt!"
+    "thanks": "Wesołych Świąt"
   },
   "calendar": {
     "title": "Kalendarz",

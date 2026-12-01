@@ -277,6 +277,7 @@
   },
   "proximity": {
     "talk": "Parla",
+    "asking": "Richiesta…",
     "wave": "Saluta",
     "poke": "Colpetto",
     "onCall": "In chiamata con te"
@@ -1059,11 +1060,11 @@
     "next": "Metti altro"
   },
   "christmas": {
-    "title": "Un cappello di Natale",
-    "body": "Per te, dai regali. Tutti sul piano lo vedranno.",
+    "title": "Cappello di Natale",
+    "body": "Tutti sul piano lo vedranno",
     "wear": "Indossalo",
     "notNow": "Non ora",
-    "thanks": "Buon Natale!"
+    "thanks": "Buon Natale"
   },
   "calendar": {
     "title": "Calendario",

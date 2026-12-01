@@ -277,6 +277,7 @@
   },
   "proximity": {
     "talk": "Talk",
+    "asking": "Asking…",
     "wave": "Wave",
     "poke": "Poke",
     "onCall": "On your call"
@@ -1059,11 +1060,11 @@
     "next": "Play something else"
   },
   "christmas": {
-    "title": "A Christmas hat",
-    "body": "Yours, from the presents. Everyone on the floor sees it.",
+    "title": "Christmas hat",
+    "body": "Everyone on the floor sees it",
     "wear": "Wear it",
     "notNow": "Not now",
-    "thanks": "Merry Christmas!"
+    "thanks": "Merry Christmas"
   },
   "calendar": {
     "title": "Calendar",

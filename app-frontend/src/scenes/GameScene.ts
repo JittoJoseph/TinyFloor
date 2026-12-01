@@ -1,4 +1,4 @@
-import { floorStep, onFloorLook, onFloorRename, onFloorShown, POKE_EVENT, WALK_TO_PERSON_EVENT, WAVE_EVENT } from "../lib/floor";
+import { floorStep, LEAN_IN_EVENT, leaningIn, onFloorLook, onFloorRename, onFloorShown, POKE_EVENT, WALK_TO_PERSON_EVENT, WAVE_EVENT } from "../lib/floor";
 import type { CalendarBusy, StatusNote } from "shared-protocol/messages";
 import { CALENDAR_BUSY_EVENT } from "../lib/calendar";
 import * as Phaser from "phaser";
@@ -51,6 +51,8 @@ const ZOOM_STEP = 1.15;
 /** Zoomed all the way out, the view is at most this much of the floor each way, so there's always more to drag to. */
 const MOST_IN_VIEW = 0.8;
 const ZOOM_KEY = "tinyfloor:zoom";
+/** How much closer the view leans in while the tour points at your desk's Claim: a little, never past the closest you can zoom. */
+const LEAN_IN = 1.25;
 
 function savedZoom(): number {
   try {
@@ -99,6 +101,8 @@ class GameScene extends Phaser.Scene {
   private unsubscribeLook?: () => void;
   /** How much closer or further than the usual view you've zoomed (1 is the usual). */
   private userZoom = savedZoom();
+  /** Leaning in for the tour (lib/floor leanInOnFloor): closer than userZoom for a moment, not kept. */
+  private leaning = leaningIn();
   /** The floor's camera: following you, dragged, zoomed (lib/CameraRig). */
   private cameraRig?: CameraRig;
   /** At Christmas: the presents outside with the hat in them, and snow unless you've turned it off (lib/christmas). */
@@ -300,6 +304,7 @@ class GameScene extends Phaser.Scene {
       else if (event.key === "-" || event.key === "_") this.zoomBy(1 / ZOOM_STEP);
     });
 
+    this.listen(LEAN_IN_EVENT, (event: CustomEvent<{ on: boolean }>) => this.leanIn(event.detail.on));
     this.listen(WALK_TO_PERSON_EVENT, (event: CustomEvent<{ id: string }>) => this.walkOver(event.detail.id));
     this.listen("statusChange", (event: CustomEvent) => {
       this.wsManager.send({ t: "status", status: event.detail.status });
@@ -348,10 +353,20 @@ class GameScene extends Phaser.Scene {
 
   /** zoomFor, which works in CSS pixels, for a canvas this size, times how far you've zoomed; never so far out the whole floor fits, either way. */
   private cameraZoom(width: number, height: number, userZoom = this.userZoom): number {
+    if (this.leaning) userZoom = Math.max(userZoom, Math.min(userZoom * LEAN_IN, ZOOM_RANGE[1]));
     const density = this.density;
     const [mapWidth, mapHeight] = [this.mapManager.getMapWidth(), this.mapManager.getMapHeight()];
     const farthest = Math.max(width / density / mapWidth, height / density / mapHeight) / MOST_IN_VIEW;
     return Math.max(zoomFor(width / density, height / density, mapWidth, mapHeight) * userZoom, farthest) * density;
+  }
+
+  /** Leans in a little on you (sitting at the desk the tour points at), or back to your own zoom; glides either way. */
+  private leanIn(on: boolean) {
+    if (on === this.leaning) return;
+    this.leaning = on;
+    if (this.deskDecorator?.active()) return;
+    const { width, height } = this.scale;
+    this.cameraRig?.zoomTo(this.cameraZoom(width, height), undefined, () => this.fitTags());
   }
 
   /** Zooms in or out a step, smoothly, on the pointer (canvas pixels) when there is one, and keeps it for next time. */
@@ -366,6 +381,8 @@ class GameScene extends Phaser.Scene {
     if (next === this.userZoom || this.deskDecorator?.active()) return;
     // Out as far as this floor goes already.
     if (factor < 1 && this.cameraZoom(width, height, next) === this.cameraZoom(width, height)) return;
+    // Zooming by hand while leaning in: stepped from what's shown, and yours from here.
+    this.leaning = false;
     this.userZoom = next;
     try {
       localStorage.setItem(ZOOM_KEY, String(next));

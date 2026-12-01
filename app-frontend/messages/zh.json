@@ -277,6 +277,7 @@
   },
   "proximity": {
     "talk": "说话",
+    "asking": "请求中…",
     "wave": "挥手",
     "poke": "戳一下",
     "onCall": "正在与你通话"
@@ -1060,10 +1061,10 @@
   },
   "christmas": {
     "title": "圣诞帽",
-    "body": "礼物堆里给你的。楼层里的每个人都能看到。",
+    "body": "楼层里的每个人都能看到",
     "wear": "戴上",
     "notNow": "以后再说",
-    "thanks": "圣诞快乐！"
+    "thanks": "圣诞快乐"
   },
   "calendar": {
     "title": "日历",

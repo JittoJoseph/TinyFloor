@@ -148,7 +148,7 @@ export function RoomView({ user, ticketFor, onInvite, inviteChip = false, leaveH
       <PhaserGame key={attempt} name={user.displayName} character={user.character} userId={user.id} ticketFor={ticketFor} />
       <AnimatePresence>
         {!arrived && (
-          <motion.div key="connecting" className="absolute inset-0" exit={{ opacity: 0, transition: { duration: 0.26, ease: EASE_OUT } }}>
+          <motion.div key="connecting" className="absolute inset-0 z-10" exit={{ opacity: 0, transition: { duration: 0.26, ease: EASE_OUT } }}>
             <Connecting />
           </motion.div>
         )}

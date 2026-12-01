@@ -277,6 +277,7 @@
   },
   "proximity": {
     "talk": "Praten",
+    "asking": "Vraagt…",
     "wave": "Zwaaien",
     "poke": "Porren",
     "onCall": "In gesprek met jou"
@@ -1059,11 +1060,11 @@
     "next": "Iets anders afspelen"
   },
   "christmas": {
-    "title": "Een kerstmuts",
-    "body": "Voor jou, uit de cadeaus. Iedereen op de vloer ziet hem.",
+    "title": "Kerstmuts",
+    "body": "Iedereen op de vloer ziet hem",
     "wear": "Opzetten",
     "notNow": "Niet nu",
-    "thanks": "Vrolijk kerstfeest!"
+    "thanks": "Vrolijk kerstfeest"
   },
   "calendar": {
     "title": "Agenda",

@@ -277,6 +277,7 @@
   },
   "proximity": {
     "talk": "Sprechen",
+    "asking": "Fragt an…",
     "wave": "Winken",
     "poke": "Anstupsen",
     "onCall": "Im Gespräch mit dir"
@@ -1059,11 +1060,11 @@
     "next": "Etwas anderes spielen"
   },
   "christmas": {
-    "title": "Eine Weihnachtsmütze",
-    "body": "Für dich, aus den Geschenken. Alle auf der Fläche sehen sie.",
+    "title": "Weihnachtsmütze",
+    "body": "Alle auf der Fläche sehen sie",
     "wear": "Aufsetzen",
     "notNow": "Nicht jetzt",
-    "thanks": "Frohe Weihnachten!"
+    "thanks": "Frohe Weihnachten"
   },
   "calendar": {
     "title": "Kalender",

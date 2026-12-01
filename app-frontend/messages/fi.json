@@ -277,6 +277,7 @@
   },
   "proximity": {
     "talk": "Puhu",
+    "asking": "Kysytään…",
     "wave": "Vilkuta",
     "poke": "Tökkää",
     "onCall": "Puhelussa kanssasi"
@@ -1060,10 +1061,10 @@
   },
   "christmas": {
     "title": "Joulupukin lakki",
-    "body": "Sinulle, lahjoista. Kaikki kerroksessa näkevät sen.",
+    "body": "Kaikki kerroksessa näkevät sen",
     "wear": "Laita päähän",
     "notNow": "Ei nyt",
-    "thanks": "Hyvää joulua!"
+    "thanks": "Hyvää joulua"
   },
   "calendar": {
     "title": "Kalenteri",

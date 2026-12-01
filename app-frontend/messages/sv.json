@@ -277,6 +277,7 @@
   },
   "proximity": {
     "talk": "Prata",
+    "asking": "Frågar…",
     "wave": "Vinka",
     "poke": "Peta",
     "onCall": "I samtal med dig"
@@ -1059,11 +1060,11 @@
     "next": "Spela något annat"
   },
   "christmas": {
-    "title": "En tomteluva",
-    "body": "Till dig, från paketen. Alla på våningen ser den.",
+    "title": "Tomteluva",
+    "body": "Alla på våningen ser den",
     "wear": "Ta på den",
     "notNow": "Inte nu",
-    "thanks": "God jul!"
+    "thanks": "God jul"
   },
   "calendar": {
     "title": "Kalender",

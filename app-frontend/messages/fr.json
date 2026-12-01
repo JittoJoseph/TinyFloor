@@ -277,6 +277,7 @@
   },
   "proximity": {
     "talk": "Parler",
+    "asking": "Demande…",
     "wave": "Saluer",
     "poke": "Pousser du coude",
     "onCall": "En appel avec vous"
@@ -1059,11 +1060,11 @@
     "next": "Écouter autre chose"
   },
   "christmas": {
-    "title": "Un bonnet de Noël",
-    "body": "Pour toi, dans les cadeaux. Tout le monde sur l'étage le verra.",
+    "title": "Bonnet de Noël",
+    "body": "Tout le monde sur l'étage le verra",
     "wear": "Le porter",
     "notNow": "Pas maintenant",
-    "thanks": "Joyeux Noël !"
+    "thanks": "Joyeux Noël"
   },
   "calendar": {
     "title": "Agenda",

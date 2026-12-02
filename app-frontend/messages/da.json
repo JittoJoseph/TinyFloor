@@ -140,7 +140,8 @@
     "settings": "Indstillinger",
     "leaveCall": "Forlad opkald",
     "leaveMeeting": "Forlad mødet",
-    "cameraRested": "Kamera slukket, mens der er stille"
+    "cameraRested": "Kamera slukket, mens der er stille",
+    "openBoard": "Åbn en tavle"
   },
   "status": {
     "available": {
@@ -282,14 +283,67 @@
     "poke": "Prik",
     "onCall": "I opkald med dig"
   },
-  "whiteboard": {
-    "title": "Whiteboard",
-    "penColor": "Pennefarve {color}",
-    "penSize": "Pennestørrelse {size}",
-    "eraser": "Viskelæder",
-    "clear": "Ryd tavlen",
-    "close": "Luk whiteboardet",
-    "hint": "Alle i rummet tegner på den samme tavle. Tryk på Esc for at træde væk."
+  "board": {
+    "title": {
+      "office": "Kontorets tavle",
+      "meeting": "Mødets tavle",
+      "call": "Tavle"
+    },
+    "close": "Luk tavlen",
+    "status": {
+      "connecting": "Forbinder",
+      "offline": "Forbinder igen",
+      "denied": "Denne tavle er ikke åben for dig",
+      "full": "Denne tavle er fuld"
+    },
+    "tools": {
+      "select": "Vælg",
+      "hand": "Flyt rundt",
+      "pen": "Pen",
+      "marker": "Overstregningspen",
+      "eraser": "Viskelæder",
+      "rect": "Rektangel",
+      "ellipse": "Ellipse",
+      "arrow": "Pil",
+      "line": "Linje",
+      "text": "Tekst",
+      "sticky": "Note"
+    },
+    "colors": {
+      "black": "Sort",
+      "grey": "Grå",
+      "red": "Rød",
+      "orange": "Orange",
+      "yellow": "Gul",
+      "green": "Grøn",
+      "blue": "Blå",
+      "violet": "Lilla"
+    },
+    "sizes": {
+      "s": "Lille",
+      "m": "Mellem",
+      "l": "Stor",
+      "xl": "Ekstra stor"
+    },
+    "fill": "Udfyldning",
+    "front": "Placer forrest",
+    "back": "Placer bagerst",
+    "duplicate": "Dupliker",
+    "delete": "Slet",
+    "undo": "Fortryd",
+    "redo": "Gentag",
+    "zoomIn": "Zoom ind",
+    "zoomOut": "Zoom ud",
+    "actualSize": "Zoom til 100 %",
+    "fit": "Vis alt",
+    "offer": "{name} er på tavlen",
+    "offerMany": "{name} og {count, plural, one {# mere} other {# mere}} er på tavlen",
+    "join": "Deltag",
+    "notNow": "Ikke nu",
+    "done": "Luk",
+    "empty": "Vælg et værktøj nedenfor, og begynd at tegne",
+    "shapes": "Former",
+    "here": "På denne tavle"
   },
   "settings": {
     "title": "Indstillinger",
@@ -370,7 +424,6 @@
   },
   "scene": {
     "meeting": "Møde",
-    "drawing": "Tegner",
     "yourDesk": "Dit skrivebord",
     "claimDesk": "Tag skrivebord",
     "inMeetingUntil": "Til møde indtil {time}",

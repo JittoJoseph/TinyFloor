@@ -86,6 +86,18 @@ export function faceBackground(seed: string): string {
   ].join(", ");
 }
 
+/** One solid colour from a face's gradient, for things that wear it as a single colour (a pointer on a board, a name tag). */
+export function faceTone(seed: string): string {
+  const { hues } = tones(seed);
+  return `oklch(0.62 0.19 ${hues[0]})`;
+}
+
+/** The same colour, faint on the theme's card: a backdrop for someone with their camera off. */
+export function faceTint(seed: string): string {
+  // Mixed into the card, so it's pale in the light theme and deep in the dark.
+  return `color-mix(in oklab, ${faceTone(seed)} 18%, var(--ui-card))`;
+}
+
 /** A face's numbers, for `.face-orb`. */
 function faceVars(seed: string, size: number): CSSProperties {
   const { hues, at, angle } = tones(seed);

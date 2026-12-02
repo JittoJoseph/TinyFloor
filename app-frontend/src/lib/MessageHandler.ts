@@ -3,7 +3,7 @@ import type { ClientMessage, MeetingUsage, PlayerState, ServerMessage } from "sh
 import { PlayerManager } from "./PlayerManager";
 import { SeatManager } from "./SeatManager";
 import { callManager } from "./CallManager";
-import { whiteboard } from "./WhiteboardManager";
+import { boards } from "./boards";
 import { AnimationManager } from "./AnimationManager";
 import { playSound } from "./sounds";
 import { tileToPixel } from "web-shared/lib/types";
@@ -41,7 +41,7 @@ export class MessageHandler {
         setDesks(message.desks ?? []);
         setPieceChanges(message.pieces ?? {});
         this.welcome(message.self, message.players);
-        whiteboard.sync();
+        boards.welcomed(message.boards, message.self.id);
         setMeetings(message.meetings ?? []);
         if (message.usage) this.meetingUsage(message.usage);
         callManager.welcomed(message.self.id);
@@ -147,11 +147,9 @@ export class MessageHandler {
         this.playerManager.renamePlayer(message.id, message.name);
         this.dispatchPlayerList();
         break;
-      case "board_state":
-      case "board_draw":
-      case "board_clear":
-      case "board_forget":
-        whiteboard.handleMessage(message);
+      case "board_ticket":
+      case "boards":
+        boards.handleMessage(message);
         break;
     }
   }

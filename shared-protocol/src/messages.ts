@@ -1,3 +1,4 @@
+import type { BoardDoc } from "./board";
 import type { PieceChange, PieceChanges } from "./office";
 
 export type PresenceStatus = "available" | "busy" | "away" | "in_call";
@@ -10,14 +11,10 @@ export const PRESENCE_STATUSES: readonly PresenceStatus[] = ["available", "busy"
  * page from before can't follow: open pages then reload to the new app
  * (app-frontend lib/updates.ts). Anything else a deploy changes leaves them be.
  */
-export const PROTOCOL_VERSION = 1;
+export const PROTOCOL_VERSION = 2;
 
 export const HEARTBEAT_PING = "ping";
 export const HEARTBEAT_PONG = "pong";
-
-/** Whiteboard limits, carried over from the Java server. */
-export const BOARD_MAX_STROKES = 400;
-export const BOARD_MAX_POINTS_PER_STROKE = 4000;
 
 /**
  * A few words beside someone's status, with an icon their name tag on the
@@ -223,15 +220,6 @@ export interface MeetingUsage {
   paused: boolean;
 }
 
-export interface BoardStroke {
-  id: string;
-  color: string;
-  size: number;
-  erase: boolean;
-  /** Flat list of coordinates: x1, y1, x2, y2, ... */
-  points: number[];
-}
-
 /** Peer-to-peer call signalling kinds, relayed to one person. */
 export const CALL_KINDS = ["invite", "accept", "decline", "signal", "add", "end"] as const;
 export type CallKind = (typeof CALL_KINDS)[number];
@@ -322,9 +310,8 @@ export type ClientMessage =
   | { t: "rename"; name: string }
   /** You changed how you look (the API keeps it; this tells the floor): a premade or a look (look.ts). */
   | { t: "look"; character: string }
-  | { t: "board_sync" }
-  | ({ t: "board_draw" } & BoardStroke)
-  | { t: "board_clear" }
+  /** A ticket to a board (board.ts): the office's, or the meeting's or call's you're in. */
+  | { t: "board_ticket"; doc: BoardDoc }
   | { t: "call"; kind: CallKind; to: string; data?: unknown }
   /** Join a meeting: the main one, or one someone started. Leaves any other first. */
   | { t: "meeting_join"; meeting: string }
@@ -369,6 +356,8 @@ export type ServerMessage =
       desks: Desk[];
       /** What people have made of their desks, by piece (office.ts); empty in the lobby. */
       pieces?: PieceChanges;
+      /** Who is at each board now. */
+      boards?: Partial<Record<BoardDoc, string[]>>;
     }
   /** Someone changed a piece of their desk; null when it went back to how the floor has it. */
   | { t: "piece"; key: string; change: PieceChange | null; by: string }
@@ -404,11 +393,10 @@ export type ServerMessage =
   | { t: "calendar"; id: string; busy: CalendarBusy | null }
   | { t: "renamed"; id: string; name: string }
   | { t: "look"; id: string; character: string }
-  | { t: "board_state"; strokes: BoardStroke[] }
-  | ({ t: "board_draw"; by: string } & BoardStroke)
-  | { t: "board_clear"; by: string }
-  /** Strokes the board let go to make room for new ones (it keeps the newest): off everyone's board too. */
-  | { t: "board_forget"; ids: string[] }
+  /** A ticket to a board, as asked for, and where on the realtime host it is; null when it isn't yours to open. */
+  | { t: "board_ticket"; doc: BoardDoc; ticket: string | null; path?: string }
+  /** Who is at each board now, whole, whenever someone opens or closes one. */
+  | { t: "boards"; people: Partial<Record<BoardDoc, string[]>> }
   | { t: "call"; kind: CallKind; from: string; fromName: string; data?: unknown }
   | ({ t: "sfu" } & SfuServerMessage)
   | { t: "error"; code: "slow_down" | "bad_message" };

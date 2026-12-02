@@ -25,6 +25,11 @@ catalog:
   next: "^16.0.7"
   next-intl: "^4.14.2"
   perfect-freehand: 1.2.2
+  "@tldraw/state": 5.7.0
+  "@tldraw/store": 5.7.0
+  "@tldraw/utils": 5.7.0
+  rbush: 4.0.1
+  "@types/rbush": 4.0.0
   phaser: "^3.90.0"
   posthog-js: "^1.407.2"
   react: 19.2.0
@@ -43,3 +48,8 @@ allowBuilds:
   "@swc/core": false
   # posthog-js's core-js: its install script only prints a notice.
   core-js: false
+
+minimumReleaseAgeExclude:
+  - '@tldraw/state@5.7.0'
+  - '@tldraw/store@5.7.0'
+  - '@tldraw/utils@5.7.0'

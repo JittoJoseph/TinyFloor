@@ -1,14 +1,16 @@
 "use client";
 
+import { AvatarOf } from "@/components/character/Avatar";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { flushSync } from "react-dom";
 import { useTranslations } from "next-intl";
 import { Maximize2, MicOff, Minimize2, MonitorUp } from "web-shared/components/ui/icons";
 import { useCall } from "@/lib/useCall";
-import { callManager } from "@/lib/CallManager";
+import { callManager, type CallPeer } from "@/lib/CallManager";
+import { DuoCard, DuoHalf } from "@/components/calls/CallDuo";
+import { clock, useElapsed } from "@/components/meetings/hooks";
 import { useSpeaking } from "@/lib/useSpeaking";
 import { CallStream } from "./CallStream";
-import { Face } from "web-shared/components/ui/Face";
 import { useAuth } from "@/contexts/AuthContext";
 import { usePrefs } from "@/lib/prefs";
 
@@ -166,6 +168,12 @@ export default function CallCards() {
   // A meeting has its own stage and card (components/meetings); these are a call's.
   if (meeting || !peers.length) return null;
 
+  // Two people, nobody sharing a screen: one card, them and you, cameras or faces.
+  // A camera pressed there opens large, as the cards below do; shrunk again, it's back in the card.
+  const large = focusedTile && (focusedTile.screen || (focusedTile.camera && !!focusedTile.stream?.getVideoTracks().length));
+  if (peers.length === 1 && !tiles.some((tile) => tile.screen) && !large)
+    return <Duo peer={peers[0]} self={tiles[0]} speakerOn={speakerEnabled} enlarge={t("enlarge")} onOpen={(key) => transition(() => setFocused(key))} />;
+
   // Until someone shows something (a camera, a screen), a call is voices: a
   // strip of who is on it, not a wall of cards.
   const showing = tiles.some((tile) => tile.screen || (tile.camera && !!tile.stream?.getVideoTracks().length));
@@ -225,6 +233,57 @@ export default function CallCards() {
 }
 
 /**
+ * A call with one other person: one card in two halves (components/calls/CallDuo),
+ * theirs with how long it's been on, or that it's still connecting. Their
+ * voice plays from an audio element of its own; the cameras play silent.
+ */
+function Duo({
+  peer,
+  self,
+  speakerOn,
+  enlarge,
+  onOpen,
+}: {
+  peer: CallPeer;
+  self: Tile;
+  speakerOn: boolean;
+  enlarge: string;
+  onOpen: (key: string) => void;
+}) {
+  const t = useTranslations("call");
+  const tc = useTranslations("common");
+  const { mirrorVideo } = usePrefs();
+  const elapsed = useElapsed(peer.connected ? (peer.since ?? null) : null);
+  const theirs = useSpeaking(peer.stream, peer.mic && peer.connected);
+  const yours = useSpeaking(self.stream, self.mic);
+  const audio = useRef<HTMLAudioElement>(null);
+  useEffect(() => {
+    if (audio.current && audio.current.srcObject !== peer.stream) audio.current.srcObject = peer.stream;
+  }, [peer.stream]);
+  const camera = (stream: MediaStream | null, on: boolean, seed: string, mirror = false) =>
+    on && stream?.getVideoTracks().length ? <CallStream stream={stream} muted seed={seed} mirror={mirror} fit="cover" /> : null;
+  return (
+    <div className="pointer-events-none absolute inset-x-0 top-16 z-40 flex justify-center px-3 sm:top-[4.75rem]">
+      <audio ref={audio} autoPlay muted={!speakerOn} />
+      <DuoCard>
+        <DuoHalf
+          person={{ id: peer.id, name: peer.name, video: camera(peer.stream, peer.camera, peer.id), mic: peer.mic, speaking: theirs }}
+          label={peer.name}
+          note={peer.connected ? clock(elapsed) : t("connecting")}
+          dim={!peer.connected}
+          open={{ label: enlarge, onOpen: () => onOpen(peer.id) }}
+        />
+        <DuoHalf
+          person={{ id: self.id ?? "self", name: self.name, video: camera(self.stream, self.camera, self.id ?? "self", mirrorVideo), mic: self.mic, speaking: yours }}
+          label={tc("you")}
+          open={{ label: enlarge, onOpen: () => onOpen(self.key) }}
+        />
+      </DuoCard>
+    </div>
+  );
+}
+
+/**
  * Someone on a voice call: their face, their name, and a ring while they
  * speak. Their voice plays from an audio element of its own.
  */
@@ -237,13 +296,7 @@ function CallChip({ tile, muted, micOff, connecting }: { tile: Tile; muted: bool
   return (
     <li className="flex h-11 items-center gap-2 rounded-full border border-border bg-card/92 py-1 pe-3.5 ps-1 shadow-float backdrop-blur-md [--face-ring:var(--ui-card)]">
       {!tile.self && <audio ref={audio} autoPlay muted={muted} />}
-      <span
-        className={`flex shrink-0 rounded-full ring-2 ring-offset-2 ring-offset-card transition-shadow duration-200 ${
-          speaking ? "ring-brand" : "ring-transparent"
-        } ${tile.connected ? "" : "opacity-50"}`}
-      >
-        <Face seed={tile.id ?? tile.key} size={34} />
-      </span>
+      <AvatarOf id={tile.id ?? tile.key} size={34} speaking={speaking} className={tile.connected ? undefined : "opacity-50"} />
       <span className="max-w-[9rem] truncate text-[13px] font-semibold text-foreground">{tile.name}</span>
       {/* Until their voice reaches you: what you say may not reach them yet either. */}
       {!tile.connected ? (

@@ -1,4 +1,5 @@
 import * as Phaser from "phaser";
+import { drawOutline } from "./floorOutline";
 import { AnimationManager } from "./AnimationManager";
 import type { CardinalDirection } from "./facing";
 import { ChairSpec, MapAnchor, depthForY } from "./MapManager";
@@ -327,9 +328,7 @@ export class SeatManager {
   /** Draws a seat's outline at the chair's own depth, so a desk hides the half of it that hides the chair. */
   private outline(ring: Phaser.GameObjects.Graphics, seat: Seat) {
     const [x, y, w, h] = seat.box;
-    ring.setDepth(depthForY(seat.baseY) + (seat.direction === "down" ? -0.5 : 0.5));
-    ring.lineStyle(2, HIGHLIGHT, 0.9);
-    ring.strokeRoundedRect(x - 1, y - 1, w + 2, h + 2, 6);
+    drawOutline(ring, { x, y, w, h }, depthForY(seat.baseY) + (seat.direction === "down" ? -0.5 : 0.5));
   }
 
   /** The table's tag: "Meeting", and how many are in meetings when any are on. */
@@ -396,8 +395,9 @@ export class SeatManager {
       const seat = this.byId.get(id)!;
       // At the chair itself its outline says it; an owner's plate folds back rather than cover your name.
       const atChair = this.nearest?.seat === seat;
-      // While a desk offers itself, the others keep to their faces, so the offer stands alone.
-      plate.setNear(offered === null && !atChair && Phaser.Math.Distance.Between(this.player.x, this.player.y, seat.x, seat.baseY) < PLATE_REACH);
+      // While a desk offers itself, the others keep to their faces, so the offer stands alone. Near it, or pointing at its chair, it opens to the name.
+      const near = Phaser.Math.Distance.Between(this.player.x, this.player.y, seat.x, seat.baseY) < PLATE_REACH || this.hovered === seat;
+      plate.setNear(offered === null && !atChair && near);
       plate.setOffered(id === offered);
     });
   }

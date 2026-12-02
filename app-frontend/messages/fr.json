@@ -140,7 +140,8 @@
     "settings": "Paramètres",
     "leaveCall": "Quitter l’appel",
     "leaveMeeting": "Quitter la réunion",
-    "cameraRested": "Caméra coupée pendant le calme"
+    "cameraRested": "Caméra coupée pendant le calme",
+    "openBoard": "Ouvrir un tableau"
   },
   "status": {
     "available": {
@@ -282,14 +283,67 @@
     "poke": "Pousser du coude",
     "onCall": "En appel avec vous"
   },
-  "whiteboard": {
-    "title": "Tableau blanc",
-    "penColor": "Couleur du stylo {color}",
-    "penSize": "Taille du stylo {size}",
-    "eraser": "Gomme",
-    "clear": "Effacer le tableau",
-    "close": "Fermer le tableau blanc",
-    "hint": "Tout le monde dans la salle dessine sur le même tableau. Appuyez sur Échap pour vous éloigner."
+  "board": {
+    "title": {
+      "office": "Tableau du bureau",
+      "meeting": "Tableau de la réunion",
+      "call": "Tableau"
+    },
+    "close": "Fermer le tableau",
+    "status": {
+      "connecting": "Connexion",
+      "offline": "Reconnexion",
+      "denied": "Ce tableau ne vous est pas ouvert",
+      "full": "Ce tableau est plein"
+    },
+    "tools": {
+      "select": "Sélectionner",
+      "hand": "Se déplacer",
+      "pen": "Stylo",
+      "marker": "Surligneur",
+      "eraser": "Gomme",
+      "rect": "Rectangle",
+      "ellipse": "Ellipse",
+      "arrow": "Flèche",
+      "line": "Ligne",
+      "text": "Texte",
+      "sticky": "Note"
+    },
+    "colors": {
+      "black": "Noir",
+      "grey": "Gris",
+      "red": "Rouge",
+      "orange": "Orange",
+      "yellow": "Jaune",
+      "green": "Vert",
+      "blue": "Bleu",
+      "violet": "Violet"
+    },
+    "sizes": {
+      "s": "Petit",
+      "m": "Moyen",
+      "l": "Grand",
+      "xl": "Très grand"
+    },
+    "fill": "Remplissage",
+    "front": "Mettre au premier plan",
+    "back": "Mettre à l’arrière-plan",
+    "duplicate": "Dupliquer",
+    "delete": "Supprimer",
+    "undo": "Annuler",
+    "redo": "Rétablir",
+    "zoomIn": "Zoom avant",
+    "zoomOut": "Zoom arrière",
+    "actualSize": "Zoom à 100 %",
+    "fit": "Tout afficher",
+    "offer": "{name} est sur le tableau",
+    "offerMany": "{name} et {count, plural, one {# autre personne} other {# autres}} sont sur le tableau",
+    "join": "Rejoindre",
+    "notNow": "Pas maintenant",
+    "done": "Fermer",
+    "empty": "Choisissez un outil en bas et commencez à dessiner",
+    "shapes": "Formes",
+    "here": "Sur ce tableau"
   },
   "settings": {
     "title": "Paramètres",
@@ -370,7 +424,6 @@
   },
   "scene": {
     "meeting": "Réunion",
-    "drawing": "Dessine",
     "yourDesk": "Votre bureau",
     "claimDesk": "Prendre ce bureau",
     "inMeetingUntil": "En réunion jusqu'à {time}",

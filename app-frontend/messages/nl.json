@@ -140,7 +140,8 @@
     "settings": "Instellingen",
     "leaveCall": "Gesprek verlaten",
     "leaveMeeting": "Vergadering verlaten",
-    "cameraRested": "Camera uit zolang het stil is"
+    "cameraRested": "Camera uit zolang het stil is",
+    "openBoard": "Bord openen"
   },
   "status": {
     "available": {
@@ -282,14 +283,67 @@
     "poke": "Porren",
     "onCall": "In gesprek met jou"
   },
-  "whiteboard": {
-    "title": "Whiteboard",
-    "penColor": "Penkleur {color}",
-    "penSize": "Pengrootte {size}",
-    "eraser": "Gum",
-    "clear": "Bord wissen",
-    "close": "Whiteboard sluiten",
-    "hint": "Iedereen in de ruimte tekent op hetzelfde bord. Druk op Esc om weg te stappen."
+  "board": {
+    "title": {
+      "office": "Kantoorbord",
+      "meeting": "Meetingbord",
+      "call": "Bord"
+    },
+    "close": "Bord sluiten",
+    "status": {
+      "connecting": "Verbinden",
+      "offline": "Opnieuw verbinden",
+      "denied": "Dit bord is niet voor jou open",
+      "full": "Dit bord is vol"
+    },
+    "tools": {
+      "select": "Selecteren",
+      "hand": "Verplaatsen",
+      "pen": "Pen",
+      "marker": "Markeerstift",
+      "eraser": "Gum",
+      "rect": "Rechthoek",
+      "ellipse": "Ellips",
+      "arrow": "Pijl",
+      "line": "Lijn",
+      "text": "Tekst",
+      "sticky": "Notitie"
+    },
+    "colors": {
+      "black": "Zwart",
+      "grey": "Grijs",
+      "red": "Rood",
+      "orange": "Oranje",
+      "yellow": "Geel",
+      "green": "Groen",
+      "blue": "Blauw",
+      "violet": "Paars"
+    },
+    "sizes": {
+      "s": "Klein",
+      "m": "Middel",
+      "l": "Groot",
+      "xl": "Extra groot"
+    },
+    "fill": "Vulling",
+    "front": "Naar voren",
+    "back": "Naar achteren",
+    "duplicate": "Dupliceren",
+    "delete": "Verwijderen",
+    "undo": "Ongedaan maken",
+    "redo": "Opnieuw",
+    "zoomIn": "Inzoomen",
+    "zoomOut": "Uitzoomen",
+    "actualSize": "Zoom naar 100%",
+    "fit": "Alles tonen",
+    "offer": "{name} is op het bord",
+    "offerMany": "{name} en {count, plural, one {# ander} other {# anderen}} zijn op het bord",
+    "join": "Meedoen",
+    "notNow": "Niet nu",
+    "done": "Sluiten",
+    "empty": "Kies hieronder een tool en begin met tekenen",
+    "shapes": "Vormen",
+    "here": "Op dit bord"
   },
   "settings": {
     "title": "Instellingen",
@@ -370,7 +424,6 @@
   },
   "scene": {
     "meeting": "Vergadering",
-    "drawing": "Tekent",
     "yourDesk": "Jouw bureau",
     "claimDesk": "Bureau claimen",
     "inMeetingUntil": "In een meeting tot {time}",

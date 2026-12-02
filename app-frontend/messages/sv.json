@@ -140,7 +140,8 @@
     "settings": "Inställningar",
     "leaveCall": "Lämna samtalet",
     "leaveMeeting": "Lämna mötet",
-    "cameraRested": "Kameran av medan det är tyst"
+    "cameraRested": "Kameran av medan det är tyst",
+    "openBoard": "Öppna en tavla"
   },
   "status": {
     "available": {
@@ -282,14 +283,67 @@
     "poke": "Peta",
     "onCall": "I samtal med dig"
   },
-  "whiteboard": {
-    "title": "Whiteboard",
-    "penColor": "Pennfärg {color}",
-    "penSize": "Pennstorlek {size}",
-    "eraser": "Suddgummi",
-    "clear": "Rensa tavlan",
-    "close": "Stäng whiteboarden",
-    "hint": "Alla i rummet ritar på samma tavla. Tryck på Esc för att kliva undan."
+  "board": {
+    "title": {
+      "office": "Kontorets tavla",
+      "meeting": "Mötets tavla",
+      "call": "Tavla"
+    },
+    "close": "Stäng tavlan",
+    "status": {
+      "connecting": "Ansluter",
+      "offline": "Ansluter igen",
+      "denied": "Den här tavlan är inte öppen för dig",
+      "full": "Den här tavlan är full"
+    },
+    "tools": {
+      "select": "Markera",
+      "hand": "Flytta runt",
+      "pen": "Penna",
+      "marker": "Överstrykningspenna",
+      "eraser": "Suddgummi",
+      "rect": "Rektangel",
+      "ellipse": "Ellips",
+      "arrow": "Pil",
+      "line": "Linje",
+      "text": "Text",
+      "sticky": "Lapp"
+    },
+    "colors": {
+      "black": "Svart",
+      "grey": "Grå",
+      "red": "Röd",
+      "orange": "Orange",
+      "yellow": "Gul",
+      "green": "Grön",
+      "blue": "Blå",
+      "violet": "Lila"
+    },
+    "sizes": {
+      "s": "Liten",
+      "m": "Mellan",
+      "l": "Stor",
+      "xl": "Extra stor"
+    },
+    "fill": "Fyllning",
+    "front": "Lägg längst fram",
+    "back": "Lägg längst bak",
+    "duplicate": "Duplicera",
+    "delete": "Ta bort",
+    "undo": "Ångra",
+    "redo": "Gör om",
+    "zoomIn": "Zooma in",
+    "zoomOut": "Zooma ut",
+    "actualSize": "Zooma till 100 %",
+    "fit": "Visa allt",
+    "offer": "{name} är på tavlan",
+    "offerMany": "{name} och {count, plural, one {# till} other {# till}} är på tavlan",
+    "join": "Gå med",
+    "notNow": "Inte nu",
+    "done": "Stäng",
+    "empty": "Välj ett verktyg nedan och börja rita",
+    "shapes": "Former",
+    "here": "På den här tavlan"
   },
   "settings": {
     "title": "Inställningar",
@@ -370,7 +424,6 @@
   },
   "scene": {
     "meeting": "Möte",
-    "drawing": "Ritar",
     "yourDesk": "Ditt skrivbord",
     "claimDesk": "Ta skrivbord",
     "inMeetingUntil": "I ett möte till {time}",

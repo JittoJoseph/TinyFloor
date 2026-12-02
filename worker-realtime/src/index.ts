@@ -2,15 +2,18 @@ import { LOBBY_CHAT, LOBBY_ROOM, verifyTicket } from "shared-protocol";
 import { ROOM_HEADER, SPAWN_HEADER, TICKET_HEADER, WHERE_HEADER, writeTicket } from "./headers";
 import { Room } from "./room";
 import { Chat } from "./chat";
+import { Board } from "./board";
 import { placeInLobby } from "./lobby";
 import { RealtimeAdmin } from "./admin";
 
-export { Room, Chat, RealtimeAdmin };
+export { Room, Chat, Board, RealtimeAdmin };
 
 /** `/lobby` for the public lobby, `/rooms/:room` for an office floor. */
 const ROOM_PATH = /^\/(?:rooms\/([a-z0-9-]{1,64})|lobby)$/;
 /** `/offices/:id/chat` for an office's own chat, `/lobby/chat` for the lobby's one chat. */
 const CHAT_PATH = /^\/(?:offices\/([a-z0-9-]{1,64})|lobby)\/chat$/;
+/** `/boards/:room/:doc` for one of a room's whiteboards (shared-protocol board.ts); its ticket comes from the room. */
+const BOARD_PATH = /^\/boards\/([a-z0-9-]{1,64})\/([\w.-]{1,140})$/;
 
 export default {
   async fetch(request, env) {
@@ -20,12 +23,13 @@ export default {
       return Response.json({ service: "tinyfloor-realtime", ok: true });
     }
 
-    const chat = url.pathname.match(CHAT_PATH);
-    const match = chat ? null : url.pathname.match(ROOM_PATH);
-    if (!chat && !match) return new Response("Not found", { status: 404 });
+    const board = url.pathname.match(BOARD_PATH);
+    const chat = board ? null : url.pathname.match(CHAT_PATH);
+    const match = board || chat ? null : url.pathname.match(ROOM_PATH);
+    if (!board && !chat && !match) return new Response("Not found", { status: 404 });
     // Every copy of the lobby shares one chat, so its name is fixed.
     const chatName = chat ? (chat[1] ?? LOBBY_CHAT) : null;
-    const room = chatName ? `chat:${chatName}` : (match![1] ?? LOBBY_ROOM);
+    const room = board ? `board:${board[1]}:${board[2]}` : chatName ? `chat:${chatName}` : (match![1] ?? LOBBY_ROOM);
 
     if (request.headers.get("Upgrade")?.toLowerCase() !== "websocket") {
       return new Response("Expected a WebSocket", { status: 426 });
@@ -39,6 +43,13 @@ export default {
     const ticket = await verifyTicket(url.searchParams.get("ticket"), env.TICKET_SECRET);
     if (!ticket || ticket.room !== room) {
       return new Response("Unauthorized", { status: 401 });
+    }
+
+    if (board) {
+      const headers = new Headers(request.headers);
+      headers.set(ROOM_HEADER, room);
+      headers.set(TICKET_HEADER, writeTicket(ticket));
+      return env.BOARD.getByName(room).fetch(new Request(request.url, { headers }));
     }
 
     if (chatName) {

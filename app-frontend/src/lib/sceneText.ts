@@ -2,8 +2,6 @@
 // room page hands over the translated strings before the game boots.
 export interface SceneText {
   meeting: string;
-  /** On the whiteboard while someone else draws: "Drawing · Riley". */
-  drawing: string;
   /** On your own desk's plate while you're away from it. */
   yourDesk: string;
   /** On a free desk's chip, as you walk up to it or point at it. */
@@ -22,7 +20,6 @@ export interface SceneText {
 
 let text: SceneText = {
   meeting: "Meeting",
-  drawing: "Drawing",
   yourDesk: "Your desk",
   claimDesk: "Claim desk",
   claimTitle: "Claim this desk?",

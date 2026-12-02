@@ -140,7 +140,8 @@
     "settings": "Ajustes",
     "leaveCall": "Salir de la llamada",
     "leaveMeeting": "Salir de la reunión",
-    "cameraRested": "Cámara apagada mientras hay silencio"
+    "cameraRested": "Cámara apagada mientras hay silencio",
+    "openBoard": "Abrir una pizarra"
   },
   "status": {
     "available": {
@@ -282,14 +283,67 @@
     "poke": "Dar un toque",
     "onCall": "En llamada contigo"
   },
-  "whiteboard": {
-    "title": "Pizarra",
-    "penColor": "Color del lápiz {color}",
-    "penSize": "Tamaño del lápiz {size}",
-    "eraser": "Borrador",
-    "clear": "Limpiar la pizarra",
+  "board": {
+    "title": {
+      "office": "Pizarra de la oficina",
+      "meeting": "Pizarra de la reunión",
+      "call": "Pizarra"
+    },
     "close": "Cerrar la pizarra",
-    "hint": "Todos en la sala dibujan en la misma pizarra. Pulsa Esc para apartarte."
+    "status": {
+      "connecting": "Conectando",
+      "offline": "Reconectando",
+      "denied": "Esta pizarra no está abierta para ti",
+      "full": "Esta pizarra está llena"
+    },
+    "tools": {
+      "select": "Seleccionar",
+      "hand": "Desplazarse",
+      "pen": "Lápiz",
+      "marker": "Rotulador",
+      "eraser": "Borrador",
+      "rect": "Rectángulo",
+      "ellipse": "Elipse",
+      "arrow": "Flecha",
+      "line": "Línea",
+      "text": "Texto",
+      "sticky": "Nota"
+    },
+    "colors": {
+      "black": "Negro",
+      "grey": "Gris",
+      "red": "Rojo",
+      "orange": "Naranja",
+      "yellow": "Amarillo",
+      "green": "Verde",
+      "blue": "Azul",
+      "violet": "Violeta"
+    },
+    "sizes": {
+      "s": "Pequeño",
+      "m": "Mediano",
+      "l": "Grande",
+      "xl": "Muy grande"
+    },
+    "fill": "Relleno",
+    "front": "Traer al frente",
+    "back": "Enviar al fondo",
+    "duplicate": "Duplicar",
+    "delete": "Eliminar",
+    "undo": "Deshacer",
+    "redo": "Rehacer",
+    "zoomIn": "Acercar",
+    "zoomOut": "Alejar",
+    "actualSize": "Zoom al 100 %",
+    "fit": "Ver todo",
+    "offer": "{name} está en la pizarra",
+    "offerMany": "{name} y {count, plural, one {# más} other {# más}} están en la pizarra",
+    "join": "Unirse",
+    "notNow": "Ahora no",
+    "done": "Cerrar",
+    "empty": "Elige una herramienta abajo y empieza a dibujar",
+    "shapes": "Formas",
+    "here": "En esta pizarra"
   },
   "settings": {
     "title": "Ajustes",
@@ -370,7 +424,6 @@
   },
   "scene": {
     "meeting": "Reunión",
-    "drawing": "Dibujando",
     "yourDesk": "Tu escritorio",
     "claimDesk": "Reclamar escritorio",
     "inMeetingUntil": "En una reunión hasta las {time}",

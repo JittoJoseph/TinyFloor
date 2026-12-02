@@ -140,7 +140,8 @@
     "settings": "Impostazioni",
     "leaveCall": "Abbandona chiamata",
     "leaveMeeting": "Esci dalla riunione",
-    "cameraRested": "Videocamera spenta mentre c'è silenzio"
+    "cameraRested": "Videocamera spenta mentre c'è silenzio",
+    "openBoard": "Apri una lavagna"
   },
   "status": {
     "available": {
@@ -282,14 +283,67 @@
     "poke": "Colpetto",
     "onCall": "In chiamata con te"
   },
-  "whiteboard": {
-    "title": "Lavagna",
-    "penColor": "Colore penna {color}",
-    "penSize": "Dimensione penna {size}",
-    "eraser": "Gomma",
-    "clear": "Cancella la lavagna",
+  "board": {
+    "title": {
+      "office": "Lavagna dell’ufficio",
+      "meeting": "Lavagna della riunione",
+      "call": "Lavagna"
+    },
     "close": "Chiudi la lavagna",
-    "hint": "Tutti nella stanza disegnano sulla stessa lavagna. Premi Esc per allontanarti."
+    "status": {
+      "connecting": "Connessione",
+      "offline": "Riconnessione",
+      "denied": "Questa lavagna non è aperta per te",
+      "full": "Questa lavagna è piena"
+    },
+    "tools": {
+      "select": "Seleziona",
+      "hand": "Spostati",
+      "pen": "Penna",
+      "marker": "Evidenziatore",
+      "eraser": "Gomma",
+      "rect": "Rettangolo",
+      "ellipse": "Ellisse",
+      "arrow": "Freccia",
+      "line": "Linea",
+      "text": "Testo",
+      "sticky": "Nota"
+    },
+    "colors": {
+      "black": "Nero",
+      "grey": "Grigio",
+      "red": "Rosso",
+      "orange": "Arancione",
+      "yellow": "Giallo",
+      "green": "Verde",
+      "blue": "Blu",
+      "violet": "Viola"
+    },
+    "sizes": {
+      "s": "Piccolo",
+      "m": "Medio",
+      "l": "Grande",
+      "xl": "Molto grande"
+    },
+    "fill": "Riempimento",
+    "front": "Porta in primo piano",
+    "back": "Porta in fondo",
+    "duplicate": "Duplica",
+    "delete": "Elimina",
+    "undo": "Annulla",
+    "redo": "Ripeti",
+    "zoomIn": "Ingrandisci",
+    "zoomOut": "Riduci",
+    "actualSize": "Zoom al 100%",
+    "fit": "Mostra tutto",
+    "offer": "{name} è sulla lavagna",
+    "offerMany": "{name} e {count, plural, one {# altra persona} other {# altri}} sono sulla lavagna",
+    "join": "Partecipa",
+    "notNow": "Non ora",
+    "done": "Chiudi",
+    "empty": "Scegli uno strumento qui sotto e inizia a disegnare",
+    "shapes": "Forme",
+    "here": "Su questa lavagna"
   },
   "settings": {
     "title": "Impostazioni",
@@ -370,7 +424,6 @@
   },
   "scene": {
     "meeting": "Riunione",
-    "drawing": "Sta disegnando",
     "yourDesk": "La tua scrivania",
     "claimDesk": "Prendi scrivania",
     "inMeetingUntil": "In riunione fino alle {time}",

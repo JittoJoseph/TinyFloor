@@ -1,5 +1,6 @@
 "use client";
 
+import { AvatarOf } from "@/components/character/Avatar";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { Check, MicOff, X } from "web-shared/components/ui/icons";
@@ -9,7 +10,6 @@ import { useCall } from "@/lib/useCall";
 import { useAuth } from "@/contexts/AuthContext";
 import { useFloor } from "@/lib/floor";
 import { meetingOf, useMeetings } from "@/lib/meetings";
-import { Face } from "web-shared/components/ui/Face";
 import { IconButton } from "@/components/ui/IconButton";
 import { usePlace } from "@/components/app/place";
 import { cn } from "web-shared/lib/utils";
@@ -63,7 +63,7 @@ export function MeetingPeople({ meeting, onClose, className }: { meeting: Meetin
             const muted = me ? !micEnabled : mic.get(member.id) === false;
             return (
               <li key={member.id} className="flex h-12 items-center gap-3 rounded-xl px-2">
-                <Face seed={member.id} size={32} />
+                <AvatarOf id={member.id} size={32} />
                 <span className="min-w-0 flex-1 truncate text-[13.5px] font-medium text-foreground">
                   {member.name}
                   {me && <span className="font-normal text-muted-foreground"> · {t("you")}</span>}
@@ -82,7 +82,7 @@ export function MeetingPeople({ meeting, onClose, className }: { meeting: Meetin
               const busy = meetingOf(person.id, meetings);
               return (
                 <li key={person.id} className="flex h-12 items-center gap-3 rounded-xl px-2">
-                  <Face seed={person.id} size={32} presence="available" />
+                  <AvatarOf id={person.id} size={32} presence="available" />
                   <span className="min-w-0 flex-1 leading-tight">
                     <span className="block truncate text-[13.5px] font-medium text-foreground">{person.displayName}</span>
                     {busy && <span className="block truncate text-[12px] text-muted-foreground">{t("inAnotherMeeting")}</span>}

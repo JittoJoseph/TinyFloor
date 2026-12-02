@@ -10,8 +10,7 @@ import { useRouter } from "@/lib/i18n/navigation";
 import { usePlace } from "@/components/app/place";
 import { useCall } from "@/lib/useCall";
 import { SPRING_PANEL } from "@/lib/ease";
-import { Face } from "web-shared/components/ui/Face";
-import { CharacterBust } from "@/components/character/CharacterBust";
+import { Avatar } from "@/components/character/Avatar";
 import { useFloor } from "@/lib/floor";
 import { surface } from "./room/ui";
 import { OPEN_CONVERSATION_EVENT } from "./ProximityActions";
@@ -110,18 +109,11 @@ const close = cn(
 const useCharacterOf = (id: string) => useFloor().find((one) => one.id === id)?.character;
 
 /**
- * Someone's picture: their character's head and shoulders, framed as the dock
- * frames yours, with room above for a tall hat (the card's larger picture at
- * the art's own size, so its pixels stay whole), or their face when they
- * aren't on the floor.
+ * Someone's picture, as everywhere: their colour with their character's head
+ * in it.
  */
-function Who({ id, size, center, zoom, soft = false, alive = false }: { id: string; size: number; center?: number; zoom?: number; soft?: boolean; alive?: boolean }) {
-  const character = useCharacterOf(id);
-  return character ? (
-    <CharacterBust character={character} size={size} zoom={zoom} center={center} corner={soft ? 0.44 : undefined} alive={alive} className={soft ? squircle : undefined} />
-  ) : (
-    <Face seed={id} size={size} />
-  );
+function Who({ id, size, alive = false }: { id: string; size: number; alive?: boolean }) {
+  return <Avatar id={id} character={useCharacterOf(id)} size={size} alive={alive} />;
 }
 
 /**
@@ -194,7 +186,7 @@ function Ask({
       <motion.div variants={STAGGER} initial="hidden" animate="shown">
         <div className="flex items-center gap-3 px-1 pb-3 pt-1">
           <motion.span variants={part} className="flex">
-            <Who id={id} size={48} zoom={1} soft alive />
+            <Who id={id} size={48} alive />
           </motion.span>
           <motion.p variants={part} className="min-w-0 flex-1 leading-snug">
             <span id={`ask-${id}-who`} className="block truncate text-[15px] font-semibold">
@@ -279,7 +271,7 @@ function Strip({
     >
       <motion.div variants={STAGGER} initial="hidden" animate="shown" className="flex items-center gap-3">
         <motion.span variants={part} className="flex">
-          <Who id={id} size={40} soft alive={alive} />
+          <Who id={id} size={40} alive={alive} />
         </motion.span>
         <motion.p variants={part} className="min-w-0 flex-1 leading-snug">
           <span className="block truncate text-[14px] font-semibold">{name}</span>

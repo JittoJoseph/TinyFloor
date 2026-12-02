@@ -34,6 +34,7 @@ export function CharacterBust({
   zoom = ZOOM,
   corner = CORNER,
   alive = false,
+  background,
   className,
 }: {
   character: string;
@@ -45,13 +46,18 @@ export function CharacterBust({
   corner?: number;
   /** Breathing, as someone sitting at their desk does on the floor (a long still, then a breath), rather than a still picture. */
   alive?: boolean;
+  /** A colour of its own to sit on (someone's profile colour), in place of the muted one. */
+  background?: string;
   className?: string;
 }) {
   return (
     <span className={cn("relative inline-flex shrink-0", className)} style={{ width: size, height: size, borderRadius: Math.round(size * corner) }} aria-hidden>
       <span
-        className="relative overflow-hidden rounded-[inherit] [corner-shape:inherit] bg-[color-mix(in_oklab,var(--ui-muted)_70%,var(--ui-foreground)_8%)] shadow-[inset_0_0_0_1px_rgb(0_0_0/0.08)]"
-        style={{ width: size, height: size }}
+        className={cn(
+          "relative overflow-hidden rounded-[inherit] [corner-shape:inherit]",
+          !background && "bg-[color-mix(in_oklab,var(--ui-muted)_70%,var(--ui-foreground)_8%)] shadow-[inset_0_0_0_1px_rgb(0_0_0/0.08)]",
+        )}
+        style={{ width: size, height: size, background }}
       >
         {/* The frame's feet this far down, so the row it's framed around sits in the circle's middle. */}
         <PixelAvatar

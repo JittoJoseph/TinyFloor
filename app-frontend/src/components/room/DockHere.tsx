@@ -4,7 +4,7 @@ import { memo, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { ArrowRight, Check, UserPlus, UsersRound } from "web-shared/components/ui/icons";
 import { Face } from "web-shared/components/ui/Face";
-import { CharacterBust } from "@/components/character/CharacterBust";
+import { Avatar } from "@/components/character/Avatar";
 import { NoteGlyph } from "@/lib/noteIcons";
 import { useFloor, walkToPerson, type FloorPerson } from "@/lib/floor";
 import { cn } from "web-shared/lib/utils";
@@ -72,9 +72,9 @@ function HerePanelBody({ userId, onInvite, copied, onDone }: { userId: string; o
     return (
       <div className="flex flex-col items-center px-3 pb-3 pt-5 text-center">
         <span className="flex items-center">
-          <CharacterBust character={here[0]?.character ?? ""} presence={here[0]?.status ?? "available"} size={40} className="relative z-[1] ring-2 ring-rail" />
+          <Avatar id={here[0]?.id ?? ""} character={here[0]?.character} presence={here[0]?.status ?? "available"} size={40} ring="var(--ui-rail)" className="z-[1]" />
           {[0, 1].map((one) => (
-            <span key={one} className="-ms-1 flex size-10 items-center justify-center rounded-[11px] border-2 border-dashed border-border-strong bg-rail text-faint">
+            <span key={one} className="-ms-1 flex size-10 items-center justify-center rounded-full border-2 border-dashed border-border-strong bg-rail text-faint">
               <UserPlus className="size-4" />
             </span>
           ))}
@@ -98,7 +98,7 @@ function HerePanelBody({ userId, onInvite, copied, onDone }: { userId: string; o
           const you = one.id === userId;
           const body = (
             <>
-              <CharacterBust character={one.character} presence={one.status} />
+              <Avatar id={one.id} character={one.character} presence={one.status} />
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-[13px] text-foreground">{you ? t("you", { name: one.name }) : one.name}</span>
                 <span className="block truncate text-[11.5px] text-muted-foreground">{detail(one)}</span>

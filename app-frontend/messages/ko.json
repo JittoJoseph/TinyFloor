@@ -140,7 +140,8 @@
     "settings": "설정",
     "leaveCall": "통화 나가기",
     "leaveMeeting": "회의 나가기",
-    "cameraRested": "조용한 동안 카메라 꺼짐"
+    "cameraRested": "조용한 동안 카메라 꺼짐",
+    "openBoard": "보드 열기"
   },
   "status": {
     "available": {
@@ -282,14 +283,67 @@
     "poke": "콕 찌르기",
     "onCall": "나와 통화 중"
   },
-  "whiteboard": {
-    "title": "화이트보드",
-    "penColor": "펜 색상 {color}",
-    "penSize": "펜 굵기 {size}",
-    "eraser": "지우개",
-    "clear": "보드 지우기",
-    "close": "화이트보드 닫기",
-    "hint": "방에 있는 모두가 같은 보드에 그려요. Esc를 눌러 나올 수 있어요."
+  "board": {
+    "title": {
+      "office": "사무실 보드",
+      "meeting": "회의 보드",
+      "call": "보드"
+    },
+    "close": "보드 닫기",
+    "status": {
+      "connecting": "연결 중",
+      "offline": "다시 연결 중",
+      "denied": "이 보드는 열 수 없어요",
+      "full": "이 보드는 가득 찼어요"
+    },
+    "tools": {
+      "select": "선택",
+      "hand": "이동",
+      "pen": "펜",
+      "marker": "형광펜",
+      "eraser": "지우개",
+      "rect": "사각형",
+      "ellipse": "타원",
+      "arrow": "화살표",
+      "line": "선",
+      "text": "텍스트",
+      "sticky": "메모"
+    },
+    "colors": {
+      "black": "검정",
+      "grey": "회색",
+      "red": "빨강",
+      "orange": "주황",
+      "yellow": "노랑",
+      "green": "초록",
+      "blue": "파랑",
+      "violet": "보라"
+    },
+    "sizes": {
+      "s": "작게",
+      "m": "보통",
+      "l": "크게",
+      "xl": "아주 크게"
+    },
+    "fill": "채우기",
+    "front": "맨 앞으로",
+    "back": "맨 뒤로",
+    "duplicate": "복제",
+    "delete": "삭제",
+    "undo": "실행 취소",
+    "redo": "다시 실행",
+    "zoomIn": "확대",
+    "zoomOut": "축소",
+    "actualSize": "100%로 보기",
+    "fit": "전체 보기",
+    "offer": "{name}님이 보드에 있어요",
+    "offerMany": "{name}님 외 {count}명이 보드에 있어요",
+    "join": "참여",
+    "notNow": "나중에",
+    "done": "닫기",
+    "empty": "아래에서 도구를 골라 그려 보세요",
+    "shapes": "도형",
+    "here": "이 보드에 있는 사람"
   },
   "settings": {
     "title": "설정",
@@ -370,7 +424,6 @@
   },
   "scene": {
     "meeting": "회의",
-    "drawing": "그리는 중",
     "yourDesk": "내 책상",
     "claimDesk": "자리 맡기",
     "inMeetingUntil": "{time}까지 회의 중",

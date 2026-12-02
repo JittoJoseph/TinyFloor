@@ -15,8 +15,9 @@ import { attachDesks } from "../lib/desks";
 import { attachDecorate, walkedOff } from "../lib/decorate";
 import { DeskDecorator } from "../lib/DeskDecorator";
 import { MessageHandler } from "../lib/MessageHandler";
-import { WhiteboardObject } from "../lib/WhiteboardObject";
-import { whiteboard } from "../lib/WhiteboardManager";
+import { FloorBoards } from "../lib/FloorBoards";
+import type { GoTo } from "../lib/MovementManager";
+import { boards } from "../lib/boards";
 import { doAction, offerAction, type ActionAt } from "../lib/actions";
 import { typingElsewhere } from "../lib/typing";
 import { setTouchInput } from "../lib/input";
@@ -92,7 +93,8 @@ class GameScene extends Phaser.Scene {
   private movementManager!: MovementManager;
   private mapManager!: MapManager;
   private messageHandler!: MessageHandler;
-  private whiteboardObject?: WhiteboardObject;
+  private floorBoards?: FloorBoards;
+  private unsubscribeBoards?: () => void;
   private seatManager?: SeatManager;
   private deskDecorator?: DeskDecorator;
   private windowListeners: Array<[string, EventListener]> = [];
@@ -213,12 +215,27 @@ class GameScene extends Phaser.Scene {
     );
 
     callManager.attach(this.wsManager);
-    whiteboard.attach(this.wsManager);
-    const board = this.mapManager.getWhiteboard();
-    if (board) {
-      this.whiteboardObject = new WhiteboardObject(this, this.player, board, approach, (id) => this.playerManager.getPlayerName(id));
-    }
-    // E does whatever is at hand: sit, stand, open the whiteboard (lib/actions).
+    boards.attach(this.wsManager);
+    // A board on a wall can have desks in front of it: the walk there may stop a few tiles short.
+    const toBoard: GoTo = (x, y, arrive) => this.movementManager.goTo(x, y, arrive, { range: 6 });
+    this.floorBoards = new FloorBoards(this, this.mapManager, this.player, toBoard);
+    // While a board covers the floor, the floor stops drawing: it's out of sight, and every frame it drew was taken from the board.
+    let boardOpen = false;
+    this.unsubscribeBoards = boards.subscribe(() => {
+      const open = !!boards.getSnapshot().open;
+      if (open === boardOpen) return;
+      boardOpen = open;
+      if (open) return this.game.loop.sleep();
+      // The keys pressed on the board were queued for the floor while it slept: none of them were meant for
+      // it (the E that closed the board would sit you down), and keys let go meanwhile would stay held.
+      const keyboard = this.input.keyboard;
+      if (keyboard) {
+        (keyboard.manager as unknown as { queue: KeyboardEvent[] }).queue.length = 0;
+        keyboard.resetKeys();
+      }
+      this.game.loop.wake();
+    });
+    // E does whatever is at hand: sit, stand, open a whiteboard (lib/actions).
     this.input.keyboard?.on("keydown-E", () => !typingElsewhere() && doAction());
     // nobody calls into a meeting or out of one, or rings someone already on the line
     this.proximityManager = new ProximityManager(
@@ -510,7 +527,7 @@ class GameScene extends Phaser.Scene {
     this.playerManager.updateLocalPlayerNameTag(this.player.x, this.player.y, this.seatManager?.seatedDirection());
     this.playerManager.declutterTags(time);
     if (this.meetingZone) this.watchMeetingRoom();
-    this.whiteboardObject?.update(time);
+    this.floorBoards?.update();
     this.presents?.update();
     this.snow?.update(time, delta);
     this.deskDecorator?.update();
@@ -525,8 +542,8 @@ class GameScene extends Phaser.Scene {
    */
   private offerNearestAction() {
     let best: ActionAt | null = null;
-    if (!whiteboard.getSnapshot().open && !this.movementManager.isMoving()) {
-      for (const one of [this.seatManager?.action(), this.whiteboardObject?.action()]) {
+    if (!boards.getSnapshot().open && !this.movementManager.isMoving()) {
+      for (const one of [this.seatManager?.action(), this.floorBoards?.action()]) {
         if (one && (!best || one.distance < best.distance)) best = one;
       }
     }
@@ -560,8 +577,10 @@ class GameScene extends Phaser.Scene {
     this.deskDecorator?.destroy();
     attachDecorate(null, null);
     this.mapManager?.destroy();
-    whiteboard.detach();
-    this.whiteboardObject?.destroy();
+    this.unsubscribeBoards?.();
+    if (!this.game.loop.running) this.game.loop.wake();
+    boards.detach();
+    this.floorBoards?.destroy();
     this.seatManager?.destroy();
   }
 }

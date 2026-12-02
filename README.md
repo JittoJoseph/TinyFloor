@@ -64,7 +64,7 @@ It's a hosted service at **[tinyfloor.com](https://www.tinyfloor.com)**: make an
 </table>
 
 - **Voice and video calls.** A call starts with voice; the camera and screen sharing are a click away.
-- **A virtual meeting room.** Three or more people meet in the meeting room with HD video, screen sharing and a whiteboard on the wall. Walk in to join, walk out to leave. No links to send.
+- **A virtual meeting room.** Three or more people meet in the meeting room with HD video, screen sharing and a board to draw on together. Walk in to join, walk out to leave. No links to send.
 - **Status notes and waves.** Leave a line under your name ("Heads down until 3"), and wave hello without starting a call.
 - **A desk of your own.** Sit down once and you arrive at it every morning; teammates walking past see whose it is.
 - **Noise removal** keeps keyboards and barking dogs out of the call.
@@ -150,7 +150,7 @@ TinyFloor runs on Cloudflare: Workers for the sites and the API, Durable Objects
 | [`app-frontend`](app-frontend) | The app: the floor, calls, meetings and chat (Next.js, Phaser) |
 | [`marketing-frontend`](marketing-frontend) | The website at tinyfloor.com, in 18 languages (Next.js) |
 | [`worker-api`](worker-api) | Accounts, sign-in, offices, billing and files (Workers, D1) |
-| [`worker-realtime`](worker-realtime) | Each office's live floor: where everyone is, chat, desks, the whiteboard and calls (Durable Objects, Realtime SFU) |
+| [`worker-realtime`](worker-realtime) | Each office's live floor: where everyone is, chat, desks, the boards and calls (Durable Objects, Realtime SFU) |
 | [`shared-protocol`](shared-protocol) | Messages and data shared by the app and the workers |
 | [`web-shared`](web-shared) | Components, translations and art handling shared by both sites |
 | [`lab`](lab) | Tools that build the floors, the item atlas and the characters |

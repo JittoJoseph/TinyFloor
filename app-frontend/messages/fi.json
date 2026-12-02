@@ -140,7 +140,8 @@
     "settings": "Asetukset",
     "leaveCall": "Poistu puhelusta",
     "leaveMeeting": "Poistu kokouksesta",
-    "cameraRested": "Kamera pois, kun on hiljaista"
+    "cameraRested": "Kamera pois, kun on hiljaista",
+    "openBoard": "Avaa taulu"
   },
   "status": {
     "available": {
@@ -282,14 +283,67 @@
     "poke": "Tökkää",
     "onCall": "Puhelussa kanssasi"
   },
-  "whiteboard": {
-    "title": "Valkotaulu",
-    "penColor": "Kynän väri {color}",
-    "penSize": "Kynän koko {size}",
-    "eraser": "Pyyhekumi",
-    "clear": "Tyhjennä taulu",
-    "close": "Sulje valkotaulu",
-    "hint": "Kaikki huoneessa piirtävät samalle taululle. Paina Esc siirtyäksesi pois."
+  "board": {
+    "title": {
+      "office": "Toimiston taulu",
+      "meeting": "Kokouksen taulu",
+      "call": "Taulu"
+    },
+    "close": "Sulje taulu",
+    "status": {
+      "connecting": "Yhdistetään",
+      "offline": "Yhdistetään uudelleen",
+      "denied": "Tämä taulu ei ole sinulle auki",
+      "full": "Tämä taulu on täynnä"
+    },
+    "tools": {
+      "select": "Valitse",
+      "hand": "Liiku",
+      "pen": "Kynä",
+      "marker": "Korostuskynä",
+      "eraser": "Pyyhekumi",
+      "rect": "Suorakulmio",
+      "ellipse": "Ellipsi",
+      "arrow": "Nuoli",
+      "line": "Viiva",
+      "text": "Teksti",
+      "sticky": "Lappu"
+    },
+    "colors": {
+      "black": "Musta",
+      "grey": "Harmaa",
+      "red": "Punainen",
+      "orange": "Oranssi",
+      "yellow": "Keltainen",
+      "green": "Vihreä",
+      "blue": "Sininen",
+      "violet": "Violetti"
+    },
+    "sizes": {
+      "s": "Pieni",
+      "m": "Keskikokoinen",
+      "l": "Suuri",
+      "xl": "Erittäin suuri"
+    },
+    "fill": "Täyttö",
+    "front": "Tuo eteen",
+    "back": "Vie taakse",
+    "duplicate": "Monista",
+    "delete": "Poista",
+    "undo": "Kumoa",
+    "redo": "Tee uudelleen",
+    "zoomIn": "Lähennä",
+    "zoomOut": "Loitonna",
+    "actualSize": "Zoomaa 100 %:iin",
+    "fit": "Näytä kaikki",
+    "offer": "{name} on taululla",
+    "offerMany": "{name} ja {count, plural, one {# muu} other {# muuta}} ovat taululla",
+    "join": "Liity",
+    "notNow": "Ei nyt",
+    "done": "Sulje",
+    "empty": "Valitse työkalu alta ja aloita piirtäminen",
+    "shapes": "Muodot",
+    "here": "Tällä taululla"
   },
   "settings": {
     "title": "Asetukset",
@@ -370,7 +424,6 @@
   },
   "scene": {
     "meeting": "Palaveri",
-    "drawing": "Piirtää",
     "yourDesk": "Työpöytäsi",
     "claimDesk": "Varaa työpiste",
     "inMeetingUntil": "Kokouksessa {time} asti",

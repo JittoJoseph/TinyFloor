@@ -140,7 +140,8 @@
     "settings": "Settings",
     "leaveCall": "Leave call",
     "leaveMeeting": "Leave meeting",
-    "cameraRested": "Camera off while it's quiet"
+    "cameraRested": "Camera off while it's quiet",
+    "openBoard": "Open a board"
   },
   "status": {
     "available": {
@@ -282,14 +283,67 @@
     "poke": "Poke",
     "onCall": "On your call"
   },
-  "whiteboard": {
-    "title": "Whiteboard",
-    "penColor": "Pen colour {color}",
-    "penSize": "Pen size {size}",
-    "eraser": "Eraser",
-    "clear": "Clear the board",
-    "close": "Close the whiteboard",
-    "hint": "Everyone in the room draws on the same board. Press Esc to step away."
+  "board": {
+    "title": {
+      "office": "Office board",
+      "meeting": "Meeting board",
+      "call": "Board"
+    },
+    "close": "Close the board",
+    "status": {
+      "connecting": "Connecting",
+      "offline": "Reconnecting",
+      "denied": "This board isn't open to you",
+      "full": "This board is full"
+    },
+    "tools": {
+      "select": "Select",
+      "hand": "Move around",
+      "pen": "Pen",
+      "marker": "Highlighter",
+      "eraser": "Eraser",
+      "rect": "Rectangle",
+      "ellipse": "Ellipse",
+      "arrow": "Arrow",
+      "line": "Line",
+      "text": "Text",
+      "sticky": "Note"
+    },
+    "colors": {
+      "black": "Black",
+      "grey": "Grey",
+      "red": "Red",
+      "orange": "Orange",
+      "yellow": "Yellow",
+      "green": "Green",
+      "blue": "Blue",
+      "violet": "Violet"
+    },
+    "sizes": {
+      "s": "Small",
+      "m": "Medium",
+      "l": "Large",
+      "xl": "Extra large"
+    },
+    "fill": "Fill",
+    "front": "Bring to front",
+    "back": "Send to back",
+    "duplicate": "Duplicate",
+    "delete": "Delete",
+    "undo": "Undo",
+    "redo": "Redo",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "actualSize": "Zoom to 100%",
+    "fit": "Show everything",
+    "offer": "{name} is on the board",
+    "offerMany": "{name} and {count, plural, one {# other} other {# others}} are on the board",
+    "join": "Join",
+    "notNow": "Not now",
+    "done": "Close",
+    "empty": "Pick a tool below and start drawing",
+    "shapes": "Shapes",
+    "here": "On this board"
   },
   "settings": {
     "title": "Settings",
@@ -370,7 +424,6 @@
   },
   "scene": {
     "meeting": "Meeting",
-    "drawing": "Drawing",
     "yourDesk": "Your desk",
     "claimDesk": "Claim desk",
     "inMeetingUntil": "In a meeting until {time}",

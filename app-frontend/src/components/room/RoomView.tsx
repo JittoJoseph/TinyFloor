@@ -10,7 +10,8 @@ import ControlBar from "@/components/ControlBar";
 import { Joystick } from "./Joystick";
 import ProximityOverlay from "@/components/ProximityOverlay";
 import CallOverlay from "@/components/CallOverlay";
-import WhiteboardOverlay from "@/components/WhiteboardOverlay";
+import BoardHost from "@/board/BoardHost";
+import { BoardOffer } from "@/board/BoardOffer";
 import { MeetingAudio } from "@/components/meetings/MeetingAudio";
 import { MeetingMini } from "@/components/meetings/MeetingMini";
 import { PipHost } from "@/components/calls/PipHost";
@@ -186,7 +187,8 @@ export function RoomView({ user, ticketFor, onInvite, inviteChip = false, leaveH
       <MeetingMini />
       <PipHost />
       <MeetingAudio />
-      <WhiteboardOverlay />
+      <BoardOffer />
+      <BoardHost />
       <DeskPanel />
       <SettleIn demo={demo} />
 

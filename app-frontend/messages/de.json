@@ -140,7 +140,8 @@
     "settings": "Einstellungen",
     "leaveCall": "Anruf verlassen",
     "leaveMeeting": "Meeting verlassen",
-    "cameraRested": "Kamera aus, solange es ruhig ist"
+    "cameraRested": "Kamera aus, solange es ruhig ist",
+    "openBoard": "Board öffnen"
   },
   "status": {
     "available": {
@@ -282,14 +283,67 @@
     "poke": "Anstupsen",
     "onCall": "Im Gespräch mit dir"
   },
-  "whiteboard": {
-    "title": "Whiteboard",
-    "penColor": "Stiftfarbe {color}",
-    "penSize": "Stiftgröße {size}",
-    "eraser": "Radiergummi",
-    "clear": "Tafel leeren",
-    "close": "Whiteboard schließen",
-    "hint": "Alle im Raum zeichnen auf derselben Tafel. Drück Esc, um zurückzutreten."
+  "board": {
+    "title": {
+      "office": "Büro-Board",
+      "meeting": "Meeting-Board",
+      "call": "Board"
+    },
+    "close": "Board schließen",
+    "status": {
+      "connecting": "Verbinden",
+      "offline": "Verbindung wird wiederhergestellt",
+      "denied": "Dieses Board ist für dich nicht offen",
+      "full": "Dieses Board ist voll"
+    },
+    "tools": {
+      "select": "Auswählen",
+      "hand": "Bewegen",
+      "pen": "Stift",
+      "marker": "Textmarker",
+      "eraser": "Radierer",
+      "rect": "Rechteck",
+      "ellipse": "Ellipse",
+      "arrow": "Pfeil",
+      "line": "Linie",
+      "text": "Text",
+      "sticky": "Notiz"
+    },
+    "colors": {
+      "black": "Schwarz",
+      "grey": "Grau",
+      "red": "Rot",
+      "orange": "Orange",
+      "yellow": "Gelb",
+      "green": "Grün",
+      "blue": "Blau",
+      "violet": "Violett"
+    },
+    "sizes": {
+      "s": "Klein",
+      "m": "Mittel",
+      "l": "Groß",
+      "xl": "Sehr groß"
+    },
+    "fill": "Füllung",
+    "front": "Nach vorne",
+    "back": "Nach hinten",
+    "duplicate": "Duplizieren",
+    "delete": "Löschen",
+    "undo": "Rückgängig",
+    "redo": "Wiederholen",
+    "zoomIn": "Vergrößern",
+    "zoomOut": "Verkleinern",
+    "actualSize": "Auf 100 % zoomen",
+    "fit": "Alles zeigen",
+    "offer": "{name} ist am Board",
+    "offerMany": "{name} und {count, plural, one {# weitere Person} other {# weitere}} sind am Board",
+    "join": "Beitreten",
+    "notNow": "Nicht jetzt",
+    "done": "Schließen",
+    "empty": "Wähl unten ein Werkzeug und leg los",
+    "shapes": "Formen",
+    "here": "Auf diesem Board"
   },
   "settings": {
     "title": "Einstellungen",
@@ -370,7 +424,6 @@
   },
   "scene": {
     "meeting": "Meeting",
-    "drawing": "Zeichnet",
     "yourDesk": "Dein Schreibtisch",
     "claimDesk": "Platz beanspruchen",
     "inMeetingUntil": "In einem Meeting bis {time}",

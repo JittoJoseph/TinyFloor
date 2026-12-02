@@ -140,7 +140,8 @@
     "settings": "Ustawienia",
     "leaveCall": "Opuść rozmowę",
     "leaveMeeting": "Opuść spotkanie",
-    "cameraRested": "Kamera wyłączona, gdy jest cicho"
+    "cameraRested": "Kamera wyłączona, gdy jest cicho",
+    "openBoard": "Otwórz tablicę"
   },
   "status": {
     "available": {
@@ -282,14 +283,67 @@
     "poke": "Zaczep",
     "onCall": "Rozmawiacie"
   },
-  "whiteboard": {
-    "title": "Tablica",
-    "penColor": "Kolor pisaka {color}",
-    "penSize": "Rozmiar pisaka {size}",
-    "eraser": "Gumka",
-    "clear": "Wyczyść tablicę",
+  "board": {
+    "title": {
+      "office": "Tablica biura",
+      "meeting": "Tablica spotkania",
+      "call": "Tablica"
+    },
     "close": "Zamknij tablicę",
-    "hint": "Wszyscy w pokoju rysują na tej samej tablicy. Naciśnij Esc, aby się odsunąć."
+    "status": {
+      "connecting": "Łączenie",
+      "offline": "Ponowne łączenie",
+      "denied": "Ta tablica nie jest dla ciebie otwarta",
+      "full": "Ta tablica jest pełna"
+    },
+    "tools": {
+      "select": "Zaznacz",
+      "hand": "Przesuwaj",
+      "pen": "Pióro",
+      "marker": "Zakreślacz",
+      "eraser": "Gumka",
+      "rect": "Prostokąt",
+      "ellipse": "Elipsa",
+      "arrow": "Strzałka",
+      "line": "Linia",
+      "text": "Tekst",
+      "sticky": "Notatka"
+    },
+    "colors": {
+      "black": "Czarny",
+      "grey": "Szary",
+      "red": "Czerwony",
+      "orange": "Pomarańczowy",
+      "yellow": "Żółty",
+      "green": "Zielony",
+      "blue": "Niebieski",
+      "violet": "Fioletowy"
+    },
+    "sizes": {
+      "s": "Mały",
+      "m": "Średni",
+      "l": "Duży",
+      "xl": "Bardzo duży"
+    },
+    "fill": "Wypełnienie",
+    "front": "Na wierzch",
+    "back": "Na spód",
+    "duplicate": "Duplikuj",
+    "delete": "Usuń",
+    "undo": "Cofnij",
+    "redo": "Ponów",
+    "zoomIn": "Powiększ",
+    "zoomOut": "Pomniejsz",
+    "actualSize": "Powiększ do 100%",
+    "fit": "Pokaż wszystko",
+    "offer": "{name} jest przy tablicy",
+    "offerMany": "{name} i {count, plural, one {# inna osoba} few {# inne osoby} many {# innych osób} other {# innych}} są przy tablicy",
+    "join": "Dołącz",
+    "notNow": "Nie teraz",
+    "done": "Zamknij",
+    "empty": "Wybierz narzędzie poniżej i zacznij rysować",
+    "shapes": "Kształty",
+    "here": "Na tej tablicy"
   },
   "settings": {
     "title": "Ustawienia",
@@ -370,7 +424,6 @@
   },
   "scene": {
     "meeting": "Spotkanie",
-    "drawing": "Rysuje",
     "yourDesk": "Twoje biurko",
     "claimDesk": "Zajmij biurko",
     "inMeetingUntil": "Na spotkaniu do {time}",

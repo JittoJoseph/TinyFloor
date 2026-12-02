@@ -1,6 +1,6 @@
 import { decorateState } from "./decorate";
 import { callManager } from "./CallManager";
-import { whiteboard } from "./WhiteboardManager";
+import { boards } from "./boards";
 import { characterCreatorShown } from "@/components/character/creatorOpen";
 
 /**
@@ -12,7 +12,7 @@ import { characterCreatorShown } from "@/components/character/creatorOpen";
 export function busyNow(): boolean {
   if (typeof document === "undefined") return true;
   if (decorateState().desk || characterCreatorShown()) return true;
-  if (whiteboard.getSnapshot().open) return true;
+  if (boards.getSnapshot().open) return true;
   const call = callManager.getSnapshot();
   if (call.peers.length > 0 || call.meeting) return true;
   return !!document.querySelector("[aria-modal=true]");

@@ -102,20 +102,4 @@ describe("usage totals", () => {
       timeout: 5000,
     });
   }, 20_000);
-
-  it("forgets a deleted room's whiteboard", async () => {
-    const room = uniqueRoom();
-    const ava = await Client.open(room);
-    await ava.next("welcome");
-    ava.send({ t: "board_draw", id: "s1", color: "#000000", size: 2, erase: false, points: [1, 2, 3, 4] });
-    await settle();
-
-    await exports.RealtimeAdmin.forgetOffice(room);
-    await ava.closed();
-
-    const ben = await Client.open(room);
-    await ben.next("welcome");
-    ben.send({ t: "board_sync" });
-    expect((await ben.next("board_state")).strokes).toEqual([]);
-  }, 20_000);
 });

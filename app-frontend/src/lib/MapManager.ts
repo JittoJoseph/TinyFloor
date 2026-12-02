@@ -251,12 +251,6 @@ export class MapManager {
     return table && { name: "table", ...table };
   }
 
-  /** The whiteboard's place on the wall. */
-  getWhiteboard(): MapAnchor | undefined {
-    const board = FLOOR.anchors.whiteboard;
-    return board && { name: "whiteboard", ...board };
-  }
-
   getNavGrid(): NavGrid {
     return this.nav;
   }

@@ -140,7 +140,8 @@
     "settings": "Configurações",
     "leaveCall": "Sair da chamada",
     "leaveMeeting": "Sair da reunião",
-    "cameraRested": "Câmera desligada enquanto está quieto"
+    "cameraRested": "Câmera desligada enquanto está quieto",
+    "openBoard": "Abrir um quadro"
   },
   "status": {
     "available": {
@@ -282,14 +283,67 @@
     "poke": "Cutucar",
     "onCall": "Em chamada com você"
   },
-  "whiteboard": {
-    "title": "Quadro branco",
-    "penColor": "Cor da caneta {color}",
-    "penSize": "Tamanho da caneta {size}",
-    "eraser": "Borracha",
-    "clear": "Limpar o quadro",
-    "close": "Fechar o quadro branco",
-    "hint": "Todos na sala desenham no mesmo quadro. Pressione Esc para sair."
+  "board": {
+    "title": {
+      "office": "Quadro do escritório",
+      "meeting": "Quadro da reunião",
+      "call": "Quadro"
+    },
+    "close": "Fechar o quadro",
+    "status": {
+      "connecting": "Conectando",
+      "offline": "Reconectando",
+      "denied": "Este quadro não está aberto para você",
+      "full": "Este quadro está cheio"
+    },
+    "tools": {
+      "select": "Selecionar",
+      "hand": "Mover-se",
+      "pen": "Caneta",
+      "marker": "Marca-texto",
+      "eraser": "Borracha",
+      "rect": "Retângulo",
+      "ellipse": "Elipse",
+      "arrow": "Seta",
+      "line": "Linha",
+      "text": "Texto",
+      "sticky": "Nota"
+    },
+    "colors": {
+      "black": "Preto",
+      "grey": "Cinza",
+      "red": "Vermelho",
+      "orange": "Laranja",
+      "yellow": "Amarelo",
+      "green": "Verde",
+      "blue": "Azul",
+      "violet": "Violeta"
+    },
+    "sizes": {
+      "s": "Pequeno",
+      "m": "Médio",
+      "l": "Grande",
+      "xl": "Muito grande"
+    },
+    "fill": "Preenchimento",
+    "front": "Trazer para a frente",
+    "back": "Enviar para trás",
+    "duplicate": "Duplicar",
+    "delete": "Excluir",
+    "undo": "Desfazer",
+    "redo": "Refazer",
+    "zoomIn": "Aumentar zoom",
+    "zoomOut": "Diminuir zoom",
+    "actualSize": "Zoom em 100%",
+    "fit": "Mostrar tudo",
+    "offer": "{name} está no quadro",
+    "offerMany": "{name} e {count, plural, one {mais # pessoa} other {mais #}} estão no quadro",
+    "join": "Entrar",
+    "notNow": "Agora não",
+    "done": "Fechar",
+    "empty": "Escolha uma ferramenta abaixo e comece a desenhar",
+    "shapes": "Formas",
+    "here": "Neste quadro"
   },
   "settings": {
     "title": "Configurações",
@@ -370,7 +424,6 @@
   },
   "scene": {
     "meeting": "Reunião",
-    "drawing": "Desenhando",
     "yourDesk": "Sua mesa",
     "claimDesk": "Reservar mesa",
     "inMeetingUntil": "Em reunião até {time}",

@@ -46,7 +46,6 @@ const PhaserGame: React.FC<PhaserGameProps> = ({
   const applySceneText = useEffectEvent(() =>
     setSceneText({
       meeting: t("meeting"),
-      drawing: t("drawing"),
       yourDesk: t("yourDesk"),
       claimDesk: t("claimDesk"),
       claimTitle: tDesk("claimTitle"),

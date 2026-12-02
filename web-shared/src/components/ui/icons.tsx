@@ -132,6 +132,21 @@ import {
   InboxIcon,
   Clock01Icon,
   Calendar03Icon,
+  Cursor02Icon,
+  HandGrabIcon,
+  PencilIcon,
+  HighlighterIcon,
+  SquareIcon,
+  CircleIcon,
+  ArrowMoveUpRightIcon,
+  LineIcon,
+  TextIcon,
+  StickyNote01Icon,
+  FitToScreenIcon,
+  BringToFrontIcon,
+  SendToBackIcon,
+  WhiteboardIcon,
+  ShapesIcon,
 } from "@hugeicons/core-free-icons";
 
 /*
@@ -301,3 +316,20 @@ export const Volume2 = icon(VolumeHighIcon, "Volume2");
 export const VolumeX = icon(VolumeMute01Icon, "VolumeX");
 export const X = icon(Cancel01Icon, "X");
 export const Zap = icon(ZapIcon, "Zap");
+
+/* The whiteboard's tools (app-frontend board/). */
+export const BoardSelect = icon(Cursor02Icon, "BoardSelect");
+export const BoardHand = icon(HandGrabIcon, "BoardHand");
+export const BoardPen = icon(PencilIcon, "BoardPen");
+export const BoardMarker = icon(HighlighterIcon, "BoardMarker");
+export const BoardRect = icon(SquareIcon, "BoardRect");
+export const BoardEllipse = icon(CircleIcon, "BoardEllipse");
+export const BoardArrow = icon(ArrowMoveUpRightIcon, "BoardArrow");
+export const BoardLine = icon(LineIcon, "BoardLine");
+export const BoardText = icon(TextIcon, "BoardText");
+export const BoardNote = icon(StickyNote01Icon, "BoardNote");
+export const FitScreen = icon(FitToScreenIcon, "FitScreen");
+export const BringFront = icon(BringToFrontIcon, "BringFront");
+export const SendBack = icon(SendToBackIcon, "SendBack");
+export const Whiteboard = icon(WhiteboardIcon, "Whiteboard");
+export const Shapes = icon(ShapesIcon, "Shapes");

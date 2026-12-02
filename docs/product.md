@@ -323,7 +323,8 @@ missing features on the map.
 - **The whiteboard has one shape everywhere (2:1).** Points are fractions of
   the board, and the drawing view used to fill the screen, so a circle drawn
   on a laptop was an oval on a phone and on the wall. The view now keeps the
-  board's shape, and the wall shows it the same.
+  board's shape, and the wall shows it the same. (Replaced on 3 December by
+  boards without edges; see Boards.)
 - **A sketch going on is visible across the room**: while someone else draws,
   the board carries "Drawing · Riley", like the meeting table's tag. Its frame
   lightens when you're close, instead of an orange outline.
@@ -575,6 +576,92 @@ time, where they're done: no tour, no modal, nothing to read first.
   pointer. Kept in the browser per person (`tf:settle:<id>`): walking, your
   look and saying hi are yours everywhere, a desk and inviting are per office.
   A demo guest who signs up keeps their id, so what they did there is done.
+
+## Boards (3 December)
+
+The gray panel on the meeting room's wall, which could only take ink, is
+gone. Boards are now a proper whiteboard: pen, highlighter, eraser,
+rectangles, ellipses, arrows, lines, text and notes, on a board without
+edges, with select, move, resize, undo, copy and paste.
+
+- **The whiteboards on the walls are the boards.** The asset pack's own
+  whiteboard (board-chart) is what you walk up to; every one on the floor
+  opens the office's one board, so two people at one and three at the other
+  draw together. Walking up and pressing E, or pressing it from anywhere,
+  opens it (a board behind desks is walked to as near as the floor allows),
+  and the board grows out of the one on the wall, and shrinks back into it
+  on closing (a transform, run by the browser off the page's thread, so it
+  stays smooth while the board sets up). While anyone else is at it, the
+  boards on the wall have a green outline: in use, seen from across the room
+  (it was a "Drawing · Riley" tag under each, which read as clutter).
+- **Tools that say what they are.** Light, like the board, whatever the app's
+  theme: one toolbar along the bottom (select, hand, pen, highlighter,
+  eraser, shapes in one menu, text, note), each named with its key on
+  hover; colours and sizes just above it for the tool in hand or what's
+  selected; a small bar over a selection (duplicate, front, back, delete);
+  Close at the top left, undo bottom left, zoom bottom right. Who else is at
+  the board is at the top right, overlapping faces, each ringed in the same
+  colour as their pointer; pressed, their names. An empty board says where
+  to start; a board with something on it opens framed to show it. On a phone
+  the hand goes (two fingers move the board) and undo sits by Close.
+- **One outline for anything you can use.** Chairs, boards: the same orange
+  outline when you're near enough or point at it (lib/floorOutline).
+- **Calls and meetings have their own.** In a call or a meeting, the dock has
+  a Board key. Opening it pulls nobody in: the others see who's on it and a
+  Join, as with an activity in a voice channel. The call's people sit in a
+  column beside the board, two large pictures for a one-on-one. Two people
+  share one board across their calls; a meeting's board is cleared when the
+  meeting ends.
+- **Each board is its own Durable Object** (worker-realtime board.ts), apart
+  from the room, so a crowd drawing never holds up walking, calls or chat.
+  The room only hands out a minute-long ticket and shows who's at which
+  board. Shapes are rows in the board's SQLite, written once a stroke is
+  finished; points of a stroke being drawn go to the others as they come,
+  every 50 ms, and are never stored.
+- **Changes show at once and can't conflict for long.** Your change applies
+  on your screen first and is sent in a batch; the board applies changes in
+  the order they reach it, and yours are put back on top of anyone's that
+  land first, so every screen ends up the same. Shapes live in tldraw's
+  record store (MIT, @tldraw/store); the editor, the renderer and the sync
+  are ours, on the same model as tldraw's own sync:
+  - the board counts a clock and remembers deletions, so a page coming back,
+    or opening a board this browser has a copy of, is sent only what changed
+    since (the whole board only when it's been too long);
+  - a change the board can't keep comes back to its sender as the board has
+    it, so nothing lingers on one screen;
+  - others' changes are taken in once a frame however many arrive;
+  - alone at a board, changes go every 0.6 s (with others, every 50 ms) and
+    strokes being drawn aren't sent at all; whatever's waiting goes when the
+    tab is hidden or the board closes;
+  - a push stays under 400 KB (a connection takes 1 MB).
+- **Strokes are packed**: the first point as 32-bit floats, each after as a
+  16-bit step from the point as it reads back (so rounding never adds up),
+  about 2.3 times smaller than JSON; within 0.01 px over 1,500 points. A
+  stylus's own pressure is kept and draws the line. Stacking order is a
+  fractional index (@tldraw/utils, MIT), ties broken by id, so shapes added
+  at the same moment stack the same on every screen.
+- **A tab in the background still sends.** The store tells its listeners
+  once a frame, and a hidden tab has no frames: a change made just before
+  switching away stayed in the tab, unsent, and a closed tab lost it. Every
+  change now sets the next batch going, and the batch takes what the store
+  has, frames or not.
+- **What's kept, and for how long.** An office's board stays as long as the
+  office; a meeting's goes when the meeting ends; a call's goes after 90 days
+  nobody opens it; the demo office's is wiped once nobody is at it. The old
+  whiteboard's strokes (in each room's own storage) were deleted on 3
+  December.
+- **The pointer that starts something finishes it.** A second pointer (a
+  mouse resting on the board while a pen draws) used to join the stroke.
+- **Fast however much is drawn.** Finished shapes are painted into tiles
+  that are kept, so moving round the board only lays tiles out again, and a
+  change repaints only the tiles it touches; what's moving is on a layer
+  above. Measured on a board with 4,000 long scribbles all in view: panning
+  takes 0.5 ms a frame against about 50 ms to paint every stroke each frame;
+  opening it fills in over a few seconds at about 8 ms a frame (median)
+  instead of freezing. A stroke is thinned to the points that matter when the
+  pen lifts (a third of a pixel from the line drawn).
+- **Desk owners' names open on hover too**, pointing at their chair or the
+  face on the desk, as they do when you walk up.
 
 ## Small decisions worth remembering
 

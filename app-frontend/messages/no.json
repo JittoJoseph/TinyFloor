@@ -140,7 +140,8 @@
     "settings": "Innstillinger",
     "leaveCall": "Forlat samtalen",
     "leaveMeeting": "Forlat møtet",
-    "cameraRested": "Kamera av mens det er stille"
+    "cameraRested": "Kamera av mens det er stille",
+    "openBoard": "Åpne en tavle"
   },
   "status": {
     "available": {
@@ -282,14 +283,67 @@
     "poke": "Prikk",
     "onCall": "I samtale med deg"
   },
-  "whiteboard": {
-    "title": "Tavle",
-    "penColor": "Pennfarge {color}",
-    "penSize": "Pennstørrelse {size}",
-    "eraser": "Viskelær",
-    "clear": "Tøm tavlen",
+  "board": {
+    "title": {
+      "office": "Kontortavle",
+      "meeting": "Møtetavle",
+      "call": "Tavle"
+    },
     "close": "Lukk tavlen",
-    "hint": "Alle i rommet tegner på samme tavle. Trykk på Esc for å gå bort."
+    "status": {
+      "connecting": "Kobler til",
+      "offline": "Kobler til igjen",
+      "denied": "Denne tavlen er ikke åpen for deg",
+      "full": "Denne tavlen er full"
+    },
+    "tools": {
+      "select": "Velg",
+      "hand": "Flytt rundt",
+      "pen": "Penn",
+      "marker": "Merkepenn",
+      "eraser": "Viskelær",
+      "rect": "Rektangel",
+      "ellipse": "Ellipse",
+      "arrow": "Pil",
+      "line": "Linje",
+      "text": "Tekst",
+      "sticky": "Lapp"
+    },
+    "colors": {
+      "black": "Svart",
+      "grey": "Grå",
+      "red": "Rød",
+      "orange": "Oransje",
+      "yellow": "Gul",
+      "green": "Grønn",
+      "blue": "Blå",
+      "violet": "Lilla"
+    },
+    "sizes": {
+      "s": "Liten",
+      "m": "Middels",
+      "l": "Stor",
+      "xl": "Ekstra stor"
+    },
+    "fill": "Fyll",
+    "front": "Flytt fremst",
+    "back": "Flytt bakerst",
+    "duplicate": "Dupliser",
+    "delete": "Slett",
+    "undo": "Angre",
+    "redo": "Gjør om",
+    "zoomIn": "Zoom inn",
+    "zoomOut": "Zoom ut",
+    "actualSize": "Zoom til 100 %",
+    "fit": "Vis alt",
+    "offer": "{name} er på tavlen",
+    "offerMany": "{name} og {count, plural, one {# til} other {# til}} er på tavlen",
+    "join": "Bli med",
+    "notNow": "Ikke nå",
+    "done": "Lukk",
+    "empty": "Velg et verktøy nedenfor og begynn å tegne",
+    "shapes": "Former",
+    "here": "På denne tavlen"
   },
   "settings": {
     "title": "Innstillinger",
@@ -370,7 +424,6 @@
   },
   "scene": {
     "meeting": "Møte",
-    "drawing": "Tegner",
     "yourDesk": "Pulten din",
     "claimDesk": "Ta pult",
     "inMeetingUntil": "I møte til {time}",

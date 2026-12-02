@@ -14,7 +14,6 @@ export function MapRender() {
     (async () => {
       const Phaser = await import("phaser");
       const { MapManager } = await import("@/lib/MapManager");
-      const { WhiteboardObject } = await import("@/lib/WhiteboardObject");
       if (cancelled) return;
       class Render extends Phaser.Scene {
         map!: InstanceType<typeof MapManager>;
@@ -27,9 +26,6 @@ export function MapRender() {
         }
         create() {
           this.map.create();
-          const nobody = this.add.sprite(-9999, -9999, "__DEFAULT").setVisible(false);
-          const board = this.map.getWhiteboard();
-          if (board) new WhiteboardObject(this, nobody, board, () => {}, () => undefined);
           this.cameras.main.setZoom(1).centerOn(this.map.getMapWidth() / 2, this.map.getMapHeight() / 2);
           // Draw a frame, then hand the picture out as a PNG.
           this.time.delayedCall(300, () =>

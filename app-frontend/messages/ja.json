@@ -140,7 +140,8 @@
     "settings": "設定",
     "leaveCall": "通話から退出",
     "leaveMeeting": "ミーティングを退出",
-    "cameraRested": "静かな間はカメラをオフ"
+    "cameraRested": "静かな間はカメラをオフ",
+    "openBoard": "ボードを開く"
   },
   "status": {
     "available": {
@@ -282,14 +283,67 @@
     "poke": "つつく",
     "onCall": "あなたと通話中"
   },
-  "whiteboard": {
-    "title": "ホワイトボード",
-    "penColor": "ペンの色 {color}",
-    "penSize": "ペンの太さ {size}",
-    "eraser": "消しゴム",
-    "clear": "ボードをクリア",
-    "close": "ホワイトボードを閉じる",
-    "hint": "ルームの全員が同じボードに描きます。Esc キーで離れます。"
+  "board": {
+    "title": {
+      "office": "オフィスのボード",
+      "meeting": "ミーティングのボード",
+      "call": "ボード"
+    },
+    "close": "ボードを閉じる",
+    "status": {
+      "connecting": "接続中",
+      "offline": "再接続中",
+      "denied": "このボードは開けません",
+      "full": "このボードは満員です"
+    },
+    "tools": {
+      "select": "選択",
+      "hand": "移動",
+      "pen": "ペン",
+      "marker": "蛍光ペン",
+      "eraser": "消しゴム",
+      "rect": "四角形",
+      "ellipse": "楕円",
+      "arrow": "矢印",
+      "line": "線",
+      "text": "テキスト",
+      "sticky": "付箋"
+    },
+    "colors": {
+      "black": "黒",
+      "grey": "グレー",
+      "red": "赤",
+      "orange": "オレンジ",
+      "yellow": "黄",
+      "green": "緑",
+      "blue": "青",
+      "violet": "紫"
+    },
+    "sizes": {
+      "s": "小",
+      "m": "中",
+      "l": "大",
+      "xl": "特大"
+    },
+    "fill": "塗りつぶし",
+    "front": "最前面へ",
+    "back": "最背面へ",
+    "duplicate": "複製",
+    "delete": "削除",
+    "undo": "元に戻す",
+    "redo": "やり直す",
+    "zoomIn": "拡大",
+    "zoomOut": "縮小",
+    "actualSize": "100%に拡大",
+    "fit": "全体を表示",
+    "offer": "{name}さんがボードを使っています",
+    "offerMany": "{name}さんほか{count}人がボードを使っています",
+    "join": "参加",
+    "notNow": "今はしない",
+    "done": "閉じる",
+    "empty": "下のツールを選んで描き始めましょう",
+    "shapes": "図形",
+    "here": "このボードにいる人"
   },
   "settings": {
     "title": "設定",
@@ -370,7 +424,6 @@
   },
   "scene": {
     "meeting": "会議",
-    "drawing": "描画中",
     "yourDesk": "あなたのデスク",
     "claimDesk": "デスクを確保",
     "inMeetingUntil": "{time}まで会議中",

@@ -9,12 +9,11 @@ const TOO_MANY_MESSAGES_PAUSE_MS = 30_000;
  * media and the call report belong to the connection that dropped (the
  * meeting is joined again and the call reported again on welcome).
  */
-const DROPPED_OFFLINE = new Set<ClientMessage["t"]>(["move", "walk_to", "sfu", "speaking", "call_usage", "board_draw"]);
+const DROPPED_OFFLINE = new Set<ClientMessage["t"]>(["move", "walk_to", "sfu", "speaking", "call_usage"]);
 /**
  * Held while the connection is down, at most this many (the newest): sent all
  * at once on reconnecting, a long backlog would run past the room's limits and
- * get the new connection closed. Strokes drawn meanwhile aren't held at all:
- * the board is read again from the room on its welcome (whiteboard.sync).
+ * get the new connection closed.
  */
 const MOST_HELD = 30;
 /** Longer than this for a ticket, and it's tried again: a request stalled by a network change never answers. */
@@ -54,6 +53,10 @@ export class RoomSocket {
   private stopHints?: () => void;
   /** Welcomed once: from then on a connection is a return, not an arrival. */
   private welcomed = false;
+  /** The realtime host the room is on: its boards are there too (board/sync.ts). */
+  origin: string | null = null;
+  /** Which room this is, as its address: what a board this browser keeps a copy of is filed under (board/cache.ts). */
+  roomUrl: string | null = null;
 
   constructor(
     private readonly ticketFor: () => Promise<RoomTicket>,
@@ -125,6 +128,8 @@ export class RoomSocket {
     // Arriving, the room seats you at your desk if you have one (docs/product.md); until
     // a welcome, even a retried connection is still the arrival.
     const { x, y } = this.spawn();
+    this.origin = new URL(ticket.url).origin;
+    this.roomUrl = ticket.url;
     const url = `${ticket.url}?ticket=${encodeURIComponent(ticket.ticket)}&x=${x}&y=${y}${this.welcomed ? "" : "&arrive=1"}`;
     const ws = new WebSocket(url);
     this.ws = ws;

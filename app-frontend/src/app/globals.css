@@ -129,6 +129,8 @@
   white-space: nowrap;
   font: 500 9.5px/1 Geist, ui-sans-serif, system-ui, sans-serif;
   letter-spacing: -0.005em;
+  /* Pointed at, it opens to the name, as walking up does. */
+  pointer-events: auto;
   will-change: transform;
   -webkit-font-smoothing: antialiased;
 }
@@ -170,7 +172,8 @@
     opacity 180ms ease-out;
 }
 
-.desk-plate[data-open] .desk-plate-name {
+.desk-plate[data-open] .desk-plate-name,
+.desk-plate:hover .desk-plate-name {
   max-width: 110px;
   margin: 0 4px 0 3px;
   opacity: 1;

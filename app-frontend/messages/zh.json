@@ -140,7 +140,8 @@
     "settings": "设置",
     "leaveCall": "退出通话",
     "leaveMeeting": "离开会议",
-    "cameraRested": "安静时摄像头已关闭"
+    "cameraRested": "安静时摄像头已关闭",
+    "openBoard": "打开白板"
   },
   "status": {
     "available": {
@@ -282,14 +283,67 @@
     "poke": "戳一下",
     "onCall": "正在与你通话"
   },
-  "whiteboard": {
-    "title": "白板",
-    "penColor": "画笔颜色 {color}",
-    "penSize": "画笔粗细 {size}",
-    "eraser": "橡皮擦",
-    "clear": "清空白板",
+  "board": {
+    "title": {
+      "office": "办公室白板",
+      "meeting": "会议白板",
+      "call": "白板"
+    },
     "close": "关闭白板",
-    "hint": "房间里的所有人都在同一块白板上画画。按 Esc 离开。"
+    "status": {
+      "connecting": "正在连接",
+      "offline": "正在重新连接",
+      "denied": "这块白板不对你开放",
+      "full": "这块白板已满"
+    },
+    "tools": {
+      "select": "选择",
+      "hand": "移动",
+      "pen": "画笔",
+      "marker": "荧光笔",
+      "eraser": "橡皮擦",
+      "rect": "矩形",
+      "ellipse": "椭圆",
+      "arrow": "箭头",
+      "line": "直线",
+      "text": "文本",
+      "sticky": "便签"
+    },
+    "colors": {
+      "black": "黑色",
+      "grey": "灰色",
+      "red": "红色",
+      "orange": "橙色",
+      "yellow": "黄色",
+      "green": "绿色",
+      "blue": "蓝色",
+      "violet": "紫色"
+    },
+    "sizes": {
+      "s": "小",
+      "m": "中",
+      "l": "大",
+      "xl": "特大"
+    },
+    "fill": "填充",
+    "front": "置于顶层",
+    "back": "置于底层",
+    "duplicate": "复制一份",
+    "delete": "删除",
+    "undo": "撤销",
+    "redo": "重做",
+    "zoomIn": "放大",
+    "zoomOut": "缩小",
+    "actualSize": "缩放到 100%",
+    "fit": "显示全部",
+    "offer": "{name} 正在使用白板",
+    "offerMany": "{name} 和另外 {count} 人正在使用白板",
+    "join": "加入",
+    "notNow": "暂不",
+    "done": "关闭",
+    "empty": "在下方选择工具，开始绘画",
+    "shapes": "形状",
+    "here": "在这块白板上"
   },
   "settings": {
     "title": "设置",
@@ -370,7 +424,6 @@
   },
   "scene": {
     "meeting": "会议",
-    "drawing": "正在绘制",
     "yourDesk": "你的工位",
     "claimDesk": "认领工位",
     "inMeetingUntil": "会议中，到 {time}",

@@ -140,7 +140,8 @@
     "settings": "הגדרות",
     "leaveCall": "יציאה מהשיחה",
     "leaveMeeting": "יציאה מהפגישה",
-    "cameraRested": "המצלמה כבויה כל עוד שקט"
+    "cameraRested": "המצלמה כבויה כל עוד שקט",
+    "openBoard": "פתיחת לוח"
   },
   "status": {
     "available": {
@@ -282,14 +283,67 @@
     "poke": "נדנוד",
     "onCall": "בשיחה איתך"
   },
-  "whiteboard": {
-    "title": "לוח לבן",
-    "penColor": "צבע העט {color}",
-    "penSize": "עובי העט {size}",
-    "eraser": "מחק",
-    "clear": "ניקוי הלוח",
+  "board": {
+    "title": {
+      "office": "לוח המשרד",
+      "meeting": "לוח הפגישה",
+      "call": "לוח"
+    },
     "close": "סגירת הלוח",
-    "hint": "כל מי שבחדר מצייר על אותו לוח. אפשר ללחוץ על Esc כדי להתרחק."
+    "status": {
+      "connecting": "מתחבר",
+      "offline": "מתחבר מחדש",
+      "denied": "הלוח הזה לא פתוח עבורך",
+      "full": "הלוח הזה מלא"
+    },
+    "tools": {
+      "select": "בחירה",
+      "hand": "תזוזה",
+      "pen": "עט",
+      "marker": "מרקר",
+      "eraser": "מחק",
+      "rect": "מלבן",
+      "ellipse": "אליפסה",
+      "arrow": "חץ",
+      "line": "קו",
+      "text": "טקסט",
+      "sticky": "פתק"
+    },
+    "colors": {
+      "black": "שחור",
+      "grey": "אפור",
+      "red": "אדום",
+      "orange": "כתום",
+      "yellow": "צהוב",
+      "green": "ירוק",
+      "blue": "כחול",
+      "violet": "סגול"
+    },
+    "sizes": {
+      "s": "קטן",
+      "m": "בינוני",
+      "l": "גדול",
+      "xl": "גדול מאוד"
+    },
+    "fill": "מילוי",
+    "front": "הבאה לחזית",
+    "back": "שליחה לאחור",
+    "duplicate": "שכפול",
+    "delete": "מחיקה",
+    "undo": "ביטול",
+    "redo": "ביצוע מחדש",
+    "zoomIn": "התקרבות",
+    "zoomOut": "התרחקות",
+    "actualSize": "זום ל־100%",
+    "fit": "הצגת הכול",
+    "offer": "{name} על הלוח",
+    "offerMany": "{name} ועוד {count, plural, one {אחד} other {#}} על הלוח",
+    "join": "הצטרפות",
+    "notNow": "לא עכשיו",
+    "done": "סגירה",
+    "empty": "בחרו כלי למטה והתחילו לצייר",
+    "shapes": "צורות",
+    "here": "על הלוח הזה"
   },
   "settings": {
     "title": "הגדרות",
@@ -370,7 +424,6 @@
   },
   "scene": {
     "meeting": "פגישה",
-    "drawing": "מצייר/ת",
     "yourDesk": "השולחן שלך",
     "claimDesk": "תפיסת שולחן",
     "inMeetingUntil": "בפגישה עד {time}",

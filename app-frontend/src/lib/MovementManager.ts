@@ -236,15 +236,24 @@ export class MovementManager {
     worldX: number,
     worldY: number,
     arrive?: () => void,
-    { force = false, avoid }: { force?: boolean; avoid?: (tileX: number, tileY: number) => boolean } = {},
+    {
+      force = false,
+      avoid,
+      range = ARRIVE_RANGE,
+    }: {
+      force?: boolean;
+      avoid?: (tileX: number, tileY: number) => boolean;
+      /** How many tiles from the goal it may stop, when the goal itself can't be stood on (a board on a wall behind desks). */
+      range?: number;
+    } = {},
   ) {
     if ((!force && !this.inputEnabled) || !this.unfreeze()) return;
 
     const goal = pixelToTile(worldX, worldY);
     const here = pixelToTile(this.player.x, this.player.y);
     const spots: Array<{ tileX: number; tileY: number; away: number; near: number }> = [];
-    for (let dy = -ARRIVE_RANGE; dy <= ARRIVE_RANGE; dy++) {
-      for (let dx = -ARRIVE_RANGE; dx <= ARRIVE_RANGE; dx++) {
+    for (let dy = -range; dy <= range; dy++) {
+      for (let dx = -range; dx <= range; dx++) {
         const tileX = goal.tileX + dx;
         const tileY = goal.tileY + dy;
         if (!this.nav.isWalkable(tileX, tileY) || avoid?.(tileX, tileY)) continue;

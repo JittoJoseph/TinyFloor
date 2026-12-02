@@ -46,11 +46,16 @@ import {
   type ServerMessage,
   type SfuServerMessage,
   type Whereabouts,
+  TICKET_LIFETIME_MS,
+  boardRoom,
+  isBoardDoc,
+  onCallBoard,
+  signTicket,
+  type BoardDoc,
 } from "shared-protocol";
 
 /** Where a membership taken away lately is remembered, by person (issuedBefore). */
 const revokedKey = (userId: string) => `revoked:${userId}`;
-import { Board, parseStroke } from "./board";
 import { Reporter } from "./discord";
 import { readTicket, ROOM_HEADER, SPAWN_HEADER, TICKET_HEADER, WHERE_HEADER } from "./headers";
 import { lobbyCopyNumber } from "./lobby";
@@ -85,7 +90,6 @@ const LIMITS = {
   // Walking crosses about 4 tiles a second, 6 on a diagonal; this leaves headroom.
   movesPerSecond: 12,
   actionsPerSecond: 4,
-  drawsPerSecond: 30,
   sfuOpsPerSecond: 10,
   // Talking starts and stops a few times a second at most; the client holds it longer.
   speakingPerSecond: 4,
@@ -136,7 +140,6 @@ interface Attachment {
   second: number;
   moves: number;
   actions: number;
-  draws: number;
   sfuOps: number;
   speakingOps?: number;
   messages: number;
@@ -163,7 +166,6 @@ export class Room extends DurableObject<Env> {
   private readonly emptiedAt = new Map<string, number>();
   /** When the room last looked for sockets that went quiet, in memory only. */
   private sweptAt = 0;
-  private board!: Board;
   private readonly reporter: Reporter;
   private readonly sfuApi: SfuApi;
   private usage!: Usage;
@@ -188,7 +190,10 @@ export class Room extends DurableObject<Env> {
     this.ctx.storage.sql.exec(
       "CREATE TABLE IF NOT EXISTS meetings (id TEXT PRIMARY KEY, name TEXT, by_name TEXT, created_at INTEGER NOT NULL)",
     );
-    this.board = new Board(this.ctx.storage.sql);
+    // The boards ever opened here (a ticket asked for), and who is at each now (as the board's own object says).
+    this.ctx.storage.sql.exec("CREATE TABLE IF NOT EXISTS boards (doc TEXT PRIMARY KEY, people TEXT NOT NULL DEFAULT '[]')");
+    // The old whiteboard kept its strokes here; boards have their own objects now (board.ts) and what was drawn before is let go.
+    this.ctx.storage.sql.exec("DROP TABLE IF EXISTS board_strokes");
     this.usage = new Usage(this.ctx.storage.sql, this.env.DB);
     const state = (key: string) => this.ctx.storage.sql.exec<{ value: string }>("SELECT value FROM room_state WHERE key = ?", key).toArray()[0]?.value;
     // An office from before Campus (the floor it was on unsaid, or another): its desk claims settle onto Campus's desks, once.
@@ -245,6 +250,9 @@ export class Room extends DurableObject<Env> {
 
   /** The room was deleted for good: everyone leaves and its storage goes. */
   async forget(): Promise<void> {
+    const room = this.roomName();
+    // Its boards go with it.
+    if (room) await Promise.all(this.boardObjects(room).map((board) => board.forget().catch(() => {})));
     await this.disconnectAll();
     // Pending usage was handed to D1 as everyone left, so nothing is lost here.
     await this.ctx.storage.deleteAll();
@@ -268,6 +276,8 @@ export class Room extends DurableObject<Env> {
       room = attachment.room;
     }
     if (room) await this.headcountChanged(room);
+    const name = this.roomName();
+    if (name) await Promise.all(this.boardObjects(name).map((board) => board.disconnect(userId).catch(() => {})));
   }
 
   /** When someone's membership here was taken away, if lately (within REVOKED_FOR_MS); older records are let go. */
@@ -331,7 +341,6 @@ export class Room extends DurableObject<Env> {
       second: Math.floor(now / 1000),
       moves: 0,
       actions: -RESTORE_ACTIONS,
-      draws: 0,
       sfuOps: 0,
       messages: 0,
     };
@@ -369,6 +378,7 @@ export class Room extends DurableObject<Env> {
       usage: this.clock()!.usage(now),
       desks: this.desks.list(!office),
       pieces: this.pieces.all(),
+      boards: this.boardsPeople(),
     });
     this.broadcast({ t: "player_joined", player: playerState(attachment), ...(announced ? { arrived: true } : {}) }, server);
     if (renamed) this.broadcastDesks(server);
@@ -437,15 +447,8 @@ export class Room extends DurableObject<Env> {
       case "look":
         this.changeLook(socket, me, message.character);
         break;
-      case "board_sync":
-        // The whole board, read and sent: one of the few actions a second, not one of the sixty messages (it can be a lot).
-        if (this.takeAction(me)) send(socket, { t: "board_state", strokes: this.board.strokes() });
-        break;
-      case "board_draw":
-        this.draw(socket, me, message);
-        break;
-      case "board_clear":
-        this.clearBoard(me);
+      case "board_ticket":
+        if (this.takeAction(me)) await this.boardTicket(socket, me, message.doc);
         break;
       case "call":
         this.relayCall(socket, me, message);
@@ -709,21 +712,75 @@ export class Room extends DurableObject<Env> {
     this.broadcast({ t: "look", id: me.userId, character });
   }
 
-  private draw(socket: WebSocket, me: Attachment, message: object): void {
-    me.draws++;
-    if (me.draws > LIMITS.drawsPerSecond) return;
-    const stroke = parseStroke(message);
-    if (!stroke) return;
-    // Only what the board kept goes out: a slice past a stroke's limit would grow everyone's copy and nobody's board.
-    const { kept, forgotten } = this.board.append(stroke);
-    if (forgotten.length) this.broadcast({ t: "board_forget", ids: forgotten });
-    if (kept) this.broadcast({ t: "board_draw", by: me.userId, ...stroke }, socket);
+  /**
+   * A ticket to one of this room's boards (board.ts), for a minute, like the
+   * room's own. The office board is everyone's here; a meeting's is for the
+   * people in that meeting; a call's for the two it's named for.
+   */
+  private async boardTicket(socket: WebSocket, me: Attachment, doc: unknown): Promise<void> {
+    if (!isBoardDoc(doc)) return send(socket, { t: "error", code: "bad_message" });
+    const allowed = doc === "office" || onCallBoard(doc, me.userId) || (me.meeting !== null && doc === `meeting-${me.meeting}`);
+    if (!allowed) return send(socket, { t: "board_ticket", doc, ticket: null });
+    this.ctx.storage.sql.exec("INSERT OR IGNORE INTO boards (doc) VALUES (?)", doc);
+    const ticket = await signTicket(
+      {
+        v: 1,
+        room: boardRoom(me.room, doc),
+        sub: me.userId,
+        name: me.name,
+        character: me.character,
+        role: me.role,
+        cap: 50,
+        exp: Date.now() + TICKET_LIFETIME_MS,
+      },
+      this.env.TICKET_SECRET,
+    );
+    send(socket, { t: "board_ticket", doc, ticket, path: `/boards/${me.room}/${doc}` });
   }
 
-  private clearBoard(me: Attachment): void {
-    if (!this.takeAction(me)) return;
-    this.board.clear();
-    this.broadcast({ t: "board_clear", by: me.userId });
+  /** Who is at a board now, said by the board's object whenever it changes: the floor shows their faces by it. */
+  async boardPeople(doc: BoardDoc, people: string[]): Promise<void> {
+    if (!isBoardDoc(doc) || !Array.isArray(people)) return;
+    const ids = people.filter((id) => typeof id === "string").slice(0, 50);
+    this.ctx.storage.sql.exec(
+      "INSERT INTO boards (doc, people) VALUES (?, ?) ON CONFLICT (doc) DO UPDATE SET people = excluded.people",
+      doc,
+      JSON.stringify(ids),
+    );
+    this.broadcast({ t: "boards", people: this.boardsPeople() });
+    // The demo office's boards are anyone's who walks in: once nobody is at one, it's wiped for the next visitors.
+    const room = this.roomName();
+    if (!ids.length && room && lobbyCopyNumber(room) !== null) this.forgetBoard(doc);
+  }
+
+  /** Who is at each board, for the boards someone is at. */
+  private boardsPeople(): Partial<Record<BoardDoc, string[]>> {
+    const people: Partial<Record<BoardDoc, string[]>> = {};
+    for (const row of this.ctx.storage.sql.exec<{ doc: string; people: string }>("SELECT doc, people FROM boards WHERE people != '[]'")) {
+      if (isBoardDoc(row.doc)) people[row.doc] = JSON.parse(row.people) as string[];
+    }
+    return people;
+  }
+
+  /** A meeting that ended takes its board with it: the next meeting starts on a clean one. */
+  private forgetBoard(doc: BoardDoc): void {
+    const room = this.roomName();
+    if (!room || !this.ctx.storage.sql.exec("SELECT 1 FROM boards WHERE doc = ?", doc).toArray().length) return;
+    this.ctx.storage.sql.exec("DELETE FROM boards WHERE doc = ?", doc);
+    this.ctx.waitUntil(
+      this.env.BOARD.getByName(boardRoom(room, doc))
+        .forget()
+        .catch(() => {}),
+    );
+  }
+
+  /** Every board this room has opened, by its object. */
+  private boardObjects(room: string) {
+    return this.ctx.storage.sql
+      .exec<{ doc: string }>("SELECT doc FROM boards")
+      .toArray()
+      .filter((row) => isBoardDoc(row.doc))
+      .map((row) => this.env.BOARD.getByName(boardRoom(room, row.doc as BoardDoc)));
   }
 
   /** Counts one of the shared per-second actions; false when over the limit. */
@@ -902,6 +959,7 @@ export class Room extends DurableObject<Env> {
     for (const row of empty) {
       this.ctx.storage.sql.exec("DELETE FROM meetings WHERE id = ?", row.id);
       this.emptiedAt.delete(row.id);
+      this.forgetBoard(`meeting-${row.id}`);
     }
     return [
       info(MAIN_MEETING, null, null),
@@ -1221,7 +1279,6 @@ export class Room extends DurableObject<Env> {
       me.moves = 0;
       // A connection's first seconds have room for what a reconnect says again at once (RESTORE_ACTIONS).
       me.actions = now - me.joinedAt < RESTORE_WINDOW_MS ? -RESTORE_ACTIONS : 0;
-      me.draws = 0;
       me.sfuOps = 0;
       me.speakingOps = 0;
       me.messages = 0;

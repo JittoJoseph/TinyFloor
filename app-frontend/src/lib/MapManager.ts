@@ -49,6 +49,8 @@ const HOP = 4;
 /** How high a pressed piece hops, and how far one that can't be had shakes, in the floor's pixels. */
 const PRESS_HOP = 3;
 const PRESS_SHAKE = 1;
+/** How far from any seat you arrive, in the floor's pixels. */
+const SEAT_CLEARANCE = 96;
 const reducedMotion = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /**
@@ -255,34 +257,43 @@ export class MapManager {
     return this.nav;
   }
 
-  getRandomSpawnTile(keepCentered = false): { tileX: number; tileY: number } {
-    const camera = this.scene.cameras.main;
-    const halfView = camera.height / camera.zoom / 2;
+  /**
+   * Where you arrive: a tile of the building's own floor (not the grounds round
+   * it, nor the meeting room) with open floor all round it and no seat near,
+   * so you never appear by a chair or pressed against a desk or a wall. Any of
+   * them, at random.
+   */
+  getSpawnTile(): { tileX: number; tileY: number } {
     const [width, height] = FLOOR.shell.size;
-    const lowest = height * TILE_SIZE - halfView;
-
-    const preferred: Array<{ tileX: number; tileY: number }> = [];
-    const fallback: Array<{ tileX: number; tileY: number }> = [];
-
-    // Indoors: a floor with grounds round it has you arrive in the building, not out in the trees.
-    const legend = FLOOR.shell.legend;
+    const { legend, rows } = FLOOR.shell;
+    const meeting = this.getZone("meeting");
+    const inside = (rect: { x: number; y: number; width: number; height: number }, px: number, py: number) =>
+      px >= rect.x && px < rect.x + rect.width && py >= rect.y && py < rect.y + rect.height;
     const indoors = (tileX: number, tileY: number) => {
-      const cell = legend[FLOOR.shell.rows[tileY]?.[tileX] ?? " "];
+      const cell = legend[rows[tileY]?.[tileX] ?? " "];
       return cell?.kind === "floor" && !(GROUNDS as readonly string[]).includes(cell.material ?? "");
     };
-    for (let tileY = 2; tileY < height - 2; tileY++) {
-      const worldY = tileY * TILE_SIZE + TILE_SIZE / 2;
-      const centered = worldY >= halfView && worldY <= lowest;
-      for (let tileX = 2; tileX < width - 2; tileX++) {
-        if (!this.nav.isWalkable(tileX, tileY) || !indoors(tileX, tileY)) continue;
-        if (!keepCentered || centered) preferred.push({ tileX, tileY });
-        else fallback.push({ tileX, tileY });
+    const open = (tileX: number, tileY: number) => {
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (!this.nav.isWalkable(tileX + dx, tileY + dy) || !indoors(tileX + dx, tileY + dy)) return false;
+      return true;
+    };
+    // Further from every seat than a desk's plate shows (SeatManager): arriving, nothing asks you to sit down.
+    const seated = (px: number, py: number) => FLOOR.seats.some((seat) => Math.hypot(px - seat.x, py - seat.y) < SEAT_CLEARANCE);
+
+    const spots: Array<{ tileX: number; tileY: number }> = [];
+    for (let tileY = 1; tileY < height - 1; tileY++) {
+      for (let tileX = 1; tileX < width - 1; tileX++) {
+        const px = tileX * TILE_SIZE + TILE_SIZE / 2;
+        const py = tileY * TILE_SIZE + TILE_SIZE / 2;
+        if (!open(tileX, tileY) || (meeting && inside(meeting, px, py)) || seated(px, py)) continue;
+        spots.push({ tileX, tileY });
       }
     }
-
-    const candidates = preferred.length ? preferred : fallback;
-    if (!candidates.length) return { tileX: 22, tileY: 4 };
-    return candidates[Phaser.Math.Between(0, candidates.length - 1)];
+    // A floor too packed for that: anywhere you can stand indoors will do.
+    if (!spots.length)
+      for (let tileY = 1; tileY < height - 1; tileY++)
+        for (let tileX = 1; tileX < width - 1; tileX++) if (this.nav.isWalkable(tileX, tileY) && indoors(tileX, tileY)) spots.push({ tileX, tileY });
+    return spots.length ? spots[Math.floor(Math.random() * spots.length)] : { tileX: Math.floor(width / 2), tileY: Math.floor(height / 2) };
   }
 
   /** Whether something solid is under this point. Its edge isn't: you can stand against a wall, and walk along it. */

@@ -277,7 +277,20 @@
     "talkWants": "{name} vil snakke",
     "talkWanted": "{name} ville snakke",
     "talkAsked": "Du ba om å snakke",
-    "talkTalking": "Snakker nå"
+    "talkTalking": "Snakker nå",
+    "format": {
+      "show": "Vis formatering",
+      "hide": "Skjul formatering",
+      "bold": "Fet",
+      "italic": "Kursiv",
+      "strike": "Gjennomstreking",
+      "link": "Lenke",
+      "ordered": "Nummerert liste",
+      "bullet": "Punktliste",
+      "quote": "Sitat",
+      "code": "Kode",
+      "codeBlock": "Kodeblokk"
+    }
   },
   "proximity": {
     "talk": "Snakk",
@@ -285,6 +298,14 @@
     "wave": "Vink",
     "poke": "Prikk",
     "onCall": "I samtale med deg"
+  },
+  "radar": {
+    "open": "Åpne kontoret i et lite vindu",
+    "close": "Lukk det lille vinduet",
+    "waved": "Vinket til deg",
+    "poked": "Prikket deg",
+    "arrived": "Kom akkurat inn",
+    "people": "Alle på kontoret"
   },
   "board": {
     "title": {
@@ -405,7 +426,7 @@
     "descriptions": {
       "profile": "Hvordan andre ser deg, i alle kontorer.",
       "signin": "Hvordan du kommer inn på kontoen din.",
-      "general": "Hvordan TinyFloor ser ut, og hvilket språk det bruker.",
+      "general": "Hvordan TinyFloor ser ut, hvilket språk det bruker, og det lille vinduet.",
       "media": "Mikrofonen og kameraet ditt, og hvordan du høres ut.",
       "notifications": "Det som forteller deg at noe skjer.",
       "accessibility": "Bevegelse og ytelse, tilpasset deg og enheten din.",
@@ -424,7 +445,10 @@
       "unavailable": "Google er ikke satt opp her.",
       "notAllowed": "La TinyFloor se hendelsene i kalenderen din, og koble til igjen.",
       "again": "Koble til én gang til for å bli ferdig."
-    }
+    },
+    "popOut": "Lite vindu",
+    "popOutInCalls": "Åpne i lite vindu under samtaler",
+    "popOutInCallsNote": "Når du bytter fane under en samtale eller et møte, fortsetter det i et lite vindu øverst."
   },
   "scene": {
     "meeting": "Møte",
@@ -798,7 +822,7 @@
     "title": "Skriv til TinyFloor-teamet",
     "error": "Det ble ikke sendt. Prøv igjen.",
     "slowDown": "Du har sendt mye den siste timen. Prøv igjen litt senere.",
-    "support": "TinyFloor-teamet",
+    "support": "TinyFloor Support",
     "closed": "Lukket",
     "message": "Skriv til TinyFloor-teamet",
     "closedNote": "Samtalen er lukket. Skriv igjen når som helst, så tar vi den opp.",

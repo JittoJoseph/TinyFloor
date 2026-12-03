@@ -35,6 +35,7 @@ import { isChristmas } from "../lib/christmas";
 import { onPrefsChange, prefs } from "../lib/prefs";
 import { did, SETTLE_CHEER_EVENT, setFloorSpot } from "../lib/settle";
 import { WalkSpot } from "../lib/WalkSpot";
+import { radarFloor } from "../lib/radar";
 
 const CAMERA_LERP = 0.08;
 /** How close the camera sits wherever there is room for it. */
@@ -145,7 +146,7 @@ class GameScene extends Phaser.Scene {
     const mapHeight = this.mapManager.getMapHeight();
     this.cameras.main.setBounds(0, 0, mapWidth, mapHeight);
     this.cameras.main.setZoom(this.cameraZoom(this.scale.width, this.scale.height));
-    this.spawnTile = this.mapManager.getRandomSpawnTile();
+    this.spawnTile = this.mapManager.getSpawnTile();
 
     // The room is joined now, while the files load and the floor is built, not
     // after: what it says meanwhile waits for create to listen (below). A
@@ -176,6 +177,8 @@ class GameScene extends Phaser.Scene {
 
     this.playerManager = new PlayerManager(this, this.animationManager, nav, this.playerId);
     this.player = this.playerManager.createLocalPlayer(this.playerId, this.name, spawn.x, spawn.y, this.character);
+    // The radar's floor (lib/radar): the grid its dots walk, and you, where your character stands.
+    radarFloor.attach(nav, this.playerId, () => (this.player ? { x: this.player.x, y: this.player.y } : null));
 
     // Phones and tablets steer with the on-screen joystick (components/room/Joystick.tsx),
     // including the ones that say they are desktops ("Desktop site", iPads).
@@ -587,6 +590,7 @@ class GameScene extends Phaser.Scene {
     this.deskDecorator?.destroy();
     attachDecorate(null, null);
     this.mapManager?.destroy();
+    radarFloor.detach();
     this.unsubscribeBoards?.();
     if (!this.game.loop.running) this.game.loop.wake();
     if (this.input.keyboard) this.input.keyboard.manager.enabled = true;

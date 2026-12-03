@@ -54,7 +54,9 @@ function paintAway(): Promise<Walls> {
 function onCanvas({ width, height, data }: Painted): Walls {
   const canvas = document.createElement("canvas");
   [canvas.width, canvas.height] = [width, height];
-  canvas.getContext("2d")!.putImageData(new ImageData(data, width, height), 0, 0);
+  // Kept in memory, not on the graphics card: a reset there (sleep and wake, a driver hiccup) wipes
+  // canvases kept on it, and the floor reloads its picture from this one after (willReadFrequently says so).
+  canvas.getContext("2d", { willReadFrequently: true })!.putImageData(new ImageData(data, width, height), 0, 0);
   return canvas;
 }
 

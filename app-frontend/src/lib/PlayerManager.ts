@@ -564,6 +564,12 @@ export class PlayerManager {
     else this.hopOnto(id);
   }
 
+  /** The tile someone seated gets up onto: beside their chair. Null when they aren't sitting. */
+  standingTile(id: string): { tileX: number; tileY: number } | null {
+    const pose = this.playerStates.get(id)?.seat;
+    return pose ? pixelToTile(pose.standX, pose.standY) : null;
+  }
+
   standPlayer(id: string) {
     const state = this.playerStates.get(id);
     const container = this.players.get(id);

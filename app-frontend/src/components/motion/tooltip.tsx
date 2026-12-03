@@ -258,7 +258,7 @@ export function Tooltip({
                     ref={surfaceRef}
                     id={id}
                     side={side}
-                    style={{ transformOrigin: transformOrigin[side], maxWidth: "calc(100vw - 16px)", whiteSpace: "normal" }}
+                    style={{ transformOrigin: transformOrigin[side], width: "max-content", maxWidth: "calc(100vw - 16px)", whiteSpace: "normal" }}
                     className={className}
                   >
                     {content}

@@ -277,7 +277,20 @@
     "talkWants": "{name}さんが話したがっています",
     "talkWanted": "{name}さんが話したがっていました",
     "talkAsked": "話しかけました",
-    "talkTalking": "会話中"
+    "talkTalking": "会話中",
+    "format": {
+      "show": "書式を表示",
+      "hide": "書式を隠す",
+      "bold": "太字",
+      "italic": "斜体",
+      "strike": "取り消し線",
+      "link": "リンク",
+      "ordered": "番号付きリスト",
+      "bullet": "箇条書き",
+      "quote": "引用",
+      "code": "コード",
+      "codeBlock": "コードブロック"
+    }
   },
   "proximity": {
     "talk": "話す",
@@ -285,6 +298,14 @@
     "wave": "手を振る",
     "poke": "つつく",
     "onCall": "あなたと通話中"
+  },
+  "radar": {
+    "open": "オフィスを小さなウィンドウで開く",
+    "close": "小さなウィンドウを閉じる",
+    "waved": "あなたに手を振りました",
+    "poked": "あなたをつつきました",
+    "arrived": "今来たところ",
+    "people": "オフィスにいる全員"
   },
   "board": {
     "title": {
@@ -405,7 +426,7 @@
     "descriptions": {
       "profile": "どのオフィスでも、ほかの人にどう見えるか。",
       "signin": "アカウントへのサインイン方法。",
-      "general": "TinyFloor の見た目と表示言語。",
+      "general": "TinyFloor の見た目、表示言語、小さなウィンドウ。",
       "media": "マイクとカメラ、そして声の聞こえ方。",
       "notifications": "何かが起きたときの知らせ方。",
       "accessibility": "あなたとデバイスに合わせた動きとパフォーマンス。",
@@ -424,7 +445,10 @@
       "unavailable": "ここではGoogleが設定されていません。",
       "notAllowed": "TinyFloorにカレンダーの予定の閲覧を許可してから、もう一度接続してください。",
       "again": "もう一度接続すると完了します。"
-    }
+    },
+    "popOut": "小さなウィンドウ",
+    "popOutInCalls": "通話中は小さなウィンドウで表示",
+    "popOutInCallsNote": "通話やミーティング中にタブを切り替えると、最前面の小さなウィンドウで続きます。"
   },
   "scene": {
     "meeting": "会議",
@@ -798,7 +822,7 @@
     "title": "TinyFloor チームに話す",
     "error": "送信できませんでした。もう一度お試しください。",
     "slowDown": "この1時間に送った数が多すぎます。少し時間をおいてお試しください。",
-    "support": "TinyFloor チーム",
+    "support": "TinyFloor サポート",
     "closed": "完了",
     "message": "TinyFloor チームにメッセージ",
     "closedNote": "この会話は閉じられました。いつでもまた書いてください。続きからお返事します。",

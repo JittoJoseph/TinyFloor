@@ -10,6 +10,7 @@ import { Menu, MenuItem } from "@/components/ui/Menu";
 import { api, type AdminHelpDetail } from "web-shared/lib/api";
 import { cn } from "web-shared/lib/utils";
 import { DialogButton, useRun, When } from "./pieces";
+import { Formatted } from "@/components/app/chat/Formatted";
 
 /*
  * A conversation with the team, as the team has it: the parts the Inbox and
@@ -188,15 +189,15 @@ function Said({ message, ticketId, onChanged }: { message: AdminHelpDetail["mess
             </div>
           </div>
         ) : (
-          <p
+          <div
             dir="auto"
             className={cn(
-              "whitespace-pre-wrap break-words rounded-2xl px-3.5 py-2.5 text-[13.5px] leading-[1.5]",
+              "break-words rounded-2xl px-3.5 py-2.5 text-[13.5px] leading-[1.5] [&>*+*]:mt-1",
               message.team ? "rounded-ee-md bg-foreground text-background" : "rounded-es-md bg-muted text-foreground",
             )}
           >
-            {message.body}
-          </p>
+            <Formatted text={message.body} inverted={message.team} />
+          </div>
         )}
       </div>
       {ours && editing === null && (

@@ -20,3 +20,9 @@ export const bezelPanel = "bg-card [--face-ring:var(--ui-card)]";
 export const island = `${bezel} ${onBezel} squircle rounded-[22px]`;
 /** What separates faces in an island: its own black. */
 export const ISLAND_RING = "#09090a";
+
+/**
+ * A prompt over the floor (the meeting room's, a nudge): the dock's own
+ * surface, its card and hairline, but solid, so the floor doesn't show through.
+ */
+export const floorCard = "on-floor squircle border border-border bg-card text-foreground shadow-float [--face-ring:var(--ui-card)]";

@@ -1,4 +1,5 @@
 import { DurableObject } from "cloudflare:workers";
+import { plainMessage } from "shared-protocol/chatFormat";
 import {
   CHANNEL_HISTORY_MAX,
   CHAT_BODY_MAX,
@@ -1170,7 +1171,7 @@ function voiceOf(file: Partial<ChatFile>, type: string): Pick<ChatFile, "duratio
 
 /** A message in a line of its own, for a notification or the channel list: its words, or what it carries. */
 function gist(body: string, files: ChatFile[]): string {
-  if (body) return body;
+  if (body) return plainMessage(body);
   if (files.some(isVoice)) return "🎤";
   return files.map((file) => `📎 ${file.name}`).join(", ");
 }

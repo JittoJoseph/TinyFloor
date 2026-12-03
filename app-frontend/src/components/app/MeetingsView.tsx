@@ -134,10 +134,10 @@ function JoinMain({ meeting, office, known, onNew }: { meeting: MeetingInfo; off
       </div>
       {live && <PeopleLine people={meeting.members} className="mt-4" />}
       <div className="mt-7 flex flex-wrap items-center gap-2.5">
-        <Button size="md" disabled={!known} onClick={() => callManager.joinMeeting(meeting.id)} className="h-12 min-w-40 px-7 text-[15px]">
+        <Button size="md" disabled={!known} onClick={() => callManager.joinMeeting(meeting.id)} className="squircle h-12 min-w-40 rounded-[18px] px-7 text-[15px]">
           {live ? t("joinNow") : t("start")}
         </Button>
-        <Button size="md" variant="secondary" onClick={onNew} className="h-12 gap-2 px-5 text-[14px]">
+        <Button size="md" variant="secondary" onClick={onNew} className="squircle h-12 gap-2 rounded-[18px] px-5 text-[14px]">
           <Plus className="size-4" />
           {t("new")}
         </Button>
@@ -151,7 +151,7 @@ function OtherMeeting({ meeting, office }: { meeting: MeetingInfo; office: strin
   const t = useTranslations("meetings");
   const nameOf = useMeetingName();
   return (
-    <li className="flex items-center gap-3 rounded-xl px-2 py-2">
+    <li className="flex items-center gap-3 squircle rounded-[14px] px-2 py-2">
       <AvatarStack people={meeting.members} size={26} max={3} ring="var(--ui-card)" />
       <div className="min-w-0 flex-1">
         <p className="truncate text-[13.5px] font-medium text-foreground">{nameOf(meeting, office)}</p>
@@ -162,7 +162,7 @@ function OtherMeeting({ meeting, office }: { meeting: MeetingInfo; office: strin
       <button
         type="button"
         onClick={() => callManager.joinMeeting(meeting.id)}
-        className="h-8 shrink-0 cursor-pointer rounded-full border border-border px-3.5 text-[12.5px] font-medium text-foreground transition-colors hover:bg-muted"
+        className="squircle h-8 shrink-0 cursor-pointer rounded-[12px] border border-border px-3.5 text-[12.5px] font-medium text-foreground transition-colors hover:bg-muted"
       >
         {t("join")}
       </button>

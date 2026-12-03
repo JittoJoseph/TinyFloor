@@ -9,6 +9,7 @@ import { Modal } from "@/components/ui/Modal";
 import { Face } from "web-shared/components/ui/Face";
 import { Button } from "@/components/motion/button/base";
 import { useOffice } from "./OfficeShell";
+import { AvatarStack, FacesCount } from "@/components/character/Avatar";
 
 const seenKey = (officeId: string) => `tf:welcome-seen:${officeId}`;
 
@@ -16,7 +17,7 @@ const seenKey = (officeId: string) => `tf:welcome-seen:${officeId}`;
 const NEW_FOR = 3 * 24 * 60 * 60_000;
 
 /** As many faces as fit on one line without a count of everyone. */
-const FACES = 5;
+const FACES = 3;
 
 function seen(officeId: string): boolean {
   try {
@@ -73,7 +74,6 @@ export function WelcomeNote() {
   // The owner first: theirs is the face a newcomer most likely knows.
   const others = overview.members.filter((member) => member.id !== user.id);
   const team = [...others.filter((one) => one.id === office.owner), ...others.filter((one) => one.id !== office.owner)];
-  const more = team.length - FACES;
   // Who they are, in the reader's own way of listing names: one in full, a few by first name.
   const named = team.slice(0, 3);
   const names = new Intl.ListFormat(locale, { type: "conjunction" }).format(
@@ -88,19 +88,15 @@ export function WelcomeNote() {
         <p className="mt-2 text-[14px] leading-relaxed text-muted-foreground">{t("body")}</p>
         {team.length > 0 && (
           <div className="mt-5 flex items-center gap-3">
-            <span className="flex shrink-0 items-center">
-              {team.slice(0, FACES).map((one) => (
-                <span key={one.id} title={one.displayName} className="-ms-1.5 rounded-full ring-2 ring-card first:ms-0">
-                  <Face seed={one.id} size={30} />
-                </span>
-              ))}
-              {more > 0 && (
-                <span className="-ms-1.5 flex h-[30px] min-w-[30px] items-center justify-center rounded-full bg-muted px-1.5 text-[11.5px] font-medium text-muted-foreground ring-2 ring-card">
-                  +{more}
-                </span>
-              )}
-            </span>
-            {team.length <= 3 && <span className="min-w-0 truncate text-[13px] text-muted-foreground">{names}</span>}
+            {/* A few of them, and how many in all; a small team by name instead. */}
+            {team.length <= 3 ? (
+              <>
+                <AvatarStack people={team.map((one) => ({ id: one.id }))} size={30} max={FACES} ring="var(--ui-card)" />
+                <span className="min-w-0 truncate text-[13px] text-muted-foreground">{names}</span>
+              </>
+            ) : (
+              <FacesCount people={team.map((one) => ({ id: one.id }))} size={30} max={FACES} ring="var(--ui-card)" className="text-foreground" />
+            )}
           </div>
         )}
         <Button size="md" className="mt-6 h-10 w-full text-[13.5px]" onClick={close}>

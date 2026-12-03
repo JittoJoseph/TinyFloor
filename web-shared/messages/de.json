@@ -104,6 +104,7 @@
     "pokeBackShort": "Zurückstupsen",
     "pokedDone": "Angestupst",
     "replyTo": "{name} antworten",
+    "openConversation": "Unterhaltung öffnen",
     "send": "Senden",
     "voiceMessage": "Sprachnachricht",
     "photos": "{count, plural, one {Foto} other {# Fotos}}",

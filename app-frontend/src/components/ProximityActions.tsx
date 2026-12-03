@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { motion, useReducedMotion } from "motion/react";
 import { AudioLines, MessageSquare, Users } from "web-shared/components/ui/icons";
 import { pokeAt, waveAt } from "@/lib/floor";
+import { openFloorChat } from "@/lib/floorChat";
 import { did } from "@/lib/settle";
 import { useRouter } from "@/lib/i18n/navigation";
 import { usePlace } from "@/components/app/place";
@@ -20,9 +21,6 @@ import { Tooltip } from "@/components/motion/tooltip";
 import { statusColor } from "web-shared/lib/status";
 import { Menu } from "@/components/ui/Menu";
 import { SpotifyActivity, SpotifyMark } from "@/components/app/SpotifyActivity";
-
-/** Asks whichever shell holds the floor to open a conversation with someone. */
-export const OPEN_CONVERSATION_EVENT = "openConversation";
 
 export interface NearbyPlayer {
   id: string;
@@ -149,7 +147,7 @@ export const ProximityActions = memo(function ProximityActions({
           aria-label={tShell("message")}
           onClick={() => {
             did("hello");
-            window.dispatchEvent(new CustomEvent(OPEN_CONVERSATION_EVENT, { detail: { id: player.id, name: player.name } }));
+            openFloorChat(player.id);
           }}
           className={cn(BUTTON, button)}
         >

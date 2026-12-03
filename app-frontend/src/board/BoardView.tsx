@@ -28,7 +28,7 @@ import {
   X,
 } from "web-shared/components/ui/icons";
 import { cn } from "web-shared/lib/utils";
-import { Avatar } from "@/components/character/Avatar";
+import { Avatar, FacesCount } from "@/components/character/Avatar";
 import { boards } from "@/lib/boards";
 import { EASE_OUT } from "@/lib/ease";
 import { touchFirst } from "@/lib/touch";
@@ -62,7 +62,7 @@ const CLIPBOARD = "tinyfloor/board";
 let copied: BoardShape[] = [];
 
 /** The board's own tools are light, like the board: paper with its pens beside it, whatever the app's theme. */
-const panel = "rounded-2xl border border-neutral-200/90 bg-white/95 text-neutral-800 shadow-[0_6px_24px_-8px_rgb(0_0_0/0.18),0_1px_2px_rgb(0_0_0/0.06)]";
+const panel = "squircle rounded-[22px] border border-neutral-200/90 bg-white/95 text-neutral-800 shadow-[0_6px_24px_-8px_rgb(0_0_0/0.18),0_1px_2px_rgb(0_0_0/0.06)]";
 /** Opening: a fade, the board settling a few pixels into place. */
 const EASE_CSS = `cubic-bezier(${EASE_OUT.join(", ")})`;
 const SETTLE_FROM = "translateY(6px) scale(0.99)";
@@ -142,11 +142,13 @@ export default function BoardView({ doc, aside }: { doc: BoardDoc; aside?: React
   }, [present, safeToRemove, reduce]);
 
   return (
-    <div className="fixed inset-0 z-[70] flex flex-col gap-2 p-2 sm:flex-row sm:gap-3 sm:p-3" role="dialog" aria-label={t(`title.${kindOf(doc)}`)}>
-      {/* The theme's own frame round it, solid: the board and what's beside it stand on it, not on the floor showing through. */}
+    <div className="fixed inset-0 z-[70] flex flex-col gap-2 p-2 sm:flex-row md:start-[72px] md:ps-0" role="dialog" aria-label={t(`title.${kindOf(doc)}`)}>
+      {/* The theme's own frame round it, solid: the board and what's beside it stand on it, not on the floor showing
+          through. From a tablet up the app's rail stays beside it, as round any other page, and the board sits where
+          the page does. */}
       <div ref={backdrop} aria-hidden className="absolute inset-0 bg-rail" />
       {/* Plain round corners and no blur behind: either, over two screen-sized canvases, cost a frame its whole time. */}
-      <div ref={card} className="relative min-w-0 flex-1 overflow-hidden rounded-[20px] bg-white shadow-[0_0_0_1px_var(--ui-border-strong)]">
+      <div ref={card} className="squircle relative min-w-0 flex-1 overflow-hidden rounded-[26px] bg-white shadow-[0_0_0_1px_var(--ui-border-strong)]">
         <BoardSurface editor={editor} />
         <EmptyHint editor={editor} status={status} />
 
@@ -158,13 +160,13 @@ export default function BoardView({ doc, aside }: { doc: BoardDoc; aside?: React
                 onClick={close}
                 aria-label={t("close")}
                 // The one dark thing on the board, so the way out is never hunted for.
-                className="pointer-events-auto flex h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-full bg-neutral-900 pe-1.5 ps-3 text-[13px] font-medium text-white shadow-[0_6px_20px_-8px_rgb(0_0_0/0.45)] outline-none transition-colors hover:bg-neutral-800 focus-visible:ring-2 focus-visible:ring-neutral-900/30 focus-visible:ring-offset-2"
+                className="pointer-events-auto flex h-10 squircle shrink-0 cursor-pointer items-center gap-1.5 rounded-[16px] bg-neutral-900 pe-1.5 ps-3.5 text-[13px] font-medium text-white shadow-[0_6px_20px_-8px_rgb(0_0_0/0.45)] outline-none transition-colors hover:bg-neutral-800 focus-visible:ring-2 focus-visible:ring-neutral-900/30 focus-visible:ring-offset-2"
               >
                 <X className="size-4" />
                 <span className={touchFirst() ? "pe-2" : undefined}>{t("done")}</span>
                 {!touchFirst() && (
                   // The same key that opened it, closes it.
-                  <kbd className="ms-1 inline-flex size-7 items-center justify-center rounded-full bg-white/15 font-sans text-[12px] font-semibold text-white/90">E</kbd>
+                  <kbd className="ms-1 squircle inline-flex size-7 items-center justify-center rounded-[10px] bg-white/15 font-sans text-[12px] font-semibold text-white/90">E</kbd>
                 )}
               </button>
               <span className="hidden truncate text-[13px] font-medium text-neutral-500 sm:block">
@@ -379,7 +381,7 @@ function ToolButton({
       aria-pressed={on}
       onClick={onClick}
       className={cn(
-        "group/tool relative flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-xl transition-colors duration-100",
+        "group/tool relative flex size-10 shrink-0 cursor-pointer items-center justify-center squircle rounded-[15px] transition-colors duration-100",
         on ? "bg-neutral-900 text-white" : "text-neutral-700 hover:bg-neutral-100",
         className,
       )}
@@ -387,7 +389,7 @@ function ToolButton({
       {children}
       <span
         role="tooltip"
-        className="pointer-events-none absolute bottom-full left-1/2 mb-2 hidden -translate-x-1/2 items-center gap-1.5 whitespace-nowrap rounded-lg bg-neutral-900 px-2 py-1 text-[12px] font-medium text-white opacity-0 shadow-md transition-opacity delay-300 duration-100 group-hover/tool:opacity-100 [@media(hover:hover)]:flex"
+        className="pointer-events-none absolute bottom-full left-1/2 mb-2 hidden -translate-x-1/2 items-center gap-1.5 whitespace-nowrap squircle rounded-[11px] bg-neutral-900 px-2 py-1 text-[12px] font-medium text-white opacity-0 shadow-md transition-opacity delay-300 duration-100 group-hover/tool:opacity-100 [@media(hover:hover)]:flex"
       >
         {label}
         {shortcut && <kbd className="rounded bg-white/15 px-1 font-sans text-[11px] text-white/80">{shortcut}</kbd>}
@@ -520,7 +522,7 @@ function StylePanel({ editor }: { editor: BoardEditor }) {
               aria-label={t(`sizes.${one}`)}
               aria-pressed={size === one}
               onClick={() => editor.setStyle({ size: one })}
-              className={cn("flex size-[26px] shrink-0 cursor-pointer items-center justify-center rounded-lg transition-colors hover:bg-neutral-100 sm:size-8", size === one && "bg-neutral-100")}
+              className={cn("flex size-[26px] shrink-0 cursor-pointer items-center justify-center squircle rounded-[11px] transition-colors hover:bg-neutral-100 sm:size-8", size === one && "bg-neutral-100")}
             >
               <span className={cn("rounded-full", size === one ? "bg-neutral-900" : "bg-neutral-500")} style={{ width: Math.min(16, STROKE[one] + 3), height: Math.min(16, STROKE[one] + 3) }} />
             </button>
@@ -536,7 +538,7 @@ function StylePanel({ editor }: { editor: BoardEditor }) {
             aria-label={t("fill")}
             aria-pressed={fill}
             onClick={() => editor.setStyle({ fill: !fill })}
-            className={cn("flex size-[26px] shrink-0 cursor-pointer items-center justify-center rounded-lg transition-colors hover:bg-neutral-100 sm:size-8", fill && "bg-neutral-100")}
+            className={cn("flex size-[26px] shrink-0 cursor-pointer items-center justify-center squircle rounded-[11px] transition-colors hover:bg-neutral-100 sm:size-8", fill && "bg-neutral-100")}
           >
             <span className="size-4 rounded-[5px] border-2" style={{ borderColor: INK[color], background: fill ? PAPER[color] : "transparent" }} />
           </button>
@@ -554,7 +556,7 @@ function Swatch({ color, note, on, title, onClick }: { color: BoardColor; note: 
       aria-label={title}
       aria-pressed={on}
       onClick={onClick}
-      className="flex size-[26px] shrink-0 cursor-pointer items-center justify-center rounded-lg transition-colors hover:bg-neutral-100 sm:size-8"
+      className="flex size-[26px] shrink-0 cursor-pointer items-center justify-center squircle rounded-[11px] transition-colors hover:bg-neutral-100 sm:size-8"
     >
       <span
         className={cn("size-4 rounded-full transition-transform sm:size-5", note && "rounded-[6px] shadow-[inset_0_0_0_1px_rgb(0_0_0/0.12)]", on && "scale-90 ring-2 ring-neutral-900 ring-offset-2 ring-offset-white")}
@@ -589,14 +591,14 @@ function SelectionBar({ editor }: { editor: BoardEditor }) {
       title={label}
       aria-label={label}
       onClick={onClick}
-      className={cn("flex size-9 cursor-pointer items-center justify-center rounded-lg transition-colors", danger ? "text-red-600 hover:bg-red-50" : "hover:bg-neutral-100")}
+      className={cn("flex size-9 cursor-pointer items-center justify-center squircle rounded-[11px] transition-colors", danger ? "text-red-600 hover:bg-red-50" : "hover:bg-neutral-100")}
     >
       {icon}
     </button>
   );
   return (
     <div
-      className={cn(panel, "pointer-events-auto absolute flex items-center gap-0.5 rounded-xl p-1")}
+      className={cn(panel, "pointer-events-auto absolute flex items-center gap-0.5 squircle rounded-[15px] p-1")}
       style={{ left: x, top: y, transform: `translate(-50%, ${below ? "0" : "-100%"})` }}
     >
       {action(t("duplicate"), () => editor.duplicate(), <Copy className="size-[18px]" />)}
@@ -611,7 +613,8 @@ function SelectionBar({ editor }: { editor: BoardEditor }) {
 /** Who else is at the board, as the faces on a shared file: overlapping, each ringed in their colour; pressed, their names. */
 function People({ editor }: { editor: BoardEditor }) {
   const t = useTranslations("board");
-  const people = useValue(editor.sync.people);
+  const others = useValue(editor.sync.people);
+  const self = useValue(editor.sync.self);
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -630,37 +633,35 @@ function People({ editor }: { editor: BoardEditor }) {
       window.removeEventListener("keydown", escape, true);
     };
   }, [open]);
+  // You first, then the others as they came: the pill is there even with only you on it.
+  const people = self ? [self, ...others] : others;
   if (!people.length) return null;
-  const shown = people.slice(0, 4);
+  // The faces of the latest to come, so someone arriving shows, then yours; the number says how many in all.
+  const shown = [...others.slice(-3).reverse(), ...(self ? [self] : [])].slice(0, 3);
   return (
     <div ref={box} className="pointer-events-auto relative">
       <button
         type="button"
         onClick={() => setOpen((now) => !now)}
         aria-expanded={open}
-        aria-label={t("here")}
-        className={cn(panel, "flex h-10 cursor-pointer items-center rounded-full p-1 transition-colors hover:bg-neutral-50")}
+        aria-label={`${t("here")}: ${people.length}`}
+        className={cn(panel, "flex h-11 cursor-pointer items-center rounded-[18px] pe-[13px] ps-[5px] text-neutral-700 transition-colors hover:bg-neutral-50")}
       >
-        {/* Four faces and what's left as one more circle, all the same size, overlapping alike, 4px in from the edge all round. */}
-        <span className="flex items-center -space-x-2">
-          {shown.map((person) => (
-            <Avatar key={person.id} id={person.id} character={person.character} title={person.name} size={32} ring="white" />
-          ))}
-          {people.length > shown.length && (
-            <span className="relative inline-flex size-8 items-center justify-center rounded-full bg-neutral-100 text-[12px] font-semibold tabular-nums text-neutral-600 shadow-[0_0_0_2px_white]">
-              +{people.length - shown.length}
-            </span>
-          )}
-        </span>
+        <FacesCount people={shown} count={people.length} size={32} ring="white" />
       </button>
       {open && (
         <div className={cn(panel, "absolute end-0 top-full mt-2 w-64 p-1.5")}>
-          <p className="px-2 pb-1 pt-1.5 text-[12px] font-medium text-neutral-500">{t("here")}</p>
-          <ul>
+          <p className="flex items-baseline justify-between px-2 pb-1 pt-1.5 text-[12px] font-medium text-neutral-500">
+            {t("here")}
+            <span className="tabular-nums text-neutral-400">{people.length}</span>
+          </p>
+          <ul className="max-h-[min(60vh,420px)] overflow-y-auto">
             {people.map((person) => (
-              <li key={person.id} className="flex h-10 items-center gap-2.5 rounded-xl px-2">
+              <li key={person.id} className="flex h-10 items-center gap-2.5 squircle rounded-[15px] px-2">
                 <Avatar id={person.id} character={person.character} size={28} />
-                <span className="truncate text-[13px] font-medium text-neutral-800">{person.name}</span>
+                <span className="truncate text-[13px] font-medium text-neutral-800">
+                  {person === self ? t("you", { name: person.name }) : person.name}
+                </span>
               </li>
             ))}
           </ul>
@@ -674,7 +675,7 @@ function History({ editor }: { editor: BoardEditor }) {
   const t = useTranslations("board");
   const steps = useValue(editor.steps);
   return (
-    <div className={cn(panel, "pointer-events-auto flex items-center gap-0.5 rounded-full p-1")}>
+    <div className={cn(panel, "pointer-events-auto flex items-center gap-0.5 rounded-[16px] p-1")}>
       <IconButton label={`${t("undo")} (Ctrl+Z)`} disabled={!steps.undo} onClick={() => editor.undo()}>
         <Undo className="size-[18px]" />
       </IconButton>
@@ -689,7 +690,7 @@ function Zoom({ editor }: { editor: BoardEditor }) {
   const t = useTranslations("board");
   const { z } = useValue(editor.camera);
   return (
-    <div className={cn(panel, "pointer-events-auto flex items-center gap-0.5 rounded-full p-1")}>
+    <div className={cn(panel, "pointer-events-auto flex items-center gap-0.5 rounded-[16px] p-1")}>
       <IconButton label={t("zoomOut")} onClick={() => editor.zoomBy(0.8)}>
         <Minus className="size-4" />
       </IconButton>
@@ -697,7 +698,7 @@ function Zoom({ editor }: { editor: BoardEditor }) {
         type="button"
         title={t("actualSize")}
         onClick={() => editor.zoomAt(editor.viewport.w / 2, editor.viewport.h / 2, 1)}
-        className="h-8 min-w-12 cursor-pointer rounded-full px-1 text-[12px] font-medium tabular-nums transition-colors hover:bg-neutral-100"
+        className="squircle h-8 min-w-12 cursor-pointer rounded-[12px] px-1 text-[12px] font-medium tabular-nums transition-colors hover:bg-neutral-100"
       >
         {Math.round(z * 100)}%
       </button>
@@ -719,7 +720,7 @@ function IconButton({ label, onClick, disabled, children }: { label: string; onC
       aria-label={label}
       disabled={disabled}
       onClick={onClick}
-      className="flex size-8 cursor-pointer items-center justify-center rounded-full text-neutral-700 transition-colors hover:bg-neutral-100 disabled:cursor-default disabled:opacity-30 disabled:hover:bg-transparent"
+      className="squircle flex size-8 cursor-pointer items-center justify-center rounded-[12px] text-neutral-700 transition-colors hover:bg-neutral-100 disabled:cursor-default disabled:opacity-30 disabled:hover:bg-transparent"
     >
       {children}
     </button>

@@ -103,6 +103,7 @@
     "pokeBackShort": "Poke back",
     "pokedDone": "Poked",
     "replyTo": "Reply to {name}",
+    "openConversation": "Open conversation",
     "send": "Send",
     "voiceMessage": "Voice message",
     "photos": "{count, plural, one {Photo} other {# photos}}",

@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { Chats, Floor, Gear, People, type AppIcon } from "../../ui/icons";
 import { Face } from "../../ui/Face";
+import { Avatar } from "../../Avatar";
 import { cn } from "../../../lib/utils";
 
 export type PreviewView = "floor" | "chat" | "people" | "meeting";
@@ -77,7 +78,7 @@ export function Frame({
           <span className="mt-auto flex size-9 items-center justify-center text-muted-foreground">
             <Gear size={18} />
           </span>
-          <Face seed={CAST[0].id} size={28} presence="available" />
+          <Avatar id={CAST[0].id} character={CAST[0].character} size={28} presence="available" />
         </div>
       )}
       <div className="relative m-1.5 min-w-0 flex-1 overflow-hidden rounded-[13px] border border-border bg-card [--face-ring:var(--ui-card)] sm:ms-0">

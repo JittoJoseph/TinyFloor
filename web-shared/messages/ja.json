@@ -104,6 +104,7 @@
     "pokeBackShort": "つつき返す",
     "pokedDone": "つつきました",
     "replyTo": "{name}さんに返信",
+    "openConversation": "会話を開く",
     "send": "送信",
     "voiceMessage": "ボイスメッセージ",
     "photos": "{count, plural, one {写真} other {# 枚の写真}}",

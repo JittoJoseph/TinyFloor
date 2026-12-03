@@ -7,7 +7,9 @@ import { useTranslations } from "next-intl";
 import { Maximize2, MicOff, Minimize2, MonitorUp } from "web-shared/components/ui/icons";
 import { useCall } from "@/lib/useCall";
 import { callManager, type CallPeer } from "@/lib/CallManager";
-import { DuoCard, DuoHalf } from "@/components/calls/CallDuo";
+import { DUO_INNER, DuoCard, DuoHalf, DuoInset, DuoLarge, LARGE_INNER, type DuoPerson } from "@/components/calls/CallDuo";
+import { BoardRow, CardRow } from "@/board/BoardActivity";
+import { cn } from "web-shared/lib/utils";
 import { clock, useElapsed } from "@/components/meetings/hooks";
 import { useSpeaking } from "@/lib/useSpeaking";
 import { CallStream } from "./CallStream";
@@ -79,6 +81,9 @@ export default function CallCards() {
     speakerEnabled,
   } = useCall();
   const [focused, setFocused] = useState<string | null>(null);
+  // Where the keys go once the call is shown the other way (a two-person call, opened or shrunk from the keyboard).
+  const duoFrame = useRef<HTMLDivElement>(null);
+  const focusTo = useRef<string | null>(null);
 
   const tiles: Tile[] = [
     {
@@ -149,6 +154,11 @@ export default function CallCards() {
 
   const focusedTile = tiles.find((tile) => tile.key === focused);
 
+  // Between two, only a picture opens large: once the one open is gone (a camera off), it's the card again, and stays so when it's back.
+  const duo = !meeting && peers.length === 1;
+  const picture = !!focusedTile && (focusedTile.screen || (focusedTile.camera && !!focusedTile.stream?.getVideoTracks().length));
+  if (duo && focused && !picture) setFocused(null);
+
   // Only the enlarged card is worth receiving in high quality.
   const focusedId = focusedTile?.id;
   const focusedScreen = !!focusedTile?.screen;
@@ -159,20 +169,53 @@ export default function CallCards() {
   useEffect(() => {
     if (!focusedTile) return;
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") transition(() => setFocused(null));
+      if (event.key !== "Escape") return;
+      if (duoFrame.current?.contains(document.activeElement)) focusTo.current = focusedTile.key;
+      transition(() => setFocused(null));
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [focusedTile]);
 
+  // Opened or shrunk from the keyboard, the keys follow: to the way back, then to what opened it.
+  useEffect(() => {
+    const to = focusTo.current;
+    if (!to) return;
+    focusTo.current = null;
+    duoFrame.current?.querySelector<HTMLElement>(to === "shrink" ? "[data-shrink]" : `[data-tile="${CSS.escape(to)}"]`)?.focus();
+  }, [focused]);
+
   // A meeting has its own stage and card (components/meetings); these are a call's.
   if (meeting || !peers.length) return null;
 
-  // Two people, nobody sharing a screen: one card, them and you, cameras or faces.
-  // A camera pressed there opens large, as the cards below do; shrunk again, it's back in the card.
-  const large = focusedTile && (focusedTile.screen || (focusedTile.camera && !!focusedTile.stream?.getVideoTracks().length));
-  if (peers.length === 1 && !tiles.some((tile) => tile.screen) && !large)
-    return <Duo peer={peers[0]} self={tiles[0]} speakerOn={speakerEnabled} enlarge={t("enlarge")} onOpen={(key) => transition(() => setFocused(key))} />;
+  // Two people: one card, them and you, cameras or faces, with what's going on (a screen, the board) growing out of its foot.
+  // A camera or a screen pressed there opens large, the card grown, the rest small in its corner; shrunk, it's the card again.
+  if (peers.length === 1) {
+    const large = picture ? focusedTile : null;
+    const open = (key: string | null) => {
+      if (duoFrame.current?.contains(document.activeElement)) focusTo.current = key ? "shrink" : focused;
+      transition(() => setFocused(key));
+    };
+    return (
+      <>
+        <PeerVoice peer={peers[0]} speakerOn={speakerEnabled} />
+        <div
+          className={cn(
+            "pointer-events-none absolute inset-x-0 top-16 z-40 flex justify-center px-3 sm:top-[4.75rem]",
+            large && "bottom-24 items-center sm:bottom-28 md:px-10",
+          )}
+        >
+          <div ref={duoFrame} style={{ viewTransitionName: "call-duo" }} className={cn("flex justify-center", large ? "w-full" : "w-full max-w-[21rem]")}>
+            {large ? (
+              <Large tile={large} tiles={tiles} peer={peers[0]} onOpen={open} shrink={t("shrink")} />
+            ) : (
+              <Duo peer={peers[0]} self={tiles[0]} tiles={tiles} enlarge={t("enlarge")} onOpen={open} />
+            )}
+          </div>
+        </div>
+      </>
+    );
+  }
 
   // Until someone shows something (a camera, a screen), a call is voices: a
   // strip of who is on it, not a wall of cards.
@@ -232,55 +275,108 @@ export default function CallCards() {
   );
 }
 
-/**
- * A call with one other person: one card in two halves (components/calls/CallDuo),
- * theirs with how long it's been on, or that it's still connecting. Their
- * voice plays from an audio element of its own; the cameras play silent.
- */
-function Duo({
-  peer,
-  self,
-  speakerOn,
-  enlarge,
-  onOpen,
-}: {
-  peer: CallPeer;
-  self: Tile;
-  speakerOn: boolean;
-  enlarge: string;
-  onOpen: (key: string) => void;
-}) {
-  const t = useTranslations("call");
-  const tc = useTranslations("common");
-  const { mirrorVideo } = usePrefs();
-  const elapsed = useElapsed(peer.connected ? (peer.since ?? null) : null);
-  const theirs = useSpeaking(peer.stream, peer.mic && peer.connected);
-  const yours = useSpeaking(self.stream, self.mic);
+/** Their voice, from an audio element of its own, whichever way the call is shown: the cameras play silent. */
+function PeerVoice({ peer, speakerOn }: { peer: CallPeer; speakerOn: boolean }) {
   const audio = useRef<HTMLAudioElement>(null);
   useEffect(() => {
     if (audio.current && audio.current.srcObject !== peer.stream) audio.current.srcObject = peer.stream;
   }, [peer.stream]);
-  const camera = (stream: MediaStream | null, on: boolean, seed: string, mirror = false) =>
-    on && stream?.getVideoTracks().length ? <CallStream stream={stream} muted seed={seed} mirror={mirror} fit="cover" /> : null;
+  return <audio ref={audio} autoPlay muted={!speakerOn} />;
+}
+
+/** A tile's camera (or screen), playing, when it has one on; otherwise nothing, and the card shows their colour and face. A screen is shown whole. */
+function useCamera(tile: Tile) {
+  const { mirrorVideo } = usePrefs();
+  const on = tile.camera && !!tile.stream?.getVideoTracks().length;
+  return on ? (
+    <CallStream stream={tile.stream} muted seed={tile.id ?? tile.key} mirror={!!tile.self && !tile.screen && mirrorVideo} fit={tile.screen ? "contain" : "cover"} />
+  ) : null;
+}
+
+/**
+ * A call with one other person: one card in two halves (components/calls/CallDuo),
+ * theirs saying it's still connecting until it isn't, yours how long it's been
+ * on. Below them, while it's going on: their shared screen (or yours), and the
+ * call's board when they're on it.
+ */
+function Duo({ peer, self, tiles, enlarge, onOpen }: { peer: CallPeer; self: Tile; tiles: Tile[]; enlarge: string; onOpen: (key: string) => void }) {
+  const t = useTranslations("call");
+  const tc = useTranslations("common");
+  const elapsed = useElapsed(peer.connected ? (peer.since ?? null) : null);
+  const them = tiles.find((tile) => tile.key === peer.id)!;
+  const theirs = useSpeaking(peer.stream, peer.mic && peer.connected);
+  const yours = useSpeaking(self.stream, self.mic);
+  const theirCamera = useCamera(them);
+  const yourCamera = useCamera(self);
+  // Theirs before yours: a screen they share is the one to look at.
+  const screen = tiles.find((tile) => tile.screen && !tile.self) ?? tiles.find((tile) => tile.screen);
   return (
-    <div className="pointer-events-none absolute inset-x-0 top-16 z-40 flex justify-center px-3 sm:top-[4.75rem]">
-      <audio ref={audio} autoPlay muted={!speakerOn} />
-      <DuoCard>
-        <DuoHalf
-          person={{ id: peer.id, name: peer.name, video: camera(peer.stream, peer.camera, peer.id), mic: peer.mic, speaking: theirs }}
-          label={peer.name}
-          note={peer.connected ? clock(elapsed) : t("connecting")}
-          dim={!peer.connected}
-          open={{ label: enlarge, onOpen: () => onOpen(peer.id) }}
-        />
-        <DuoHalf
-          person={{ id: self.id ?? "self", name: self.name, video: camera(self.stream, self.camera, self.id ?? "self", mirrorVideo), mic: self.mic, speaking: yours }}
-          label={tc("you")}
-          open={{ label: enlarge, onOpen: () => onOpen(self.key) }}
-        />
-      </DuoCard>
-    </div>
+    <DuoCard
+      rows={
+        <>
+          <CardRow
+            shown={!!screen}
+            icon={<MonitorUp />}
+            line={screen?.name ?? ""}
+            action={t("view")}
+            onAction={() => screen && onOpen(screen.key)}
+            tile={screen?.key}
+            radius={DUO_INNER}
+          />
+          <BoardRow radius={DUO_INNER} />
+        </>
+      }
+    >
+      <DuoHalf
+        person={{ id: peer.id, name: peer.name, video: theirCamera, mic: peer.mic, speaking: theirs }}
+        label={peer.name}
+        note={peer.connected ? undefined : t("connecting")}
+        dim={!peer.connected}
+        open={{ label: enlarge, onOpen: () => onOpen(peer.id), tile: peer.id }}
+      />
+      <DuoHalf
+        person={{ id: self.id ?? "self", name: self.name, video: yourCamera, mic: self.mic, speaking: yours }}
+        label={tc("you")}
+        note={peer.connected ? clock(elapsed) : undefined}
+        open={{ label: enlarge, onOpen: () => onOpen(self.key), tile: self.key }}
+      />
+    </DuoCard>
   );
+}
+
+/** One camera or screen of a call between two, large (CallDuo's DuoLarge), with the rest of the call small in its corner. */
+function Large({ tile, tiles, peer, onOpen, shrink }: { tile: Tile; tiles: Tile[]; peer: CallPeer; onOpen: (key: string | null) => void; shrink: string }) {
+  const { mirrorVideo } = usePrefs();
+  const elapsed = useElapsed(peer.connected ? (peer.since ?? null) : null);
+  return (
+    <DuoLarge
+      label={<span className="truncate">{tile.name}</span>}
+      micOff={!tile.screen && !tile.mic}
+      note={peer.connected ? clock(elapsed) : undefined}
+      shrink={{ label: shrink, onShrink: () => onOpen(null) }}
+      insets={tiles
+        .filter((one) => one !== tile)
+        .map((one) => (
+          <Inset key={one.key} tile={one} onOpen={() => onOpen(one.key)} />
+        ))}
+      rows={<BoardRow radius={LARGE_INNER} />}
+    >
+      <CallStream
+        stream={tile.stream}
+        muted
+        seed={tile.id ?? tile.key}
+        mirror={!!tile.self && !tile.screen && mirrorVideo}
+        fit={tile.screen ? "contain" : "cover"}
+      />
+    </DuoLarge>
+  );
+}
+
+function Inset({ tile, onOpen }: { tile: Tile; onOpen: () => void }) {
+  const speaking = useSpeaking(tile.stream, !tile.screen && tile.mic && tile.connected);
+  const camera = useCamera(tile);
+  const person: DuoPerson = { id: tile.id ?? tile.key, name: tile.name, video: camera, mic: tile.screen || tile.mic, speaking };
+  return <DuoInset person={person} label={tile.name} onOpen={onOpen} />;
 }
 
 /**

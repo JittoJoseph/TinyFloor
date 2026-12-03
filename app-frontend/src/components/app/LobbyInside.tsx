@@ -26,8 +26,6 @@ import { RoomView } from "@/components/room/RoomView";
 import { Menu, MenuItem, MenuSeparator } from "@/components/ui/Menu";
 import { Dialog } from "@/components/ui/Dialog";
 import { ActionLink } from "@/components/ui/Action";
-import { OPEN_CONVERSATION_EVENT } from "@/components/ProximityActions";
-import { dmChannelId } from "shared-protocol/chat";
 import { useWide } from "@/lib/hooks/use-wide";
 import { AppShell, Logo, useShellFrame } from "./AppShell";
 import { YouMenu } from "./YouMenu";
@@ -74,20 +72,11 @@ export default function LobbyInside({
     };
   }, [me]);
 
-  // "Message" beside someone on the floor opens a direct message with them, one that lasts while you're both here.
-  useEffect(() => {
-    const open = (event: Event) => {
-      const { id } = (event as CustomEvent<{ id: string }>).detail;
-      router.push(lobbyChatPath(dmChannelId(me, id)));
-    };
-    window.addEventListener(OPEN_CONVERSATION_EVENT, open);
-    return () => window.removeEventListener(OPEN_CONVERSATION_EVENT, open);
-  }, [me, router]);
 
   // Left open, the lobby keeps up with deploys that change what its floor has to agree on.
   useAppUpdates();
 
-  const people = useMemo(() => everyone.map((one) => ({ id: one.id, displayName: one.name })), [everyone]);
+  const people = useMemo(() => everyone.map((one) => ({ id: one.id, displayName: one.name, character: one.character })), [everyone]);
 
   const on = (path: string) => pathname.endsWith(path) || pathname.includes(`${path}/`);
   const onChat = on(lobbyChatPath());

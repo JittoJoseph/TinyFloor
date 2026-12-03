@@ -23,6 +23,18 @@ describe("peer-to-peer call signalling", () => {
     expect(await ava.next("call")).toEqual({ t: "call", kind: "end", from: "nobody", fromName: "" });
   });
 
+  it("drops a signal for someone away rather than ending the call", async () => {
+    const { ava, ben, benId } = await pair();
+    ben.socket.close();
+    await ava.next("player_left");
+    ava.send({ t: "call", kind: "signal", to: benId, data: { signal: { media: { mic: false } } } });
+    await settle();
+    expect(ava.messages.filter((message) => message.t === "call")).toEqual([]);
+    // A ring for them still ends at once.
+    ava.send({ t: "call", kind: "invite", to: benId });
+    expect(await ava.next("call")).toEqual({ t: "call", kind: "end", from: benId, fromName: "" });
+  });
+
   it("names an added person from the room's own record", async () => {
     const room = uniqueRoom();
     const { ava, ben, benId } = await pair(room);
@@ -369,7 +381,7 @@ describe("meetings through the SFU", () => {
     await viewer.next("meeting_joined");
 
     const cameras: string[] = [];
-    for (let index = 0; index < 8; index++) {
+    for (let index = 0; index < 11; index++) {
       const someone = await Client.open(room, { name: `Cam ${index}` });
       cameras.push((await someone.next("welcome")).self.id);
       someone.send({ t: "meeting_join", meeting: "main" });
@@ -391,11 +403,11 @@ describe("meetings through the SFU", () => {
     const offer = await viewer.next("sfu");
     expect(offer).toMatchObject({ op: "offer" });
     const sent = (offer as { tracks: { kind: string }[] }).tracks;
-    expect(sent.filter((track) => track.kind === "camera")).toHaveLength(6);
-    expect(sent.filter((track) => track.kind === "mic")).toHaveLength(8);
+    expect(sent.filter((track) => track.kind === "camera")).toHaveLength(9);
+    expect(sent.filter((track) => track.kind === "mic")).toHaveLength(11);
 
     viewer.messages.length = 0;
-    viewer.send({ t: "sfu", op: "subscribe", tracks: [{ userId: cameras[7], kind: "camera", quality: "low" }] });
+    viewer.send({ t: "sfu", op: "subscribe", tracks: [{ userId: cameras[10], kind: "camera", quality: "low" }] });
     expect(await viewer.next("sfu")).toEqual({ t: "sfu", op: "error", code: "too_much_video" });
   });
 });

@@ -1,7 +1,8 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useEffect, useSyncExternalStore } from "react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
+import { usePathname } from "next/navigation";
 import { AnimatePresence } from "motion/react";
 import { boards } from "@/lib/boards";
 import { CallAside, useInCall } from "./CallAside";
@@ -18,6 +19,13 @@ export default function BoardHost() {
     // A handle for looking into it while developing.
     if (process.env.NODE_ENV !== "production") (window as unknown as { __boards?: typeof boards }).__boards = boards;
   }, []);
+  // The rail stays beside a board: going somewhere else from it puts the board away.
+  const path = usePathname();
+  const was = useRef(path);
+  useEffect(() => {
+    if (was.current !== path) boards.close();
+    was.current = path;
+  }, [path]);
   const { open } = useSyncExternalStore(boards.subscribe, boards.getSnapshot, boards.getServerSnapshot);
   // Whichever board it is, the office's from the wall or the call's own: during a call, the call is beside it.
   const inCall = useInCall();

@@ -4,7 +4,7 @@ import { memo, useEffect, useLayoutEffect, useRef, useState, type CSSProperties 
 import { MicOff, MonitorUp, Pin, PinOff } from "web-shared/components/ui/icons";
 import { faceTint } from "web-shared/components/ui/Face";
 import { cn } from "web-shared/lib/utils";
-import { Avatar } from "@/components/character/Avatar";
+import { Avatar, AvatarOf } from "@/components/character/Avatar";
 
 /**
  * One person in a meeting, the way Meet draws them: their camera when it's
@@ -35,7 +35,7 @@ export const MeetingTile = memo(function MeetingTile({
 }: {
   id: string;
   name: string;
-  /** Their character, drawn while there's no video; without one (not on a floor), their colour's face. */
+  /** Their character, drawn while there's no video; not given, it's looked up by their id (useCharacter). */
   character?: string | null;
   /** A stream with the video to show, when there is one. */
   video: MediaStream | null;
@@ -75,7 +75,7 @@ export const MeetingTile = memo(function MeetingTile({
     observer.observe(element);
     return () => observer.disconnect();
   }, [showing]);
-  const face = compact ? Math.max(28, Math.min(64, Math.round(height * 0.4))) : Math.max(48, Math.min(136, Math.round(height * 0.3)));
+  const face = compact ? Math.max(28, Math.min(72, Math.round(height * 0.42))) : Math.max(48, Math.min(152, Math.round(height * 0.34)));
   const talking = speaking && !micOff && !screen && !connecting;
 
   useEffect(() => {
@@ -88,8 +88,8 @@ export const MeetingTile = memo(function MeetingTile({
       ref={box}
       style={{ ...style, ...(screen ? {} : { background: faceTint(id) }) }}
       className={cn(
-        "group/tile relative isolate overflow-hidden [container-type:size]",
-        compact ? "rounded-xl" : "rounded-2xl",
+        "squircle group/tile relative isolate overflow-hidden [container-type:size]",
+        compact ? "rounded-[18px]" : "rounded-[28px]",
         screen && "bg-[#161618]",
         className,
       )}
@@ -109,7 +109,7 @@ export const MeetingTile = memo(function MeetingTile({
       {!showing && (
         <div className={cn("absolute inset-0 flex flex-col items-center justify-center", compact ? "gap-2" : "gap-4")}>
           <span aria-hidden className={cn("transition-opacity duration-300", !!connecting && "opacity-40")}>
-            {height > 0 && <Avatar id={id} character={character} size={face} ring="var(--ui-card)" />}
+            {height > 0 && (character === undefined ? <AvatarOf id={id} size={face} /> : <Avatar id={id} character={character} size={face} />)}
           </span>
           {(connecting || caption) && (
             <p className={cn("text-muted-foreground", compact ? "-mt-2 text-[11.5px]" : "text-[13px]")}>{connecting ?? caption}</p>
@@ -124,7 +124,7 @@ export const MeetingTile = memo(function MeetingTile({
 
       <span
         className={cn(
-          "absolute bottom-2.5 start-3 max-w-[calc(100%-1.5rem)] truncate font-medium",
+          "absolute bottom-3 start-4 max-w-[calc(100%-2rem)] truncate font-medium",
           showing || screen ? "text-white [text-shadow:0_1px_2px_rgb(0_0_0/0.4)]" : "text-foreground/90",
           compact ? "bottom-2 start-2.5 text-[11.5px]" : "text-[13px]",
         )}
@@ -138,8 +138,8 @@ export const MeetingTile = memo(function MeetingTile({
         <span
           aria-hidden
           className={cn(
-            "absolute end-2 top-2 flex items-center justify-center rounded-full",
-            compact ? "size-6" : "size-7",
+            "squircle absolute flex items-center justify-center",
+            compact ? "end-2 top-2 size-6 rounded-[9px]" : "end-3 top-3 size-8 rounded-[12px]",
             talking ? "bg-brand text-brand-foreground" : "bg-black/45 text-white backdrop-blur-sm",
           )}
         >
@@ -150,7 +150,7 @@ export const MeetingTile = memo(function MeetingTile({
       <span
         aria-hidden
         className={cn(
-          "pointer-events-none absolute inset-0 rounded-[inherit] ring-inset transition-shadow duration-150",
+          "squircle pointer-events-none absolute inset-0 rounded-[inherit] ring-inset transition-shadow duration-150",
           talking ? (quiet ? "ring-[1.5px] ring-brand/55" : "ring-2 ring-brand") : "ring-1 ring-foreground/[0.06]",
         )}
       />
@@ -163,7 +163,7 @@ export const MeetingTile = memo(function MeetingTile({
           title={pin.label}
           aria-pressed={pin.pinned}
           className={cn(
-            "absolute start-2 top-2 flex size-7 cursor-pointer items-center justify-center rounded-full bg-black/45 text-white outline-none backdrop-blur-sm transition-opacity hover:bg-black/65 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-white/70 [&_svg]:size-3.5",
+            "squircle absolute start-3 top-3 flex size-8 cursor-pointer items-center justify-center rounded-[12px] bg-black/45 text-white outline-none backdrop-blur-sm transition-opacity hover:bg-black/65 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-white/70 [&_svg]:size-3.5",
             pin.pinned ? "opacity-100" : "opacity-0 group-hover/tile:opacity-100 [@media(hover:none)]:opacity-100",
           )}
         >

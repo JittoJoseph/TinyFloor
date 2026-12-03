@@ -104,6 +104,7 @@
     "pokeBackShort": "나도 콕",
     "pokedDone": "콕 찔렀어요",
     "replyTo": "{name}님께 답장",
+    "openConversation": "대화 열기",
     "send": "보내기",
     "voiceMessage": "음성 메시지",
     "photos": "{count, plural, one {사진 1장} other {사진 #장}}",

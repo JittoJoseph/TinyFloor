@@ -104,6 +104,7 @@
     "pokeBackShort": "Cutucar de volta",
     "pokedDone": "Cutucado",
     "replyTo": "Responder a {name}",
+    "openConversation": "Abrir conversa",
     "send": "Enviar",
     "voiceMessage": "Mensagem de voz",
     "photos": "{count, plural, one {Foto} other {# fotos}}",

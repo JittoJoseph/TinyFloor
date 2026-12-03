@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { cn } from "web-shared/lib/utils";
-import { Face, type Presence } from "web-shared/components/ui/Face";
+import { type Presence } from "web-shared/components/ui/Face";
+import { AvatarOf } from "@/components/character/Avatar";
 
 /**
  * A person as a pill: face, name, maybe a second line and something to press.
@@ -28,7 +29,7 @@ export function PersonPill({
   const face = size === "sm" ? 28 : 36;
   const body = (
     <>
-      <Face seed={id} size={face} presence={presence} />
+      <AvatarOf id={id} size={face} presence={presence} />
       <span className="min-w-0 flex-1 text-start">
         <span className={cn("block truncate text-foreground", size === "sm" ? "text-[13px]" : "text-[14px] font-medium")}>
           {name}

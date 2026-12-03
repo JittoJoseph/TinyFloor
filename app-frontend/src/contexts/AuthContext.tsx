@@ -195,6 +195,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
+/** Who's signed in, where there may be no one to ask (a page outside the app): null there. */
+export function useAuthIfAny(): AuthContextType | null {
+  return useContext(AuthContext) ?? null;
+}
+
 export function useAuth() {
   const context = useContext(AuthContext);
   if (context === undefined) {

@@ -41,3 +41,18 @@ test("a phone's grid is four at most, and the floor's card never a grid", () => 
   assert.equal(choose(people(4), { mode: "phone" }).grid, null);
   assert.equal(choose(people(2), { mode: "mini" }).grid, null);
 });
+
+test("beside a board: the person talking at 360p and two more small, never a grid or a screen", () => {
+  const few = choose(people(3), { mode: "board" });
+  assert.equal(few.grid, null);
+  assert.equal(few.side.length, 2);
+  assert.deepEqual(
+    few.videos.map((video) => video.quality),
+    ["medium", "low", "low"],
+  );
+  const many = choose([...people(6), { id: "s", cameraOn: false, screen: true }], { mode: "board" });
+  assert.equal(many.focus?.kind, "camera");
+  assert.equal(many.side.length, 1);
+  assert.equal(many.videos.length, 2);
+  assert.ok(many.videos.every((video) => video.kind === "camera"));
+});

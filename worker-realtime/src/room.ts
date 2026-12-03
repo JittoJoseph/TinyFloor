@@ -70,8 +70,12 @@ const DEFAULT_SPAWN = { x: 5, y: 5 };
 const HEARTBEAT_TIMEOUT_MS = 90_000;
 /** How often, at most, the room looks for sockets that stopped answering. */
 const SWEEP_EVERY_MS = 10_000;
-/** Video a person may be sent at once in a meeting: the four speakers they see, a screen, and one to swap in. */
-const MAX_VIDEO_SUBSCRIPTIONS = 6;
+/**
+ * Video a person may be sent at once in a meeting: a small meeting's grid of
+ * the eight others (app meetingStage GRID_MOST, each its smallest layer), or
+ * the spotlight's four and a screen, and one to swap in either way.
+ */
+const MAX_VIDEO_SUBSCRIPTIONS = 9;
 /** How many people one invitation can ask in. */
 const MAX_INVITES = 20;
 
@@ -998,14 +1002,19 @@ export class Room extends DurableObject<Env> {
 
   /**
    * One-to-one call signalling, passed to one person with the sender added.
-   * If they aren't here, the caller hears the call ended, as with the Java server.
+   * Asking someone who isn't here (a ring, an answer) hears the call ended. A
+   * signal for someone away is dropped instead: their connection may be coming
+   * straight back, and ending the call on it ended it for one side only, the
+   * one who muted or turned a camera on while the other reconnected. A call
+   * with someone who really left ends on each side by itself (CallManager's
+   * leftFloor), and what was missed is told again when they're back.
    */
   private relayCall(socket: WebSocket, me: Attachment, message: Record<string, unknown>): void {
     const { kind, to } = message;
     if (!CALL_KINDS.includes(kind as never) || typeof to !== "string") return;
     const targets = this.ctx.getWebSockets(userTag(to)).filter((target) => !this.attachmentOf(target).leaving);
     if (!targets.length) {
-      if (kind !== "end") send(socket, { t: "call", kind: "end", from: to, fromName: "" });
+      if (kind === "invite" || kind === "accept") send(socket, { t: "call", kind: "end", from: to, fromName: "" });
       return;
     }
 

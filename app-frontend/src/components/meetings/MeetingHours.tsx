@@ -100,7 +100,7 @@ export function MeetingUsageLine({ className }: { className?: string }) {
           type="button"
           onClick={more}
           className={cn(
-            "ms-auto inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full px-3 text-[12.5px] font-medium transition-colors",
+            "squircle ms-auto inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[12px] px-3 text-[12.5px] font-medium transition-colors",
             loud ? "bg-foreground text-background hover:bg-foreground/85" : "text-foreground hover:bg-muted",
           )}
         >
@@ -126,8 +126,8 @@ export function VideoPausedNote({ compact = false, className }: { compact?: bool
     <div
       role="status"
       className={cn(
-        "flex items-center gap-2.5 rounded-full border border-border bg-card text-[12.5px] text-muted-foreground",
-        compact ? "px-3 py-1.5" : "px-4 py-2",
+        "squircle flex items-center gap-2.5 border border-border bg-card text-[12.5px] text-muted-foreground",
+        compact ? "min-h-9 rounded-[14px] px-3.5 py-1.5" : "min-h-10 rounded-[16px] px-4 py-2",
         className,
       )}
     >

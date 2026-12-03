@@ -16,6 +16,10 @@ import {
   ArrowDown01Icon,
   ArrowDown02Icon,
   ArrowExpand01Icon,
+  ArrowExpandDiagonal01Icon,
+  MultiplicationSignIcon,
+  SquareArrowExpand01Icon,
+  ArrowShrink02Icon,
   ArrowLeft01Icon,
   ArrowLeft02Icon,
   ArrowRight01Icon,
@@ -240,6 +244,14 @@ export const LogOut = icon(Logout01Icon, "LogOut");
 export const Mail = icon(Mail01Icon, "Mail");
 export const MapIcon = icon(MapsIcon, "MapIcon");
 export const Maximize2 = icon(ArrowExpand01Icon, "Maximize2");
+/** Out of a small window into the whole of it: two corners pulled apart. */
+export const ExpandDiagonal = icon(ArrowExpandDiagonal01Icon, "ExpandDiagonal");
+/** The same, as a box with an arrow leaving it. */
+export const OpenWhole = icon(SquareArrowExpand01Icon, "OpenWhole");
+/** Back into the small window. */
+export const ShrinkDiagonal = icon(ArrowShrink02Icon, "ShrinkDiagonal");
+/** A lighter cross than X, for closing a window. */
+export const Dismiss = icon(MultiplicationSignIcon, "Dismiss");
 export const Meetings = icon(ComputerVideoCallIcon, "Meetings");
 export const Menu = icon(Menu01Icon, "Menu");
 export const MessageSquare = icon(Message01Icon, "MessageSquare");

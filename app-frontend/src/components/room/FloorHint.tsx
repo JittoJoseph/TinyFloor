@@ -33,9 +33,9 @@ export function FloorHint() {
           animate={{ opacity: 1, x: 0 }}
           exit={reduce ? { opacity: 0 } : { opacity: 0, x: 6 }}
           transition={{ duration: 0.16, ease: EASE_OUT }}
-          className="pointer-events-auto flex h-8 cursor-pointer items-center gap-2 rounded-full border border-border bg-card/92 pe-3 ps-1.5 text-[12.5px] font-medium text-foreground shadow-float backdrop-blur-md transition-colors hover:bg-card"
+          className="squircle on-floor pointer-events-auto flex h-9 cursor-pointer items-center gap-2 rounded-[14px] border border-border bg-card/92 pe-3.5 ps-1.5 text-[13px] font-medium text-foreground shadow-float backdrop-blur-md transition-colors hover:bg-card"
         >
-          {touchFirst() ? <span className="w-0.5" /> : <Kbd>E</Kbd>}
+          {touchFirst() ? <span className="w-1" /> : <Kbd className="h-6 min-w-6 rounded-[9px]">E</Kbd>}
           {t(shown)}
         </motion.button>
       )}

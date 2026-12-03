@@ -111,6 +111,7 @@
     "screenOf": "{name} の画面",
     "enlarge": "拡大",
     "shrink": "縮小",
+    "view": "表示",
     "errors": {
       "connection": "接続に失敗しました",
       "unsupported": "このブラウザではメディアデバイスにアクセスできません",
@@ -162,6 +163,8 @@
     }
   },
   "chat": {
+    "openInChat": "チャットで開く",
+    "closeWindow": "閉じる",
     "title": "ルームチャット",
     "close": "チャットを閉じる",
     "send": "メッセージを送信",
@@ -343,7 +346,8 @@
     "done": "閉じる",
     "empty": "下のツールを選んで描き始めましょう",
     "shapes": "図形",
-    "here": "このボードにいる人"
+    "here": "このボードにいる人",
+    "you": "{name}（あなた）"
   },
   "settings": {
     "title": "設定",

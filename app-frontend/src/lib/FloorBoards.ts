@@ -10,8 +10,8 @@ import type { GoTo } from "./MovementManager";
 
 /** The asset pack's whiteboards that are boards to draw on: wherever one stands, it opens the office's board. */
 const BOARD_ITEMS = new Set(["board-chart"]);
-/** Close enough to open it with E, and for it to light up. */
-const REACH = 150;
+/** Close enough to open it with E, and for it to light up: about two tiles from where you stand to use it, as near as a chair asks. */
+const REACH = 64;
 /** Where you stand to use one: this far below it. */
 const STAND_GAP = 28;
 

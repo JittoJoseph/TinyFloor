@@ -111,6 +111,7 @@
     "screenOf": "Pantalla de {name}",
     "enlarge": "Ampliar",
     "shrink": "Reducir",
+    "view": "Ver",
     "errors": {
       "connection": "Error de conexión",
       "unsupported": "Este navegador no puede acceder a los dispositivos multimedia",
@@ -162,6 +163,8 @@
     }
   },
   "chat": {
+    "openInChat": "Abrir en el chat",
+    "closeWindow": "Cerrar",
     "title": "Chat de la sala",
     "close": "Cerrar chat",
     "send": "Enviar mensaje",
@@ -343,7 +346,8 @@
     "done": "Cerrar",
     "empty": "Elige una herramienta abajo y empieza a dibujar",
     "shapes": "Formas",
-    "here": "En esta pizarra"
+    "here": "En esta pizarra",
+    "you": "{name} (tú)"
   },
   "settings": {
     "title": "Ajustes",

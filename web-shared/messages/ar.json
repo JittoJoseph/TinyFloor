@@ -104,6 +104,7 @@
     "pokeBackShort": "انكز بالمقابل",
     "pokedDone": "تم النكز",
     "replyTo": "الرد على {name}",
+    "openConversation": "فتح المحادثة",
     "send": "إرسال",
     "voiceMessage": "رسالة صوتية",
     "photos": "{count, plural, one {صورة} two {صورتان} few {# صور} many {# صورة} other {# صورة}}",

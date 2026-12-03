@@ -111,6 +111,7 @@
     "screenOf": "Scherm van {name}",
     "enlarge": "Vergroten",
     "shrink": "Verkleinen",
+    "view": "Bekijken",
     "errors": {
       "connection": "Verbinding mislukt",
       "unsupported": "Deze browser heeft geen toegang tot mediaapparaten",
@@ -162,6 +163,8 @@
     }
   },
   "chat": {
+    "openInChat": "Openen in Chat",
+    "closeWindow": "Sluiten",
     "title": "Ruimtechat",
     "close": "Chat sluiten",
     "send": "Bericht versturen",
@@ -343,7 +346,8 @@
     "done": "Sluiten",
     "empty": "Kies hieronder een tool en begin met tekenen",
     "shapes": "Vormen",
-    "here": "Op dit bord"
+    "here": "Op dit bord",
+    "you": "{name} (jij)"
   },
   "settings": {
     "title": "Instellingen",

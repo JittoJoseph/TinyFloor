@@ -43,7 +43,7 @@ export function MeetingLinkNote({ className }: { className?: string }) {
           exit={{ opacity: 0, y: -6 }}
           transition={{ duration: 0.2 }}
           className={cn(
-            "flex items-center gap-2 rounded-full border border-border bg-card px-3.5 py-1.5 text-[12.5px] font-medium text-foreground shadow-float",
+            "squircle flex h-9 items-center gap-2 rounded-[14px] border border-border bg-card px-3.5 text-[12.5px] font-medium text-foreground shadow-float",
             className,
           )}
         >

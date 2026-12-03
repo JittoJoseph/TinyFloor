@@ -8,7 +8,6 @@ import { callManager } from "@/lib/CallManager";
 import { useCall } from "@/lib/useCall";
 import { useMyNote, useMyStatus } from "@/lib/floor";
 import { NoteText } from "./StatusNote";
-import { Face, FaceStack } from "web-shared/components/ui/Face";
 import { IconButton } from "@/components/ui/IconButton";
 import { Tooltip } from "@/components/motion/tooltip";
 import { cn } from "web-shared/lib/utils";
@@ -17,6 +16,7 @@ import { useDockHoldsYou } from "./AppShell";
 import { YouMenu } from "./YouMenu";
 import { MusicLine } from "./Music";
 import { useMusic } from "@/lib/music";
+import { AvatarOf, FacesCount } from "@/components/character/Avatar";
 
 /**
  * You, at the foot of every column — the way Discord keeps you in the corner.
@@ -92,9 +92,7 @@ export function PresenceDock({ place, settingsHref }: { place: string; settingsH
                 />
               )}
               {peers.length > 0 && (
-                <span className="ms-auto">
-                  <FaceStack seeds={peers.map((peer) => peer.id)} size={20} max={3} />
-                </span>
+                <FacesCount people={peers} size={22} className="ms-auto pe-1 text-muted-foreground" />
               )}
             </div>
           </div>
@@ -110,7 +108,7 @@ export function PresenceDock({ place, settingsHref }: { place: string; settingsH
                 aria-label={t("you")}
                 className="flex w-full min-w-0 cursor-pointer items-center gap-2.5 rounded-[10px] p-1 pe-2 text-start outline-none transition-colors hover:bg-foreground/[0.06] focus-visible:ring-2 focus-visible:ring-ring/60"
               >
-                <Face seed={user.id} size={34} presence={status} />
+                <AvatarOf id={user.id} size={34} presence={status} />
                 <span className="min-w-0 leading-[1.25]">
                   <span className="block truncate text-[13.5px] font-semibold text-foreground">{user.displayName}</span>
                   <span className="block truncate text-[12px] text-muted-foreground">

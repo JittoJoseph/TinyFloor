@@ -92,10 +92,14 @@ export function faceTone(seed: string): string {
   return `oklch(0.62 0.19 ${hues[0]})`;
 }
 
-/** The same colour, faint on the theme's card: a backdrop for someone with their camera off. */
+/**
+ * The same colour, faint: a backdrop for someone with their camera off. Mixed
+ * into the theme's own tint base (ui.css), pale in the light theme and a
+ * lifted graphite in the dark, where mixing into the near-black card turned
+ * every warm colour brown.
+ */
 export function faceTint(seed: string): string {
-  // Mixed into the card, so it's pale in the light theme and deep in the dark.
-  return `color-mix(in oklab, ${faceTone(seed)} 18%, var(--ui-card))`;
+  return `color-mix(in oklab, ${faceTone(seed)} var(--ui-tint, 15%), var(--ui-tint-base, var(--ui-card)))`;
 }
 
 /** A face's numbers, for `.face-orb`. */

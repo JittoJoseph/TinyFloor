@@ -18,10 +18,13 @@ export interface StagePerson {
  *   drawn there too, from your own camera).
  * - `phone`: the Meetings page on a phone. The same, with a smaller grid,
  *   and two under the big card.
+ * - `board`: a board open with the meeting beside it (board/CallAside): the
+ *   person talking at 360p and one or two others small, no grid and no
+ *   screens, exactly the column's cards.
  * - `mini`: the card over the floor or another view. The big card's person, small.
  * - `hidden`: the tab isn't showing. Voices only.
  */
-export type StageMode = "stage" | "phone" | "mini" | "hidden";
+export type StageMode = "stage" | "phone" | "board" | "mini" | "hidden";
 
 /** Someone, or someone's shared screen, kept big by your choice (yours alone: nobody else sees it). */
 export interface Pin {
@@ -61,12 +64,12 @@ export interface Stage {
 export const EMPTY_STAGE: Stage = { focus: null, focusSince: 0, side: [], grid: null, more: 0, pinned: null, videos: [], recheckIn: null };
 
 /** Most others shown each in a card of their own (you make one more): a grid of nine on a computer, four on a phone. */
-export const GRID_MOST: Record<StageMode, number> = { stage: 8, phone: 3, mini: 0, hidden: 8 };
+export const GRID_MOST: Record<StageMode, number> = { stage: 8, phone: 3, board: 0, mini: 0, hidden: 8 };
 /** How sharp each camera in the grid is received: the fewer cards, the bigger each is. */
 const gridQuality = (count: number): VideoQuality => (count <= 1 ? "high" : count <= 3 ? "medium" : "low");
 
 /** Others in the column beside the big card, at most. One goes to "+n more" when there are more. */
-const SIDE: Record<StageMode, number> = { stage: 3, phone: 2, mini: 0, hidden: 3 };
+const SIDE: Record<StageMode, number> = { stage: 3, phone: 2, board: 2, mini: 0, hidden: 3 };
 /** The big card moves to a new speaker only once the one it shows has been quiet this long... */
 const QUIET_MS = 1200;
 /** ...and has been shown at least this long. */
@@ -77,6 +80,7 @@ const SWAP_MS = 3000;
 const QUALITY: Record<StageMode, { focus: VideoQuality; screen: VideoQuality }> = {
   stage: { focus: "high", screen: "high" },
   phone: { focus: "medium", screen: "high" },
+  board: { focus: "medium", screen: "low" },
   mini: { focus: "low", screen: "low" },
   hidden: { focus: "low", screen: "low" },
 };
@@ -117,14 +121,15 @@ export function chooseStage({
   const heard = (id: string) => (speaking.has(id) ? now : (spokeAt.get(id) ?? 0));
   const order = new Map(peers.map((peer, index) => [peer.id, index]));
   const camera = new Set(peers.filter((peer) => peer.cameraOn).map((peer) => peer.id));
-  const sharing = peers.filter((peer) => peer.screen).map((peer) => peer.id);
+  // Beside a board, screens aren't shown: the column is people.
+  const sharing = mode === "board" ? [] : peers.filter((peer) => peer.screen).map((peer) => peer.id);
 
   // A pin holds while there's something to pin: they're still here (and still sharing, for a screen).
   const pinned = pin && here.has(pin.id) && (pin.kind === "camera" || sharing.includes(pin.id)) ? pin : null;
 
   // A small meeting, nothing shared and nobody pinned: everyone, the same size. Who would be the big card
   // is still worked out below, for the card over the floor and for when the grid gives way.
-  const grid = !pinned && !sharing.length && peers.length <= GRID_MOST[mode] && mode !== "mini" ? peers.map((peer) => peer.id) : null;
+  const grid = !pinned && !sharing.length && peers.length <= GRID_MOST[mode] && GRID_MOST[mode] > 0 ? peers.map((peer) => peer.id) : null;
 
   let recheckIn: number | null = null;
   let focus: Focus;

@@ -111,6 +111,7 @@
     "screenOf": "{name}님의 화면",
     "enlarge": "크게 보기",
     "shrink": "작게 보기",
+    "view": "보기",
     "errors": {
       "connection": "연결에 실패했어요",
       "unsupported": "이 브라우저는 미디어 장치에 접근할 수 없어요",
@@ -162,6 +163,8 @@
     }
   },
   "chat": {
+    "openInChat": "채팅에서 열기",
+    "closeWindow": "닫기",
     "title": "방 채팅",
     "close": "채팅 닫기",
     "send": "메시지 보내기",
@@ -343,7 +346,8 @@
     "done": "닫기",
     "empty": "아래에서 도구를 골라 그려 보세요",
     "shapes": "도형",
-    "here": "이 보드에 있는 사람"
+    "here": "이 보드에 있는 사람",
+    "you": "{name} (나)"
   },
   "settings": {
     "title": "설정",

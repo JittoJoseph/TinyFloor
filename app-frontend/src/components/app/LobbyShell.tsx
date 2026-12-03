@@ -10,11 +10,11 @@ import { WalkIn } from "@/components/entry/WalkIn";
 import { EntryDetail } from "@/components/entry/EntryShell";
 import { LobbyMark as LobbyDoorMark } from "@/components/entry/DoorParts";
 import { Introduce } from "@/components/entry/Introduce";
-import { FaceStack } from "web-shared/components/ui/Face";
 import { Entering } from "./Entering";
 import { withPostHog } from "web-shared/lib/analytics";
 import { earlyTicket, warmFloor } from "@/lib/floorWarmup";
 import { takeHandedTicket } from "@/lib/handedTicket";
+import { AvatarStack } from "@/components/character/Avatar";
 
 const loadLobbyInside = () => import("./LobbyInside");
 // Someone this browser knows skips the door, and waits here only while that code arrives.
@@ -92,7 +92,7 @@ export function LobbyShell({ children }: { children: React.ReactNode }) {
             <EntryDetail
               lead={
                 door.faces.length > 0 ? (
-                  <FaceStack seeds={door.faces.map((one) => one.id)} size={22} max={4} />
+                  <AvatarStack people={door.faces} size={22} max={3} />
                 ) : (
                   <span className="flex size-[22px] items-center justify-center rounded-full bg-muted">
                     <span className="size-1.5 rounded-full bg-ok" />

@@ -25,7 +25,6 @@ export default function ProximityOverlay() {
   const cards = useRef(new Map<string, HTMLDivElement>());
   const widths = useRef(new WeakMap<HTMLDivElement, number>());
   const viewport = useRef(0);
-
   useEffect(() => {
     const handleResize = () => {
       viewport.current = window.innerWidth;
@@ -100,7 +99,7 @@ export default function ProximityOverlay() {
             <motion.div
               className="pointer-events-auto"
               initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.55 }}
-              animate={{ opacity: 1, scale: 1, transition: { type: "spring", stiffness: 520, damping: 34, mass: 0.7 } }}
+              animate={{ opacity: 1, scale: 1, y: 0, transition: { type: "spring", stiffness: 520, damping: 34, mass: 0.7 } }}
               exit={reduce ? { opacity: 0, transition: { duration: 0.12 } } : { opacity: 0, scale: 0.6, transition: { duration: 0.14, ease: [0.4, 0, 1, 1] } }}
             >
               <ProximityActions player={player} touch={touch} />

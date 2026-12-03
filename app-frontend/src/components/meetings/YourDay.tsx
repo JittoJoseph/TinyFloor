@@ -36,7 +36,7 @@ export function YourDay() {
           href={scheduleLink(place.paths.meetings, t("inviteTitle", { office: place.name }), t("inviteBody"))}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex h-7 items-center gap-1.5 rounded-full px-2.5 text-[12.5px] font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+          className="squircle inline-flex h-7 items-center gap-1.5 rounded-[11px] px-2.5 text-[12.5px] font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
         >
           <Calendar className="size-3.5" />
           {t("schedule")}
@@ -87,7 +87,7 @@ function DayEvent({ event, now }: { event: CalendarEvent; now: number }) {
           <button
             type="button"
             onClick={() => callManager.joinMeeting(MAIN_MEETING)}
-            className="h-8 shrink-0 cursor-pointer rounded-full border border-border px-3.5 text-[12.5px] font-medium text-foreground transition-colors hover:bg-muted"
+            className="squircle h-8 shrink-0 cursor-pointer rounded-[12px] border border-border px-3.5 text-[12.5px] font-medium text-foreground transition-colors hover:bg-muted"
           >
             {t("join")}
           </button>
@@ -96,7 +96,7 @@ function DayEvent({ event, now }: { event: CalendarEvent; now: number }) {
             href={event.link}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border border-border px-3.5 text-[12.5px] font-medium text-foreground transition-colors hover:bg-muted"
+            className="squircle inline-flex h-8 shrink-0 items-center gap-1.5 rounded-[12px] border border-border px-3.5 text-[12.5px] font-medium text-foreground transition-colors hover:bg-muted"
           >
             {t("open")}
             <ExternalLink className="size-3.5" />

@@ -3,7 +3,7 @@ import { PlayerManager } from "./PlayerManager";
 import { toCss } from "./plates";
 import { TILE_SIZE } from "web-shared/lib/types";
 import type { StatusNote } from "shared-protocol/messages";
-import { cardWidth, placeCard } from "./proximity";
+import { cardWidth, isAside, placeCard } from "./proximity";
 
 const PROXIMITY_RADIUS = 2.5 * TILE_SIZE;
 const DWELL_TIME = 1000;
@@ -37,6 +37,8 @@ export class ProximityManager {
     reachable: (id: string) => boolean,
     /** Whether you're standing still. */
     private still: () => boolean,
+    /** Whether the actions stay away for now, though someone is beside you: a call ringing, either way, is what to look at. */
+    private quiet: () => boolean = () => false,
   ) {
     this.scene = scene;
     this.playerManager = playerManager;
@@ -73,7 +75,9 @@ export class ProximityManager {
       if (!nearest || distance < nearest.distance) nearest = { id, distance };
     });
 
-    const id = settled ? (nearest as { id: string } | null)?.id ?? null : null;
+    // Stepped aside while a wave or a poke plays on them (lib/proximity), or quiet while a call rings: their tag, not the actions.
+    const near = (nearest as { id: string } | null)?.id ?? null;
+    const id = settled && near && !isAside(near) && !this.quiet() ? near : null;
     const at = id ? this.playerManager.tagCenter(id) : null;
     const nearby: NearbyPlayer[] = [];
     let signature = "";

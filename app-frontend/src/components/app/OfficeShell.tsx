@@ -26,8 +26,7 @@ import { Entering } from "./Entering";
 import { FloorNudges } from "./FloorNudges";
 import { DesktopAlerts } from "./DesktopAlerts";
 import { WelcomeNote } from "./WelcomeNote";
-import { OPEN_CONVERSATION_EVENT } from "@/components/ProximityActions";
-import { dmChannelId, dmMembers } from "shared-protocol/chat";
+import { dmMembers } from "shared-protocol/chat";
 import { conversationToOpen } from "@/lib/chatMemory";
 import { useWide } from "@/lib/hooks/use-wide";
 import { forgetOffice, rememberOffice } from "@/lib/lastOffice";
@@ -189,16 +188,6 @@ function Office({ officeId, children }: { officeId: string; children: React.Reac
     };
   }, [office?.id]);
 
-  // "Message" beside someone on the floor opens your conversation with them.
-  useEffect(() => {
-    if (!office?.id || !user) return;
-    const open = (event: Event) => {
-      const { id } = (event as CustomEvent<{ id: string }>).detail;
-      router.push(officeChatPath(office.id, dmChannelId(user.id, id)));
-    };
-    window.addEventListener(OPEN_CONVERSATION_EVENT, open);
-    return () => window.removeEventListener(OPEN_CONVERSATION_EVENT, open);
-  }, [office?.id, user, router]);
 
   if (gone) {
     return (

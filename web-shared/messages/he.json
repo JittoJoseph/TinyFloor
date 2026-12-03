@@ -104,6 +104,7 @@
     "pokeBackShort": "נדנוד בחזרה",
     "pokedDone": "נשלח",
     "replyTo": "תגובה ל-{name}",
+    "openConversation": "פתיחת השיחה",
     "send": "שליחה",
     "voiceMessage": "הודעה קולית",
     "photos": "{count, plural, one {תמונה} other {# תמונות}}",

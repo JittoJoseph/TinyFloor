@@ -230,6 +230,16 @@ While a voice is on its way the person's card says Connecting, and a
 connection that drops says Reconnecting at the top of the stage and on the
 floor's card.
 
+**A floor call outlives a dropped connection to the room** (December). The
+media runs between the two browsers, so only the signalling is lost for a
+moment. The room used to answer any signal for someone away with "call
+ended": muting while the other side reconnected ended the call on your side
+only, and they came back still in it, showing your mic as it was ("shown as
+muted, but wasn't", seen in a real office). Now only a ring or an answer is
+refused; signals for someone away are dropped, what each side has on is
+sent again when they're back (and every 30 s), and a call ended while they
+were away is ended again on their side when their first signal arrives.
+
 ## The call in a small window
 
 A call or a meeting can sit in a small window that stays on top of other

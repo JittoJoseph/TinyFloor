@@ -16,6 +16,8 @@ export interface PlacePerson {
   email?: string | null;
   role?: "admin" | "member";
   joinedAt?: number;
+  /** How they look, for their avatar where they aren't on the floor. */
+  character?: string | null;
 }
 
 /** What an office adds, named so the lobby can say which one you reached for. */
@@ -49,6 +51,11 @@ export interface Place {
 const Context = createContext<Place | null>(null);
 
 export const PlaceProvider = Context.Provider;
+
+/** The place, where there may be none (a page outside an office or the lobby). */
+export function usePlaceIfAny(): Place | null {
+  return useContext(Context);
+}
 
 export function usePlace(): Place {
   const value = useContext(Context);

@@ -4,12 +4,12 @@ import { useLocale, useTranslations } from "next-intl";
 import { Check, ExternalLink } from "web-shared/components/ui/icons";
 import { MAIN_MEETING } from "shared-protocol/messages";
 import type { CalendarEvent, Member } from "web-shared/lib/api";
-import { Face, FaceStack } from "web-shared/components/ui/Face";
 import { cn } from "web-shared/lib/utils";
 import { Link } from "@/lib/i18n/navigation";
 import { callManager } from "@/lib/CallManager";
 import { dayStart, placeOf } from "@/lib/calendar";
 import { ConnectRow } from "./Connect";
+import { AvatarOf, AvatarStack } from "@/components/character/Avatar";
 
 const MINUTE = 60_000;
 /** How soon a meeting's way in is offered in the list. */
@@ -82,7 +82,7 @@ export function Sidebar({
                 return (
                   <li key={event.id}>
                     {heading && <p className="px-1 pb-1 pt-2.5 text-[11.5px] font-medium text-faint">{label}</p>}
-                    <div className="group flex items-center gap-2 rounded-lg px-1 py-1.5 hover:bg-muted/60">
+                    <div className="group flex items-center gap-2 squircle rounded-[11px] px-1 py-1.5 hover:bg-muted/60">
                       <span className="h-8 w-[3px] shrink-0 rounded-full" style={{ background: myColor }} />
                       <button type="button" onClick={(click) => onOpen(event, { x: click.clientX, y: click.clientY })} className="min-w-0 flex-1 cursor-pointer text-start">
                         <span className="block truncate text-[13px] font-medium text-foreground">{event.title || t("untitled")}</span>
@@ -92,11 +92,11 @@ export function Sidebar({
                       </button>
                       {offer &&
                         (where === "tinyfloor" ? (
-                          <button type="button" onClick={() => callManager.joinMeeting(MAIN_MEETING)} className="h-7 shrink-0 cursor-pointer rounded-full bg-foreground px-3 text-[12px] font-medium text-background hover:opacity-90">
+                          <button type="button" onClick={() => callManager.joinMeeting(MAIN_MEETING)} className="squircle h-7 shrink-0 cursor-pointer rounded-[10px] bg-foreground px-3 text-[12px] font-medium text-background hover:opacity-90">
                             {t("joinHere")}
                           </button>
                         ) : (
-                          <a href={event.link!} target="_blank" rel="noopener noreferrer" className="inline-flex h-7 shrink-0 items-center gap-1 rounded-full bg-foreground px-3 text-[12px] font-medium text-background hover:opacity-90">
+                          <a href={event.link!} target="_blank" rel="noopener noreferrer" className="inline-flex h-7 shrink-0 items-center gap-1 squircle rounded-[10px] bg-foreground px-3 text-[12px] font-medium text-background hover:opacity-90">
                             {t("joinHere")}
                             <ExternalLink className="size-3" />
                           </a>
@@ -121,8 +121,8 @@ export function Sidebar({
             </li>
           )}
           {connected && you && (
-            <li className="flex items-center gap-2.5 rounded-lg px-1 py-1.5">
-              <Face seed={you.id} size={24} />
+            <li className="flex items-center gap-2.5 squircle rounded-[11px] px-1 py-1.5">
+              <AvatarOf id={you.id} size={24} />
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-[13px] font-medium text-foreground">{t("yours")}</span>
                 {email && <span className="block truncate text-[11.5px] text-muted-foreground">{email}</span>}
@@ -134,8 +134,8 @@ export function Sidebar({
             const on = shown.includes(member.id);
             return (
               <li key={member.id}>
-                <button type="button" aria-pressed={on} onClick={() => onToggle(member.id)} className="flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-1 py-1.5 text-start hover:bg-muted/60">
-                  <Face seed={member.id} size={24} />
+                <button type="button" aria-pressed={on} onClick={() => onToggle(member.id)} className="flex w-full cursor-pointer items-center gap-2.5 squircle rounded-[11px] px-1 py-1.5 text-start hover:bg-muted/60">
+                  <AvatarOf id={member.id} size={24} />
                   <span className="min-w-0 flex-1 truncate text-[13px] text-foreground">{member.displayName}</span>
                   <Tick on={on} color={colorOf(member.id)} />
                 </button>
@@ -147,7 +147,7 @@ export function Sidebar({
         {quiet.length > 0 && (
           <div className="mt-2.5 flex items-center gap-2.5 px-1" title={quiet.map((one) => one.displayName).join(", ")}>
             <span className="flex min-w-6 shrink-0 justify-center">
-              <FaceStack seeds={quiet.map((one) => one.id)} size={20} max={4} />
+              <AvatarStack people={quiet} size={20} max={4} />
             </span>
             <span className="truncate text-[11.5px] text-muted-foreground">{t("notConnected", { count: quiet.length })}</span>
           </div>

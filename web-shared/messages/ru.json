@@ -104,6 +104,7 @@
     "pokeBackShort": "Толкнуть в ответ",
     "pokedDone": "Готово",
     "replyTo": "Ответить {name}",
+    "openConversation": "Открыть разговор",
     "send": "Отправить",
     "voiceMessage": "Голосовое сообщение",
     "photos": "{count, plural, one {Фотография} few {# фотографии} many {# фотографий} other {# фотографии}}",

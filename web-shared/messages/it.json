@@ -104,6 +104,7 @@
     "pokeBackShort": "Ricambia",
     "pokedDone": "Fatto",
     "replyTo": "Rispondi a {name}",
+    "openConversation": "Apri la conversazione",
     "send": "Invia",
     "voiceMessage": "Messaggio vocale",
     "photos": "{count, plural, one {Foto} other {# foto}}",

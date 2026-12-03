@@ -111,6 +111,7 @@
     "screenOf": "Écran de {name}",
     "enlarge": "Agrandir",
     "shrink": "Réduire",
+    "view": "Voir",
     "errors": {
       "connection": "Échec de la connexion",
       "unsupported": "Ce navigateur ne peut pas accéder aux périphériques multimédias",
@@ -162,6 +163,8 @@
     }
   },
   "chat": {
+    "openInChat": "Ouvrir dans le chat",
+    "closeWindow": "Fermer",
     "title": "Chat de la salle",
     "close": "Fermer le chat",
     "send": "Envoyer le message",
@@ -343,7 +346,8 @@
     "done": "Fermer",
     "empty": "Choisissez un outil en bas et commencez à dessiner",
     "shapes": "Formes",
-    "here": "Sur ce tableau"
+    "here": "Sur ce tableau",
+    "you": "{name} (vous)"
   },
   "settings": {
     "title": "Paramètres",

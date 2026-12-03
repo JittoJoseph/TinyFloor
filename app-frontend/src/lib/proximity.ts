@@ -27,3 +27,32 @@ export function setCardWidth(next: number) {
 export function cardWidth(): number {
   return width;
 }
+
+/**
+ * The actions beside someone step out of the way while something plays on
+ * them: a wave or a poke, sent or got, from their actions or from a nudge.
+ * They go back into the name tag, the tag shows, and they come out again as
+ * it ends (`stepBack`, as a poke fades) or after `ms` if it never showed (the
+ * room didn't pass it on). The floor asks `isAside` every frame
+ * (ProximityManager), so nothing in React has to keep time.
+ */
+const aside = new Map<string, number>();
+
+export function stepAside(id: string, ms = STEP_ASIDE_MOST_MS) {
+  window.clearTimeout(aside.get(id));
+  aside.set(id, window.setTimeout(() => aside.delete(id), ms));
+}
+
+export function stepBack(id: string) {
+  window.clearTimeout(aside.get(id));
+  aside.delete(id);
+}
+
+export function isAside(id: string): boolean {
+  return aside.has(id);
+}
+
+/** At most this long for a poke, from the press to the finger fading. */
+export const STEP_ASIDE_MOST_MS = 2200;
+/** A wave: the hand goes up, waves, and fades (PlayerManager.wave), with the room's round trip. */
+export const WAVE_ASIDE_MS = 2100;

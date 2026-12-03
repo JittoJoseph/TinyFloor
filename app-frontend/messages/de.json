@@ -111,6 +111,7 @@
     "screenOf": "Bildschirm von {name}",
     "enlarge": "Vergrößern",
     "shrink": "Verkleinern",
+    "view": "Ansehen",
     "errors": {
       "connection": "Verbindung fehlgeschlagen",
       "unsupported": "Dieser Browser kann nicht auf Mediengeräte zugreifen",
@@ -162,6 +163,8 @@
     }
   },
   "chat": {
+    "openInChat": "Im Chat öffnen",
+    "closeWindow": "Schließen",
     "title": "Raum-Chat",
     "close": "Chat schließen",
     "send": "Nachricht senden",
@@ -343,7 +346,8 @@
     "done": "Schließen",
     "empty": "Wähl unten ein Werkzeug und leg los",
     "shapes": "Formen",
-    "here": "Auf diesem Board"
+    "here": "Auf diesem Board",
+    "you": "{name} (du)"
   },
   "settings": {
     "title": "Einstellungen",

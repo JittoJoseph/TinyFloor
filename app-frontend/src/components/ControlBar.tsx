@@ -13,6 +13,7 @@ import { deskOf, goToMyDesk, useDesks } from "@/lib/desks";
 import { CameraRested } from "@/components/meetings/CameraRested";
 import { MicMutedHint } from "@/components/meetings/MicMutedHint";
 import { boards } from "@/lib/boards";
+import { useBoardActivity } from "@/board/BoardActivity";
 import { cn } from "web-shared/lib/utils";
 import { YouKey, YouPanel } from "@/components/room/DockYou";
 import { DemoPanel, HereKey, HerePanel } from "@/components/room/DockHere";
@@ -113,6 +114,8 @@ export default function ControlBar({
   const reduce = useReducedMotion() ?? false;
   const { desk: decorating } = useDecorate();
   const [panel, setPanel] = useState<Panel | null>(null);
+  // Someone else on the call's board: its key says so with a dot, as the call's card says it in words.
+  const boardBusy = !!useBoardActivity();
   const shown = inCall || decorating ? null : panel;
   const away = !!decorating && !inCall;
   // What the panel holds: kept while the dock folds down, let go once it has.
@@ -200,7 +203,7 @@ export default function ControlBar({
           icon={screenStream ? <MonitorX /> : <MonitorUp />}
         />,
       ]);
-    // The call's own board, or the meeting's: opened for you, and offered to the others (BoardOffer).
+    // The call's own board, or the meeting's: opened for you; the others see you're on it (board/BoardActivity).
     const board = boards.forCall({ meeting, peers });
     if (board)
       items.push([
@@ -212,6 +215,7 @@ export default function ControlBar({
           className={KEY}
           onClick={() => boards.open(board)}
           icon={<Whiteboard />}
+          mark={boardBusy ? <span aria-hidden className="absolute end-1 top-1 size-2 rounded-full bg-ok shadow-[0_0_0_2px_var(--ui-card)]" /> : undefined}
         />,
       ]);
     items.push([

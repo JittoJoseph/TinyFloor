@@ -20,6 +20,7 @@ import { setTheme, useTheme, type ThemeChoice } from "web-shared/lib/theme";
 import { useMusic } from "@/lib/music";
 import { MusicOptions, MusicRow } from "./Music";
 import { PresenceControls } from "./Presence";
+import { AvatarOf } from "@/components/character/Avatar";
 
 const THEMES: Array<{ value: ThemeChoice; icon: ReactNode }> = [
   { value: "system", icon: <Monitor className="size-4" /> },
@@ -105,7 +106,7 @@ export function YouMenu({
             aria-label={playing && music.item ? `${t("you")} · ${music.item.title}` : t("you")}
             className="relative cursor-pointer rounded-full outline-none transition-transform active:scale-95 focus-visible:ring-2 focus-visible:ring-ring/60"
           >
-            <Face seed={user.id} size={34} />
+            <AvatarOf id={user.id} size={34} />
             {/* Playing: the name tag's bars, on the circle's corner, where the music is stopped from. */}
             {playing && (
               <span aria-hidden className="absolute -bottom-1 -end-1 flex size-[18px] items-center justify-center rounded-full bg-rail ring-2 ring-rail">
@@ -246,7 +247,7 @@ function AccountCard({ userId, name, line, onOpen }: { userId: string; name: str
   const close = useCloseMenu();
   const body = (
     <>
-      <Face seed={userId} size={40} />
+      <AvatarOf id={userId} size={40} />
       <span className="min-w-0 flex-1">
         <span className="block truncate text-[15px] font-semibold leading-snug text-foreground">{name}</span>
         <span className="block truncate text-[12.5px] text-muted-foreground">{line}</span>

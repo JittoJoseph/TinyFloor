@@ -104,6 +104,7 @@
     "pokeBackShort": "戳回去",
     "pokedDone": "已戳",
     "replyTo": "回复 {name}",
+    "openConversation": "打开对话",
     "send": "发送",
     "voiceMessage": "语音消息",
     "photos": "{count, plural, one {# 张照片} other {# 张照片}}",

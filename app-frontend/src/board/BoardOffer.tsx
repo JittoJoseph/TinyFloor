@@ -22,14 +22,17 @@ export function BoardOffer() {
   const reduce = useReducedMotion();
   const { meeting, peers, meetingPeers } = useCall();
   const snapshot = useSyncExternalStore(boards.subscribe, boards.getSnapshot, boards.getServerSnapshot);
-  const [dismissed, setDismissed] = useState("");
+  /** Put away for these people at this board: offered again only for someone not among them. */
+  const [dismissed, setDismissed] = useState<{ doc: string; ids: string[] } | null>(null);
 
   const doc = boards.forCall({ meeting, peers });
   const others = doc ? boards.othersAt(doc) : [];
-  const key = `${doc}:${others.join(",")}`;
-  const shown = !!doc && others.length > 0 && snapshot.open !== doc && dismissed !== key;
+  // Someone who has left the board since is let go of: when they open it again, it's offered again.
+  if (dismissed && dismissed.ids.some((id) => !others.includes(id))) setDismissed({ doc: dismissed.doc, ids: dismissed.ids.filter((id) => others.includes(id)) });
+  const fresh = others.filter((id) => !(dismissed?.doc === doc && dismissed.ids.includes(id)));
+  const shown = !!doc && fresh.length > 0 && snapshot.open !== doc;
   const names = new Map([...peers, ...meetingPeers].map((person) => [person.id, person.name]));
-  const first = names.get(others[0]) ?? "";
+  const first = names.get(fresh[0] ?? others[0]) ?? "";
 
   return (
     <div
@@ -71,7 +74,7 @@ export function BoardOffer() {
               type="button"
               title={t("notNow")}
               aria-label={t("notNow")}
-              onClick={() => setDismissed(key)}
+              onClick={() => doc && setDismissed({ doc, ids: others })}
               className="flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
             >
               <X className="size-4" />

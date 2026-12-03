@@ -1,6 +1,8 @@
 import { atom, type Atom } from "@tldraw/state";
 import {
   BOARD_PUSH_CHARS,
+  BOARD_MAX_INK_POINTS,
+  BOARD_MAX_SHAPES,
   BOARD_PUSH_OPS,
   BOARD_SEND_ALONE_MS,
   BOARD_SEND_MS,
@@ -31,13 +33,15 @@ export interface BoardCache {
 }
 
 /** How the connection to the board is. `denied`: it isn't yours to open (a meeting you've left). */
-export type SyncStatus = "connecting" | "open" | "offline" | "denied" | "full";
+export type SyncStatus = "connecting" | "open" | "offline" | "denied";
 
 /** Someone else's stroke as it's being drawn. */
 export interface RemoteLive extends Omit<LiveStroke, "end"> {
   by: string;
   /** The pen lifted: kept until the finished stroke lands, so there's no gap between. */
   ended: number | null;
+  /** When its last points came: a stroke whose points stop coming (its page went) is let go. */
+  at: number;
 }
 
 export interface Cursor {
@@ -50,6 +54,13 @@ export interface Cursor {
 const CURSOR_IDLE_MS = 12_000;
 /** How long a lifted stroke waits for its shape before it's let go anyway. */
 const LIVE_GRACE_MS = 1500;
+/** A stroke still being drawn whose points stopped coming this long ago: its page went without lifting the pen. */
+const LIVE_IDLE_MS = 8000;
+/** Strokes one person can be drawing at once, as far as this page keeps (fingers on a screen), and points kept of one. */
+const LIVE_PER_PERSON = 5;
+const LIVE_MOST_POINTS = BOARD_MAX_INK_POINTS * 3;
+/** How often strokes and pointers left behind are looked for, while there are any. */
+const TIDY_MS = 2000;
 const PING_MS = 20_000;
 /** Heard nothing for this long: the connection is taken as gone and made again. */
 const SILENT_MS = 45_000;
@@ -90,6 +101,11 @@ const idOf = (op: BoardOp) => (op.o === "put" ? op.shape.id : op.id);
 export class BoardSync {
   readonly status: Atom<SyncStatus> = atom("board status", "connecting");
   readonly people: Atom<BoardPerson[]> = atom("board people", []);
+  /**
+   * The board has as many shapes as it holds: what you add isn't kept, but
+   * everything else (moving, editing, taking off, which makes room) still goes.
+   */
+  readonly full: Atom<boolean> = atom("board full", false);
   /** Strokes being drawn by others, and where their pointers are: drawn above the board every frame they change. */
   readonly live = new Map<string, RemoteLive>();
   readonly cursors = new Map<string, Cursor>();
@@ -117,6 +133,7 @@ export class BoardSync {
   private stopped = false;
   private attempts = 0;
   private retryTimer: ReturnType<typeof setTimeout> | null = null;
+  private tidyTimer: ReturnType<typeof setTimeout> | null = null;
   private pingTimer: ReturnType<typeof setInterval> | null = null;
   private heardAt = 0;
   /** Counts starts and stops: a ticket that arrives after a stop is let go. */
@@ -213,6 +230,8 @@ export class BoardSync {
     } else socket?.close(1000, "closed");
     this.socket = null;
     if (this.retryTimer) clearTimeout(this.retryTimer);
+    if (this.tidyTimer) clearTimeout(this.tidyTimer);
+    this.tidyTimer = null;
     if (this.timer) clearTimeout(this.timer);
     if (this.applyTimer) clearTimeout(this.applyTimer);
     if (this.applyFrame && typeof cancelAnimationFrame !== "undefined") cancelAnimationFrame(this.applyFrame);
@@ -457,10 +476,20 @@ export class BoardSync {
         return;
       case "live": {
         const key = `${message.by}/${message.id}`;
-        const live = this.live.get(key);
-        if (live) live.points.push(...message.points);
-        else this.live.set(key, { by: message.by, id: message.id, color: message.color, size: message.size, marker: message.marker, pen: message.pen, points: [...message.points], ended: null });
-        if (message.end) this.live.get(key)!.ended = Date.now();
+        const now = Date.now();
+        let live = this.live.get(key);
+        if (live) {
+          // However long it runs, it's kept to what a finished stroke could be.
+          if (live.points.length < LIVE_MOST_POINTS) live.points.push(...message.points.slice(0, LIVE_MOST_POINTS - live.points.length));
+        } else {
+          // A few at once from one person; past that, their oldest goes.
+          const theirs = [...this.live.entries()].filter(([, one]) => one.by === message.by);
+          if (theirs.length >= LIVE_PER_PERSON) this.live.delete(theirs[0][0]);
+          live = { by: message.by, id: message.id, color: message.color, size: message.size, marker: message.marker, pen: message.pen, points: message.points.slice(0, LIVE_MOST_POINTS), ended: null, at: now };
+          this.live.set(key, live);
+        }
+        live.at = now;
+        if (message.end) live.ended = now;
         this.bumpMotion();
         return;
       }
@@ -475,10 +504,12 @@ export class BoardSync {
       case "left":
         this.people.set(this.people.get().filter((one) => one.id !== message.id));
         this.cursors.delete(message.id);
+        // What they were drawing when they went won't be finished.
+        for (const [key, live] of this.live) if (live.by === message.id) this.live.delete(key);
         this.bumpMotion();
         return;
       case "error":
-        if (message.code === "full") this.status.set("full");
+        if (message.code === "full") this.full.set(true);
         return;
     }
   }
@@ -541,7 +572,14 @@ export class BoardSync {
           }
           this.clock = Math.max(this.clock, message.clock);
         } else {
-          this.inflight = this.inflight.filter((push) => push.n !== message.n);
+          // Your push, kept by the board right after whatever came before it here: laid on in that order, so
+          // a change of someone else's that reached the board first doesn't end up over yours on this screen.
+          const push = this.inflight.find((one) => one.n === message.n);
+          this.inflight = this.inflight.filter((one) => one.n !== message.n);
+          for (const op of push?.ops ?? []) {
+            applyOp(this.store, op);
+            touched.add(idOf(op));
+          }
           // What the board couldn't keep, as it really is.
           for (const op of message.fix ?? []) {
             applyOp(this.store, op);
@@ -563,6 +601,8 @@ export class BoardSync {
       }
     }
     if (gone) this.bumpMotion();
+    // Room again (something taken off, here or by someone else): what you add is kept again.
+    if (this.full.get() && this.store.allRecords().length < BOARD_MAX_SHAPES) this.full.set(false);
   }
 
   /** Lifted strokes whose shape never came, and pointers that stopped moving long ago, let go. */
@@ -575,16 +615,28 @@ export class BoardSync {
       }
     }
     for (const [key, live] of this.live) {
-      if (live.ended && now - live.ended > LIVE_GRACE_MS) {
+      if ((live.ended && now - live.ended > LIVE_GRACE_MS) || (!live.ended && now - live.at > LIVE_IDLE_MS)) {
         this.live.delete(key);
         changedAny = true;
       }
     }
     if (changedAny) this.bumpMotion();
+    else this.watch();
   }
 
   private bumpMotion() {
     this.motion.update((value) => value + 1);
+    this.watch();
+  }
+
+  /** Someone's strokes or pointer on screen: looked at now and then, so one left behind goes even on a still board. */
+  private watch() {
+    if (!this.tidyTimer && (this.live.size || this.cursors.size) && !this.stopped) {
+      this.tidyTimer = setTimeout(() => {
+        this.tidyTimer = null;
+        this.tidy();
+      }, TIDY_MS);
+    }
   }
 }
 

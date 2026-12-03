@@ -49,6 +49,7 @@ import {
   TICKET_LIFETIME_MS,
   boardRoom,
   isBoardDoc,
+  callBoard,
   onCallBoard,
   signTicket,
   type BoardDoc,
@@ -719,7 +720,15 @@ export class Room extends DurableObject<Env> {
    */
   private async boardTicket(socket: WebSocket, me: Attachment, doc: unknown): Promise<void> {
     if (!isBoardDoc(doc)) return send(socket, { t: "error", code: "bad_message" });
-    const allowed = doc === "office" || onCallBoard(doc, me.userId) || (me.meeting !== null && doc === `meeting-${me.meeting}`);
+    const allowed =
+      doc === "office" ||
+      // A call's, with someone here on the floor (a call is only ever with them): so made-up boards can't pile up.
+      (onCallBoard(doc, me.userId) &&
+        this.present().some((socket) => {
+          const them = this.attachmentOf(socket).userId;
+          return them !== me.userId && doc === callBoard(me.userId, them);
+        })) ||
+      (me.meeting !== null && doc === `meeting-${me.meeting}`);
     if (!allowed) return send(socket, { t: "board_ticket", doc, ticket: null });
     this.ctx.storage.sql.exec("INSERT OR IGNORE INTO boards (doc) VALUES (?)", doc);
     const ticket = await signTicket(
@@ -753,11 +762,26 @@ export class Room extends DurableObject<Env> {
     if (!ids.length && room && lobbyCopyNumber(room) !== null) this.forgetBoard(doc);
   }
 
-  /** Who is at each board, for the boards someone is at. */
-  private boardsPeople(): Partial<Record<BoardDoc, string[]>> {
+  /** A board let go of after a long time unused (board.ts alarm): off the list, unless someone is at it again. */
+  async boardGone(doc: BoardDoc): Promise<void> {
+    if (!isBoardDoc(doc)) return;
+    this.ctx.storage.sql.exec("DELETE FROM boards WHERE doc = ? AND people = '[]'", doc);
+  }
+
+  /**
+   * Who is at each board, for the boards someone is at: only people on the
+   * floor now (`gone` is leaving it). A board's object says who is at it as it
+   * changes, but a connection that ends without a word (a restart, a deploy)
+   * would otherwise keep someone "at" a board, green on the wall, for good.
+   */
+  private boardsPeople(gone?: string): Partial<Record<BoardDoc, string[]>> {
+    const here = new Set(this.present().map((socket) => this.attachmentOf(socket).userId));
+    if (gone) here.delete(gone);
     const people: Partial<Record<BoardDoc, string[]>> = {};
     for (const row of this.ctx.storage.sql.exec<{ doc: string; people: string }>("SELECT doc, people FROM boards WHERE people != '[]'")) {
-      if (isBoardDoc(row.doc)) people[row.doc] = JSON.parse(row.people) as string[];
+      if (!isBoardDoc(row.doc)) continue;
+      const ids = (JSON.parse(row.people) as string[]).filter((id) => here.has(id));
+      if (ids.length) people[row.doc] = ids;
     }
     return people;
   }
@@ -1338,6 +1362,10 @@ export class Room extends DurableObject<Env> {
     // A connection made ready ahead of joining (no meeting yet) is closed too.
     this.closeMedia(attachment);
     this.broadcast({ t: "player_left", id: attachment.userId }, undefined, attachment.userId);
+    // Off the floor is off its boards, as the floor shows them.
+    if (this.ctx.storage.sql.exec("SELECT 1 FROM boards WHERE instr(people, ?) > 0", JSON.stringify(attachment.userId)).toArray().length) {
+      this.broadcast({ t: "boards", people: this.boardsPeople(attachment.userId) }, undefined, attachment.userId);
+    }
     // A desk in the demo office is yours while you're on its floor; what you made of it goes back in its own time.
     if (lobbyCopyNumber(attachment.room) !== null && this.desks.release(attachment.userId)) this.broadcastDesks();
   }

@@ -34,9 +34,15 @@ export async function readBoard(key: string): Promise<CachedBoard | null> {
   });
 }
 
+/** Kept once the write is done for good: a write that failed (a full disk, a closing tab) says so. */
 export async function writeBoard(key: string, board: CachedBoard): Promise<void> {
   const store = await db();
   if (!store) return;
-  const transaction = store.transaction(STORE, "readwrite");
-  transaction.objectStore(STORE).put(board, key);
+  await new Promise<void>((resolve, reject) => {
+    const transaction = store.transaction(STORE, "readwrite");
+    transaction.oncomplete = () => resolve();
+    transaction.onerror = () => reject(transaction.error);
+    transaction.onabort = () => reject(transaction.error ?? new Error("The copy wasn't kept"));
+    transaction.objectStore(STORE).put(board, key);
+  });
 }

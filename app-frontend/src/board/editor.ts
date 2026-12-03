@@ -4,10 +4,10 @@ import { getIndexAbove, getIndicesAbove, getIndicesBelow, type IndexKey } from "
 import RBush from "rbush";
 import { BOARD_EXTENT, BOARD_MAX_INK_POINTS, byStacking, type BoardColor, type BoardShape, type BoardSize, type ShapeId } from "shared-protocol/board";
 import { encodeInk } from "shared-protocol/inkPoints";
-import { boundsOf, frameOf, hits, inkPointsOf, inkWidth, layoutOf, simplify, touchedBy } from "./geometry";
-import { NOTE_SIDE, boxAround, makeStore, newId, type BoardStore, type Box, type Shape } from "./model";
-import { BoardSync } from "./sync";
-import { readBoard, writeBoard } from "./cache";
+import { boundsOf, frameOf, hits, inkPointsOf, inkWidth, layoutOf, simplify, touchedBy } from "./geometry.ts";
+import { NOTE_SIDE, boxAround, makeStore, newId, type BoardStore, type Box, type Shape } from "./model.ts";
+import { BoardSync } from "./sync.ts";
+import { readBoard, writeBoard } from "./cache.ts";
 
 export type ToolId = "select" | "hand" | "pen" | "marker" | "eraser" | "rect" | "ellipse" | "arrow" | "line" | "text" | "sticky";
 
@@ -247,13 +247,26 @@ export class BoardEditor {
     this.steps.set({ undo: this.undoStack.length, redo: this.redoStack.length });
   }
 
-  /** A step of history put back: only what's still there to change (someone else may have taken a shape off since). */
+  /**
+   * A step of history put back: only what's still there to change (someone
+   * else may have taken a shape off since), and of a shape only the fields
+   * that step changed, laid on the shape as it is now, so undoing your move
+   * doesn't also undo the colour someone else gave it meanwhile.
+   */
   private applyHistory(diff: RecordsDiff<Shape>) {
+    const updated: RecordsDiff<Shape>["updated"] = {};
+    for (const [id, [from, to]] of Object.entries(diff.updated) as [Shape["id"], [Shape, Shape]][]) {
+      const now = this.store.get(id) as Shape | undefined;
+      if (!now) continue;
+      const fields: Record<string, unknown> = {};
+      for (const key of Object.keys(to) as (keyof Shape)[]) if (from[key] !== to[key]) fields[key] = to[key];
+      if (Object.keys(fields).length) updated[id] = [now, { ...now, ...fields } as Shape];
+    }
     this.store.applyDiff(
       {
         added: diff.added,
-        updated: Object.fromEntries(Object.entries(diff.updated).filter(([id]) => this.store.has(id as Shape["id"]))) as RecordsDiff<Shape>["updated"],
-        removed: diff.removed,
+        updated,
+        removed: Object.fromEntries(Object.entries(diff.removed).filter(([id]) => this.store.has(id as Shape["id"]))) as RecordsDiff<Shape>["removed"],
       },
       { runCallbacks: true },
     );
@@ -555,7 +568,7 @@ export class BoardEditor {
       case "move": {
         const dx = round(wx - gesture.wx);
         const dy = round(wy - gesture.wy);
-        this.change(() => this.store.put([...gesture.start.values()].map((shape) => ({ ...shape, x: shape.x + dx, y: shape.y + dy }) as Shape)));
+        this.place([...gesture.start.values()].map((shape) => ({ ...shape, x: shape.x + dx, y: shape.y + dy }) as Shape));
         return;
       }
       case "brush": {
@@ -867,9 +880,30 @@ export class BoardEditor {
         }
       }
     }
-    this.change(() => this.store.put(next));
+    this.place(next);
+  }
+
+  /**
+   * Where a drag or a resize puts shapes, laid on them as they are now: one
+   * someone else took off meanwhile stays off (and is let go of), and what
+   * they changed meanwhile, its colour or its text, stays as they made it.
+   */
+  private place(next: Shape[]) {
+    const kept: Shape[] = [];
+    for (const shape of next) {
+      const now = this.get(shape.id);
+      if (!now) continue;
+      const placed: Record<string, unknown> = { ...now };
+      for (const key of PLACE_FIELDS) if (key in shape) placed[key] = (shape as unknown as Record<string, unknown>)[key];
+      kept.push(placed as unknown as Shape);
+    }
+    if (kept.length < next.length) this.select([...this.selection.get()].filter((id) => this.store.has(id as Shape["id"])));
+    if (kept.length) this.change(() => this.store.put(kept));
   }
 }
+
+/** What moving or resizing a shape changes; everything else about it is left as it is now. */
+const PLACE_FIELDS = ["x", "y", "w", "h", "dx", "dy", "points"] as const;
 
 /** To a tenth: plenty on a board, and a short message. */
 export const round = (value: number) => Math.round(value * 10) / 10;

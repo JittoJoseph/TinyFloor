@@ -364,6 +364,19 @@ export class MovementManager {
     this.shown.sent = false;
   }
 
+  /**
+   * Stopped where we are, as the floor pauses under a board: everyone else is
+   * told, so they don't see us walk on (along a path, or a heading held) while
+   * we stand still here.
+   */
+  stopHere() {
+    const walking = this.moving || this.path.length > 0 || (this.shown.sent && this.shown.heading !== null);
+    this.path.length = 0;
+    this.arrive = undefined;
+    this.moving = false;
+    if (walking) this.sendPosition(null, false);
+  }
+
   setFrozen(frozen: boolean, release?: () => void) {
     this.frozen = frozen;
     this.moving = false;

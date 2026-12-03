@@ -1,7 +1,7 @@
 import { getStroke, type StrokeOptions } from "perfect-freehand";
 import type { BoardSize } from "shared-protocol/board";
 import { decodeInk } from "shared-protocol/inkPoints";
-import { FONT, FONT_FAMILY, LINE_HEIGHT, MARKER, NOTE_FONT, NOTE_PAD, STROKE, type Box, type Shape } from "./model";
+import { FONT, FONT_FAMILY, LINE_HEIGHT, MARKER, NOTE_FONT, NOTE_PAD, STROKE, type Box, type Shape } from "./model.ts";
 
 /**
  * Where a shape is and what it covers: its box, whether a point is on it, and
@@ -42,17 +42,29 @@ export function inkPath(points: readonly number[], size: BoardSize, marker: bool
 
 /**
  * Kept by what they're worked out from: a stroke that only moved has the same
- * packed points, so it keeps its outline. At most this many of each.
+ * packed points, so it keeps its outline. Kept to at most this many strokes,
+ * and this much of their packed points (what they're worked out from grows
+ * with it): a few long scribbles don't hold as much as thousands of dashes.
  */
 const MOST_KEPT = 8000;
-const unpacked = new Map<string, number[]>();
-const outlines = new Map<string, Path2D>();
-function remember<T>(map: Map<string, T>, key: string, make: () => T): T {
-  let value = map.get(key);
+const MOST_KEPT_CHARS = 4_000_000;
+interface Kept<T> {
+  map: Map<string, T>;
+  chars: number;
+}
+const unpacked: Kept<number[]> = { map: new Map(), chars: 0 };
+const outlines: Kept<Path2D> = { map: new Map(), chars: 0 };
+function remember<T>(kept: Kept<T>, key: string, make: () => T): T {
+  let value = kept.map.get(key);
   if (value === undefined) {
     value = make();
-    map.set(key, value);
-    if (map.size > MOST_KEPT) map.delete(map.keys().next().value!);
+    kept.map.set(key, value);
+    kept.chars += key.length;
+    while (kept.map.size > MOST_KEPT || (kept.chars > MOST_KEPT_CHARS && kept.map.size > 1)) {
+      const oldest = kept.map.keys().next().value!;
+      kept.map.delete(oldest);
+      kept.chars -= oldest.length;
+    }
   }
   return value;
 }
@@ -69,7 +81,7 @@ export function inkPathOf(shape: { points: string; pen: boolean; size: BoardSize
 
 /** Whether a stroke's outline is worked out already: working one out costs far more than filling it. */
 export function hasInkPath(shape: { points: string; pen: boolean; size: BoardSize; marker: boolean }): boolean {
-  return outlines.has(`${shape.size}${shape.marker ? "m" : ""}${shape.pen ? "p" : ""}${shape.points}`);
+  return outlines.map.has(`${shape.size}${shape.marker ? "m" : ""}${shape.pen ? "p" : ""}${shape.points}`);
 }
 
 /** Between filled-in points, no farther apart than this (on the board). */
@@ -204,15 +216,15 @@ export function layoutText(text: string, font: number, width: number): TextLayou
       if (line && measure(next.trimEnd(), font) > width) {
         lines.push(line.trimEnd());
         line = word.trimStart();
-        // One word longer than the line: broken where it has to be.
-        while (measure(line, font) > width && line.length > 1) {
-          let cut = line.length - 1;
-          while (cut > 1 && measure(line.slice(0, cut), font) > width) cut--;
-          lines.push(line.slice(0, cut));
-          line = line.slice(cut);
-        }
       } else {
         line = next;
+      }
+      // One word longer than the line, wherever it falls (the first of a paragraph too): broken where it has to be.
+      while (measure(line, font) > width && line.length > 1) {
+        let cut = line.length - 1;
+        while (cut > 1 && measure(line.slice(0, cut), font) > width) cut--;
+        lines.push(line.slice(0, cut));
+        line = line.slice(cut);
       }
     }
     lines.push(line);

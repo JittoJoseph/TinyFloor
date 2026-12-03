@@ -30,6 +30,7 @@ import { CalendarSettings } from "./CalendarSettings";
 import { Profile, SignIn } from "@/components/account/AccountView";
 import { leftPath } from "@/lib/links";
 import { calendarAvailable } from "@/lib/calendar";
+import { pip } from "@/lib/pip";
 
 type Section = "profile" | "signin" | "calendar" | "general" | "media" | "notifications" | "accessibility" | "office" | "plan";
 const SECTIONS: Section[] = ["profile", "signin", "calendar", "general", "media", "notifications", "accessibility", "office", "plan"];
@@ -147,7 +148,12 @@ export function SettingsView() {
           {section === "profile" && <Profile />}
           {section === "signin" && <SignIn />}
           {section === "calendar" && <CalendarSettings />}
-          {section === "general" && <General />}
+          {section === "general" && (
+            <>
+              <General />
+              <PopOut />
+            </>
+          )}
           {section === "media" && <Media />}
           {section === "notifications" && <Notifications />}
           {section === "accessibility" && <AccessibilitySection />}
@@ -294,6 +300,23 @@ export function General() {
     </Group>
   );
 }
+
+/**
+ * The window that stays on top: whether a call goes into it by itself when you
+ * switch tabs. Only where the browser has one (Chrome on a computer).
+ */
+function PopOut() {
+  const t = useTranslations("settings");
+  const supported = useSyncExternalStore(noChange, () => pip.supported, () => false);
+  if (!supported) return null;
+  return (
+    <Group title={t("popOut")}>
+      <Toggle pref="popOutInCalls" title={t("popOutInCalls")} description={t("popOutInCallsNote")} />
+    </Group>
+  );
+}
+
+const noChange = () => () => {};
 
 /** A tiny sketch of the app in that theme. */
 function ThemePreview({ kind }: { kind: ThemeChoice }) {

@@ -277,7 +277,20 @@
     "talkWants": "{name} veut parler",
     "talkWanted": "{name} voulait parler",
     "talkAsked": "Vous avez demandé à parler",
-    "talkTalking": "En conversation"
+    "talkTalking": "En conversation",
+    "format": {
+      "show": "Afficher la mise en forme",
+      "hide": "Masquer la mise en forme",
+      "bold": "Gras",
+      "italic": "Italique",
+      "strike": "Barré",
+      "link": "Lien",
+      "ordered": "Liste numérotée",
+      "bullet": "Liste à puces",
+      "quote": "Citation",
+      "code": "Code",
+      "codeBlock": "Bloc de code"
+    }
   },
   "proximity": {
     "talk": "Parler",
@@ -285,6 +298,14 @@
     "wave": "Saluer",
     "poke": "Pousser du coude",
     "onCall": "En appel avec vous"
+  },
+  "radar": {
+    "open": "Ouvrir le bureau dans une fenêtre flottante",
+    "close": "Fermer la fenêtre flottante",
+    "waved": "Vous a fait coucou",
+    "poked": "Vous a fait signe",
+    "arrived": "Vient d'arriver",
+    "people": "Tout le monde au bureau"
   },
   "board": {
     "title": {
@@ -405,7 +426,7 @@
     "descriptions": {
       "profile": "Comment les autres vous voient, dans chaque bureau.",
       "signin": "Comment vous accédez à votre compte.",
-      "general": "L'apparence de TinyFloor et sa langue.",
+      "general": "L'apparence de TinyFloor, sa langue et sa fenêtre flottante.",
       "media": "Votre micro et votre caméra, et comment vous sonnez.",
       "notifications": "Ce qui vous signale qu'il se passe quelque chose.",
       "accessibility": "Animations et performances, selon vous et votre appareil.",
@@ -424,7 +445,10 @@
       "unavailable": "Google n'est pas configuré ici.",
       "notAllowed": "Autorisez TinyFloor à voir les événements de votre agenda, puis reconnectez-le.",
       "again": "Connectez-le une fois de plus pour terminer."
-    }
+    },
+    "popOut": "Fenêtre flottante",
+    "popOutInCalls": "Fenêtre flottante pendant les appels",
+    "popOutInCallsNote": "Quand vous changez d'onglet pendant un appel ou une réunion, il continue dans une petite fenêtre au premier plan."
   },
   "scene": {
     "meeting": "Réunion",
@@ -798,7 +822,7 @@
     "title": "Écrire à l'équipe TinyFloor",
     "error": "L'envoi n'a pas abouti. Réessayez.",
     "slowDown": "Vous avez envoyé beaucoup de messages dans l'heure. Réessayez un peu plus tard.",
-    "support": "Équipe TinyFloor",
+    "support": "Support TinyFloor",
     "closed": "Fermé",
     "message": "Écrire à l'équipe TinyFloor",
     "closedNote": "Cette conversation est fermée. Écrivez-nous à nouveau quand vous voulez, nous la reprendrons.",

@@ -10,6 +10,8 @@ import { api, ApiError, type LobbyChatPage } from "web-shared/lib/api";
 import { cn } from "web-shared/lib/utils";
 import { Column, DetailHeader, DetailState, Live, Pick, Row, Short, useRun } from "./pieces";
 import type { ViewProps } from "./views";
+import { Formatted } from "@/components/app/chat/Formatted";
+import { plainMessage } from "shared-protocol/chatFormat";
 
 type LobbyMessage = LobbyChatPage["messages"][number];
 type Channel = LobbyChatPage["channels"][number];
@@ -272,7 +274,7 @@ function Message({ message, run, openPerson, onChange }: { message: LobbyMessage
             ) : (
               <>
                 <span className="shrink-0 font-medium">{message.reply.authorName}</span>
-                <span className="truncate">{message.reply.body || (message.reply.files ? "A picture" : "")}</span>
+                <span className="truncate">{(message.reply.body && plainMessage(message.reply.body)) || (message.reply.files ? "A picture" : "")}</span>
               </>
             )}
           </p>
@@ -311,14 +313,18 @@ function Message({ message, run, openPerson, onChange }: { message: LobbyMessage
           </form>
         ) : (
           message.body && (
-            <p dir="auto" className="whitespace-pre-wrap break-words text-[13.5px] leading-[1.5] text-foreground/90">
-              {message.body}
-              {message.edited && (
-                <span className="ms-1.5 text-[11px] text-faint" title={new Date(message.edited).toLocaleString(locale)}>
-                  (edited)
-                </span>
-              )}
-            </p>
+            <div dir="auto" className="break-words text-[13.5px] leading-[1.5] text-foreground/90 [&>*+*]:mt-1">
+              <Formatted
+                text={message.body}
+                after={
+                  message.edited && (
+                    <span className="ms-1.5 text-[11px] text-faint" title={new Date(message.edited).toLocaleString(locale)}>
+                      (edited)
+                    </span>
+                  )
+                }
+              />
+            </div>
           )
         )}
         {message.files && message.files.length > 0 && (

@@ -1,5 +1,6 @@
 "use client";
 
+import { plainMessage } from "shared-protocol/chatFormat";
 import { HEARTBEAT_PONG } from "shared-protocol/messages";
 import {
   GENERAL_CHANNEL,
@@ -604,7 +605,7 @@ class ChatSocket {
                         : {
                             lastAt: message.message.at,
                             lastBy: message.message.authorName,
-                            lastBody: message.message.body || (message.message.files?.some(isVoice) ? "🎤" : message.message.files?.length ? "📎" : ""),
+                            lastBody: plainMessage(message.message.body) || (message.message.files?.some(isVoice) ? "🎤" : message.message.files?.length ? "📎" : ""),
                           }),
                     }
                   : one,
@@ -619,7 +620,7 @@ class ChatSocket {
                   mentions: forMe ? 1 : 0,
                   lastAt: message.message.at,
                   lastBy: message.message.authorName,
-                  lastBody: message.message.body || (message.message.files?.length ? "📎" : ""),
+                  lastBody: plainMessage(message.message.body) || (message.message.files?.length ? "📎" : ""),
                 } satisfies ChannelSummary,
               ],
         );

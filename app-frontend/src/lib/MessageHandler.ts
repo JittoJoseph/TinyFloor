@@ -16,6 +16,7 @@ import { isListening } from "./music";
 import { myCalendarBusy } from "./calendar";
 import { track } from "web-shared/lib/analytics";
 import { stepAside, WAVE_ASIDE_MS } from "./proximity";
+import { radarFloor } from "./radar";
 
 /** Applies what the room says to the scene and the React overlays. */
 export class MessageHandler {
@@ -67,6 +68,7 @@ export class MessageHandler {
           this.playerManager.removePlayer(message.player.id);
         }
         this.addUser(message.player);
+        radarFloor.place(message.player.id, message.player.x, message.player.y);
         callManager.backOnFloor(message.player.id);
         this.dispatchPlayerList();
         // Walked in, not back after a dropped connection: a sound, and the floor can say hello (docs/product.md).
@@ -76,6 +78,7 @@ export class MessageHandler {
         }
         break;
       case "waved":
+        radarFloor.gesture(message.from, message.to, "wave");
         this.playerManager.wave(message.from);
         this.playerManager.react(message.to, "bob");
         // Waved at you: the actions over them step aside, so you see their hand.
@@ -85,6 +88,7 @@ export class MessageHandler {
         }
         break;
       case "poked":
+        radarFloor.gesture(message.from, message.to, "poke");
         // Poked you: the actions over them step aside, so you see the finger (back as it fades).
         if (message.to === this.playerId) {
           stepAside(message.from);
@@ -98,21 +102,29 @@ export class MessageHandler {
       case "moved":
         if (message.id !== this.playerId) {
           this.playerManager.updatePlayerPosition(message.id, message.x, message.y, message.d, message.r === 1);
+          radarFloor.moved(message.id, message.x, message.y, message.d, message.r === 1);
         }
         break;
       case "walking":
-        if (message.id !== this.playerId) this.playerManager.walkPlayerTo(message.id, message.x, message.y, message.r === 1);
+        if (message.id === this.playerId) break;
+        this.playerManager.walkPlayerTo(message.id, message.x, message.y, message.r === 1);
+        radarFloor.walking(message.id, message.x, message.y, message.r === 1);
         break;
       case "move_rejected":
         this.snapLocalPlayer(message.x, message.y);
         break;
       case "sat":
         this.seatPlayer(message.id, message.seat, true);
+        if (message.id !== this.playerId) radarFloor.walking(message.id, message.x, message.y);
         break;
-      case "stood":
+      case "stood": {
+        // The radar's dot gets up too, to where the floor has them stand (no move follows a stand).
+        const spot = message.id !== this.playerId ? this.playerManager.standingTile(message.id) : null;
         this.seats.release(message.id);
         this.playerManager.standPlayer(message.id);
+        if (spot) radarFloor.walking(message.id, spot.tileX, spot.tileY);
         break;
+      }
       case "sit_rejected":
         this.seats.rejected(message.seat);
         break;
@@ -203,6 +215,8 @@ export class MessageHandler {
     this.animationManager.play(this.player, "idle", "down");
 
     players.forEach((player) => this.addUser(player));
+    radarFloor.reset();
+    for (const player of players) if (player.id !== this.playerId) radarFloor.place(player.id, player.x, player.y);
     // Calls with whoever's back go on; one with someone who isn't waits a moment for them (CallManager).
     callManager.onFloorNow(new Set(players.map((player) => player.id)));
     this.dispatchPlayerList();
@@ -241,6 +255,7 @@ export class MessageHandler {
   private handleUserLeft(id: string) {
     this.seats.release(id);
     this.playerManager.removePlayer(id);
+    radarFloor.left(id);
     callManager.leftFloor(id);
     this.dispatchPlayerList();
   }

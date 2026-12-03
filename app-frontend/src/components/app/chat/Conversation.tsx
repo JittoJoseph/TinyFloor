@@ -9,12 +9,14 @@ import { MeetingCard } from "./MeetingCard";
 import { TalkCard } from "./TalkCard";
 import { VoiceMessage } from "./VoiceMessage";
 import { fileUrl, sizeOf } from "@/lib/chatFiles";
-import { mentionSpans } from "@/lib/mentions";
 import { Viewer } from "./Viewer";
 import { Loader } from "@/components/motion/loader";
 import { EASE_OUT } from "@/lib/ease";
 import { cn } from "web-shared/lib/utils";
 import { focusComposer } from "./Composer";
+import { Formatted } from "./Formatted";
+import { formatKey } from "@/lib/chatEditing";
+import { plainMessage } from "shared-protocol/chatFormat";
 import { AvatarOf } from "@/components/character/Avatar";
 
 export interface Line {
@@ -359,7 +361,7 @@ function Quote({ reply, onOpen }: { reply: NonNullable<Line["reply"]>; onOpen?: 
             <span className="shrink-0 font-medium text-foreground/70 transition-colors group-hover/quote:text-foreground">{reply.authorName}</span>
             {reply.body ? (
               <span className="truncate text-muted-foreground transition-colors group-hover/quote:text-foreground/80" data-ph-mask>
-                {reply.body.replace(/\s+/g, " ")}
+                {plainMessage(reply.body).replace(/\s+/g, " ")}
               </span>
             ) : reply.files ? (
               <span className="flex items-center gap-1 text-muted-foreground">
@@ -565,6 +567,7 @@ function Message({
               rows={Math.min(6, editing.split("\n").length)}
               onChange={(event) => setEditing(event.target.value)}
               onKeyDown={(event) => {
+                if (formatKey(event)) return;
                 if (event.key === "Escape") setEditing(null);
                 if (event.key === "Enter" && !event.shiftKey) {
                   event.preventDefault();
@@ -584,10 +587,14 @@ function Message({
           </form>
         ) : (
           line.body && (
-            <p dir="auto" data-ph-mask className="whitespace-pre-wrap break-words text-[14px] leading-[1.45] text-foreground/90">
-              <Linked text={line.body} mentioned={mentioned} me={me} />
-              {line.edited && <span className="ms-1.5 text-[11px] text-faint">({t("edited")})</span>}
-            </p>
+            <div dir="auto" data-ph-mask className="break-words text-[14px] leading-[1.45] text-foreground/90 [&>*+*]:mt-1">
+              <Formatted
+                text={line.body}
+                mentioned={mentioned}
+                me={me}
+                after={line.edited && <span className="ms-1.5 text-[11px] text-faint">({t("edited")})</span>}
+              />
+            </div>
           )
         )}
         {!!line.files?.length && <Files files={line.files} />}
@@ -712,54 +719,6 @@ function Message({
       </div>
     </div>
   );
-}
-
-/** A link written in a message opens, in a new tab; the rest stays plain text. */
-const URL_PATTERN = /\bhttps?:\/\/[^\s<>"']+[^\s<>"'.,;:!?)\]}]/gi;
-function Linked({ text, mentioned = [], me }: { text: string; mentioned?: Array<{ id: string; displayName: string }>; me?: string }) {
-  const parts: ReactNode[] = [];
-  let at = 0;
-  // Mentions and links, in the order they come; anything between them is plain words.
-  const marks = [
-    ...mentionSpans(text, mentioned).map((span) => ({ ...span, kind: "mention" as const })),
-    ...[...text.matchAll(URL_PATTERN)].map((match) => ({ start: match.index ?? 0, end: (match.index ?? 0) + match[0].length, kind: "link" as const, person: null })),
-  ]
-    .sort((a, b) => a.start - b.start)
-    .filter((mark, index, all) => index === 0 || mark.start >= all[index - 1].end);
-  for (const mark of marks) {
-    const start = mark.start;
-    if (start > at) parts.push(text.slice(at, start));
-    if (mark.kind === "mention") {
-      parts.push(
-        <span
-          key={start}
-          className={cn(
-            "rounded-[5px] px-[3px] py-px font-medium",
-            mark.person?.id === me ? "bg-brand/20 text-foreground" : "bg-brand/10 text-brand",
-          )}
-        >
-          {text.slice(start, mark.end)}
-        </span>,
-      );
-      at = mark.end;
-      continue;
-    }
-    const match = [text.slice(start, mark.end)];
-    parts.push(
-      <a
-        key={start}
-        href={match[0]}
-        target="_blank"
-        rel="noopener noreferrer nofollow ugc"
-        className="text-brand underline decoration-brand/40 underline-offset-2 hover:decoration-brand"
-      >
-        {match[0]}
-      </a>,
-    );
-    at = start + match[0].length;
-  }
-  if (at < text.length) parts.push(text.slice(at));
-  return <>{parts}</>;
 }
 
 /** The biggest a single picture is drawn in a message; its own shape decides the rest. */

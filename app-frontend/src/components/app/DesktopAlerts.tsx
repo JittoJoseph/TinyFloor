@@ -1,5 +1,6 @@
 "use client";
 
+import { plainMessage } from "shared-protocol/chatFormat";
 import { useEffect, useEffectEvent } from "react";
 import { useTranslations } from "next-intl";
 import { isDm } from "shared-protocol/chat";
@@ -34,7 +35,7 @@ export function DesktopAlerts({ chatPath, waiting }: { chatPath: (channel: strin
       chat.onIncoming((message) => {
         const dm = isDm(message.channel);
         if (!dm && !message.mentions?.includes(chat.getSnapshot().me)) return;
-        const body = message.body || message.files?.map((file) => `📎 ${file.name}`).join(", ") || "";
+        const body = plainMessage(message.body) || message.files?.map((file) => `📎 ${file.name}`).join(", ") || "";
         notify({
           title: dm ? message.authorName : `${message.authorName} · #${message.channel}`,
           body: body.length > 160 ? `${body.slice(0, 160)}…` : body,

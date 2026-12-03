@@ -277,7 +277,20 @@
     "talkWants": "{name} vill prata",
     "talkWanted": "{name} ville prata",
     "talkAsked": "Du bad om att prata",
-    "talkTalking": "Pratar nu"
+    "talkTalking": "Pratar nu",
+    "format": {
+      "show": "Visa formatering",
+      "hide": "Dölj formatering",
+      "bold": "Fetstil",
+      "italic": "Kursiv",
+      "strike": "Genomstruken",
+      "link": "Länk",
+      "ordered": "Numrerad lista",
+      "bullet": "Punktlista",
+      "quote": "Citat",
+      "code": "Kod",
+      "codeBlock": "Kodblock"
+    }
   },
   "proximity": {
     "talk": "Prata",
@@ -285,6 +298,14 @@
     "wave": "Vinka",
     "poke": "Peta",
     "onCall": "I samtal med dig"
+  },
+  "radar": {
+    "open": "Öppna kontoret i ett litet fönster",
+    "close": "Stäng det lilla fönstret",
+    "waved": "Vinkade till dig",
+    "poked": "Petade på dig",
+    "arrived": "Kom precis in",
+    "people": "Alla på kontoret"
   },
   "board": {
     "title": {
@@ -405,7 +426,7 @@
     "descriptions": {
       "profile": "Hur andra ser dig, i alla kontor.",
       "signin": "Hur du kommer in på ditt konto.",
-      "general": "Hur TinyFloor ser ut och vilket språk det använder.",
+      "general": "Hur TinyFloor ser ut, vilket språk det använder och dess lilla fönster.",
       "media": "Din mikrofon och kamera, och hur du låter.",
       "notifications": "Det som säger till när något händer.",
       "accessibility": "Rörelse och prestanda, efter dig och din enhet.",
@@ -424,7 +445,10 @@
       "unavailable": "Google är inte inställt här.",
       "notAllowed": "Låt TinyFloor se din kalenders händelser och anslut sedan igen.",
       "again": "Anslut en gång till för att bli klar."
-    }
+    },
+    "popOut": "Litet fönster",
+    "popOutInCalls": "Öppna i litet fönster under samtal",
+    "popOutInCallsNote": "När du byter flik under ett samtal eller möte fortsätter det i ett litet fönster överst."
   },
   "scene": {
     "meeting": "Möte",
@@ -798,7 +822,7 @@
     "title": "Skriv till TinyFloor-teamet",
     "error": "Det skickades inte. Försök igen.",
     "slowDown": "Du har skickat mycket den senaste timmen. Försök igen lite senare.",
-    "support": "TinyFloor-teamet",
+    "support": "TinyFloor Support",
     "closed": "Stängd",
     "message": "Skriv till TinyFloor-teamet",
     "closedNote": "Samtalet är stängt. Skriv igen när du vill, så tar vi upp det.",

@@ -277,7 +277,20 @@
     "talkWants": "{name} chce porozmawiać",
     "talkWanted": "{name} chciał(a) porozmawiać",
     "talkAsked": "Poprosiłeś(-aś) o rozmowę",
-    "talkTalking": "Rozmawiacie"
+    "talkTalking": "Rozmawiacie",
+    "format": {
+      "show": "Pokaż formatowanie",
+      "hide": "Ukryj formatowanie",
+      "bold": "Pogrubienie",
+      "italic": "Kursywa",
+      "strike": "Przekreślenie",
+      "link": "Link",
+      "ordered": "Lista numerowana",
+      "bullet": "Lista punktowana",
+      "quote": "Cytat",
+      "code": "Kod",
+      "codeBlock": "Blok kodu"
+    }
   },
   "proximity": {
     "talk": "Rozmowa",
@@ -285,6 +298,14 @@
     "wave": "Pomachaj",
     "poke": "Zaczep",
     "onCall": "Rozmawiacie"
+  },
+  "radar": {
+    "open": "Otwórz biuro w pływającym oknie",
+    "close": "Zamknij pływające okno",
+    "waved": "Pomachał(a) do ciebie",
+    "poked": "Szturchnął(a) cię",
+    "arrived": "Właśnie dołączył",
+    "people": "Wszyscy w biurze"
   },
   "board": {
     "title": {
@@ -405,7 +426,7 @@
     "descriptions": {
       "profile": "Jak widzą cię inni, w każdym biurze.",
       "signin": "Jak dostajesz się na swoje konto.",
-      "general": "Wygląd TinyFloor i jego język.",
+      "general": "Wygląd TinyFloor, jego język i pływające okno.",
       "media": "Twój mikrofon i kamera, i jak brzmisz.",
       "notifications": "Co daje ci znać, że coś się dzieje.",
       "accessibility": "Ruch i wydajność, dopasowane do ciebie i urządzenia.",
@@ -424,7 +445,10 @@
       "unavailable": "Google nie jest tu skonfigurowane.",
       "notAllowed": "Pozwól TinyFloor widzieć wydarzenia z kalendarza, a potem połącz ponownie.",
       "again": "Połącz jeszcze raz, aby dokończyć."
-    }
+    },
+    "popOut": "Pływające okno",
+    "popOutInCalls": "Pływające okno podczas rozmów",
+    "popOutInCallsNote": "Gdy zmienisz kartę podczas rozmowy lub spotkania, będzie trwać w małym oknie na wierzchu."
   },
   "scene": {
     "meeting": "Spotkanie",
@@ -798,7 +822,7 @@
     "title": "Napisz do zespołu TinyFloor",
     "error": "Nie udało się wysłać. Spróbuj ponownie.",
     "slowDown": "W ciągu ostatniej godziny wysłano dużo wiadomości. Spróbuj trochę później.",
-    "support": "Zespół TinyFloor",
+    "support": "Wsparcie TinyFloor",
     "closed": "Zamknięte",
     "message": "Wiadomość do zespołu TinyFloor",
     "closedNote": "Ta rozmowa jest zamknięta. Napisz ponownie, kiedy chcesz, a my ją podejmiemy.",

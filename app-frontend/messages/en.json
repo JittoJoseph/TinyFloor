@@ -277,7 +277,20 @@
     "talkWants": "{name} wants to talk",
     "talkWanted": "{name} wanted to talk",
     "talkAsked": "You asked to talk",
-    "talkTalking": "Talking"
+    "talkTalking": "Talking",
+    "format": {
+      "show": "Show formatting",
+      "hide": "Hide formatting",
+      "bold": "Bold",
+      "italic": "Italic",
+      "strike": "Strikethrough",
+      "link": "Link",
+      "ordered": "Numbered list",
+      "bullet": "Bulleted list",
+      "quote": "Quote",
+      "code": "Code",
+      "codeBlock": "Code block"
+    }
   },
   "proximity": {
     "talk": "Talk",
@@ -285,6 +298,14 @@
     "wave": "Wave",
     "poke": "Poke",
     "onCall": "On your call"
+  },
+  "radar": {
+    "open": "Pop out the office",
+    "close": "Close the pop-out",
+    "waved": "Waved at you",
+    "poked": "Poked you",
+    "arrived": "Just came in",
+    "people": "Everyone in the office"
   },
   "board": {
     "title": {
@@ -405,7 +426,7 @@
     "descriptions": {
       "profile": "How people see you, in every office.",
       "signin": "How you get into your account.",
-      "general": "How TinyFloor looks, and the language it uses.",
+      "general": "How TinyFloor looks, its language, and its pop-out window.",
       "media": "Your microphone and camera, and how you sound.",
       "notifications": "What lets you know something's happening.",
       "accessibility": "Motion and performance, to suit you and your device.",
@@ -424,7 +445,10 @@
       "unavailable": "Google isn't set up here.",
       "notAllowed": "Allow TinyFloor to see your calendar's events, then connect again.",
       "again": "Connect once more to finish."
-    }
+    },
+    "popOut": "Pop-out window",
+    "popOutInCalls": "Pop out during calls",
+    "popOutInCallsNote": "When you switch tabs in a call or meeting, it carries on in a small window on top."
   },
   "scene": {
     "meeting": "Meeting",
@@ -798,7 +822,7 @@
     "title": "Talk to the TinyFloor team",
     "error": "That didn't send. Try again.",
     "slowDown": "You've sent a lot in the last hour. Try again a little later.",
-    "support": "TinyFloor team",
+    "support": "TinyFloor Support",
     "closed": "Closed",
     "message": "Message the TinyFloor team",
     "closedNote": "This conversation is closed. Write again any time and we'll pick it up.",

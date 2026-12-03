@@ -277,7 +277,20 @@
     "talkWants": "{name} möchte sprechen",
     "talkWanted": "{name} wollte sprechen",
     "talkAsked": "Du wolltest sprechen",
-    "talkTalking": "Im Gespräch"
+    "talkTalking": "Im Gespräch",
+    "format": {
+      "show": "Formatierung anzeigen",
+      "hide": "Formatierung ausblenden",
+      "bold": "Fett",
+      "italic": "Kursiv",
+      "strike": "Durchgestrichen",
+      "link": "Link",
+      "ordered": "Nummerierte Liste",
+      "bullet": "Aufzählung",
+      "quote": "Zitat",
+      "code": "Code",
+      "codeBlock": "Codeblock"
+    }
   },
   "proximity": {
     "talk": "Sprechen",
@@ -285,6 +298,14 @@
     "wave": "Winken",
     "poke": "Anstupsen",
     "onCall": "Im Gespräch mit dir"
+  },
+  "radar": {
+    "open": "Büro in kleinem Fenster öffnen",
+    "close": "Kleines Fenster schließen",
+    "waved": "Hat dir gewinkt",
+    "poked": "Hat dich angestupst",
+    "arrived": "Gerade angekommen",
+    "people": "Alle im Büro"
   },
   "board": {
     "title": {
@@ -405,7 +426,7 @@
     "descriptions": {
       "profile": "Wie andere dich sehen, in jedem Büro.",
       "signin": "Wie du in dein Konto kommst.",
-      "general": "Wie TinyFloor aussieht und welche Sprache es spricht.",
+      "general": "Wie TinyFloor aussieht, welche Sprache es spricht und sein kleines Fenster.",
       "media": "Dein Mikrofon und deine Kamera, und wie du klingst.",
       "notifications": "Was dir zeigt, dass etwas passiert.",
       "accessibility": "Bewegung und Leistung, passend zu dir und deinem Gerät.",
@@ -424,7 +445,10 @@
       "unavailable": "Google ist hier nicht eingerichtet.",
       "notAllowed": "Erlaube TinyFloor, die Termine deines Kalenders zu sehen, und verbinde dann noch mal.",
       "again": "Verbinde noch einmal, um es abzuschließen."
-    }
+    },
+    "popOut": "Kleines Fenster",
+    "popOutInCalls": "Bei Anrufen im kleinen Fenster öffnen",
+    "popOutInCallsNote": "Wenn du während eines Anrufs oder Meetings den Tab wechselst, läuft es in einem kleinen Fenster im Vordergrund weiter."
   },
   "scene": {
     "meeting": "Meeting",
@@ -798,7 +822,7 @@
     "title": "Schreib dem TinyFloor-Team",
     "error": "Das wurde nicht gesendet. Versuch es noch einmal.",
     "slowDown": "Du hast in der letzten Stunde viel gesendet. Versuch es etwas später wieder.",
-    "support": "TinyFloor-Team",
+    "support": "TinyFloor-Support",
     "closed": "Geschlossen",
     "message": "Nachricht an das TinyFloor-Team",
     "closedNote": "Dieses Gespräch ist geschlossen. Schreib jederzeit wieder, dann machen wir weiter.",

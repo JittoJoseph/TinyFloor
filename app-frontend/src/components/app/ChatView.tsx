@@ -1,5 +1,6 @@
 "use client";
 
+import { plainMessage } from "shared-protocol/chatFormat";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import {
@@ -218,7 +219,7 @@ export function ChatView({ channel }: { channel?: string }) {
           const pairOf = dmMembers(message.channel);
           const withId = pairOf ? (pairOf[0] === me ? pairOf[1] : pairOf[0]) : null;
           const where = withId ? (personById.get(withId)?.displayName ?? "") : `#${message.channel}`;
-          const text = message.body || (message.files ?? []).map((file) => file.name).join(", ");
+          const text = plainMessage(message.body) || (message.files ?? []).map((file) => file.name).join(", ");
           return {
             id: `message-${message.seq}`,
             label: text,

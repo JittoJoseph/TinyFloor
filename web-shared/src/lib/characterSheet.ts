@@ -143,7 +143,9 @@ async function draw(urls: string[]): Promise<HTMLCanvasElement> {
   const canvas = document.createElement("canvas");
   canvas.width = FRAME_W * SHEET_FRAMES;
   canvas.height = FRAME_H;
-  const context = canvas.getContext("2d")!;
+  // Kept in memory, not on the graphics card: a reset there wipes canvases kept on it, and the
+  // floor (its characters' textures) and every picture of them draw from this one after.
+  const context = canvas.getContext("2d", { willReadFrequently: true })!;
   context.imageSmoothingEnabled = false;
   for (const layer of layers) context.drawImage(layer, 0, 0, FRAME_W * MOVING, FRAME_H, 0, 0, FRAME_W * MOVING, FRAME_H);
   // The seated poses, each frame kept to its own as it's nudged.

@@ -1,5 +1,6 @@
 "use client";
 
+import { plainMessage } from "shared-protocol/chatFormat";
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useTranslations } from "next-intl";
@@ -13,13 +14,14 @@ import { usePrefs } from "@/lib/prefs";
 import { SPRING_LAYOUT, SPRING_SWAP } from "@/lib/ease";
 import { POKED_YOU_EVENT, TEAMMATE_ARRIVED_EVENT, WAVED_AT_YOU_EVENT, pokeAt, waveAt } from "@/lib/floor";
 import { cn } from "web-shared/lib/utils";
+import { floorCard } from "@/components/ui/bezel";
 import { AvatarOf } from "@/components/character/Avatar";
 
 /*
  * What's worth a glance while you're on the floor (docs/product.md): a message
  * you haven't seen, and a teammate walking in or waving at you. They arrive at
  * the top of the floor, in the gap between its two rows of controls, as one
- * dark island in the controls' own style: a wave or an arrival is a slim pill
+ * card in the dock's own colours: a wave or an arrival is a slim pill
  * with one thing to do, a message opens into a card you can answer from where
  * you stand. Newer ones stack over older ones, which peek out below; pointing
  * at the stack spreads it out and holds it. A run of messages from one person
@@ -316,7 +318,7 @@ function Island({
     >
       <div
         className={cn(
-          "dark squircle relative mx-auto max-w-full rounded-[22px] bg-[#0c0c0d]/95 text-foreground shadow-[0_0_0_1px_rgb(255_255_255/0.08),0_18px_44px_-18px_rgb(0_0_0/0.7)] backdrop-blur-xl [--face-ring:#0c0c0d]",
+          floorCard, "relative mx-auto max-w-full rounded-[22px]",
           // Alone it fits what it says; in a stack each is as wide as the stack, so the ones behind line up under the one in front.
           count > 1 ? "w-full" : "w-fit",
         )}
@@ -326,7 +328,7 @@ function Island({
           type="button"
           onClick={onDismiss}
           aria-label={closeLabel}
-          className="absolute -start-1.5 -top-1.5 flex size-5 items-center justify-center rounded-full bg-[#2a2a2c] text-white/80 opacity-0 shadow-[0_0_0_1px_rgb(255_255_255/0.1)] transition-opacity hover:text-white focus-visible:opacity-100 group-hover/nudge:opacity-100"
+          className="absolute -start-1.5 -top-1.5 flex size-5 items-center justify-center rounded-full border border-border bg-card text-muted-foreground opacity-0 shadow-float transition-opacity hover:text-foreground focus-visible:opacity-100 group-hover/nudge:opacity-100"
         >
           <X className="size-3" strokeWidth={2.4} />
         </button>
@@ -359,7 +361,7 @@ function Greeting({ hello, title, action, onAction }: { hello: Hello; title: str
         disabled={hello.done}
         className={cn(
           "squircle ms-1 flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-[15px] px-3.5 text-[13px] font-semibold transition-colors disabled:cursor-default",
-          hello.done ? "bg-white/[0.08] text-white/70" : "bg-white text-black hover:bg-white/90",
+          hello.done ? "bg-foreground/[0.06] text-muted-foreground" : "bg-foreground text-background hover:bg-foreground/85",
         )}
       >
         <AnimatePresence mode="popLayout" initial={false}>
@@ -386,18 +388,18 @@ function Preview({ message }: { message: ChatMessage }) {
   const voice = message.files?.find(isVoice);
   if (voice) {
     return (
-      <span className="flex items-center gap-1.5 text-white/75">
+      <span className="flex items-center gap-1.5 text-foreground/75">
         <Mic className="size-3.5 shrink-0" />
         {t("voiceMessage")}
-        {voice.duration ? <span className="tabular-nums text-white/45">{clock(voice.duration)}</span> : null}
+        {voice.duration ? <span className="tabular-nums text-muted-foreground">{clock(voice.duration)}</span> : null}
       </span>
     );
   }
-  if (message.body) return <span data-ph-mask className="line-clamp-2 text-white/75">{message.body}</span>;
+  if (message.body) return <span data-ph-mask className="line-clamp-2 text-foreground/75">{plainMessage(message.body)}</span>;
   const files = message.files ?? [];
   const pictures = files.filter(isPicture).length;
   return (
-    <span className="flex items-center gap-1.5 text-white/75">
+    <span className="flex items-center gap-1.5 text-foreground/75">
       <Paperclip className="size-3.5 shrink-0" />
       {pictures === files.length ? t("photos", { count: pictures }) : t("files", { count: files.length })}
     </span>
@@ -448,11 +450,11 @@ function Message({
 
   return (
     <div className="w-[min(23rem,calc(100vw-1.5rem))] max-w-full p-1.5">
-      <button type="button" onClick={onOpen} className="squircle flex w-full items-start gap-3 rounded-[16px] p-2 text-start transition-colors hover:bg-white/[0.04]">
+      <button type="button" onClick={onOpen} className="squircle flex w-full items-start gap-3 rounded-[16px] p-2 text-start transition-colors hover:bg-foreground/[0.04]">
         <span className="relative mt-0.5 shrink-0">
           <AvatarOf id={note.author} size={34} />
           {note.count > 1 && (
-            <span className="absolute -bottom-1 -end-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-white px-1 text-[10.5px] font-bold tabular-nums text-black shadow-[0_0_0_2px_#0c0c0d]">
+            <span className="absolute -bottom-1 -end-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-foreground px-1 text-[10.5px] font-bold tabular-nums text-background shadow-[0_0_0_2px_var(--ui-card)]">
               {note.count}
             </span>
           )}
@@ -460,7 +462,7 @@ function Message({
         <span className="min-w-0 flex-1">
           <span className="flex items-baseline gap-1.5 text-[13.5px]">
             <span className="truncate font-semibold tracking-[-0.01em]">{note.name}</span>
-            {where && <span className="shrink-0 text-white/45">{where}</span>}
+            {where && <span className="shrink-0 text-muted-foreground">{where}</span>}
             {note.mentionsYou && (
               <span className="ms-auto shrink-0 rounded-full bg-[#ff6b35]/15 px-1.5 py-px text-[11px] font-semibold text-[#ff8a5c]">@</span>
             )}
@@ -474,7 +476,7 @@ function Message({
       <div className="mx-1 mb-0.5 mt-1 flex items-center gap-1.5">
         <div
           className={cn(
-            "squircle flex h-9 min-w-0 flex-1 items-center gap-1 rounded-[14px] bg-white/[0.06] ps-3.5 pe-1 transition-colors focus-within:bg-white/[0.09]",
+            "squircle flex h-9 min-w-0 flex-1 items-center gap-1 rounded-[14px] bg-foreground/[0.05] ps-3.5 pe-1 transition-colors focus-within:bg-foreground/[0.08]",
             !replying && "cursor-text",
           )}
           onClick={onReply}
@@ -487,7 +489,7 @@ function Message({
             onKeyDown={keys}
             placeholder={t("replyTo", { name: note.name })}
             aria-label={t("replyTo", { name: note.name })}
-            className="min-w-0 flex-1 bg-transparent text-[13px] text-white outline-none placeholder:text-white/40"
+            className="min-w-0 flex-1 bg-transparent text-[13px] text-foreground outline-none placeholder:text-muted-foreground"
           />
           <AnimatePresence initial={false}>
             {text.trim() && (
@@ -499,7 +501,7 @@ function Message({
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.6 }}
                 transition={SPRING_SWAP}
-                className="squircle flex size-7 shrink-0 items-center justify-center rounded-[10px] bg-white text-black"
+                className="squircle flex size-7 shrink-0 items-center justify-center rounded-[10px] bg-foreground text-background"
               >
                 <ArrowUp className="size-3.5" strokeWidth={2.6} />
               </motion.button>
@@ -511,7 +513,7 @@ function Message({
           onClick={onOpen}
           aria-label={t("openConversation")}
           title={t("openConversation")}
-          className="squircle flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-[14px] bg-white/[0.06] text-white/70 transition-colors hover:bg-white/[0.11] hover:text-white"
+          className="squircle flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-[14px] bg-foreground/[0.05] text-muted-foreground transition-colors hover:bg-foreground/[0.09] hover:text-foreground"
         >
           <ExpandDiagonal className="size-4" />
         </button>

@@ -11,7 +11,7 @@ import { callManager } from "@/lib/CallManager";
 import { useCall } from "@/lib/useCall";
 import { useInMeetingRoom, useMeetings } from "@/lib/meetings";
 import { usePlace } from "@/components/app/place";
-import { ISLAND_RING, island } from "@/components/ui/bezel";
+import { floorCard } from "@/components/ui/bezel";
 import { cn } from "web-shared/lib/utils";
 import { clock, useElapsed, useMeetingName } from "./hooks";
 
@@ -86,11 +86,11 @@ function RoomPrompt({ onClose }: { onClose: () => void }) {
   };
 
   return (
-    <motion.div {...rise} role="dialog" aria-label={nameOf(meeting, place.name)} className={cn(island, "pointer-events-auto flex h-[52px] max-w-full items-center gap-3 p-2 ps-2.5")}>
+    <motion.div {...rise} role="dialog" aria-label={nameOf(meeting, place.name)} className={cn(floorCard, "pointer-events-auto flex h-[52px] max-w-full items-center gap-3 rounded-[22px] p-2 ps-2.5")}>
       {live ? (
-        <AvatarStack people={meeting.members} size={32} max={3} ring={ISLAND_RING} />
+        <AvatarStack people={meeting.members} size={32} max={3} />
       ) : (
-        <span className="squircle flex size-9 shrink-0 items-center justify-center rounded-[14px] bg-white/[0.08] text-foreground/80">
+        <span className="squircle flex size-9 shrink-0 items-center justify-center rounded-[14px] bg-foreground/[0.06] text-foreground/80">
           <Video className="size-[18px]" />
         </span>
       )}
@@ -105,7 +105,7 @@ function RoomPrompt({ onClose }: { onClose: () => void }) {
           type="button"
           onClick={join}
           className={cn(
-            "squircle inline-flex h-9 cursor-pointer items-center rounded-[14px] px-4 text-[13px] font-semibold outline-none transition-[background-color,transform] active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-white/50",
+            "squircle inline-flex h-9 cursor-pointer items-center rounded-[14px] px-4 text-[13px] font-semibold outline-none transition-[background-color,transform] active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring/60",
             live ? "bg-ok text-[rgb(4_32_16)] hover:bg-ok/90" : "bg-foreground text-background hover:bg-foreground/85",
           )}
         >
@@ -116,7 +116,7 @@ function RoomPrompt({ onClose }: { onClose: () => void }) {
           onClick={onClose}
           aria-label={t("notNow")}
           title={t("notNow")}
-          className="squircle flex size-9 cursor-pointer items-center justify-center rounded-[14px] text-muted-foreground outline-none transition-colors hover:bg-white/[0.08] hover:text-foreground focus-visible:ring-2 focus-visible:ring-white/50"
+          className="squircle flex size-9 cursor-pointer items-center justify-center rounded-[14px] text-muted-foreground outline-none transition-colors hover:bg-foreground/[0.06] hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/60"
         >
           <X className="size-4" />
         </button>

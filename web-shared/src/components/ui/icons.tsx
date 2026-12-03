@@ -151,6 +151,15 @@ import {
   SendToBackIcon,
   WhiteboardIcon,
   ShapesIcon,
+  TextBoldIcon,
+  TextItalicIcon,
+  TextStrikethroughIcon,
+  LeftToRightListNumberIcon,
+  LeftToRightListBulletIcon,
+  LeftToRightBlockQuoteIcon,
+  CodeIcon,
+  SourceCodeSquareIcon,
+  TextFontIcon,
 } from "@hugeicons/core-free-icons";
 
 /*
@@ -345,3 +354,12 @@ export const BringFront = icon(BringToFrontIcon, "BringFront");
 export const SendBack = icon(SendToBackIcon, "SendBack");
 export const Whiteboard = icon(WhiteboardIcon, "Whiteboard");
 export const Shapes = icon(ShapesIcon, "Shapes");
+export const Bold = icon(TextBoldIcon, "Bold");
+export const Italic = icon(TextItalicIcon, "Italic");
+export const Strikethrough = icon(TextStrikethroughIcon, "Strikethrough");
+export const ListOrdered = icon(LeftToRightListNumberIcon, "ListOrdered");
+export const ListBullet = icon(LeftToRightListBulletIcon, "ListBullet");
+export const BlockQuote = icon(LeftToRightBlockQuoteIcon, "BlockQuote");
+export const Code = icon(CodeIcon, "Code");
+export const CodeBlock = icon(SourceCodeSquareIcon, "CodeBlock");
+export const TextFormat = icon(TextFontIcon, "TextFormat");

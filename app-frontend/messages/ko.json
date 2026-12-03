@@ -277,7 +277,20 @@
     "talkWants": "{name}님이 대화하고 싶어 해요",
     "talkWanted": "{name}님이 대화하고 싶어 했어요",
     "talkAsked": "대화를 요청했어요",
-    "talkTalking": "대화 중"
+    "talkTalking": "대화 중",
+    "format": {
+      "show": "서식 표시",
+      "hide": "서식 숨기기",
+      "bold": "굵게",
+      "italic": "기울임꼴",
+      "strike": "취소선",
+      "link": "링크",
+      "ordered": "번호 목록",
+      "bullet": "글머리 기호 목록",
+      "quote": "인용",
+      "code": "코드",
+      "codeBlock": "코드 블록"
+    }
   },
   "proximity": {
     "talk": "대화",
@@ -285,6 +298,14 @@
     "wave": "손 흔들기",
     "poke": "콕 찌르기",
     "onCall": "나와 통화 중"
+  },
+  "radar": {
+    "open": "오피스를 작은 창으로 열기",
+    "close": "작은 창 닫기",
+    "waved": "손을 흔들었어요",
+    "poked": "콕 찔렀어요",
+    "arrived": "방금 들어왔어요",
+    "people": "오피스에 있는 모든 사람"
   },
   "board": {
     "title": {
@@ -405,7 +426,7 @@
     "descriptions": {
       "profile": "모든 오피스에서 다른 사람에게 보이는 모습.",
       "signin": "계정에 들어가는 방법.",
-      "general": "TinyFloor의 모양과 사용하는 언어.",
+      "general": "TinyFloor의 모양, 사용하는 언어, 작은 창.",
       "media": "마이크와 카메라, 그리고 목소리가 들리는 방식.",
       "notifications": "무슨 일이 생겼을 때 알려 주는 방식.",
       "accessibility": "나와 기기에 맞춘 움직임과 성능.",
@@ -424,7 +445,10 @@
       "unavailable": "여기에는 Google이 설정되어 있지 않아요.",
       "notAllowed": "TinyFloor가 캘린더 일정을 볼 수 있게 허용한 뒤 다시 연결하세요.",
       "again": "마무리하려면 한 번 더 연결하세요."
-    }
+    },
+    "popOut": "작은 창",
+    "popOutInCalls": "통화 중 작은 창으로 열기",
+    "popOutInCallsNote": "통화나 회의 중에 탭을 바꾸면 맨 위의 작은 창에서 계속됩니다."
   },
   "scene": {
     "meeting": "회의",
@@ -798,7 +822,7 @@
     "title": "TinyFloor 팀과 이야기하기",
     "error": "보내지 못했어요. 다시 시도해 주세요.",
     "slowDown": "지난 한 시간 동안 많이 보냈어요. 잠시 후에 다시 시도해 주세요.",
-    "support": "TinyFloor 팀",
+    "support": "TinyFloor 지원",
     "closed": "종료",
     "message": "TinyFloor 팀에 메시지 보내기",
     "closedNote": "이 대화는 닫혔어요. 언제든 다시 쓰시면 이어서 답할게요.",

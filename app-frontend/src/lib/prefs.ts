@@ -26,6 +26,8 @@ export interface Prefs {
   batterySaver: boolean;
   /** Snow falling over the floor at Christmas (lib/christmas). */
   snow: boolean;
+  /** The call in a window on top when you switch tabs during it (lib/pip), where the browser can. */
+  popOutInCalls: boolean;
 }
 
 const DEFAULT_PREFS: Prefs = {
@@ -39,6 +41,7 @@ const DEFAULT_PREFS: Prefs = {
   reduceMotion: false,
   batterySaver: false,
   snow: true,
+  popOutInCalls: true,
 };
 
 const KEY = "tf-prefs";

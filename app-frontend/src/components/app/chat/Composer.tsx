@@ -1,8 +1,29 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type ComponentType } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { ArrowUp, FileText, ImagePlus, Loader2, Mic, Paperclip, Reply, Smile, Trash2, X } from "web-shared/components/ui/icons";
+import {
+  ArrowUp,
+  BlockQuote,
+  Bold,
+  Code,
+  CodeBlock,
+  FileText,
+  ImagePlus,
+  Italic,
+  Link2,
+  ListBullet,
+  ListOrdered,
+  Loader2,
+  Mic,
+  Paperclip,
+  Reply,
+  Smile,
+  Strikethrough,
+  TextFormat,
+  Trash2,
+  X,
+} from "web-shared/components/ui/icons";
 import { AnimatePresence, motion } from "motion/react";
 import { FILES_PER_MESSAGE, TYPING_EVERY_MS, isPicture, type ChatFile } from "shared-protocol/chat";
 import { Kbd } from "@/components/ui/IconButton";
@@ -13,6 +34,7 @@ import { FileProblem, prepare, sizeOf, type Prepared } from "@/lib/chatFiles";
 import { typingMention, type Mentionable } from "@/lib/mentions";
 import { RecorderFailure, VoiceRecorder, canRecord } from "@/lib/voiceRecorder";
 import { SPRING_SWAP } from "@/lib/ease";
+import { applyEdit, continueList, format, formatKey, KEYS, type Format } from "@/lib/chatEditing";
 import { AvatarOf } from "@/components/character/Avatar";
 
 const FOCUS_EVENT = "tinyfloor:focus-composer";
@@ -168,6 +190,9 @@ export function Composer({
   const picker = useRef<HTMLInputElement>(null);
   const photoPicker = useRef<HTMLInputElement>(null);
   const [emoji, setEmoji] = useState(false);
+  // The formatting row: up in a full chat, down in the small floor window, till you choose.
+  const formattingSaid = useSyncExternalStore(formatListen, formatSaid, () => null);
+  const formatting = formattingSaid === null ? !compact : formattingSaid === "1";
   const box = useRef<HTMLTextAreaElement>(null);
   const [pending, setPending] = useState<Pending[]>([]);
   const [problem, setProblem] = useState<string | null>(null);
@@ -568,6 +593,16 @@ export function Composer({
           </ul>
         )}
 
+        {attach && formatting && !voice && (
+          <FormatBar
+            onFormat={(kind) => {
+              if (!box.current) return;
+              format(box.current, kind);
+              grow(box.current);
+            }}
+          />
+        )}
+
         {voice ? (
           <RecordingLine voice={voice} height={lineHeight} label={t("recording")} />
         ) : (
@@ -613,6 +648,18 @@ export function Composer({
                   return setMention(null);
                 }
               }
+              if (formatKey(event)) return;
+              // A new line in a list carries it on (Shift+Enter; Enter, on a phone).
+              if (event.key === "Enter" && !event.nativeEvent.isComposing && (event.shiftKey || !pointing())) {
+                const box = event.currentTarget;
+                const next = continueList(box.value, box.selectionStart, box.selectionEnd);
+                if (next) {
+                  event.preventDefault();
+                  applyEdit(box, next);
+                  grow(box);
+                  return;
+                }
+              }
               if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing && pointing()) {
                 event.preventDefault();
                 send();
@@ -648,6 +695,18 @@ export function Composer({
             ) : (
               attach && (
                 <motion.span key="tools" {...SWAP} className="flex items-center gap-0.5">
+                  <Tooltip content={t(formatting ? "format.hide" : "format.show")}>
+                    <button
+                      type="button"
+                      aria-label={t(formatting ? "format.hide" : "format.show")}
+                      aria-pressed={formatting}
+                      onMouseDown={(event) => event.preventDefault()}
+                      onClick={() => showFormatting(!formatting)}
+                      className={cn(tool, formatting && "bg-muted text-foreground")}
+                    >
+                      <TextFormat className="size-[18px]" />
+                    </button>
+                  </Tooltip>
                   <span ref={emojiBox} className="relative">
                     <Tooltip content={t("emoji")}>
                       <button
@@ -807,17 +866,101 @@ const isMac = () => /Mac|iPhone|iPad/.test(navigator.platform || navigator.userA
 
 /** The microphone's tooltip: what it does, and the keys that do it from anywhere in the box. */
 function RecordTip({ label }: { label: string }) {
+  return <KeyTip label={label} keys={["Shift", "Space"]} />;
+}
+
+/** A tooltip with its keys: Ctrl (⌘ on a Mac) and the rest. */
+function KeyTip({ label, keys }: { label: string; keys: string[] }) {
   const key = "inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-[5px] bg-white/[0.14] px-1 font-sans text-[10.5px] font-medium";
+  const mac = isMac();
+  const shown = (one: string) => (one === "Shift" ? "⇧" : one === "Alt" ? (mac ? "⌥" : "Alt") : one);
   return (
     <span className="flex items-center gap-2 whitespace-nowrap">
       {label}
       <span className="flex items-center gap-0.5">
-        <kbd className={key}>{isMac() ? "⌘" : "Ctrl"}</kbd>
-        <kbd className={key}>⇧</kbd>
-        <kbd className={key}>Space</kbd>
+        <kbd className={key}>{mac ? "⌘" : "Ctrl"}</kbd>
+        {keys.map((one) => (
+          <kbd key={one} className={key}>
+            {shown(one)}
+          </kbd>
+        ))}
       </span>
     </span>
   );
+}
+
+/** The formatting buttons, in their groups: how words look, a link, lines (lists, a quote), code. */
+const FORMAT_GROUPS: Array<Array<[Format, ComponentType<{ className?: string }>]>> = [
+  [
+    ["bold", Bold],
+    ["italic", Italic],
+    ["strike", Strikethrough],
+  ],
+  [["link", Link2]],
+  [
+    ["ordered", ListOrdered],
+    ["bullet", ListBullet],
+    ["quote", BlockQuote],
+  ],
+  [
+    ["code", Code],
+    ["codeBlock", CodeBlock],
+  ],
+];
+
+/**
+ * A row along the top of the box for formatting what you write, each button
+ * doing what its keys do. Pressing one leaves the cursor in the box.
+ */
+function FormatBar({ onFormat }: { onFormat: (kind: Format) => void }) {
+  const t = useTranslations("chat");
+  return (
+    <div role="toolbar" aria-label={t("format.show")} className="flex items-center gap-0.5 px-2 pt-2">
+      {FORMAT_GROUPS.map((group, n) => (
+        <span key={n} className="flex items-center gap-0.5">
+          {n > 0 && <span aria-hidden className="mx-1 h-4 w-px bg-border" />}
+          {group.map(([kind, Icon]) => (
+            <Tooltip key={kind} content={<KeyTip label={t(`format.${kind}`)} keys={KEYS[kind]} />}>
+              <button
+                type="button"
+                aria-label={t(`format.${kind}`)}
+                onMouseDown={(event) => event.preventDefault()}
+                onClick={() => onFormat(kind)}
+                className="squircle flex size-7 cursor-pointer items-center justify-center rounded-[10px] text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+              >
+                <Icon className="size-4" />
+              </button>
+            </Tooltip>
+          ))}
+        </span>
+      ))}
+    </div>
+  );
+}
+
+/** Whether the formatting row is up: as you last left it, on this device. */
+const FORMAT_KEY = "tinyfloor:chat-formatting";
+const FORMAT_EVENT = "tinyfloor:chat-formatting";
+const formatSaid = () => {
+  try {
+    return localStorage.getItem(FORMAT_KEY);
+  } catch {
+    return null;
+  }
+};
+const formatListen = (changed: () => void) => {
+  window.addEventListener(FORMAT_EVENT, changed);
+  window.addEventListener("storage", changed);
+  return () => {
+    window.removeEventListener(FORMAT_EVENT, changed);
+    window.removeEventListener("storage", changed);
+  };
+};
+function showFormatting(on: boolean) {
+  try {
+    localStorage.setItem(FORMAT_KEY, on ? "1" : "0");
+  } catch {}
+  window.dispatchEvent(new Event(FORMAT_EVENT));
 }
 
 /**

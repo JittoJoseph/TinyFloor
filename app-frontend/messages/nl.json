@@ -277,7 +277,20 @@
     "talkWants": "{name} wil praten",
     "talkWanted": "{name} wilde praten",
     "talkAsked": "Je vroeg om te praten",
-    "talkTalking": "In gesprek"
+    "talkTalking": "In gesprek",
+    "format": {
+      "show": "Opmaak tonen",
+      "hide": "Opmaak verbergen",
+      "bold": "Vet",
+      "italic": "Cursief",
+      "strike": "Doorhalen",
+      "link": "Link",
+      "ordered": "Genummerde lijst",
+      "bullet": "Lijst met opsommingstekens",
+      "quote": "Citaat",
+      "code": "Code",
+      "codeBlock": "Codeblok"
+    }
   },
   "proximity": {
     "talk": "Praten",
@@ -285,6 +298,14 @@
     "wave": "Zwaaien",
     "poke": "Porren",
     "onCall": "In gesprek met jou"
+  },
+  "radar": {
+    "open": "Kantoor in een zwevend venster openen",
+    "close": "Zwevend venster sluiten",
+    "waved": "Zwaaide naar je",
+    "poked": "Porde je",
+    "arrived": "Net binnen",
+    "people": "Iedereen op kantoor"
   },
   "board": {
     "title": {
@@ -405,7 +426,7 @@
     "descriptions": {
       "profile": "Hoe anderen je zien, in elk kantoor.",
       "signin": "Hoe je in je account komt.",
-      "general": "Hoe TinyFloor eruitziet en welke taal het gebruikt.",
+      "general": "Hoe TinyFloor eruitziet, welke taal het gebruikt en het zwevende venster.",
       "media": "Je microfoon en camera, en hoe je klinkt.",
       "notifications": "Wat je laat weten dat er iets gebeurt.",
       "accessibility": "Beweging en prestaties, passend bij jou en je apparaat.",
@@ -424,7 +445,10 @@
       "unavailable": "Google is hier niet ingesteld.",
       "notAllowed": "Geef TinyFloor toegang tot de afspraken in je agenda en koppel opnieuw.",
       "again": "Koppel nog één keer om af te ronden."
-    }
+    },
+    "popOut": "Zwevend venster",
+    "popOutInCalls": "Zwevend venster tijdens gesprekken",
+    "popOutInCallsNote": "Als je tijdens een gesprek of meeting van tabblad wisselt, gaat het verder in een klein venster bovenop."
   },
   "scene": {
     "meeting": "Vergadering",
@@ -798,7 +822,7 @@
     "title": "Praat met het TinyFloor-team",
     "error": "Dat is niet verstuurd. Probeer het opnieuw.",
     "slowDown": "Je hebt het afgelopen uur veel gestuurd. Probeer het straks opnieuw.",
-    "support": "TinyFloor-team",
+    "support": "TinyFloor Support",
     "closed": "Gesloten",
     "message": "Bericht aan het TinyFloor-team",
     "closedNote": "Dit gesprek is gesloten. Schrijf ons wanneer je wilt, dan gaan we verder.",

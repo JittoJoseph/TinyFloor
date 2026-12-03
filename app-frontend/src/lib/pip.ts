@@ -1,14 +1,16 @@
 "use client";
 
 /**
- * The call in a small window of its own that stays on top of everything
- * (Chrome's Document Picture-in-Picture), the way Meet keeps a meeting with
- * you while you work in another tab or app. It opens by itself when you leave
- * the tab during a call or a meeting (the media session's
- * "enterpictureinpicture", which Chrome offers to pages using the camera or
- * microphone), closes when you come back, and when the call ends. There's no
- * button for it: it's there when you've gone, and only then. Elsewhere
- * (Firefox, Safari) there is none.
+ * A small window of the office's own that stays on top of everything
+ * (Chrome's Document Picture-in-Picture). It holds the call, the way Meet
+ * keeps a meeting with you while you work in another tab or app: that opens
+ * by itself when you leave the tab during a call or a meeting (the media
+ * session's "enterpictureinpicture", which Chrome offers to pages using the
+ * camera or microphone), unless your settings say not to, closes when you
+ * come back, and when the call ends. Or it holds the office from above
+ * (components/radar), opened from the floor's corner (radar/PopOutKey):
+ * that stays till you close it, coming back to the tab or not, and holds a
+ * call while there is one. Elsewhere (Firefox, Safari) there is none.
  */
 
 interface DocumentPip {
@@ -33,6 +35,8 @@ class Pip {
   private listeners = new Set<Listener>();
   /** Opened because you left the tab, so it goes again when you come back. */
   private byItself = false;
+  /** Opened for the office from above, which stays till it's closed. */
+  private radar = false;
   /** Keeps the window in the app's theme when it changes while it's open. */
   private themeWatch: MutationObserver | null = null;
 
@@ -52,6 +56,18 @@ class Pip {
 
   getSnapshot = () => this.host;
   getServerSnapshot = () => null;
+  /** Whether it's the office from above (and the call in it, while there is one). */
+  isRadar = () => this.radar;
+  isRadarOnServer = () => false;
+
+  /** The office from above, from a press: it stays till it's closed. An open window becomes it. */
+  async openRadar(): Promise<boolean> {
+    if (!(await this.open(false))) return false;
+    this.byItself = false;
+    this.radar = true;
+    this.emit();
+    return true;
+  }
 
   /** Opens the window as you leave the tab; `byItself` closes it again when you come back. */
   async open(byItself = true): Promise<boolean> {
@@ -87,7 +103,7 @@ class Pip {
 
   /** Back to the tab: a window that opened by itself goes. */
   returned() {
-    if (this.byItself) this.close();
+    if (this.byItself && !this.radar) this.close();
   }
 
   private forget(win: Window) {
@@ -97,6 +113,7 @@ class Pip {
     this.win = null;
     this.host = null;
     this.byItself = false;
+    this.radar = false;
     this.emit();
   }
 

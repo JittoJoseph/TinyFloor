@@ -277,7 +277,20 @@
     "talkWants": "{name} haluaa puhua",
     "talkWanted": "{name} halusi puhua",
     "talkAsked": "Pyysit puhumaan",
-    "talkTalking": "Puhutte nyt"
+    "talkTalking": "Puhutte nyt",
+    "format": {
+      "show": "Näytä muotoilu",
+      "hide": "Piilota muotoilu",
+      "bold": "Lihavointi",
+      "italic": "Kursivointi",
+      "strike": "Yliviivaus",
+      "link": "Linkki",
+      "ordered": "Numeroitu luettelo",
+      "bullet": "Luettelomerkit",
+      "quote": "Lainaus",
+      "code": "Koodi",
+      "codeBlock": "Koodilohko"
+    }
   },
   "proximity": {
     "talk": "Puhu",
@@ -285,6 +298,14 @@
     "wave": "Vilkuta",
     "poke": "Tökkää",
     "onCall": "Puhelussa kanssasi"
+  },
+  "radar": {
+    "open": "Avaa toimisto pieneen ikkunaan",
+    "close": "Sulje pieni ikkuna",
+    "waved": "Vilkutti sinulle",
+    "poked": "Tökkäsi sinua",
+    "arrived": "Tuli juuri",
+    "people": "Kaikki toimistossa"
   },
   "board": {
     "title": {
@@ -405,7 +426,7 @@
     "descriptions": {
       "profile": "Miltä näyt muille, jokaisessa toimistossa.",
       "signin": "Miten pääset tilillesi.",
-      "general": "Miltä TinyFloor näyttää ja mitä kieltä se käyttää.",
+      "general": "Miltä TinyFloor näyttää, mitä kieltä se käyttää ja sen pieni ikkuna.",
       "media": "Mikrofonisi ja kamerasi, ja miltä kuulostat.",
       "notifications": "Mikä kertoo, että jotain tapahtuu.",
       "accessibility": "Liike ja suorituskyky, sinulle ja laitteellesi sopiviksi.",
@@ -424,7 +445,10 @@
       "unavailable": "Googlea ei ole määritetty täällä.",
       "notAllowed": "Salli TinyFloorin nähdä kalenterisi tapahtumat ja yhdistä uudelleen.",
       "again": "Yhdistä vielä kerran viimeistelläksesi."
-    }
+    },
+    "popOut": "Pieni ikkuna",
+    "popOutInCalls": "Avaa pieni ikkuna puheluissa",
+    "popOutInCallsNote": "Kun vaihdat välilehteä puhelun tai kokouksen aikana, se jatkuu pienessä ikkunassa päällimmäisenä."
   },
   "scene": {
     "meeting": "Palaveri",
@@ -798,7 +822,7 @@
     "title": "Kirjoita TinyFloor-tiimille",
     "error": "Lähetys ei onnistunut. Yritä uudelleen.",
     "slowDown": "Olet lähettänyt paljon viimeisen tunnin aikana. Yritä hetken päästä uudelleen.",
-    "support": "TinyFloor-tiimi",
+    "support": "TinyFloor-tuki",
     "closed": "Suljettu",
     "message": "Viesti TinyFloor-tiimille",
     "closedNote": "Tämä keskustelu on suljettu. Kirjoita milloin tahansa uudelleen, niin jatketaan.",

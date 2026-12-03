@@ -277,7 +277,20 @@
     "talkWants": "{name} 想和你说话",
     "talkWanted": "{name} 刚才想和你说话",
     "talkAsked": "你请求了说话",
-    "talkTalking": "正在说话"
+    "talkTalking": "正在说话",
+    "format": {
+      "show": "显示格式",
+      "hide": "隐藏格式",
+      "bold": "粗体",
+      "italic": "斜体",
+      "strike": "删除线",
+      "link": "链接",
+      "ordered": "编号列表",
+      "bullet": "项目符号列表",
+      "quote": "引用",
+      "code": "代码",
+      "codeBlock": "代码块"
+    }
   },
   "proximity": {
     "talk": "说话",
@@ -285,6 +298,14 @@
     "wave": "挥手",
     "poke": "戳一下",
     "onCall": "正在与你通话"
+  },
+  "radar": {
+    "open": "在悬浮窗口中打开办公室",
+    "close": "关闭悬浮窗口",
+    "waved": "向你挥手",
+    "poked": "戳了你一下",
+    "arrived": "刚刚到",
+    "people": "办公室里的所有人"
   },
   "board": {
     "title": {
@@ -405,7 +426,7 @@
     "descriptions": {
       "profile": "在每个办公室里，别人看到的你。",
       "signin": "如何登录你的账号。",
-      "general": "TinyFloor 的外观和界面语言。",
+      "general": "TinyFloor 的外观、界面语言和悬浮窗口。",
       "media": "你的麦克风和摄像头，以及你的声音效果。",
       "notifications": "有事发生时如何提醒你。",
       "accessibility": "动画与性能，适合你和你的设备。",
@@ -424,7 +445,10 @@
       "unavailable": "这里尚未设置 Google。",
       "notAllowed": "请允许 TinyFloor 查看你的日历日程，然后重新连接。",
       "again": "再连接一次即可完成。"
-    }
+    },
+    "popOut": "悬浮窗口",
+    "popOutInCalls": "通话时使用悬浮窗口",
+    "popOutInCallsNote": "在通话或会议中切换标签页时，会在置顶的小窗口中继续。"
   },
   "scene": {
     "meeting": "会议",
@@ -798,7 +822,7 @@
     "title": "和 TinyFloor 团队聊聊",
     "error": "没有发送成功，请再试一次。",
     "slowDown": "过去一小时内发送得太多了，请稍后再试。",
-    "support": "TinyFloor 团队",
+    "support": "TinyFloor 客服",
     "closed": "已关闭",
     "message": "给 TinyFloor 团队发消息",
     "closedNote": "这段对话已关闭。随时再写给我们，我们会接着回复。",

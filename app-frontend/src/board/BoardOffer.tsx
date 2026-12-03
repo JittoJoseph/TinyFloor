@@ -36,8 +36,9 @@ export function BoardOffer() {
 
   return (
     <div
+      // Above the Meetings page too (z-60), which comes after the floor: the offer is for wherever you are.
       className={cn(
-        "pointer-events-none fixed inset-x-0 top-0 z-[60] flex justify-center px-3 sm:pt-4",
+        "pointer-events-none fixed inset-x-0 top-0 z-[65] flex justify-center px-3 sm:pt-4",
         // On a phone it's under the call's own card (CallCards): a call between two is a card that tall,
         // its two halves 5:4 across the screen's width; otherwise under the call's strip of people.
         !meeting && peers.length === 1 ? "pt-[calc(4rem+min(21rem,100vw-1.5rem)*0.4+0.85rem)]" : "pt-[6.25rem]",

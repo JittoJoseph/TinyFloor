@@ -1,5 +1,6 @@
 "use client";
 
+import { Avatar, AvatarStack } from "@/components/character/Avatar";
 import { useLayoutEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Plus } from "web-shared/components/ui/icons";
@@ -8,7 +9,6 @@ import { callManager } from "@/lib/CallManager";
 import { useCall } from "@/lib/useCall";
 import { useMeetings } from "@/lib/meetings";
 import { Button } from "@/components/motion/button/base";
-import { Face, FaceStack } from "web-shared/components/ui/Face";
 import { cn } from "web-shared/lib/utils";
 import { MeetingStage } from "@/components/meetings/MeetingStage";
 import { NewMeetingDialog } from "@/components/meetings/MeetingDialogs";
@@ -152,7 +152,7 @@ function OtherMeeting({ meeting, office }: { meeting: MeetingInfo; office: strin
   const nameOf = useMeetingName();
   return (
     <li className="flex items-center gap-3 rounded-xl px-2 py-2">
-      <FaceStack seeds={meeting.members.map((person) => person.id)} size={24} max={3} />
+      <AvatarStack people={meeting.members} size={26} max={3} ring="var(--ui-card)" />
       <div className="min-w-0 flex-1">
         <p className="truncate text-[13.5px] font-medium text-foreground">{nameOf(meeting, office)}</p>
         <p className="text-[12px] text-muted-foreground">
@@ -239,7 +239,7 @@ function Others({ count }: { count: number }) {
 function Pill({ person }: { person: MeetingPerson }) {
   return (
     <span data-pill className="flex h-8 min-w-0 max-w-[12rem] shrink-0 items-center gap-2 rounded-full bg-muted pe-3 ps-1">
-      <Face seed={person.id} size={24} />
+      <Avatar id={person.id} character={person.character} size={24} />
       <span className="truncate text-[12.5px] font-medium text-foreground">{person.name}</span>
     </span>
   );

@@ -12,9 +12,12 @@ export interface StagePerson {
  * Where the meeting is being looked at, which decides how much of it is shown
  * (docs/calls.md):
  *
- * - `stage`: the Meetings page on a computer. One big card, and a column of
- *   three beside it (you are drawn there too, from your own camera).
- * - `phone`: the Meetings page on a phone. The big card, and two under it.
+ * - `stage`: the Meetings page on a computer. Everyone in an even grid while
+ *   there are few enough (GRID_MOST); past that, or with a screen shared or
+ *   someone pinned, one big card and a column of three beside it (you are
+ *   drawn there too, from your own camera).
+ * - `phone`: the Meetings page on a phone. The same, with a smaller grid,
+ *   and two under the big card.
  * - `mini`: the card over the floor or another view. The big card's person, small.
  * - `hidden`: the tab isn't showing. Voices only.
  */
@@ -39,6 +42,12 @@ export interface Stage {
   focusSince: number;
   /** Who sits in the column beside it, besides you, in the order they took their places. */
   side: string[];
+  /**
+   * Everyone else, each in a card of the same size, in the order they came:
+   * a small meeting, with nothing shared and nobody pinned. Null when the
+   * stage is the big card and its column.
+   */
+  grid: string[] | null;
   /** How many more are in the meeting than the stage shows. */
   more: number;
   /** What you pinned, while it's still there to show. */
@@ -49,7 +58,12 @@ export interface Stage {
   recheckIn: number | null;
 }
 
-export const EMPTY_STAGE: Stage = { focus: null, focusSince: 0, side: [], more: 0, pinned: null, videos: [], recheckIn: null };
+export const EMPTY_STAGE: Stage = { focus: null, focusSince: 0, side: [], grid: null, more: 0, pinned: null, videos: [], recheckIn: null };
+
+/** Most others shown each in a card of their own (you make one more): a grid of nine on a computer, four on a phone. */
+export const GRID_MOST: Record<StageMode, number> = { stage: 8, phone: 3, mini: 0, hidden: 8 };
+/** How sharp each camera in the grid is received: the fewer cards, the bigger each is. */
+const gridQuality = (count: number): VideoQuality => (count <= 1 ? "high" : count <= 3 ? "medium" : "low");
 
 /** Others in the column beside the big card, at most. One goes to "+n more" when there are more. */
 const SIDE: Record<StageMode, number> = { stage: 3, phone: 2, mini: 0, hidden: 3 };
@@ -108,6 +122,10 @@ export function chooseStage({
   // A pin holds while there's something to pin: they're still here (and still sharing, for a screen).
   const pinned = pin && here.has(pin.id) && (pin.kind === "camera" || sharing.includes(pin.id)) ? pin : null;
 
+  // A small meeting, nothing shared and nobody pinned: everyone, the same size. Who would be the big card
+  // is still worked out below, for the card over the floor and for when the grid gives way.
+  const grid = !pinned && !sharing.length && peers.length <= GRID_MOST[mode] && mode !== "mini" ? peers.map((peer) => peer.id) : null;
+
   let recheckIn: number | null = null;
   let focus: Focus;
   if (pinned) {
@@ -155,13 +173,20 @@ export function chooseStage({
 
   const quality = QUALITY[mode];
   const videos: VideoWant[] = [];
+  const since = sameFocus ? previous.focusSince : now;
   // Out of sight, the stage is still worked out, for coming back to; only the video stops.
-  if (mode === "hidden") return { focus, focusSince: sameFocus ? previous.focusSince : now, side, more, pinned, videos, recheckIn };
+  if (mode === "hidden") return { focus, focusSince: since, side, grid, more, pinned, videos, recheckIn };
+  if (grid) {
+    // Every camera in the grid, as sharp as its card is big.
+    const sharp = gridQuality(grid.length);
+    for (const id of grid) if (camera.has(id)) videos.push({ userId: id, kind: "camera", quality: sharp });
+    return { focus, focusSince: since, side: [], grid, more: 0, pinned, videos, recheckIn };
+  }
   if (focus.kind === "screen") videos.push({ userId: focus.id, kind: "screen", quality: quality.screen });
   else if (camera.has(focus.id)) videos.push({ userId: focus.id, kind: "camera", quality: quality.focus });
   for (const id of side) if (camera.has(id)) videos.push({ userId: id, kind: "camera", quality: "low" });
 
-  return { focus, focusSince: sameFocus ? previous.focusSince : now, side, more, pinned, videos, recheckIn };
+  return { focus, focusSince: since, side, grid: null, more, pinned, videos, recheckIn };
 }
 
 /** Whether two stages show the same thing, so nothing needs redrawing or asking for. */
@@ -170,6 +195,7 @@ export function sameStage(a: Stage, b: Stage): boolean {
     a.focus?.id === b.focus?.id &&
     a.focus?.kind === b.focus?.kind &&
     a.more === b.more &&
+    (a.grid?.join() ?? "") === (b.grid?.join() ?? "") &&
     a.pinned?.id === b.pinned?.id &&
     a.pinned?.kind === b.pinned?.kind &&
     a.side.length === b.side.length &&

@@ -1,5 +1,6 @@
 "use client";
 
+import { AvatarStack } from "@/components/character/Avatar";
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
@@ -10,7 +11,6 @@ import { callManager } from "@/lib/CallManager";
 import { useCall } from "@/lib/useCall";
 import { useInMeetingRoom, useMeetings } from "@/lib/meetings";
 import { usePlace } from "@/components/app/place";
-import { FaceStack } from "web-shared/components/ui/Face";
 import { bezel, onBezel } from "@/components/ui/bezel";
 import { SPRING_PANEL } from "@/lib/ease";
 import { cn } from "web-shared/lib/utils";
@@ -91,7 +91,7 @@ function RoomPrompt({ onClose }: { onClose: () => void }) {
       className={cn(bezel, onBezel, "pointer-events-auto flex max-w-full items-center gap-2.5 rounded-full p-1.5")}
     >
       {live ? (
-        <FaceStack seeds={meeting.members.map((member) => member.id)} size={30} max={3} />
+        <AvatarStack people={meeting.members} size={30} max={3} ring="var(--ui-card)" />
       ) : (
         <span className="flex size-[30px] shrink-0 items-center justify-center rounded-full bg-white/10 text-muted-foreground">
           <Video className="size-3.5" />

@@ -117,3 +117,8 @@ export function useInMeetingRoom(): boolean {
   );
 }
 
+
+// A handle for looking into it while developing (and filling a meeting with stand-ins to see it full).
+if (typeof window !== "undefined" && process.env.NODE_ENV === "development") {
+  (window as unknown as Record<string, unknown>).__meetings = { state: meetingsState, set: setMeetings, speaking: setSpeaking };
+}

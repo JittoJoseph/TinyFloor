@@ -1,9 +1,9 @@
 "use client";
 
+import { AvatarStack } from "@/components/character/Avatar";
 import { useEffect, useRef } from "react";
 import { useTranslations } from "next-intl";
 import { Mic, MicOff, PhoneOff, Video, VideoOff } from "web-shared/components/ui/icons";
-import { FaceStack } from "web-shared/components/ui/Face";
 import { callManager } from "@/lib/CallManager";
 import { useCall } from "@/lib/useCall";
 import { useSpeaking } from "@/lib/useSpeaking";
@@ -105,7 +105,7 @@ export function CallWindow({ variant }: { variant: "floor" | "window" }) {
       <div className={cn("flex items-center gap-2", floor ? "py-1 pe-0.5 ps-2.5" : "px-1 pt-2")}>
         <div className="min-w-0 flex-1 leading-tight">
           <p className="flex items-center gap-1.5">
-            {showing.others.length > 0 && <FaceStack seeds={showing.others} size={16} max={3} />}
+            {showing.others.length > 0 && <AvatarStack people={showing.others.map((id) => ({ id }))} size={18} max={3} ring="var(--ui-card)" />}
             <span className="truncate text-[12.5px] font-medium text-foreground">{showing.title}</span>
           </p>
           {showing.since !== null && <p className="mt-0.5 text-[11.5px] tabular-nums text-muted-foreground">{clock(elapsed)}</p>}

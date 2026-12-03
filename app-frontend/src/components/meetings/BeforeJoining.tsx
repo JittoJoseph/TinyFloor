@@ -1,5 +1,6 @@
 "use client";
 
+import { Avatar, AvatarOf } from "@/components/character/Avatar";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useTranslations } from "next-intl";
 import { Mic, MicOff, Settings, Video, VideoOff } from "web-shared/components/ui/icons";
@@ -11,7 +12,6 @@ import { useMeetings } from "@/lib/meetings";
 import { CAMERA_CAPTURE, openPicked, savedDevices } from "@/lib/media";
 import { usePrefs } from "@/lib/prefs";
 import { Link } from "@/lib/i18n/navigation";
-import { Face, faceBackground } from "web-shared/components/ui/Face";
 import { usePlace } from "@/components/app/place";
 import { cn } from "web-shared/lib/utils";
 
@@ -124,7 +124,7 @@ export function JoinPreview() {
         ) : (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-3">
             {user && (
-              <span aria-hidden className="aspect-square h-[30%] rounded-full" style={{ backgroundImage: faceBackground(user.id) }} />
+              <Avatar id={user.id} character={user.character} size={88} ring="var(--ui-card)" />
             )}
             <p className="text-[13px] text-muted-foreground">{blocked ? t("blocked") : t("cameraOff")}</p>
           </div>
@@ -237,7 +237,7 @@ export function FreeToTalk({ className }: { className?: string }) {
       <ul className="-mx-2">
         {free.slice(0, FREE_SHOWN).map((one) => (
           <li key={one.id} className="flex items-center gap-3 rounded-xl px-2 py-1.5">
-            <Face seed={one.id} size={28} presence="available" />
+            <AvatarOf id={one.id} size={28} presence="available" />
             <span className="min-w-0 flex-1 truncate text-[13px] font-medium text-foreground">{one.name}</span>
             <button
               type="button"

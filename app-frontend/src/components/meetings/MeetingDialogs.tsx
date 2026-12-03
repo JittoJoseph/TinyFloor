@@ -1,12 +1,12 @@
 "use client";
 
+import { AvatarOf } from "@/components/character/Avatar";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { Check } from "web-shared/components/ui/icons";
 import { MEETING_NAME_MAX } from "shared-protocol/messages";
 import { Dialog } from "@/components/ui/Dialog";
 import { Button } from "@/components/motion/button/base";
-import { Face } from "web-shared/components/ui/Face";
 import { useFloor } from "@/lib/floor";
 import { meetingOf, useMeetings } from "@/lib/meetings";
 import { useAuth } from "@/contexts/AuthContext";
@@ -58,7 +58,7 @@ function PeoplePicker({
                 on && "bg-muted",
               )}
             >
-              <Face seed={person.id} size={32} presence="available" />
+              <AvatarOf id={person.id} size={32} presence="available" />
               <span className="min-w-0 flex-1 leading-tight">
                 <span className="block truncate text-[13.5px] font-medium text-foreground">{person.displayName}</span>
                 {busy && <span className="block truncate text-[12px] text-muted-foreground">{t("inAnotherMeeting")}</span>}

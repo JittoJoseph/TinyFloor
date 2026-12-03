@@ -160,6 +160,8 @@ export class BoardRenderer {
   }
 
   private changed(before: Box | null, after: Box | null, shape: Shape) {
+    // A selected shape changed (moved by someone else, say): its selection outline goes with it.
+    if (this.editor.selection.get().has(shape.id)) this.needTop = true;
     if (this.lifted.has(shape.id)) {
       this.needTop = true;
       return this.request();
@@ -243,7 +245,7 @@ export class BoardRenderer {
         const room = this.shapesLeft > 0 && performance.now() - started < FRAME_BUDGET_MS;
         if (!tile && room) tile = this.newTile(key, bucket, tx, ty);
         if (tile && !tile.fresh && room) this.paintTile(tile, started + FRAME_BUDGET_MS);
-        else if (tile && tile.fresh && tile.adds.length && room) this.paintAdds(tile);
+        else if (tile && tile.fresh && tile.adds.length && room) this.paintAdds(tile, started + FRAME_BUDGET_MS);
         if (tile && (tile.fresh || tile.shown)) {
           tile.used = this.use;
           ctx.drawImage(tile.canvas, sx, sy, TILE * scale, TILE * scale);
@@ -323,11 +325,11 @@ export class BoardRenderer {
   }
 
   /** Shapes added on top since a tile was painted, painted over it, as many as the frame allows. */
-  private paintAdds(tile: Tile) {
+  private paintAdds(tile: Tile, deadline: number) {
     this.tileTransform(tile);
     tile.adds.sort(byStacking);
     let at = 0;
-    while (at < tile.adds.length && this.shapesLeft > 0) {
+    while (at < tile.adds.length && this.shapesLeft > 0 && (at % 8 !== 7 || performance.now() < deadline)) {
       const shape = tile.adds[at++];
       if (this.lifted.has(shape.id) || !this.editor.get(shape.id)) continue;
       this.shapesLeft -= cost(shape);
@@ -337,10 +339,14 @@ export class BoardRenderer {
     tile.adds = tile.adds.slice(at);
   }
 
-  /** Tiles not used lately go, oldest first. */
+  /**
+   * Tiles not used lately go, oldest first; never one in view now, however
+   * many that takes (a very large screen), or it would be painted again
+   * every frame only to be let go again.
+   */
   private evict() {
     if (this.tiles.size <= MOST_TILES) return;
-    const old = [...this.tiles.values()].sort((a, b) => a.used - b.used);
+    const old = [...this.tiles.values()].filter((tile) => tile.used < this.use).sort((a, b) => a.used - b.used);
     for (const tile of old.slice(0, this.tiles.size - MOST_TILES)) this.tiles.delete(tile.key);
   }
 
@@ -384,7 +390,7 @@ export class BoardRenderer {
     }
 
     // Strokes being drawn: others', then yours.
-    for (const live of editor.sync.live.values()) this.paintLive(ctx, live.points, live.color, live.size, live.marker, !!live.ended, live.pen);
+    for (const live of editor.sync.live.values()) this.paintLive(ctx, live.points, live.color, live.size, live.marker, !!live.ended, live.pen, live);
     const own = editor.own.get();
     if (own) this.paintLive(ctx, own.points, own.color, own.size, own.marker, false, own.pen);
 
@@ -438,14 +444,29 @@ export class BoardRenderer {
     if ([...editor.sync.live.values()].some((live) => live.ended)) this.request();
   }
 
-  private paintLive(ctx: CanvasRenderingContext2D, points: number[], color: Shape["color"], size: BoardSize, marker: boolean, done: boolean, pen: boolean) {
+  /**
+   * A stroke being drawn. Someone else's (`of`) keeps its outline until more
+   * of it comes: with several people drawing, each repaint would otherwise
+   * work out every one of their strokes again from the start.
+   */
+  private paintLive(ctx: CanvasRenderingContext2D, points: number[], color: Shape["color"], size: BoardSize, marker: boolean, done: boolean, pen: boolean, of?: object) {
     if (points.length < 2) return;
     ctx.fillStyle = INK[color];
     if (marker) ctx.globalAlpha = MARKER_ALPHA;
-    ctx.fill(inkPath(points, size, marker, done, pen));
+    let path: Path2D;
+    const kept = of && livePaths.get(of);
+    if (kept && kept.length === points.length && kept.done === done) path = kept.path;
+    else {
+      path = inkPath(points, size, marker, done, pen);
+      if (of) livePaths.set(of, { length: points.length, done, path });
+    }
+    ctx.fill(path);
     ctx.globalAlpha = 1;
   }
 }
+
+/** Others' strokes being drawn, with their outline as of how many points they had. */
+const livePaths = new WeakMap<object, { length: number; done: boolean; path: Path2D }>();
 
 /** What painting a shape costs a frame, in shapes: a stroke whose outline isn't worked out yet costs several. */
 const cost = (shape: Shape) => (shape.kind === "ink" && !hasInkPath(shape) ? 6 : 1);

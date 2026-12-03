@@ -33,6 +33,18 @@ export function BoardSurface({ editor }: { editor: BoardEditor }) {
     const observer = new ResizeObserver(fit);
     observer.observe(element);
     fit();
+    // Dragged onto a screen with denser or coarser pixels: the same size, drawn again for them.
+    let density: MediaQueryList | null = null;
+    const watchDensity = () => {
+      density?.removeEventListener("change", onDensity);
+      density = window.matchMedia(`(resolution: ${window.devicePixelRatio || 1}dppx)`);
+      density.addEventListener("change", onDensity);
+    };
+    const onDensity = () => {
+      fit();
+      watchDensity();
+    };
+    watchDensity();
 
     const at = (event: { clientX: number; clientY: number }) => {
       const rect = element.getBoundingClientRect();
@@ -49,10 +61,13 @@ export function BoardSurface({ editor }: { editor: BoardEditor }) {
 
     /** The pointer doing something now (drawing, dragging): only it moves it on; any other is just a pointer passing over. */
     let active: number | null = null;
+    let activeType = "";
 
     const onDown = (event: PointerEvent) => {
       // The board takes the press: no focus moving to the page (it would take it from a note just placed), no text selected.
       event.preventDefault();
+      // A hand resting on the screen while a pen draws: the pen keeps drawing.
+      if (active !== null && activeType === "pen" && event.pointerType === "touch") return;
       // A second pointer pressing while one is at work (a mouse beside a pen, a palm) doesn't start anything.
       if (active !== null && active !== event.pointerId && event.pointerType !== "touch") return;
       (document.activeElement as HTMLElement | null)?.blur?.();
@@ -74,6 +89,7 @@ export function BoardSurface({ editor }: { editor: BoardEditor }) {
       }
       const { x, y } = at(event);
       active = event.pointerId;
+      activeType = event.pointerType;
       editor.down(x, y, event.button, { shift: event.shiftKey, touch: event.pointerType === "touch", pen: event.pointerType === "pen", pressure: event.pressure });
       setCursor(editor.cursor(x, y));
     };
@@ -114,6 +130,18 @@ export function BoardSurface({ editor }: { editor: BoardEditor }) {
       setCursor(editor.cursor(x, y));
     };
     const onLeave = () => editor.sync.sendCursor(null, null);
+    // The pointer at work taken away (the window lost focus, the system took the touch): what it was doing ends there,
+    // so nothing is left half done or held down.
+    const letGo = () => {
+      touches.clear();
+      pinch = null;
+      if (active === null) return;
+      active = null;
+      editor.up();
+    };
+    const onLost = (event: PointerEvent) => {
+      if (event.pointerId === active) letGo();
+    };
     const onWheel = (event: WheelEvent) => {
       event.preventDefault();
       const { x, y } = at(event);
@@ -131,6 +159,8 @@ export function BoardSurface({ editor }: { editor: BoardEditor }) {
     element.addEventListener("pointerup", onUp);
     element.addEventListener("pointercancel", onUp);
     element.addEventListener("pointerleave", onLeave);
+    element.addEventListener("lostpointercapture", onLost);
+    window.addEventListener("blur", letGo);
     element.addEventListener("wheel", onWheel, { passive: false });
     element.addEventListener("dblclick", onDouble);
     return () => {
@@ -141,6 +171,9 @@ export function BoardSurface({ editor }: { editor: BoardEditor }) {
       element.removeEventListener("pointerup", onUp);
       element.removeEventListener("pointercancel", onUp);
       element.removeEventListener("pointerleave", onLeave);
+      element.removeEventListener("lostpointercapture", onLost);
+      window.removeEventListener("blur", letGo);
+      density?.removeEventListener("change", onDensity);
       element.removeEventListener("wheel", onWheel);
       element.removeEventListener("dblclick", onDouble);
     };

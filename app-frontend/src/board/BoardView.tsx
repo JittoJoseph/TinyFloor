@@ -87,6 +87,7 @@ export default function BoardView({ doc, aside }: { doc: BoardDoc; aside?: React
   const editor = useMemo(() => new BoardEditor(() => boards.connectTo(doc), boards.cacheKey(doc)), [doc]);
   const framed = useRef(false);
   const status = useValue(editor.sync.status);
+  const full = useValue(editor.sync.full);
   const close = () => boards.close();
 
   useEffect(() => {
@@ -169,7 +170,7 @@ export default function BoardView({ doc, aside }: { doc: BoardDoc; aside?: React
               <span className="hidden truncate text-[13px] font-medium text-neutral-500 sm:block">
                 {t(`title.${kindOf(doc)}`)}
                 {status === "offline" && <span className="ms-2 text-neutral-400">· {t("status.offline")}</span>}
-                {status === "full" && <span className="ms-2 text-neutral-400">· {t("status.full")}</span>}
+                {full && <span className="ms-2 text-neutral-400">· {t("status.full")}</span>}
               </span>
               <div className="sm:hidden">
                 <History editor={editor} />
@@ -320,12 +321,19 @@ function useKeys(editor: BoardEditor, close: () => void) {
       event.preventDefault();
       close();
     };
+    // Keys let go of while the window was elsewhere never say so: none taken as still held.
+    const onBlur = () => {
+      editor.shiftHeld = false;
+      editor.setSpace(false);
+    };
+    window.addEventListener("blur", onBlur);
     window.addEventListener("keydown", onClose, true);
     window.addEventListener("keydown", onKey);
     window.addEventListener("keyup", onKeyUp);
     window.addEventListener("copy", onCopy);
     window.addEventListener("paste", onPaste);
     return () => {
+      window.removeEventListener("blur", onBlur);
       window.removeEventListener("keydown", onClose, true);
       window.removeEventListener("keydown", onKey);
       window.removeEventListener("keyup", onKeyUp);

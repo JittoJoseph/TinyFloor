@@ -26,6 +26,7 @@ import { SPRING_LAYOUT } from "@/lib/ease";
 import { IconButton } from "@/components/ui/IconButton";
 import { AvatarStack, FacesCount } from "@/components/character/Avatar";
 import { boards } from "@/lib/boards";
+import { BoardPill } from "@/board/BoardActivity";
 import { bezel, onBezel } from "@/components/ui/bezel";
 import { cn } from "web-shared/lib/utils";
 import { MeetingTile } from "./MeetingTile";
@@ -368,9 +369,11 @@ export function MeetingStage({ meeting, office }: { meeting: MeetingInfo; office
             <MeetingLinkNote />
             <VideoPausedNote compact />
           </div>
-          <div className="absolute inset-x-0 bottom-2 z-10 mx-auto flex w-fit flex-col items-center gap-2">
+          <div className="absolute inset-x-0 bottom-2 z-10 mx-auto flex w-fit max-w-[calc(100%-1.5rem)] flex-col items-center gap-2">
             <MicMutedHint />
             <CameraRested />
+            {/* Someone else has the meeting's board open: their faces, and Join (it goes once you're on it too). */}
+            <BoardPill />
           </div>
         </div>
         {/* The people, beside the stage: it slides open and the stage makes room. */}

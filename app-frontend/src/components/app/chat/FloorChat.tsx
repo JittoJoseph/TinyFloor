@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from "motion/react";
 import { dmChannelId } from "shared-protocol/chat";
-import { Maximize2, X } from "web-shared/components/ui/icons";
+import { Dismiss, ExpandDiagonal } from "web-shared/components/ui/icons";
 import { statusColor } from "web-shared/lib/status";
 import { cn } from "web-shared/lib/utils";
 import { Avatar } from "@/components/character/Avatar";
@@ -19,6 +19,7 @@ import { closeFloorChat, useFloorChat } from "@/lib/floorChat";
 import { useRouter } from "@/lib/i18n/navigation";
 import { NoteGlyph } from "@/lib/noteIcons";
 import { useChat } from "@/lib/useChat";
+import { useWide } from "@/lib/hooks/use-wide";
 import { usePlace } from "../place";
 import { ConversationPane } from "./ConversationPane";
 
@@ -43,6 +44,11 @@ const KEY = "squircle size-8 rounded-[12px] text-muted-foreground hover:bg-foreg
 export function FloorChat() {
   const id = useFloorChat();
   const reduce = useReducedMotion();
+  const wide = useWide();
+  const router = useRouter();
+  const place = usePlace();
+  const { user } = useAuth();
+  const { me } = useChat();
   // Leaving the floor puts it away: Chat itself is where the conversation is then.
   const path = usePathname();
   const was = useRef(path);
@@ -50,9 +56,15 @@ export function FloorChat() {
     if (was.current !== path) closeFloorChat();
     was.current = path;
   }, [path]);
+  // On a phone there's no room for a window beside the floor's keys: the conversation opens in Chat.
+  useEffect(() => {
+    if (!id || wide) return;
+    closeFloorChat();
+    router.push(place.paths.chat(dmChannelId(user?.id ?? me, id)));
+  }, [id, wide, router, place.paths, user?.id, me]);
   return (
     <AnimatePresence>
-      {id && (
+      {id && wide && (
         <motion.section
           key={id}
           initial={reduce ? { opacity: 0 } : { opacity: 0, y: 16, scale: 0.96 }}
@@ -147,9 +159,9 @@ function Window({ id }: { id: string }) {
               closeFloorChat();
               router.push(place.paths.chat(open));
             }}
-            icon={<Maximize2 />}
+            icon={<ExpandDiagonal />}
           />
-          <IconButton label={t("closeWindow")} size="sm" className={KEY} onClick={closeFloorChat} icon={<X />} />
+          <IconButton label={t("closeWindow")} size="sm" className={KEY} onClick={closeFloorChat} icon={<Dismiss />} />
         </div>
 
         <AnimatePresence initial={false}>
@@ -169,7 +181,13 @@ function Window({ id }: { id: string }) {
                 <motion.span layoutId="name" transition={morph} className="w-fit max-w-full truncate text-[15px] font-semibold leading-5 text-foreground">
                   {name}
                 </motion.span>
-                {how && <span className="flex min-w-0 items-center gap-1.5 text-[12.5px] leading-[18px] text-muted-foreground">{how}</span>}
+                {/* Their note, if they've set one; how they are is the dot on their face already. */}
+                {onFloor?.note && (
+                  <span className="flex min-w-0 items-center gap-1.5 text-[12.5px] leading-[18px] text-muted-foreground">
+                    <NoteGlyph icon={onFloor.note.icon} className="size-3.5 shrink-0" />
+                    <span className="truncate">{onFloor.note.text}</span>
+                  </span>
+                )}
               </span>
               <span aria-hidden className="absolute inset-x-0 bottom-0 h-px bg-border" />
             </motion.header>

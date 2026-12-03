@@ -111,6 +111,7 @@
     "screenOf": "{name}'s screen",
     "enlarge": "Enlarge",
     "shrink": "Shrink",
+    "view": "View",
     "errors": {
       "connection": "Connection failed",
       "unsupported": "This browser cannot access media devices",

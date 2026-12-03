@@ -111,6 +111,7 @@
     "screenOf": "Skærm fra {name}",
     "enlarge": "Forstør",
     "shrink": "Formindsk",
+    "view": "Vis",
     "errors": {
       "connection": "Forbindelsen mislykkedes",
       "unsupported": "Denne browser kan ikke få adgang til medieenheder",

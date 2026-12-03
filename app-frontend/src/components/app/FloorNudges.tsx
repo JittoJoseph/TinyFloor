@@ -4,9 +4,11 @@ import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type Reac
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useTranslations } from "next-intl";
 import { isDm, isPicture, isVoice, type ChatMessage } from "shared-protocol/chat";
-import { useRouter } from "@/lib/i18n/navigation";
+import { usePathname, useRouter } from "@/lib/i18n/navigation";
+import { openFloorChat } from "@/lib/floorChat";
+import { usePlaceIfAny } from "./place";
 import { chat } from "@/lib/ChatSocket";
-import { ArrowUp, Check, Mic, Paperclip, X } from "web-shared/components/ui/icons";
+import { ArrowUp, Check, ExpandDiagonal, Mic, Paperclip, X } from "web-shared/components/ui/icons";
 import { usePrefs } from "@/lib/prefs";
 import { SPRING_LAYOUT, SPRING_SWAP } from "@/lib/ease";
 import { POKED_YOU_EVENT, TEAMMATE_ARRIVED_EVENT, WAVED_AT_YOU_EVENT, pokeAt, waveAt } from "@/lib/floor";
@@ -50,6 +52,8 @@ export function FloorNudges({ chatPath }: { chatPath: (channel: string) => strin
   const t = useTranslations("shell");
   const tc = useTranslations("common");
   const router = useRouter();
+  const place = usePlaceIfAny();
+  const path = usePathname();
   const { nudges: enabled } = usePrefs();
   const [nudges, setNudges] = useState<Nudge[]>([]);
   const [open, setOpen] = useState(false);
@@ -186,9 +190,11 @@ export function FloorNudges({ chatPath }: { chatPath: (channel: string) => strin
     };
   }, [enabled]);
 
-  const openChat = (channel: string, id: string) => {
-    dismiss(id);
-    router.push(chatPath(channel));
+  // Someone writing to you, while you're on the floor: their window over it, where you are. A channel, or anywhere else: Chat.
+  const openChat = (note: Note) => {
+    dismiss(note.id);
+    if (isDm(note.channel) && place && path === place.paths.floor) openFloorChat(note.author);
+    else router.push(chatPath(note.channel));
   };
 
   // Waving or poking back shows it was done, then goes on its own, even while the stack is held.
@@ -224,7 +230,7 @@ export function FloorNudges({ chatPath }: { chatPath: (channel: string) => strin
                 <Message
                   note={nudge}
                   replying={replying === nudge.id}
-                  onOpen={() => openChat(nudge.channel, nudge.id)}
+                  onOpen={() => openChat(nudge)}
                   onReply={() => {
                     setReplying(nudge.id);
                     setOpen(true);
@@ -310,7 +316,7 @@ function Island({
     >
       <div
         className={cn(
-          "dark relative mx-auto max-w-full rounded-[22px] bg-[#0c0c0d]/95 text-foreground shadow-[0_0_0_1px_rgb(255_255_255/0.08),0_18px_44px_-18px_rgb(0_0_0/0.7)] backdrop-blur-xl [--face-ring:#0c0c0d]",
+          "dark squircle relative mx-auto max-w-full rounded-[22px] bg-[#0c0c0d]/95 text-foreground shadow-[0_0_0_1px_rgb(255_255_255/0.08),0_18px_44px_-18px_rgb(0_0_0/0.7)] backdrop-blur-xl [--face-ring:#0c0c0d]",
           // Alone it fits what it says; in a stack each is as wide as the stack, so the ones behind line up under the one in front.
           count > 1 ? "w-full" : "w-fit",
         )}
@@ -352,7 +358,7 @@ function Greeting({ hello, title, action, onAction }: { hello: Hello; title: str
         onClick={onAction}
         disabled={hello.done}
         className={cn(
-          "ms-1 flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-[13px] font-semibold transition-colors",
+          "squircle ms-1 flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-[15px] px-3.5 text-[13px] font-semibold transition-colors disabled:cursor-default",
           hello.done ? "bg-white/[0.08] text-white/70" : "bg-white text-black hover:bg-white/90",
         )}
       >
@@ -442,7 +448,7 @@ function Message({
 
   return (
     <div className="w-[min(23rem,calc(100vw-1.5rem))] max-w-full p-1.5">
-      <button type="button" onClick={onOpen} className="flex w-full items-start gap-3 rounded-[16px] p-2 text-start transition-colors hover:bg-white/[0.04]">
+      <button type="button" onClick={onOpen} className="squircle flex w-full items-start gap-3 rounded-[16px] p-2 text-start transition-colors hover:bg-white/[0.04]">
         <span className="relative mt-0.5 shrink-0">
           <AvatarOf id={note.author} size={34} />
           {note.count > 1 && (
@@ -464,39 +470,51 @@ function Message({
           </span>
         </span>
       </button>
-      <div
-        className={cn(
-          "mx-1 mb-0.5 mt-1 flex h-9 items-center gap-1 rounded-full bg-white/[0.06] ps-3.5 pe-1 transition-colors focus-within:bg-white/[0.09]",
-          !replying && "cursor-text",
-        )}
-        onClick={onReply}
-      >
-        <input
-          value={text}
-          onChange={(event) => setText(event.target.value)}
-          onFocus={onReply}
-          onBlur={() => !text && onCancel()}
-          onKeyDown={keys}
-          placeholder={t("replyTo", { name: note.name })}
-          aria-label={t("replyTo", { name: note.name })}
-          className="min-w-0 flex-1 bg-transparent text-[13px] text-white outline-none placeholder:text-white/40"
-        />
-        <AnimatePresence initial={false}>
-          {text.trim() && (
-            <motion.button
-              type="button"
-              onClick={send}
-              aria-label={t("send")}
-              initial={{ opacity: 0, scale: 0.6 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.6 }}
-              transition={SPRING_SWAP}
-              className="flex size-7 shrink-0 items-center justify-center rounded-full bg-white text-black"
-            >
-              <ArrowUp className="size-3.5" strokeWidth={2.6} />
-            </motion.button>
+      {/* Answer it here, or open the whole conversation (their window on the floor, or Chat). */}
+      <div className="mx-1 mb-0.5 mt-1 flex items-center gap-1.5">
+        <div
+          className={cn(
+            "squircle flex h-9 min-w-0 flex-1 items-center gap-1 rounded-[14px] bg-white/[0.06] ps-3.5 pe-1 transition-colors focus-within:bg-white/[0.09]",
+            !replying && "cursor-text",
           )}
-        </AnimatePresence>
+          onClick={onReply}
+        >
+          <input
+            value={text}
+            onChange={(event) => setText(event.target.value)}
+            onFocus={onReply}
+            onBlur={() => !text && onCancel()}
+            onKeyDown={keys}
+            placeholder={t("replyTo", { name: note.name })}
+            aria-label={t("replyTo", { name: note.name })}
+            className="min-w-0 flex-1 bg-transparent text-[13px] text-white outline-none placeholder:text-white/40"
+          />
+          <AnimatePresence initial={false}>
+            {text.trim() && (
+              <motion.button
+                type="button"
+                onClick={send}
+                aria-label={t("send")}
+                initial={{ opacity: 0, scale: 0.6 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.6 }}
+                transition={SPRING_SWAP}
+                className="squircle flex size-7 shrink-0 items-center justify-center rounded-[10px] bg-white text-black"
+              >
+                <ArrowUp className="size-3.5" strokeWidth={2.6} />
+              </motion.button>
+            )}
+          </AnimatePresence>
+        </div>
+        <button
+          type="button"
+          onClick={onOpen}
+          aria-label={t("openConversation")}
+          title={t("openConversation")}
+          className="squircle flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-[14px] bg-white/[0.06] text-white/70 transition-colors hover:bg-white/[0.11] hover:text-white"
+        >
+          <ExpandDiagonal className="size-4" />
+        </button>
       </div>
     </div>
   );

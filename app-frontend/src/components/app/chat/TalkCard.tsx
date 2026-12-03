@@ -28,7 +28,7 @@ export function TalkCard({ author, authorName, at, me }: { author: string; autho
   const time = format.dateTime(at, { hour: "numeric", minute: "2-digit" });
 
   return (
-    <div className="px-5 pb-1 pt-3 sm:px-6">
+    <div className="px-[var(--chat-gutter)] pb-1 pt-3">
       <div className="ms-12 flex w-[22rem] max-w-[calc(100%-3rem)] items-center gap-3 rounded-[20px] border border-border bg-card p-2 ps-2.5 [corner-shape:squircle]">
         <span className="flex size-9 shrink-0 items-center justify-center rounded-[14px] bg-ok/12 text-ok [corner-shape:squircle]">
           <AudioLines className="size-4" strokeWidth={2.25} />

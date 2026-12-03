@@ -104,6 +104,7 @@
     "pokeBackShort": "Peta tillbaka",
     "pokedDone": "Petat",
     "replyTo": "Svara {name}",
+    "openConversation": "Öppna konversationen",
     "send": "Skicka",
     "voiceMessage": "Röstmeddelande",
     "photos": "{count, plural, one {Bild} other {# bilder}}",

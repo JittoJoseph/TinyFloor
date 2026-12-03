@@ -48,7 +48,7 @@ export function MeetingCard({ meeting, latest }: { meeting: ChatMeeting; latest:
   const started = format.dateTime(meeting.started, { hour: "numeric", minute: "2-digit" });
 
   return (
-    <div className="px-5 pb-2 pt-4 sm:px-6">
+    <div className="px-[var(--chat-gutter)] pb-2 pt-4">
       <div className="ms-12 w-[25rem] max-w-[calc(100%-3rem)] rounded-[22px] border border-border bg-card [corner-shape:squircle]">
         <div className="flex items-center gap-3 p-3">
           <span className="flex size-10 shrink-0 items-center justify-center rounded-[15px] bg-muted text-foreground [corner-shape:squircle]">

@@ -6,6 +6,7 @@ import type { StatusNote } from "shared-protocol/messages";
 import { api } from "web-shared/lib/api";
 import { track } from "web-shared/lib/analytics";
 import { did } from "./settle";
+import { stepAside, WAVE_ASIDE_MS } from "./proximity";
 
 export interface FloorPerson {
   id: string;
@@ -75,6 +76,7 @@ export const WAVED_AT_YOU_EVENT = "wavedAtYou";
 export const WAVE_EVENT = "waveAt";
 
 export function waveAt(id: string) {
+  stepAside(id, WAVE_ASIDE_MS);
   window.dispatchEvent(new CustomEvent(WAVE_EVENT, { detail: { id } }));
   track("wave_sent");
   did("hello");
@@ -86,6 +88,7 @@ export const POKED_YOU_EVENT = "pokedYou";
 export const POKE_EVENT = "pokeAt";
 
 export function pokeAt(id: string) {
+  stepAside(id);
   window.dispatchEvent(new CustomEvent(POKE_EVENT, { detail: { id } }));
   track("poke_sent");
   did("hello");

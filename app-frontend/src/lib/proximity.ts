@@ -28,23 +28,31 @@ export function cardWidth(): number {
   return width;
 }
 
-/** Asks the actions beside someone to step out of the way a moment (ProximityOverlay). */
-export const STEP_ASIDE_EVENT = "proximityStepAside";
-/** The poke on someone is fading: the actions beside them come back. */
-export const POKE_FADING_EVENT = "proximityPokeFading";
-
 /**
- * A poke plays on their shoulders, where the actions sit: they step aside
- * while it does (the round trip to the room, and the finger's jabs) and come
- * back as it fades (pokeFading), or after `STEP_ASIDE_MOST_MS` if it never
- * showed (the room didn't pass it on).
+ * The actions beside someone step out of the way while something plays on
+ * them: a wave or a poke, sent or got, from their actions or from a nudge.
+ * They go back into the name tag, the tag shows, and they come out again as
+ * it ends (`stepBack`, as a poke fades) or after `ms` if it never showed (the
+ * room didn't pass it on). The floor asks `isAside` every frame
+ * (ProximityManager), so nothing in React has to keep time.
  */
-export function stepAside(id: string) {
-  window.dispatchEvent(new CustomEvent(STEP_ASIDE_EVENT, { detail: { id } }));
+const aside = new Map<string, number>();
+
+export function stepAside(id: string, ms = STEP_ASIDE_MOST_MS) {
+  window.clearTimeout(aside.get(id));
+  aside.set(id, window.setTimeout(() => aside.delete(id), ms));
 }
 
-export function pokeFading(id: string) {
-  window.dispatchEvent(new CustomEvent(POKE_FADING_EVENT, { detail: { id } }));
+export function stepBack(id: string) {
+  window.clearTimeout(aside.get(id));
+  aside.delete(id);
 }
 
+export function isAside(id: string): boolean {
+  return aside.has(id);
+}
+
+/** At most this long for a poke, from the press to the finger fading. */
 export const STEP_ASIDE_MOST_MS = 2200;
+/** A wave: the hand goes up, waves, and fades (PlayerManager.wave), with the room's round trip. */
+export const WAVE_ASIDE_MS = 2100;

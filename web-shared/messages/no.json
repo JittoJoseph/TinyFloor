@@ -104,6 +104,7 @@
     "pokeBackShort": "Prikk tilbake",
     "pokedDone": "Prikket",
     "replyTo": "Svar {name}",
+    "openConversation": "Åpne samtalen",
     "send": "Send",
     "voiceMessage": "Talemelding",
     "photos": "{count, plural, one {Bilde} other {# bilder}}",

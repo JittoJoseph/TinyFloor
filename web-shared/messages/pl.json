@@ -104,6 +104,7 @@
     "pokeBackShort": "Zaczep też",
     "pokedDone": "Zaczepiono",
     "replyTo": "Odpowiedz {name}",
+    "openConversation": "Otwórz rozmowę",
     "send": "Wyślij",
     "voiceMessage": "Wiadomość głosowa",
     "photos": "{count, plural, one {Zdjęcie} few {# zdjęcia} many {# zdjęć} other {# zdjęć}}",

@@ -12,7 +12,6 @@ import ProximityOverlay from "@/components/ProximityOverlay";
 import CallOverlay from "@/components/CallOverlay";
 import BoardHost from "@/board/BoardHost";
 import { FloorChat } from "@/components/app/chat/FloorChat";
-import { BoardOffer } from "@/board/BoardOffer";
 import { MeetingAudio } from "@/components/meetings/MeetingAudio";
 import { MeetingMini } from "@/components/meetings/MeetingMini";
 import { PipHost } from "@/components/calls/PipHost";
@@ -188,7 +187,6 @@ export function RoomView({ user, ticketFor, onInvite, inviteChip = false, leaveH
       <MeetingMini />
       <PipHost />
       <MeetingAudio />
-      <BoardOffer />
       <BoardHost />
       <FloorChat />
       <DeskPanel />

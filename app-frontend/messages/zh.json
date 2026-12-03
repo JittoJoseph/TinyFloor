@@ -111,6 +111,7 @@
     "screenOf": "{name} 的屏幕",
     "enlarge": "放大",
     "shrink": "缩小",
+    "view": "查看",
     "errors": {
       "connection": "连接失败",
       "unsupported": "此浏览器无法访问媒体设备",

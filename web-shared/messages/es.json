@@ -104,6 +104,7 @@
     "pokeBackShort": "Devolver el toque",
     "pokedDone": "Toque enviado",
     "replyTo": "Responder a {name}",
+    "openConversation": "Abrir conversación",
     "send": "Enviar",
     "voiceMessage": "Mensaje de voz",
     "photos": "{count, plural, one {Foto} other {# fotos}}",

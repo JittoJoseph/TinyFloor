@@ -111,6 +111,7 @@
     "screenOf": "Bildschirm von {name}",
     "enlarge": "Vergrößern",
     "shrink": "Verkleinern",
+    "view": "Ansehen",
     "errors": {
       "connection": "Verbindung fehlgeschlagen",
       "unsupported": "Dieser Browser kann nicht auf Mediengeräte zugreifen",

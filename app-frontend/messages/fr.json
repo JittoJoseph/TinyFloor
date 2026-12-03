@@ -111,6 +111,7 @@
     "screenOf": "Écran de {name}",
     "enlarge": "Agrandir",
     "shrink": "Réduire",
+    "view": "Voir",
     "errors": {
       "connection": "Échec de la connexion",
       "unsupported": "Ce navigateur ne peut pas accéder aux périphériques multimédias",

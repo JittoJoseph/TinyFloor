@@ -111,6 +111,7 @@
     "screenOf": "Tela de {name}",
     "enlarge": "Ampliar",
     "shrink": "Reduzir",
+    "view": "Ver",
     "errors": {
       "connection": "Falha na conexão",
       "unsupported": "Este navegador não consegue acessar dispositivos de mídia",

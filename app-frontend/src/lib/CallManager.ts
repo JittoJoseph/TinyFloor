@@ -967,7 +967,8 @@ class CallManager {
 
   /**
    * The card someone enlarged. Only that one is worth sending in high quality,
-   * and on a phone not even that, so everything else stays low.
+   * and on a phone only a screen (its text has to be read), so everything else
+   * stays low.
    */
   setFocus(focus: Focus | null) {
     if (focus?.id === this.focus?.id && focus?.kind === this.focus?.kind) return;
@@ -978,7 +979,7 @@ class CallManager {
   /** Asks the person on the call for what our cards can show. */
   private shareQuality() {
     const wanted = (id: string, kind: VideoKind): VideoQuality =>
-      this.focus?.id === id && this.focus.kind === kind && !screenTooSmallForDetail() ? "high" : "low";
+      this.focus?.id === id && this.focus.kind === kind && (kind === "screen" || !screenTooSmallForDetail()) ? "high" : "low";
 
     const paused = videoHidden();
     this.peers.forEach((peer) => {

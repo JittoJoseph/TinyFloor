@@ -104,6 +104,7 @@
     "pokeBackShort": "Terugporren",
     "pokedDone": "Gepord",
     "replyTo": "Reageer op {name}",
+    "openConversation": "Gesprek openen",
     "send": "Verstuur",
     "voiceMessage": "Spraakbericht",
     "photos": "{count, plural, one {Foto} other {# foto's}}",

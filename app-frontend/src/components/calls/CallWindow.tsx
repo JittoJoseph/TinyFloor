@@ -16,6 +16,7 @@ import { bezel, onBezel } from "@/components/ui/bezel";
 import { MeetingTile } from "@/components/meetings/MeetingTile";
 import { clock, useElapsed, useMeetingName, useMyMeeting } from "@/components/meetings/hooks";
 import { cn } from "web-shared/lib/utils";
+import { BoardRow } from "@/board/BoardActivity";
 
 /** Who the window shows big: their camera or shared screen when it comes, otherwise their circle. */
 interface Seat {
@@ -136,6 +137,12 @@ export function CallWindow({ variant }: { variant: "floor" | "window" }) {
           </div>
         )}
       </div>
+      {/* Someone else on the meeting's board: a row grows out of the card's foot, to join them. */}
+      {floor && (
+        <div className="[--row-bg:#09090a] [--row-gap:0px]">
+          <BoardRow radius={22} short />
+        </div>
+      )}
     </div>
   );
 }

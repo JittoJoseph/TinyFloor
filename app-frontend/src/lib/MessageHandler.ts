@@ -15,6 +15,7 @@ import { FLOOR_ARRIVED_EVENT, floorSteps, myStatus, myStatusNote, sinceFloorRequ
 import { isListening } from "./music";
 import { myCalendarBusy } from "./calendar";
 import { track } from "web-shared/lib/analytics";
+import { stepAside, WAVE_ASIDE_MS } from "./proximity";
 
 /** Applies what the room says to the scene and the React overlays. */
 export class MessageHandler {
@@ -77,11 +78,19 @@ export class MessageHandler {
       case "waved":
         this.playerManager.wave(message.from);
         this.playerManager.react(message.to, "bob");
-        if (message.to === this.playerId) this.tell(WAVED_AT_YOU_EVENT, message.from);
+        // Waved at you: the actions over them step aside, so you see their hand.
+        if (message.to === this.playerId) {
+          stepAside(message.from, WAVE_ASIDE_MS);
+          this.tell(WAVED_AT_YOU_EVENT, message.from);
+        }
         break;
       case "poked":
+        // Poked you: the actions over them step aside, so you see the finger (back as it fades).
+        if (message.to === this.playerId) {
+          stepAside(message.from);
+          this.tell(POKED_YOU_EVENT, message.from);
+        }
         this.playerManager.poke(message.from, message.to);
-        if (message.to === this.playerId) this.tell(POKED_YOU_EVENT, message.from);
         break;
       case "player_left":
         this.handleUserLeft(message.id);

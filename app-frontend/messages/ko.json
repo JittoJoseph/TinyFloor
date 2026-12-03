@@ -111,6 +111,7 @@
     "screenOf": "{name}님의 화면",
     "enlarge": "크게 보기",
     "shrink": "작게 보기",
+    "view": "보기",
     "errors": {
       "connection": "연결에 실패했어요",
       "unsupported": "이 브라우저는 미디어 장치에 접근할 수 없어요",

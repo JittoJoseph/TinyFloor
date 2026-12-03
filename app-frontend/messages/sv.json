@@ -111,6 +111,7 @@
     "screenOf": "Skärm från {name}",
     "enlarge": "Förstora",
     "shrink": "Förminska",
+    "view": "Visa",
     "errors": {
       "connection": "Anslutningen misslyckades",
       "unsupported": "Den här webbläsaren kan inte komma åt medieenheter",

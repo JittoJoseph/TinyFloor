@@ -104,6 +104,7 @@
     "pokeBackShort": "Tökkää takaisin",
     "pokedDone": "Tökätty",
     "replyTo": "Vastaa käyttäjälle {name}",
+    "openConversation": "Avaa keskustelu",
     "send": "Lähetä",
     "voiceMessage": "Ääniviesti",
     "photos": "{count, plural, one {Kuva} other {# kuvaa}}",

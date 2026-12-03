@@ -5,7 +5,6 @@ import { useTranslations } from "next-intl";
 import { motion, useReducedMotion } from "motion/react";
 import { AudioLines, MessageSquare, Users } from "web-shared/components/ui/icons";
 import { pokeAt, waveAt } from "@/lib/floor";
-import { stepAside } from "@/lib/proximity";
 import { openFloorChat } from "@/lib/floorChat";
 import { did } from "@/lib/settle";
 import { useRouter } from "@/lib/i18n/navigation";
@@ -137,10 +136,7 @@ export const ProximityActions = memo(function ProximityActions({
           <Gesture className={button} label={t("wave")} onSend={() => waveAt(player.id)} settle="wave">
             <span className={cn(EMOJI, glyph)}>👋</span>
           </Gesture>
-          <Gesture className={button} label={t("poke")} onSend={() => {
-            pokeAt(player.id);
-            stepAside(player.id);
-          }}>
+          <Gesture className={button} label={t("poke")} onSend={() => pokeAt(player.id)}>
             <span className={cn(EMOJI, glyph)}>👉</span>
           </Gesture>
         </>

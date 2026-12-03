@@ -111,6 +111,7 @@
     "screenOf": "Pantalla de {name}",
     "enlarge": "Ampliar",
     "shrink": "Reducir",
+    "view": "Ver",
     "errors": {
       "connection": "Error de conexión",
       "unsupported": "Este navegador no puede acceder a los dispositivos multimedia",

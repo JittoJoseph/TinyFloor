@@ -111,6 +111,7 @@
     "screenOf": "Scherm van {name}",
     "enlarge": "Vergroten",
     "shrink": "Verkleinen",
+    "view": "Bekijken",
     "errors": {
       "connection": "Verbinding mislukt",
       "unsupported": "Deze browser heeft geen toegang tot mediaapparaten",

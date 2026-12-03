@@ -7,7 +7,7 @@ import { depthForY } from "./MapManager";
 import type { SeatPose } from "./SeatManager";
 import { SceneLabel } from "./SceneLabel";
 import { cssZoom } from "./plates";
-import { pokeFading } from "./proximity";
+import { stepBack } from "./proximity";
 import { TILE_SIZE, MOVEMENT_SPEED, pixelToTile, tileToPixel } from "web-shared/lib/types";
 import { statusColorValue } from "web-shared/lib/status";
 import { liveBusy, liveNote, type CalendarBusy, type StatusNote } from "shared-protocol/messages";
@@ -380,8 +380,8 @@ export class PlayerManager {
         { x: restX, duration: 120, ease: "Quad.easeOut" },
         { x: restX - side * 7, duration: 90, ease: "Quad.easeIn" },
         { x: restX + side * 2, duration: 140, ease: "Quad.easeOut" },
-        // As it fades, the actions beside them (stepped aside for it) come back.
-        { alpha: 0, delay: 350, duration: 220, onStart: () => pokeFading(to) },
+        // As it fades, the actions beside either of them (stepped aside for it) come back.
+        { alpha: 0, delay: 350, duration: 220, onStart: () => (stepBack(to), stepBack(from)) },
       ],
       onComplete: () => finger.destroy(),
     });

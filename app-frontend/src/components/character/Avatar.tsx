@@ -62,7 +62,7 @@ export function FacesCount({
   return (
     <span className={cn("inline-flex shrink-0 items-center", className)} style={{ gap: Math.round(size * 0.32) }}>
       <AvatarStack people={people} size={size} max={max} ring={ring} />
-      <span className="font-semibold tabular-nums leading-none text-current" style={{ fontSize: size >= 30 ? 14 : size >= 24 ? 13 : 12 }}>
+      <span className="font-semibold leading-none text-current" style={{ fontSize: size >= 30 ? 14 : size >= 24 ? 13 : 12 }}>
         {count}
       </span>
     </span>
@@ -93,7 +93,7 @@ export function AvatarStack({
       {people.slice(0, max).map((person, index) => {
         // The first on top, so the face in front is whole and the rest tuck in behind it.
         return (
-          <span key={person.id} className="relative" style={{ zIndex: max - index, marginInlineStart: index ? overlap : undefined }}>
+          <span key={person.id} className="relative flex" style={{ zIndex: max - index, marginInlineStart: index ? overlap : undefined }}>
             {person.character === undefined ? (
               <AvatarOf id={person.id} size={size} ring={ring} />
             ) : (

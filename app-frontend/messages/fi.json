@@ -111,6 +111,7 @@
     "screenOf": "Näyttö: {name}",
     "enlarge": "Suurenna",
     "shrink": "Pienennä",
+    "view": "Näytä",
     "errors": {
       "connection": "Yhteys epäonnistui",
       "unsupported": "Tämä selain ei pääse medialaitteisiin",

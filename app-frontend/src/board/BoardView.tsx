@@ -645,7 +645,7 @@ function People({ editor }: { editor: BoardEditor }) {
         onClick={() => setOpen((now) => !now)}
         aria-expanded={open}
         aria-label={`${t("here")}: ${people.length}`}
-        className={cn(panel, "flex h-11 cursor-pointer items-center rounded-[18px] pe-4 ps-1.5 text-neutral-700 transition-colors hover:bg-neutral-50")}
+        className={cn(panel, "flex h-11 cursor-pointer items-center rounded-[18px] pe-[13px] ps-[5px] text-neutral-700 transition-colors hover:bg-neutral-50")}
       >
         <FacesCount people={shown} count={people.length} size={32} ring="white" />
       </button>

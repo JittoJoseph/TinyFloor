@@ -111,6 +111,7 @@
     "screenOf": "شاشة {name}",
     "enlarge": "تكبير",
     "shrink": "تصغير",
+    "view": "عرض",
     "errors": {
       "connection": "فشل الاتصال",
       "unsupported": "لا يستطيع هذا المتصفح الوصول إلى أجهزة الوسائط",

@@ -111,6 +111,7 @@
     "screenOf": "Ekran: {name}",
     "enlarge": "Powiększ",
     "shrink": "Pomniejsz",
+    "view": "Pokaż",
     "errors": {
       "connection": "Nie udało się połączyć",
       "unsupported": "Ta przeglądarka nie ma dostępu do urządzeń multimedialnych",

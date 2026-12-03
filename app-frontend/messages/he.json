@@ -111,6 +111,7 @@
     "screenOf": "המסך של {name}",
     "enlarge": "הגדלה",
     "shrink": "הקטנה",
+    "view": "הצגה",
     "errors": {
       "connection": "החיבור נכשל",
       "unsupported": "לדפדפן הזה אין גישה להתקני מדיה",

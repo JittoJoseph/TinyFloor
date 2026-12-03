@@ -1,3 +1,5 @@
+import { inkFits } from "shared-protocol/inkPoints";
+
 /**
  * A whiteboard: what's on it, and what a page and the board's own object
  * (worker-realtime board.ts) say to each other.
@@ -137,6 +139,8 @@ export function checkShape(input: unknown): BoardShape | null {
       if (!oneOf(BOARD_COLORS, s.color) || !oneOf(BOARD_SIZES, s.size) || typeof s.marker !== "boolean" || typeof s.pen !== "boolean") return null;
       const points = s.points;
       if (typeof points !== "string" || points.length < 12 || points.length > MOST_INK_CHARS || !BASE64.test(points)) return null;
+      // Really a stroke: whole points that read back as numbers, within a shape's reach of where it starts.
+      if (!inkFits(points, s.pen, BOARD_MAX_INK_POINTS, MAX_SPAN)) return null;
       return { ...base, kind: "ink", color: s.color, size: s.size, marker: s.marker, pen: s.pen, points };
     }
     case "rect":

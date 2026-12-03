@@ -122,6 +122,26 @@ describe("boards", () => {
     expect(ops.map((op) => op.o)).toEqual(["put"]);
   });
 
+  it("keeps no stroke whose points don't read back as a stroke", async () => {
+    const { room, ava } = await floor();
+    const a = await BoardClient.open(room, ava);
+    await a.next("hello");
+    a.send({
+      t: "push",
+      n: 1,
+      ops: [
+        // Base64 that isn't whole bytes, and whole bytes that aren't whole points.
+        { o: "put", shape: { ...ink("torn"), points: "AAAAAAAAAAAAA" } },
+        { o: "put", shape: { ...ink("ragged"), points: "AAAAAAAAAAAAAAAAAAA=" } },
+      ],
+    });
+    const { fix } = await a.next("ack");
+    expect(fix).toEqual([
+      { o: "del", id: "shape:torn" },
+      { o: "del", id: "shape:ragged" },
+    ]);
+  });
+
   it("sends a page coming back only what changed since the clock it saw", async () => {
     const { room, ava, ben } = await floor();
     const a = await BoardClient.open(room, ava);
@@ -175,6 +195,21 @@ describe("boards", () => {
     expect(ben.messages.filter((message) => message.t === "boards").at(-1)).toEqual({ t: "boards", people: {} });
   });
 
+  it("shows nobody at a board who has left the floor, even if their board never said they went", async () => {
+    const { room, ava, avaId, ben } = await floor();
+    const a = await BoardClient.open(room, ava);
+    await a.next("hello");
+    await settle();
+    expect(ben.messages.filter((message) => message.t === "boards").at(-1)).toEqual({ t: "boards", people: { office: [avaId] } });
+
+    // Off the floor, with the board's connection still open (as one dropped without a word would look).
+    ava.socket.close(1000);
+    await settle();
+    expect(ben.messages.filter((message) => message.t === "boards").at(-1)).toEqual({ t: "boards", people: {} });
+    const cara = await Client.open(room, { name: "Cara" });
+    expect((await cara.next("welcome")).boards ?? {}).toEqual({});
+  });
+
   it("gives a meeting's board only to the people in it", async () => {
     const { ava } = await floor();
     ava.send({ t: "board_ticket", doc: "meeting-main" });
@@ -210,6 +245,23 @@ describe("boards", () => {
     await settle();
     const b = await BoardClient.open(room, ava);
     expect((await b.next("hello")).shapes).toEqual([]);
+  });
+
+  it("doesn't let someone taken out of the office back onto a board with a ticket from before", async () => {
+    const { room, ava, avaId } = await floor();
+    const a = await BoardClient.open(room, ava);
+    await a.next("hello");
+    ava.messages.length = 0;
+    ava.send({ t: "board_ticket", doc: "office" });
+    const { ticket, path } = await ava.next("board_ticket");
+
+    await exports.RealtimeAdmin.removeMember(room, avaId);
+    await settle();
+    expect(a.closeCode).toBeDefined();
+    const again = await exports.default.fetch(`https://realtime.tinyfloor.com${path}?ticket=${encodeURIComponent(ticket!)}`, {
+      headers: { Upgrade: "websocket", Origin: ORIGIN },
+    });
+    expect(again.status).toBe(403);
   });
 
   it("gives a page with a copy from before a wipe the whole board as it is now", async () => {

@@ -36,10 +36,51 @@ export function encodeInk(points: readonly number[], pen: boolean): string {
   return toBase64(bytes);
 }
 
-/** Points out, flat, as `encodeInk` took them (pressure back as 0 to 1). */
+/**
+ * Points out, flat, as `encodeInk` took them (pressure back as 0 to 1). A
+ * stroke that can't be read (one kept before strokes were checked through,
+ * see `inkFits`) is a single dot where it starts, never an error: one bad
+ * stroke mustn't stop a board being drawn.
+ */
 export function decodeInk(packed: string, pen: boolean): number[] {
   if (!packed) return [];
-  const bytes = fromBase64(packed);
+  try {
+    const out = unpack(packed, pen);
+    if (out.length >= (pen ? 3 : 2) && out.every(Number.isFinite)) return out;
+  } catch {
+    // Not base64, or too short to hold a point.
+  }
+  return pen ? [0, 0, 0.5] : [0, 0];
+}
+
+/**
+ * Whether a packed stroke is one `encodeInk` could have made: base64 of whole
+ * points, at most `most` of them, every one a finite number no farther than
+ * `reach` from the stroke's start (and the start no farther than that from
+ * the shape's own place). Checked before a stroke is kept.
+ */
+export function inkFits(packed: string, pen: boolean, most: number, reach: number): boolean {
+  if (packed.length % 4) return false;
+  let bytes: Uint8Array;
+  try {
+    bytes = fromBase64(packed);
+  } catch {
+    return false;
+  }
+  const first = 8 + (pen ? 1 : 0);
+  const step = pen ? 5 : 4;
+  if (bytes.length < first || (bytes.length - first) % step || 1 + (bytes.length - first) / step > most) return false;
+  const out = unpack(packed, pen, bytes);
+  const dims = pen ? 3 : 2;
+  for (let i = 0; i < out.length; i++) {
+    const value = out[i];
+    if (!Number.isFinite(value) || (i % dims < 2 && Math.abs(value) > reach)) return false;
+  }
+  return true;
+}
+
+function unpack(packed: string, pen: boolean, given?: Uint8Array): number[] {
+  const bytes = given ?? fromBase64(packed);
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   const out: number[] = [];
   let x = view.getFloat32(0, true);

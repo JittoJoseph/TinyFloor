@@ -8,9 +8,11 @@ import {
   FIXED_FIELDS,
   HEARTBEAT_PING,
   HEARTBEAT_PONG,
+  REVOKED_FOR_MS,
   applySet,
   checkShape,
   isBoardDoc,
+  issuedBefore,
   type BoardClientMessage,
   type BoardDoc,
   type BoardOp,
@@ -21,6 +23,11 @@ import {
   type ShapeId,
 } from "shared-protocol";
 import { ROOM_HEADER, TICKET_HEADER, readTicket } from "./headers";
+
+/** Where someone taken out of the office lately is remembered, by person (issuedBefore). */
+const revokedKey = (userId: string) => `revoked:${userId}`;
+/** Which room and board this is, kept once the last person leaves, for the room to be told when it's let go (alarm). */
+const WHERE_KEY = "where";
 
 /** Most messages a second from one page: points and cursor moves go out about twenty times a second each. */
 const MESSAGES_PER_SECOND = 80;
@@ -101,6 +108,8 @@ export class Board extends DurableObject<Env> {
     const room = where[1];
     const doc = where[2];
     const since = Number(new URL(request.url).searchParams.get("since") ?? 0);
+    // Taken out of the office a moment ago: a ticket they had from before still has up to a minute, and isn't let in.
+    if (issuedBefore(ticket, await this.revokedAt(ticket.sub))) return new Response("Forbidden", { status: 403 });
 
     const { 0: client, 1: server } = new WebSocketPair();
     if (this.ctx.getWebSockets().length >= MOST_PEOPLE) {
@@ -183,8 +192,9 @@ export class Board extends DurableObject<Env> {
     this.leave(socket);
   }
 
-  /** Someone was taken out of the office: off this board too. */
+  /** Someone was taken out of the office: off this board too, and kept off with a ticket from before (fetch). */
   async disconnect(userId: string): Promise<void> {
+    await this.ctx.storage.put(revokedKey(userId), Date.now());
     for (const socket of this.ctx.getWebSockets(userId)) {
       const seat = this.seatOf(socket);
       try {
@@ -194,6 +204,17 @@ export class Board extends DurableObject<Env> {
       }
       this.left(socket, seat);
     }
+  }
+
+  /** When someone was taken out of the office, if lately (within REVOKED_FOR_MS); older records are let go. */
+  private async revokedAt(userId: string): Promise<number | undefined> {
+    const at = await this.ctx.storage.get<number>(revokedKey(userId));
+    if (at === undefined) return undefined;
+    if (Date.now() - at > REVOKED_FOR_MS) {
+      await this.ctx.storage.delete(revokedKey(userId));
+      return undefined;
+    }
+    return at;
   }
 
   /** The office or the meeting this board belonged to is gone: everyone off, and every shape with it. */
@@ -370,13 +391,23 @@ export class Board extends DurableObject<Env> {
     this.broadcast({ t: "left", id: seat.person.id }, socket);
     this.tellRoom(seat.room, seat.doc, socket);
     // The last one out of a call's or a meeting's board: it's kept for a while in case they come back to it.
-    if (seat.doc !== "office" && !this.people(socket).length) this.ctx.waitUntil(this.ctx.storage.setAlarm(Date.now() + UNUSED_FOR_MS));
+    if (seat.doc !== "office" && !this.people(socket).length) {
+      // Remembered for when the time comes: the room is told it's gone, so its list of boards doesn't only grow.
+      this.ctx.waitUntil(this.ctx.storage.put(WHERE_KEY, { room: seat.room, doc: seat.doc }));
+      this.ctx.waitUntil(this.ctx.storage.setAlarm(Date.now() + UNUSED_FOR_MS));
+    }
   }
 
   /** Nobody has opened this board in UNUSED_FOR_MS: it goes, shapes and all. */
   async alarm(): Promise<void> {
     if (this.ctx.getWebSockets().length) return;
+    const where = await this.ctx.storage.get<{ room: string; doc: BoardDoc }>(WHERE_KEY);
     await this.forget();
+    if (where) {
+      await this.env.ROOM.getByName(where.room)
+        .boardGone(where.doc)
+        .catch(() => {});
+    }
   }
 
   /** The room shows who is at its boards (on the floor, in a meeting): it's told whenever that changes. */

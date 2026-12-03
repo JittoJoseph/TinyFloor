@@ -225,11 +225,17 @@ class GameScene extends Phaser.Scene {
       const open = !!boards.getSnapshot().open;
       if (open === boardOpen) return;
       boardOpen = open;
-      if (open) return this.game.loop.sleep();
-      // The keys pressed on the board were queued for the floor while it slept: none of them were meant for
-      // it (the E that closed the board would sit you down), and keys let go meanwhile would stay held.
       const keyboard = this.input.keyboard;
+      if (open) {
+        // Stopped where you are, and deaf to keys: they're the board's (the floor would act on each one at
+        // once, asleep or not, and replay the lot with every next one).
+        this.movementManager.stopHere();
+        if (keyboard) keyboard.manager.enabled = false;
+        return this.game.loop.sleep();
+      }
+      // Anything queued before it went deaf goes, and keys let go meanwhile aren't taken as still held.
       if (keyboard) {
+        keyboard.manager.enabled = true;
         (keyboard.manager as unknown as { queue: KeyboardEvent[] }).queue.length = 0;
         keyboard.resetKeys();
       }
@@ -579,6 +585,7 @@ class GameScene extends Phaser.Scene {
     this.mapManager?.destroy();
     this.unsubscribeBoards?.();
     if (!this.game.loop.running) this.game.loop.wake();
+    if (this.input.keyboard) this.input.keyboard.manager.enabled = true;
     boards.detach();
     this.floorBoards?.destroy();
     this.seatManager?.destroy();

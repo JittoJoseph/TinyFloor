@@ -49,17 +49,20 @@ export function useInCall(): boolean {
 export function CallAside() {
   const t = useTranslations("controls");
   const tc = useTranslations("common");
+  const tCall = useTranslations("call");
   const { user } = useAuth();
   const { meeting, peers, meetingPeers, localStream, micEnabled, cameraEnabled } = useCall();
   const others: Person[] = meeting
     ? meetingPeers.map((peer) => ({ key: peer.id, name: peer.name, voice: peer.audio, video: peer.camera, mic: peer.mic, camera: peer.cameraOn && !!peer.camera }))
     : peers.map((peer) => ({ key: peer.id, name: peer.name, voice: peer.stream, video: peer.stream, mic: peer.mic, camera: peer.camera }));
   const self: Person = { key: user?.id ?? "self", name: tc("you"), voice: localStream, video: localStream, mic: micEnabled, camera: cameraEnabled, self: true };
-  // How long a call has gone on, on the other person's card; a meeting has its own clock elsewhere.
-  const since = meeting ? null : (peers[0]?.since ?? null);
+  // How long a call has gone on, on the other person's card; a meeting has its own clock elsewhere. A call whose
+  // connection dropped and is being made again says so instead, as the call's card on the floor does.
+  const reconnecting = !meeting && !!peers[0] && !peers[0].connected;
+  const since = meeting || reconnecting ? null : (peers[0]?.since ?? null);
   const elapsed = useElapsed(since);
   if (!others.length) return null;
-  const time = since === null ? undefined : clock(elapsed);
+  const time = reconnecting ? tCall("connecting") : since === null ? undefined : clock(elapsed);
   const people = [...others, self];
   const few = people.length <= 2;
 

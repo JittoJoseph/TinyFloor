@@ -1,6 +1,6 @@
 "use client";
 
-import { AvatarOf } from "@/components/character/Avatar";
+import { Avatar, AvatarOf } from "@/components/character/Avatar";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { Check, MicOff, X } from "web-shared/components/ui/icons";
@@ -63,7 +63,7 @@ export function MeetingPeople({ meeting, onClose, className }: { meeting: Meetin
             const muted = me ? !micEnabled : mic.get(member.id) === false;
             return (
               <li key={member.id} className="flex h-12 items-center gap-3 rounded-xl px-2">
-                <AvatarOf id={member.id} size={32} />
+                <Avatar id={member.id} character={member.character} size={32} speaking={member.speaking && !muted} />
                 <span className="min-w-0 flex-1 truncate text-[13.5px] font-medium text-foreground">
                   {member.name}
                   {me && <span className="font-normal text-muted-foreground"> · {t("you")}</span>}

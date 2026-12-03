@@ -82,3 +82,40 @@ export function AvatarOf({ id, ...rest }: Omit<Parameters<typeof Avatar>[0], "ch
   const character = useFloor().find((one) => one.id === id)?.character;
   return <Avatar id={id} character={character} {...rest} />;
 }
+
+/**
+ * A few people, overlapping, each set apart by a ring of what's under them
+ * (`ring`): who is in a meeting, who is beside you. Someone known only by id
+ * has their character looked up on the floor.
+ */
+export function AvatarStack({
+  people,
+  size = 24,
+  max = 3,
+  ring = "var(--ui-card)",
+  className,
+}: {
+  people: readonly { id: string; character?: string | null }[];
+  size?: number;
+  max?: number;
+  ring?: string;
+  className?: string;
+}) {
+  const overlap = -Math.round(size * 0.28);
+  return (
+    <span className={cn("flex shrink-0 items-center", className)}>
+      {people.slice(0, max).map((person, index) => {
+        const style = index ? "relative" : undefined;
+        return (
+          <span key={person.id} className={style} style={index ? { marginInlineStart: overlap } : undefined}>
+            {person.character === undefined ? (
+              <AvatarOf id={person.id} size={size} ring={ring} />
+            ) : (
+              <Avatar id={person.id} character={person.character} size={size} ring={ring} />
+            )}
+          </span>
+        );
+      })}
+    </span>
+  );
+}

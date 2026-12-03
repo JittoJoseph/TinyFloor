@@ -1,13 +1,15 @@
 "use client";
 
-import { memo, useEffect, useRef, type CSSProperties } from "react";
+import { memo, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { MicOff, MonitorUp, Pin, PinOff } from "web-shared/components/ui/icons";
-import { faceBackground } from "web-shared/components/ui/Face";
+import { faceTint } from "web-shared/components/ui/Face";
 import { cn } from "web-shared/lib/utils";
+import { Avatar } from "@/components/character/Avatar";
 
 /**
  * One person in a meeting, the way Meet draws them: their camera when it's
- * on; otherwise their circle in the middle of a plain card. Nothing glows. A
+ * on; otherwise their own colour, faintly, with their character in the middle
+ * (as a call's card and a board's column draw them). Nothing glows. A
  * hairline turns into a ring while they talk, and the corner says whether
  * their mic is off or, while they talk, shows it moving. A tile can be pinned,
  * to keep it big on your stage. Sound never comes from a tile: every voice
@@ -16,6 +18,7 @@ import { cn } from "web-shared/lib/utils";
 export const MeetingTile = memo(function MeetingTile({
   id,
   name,
+  character,
   video,
   speaking,
   micOff,
@@ -32,6 +35,8 @@ export const MeetingTile = memo(function MeetingTile({
 }: {
   id: string;
   name: string;
+  /** Their character, drawn while there's no video; without one (not on a floor), their colour's face. */
+  character?: string | null;
   /** A stream with the video to show, when there is one. */
   video: MediaStream | null;
   speaking: boolean;
@@ -59,7 +64,18 @@ export const MeetingTile = memo(function MeetingTile({
   style?: CSSProperties;
 }) {
   const ref = useRef<HTMLVideoElement>(null);
+  const box = useRef<HTMLDivElement>(null);
+  const [height, setHeight] = useState(0);
   const showing = !!video?.getVideoTracks().length;
+  // The character drawn to the card's size: about a third of its height, within reason.
+  useLayoutEffect(() => {
+    const element = box.current;
+    if (!element || showing) return;
+    const observer = new ResizeObserver(([entry]) => setHeight(Math.round(entry.contentRect.height)));
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [showing]);
+  const face = compact ? Math.max(28, Math.min(64, Math.round(height * 0.4))) : Math.max(48, Math.min(136, Math.round(height * 0.3)));
   const talking = speaking && !micOff && !screen && !connecting;
 
   useEffect(() => {
@@ -69,11 +85,12 @@ export const MeetingTile = memo(function MeetingTile({
 
   return (
     <div
-      style={style}
+      ref={box}
+      style={{ ...style, ...(screen ? {} : { background: faceTint(id) }) }}
       className={cn(
         "group/tile relative isolate overflow-hidden [container-type:size]",
         compact ? "rounded-xl" : "rounded-2xl",
-        screen ? "bg-[#161618]" : "bg-[color-mix(in_oklab,var(--ui-muted)_85%,var(--ui-background))]",
+        screen && "bg-[#161618]",
         className,
       )}
     >
@@ -90,16 +107,10 @@ export const MeetingTile = memo(function MeetingTile({
         )}
       />
       {!showing && (
-        <div className="absolute inset-0 flex flex-col items-center justify-center gap-4">
-          <span
-            aria-hidden
-            className={cn(
-              "aspect-square rounded-full transition-opacity duration-300",
-              compact ? "h-[38cqh]" : "h-[26cqh] max-h-36 min-h-14",
-              !!connecting && "opacity-40",
-            )}
-            style={{ backgroundImage: faceBackground(id) }}
-          />
+        <div className={cn("absolute inset-0 flex flex-col items-center justify-center", compact ? "gap-2" : "gap-4")}>
+          <span aria-hidden className={cn("transition-opacity duration-300", !!connecting && "opacity-40")}>
+            {height > 0 && <Avatar id={id} character={character} size={face} ring="var(--ui-card)" />}
+          </span>
           {(connecting || caption) && (
             <p className={cn("text-muted-foreground", compact ? "-mt-2 text-[11.5px]" : "text-[13px]")}>{connecting ?? caption}</p>
           )}

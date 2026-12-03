@@ -361,6 +361,8 @@ class CallManager {
   private meeting: string | null = null;
   /** Whose video the meeting shows, and where it is being looked at. */
   private stage: Stage = EMPTY_STAGE;
+  /** How many views are looking at the meeting in full (lookAtStage). */
+  private lookers = 0;
   /** Who we are on this floor, to leave ourselves off the stage. */
   private selfId: string | null = null;
   private stageTimer?: ReturnType<typeof setTimeout>;
@@ -850,6 +852,23 @@ class CallManager {
     if (mode === this.stageMode) return;
     this.stageMode = mode;
     this.refreshStage();
+  }
+
+  /**
+   * The meeting looked at in full (the Meetings page, or a board's column of
+   * its people): the stage, with its cards' video, while any of them is
+   * open; the card over the floor once none is. Returns the letting go.
+   */
+  lookAtStage(): () => void {
+    this.lookers++;
+    this.setStageMode("stage");
+    let done = false;
+    return () => {
+      if (done) return;
+      done = true;
+      this.lookers = Math.max(0, this.lookers - 1);
+      if (!this.lookers) this.setStageMode("mini");
+    };
   }
 
   /** Keeps someone, or a shared screen, big on your stage; null lets the stage choose again. */

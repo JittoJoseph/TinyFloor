@@ -15,6 +15,7 @@ import {
   Users,
   Video,
   VideoOff,
+  Whiteboard,
 } from "web-shared/components/ui/icons";
 import type { MeetingInfo, MeetingPerson } from "shared-protocol/messages";
 import { callManager } from "@/lib/CallManager";
@@ -23,7 +24,8 @@ import { useAuth } from "@/contexts/AuthContext";
 import { usePrefs } from "@/lib/prefs";
 import { SPRING_LAYOUT } from "@/lib/ease";
 import { IconButton } from "@/components/ui/IconButton";
-import { FaceStack } from "web-shared/components/ui/Face";
+import { AvatarStack } from "@/components/character/Avatar";
+import { boards } from "@/lib/boards";
 import { bezel, onBezel } from "@/components/ui/bezel";
 import { cn } from "web-shared/lib/utils";
 import { MeetingTile } from "./MeetingTile";
@@ -61,6 +63,26 @@ function useBox<T extends HTMLElement>() {
 interface Size {
   width: number;
   height: number;
+}
+
+/**
+ * A small meeting's grid (stage.grid): every card the same size, as big as
+ * the area lets `count` of them be, in as many columns as makes them
+ * biggest; a short last row sits in the middle. On a phone the cards are
+ * squarer, so two or four fill a tall screen instead of a thin band of it.
+ */
+function arrangeGrid(area: Size, count: number, narrow: boolean): { cols: number; card: Size } {
+  const aspect = narrow ? (count <= 2 ? 4 / 3 : 1) : ASPECT;
+  // Not quite wall to wall: a little room round the group, as the spotlight has.
+  const width = area.width * (narrow ? 1 : 0.94);
+  const height = area.height * (narrow ? 1 : 0.94);
+  let best = { cols: 1, card: { width: 0, height: 0 } };
+  for (let cols = 1; cols <= count; cols++) {
+    const rows = Math.ceil(count / cols);
+    const cardWidth = Math.min((width - (cols - 1) * GAP) / cols, ((height - (rows - 1) * GAP) / rows) * aspect, 720);
+    if (cardWidth > best.card.width) best = { cols, card: { width: cardWidth, height: cardWidth / aspect } };
+  }
+  return best;
 }
 
 /**
@@ -127,8 +149,7 @@ export function MeetingStage({ meeting, office }: { meeting: MeetingInfo; office
 
   // The stage wants its cards' video; leaving it, the floor's card wants one small.
   useEffect(() => {
-    callManager.setStageMode("stage");
-    return () => callManager.setStageMode("mini");
+    return callManager.lookAtStage();
   }, []);
 
   const peers = new Map(meetingPeers.map((peer) => [peer.id, peer]));
@@ -136,6 +157,8 @@ export function MeetingStage({ meeting, office }: { meeting: MeetingInfo; office
   const me = user ? member.get(user.id) : undefined;
   const alone = !stage.focus;
   const content = stage.focus?.kind === "screen";
+  const grid = !alone && stage.grid ? stage.grid : null;
+  const board = boards.forCall({ meeting: meeting.id, peers: [] });
   const title = nameOf(meeting, office);
   const { big: bigSize, card: cardSize } = arrange(area, { narrow, content, alone });
 
@@ -148,6 +171,7 @@ export function MeetingStage({ meeting, office }: { meeting: MeetingInfo; office
       <MeetingTile
         id={one.id}
         name={one.name}
+        character={one.character}
         video={received && peer?.cameraOn ? peer.camera : null}
         speaking={one.speaking}
         micOff={!!peer && !peer.mic}
@@ -170,6 +194,7 @@ export function MeetingStage({ meeting, office }: { meeting: MeetingInfo; office
       <MeetingTile
         id={me.id}
         name={t("you")}
+        character={me.character}
         video={cameraEnabled ? localStream : null}
         speaking={me.speaking}
         micOff={!micEnabled}
@@ -233,7 +258,7 @@ export function MeetingStage({ meeting, office }: { meeting: MeetingInfo; office
                     onClick={() => setPeople(true)}
                     className="flex size-full cursor-pointer flex-col items-center justify-center gap-2 rounded-xl bg-[color-mix(in_oklab,var(--ui-muted)_85%,var(--ui-background))] text-muted-foreground ring-1 ring-inset ring-foreground/[0.06] transition-colors hover:text-foreground [--face-ring:var(--ui-muted)]"
                   >
-                    <FaceStack seeds={hiddenFaces.map((one) => one.id)} size={narrow ? 20 : 24} max={3} />
+                    <AvatarStack people={hiddenFaces} size={narrow ? 22 : 28} max={3} ring="var(--ui-muted)" />
                     <span className="text-[12.5px] font-medium">{t("others", { count: hidden })}</span>
                   </button>
                 ),
@@ -241,6 +266,42 @@ export function MeetingStage({ meeting, office }: { meeting: MeetingInfo; office
             ]
           : []),
       ];
+
+  // A small meeting: everyone the same size, the others as they came and you last.
+  const gridView = grid
+    ? (() => {
+        const tiles = [
+          ...grid.flatMap((id) => {
+            const one = member.get(id);
+            return one ? [{ key: id, one }] : [];
+          }),
+        ];
+        const count = tiles.length + 1;
+        const { cols, card } = arrangeGrid(area, count, narrow);
+        const compact = card.width < 300;
+        return (
+          <div className="flex size-full items-center justify-center">
+            <div className="flex flex-wrap content-center justify-center" style={{ gap: GAP, width: cols * card.width + (cols - 1) * GAP }}>
+              <AnimatePresence initial={false} mode="popLayout">
+                {[...tiles.map(({ key, one }) => ({ key, node: person(one, { compact }) })), { key: "me", node: mine(compact) }].map((tile) => (
+                  <motion.div
+                    key={tile.key}
+                    layout
+                    initial={{ opacity: 0, scale: 0.94 }}
+                    animate={{ opacity: 1, scale: 1, width: card.width, height: card.height }}
+                    exit={{ opacity: 0, scale: 0.94 }}
+                    transition={glide}
+                    className="shrink-0"
+                  >
+                    {tile.node}
+                  </motion.div>
+                ))}
+              </AnimatePresence>
+            </div>
+          </div>
+        );
+      })()
+    : null;
 
   const stageView = (
     <div className="flex size-full items-center justify-center">
@@ -299,7 +360,7 @@ export function MeetingStage({ meeting, office }: { meeting: MeetingInfo; office
 
       <div className="relative flex min-h-0 flex-1 px-3 pt-3 sm:px-5 sm:pt-5">
         <div ref={areaRef} className="relative min-h-0 min-w-0 flex-1">
-          {area.width > 0 && stageView}
+          {area.width > 0 && (gridView ?? stageView)}
           <div className="absolute inset-x-0 top-0 z-10 mx-auto flex w-fit max-w-[calc(100%-1.5rem)] flex-col items-center gap-2">
             <MeetingLinkNote />
             <VideoPausedNote compact />
@@ -362,6 +423,10 @@ export function MeetingStage({ meeting, office }: { meeting: MeetingInfo; office
               className="max-sm:hidden"
             />
           )}
+          {/* The meeting's own board, opened over the stage with the meeting beside it (board/CallAside). */}
+          {board && (
+            <IconButton label={tControls("openBoard")} tone="soft" size="lg" onClick={() => boards.open(board)} icon={<Whiteboard />} />
+          )}
           <IconButton
             label={speakerEnabled ? tControls("muteSpeaker") : tControls("unmuteSpeaker")}
             tone={speakerEnabled ? "soft" : "off"}
@@ -408,7 +473,7 @@ export function MeetingStage({ meeting, office }: { meeting: MeetingInfo; office
             </>
           ) : (
             <>
-              <FaceStack seeds={meeting.members.map((one) => one.id)} size={24} max={3} />
+              <AvatarStack people={meeting.members} size={26} max={3} ring="var(--ui-background)" />
               <span className="tabular-nums">{meeting.members.length}</span>
             </>
           )}

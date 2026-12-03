@@ -214,3 +214,43 @@ test("started, stopped and started again at once (as React does in development),
   sync.stop();
   (globalThis as unknown as { WebSocket: unknown }).WebSocket = Real;
 });
+
+test("someone else's change and the confirmation of yours, arriving together, leave yours on top", async () => {
+  const { store, sync, socket } = await connected();
+  socket.say({ t: "ops", by: "ben", ops: [{ o: "put", shape: ink("both") }], clock: 2 });
+  await wait(5);
+  store.put([{ ...store.get(ink("both").id)!, x: 50 } as Shape]);
+  await wait();
+  const [push] = socket.pushes();
+  // Ben's move reached the board first, then ours: both answers land in one frame.
+  socket.say({ t: "ops", by: "ben", ops: [{ o: "set", id: ink("both").id, fields: { x: 10 } }], clock: 3 });
+  socket.say({ t: "ack", n: push.n!, clock: 4 });
+  await wait(5);
+  assert.equal((store.get(ink("both").id) as Shape).x, 50);
+  assert.ok(sync.settled);
+  sync.stop();
+});
+
+test("a full board still sends moves and deletions, which make room", async () => {
+  const { store, sync, socket } = await connected();
+  socket.say({ t: "ops", by: "ben", ops: [{ o: "put", shape: ink("kept") }], clock: 2 });
+  await wait(5);
+  socket.say({ t: "error", code: "full" });
+  assert.equal(sync.full.get(), true);
+  store.remove([ink("kept").id]);
+  await wait();
+  assert.equal(socket.pushes().at(-1)?.ops?.[0]?.o, "del");
+  socket.say({ t: "ack", n: socket.pushes().at(-1)!.n!, clock: 3 });
+  await wait(5);
+  assert.equal(sync.full.get(), false);
+  sync.stop();
+});
+
+test("what someone was drawing when they left goes with them", async () => {
+  const { sync, socket } = await connected();
+  socket.say({ t: "live", by: "ben", id: "shape:unfinished", color: "red", size: "s", marker: false, pen: false, points: [1, 2, 3, 4] });
+  assert.equal(sync.live.size, 1);
+  socket.say({ t: "left", id: "ben" });
+  assert.equal(sync.live.size, 0);
+  sync.stop();
+});

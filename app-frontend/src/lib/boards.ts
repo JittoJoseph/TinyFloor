@@ -98,13 +98,18 @@ export const boards = {
     const ws = socket;
     if (!ws?.origin) throw new Error("Not on a floor");
     const answer = await new Promise<{ ticket: string | null; path?: string }>((resolve, reject) => {
-      const timer = setTimeout(() => reject(new Error("The room didn't answer")), TICKET_WITHIN_MS);
-      const list = waiting.get(doc) ?? [];
-      list.push((value) => {
+      const answered = (value: { ticket: string | null; path?: string }) => {
         clearTimeout(timer);
         resolve(value);
-      });
-      waiting.set(doc, list);
+      };
+      // Not answered in time: given up on, and not waited for any more (a late answer finds nobody).
+      const timer = setTimeout(() => {
+        const list = (waiting.get(doc) ?? []).filter((one) => one !== answered);
+        if (list.length) waiting.set(doc, list);
+        else waiting.delete(doc);
+        reject(new Error("The room didn't answer"));
+      }, TICKET_WITHIN_MS);
+      waiting.set(doc, [...(waiting.get(doc) ?? []), answered]);
       ws.send({ t: "board_ticket", doc });
     });
     if (!answer.ticket || !answer.path) return null;

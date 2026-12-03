@@ -25,7 +25,7 @@ export function CameraRested({ className }: { className?: string }) {
           exit={{ opacity: 0, y: 6 }}
           transition={{ duration: 0.2 }}
           className={cn(
-            "flex items-center gap-2.5 rounded-full border border-border bg-card px-3.5 py-1.5 text-[12.5px] text-muted-foreground shadow-float",
+            "squircle flex h-9 items-center gap-2.5 rounded-[14px] border border-border bg-card pe-1 ps-3.5 text-[12.5px] text-muted-foreground shadow-float",
             className,
           )}
         >
@@ -34,7 +34,7 @@ export function CameraRested({ className }: { className?: string }) {
           <button
             type="button"
             onClick={() => callManager.setCamera(true)}
-            className="shrink-0 cursor-pointer font-medium text-foreground underline-offset-2 hover:underline"
+            className="squircle h-7 shrink-0 cursor-pointer rounded-[10px] bg-foreground/[0.07] px-2.5 font-medium text-foreground transition-colors hover:bg-foreground/[0.12]"
           >
             {t("cameraOn")}
           </button>

@@ -11,11 +11,11 @@ import { VoiceMessage } from "./VoiceMessage";
 import { fileUrl, sizeOf } from "@/lib/chatFiles";
 import { mentionSpans } from "@/lib/mentions";
 import { Viewer } from "./Viewer";
-import { Face } from "web-shared/components/ui/Face";
 import { Loader } from "@/components/motion/loader";
 import { EASE_OUT } from "@/lib/ease";
 import { cn } from "web-shared/lib/utils";
 import { focusComposer } from "./Composer";
+import { AvatarOf } from "@/components/character/Avatar";
 
 export interface Line {
   id: string;
@@ -77,6 +77,7 @@ export function Conversation({
   loading = false,
   onResend,
   onDiscard,
+  compact = false,
 }: {
   lines: Line[];
   me: string;
@@ -109,6 +110,8 @@ export function Conversation({
   /** A message that wasn't sent: tried again, or let go of. */
   onResend?: (line: Line) => void;
   onDiscard?: (line: Line) => void;
+  /** In a small window: the messages closer to its edges. */
+  compact?: boolean;
 }) {
   const t = useTranslations("chat");
   // One message is edited at a time, so Up in the box can open the right one.
@@ -213,7 +216,7 @@ export function Conversation({
   const days = byDay(lines);
 
   return (
-    <div className="relative min-h-0 flex-1">
+    <div className={cn("relative min-h-0 flex-1", compact ? "[--chat-gutter:1rem]" : "[--chat-gutter:1.25rem] sm:[--chat-gutter:1.5rem]")}>
       <div
         ref={box}
         onScroll={(event) => {
@@ -237,7 +240,13 @@ export function Conversation({
                 <Loader variant="dots" size={16} />
               </div>
             ) : (
-              (held ?? <div className="px-5 pb-2 pt-10 sm:px-6">{intro}</div>)
+              (held ??
+                (intro ? (
+                  <div className="px-[var(--chat-gutter)] pb-2 pt-10">{intro}</div>
+                ) : (
+                  // Room above the first day, so its sticky pill starts on its line rather than pushed off it.
+                  <div className="h-2" />
+                )))
             )}
 
             {days.map((day) => (
@@ -313,7 +322,7 @@ export function Conversation({
               if (element) element.scrollTo({ top: element.scrollHeight, behavior: reduce ? "auto" : "smooth" });
               setBehind(false);
             }}
-            className="absolute bottom-3 left-1/2 z-10 flex h-8 -translate-x-1/2 cursor-pointer items-center gap-1.5 rounded-full bg-foreground px-3.5 text-[12px] font-medium text-background shadow-float"
+            className="absolute bottom-3 left-1/2 z-10 squircle flex h-8 -translate-x-1/2 cursor-pointer items-center gap-1.5 rounded-full bg-foreground px-3.5 text-[12px] font-medium text-background shadow-float"
           >
             <ArrowDown className="size-3.5" />
             {t("latest")}
@@ -346,7 +355,7 @@ function Quote({ reply, onOpen }: { reply: NonNullable<Line["reply"]>; onOpen?: 
           <span className="italic text-faint">{t(reply.held ? "replyHeld" : "replyGone")}</span>
         ) : (
           <>
-            <Face seed={reply.author ?? ""} size={14} />
+            <AvatarOf id={reply.author ?? ""} size={14} />
             <span className="shrink-0 font-medium text-foreground/70 transition-colors group-hover/quote:text-foreground">{reply.authorName}</span>
             {reply.body ? (
               <span className="truncate text-muted-foreground transition-colors group-hover/quote:text-foreground/80" data-ph-mask>
@@ -419,22 +428,24 @@ function DayLabel({ at }: { at: number }) {
   return (
     <>
       <div className="pointer-events-none sticky top-2 z-[5] flex h-0 justify-center">
-        <span className="mt-6 h-7 -translate-y-1/2 rounded-full border border-border bg-card px-3 text-[12px] font-medium leading-[26px] text-foreground shadow-[0_1px_2px_rgb(0_0_0/0.05)]">
+        <span className="squircle mt-6 h-7 -translate-y-1/2 rounded-full border border-border bg-card px-3 text-[12px] font-medium leading-[26px] text-foreground shadow-[0_1px_2px_rgb(0_0_0/0.05)]">
           {label}
         </span>
       </div>
-      <div className="flex h-12 items-center px-5 sm:px-6" aria-hidden>
+      <div className="flex h-12 items-center px-[var(--chat-gutter)]" aria-hidden>
         <span className="h-px flex-1 bg-border" />
       </div>
     </>
   );
 }
 
+/** Where the new messages start: a line across, the word in a small tag in its middle. */
 function NewLine({ label }: { label: string }) {
   return (
-    <div className="relative my-1 flex h-4 items-center px-5 sm:px-6" role="separator">
-      <span className="h-px flex-1 bg-brand/60" />
-      <span className="ms-2 text-[11px] font-semibold uppercase tracking-wide text-brand">{label}</span>
+    <div className="relative my-2 flex h-5 items-center gap-2 px-[var(--chat-gutter)]" role="separator">
+      <span className="h-px flex-1 bg-brand/25" />
+      <span className="squircle rounded-[8px] bg-brand px-2 text-[11px] font-semibold leading-5 text-brand-foreground">{label}</span>
+      <span className="h-px flex-1 bg-brand/25" />
     </div>
   );
 }
@@ -500,7 +511,7 @@ function Message({
     <div
       data-line={line.id}
       className={cn(
-        "group relative px-5 py-0.5 transition-colors duration-700 sm:px-6",
+        "group relative px-[var(--chat-gutter)] py-0.5 transition-colors duration-700",
         !grouped && "mt-2 pt-1.5",
         lit ? "bg-brand/[0.12]" : forMe ? "bg-brand/[0.06] hover:bg-brand/[0.09]" : "hover:bg-muted/50",
         forMe && "shadow-[inset_2px_0_0_var(--color-brand)]",
@@ -519,7 +530,7 @@ function Message({
         ) : (
           card(
             <button type="button" className="cursor-pointer rounded-full" aria-label={line.authorName}>
-              <Face seed={line.author} size={36} />
+              <AvatarOf id={line.author} size={36} />
             </button>,
           )
         )}
@@ -560,13 +571,13 @@ function Message({
                   event.currentTarget.form?.requestSubmit();
                 }
               }}
-              className="w-full resize-none rounded-xl border border-border bg-card px-3 py-2 text-[16px] leading-[1.45] text-foreground outline-none focus:border-foreground/35 md:text-[14px]"
+              className="w-full resize-none squircle rounded-[16px] border border-border bg-card px-3 py-2 text-[16px] leading-[1.45] text-foreground outline-none focus:border-foreground/35 md:text-[14px]"
             />
             <div className="mt-1.5 flex gap-1.5">
-              <button type="submit" className="h-7 cursor-pointer rounded-full bg-foreground px-3 text-[12px] font-medium text-background">
+              <button type="submit" className="squircle h-7 cursor-pointer rounded-[10px] bg-foreground px-3 text-[12px] font-medium text-background">
                 {t("save")}
               </button>
-              <button type="button" onClick={() => setEditing(null)} className="h-7 cursor-pointer rounded-full px-3 text-[12px] text-muted-foreground hover:bg-muted">
+              <button type="button" onClick={() => setEditing(null)} className="squircle h-7 cursor-pointer rounded-[10px] px-3 text-[12px] text-muted-foreground hover:bg-muted">
                 {t("cancel")}
               </button>
             </div>
@@ -607,7 +618,7 @@ function Message({
                   disabled={!onReact}
                   onClick={() => onReact?.(line, emoji, !mine)}
                   className={cn(
-                    "flex h-6 cursor-pointer items-center gap-1 rounded-full border px-2 text-[12px] transition-colors",
+                    "squircle flex h-6 cursor-pointer items-center gap-1 rounded-full border px-2 text-[12px] transition-colors",
                     mine
                       ? "border-brand/40 bg-brand/10 text-foreground"
                       : "border-border bg-card text-muted-foreground hover:border-border-strong",
@@ -625,7 +636,7 @@ function Message({
       </div>
 
       {/* What you can do to a message, on hover or focus; nothing yet while it's on its way. */}
-      <div className={cn("absolute -top-3.5 end-5 z-[6] hidden items-center gap-0.5 rounded-xl border border-border bg-popover p-0.5 shadow-float", !line.sending && "group-focus-within:flex group-hover:flex")}>
+      <div className={cn("absolute -top-3.5 end-5 z-[6] hidden items-center gap-0.5 squircle rounded-[16px] border border-border bg-popover p-0.5 shadow-float", !line.sending && "group-focus-within:flex group-hover:flex")}>
         {onReact &&
           QUICK.slice(0, 4).map((emoji) => (
             <button
@@ -633,7 +644,7 @@ function Message({
               type="button"
               aria-label={emoji}
               onClick={() => onReact(line, emoji, !line.reactions?.[emoji]?.includes(me))}
-              className="flex size-7 cursor-pointer items-center justify-center rounded-lg text-[14px] hover:bg-muted"
+              className="flex size-7 cursor-pointer items-center justify-center squircle rounded-[11px] text-[14px] hover:bg-muted"
             >
               {emoji}
             </button>
@@ -647,7 +658,7 @@ function Message({
             aria-label={t("reply")}
             title={t("reply")}
             onClick={() => onReply(line)}
-            className="flex size-7 cursor-pointer items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground"
+            className="flex size-7 cursor-pointer items-center justify-center squircle rounded-[11px] text-muted-foreground hover:bg-muted hover:text-foreground"
           >
             <Reply className="size-3.5" />
           </button>
@@ -658,7 +669,7 @@ function Message({
             aria-label={t("edit")}
             title={t("edit")}
             onClick={() => setEditing(line.body)}
-            className="flex size-7 cursor-pointer items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground"
+            className="flex size-7 cursor-pointer items-center justify-center squircle rounded-[11px] text-muted-foreground hover:bg-muted hover:text-foreground"
           >
             <Pencil className="size-3.5" />
           </button>
@@ -670,7 +681,7 @@ function Message({
               onClick={() => onDelete(line)}
               onBlur={() => setConfirming(false)}
               autoFocus
-              className="flex h-7 cursor-pointer items-center rounded-lg bg-destructive px-2 text-[12px] font-medium text-white"
+              className="flex h-7 cursor-pointer items-center squircle rounded-[11px] bg-destructive px-2 text-[12px] font-medium text-white"
             >
               {t("deleteConfirm")}
             </button>
@@ -680,7 +691,7 @@ function Message({
               aria-label={t("delete")}
               title={t("delete")}
               onClick={() => setConfirming(true)}
-              className="flex size-7 cursor-pointer items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-destructive"
+              className="flex size-7 cursor-pointer items-center justify-center squircle rounded-[11px] text-muted-foreground hover:bg-muted hover:text-destructive"
             >
               <Trash2 className="size-3.5" />
             </button>
@@ -694,7 +705,7 @@ function Message({
             setCopied(true);
             setTimeout(() => setCopied(false), 1500);
           }}
-          className="flex size-7 cursor-pointer items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground"
+          className="flex size-7 cursor-pointer items-center justify-center squircle rounded-[11px] text-muted-foreground hover:bg-muted hover:text-foreground"
         >
           {copied ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}
         </button>
@@ -779,7 +790,7 @@ function Files({ files }: { files: ChatFile[] }) {
           type="button"
           onClick={() => setViewing(single)}
           aria-label={t("openPicture", { name: single.name })}
-          className="block max-w-full cursor-zoom-in overflow-hidden rounded-xl border border-border bg-muted"
+          className="block max-w-full cursor-zoom-in overflow-hidden squircle rounded-[16px] border border-border bg-muted"
           // Its own shape, at most the picture's box, and never wider than the column on a phone.
           style={
             single.width && single.height
@@ -799,7 +810,7 @@ function Files({ files }: { files: ChatFile[] }) {
                 type="button"
                 onClick={() => setViewing(file)}
                 aria-label={t("openPicture", { name: file.name })}
-                className="block size-[8.5rem] cursor-zoom-in overflow-hidden rounded-xl border border-border bg-muted sm:size-40"
+                className="block size-[8.5rem] cursor-zoom-in overflow-hidden squircle rounded-[16px] border border-border bg-muted sm:size-40"
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={fileUrl(file)} alt={file.name} loading="lazy" className="ph-no-capture size-full object-cover" />
@@ -813,9 +824,9 @@ function Files({ files }: { files: ChatFile[] }) {
           key={file.key}
           href={fileUrl(file, true)}
           download={file.name}
-          className="group/file flex h-14 w-[22.5rem] max-w-full items-center gap-3 rounded-xl border border-border bg-card px-3 transition-colors hover:border-border-strong"
+          className="group/file flex h-14 w-[22.5rem] max-w-full items-center gap-3 squircle rounded-[16px] border border-border bg-card px-3 transition-colors hover:border-border-strong"
         >
-          <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
+          <span className="flex size-9 shrink-0 items-center justify-center squircle rounded-[11px] bg-muted text-muted-foreground">
             <FileText className="size-[18px]" />
           </span>
           <span className="min-w-0 flex-1">
@@ -860,12 +871,12 @@ function MoreReactions({ onPick, label }: { onPick: (emoji: string) => void; lab
         aria-label={label}
         title={label}
         onClick={() => setOpen((was) => !was)}
-        className="flex size-7 cursor-pointer items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground"
+        className="flex size-7 cursor-pointer items-center justify-center squircle rounded-[11px] text-muted-foreground hover:bg-muted hover:text-foreground"
       >
         <SmilePlus className="size-3.5" />
       </button>
       {open && (
-        <span className="absolute end-0 top-8 flex gap-0.5 rounded-xl border border-border bg-popover p-0.5 shadow-float">
+        <span className="absolute end-0 top-8 flex gap-0.5 squircle rounded-[16px] border border-border bg-popover p-0.5 shadow-float">
           {["🙌", "🔥", "💯", "🙏", "🤔", "😮", "👀", "✅"].map((emoji) => (
             <button
               key={emoji}
@@ -874,7 +885,7 @@ function MoreReactions({ onPick, label }: { onPick: (emoji: string) => void; lab
                 onPick(emoji);
                 setOpen(false);
               }}
-              className="flex size-7 cursor-pointer items-center justify-center rounded-lg text-[14px] hover:bg-muted"
+              className="flex size-7 cursor-pointer items-center justify-center squircle rounded-[11px] text-[14px] hover:bg-muted"
             >
               {emoji}
             </button>

@@ -45,7 +45,7 @@ export function MeetingPeople({ meeting, onClose, className }: { meeting: Meetin
   return (
     <aside
       className={cn(
-        "flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card [--face-ring:var(--ui-card)]",
+        "squircle flex h-full flex-col overflow-hidden rounded-[24px] border border-border bg-card [--face-ring:var(--ui-card)]",
         className,
       )}
     >
@@ -62,7 +62,7 @@ export function MeetingPeople({ meeting, onClose, className }: { meeting: Meetin
             const me = member.id === user?.id;
             const muted = me ? !micEnabled : mic.get(member.id) === false;
             return (
-              <li key={member.id} className="flex h-12 items-center gap-3 rounded-xl px-2">
+              <li key={member.id} className="squircle flex h-12 items-center gap-3 rounded-[14px] px-2">
                 <Avatar id={member.id} character={member.character} size={32} speaking={member.speaking && !muted} />
                 <span className="min-w-0 flex-1 truncate text-[13.5px] font-medium text-foreground">
                   {member.name}
@@ -81,7 +81,7 @@ export function MeetingPeople({ meeting, onClose, className }: { meeting: Meetin
               const done = asked.has(person.id);
               const busy = meetingOf(person.id, meetings);
               return (
-                <li key={person.id} className="flex h-12 items-center gap-3 rounded-xl px-2">
+                <li key={person.id} className="squircle flex h-12 items-center gap-3 rounded-[14px] px-2">
                   <AvatarOf id={person.id} size={32} presence="available" />
                   <span className="min-w-0 flex-1 leading-tight">
                     <span className="block truncate text-[13.5px] font-medium text-foreground">{person.displayName}</span>
@@ -92,7 +92,7 @@ export function MeetingPeople({ meeting, onClose, className }: { meeting: Meetin
                     disabled={done}
                     onClick={() => ask(person.id)}
                     className={cn(
-                      "inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-3.5 text-[12.5px] font-medium transition-colors disabled:cursor-default",
+                      "squircle inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-[12px] px-3.5 text-[12.5px] font-medium transition-colors disabled:cursor-default",
                       done ? "text-muted-foreground" : "bg-foreground text-background hover:bg-foreground/85",
                     )}
                   >

@@ -162,6 +162,8 @@
     }
   },
   "chat": {
+    "openInChat": "Apri nella chat",
+    "closeWindow": "Chiudi",
     "title": "Chat della stanza",
     "close": "Chiudi chat",
     "send": "Invia messaggio",
@@ -343,7 +345,8 @@
     "done": "Chiudi",
     "empty": "Scegli uno strumento qui sotto e inizia a disegnare",
     "shapes": "Forme",
-    "here": "Su questa lavagna"
+    "here": "Su questa lavagna",
+    "you": "{name} (tu)"
   },
   "settings": {
     "title": "Impostazioni",

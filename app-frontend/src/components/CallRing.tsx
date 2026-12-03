@@ -13,7 +13,7 @@ import { SPRING_PANEL } from "@/lib/ease";
 import { Avatar } from "@/components/character/Avatar";
 import { useFloor } from "@/lib/floor";
 import { surface } from "./room/ui";
-import { OPEN_CONVERSATION_EVENT } from "./ProximityActions";
+import { openFloorChat } from "@/lib/floorChat";
 import { cn } from "web-shared/lib/utils";
 
 /**
@@ -317,7 +317,7 @@ function Outcome({ outcome }: { outcome: CallOutcome }) {
         <button
           type="button"
           onClick={() => {
-            window.dispatchEvent(new CustomEvent(OPEN_CONVERSATION_EVENT, { detail: { id: outcome.id, name: outcome.name } }));
+            openFloorChat(outcome.id);
             callManager.dismissOutcome();
           }}
           className={cn(primary, small)}

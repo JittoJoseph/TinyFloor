@@ -68,7 +68,7 @@ export function CallWindow({ variant }: { variant: "floor" | "window" }) {
       className={cn(
         "flex flex-col",
         // On the floor it's set in the dark, like the bar beside it; the window wears the app's own theme.
-        floor ? cn(bezel, onBezel, "w-[13.5rem] rounded-[1.4rem] p-1 sm:w-[15.5rem]") : "size-full bg-background p-2",
+        floor ? cn(bezel, onBezel, "squircle w-[13.5rem] rounded-[26px] p-1 sm:w-[15.5rem]") : "size-full bg-background p-2",
       )}
     >
       <div
@@ -78,8 +78,8 @@ export function CallWindow({ variant }: { variant: "floor" | "window" }) {
         onKeyDown={(event) => floor && (event.key === "Enter" || event.key === " ") && openStage()}
         aria-label={floor ? showing.title : undefined}
         className={cn(
-          "relative overflow-hidden",
-          floor ? "aspect-[16/10] cursor-pointer rounded-[1.1rem]" : "min-h-0 flex-1 rounded-[1.1rem]",
+          "squircle relative overflow-hidden",
+          floor ? "aspect-[16/10] cursor-pointer rounded-[22px]" : "min-h-0 flex-1 rounded-[22px]",
         )}
       >
         {showing.seat ? (
@@ -163,7 +163,7 @@ function Mirror({ stream, mirror, small }: { stream: MediaStream; mirror: boolea
       playsInline
       muted
       className={cn(
-        "pointer-events-none absolute bottom-2 end-2 aspect-video rounded-[0.6rem] object-cover shadow-[0_6px_16px_-6px_rgb(0_0_0/0.5)] ring-1 ring-foreground/15",
+        "squircle pointer-events-none absolute bottom-2 end-2 aspect-video rounded-[12px] object-cover shadow-[0_6px_16px_-6px_rgb(0_0_0/0.5)] ring-1 ring-foreground/15",
         small ? "w-[4.5rem]" : "w-[28%] min-w-20 max-w-36",
         mirror && "-scale-x-100",
       )}

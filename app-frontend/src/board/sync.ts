@@ -101,6 +101,8 @@ const idOf = (op: BoardOp) => (op.o === "put" ? op.shape.id : op.id);
 export class BoardSync {
   readonly status: Atom<SyncStatus> = atom("board status", "connecting");
   readonly people: Atom<BoardPerson[]> = atom("board people", []);
+  /** You, as the board knows you: first in its list of who's on it. */
+  readonly self: Atom<BoardPerson | null> = atom("board self", null);
   /**
    * The board has as many shapes as it holds: what you add isn't kept, but
    * everything else (moving, editing, taking off, which makes room) still goes.
@@ -461,6 +463,7 @@ export class BoardSync {
     switch (message.t) {
       case "hello":
         this.you = message.you;
+        this.self.set(message.people.find((person) => person.id === message.you) ?? null);
         this.people.set(message.people.filter((person) => person.id !== message.you));
         this.receiving = { t: "load", full: message.full, clock: message.clock, shapes: [...message.shapes], deleted: message.deleted };
         if (message.done) this.received();

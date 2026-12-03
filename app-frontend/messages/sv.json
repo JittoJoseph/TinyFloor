@@ -162,6 +162,8 @@
     }
   },
   "chat": {
+    "openInChat": "Öppna i chatten",
+    "closeWindow": "Stäng",
     "title": "Rumschatt",
     "close": "Stäng chatten",
     "send": "Skicka meddelande",
@@ -343,7 +345,8 @@
     "done": "Stäng",
     "empty": "Välj ett verktyg nedan och börja rita",
     "shapes": "Former",
-    "here": "På den här tavlan"
+    "here": "På den här tavlan",
+    "you": "{name} (du)"
   },
   "settings": {
     "title": "Inställningar",

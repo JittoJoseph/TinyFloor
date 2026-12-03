@@ -7,13 +7,13 @@ import { AnimatePresence, motion } from "motion/react";
 import { FILES_PER_MESSAGE, TYPING_EVERY_MS, isPicture, type ChatFile } from "shared-protocol/chat";
 import { Kbd } from "@/components/ui/IconButton";
 import { Tooltip } from "@/components/motion/tooltip";
-import { Face } from "web-shared/components/ui/Face";
 import { cn } from "web-shared/lib/utils";
 import { draftFor, keepDraft } from "@/lib/chatMemory";
 import { FileProblem, prepare, sizeOf, type Prepared } from "@/lib/chatFiles";
 import { typingMention, type Mentionable } from "@/lib/mentions";
 import { RecorderFailure, VoiceRecorder, canRecord } from "@/lib/voiceRecorder";
 import { SPRING_SWAP } from "@/lib/ease";
+import { AvatarOf } from "@/components/character/Avatar";
 
 const FOCUS_EVENT = "tinyfloor:focus-composer";
 const FILES_EVENT = "tinyfloor:composer-files";
@@ -39,7 +39,7 @@ function grow(element: HTMLTextAreaElement) {
 const EMOJI = ["😀", "😂", "🙂", "😍", "🤔", "😅", "👍", "👏", "🙌", "🙏", "🎉", "🔥", "❤️", "👀", "✅", "☕"];
 /** A button in the box's toolbar. */
 const tool =
-  "flex size-8 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground";
+  "squircle flex size-8 cursor-pointer items-center justify-center rounded-[12px] text-muted-foreground transition-colors hover:bg-muted hover:text-foreground";
 
 /** A voice message on its way: being started, recorded (how long, how loud lately), or sent. */
 type Voice = { phase: "starting" | "recording" | "sending"; seconds: number; levels: number[] };
@@ -101,6 +101,8 @@ export function Composer({
   typing,
   onVoiceBlocked,
   onAttachBlocked,
+  catchKeys = true,
+  compact = false,
 }: {
   placeholder: string;
   onSend: (text: string, files: ChatFile[]) => void;
@@ -132,6 +134,13 @@ export function Composer({
   onVoiceBlocked?: () => void;
   /** Where pictures and files can't go (the lobby): the buttons say why rather than opening a picker. */
   onAttachBlocked?: () => void;
+  /**
+   * A key pressed with nothing else to take it starts a message here. Not
+   * over the floor (its window there), where those keys walk you.
+   */
+  catchKeys?: boolean;
+  /** In a small window: closer to its edges. */
+  compact?: boolean;
 }) {
   const t = useTranslations("chat");
   const locale = useLocale();
@@ -184,12 +193,12 @@ export function Composer({
       focus();
     };
     window.addEventListener(FOCUS_EVENT, focus);
-    window.addEventListener("keydown", typing);
+    if (catchKeys) window.addEventListener("keydown", typing);
     return () => {
       window.removeEventListener(FOCUS_EVENT, focus);
       window.removeEventListener("keydown", typing);
     };
-  }, []);
+  }, [catchKeys]);
 
   // The emoji grid goes away on a press elsewhere, or Escape.
   useEffect(() => {
@@ -446,14 +455,19 @@ export function Composer({
   };
 
   return (
-    <div className="relative shrink-0 px-4 pb-4 sm:px-5">
+    <div className={cn("relative shrink-0", compact ? "px-2.5 pb-2.5" : "px-4 pb-4 sm:px-5")}>
       {shownNote && (
         <p role="status" className="mb-2 px-1 text-[12px] text-muted-foreground">
           {shownNote}
         </p>
       )}
 
-      <div className="relative rounded-2xl border border-border bg-card shadow-[0_1px_2px_rgb(0_0_0/0.04)] transition-colors focus-within:border-border-strong">
+      <div
+        className={cn(
+          "squircle relative border border-border bg-card shadow-[0_1px_2px_rgb(0_0_0/0.04)] transition-colors focus-within:border-border-strong",
+          compact ? "rounded-[18px]" : "rounded-[22px]",
+        )}
+      >
         {/* 8 above the box, in the room the conversation keeps under its last message (Conversation's pb-7), so nothing moves when it comes and goes. */}
         {typing && (
           <p
@@ -469,7 +483,7 @@ export function Composer({
           </p>
         )}
         {replying && (
-          <div className="flex h-9 items-center gap-2 rounded-t-2xl border-b border-border bg-muted/60 ps-4 pe-1.5 text-[12.5px] text-muted-foreground">
+          <div className="flex h-9 items-center gap-2 squircle rounded-t-[inherit] border-b border-border bg-muted/60 ps-4 pe-1.5 text-[12.5px] text-muted-foreground">
             <Reply className="size-3.5 shrink-0" />
             <span className="min-w-0 flex-1 truncate">
               {t.rich("replyingTo", { name: replying.name, strong: (chunks) => <strong className="font-semibold text-foreground">{chunks}</strong> })}
@@ -478,7 +492,7 @@ export function Composer({
               type="button"
               aria-label={t("cancelReply")}
               onClick={onCancelReply}
-              className="flex size-6 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+              className="squircle flex size-6 cursor-pointer items-center justify-center rounded-[9px] text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
             >
               <X className="size-3.5" />
             </button>
@@ -488,7 +502,7 @@ export function Composer({
           <div
             role="listbox"
             aria-label={t("mentionSomeone")}
-            className="absolute bottom-full start-0 z-30 mb-2 w-72 overflow-hidden rounded-xl border border-border bg-popover p-1 shadow-float"
+            className="absolute bottom-full start-0 z-30 mb-2 w-72 overflow-hidden squircle rounded-[16px] border border-border bg-popover p-1 shadow-float"
           >
             {picks.map((person, index) => (
               <button
@@ -503,11 +517,11 @@ export function Composer({
                 }}
                 onMouseEnter={() => setMention((was) => (was ? { ...was, at: index } : was))}
                 className={cn(
-                  "flex h-9 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2 text-start text-[13.5px] text-foreground",
+                  "flex h-9 w-full cursor-pointer items-center gap-2.5 squircle rounded-[11px] px-2 text-start text-[13.5px] text-foreground",
                   index === mention!.at && "bg-muted",
                 )}
               >
-                <Face seed={person.id} size={22} />
+                <AvatarOf id={person.id} size={22} />
                 <span className="min-w-0 flex-1 truncate">{person.displayName}</span>
               </button>
             ))}
@@ -519,7 +533,7 @@ export function Composer({
             {pending.map((one) => (
               <li key={one.id} className="group relative">
                 {one.preview ? (
-                  <span className="relative block size-16 overflow-hidden rounded-xl border border-border bg-muted">
+                  <span className="relative block size-16 overflow-hidden squircle rounded-[16px] border border-border bg-muted">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={one.preview} alt={one.name} className="size-full object-cover" />
                     <Progress item={one} />
@@ -527,11 +541,11 @@ export function Composer({
                 ) : (
                   <span
                     className={cn(
-                      "relative flex h-16 w-56 items-center gap-2.5 overflow-hidden rounded-xl border bg-background px-2.5",
+                      "relative flex h-16 w-56 items-center gap-2.5 overflow-hidden squircle rounded-[16px] border bg-background px-2.5",
                       one.failed ? "border-destructive/50" : "border-border",
                     )}
                   >
-                    <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
+                    <span className="flex size-10 shrink-0 items-center justify-center squircle rounded-[11px] bg-muted text-muted-foreground">
                       <FileText className="size-5" />
                     </span>
                     <span className="min-w-0 flex-1">
@@ -634,87 +648,101 @@ export function Composer({
             ) : (
               attach && (
                 <motion.span key="tools" {...SWAP} className="flex items-center gap-0.5">
-
-              <span ref={emojiBox} className="relative">
-                <Tooltip content={t("emoji")}>
-                  <button
-                    type="button"
-                    aria-label={t("emoji")}
-                    aria-expanded={emoji}
-                    onClick={() => setEmoji((was) => !was)}
-                    className={cn(tool, emoji && "bg-muted text-foreground")}
-                  >
-                    <Smile className="size-[18px]" />
-                  </button>
-                </Tooltip>
-                {emoji && (
-                  <span className="absolute bottom-10 start-0 z-20 grid w-[232px] grid-cols-8 gap-0.5 rounded-xl border border-border bg-popover p-1.5 shadow-float">
-                    {EMOJI.map((one) => (
+                  <span ref={emojiBox} className="relative">
+                    <Tooltip content={t("emoji")}>
                       <button
-                        key={one}
                         type="button"
-                        onClick={() => insert(one)}
-                        className="flex size-7 cursor-pointer items-center justify-center rounded-lg text-[16px] hover:bg-muted"
+                        aria-label={t("emoji")}
+                        aria-expanded={emoji}
+                        onClick={() => setEmoji((was) => !was)}
+                        className={cn(tool, emoji && "bg-muted text-foreground")}
                       >
-                        {one}
+                        <Smile className="size-[18px]" />
                       </button>
-                    ))}
+                    </Tooltip>
+                    {emoji && (
+                      <span className="absolute bottom-10 start-0 z-20 grid w-[232px] grid-cols-8 gap-0.5 squircle rounded-[16px] border border-border bg-popover p-1.5 shadow-float">
+                        {EMOJI.map((one) => (
+                          <button
+                            key={one}
+                            type="button"
+                            onClick={() => insert(one)}
+                            className="flex size-7 cursor-pointer items-center justify-center squircle rounded-[11px] text-[16px] hover:bg-muted"
+                          >
+                            {one}
+                          </button>
+                        ))}
+                      </span>
+                    )}
                   </span>
-                )}
-              </span>
-              <Tooltip content={t("photo")}>
-                <button type="button" aria-label={t("photo")} onClick={() => (onAttachBlocked ? onAttachBlocked() : photoPicker.current?.click())} className={tool}>
-                  <ImagePlus className="size-[18px]" />
-                </button>
-              </Tooltip>
-              <Tooltip content={t("file")}>
-                <button type="button" aria-label={t("file")} onClick={() => (onAttachBlocked ? onAttachBlocked() : picker.current?.click())} className={tool}>
-                  <Paperclip className="size-[18px]" />
-                </button>
-              </Tooltip>
-              <input
-                ref={picker}
-                type="file"
-                multiple
-                hidden
-                onChange={(event) => {
-                  add([...(event.target.files ?? [])]);
-                  event.target.value = "";
-                }}
-              />
-              {/* Pictures only: on a phone this offers the camera and the gallery first. */}
-              <input
-                ref={photoPicker}
-                type="file"
-                accept="image/*"
-                multiple
-                hidden
-                onChange={(event) => {
-                  add([...(event.target.files ?? [])]);
-                  event.target.value = "";
-                }}
-              />
+                  <Tooltip content={t("photo")}>
+                    <button
+                      type="button"
+                      aria-label={t("photo")}
+                      onClick={() => (onAttachBlocked ? onAttachBlocked() : photoPicker.current?.click())}
+                      className={tool}
+                    >
+                      <ImagePlus className="size-[18px]" />
+                    </button>
+                  </Tooltip>
+                  <Tooltip content={t("file")}>
+                    <button
+                      type="button"
+                      aria-label={t("file")}
+                      onClick={() => (onAttachBlocked ? onAttachBlocked() : picker.current?.click())}
+                      className={tool}
+                    >
+                      <Paperclip className="size-[18px]" />
+                    </button>
+                  </Tooltip>
+                  <input
+                    ref={picker}
+                    type="file"
+                    multiple
+                    hidden
+                    onChange={(event) => {
+                      add([...(event.target.files ?? [])]);
+                      event.target.value = "";
+                    }}
+                  />
+                  {/* Pictures only: on a phone this offers the camera and the gallery first. */}
+                  <input
+                    ref={photoPicker}
+                    type="file"
+                    accept="image/*"
+                    multiple
+                    hidden
+                    onChange={(event) => {
+                      add([...(event.target.files ?? [])]);
+                      event.target.value = "";
+                    }}
+                  />
                 </motion.span>
               )
             )}
           </AnimatePresence>
 
-          <span className="me-1 ms-auto hidden items-center gap-1 text-[11px] text-faint md:flex">
-            {voice ? (
-              <>
-                <Kbd>↵</Kbd>
-                <span className="ms-0.5 me-1.5">{t("voiceSendHint")}</span>
-                <Kbd>Esc</Kbd>
-                <span className="ms-0.5">{t("voiceDeleteHint")}</span>
-              </>
-            ) : (
-              <>
-                <Kbd>⇧</Kbd>
-                <Kbd>↵</Kbd>
-                <span className="ms-0.5">{t("newLine")}</span>
-              </>
-            )}
-          </span>
+          {/* The keys' hints, where there's room for them; the small window has none. */}
+          {compact ? (
+            <span className="ms-auto" />
+          ) : (
+            <span className="me-1 ms-auto hidden items-center gap-1 text-[11px] text-faint md:flex">
+              {voice ? (
+                <>
+                  <Kbd>↵</Kbd>
+                  <span className="ms-0.5 me-1.5">{t("voiceSendHint")}</span>
+                  <Kbd>Esc</Kbd>
+                  <span className="ms-0.5">{t("voiceDeleteHint")}</span>
+                </>
+              ) : (
+                <>
+                  <Kbd>⇧</Kbd>
+                  <Kbd>↵</Kbd>
+                  <span className="ms-0.5">{t("newLine")}</span>
+                </>
+              )}
+            </span>
+          )}
           {/* One button in the corner: send, or with nothing to send, record; while recording, send that. */}
           {(() => {
             const recordable = attach && !canSend && !uploading && canRecord();
@@ -726,7 +754,7 @@ export function Composer({
                 disabled={mode === "voice" ? voice?.phase !== "recording" : mode === "send" && ((!canSend && !uploading) || waiting)}
                 aria-label={mode === "voice" ? t("sendVoice") : mode === "record" ? t("recordVoice") : t("send")}
                 className={cn(
-                  "ms-1 flex size-8 cursor-pointer items-center justify-center rounded-full transition-colors max-md:ms-auto disabled:cursor-default",
+                  "squircle ms-1 flex size-8 cursor-pointer items-center justify-center rounded-[12px] transition-colors max-md:ms-auto disabled:cursor-default",
                   mode === "record"
                     ? "text-muted-foreground hover:bg-muted hover:text-foreground"
                     : mode === "voice" || canSend || uploading
@@ -747,11 +775,7 @@ export function Composer({
                 </AnimatePresence>
               </button>
             );
-            return mode === "record" ? (
-              <Tooltip content={<RecordTip label={t("recordVoice")} />}>{button}</Tooltip>
-            ) : (
-              button
-            );
+            return mode === "record" ? <Tooltip content={<RecordTip label={t("recordVoice")} />}>{button}</Tooltip> : button;
           })()}
         </div>
       </div>
@@ -820,7 +844,10 @@ function RecordingLine({ voice, height, label }: { voice: Voice; height: number;
         </span>
         {minutes}:{seconds}
       </span>
-      <span aria-hidden className="flex h-full min-w-0 flex-1 items-center justify-end gap-[2px] overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_24%)]">
+      <span
+        aria-hidden
+        className="flex h-full min-w-0 flex-1 items-center justify-end gap-[2px] overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_24%)]"
+      >
         {shown.map((level, index) => (
           <span
             key={index}

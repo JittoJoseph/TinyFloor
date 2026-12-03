@@ -14,6 +14,15 @@ body {
   --font-pixel: "VT323", ui-monospace, monospace;
 }
 
+/*
+ * Soft corners: a squircle where the browser draws one (corner-shape), the
+ * usual round corner where it doesn't. A squircle's corner reads tighter than
+ * a round one of the same radius, so it takes a radius a step or two up.
+ */
+@utility squircle {
+  corner-shape: squircle;
+}
+
 @theme {
   --font-pixel: var(--font-pixel);
   --font-body: var(--font-body);

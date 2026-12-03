@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion, type TargetAndTransition } from "motion/react";
 import { NearbyPlayer, ProximityActions, TOUCH_BREAKPOINT } from "./ProximityActions";
-import { setCardPlacer, setCardWidth } from "@/lib/proximity";
+import { POKE_FADING_EVENT, setCardPlacer, setCardWidth, STEP_ASIDE_EVENT, STEP_ASIDE_MOST_MS } from "@/lib/proximity";
 
 /** Kept this far from the floor's edges. */
 const PADDING = 12;
@@ -25,6 +25,36 @@ export default function ProximityOverlay() {
   const cards = useRef(new Map<string, HTMLDivElement>());
   const widths = useRef(new WeakMap<HTMLDivElement, number>());
   const viewport = useRef(0);
+  /** Whose actions have stepped aside for a poke, until when. */
+  const [aside, setAside] = useState<ReadonlySet<string>>(new Set());
+
+  useEffect(() => {
+    const timers = new Map<string, number>();
+    const back = (id: string) => {
+      window.clearTimeout(timers.get(id));
+      timers.delete(id);
+      setAside((now) => {
+        if (!now.has(id)) return now;
+        const next = new Set(now);
+        next.delete(id);
+        return next;
+      });
+    };
+    const onStepAside = (event: CustomEvent<{ id: string }>) => {
+      const { id } = event.detail;
+      window.clearTimeout(timers.get(id));
+      setAside((now) => new Set(now).add(id));
+      timers.set(id, window.setTimeout(() => back(id), STEP_ASIDE_MOST_MS));
+    };
+    const onFading = (event: CustomEvent<{ id: string }>) => back(event.detail.id);
+    window.addEventListener(STEP_ASIDE_EVENT, onStepAside as EventListener);
+    window.addEventListener(POKE_FADING_EVENT, onFading as EventListener);
+    return () => {
+      window.removeEventListener(STEP_ASIDE_EVENT, onStepAside as EventListener);
+      window.removeEventListener(POKE_FADING_EVENT, onFading as EventListener);
+      timers.forEach((timer) => window.clearTimeout(timer));
+    };
+  }, []);
 
   useEffect(() => {
     const handleResize = () => {
@@ -98,9 +128,9 @@ export default function ProximityOverlay() {
             style={{ transform: "translate3d(-9999px, 0, 0)" }}
           >
             <motion.div
-              className="pointer-events-auto"
+              className={aside.has(player.id) ? "pointer-events-none" : "pointer-events-auto"}
               initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.55 }}
-              animate={{ opacity: 1, scale: 1, transition: { type: "spring", stiffness: 520, damping: 34, mass: 0.7 } }}
+              animate={aside.has(player.id) ? stepAsideTo(reduce) : { opacity: 1, scale: 1, y: 0, transition: { type: "spring", stiffness: 520, damping: 34, mass: 0.7 } }}
               exit={reduce ? { opacity: 0, transition: { duration: 0.12 } } : { opacity: 0, scale: 0.6, transition: { duration: 0.14, ease: [0.4, 0, 1, 1] } }}
             >
               <ProximityActions player={player} touch={touch} />
@@ -119,4 +149,10 @@ function place(x: number, y: number, width: number, viewportWidth: number): stri
   // To a tenth of a pixel: smooth as it moves, and still once the camera has settled (its follow creeps by far less).
   const tenth = (v: number) => Math.round(v * 10) / 10;
   return `translate3d(${tenth(left)}px, ${tenth(y)}px, 0) translateY(-50%)`;
+}
+
+/** Out of the way of a poke: back into their name tag, as when you walk on, and out again as it fades. */
+function stepAsideTo(reduce: boolean | null): TargetAndTransition {
+  if (reduce) return { opacity: 0, transition: { duration: 0.1 } };
+  return { opacity: 0, scale: 0.6, transition: { duration: 0.14, ease: [0.4, 0, 1, 1] as const } };
 }

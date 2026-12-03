@@ -1,7 +1,8 @@
 "use client";
 
-import { PixelAvatar } from "web-shared/components/PixelAvatar";
-import { cn } from "web-shared/lib/utils";
+import { PixelAvatar } from "./PixelAvatar";
+import { stillPlacement, useCharacterStill } from "../lib/characterStill";
+import { cn } from "../lib/utils";
 
 /** How big the character is drawn, of the art's own size, and the row of its frame the circle centres on. */
 const ZOOM = 0.72;
@@ -59,14 +60,17 @@ export function CharacterBust({
         )}
         style={{ width: size, height: size, background }}
       >
-        {/* The frame's feet this far down, so the row it's framed around sits in the circle's middle. */}
-        <PixelAvatar
-          character={character}
-          still={!alive}
-          sitting={alive}
-          width={32 * zoom}
-          style={{ left: "50%", top: (64 - center) * zoom + size / 2, ...(zoom < 1 ? { imageRendering: "auto" } : {}) }}
-        />
+        {alive ? (
+          /* The frame's feet this far down, so the row it's framed around sits in the circle's middle. */
+          <PixelAvatar
+            character={character}
+            sitting
+            width={32 * zoom}
+            style={{ left: "50%", top: (64 - center) * zoom + size / 2, ...(zoom < 1 ? { imageRendering: "auto" } : {}) }}
+          />
+        ) : (
+          <Still character={character} size={size} zoom={zoom} center={center} />
+        )}
       </span>
       {presence && PRESENCE[presence] && (
         <span
@@ -76,4 +80,11 @@ export function CharacterBust({
       )}
     </span>
   );
+}
+
+/** Still: the character's shared picture (lib/characterStill), placed; nothing until it's made, then at once. */
+function Still({ character, size, zoom, center }: { character: string; size: number; zoom: number; center: number }) {
+  const url = useCharacterStill(character);
+  if (!url) return null;
+  return <span className="absolute inset-0 bg-no-repeat" style={{ backgroundImage: `url(${url})`, ...stillPlacement(size, zoom, center) }} />;
 }

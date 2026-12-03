@@ -31,7 +31,8 @@ import {
 import { SiteLink as Link } from "@/lib/i18n/SiteLink";
 import { PEOPLE } from "@/components/floor/scenes";
 import { NearbyBar } from "@/components/floor/NearbyBar";
-import { Face, FaceStack, type Presence } from "web-shared/components/ui/Face";
+import { Avatar, AvatarRow } from "web-shared/components/Avatar";
+import { Face, type Presence } from "web-shared/components/ui/Face";
 import { PLANS } from "@/lib/plans";
 import { cn } from "web-shared/lib/utils";
 import { ANCHOR, CJK_HEADLINE, COLUMN, OpenSource } from "./Blocks";
@@ -251,7 +252,7 @@ export function Statement() {
       href: "/team-presence",
       visual: (
         <span className="flex items-center gap-3 [--face-ring:var(--ui-background)]">
-          <FaceStack seeds={[emma.id, jack.id, olivia.id, sam.id, noah.id, lily.id]} size={30} max={5} />
+          <AvatarRow people={[emma, jack, olivia, sam, noah, lily]} size={30} max={5} />
           <span className="text-[13px] font-medium text-muted-foreground">{t("here", { count: 6 })}</span>
         </span>
       ),
@@ -268,7 +269,7 @@ export function Statement() {
         <span className="flex h-[42px] items-center gap-2.5 rounded-full border border-border bg-card pe-3 ps-3.5 text-[13px] font-semibold shadow-float [--face-ring:var(--ui-card)]">
           <DoorOpen className="size-4 text-muted-foreground" />
           {t("room")}
-          <FaceStack seeds={[jack.id, sam.id, noah.id]} size={22} max={3} />
+          <AvatarRow people={[jack, sam, noah]} size={22} max={3} />
         </span>
       ),
     },
@@ -333,7 +334,7 @@ export function PresenceSection() {
   const away = ROSTER.filter((one) => one.presence === "away");
   const row = (one: (typeof ROSTER)[number], i: number) => (
     <li key={one.key} data-reveal className="flex items-center gap-3.5 py-3" style={rise(40 + 40 * i, { y: 10 })}>
-      <Face seed={PEOPLE[one.key].id} size={34} presence={one.presence} />
+      <Avatar id={PEOPLE[one.key].id} character={PEOPLE[one.key].character} size={34} presence={one.presence} />
       <span className="min-w-0 flex-1">
         <span className="block text-[14.5px] font-medium leading-tight">{PEOPLE[one.key].name}</span>
         <span className="mt-0.5 block truncate text-[13px] leading-tight text-muted-foreground">{t(`notes.${one.key}`)}</span>
@@ -416,7 +417,7 @@ function Message({
   extra,
   turn = 0,
 }: {
-  who: { id: string; name: string };
+  who: { id: string; name: string; character: string };
   time: string;
   children?: ReactNode;
   extra?: ReactNode;
@@ -426,7 +427,7 @@ function Message({
   return (
     <li data-reveal className="shrink-0" style={rise(120 + 80 * turn, { y: 8 })}>
       <div className="loop-line flex items-start gap-3" style={{ "--i": turn } as CSSProperties}>
-        <Face seed={who.id} size={36} />
+        <Avatar id={who.id} character={who.character} size={36} />
         <div className="min-w-0 flex-1">
           <p className="flex items-baseline gap-2 text-[14px] font-semibold">
             {who.name}
@@ -640,7 +641,7 @@ export function ChatSection() {
                   </p>
                   {[olivia, noah, lily].map((one, i) => (
                     <span key={one.id} className={cn(side, "text-muted-foreground")}>
-                      <Face seed={one.id} size={20} presence={i === 2 ? "away" : "available"} />
+                      <Avatar id={one.id} character={one.character} size={20} presence={i === 2 ? "away" : "available"} />
                       {one.name}
                     </span>
                   ))}
@@ -650,7 +651,7 @@ export function ChatSection() {
                   </span>
 
                   <div className="mt-auto flex items-center gap-2.5 rounded-[12px] bg-foreground/[0.04] p-2 [corner-shape:squircle]">
-                    <Face seed={emma.id} size={30} presence="available" />
+                    <Avatar id={emma.id} character={emma.character} size={30} presence="available" />
                     <span className="min-w-0 flex-1 leading-tight">
                       <span className="block truncate text-[13px] font-semibold">{emma.name}</span>
                       <span className="block text-[11.5px] text-muted-foreground">{p("available")}</span>
@@ -666,7 +667,7 @@ export function ChatSection() {
                     <span className="text-faint">#</span>
                     {channels[0]}
                     <span className="ms-auto flex items-center gap-1.5 rounded-full border border-border py-0.5 pe-2 ps-0.5 text-[11.5px] font-medium text-muted-foreground [--face-ring:var(--ui-background)]">
-                      <FaceStack seeds={[olivia.id, jack.id, noah.id]} size={18} max={3} />6
+                      <AvatarRow people={[olivia, jack, noah]} size={18} max={3} />6
                     </span>
                   </div>
                   <ol className="flex min-h-0 flex-1 flex-col justify-end gap-4 overflow-hidden px-5 pb-3 pt-4 [mask-image:linear-gradient(to_bottom,transparent,black_18px)] sm:px-6">
@@ -780,8 +781,8 @@ export function Extras() {
   const notes = useTranslations("homepage.presence.notes");
   const { emma, jack, olivia, sam, noah, lily } = PEOPLE;
   const name = (who: { name: string }) => <span className="font-semibold">{who.name}</span>;
-  const note = (who: { id: string; name: string; key: "emma" | "jack" | "olivia" | "sam" | "noah" | "lily" }, presence: Presence) => (
-    <Moment key={who.key} lead={<Face seed={who.id} size={36} presence={presence} />}>
+  const note = (who: { id: string; name: string; character: string; key: "emma" | "jack" | "olivia" | "sam" | "noah" | "lily" }, presence: Presence) => (
+    <Moment key={who.key} lead={<Avatar id={who.id} character={who.character} size={36} presence={presence} />}>
       {name(who)}
       <span className="text-muted-foreground">{notes(who.key)}</span>
     </Moment>
@@ -789,7 +790,7 @@ export function Extras() {
   const rows: ReactNode[][] = [
     [
       note({ ...sam, key: "sam" }, "in_call"),
-      <Moment key="music" lead={<Face seed={olivia.id} size={36} presence="available" />}>
+      <Moment key="music" lead={<Avatar id={olivia.id} character={olivia.character} size={36} presence="available" />}>
         <span className="font-medium">Late Night Focus</span>
         <Bars className="h-2.5 text-[#1ed760]" />
       </Moment>,
@@ -807,14 +808,14 @@ export function Extras() {
           ))}
         </span>
       </Moment>,
-      <Moment key="wave" lead={<Face seed={emma.id} size={36} />}>
+      <Moment key="wave" lead={<Avatar id={emma.id} character={emma.character} size={36} />}>
         <span className="font-medium">{t("moments.waved", { name: emma.name })}</span>
         <span className="origin-[70%_80%] text-[16px] motion-safe:animate-[wave_2.4s_ease-in-out_infinite]">👋</span>
       </Moment>,
       note({ ...olivia, key: "olivia" }, "busy"),
       <Moment key="room" lead={<Mark className="bg-foreground/[0.08]"><DoorOpen /></Mark>}>
         <span className="font-medium">{s("room")}</span>
-        <FaceStack seeds={[jack.id, noah.id]} size={20} max={2} />
+        <AvatarRow people={[jack, noah]} size={20} max={2} />
       </Moment>,
     ],
     [

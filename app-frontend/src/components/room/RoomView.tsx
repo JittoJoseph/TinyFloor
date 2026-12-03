@@ -11,6 +11,7 @@ import { Joystick } from "./Joystick";
 import ProximityOverlay from "@/components/ProximityOverlay";
 import CallOverlay from "@/components/CallOverlay";
 import BoardHost from "@/board/BoardHost";
+import { FloorChat } from "@/components/app/chat/FloorChat";
 import { BoardOffer } from "@/board/BoardOffer";
 import { MeetingAudio } from "@/components/meetings/MeetingAudio";
 import { MeetingMini } from "@/components/meetings/MeetingMini";
@@ -189,6 +190,7 @@ export function RoomView({ user, ticketFor, onInvite, inviteChip = false, leaveH
       <MeetingAudio />
       <BoardOffer />
       <BoardHost />
+      <FloorChat />
       <DeskPanel />
       <SettleIn demo={demo} />
 

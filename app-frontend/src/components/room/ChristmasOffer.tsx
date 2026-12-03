@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion, type PanInfo } from "motion/react";
 import { useTranslations } from "next-intl";
 import { track } from "web-shared/lib/analytics";
-import { CharacterBust } from "@/components/character/CharacterBust";
+import { CharacterBust } from "web-shared/components/CharacterBust";
 import { Button } from "@/components/motion/button/base";
 import { useAuth } from "@/contexts/AuthContext";
 import { isChristmas, useByPresents, wearsChristmasHat, withChristmasHat } from "@/lib/christmas";

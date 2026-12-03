@@ -27,3 +27,24 @@ export function setCardWidth(next: number) {
 export function cardWidth(): number {
   return width;
 }
+
+/** Asks the actions beside someone to step out of the way a moment (ProximityOverlay). */
+export const STEP_ASIDE_EVENT = "proximityStepAside";
+/** The poke on someone is fading: the actions beside them come back. */
+export const POKE_FADING_EVENT = "proximityPokeFading";
+
+/**
+ * A poke plays on their shoulders, where the actions sit: they step aside
+ * while it does (the round trip to the room, and the finger's jabs) and come
+ * back as it fades (pokeFading), or after `STEP_ASIDE_MOST_MS` if it never
+ * showed (the room didn't pass it on).
+ */
+export function stepAside(id: string) {
+  window.dispatchEvent(new CustomEvent(STEP_ASIDE_EVENT, { detail: { id } }));
+}
+
+export function pokeFading(id: string) {
+  window.dispatchEvent(new CustomEvent(POKE_FADING_EVENT, { detail: { id } }));
+}
+
+export const STEP_ASIDE_MOST_MS = 2200;

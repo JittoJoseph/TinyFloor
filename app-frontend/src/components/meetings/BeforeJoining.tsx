@@ -112,7 +112,7 @@ export function JoinPreview() {
     : "border border-border bg-background text-foreground hover:bg-muted";
   return (
     <div>
-      <div className="relative aspect-video overflow-hidden rounded-[28px] bg-[color-mix(in_oklab,var(--ui-muted)_80%,var(--ui-background))] ring-1 ring-inset ring-foreground/[0.06]">
+      <div className="squircle relative aspect-video overflow-hidden rounded-[32px] bg-[color-mix(in_oklab,var(--ui-muted)_80%,var(--ui-background))] ring-1 ring-inset ring-foreground/[0.06]">
         {stream ? (
           <video
             ref={video}
@@ -236,13 +236,13 @@ export function FreeToTalk({ className }: { className?: string }) {
       <h2 className="mb-2 text-[12.5px] font-medium text-muted-foreground">{t("title")}</h2>
       <ul className="-mx-2">
         {free.slice(0, FREE_SHOWN).map((one) => (
-          <li key={one.id} className="flex items-center gap-3 rounded-xl px-2 py-1.5">
+          <li key={one.id} className="flex items-center gap-3 squircle rounded-[14px] px-2 py-1.5">
             <AvatarOf id={one.id} size={28} presence="available" />
             <span className="min-w-0 flex-1 truncate text-[13px] font-medium text-foreground">{one.name}</span>
             <button
               type="button"
               onClick={() => callManager.startMeeting("", [one.id])}
-              className="h-7 shrink-0 cursor-pointer rounded-full border border-border px-3 text-[12px] font-medium text-foreground transition-colors hover:bg-muted"
+              className="squircle h-7 shrink-0 cursor-pointer rounded-[11px] border border-border px-3 text-[12px] font-medium text-foreground transition-colors hover:bg-muted"
             >
               {t("meet")}
             </button>

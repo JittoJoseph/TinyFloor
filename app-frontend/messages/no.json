@@ -162,6 +162,8 @@
     }
   },
   "chat": {
+    "openInChat": "Åpne i Chat",
+    "closeWindow": "Lukk",
     "title": "Romchat",
     "close": "Lukk chat",
     "send": "Send melding",
@@ -343,7 +345,8 @@
     "done": "Lukk",
     "empty": "Velg et verktøy nedenfor og begynn å tegne",
     "shapes": "Former",
-    "here": "På denne tavlen"
+    "here": "På denne tavlen",
+    "you": "{name} (deg)"
   },
   "settings": {
     "title": "Innstillinger",

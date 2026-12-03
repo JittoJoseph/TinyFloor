@@ -110,6 +110,8 @@ interface Signal {
   sdp?: RTCSessionDescriptionInit;
   candidate?: RTCIceCandidateInit;
   media?: { mic: boolean; camera: boolean; screen?: boolean };
+  /** With `media`: sent on getting back to the floor; the other end answers with what it has on (they may have changed it meanwhile). */
+  back?: boolean;
   /** The quality the other side's cards can show, so we send no more than that. */
   want?: Partial<Wants>;
   /** The answerer's relay needs TCP or TLS: the offerer gathers again. */
@@ -144,6 +146,8 @@ export interface Focus {
 }
 
 const LOW: Wants = { camera: "low", screen: "low" };
+/** How often what you have on is told again during a call or a meeting (see the constructor). */
+const MEDIA_RESEND_MS = 30_000;
 
 /**
  * Cameras rest after this long with nobody on the call or in the meeting
@@ -361,8 +365,8 @@ class CallManager {
   private meeting: string | null = null;
   /** Whose video the meeting shows, and where it is being looked at. */
   private stage: Stage = EMPTY_STAGE;
-  /** How many views are looking at the meeting in full (lookAtStage). */
-  private lookers = 0;
+  /** How many views are looking at the meeting in full, by how (lookAt): the Meetings page, and a board's column. */
+  private lookers = { stage: 0, board: 0 };
   /** Who we are on this floor, to leave ourselves off the stage. */
   private selfId: string | null = null;
   private stageTimer?: ReturnType<typeof setTimeout>;
@@ -408,6 +412,14 @@ class CallManager {
 
   constructor() {
     onSpeakerChange(() => this.emit());
+    // What you have on, told again now and then on a call or in a meeting: a change sent while the room was
+    // restarting (a deploy drops every socket) or the other end was reconnecting is otherwise lost, and they'd
+    // go on seeing you muted while you talk. A few bytes every half minute.
+    if (typeof window !== "undefined") {
+      setInterval(() => {
+        if (this.peers.size || this.sfu) this.shareMedia();
+      }, MEDIA_RESEND_MS);
+    }
     // Who is talking changes whose video is worth receiving.
     subscribeMeetings(() => {
       if (this.sfu) this.refreshStage();
@@ -633,10 +645,15 @@ class CallManager {
     );
   }
 
-  /** Back on the floor: a call waiting for them goes on. */
+  /** Back on the floor: a call waiting for them goes on, and they're told again what you have on (they missed it while away). */
   backOnFloor(id: string) {
     clearTimeout(this.returning.get(id));
     this.returning.delete(id);
+    const peer = this.peers.get(id);
+    if (peer) {
+      this.shareMedia(peer);
+      this.shareQuality();
+    }
   }
 
   /**
@@ -646,6 +663,8 @@ class CallManager {
    */
   onFloorNow(ids: ReadonlySet<string>) {
     for (const id of [...this.returning.keys()]) if (ids.has(id)) this.backOnFloor(id);
+    // Back ourselves: what we changed while away may not have reached them, nor theirs us: both told again.
+    for (const [id, peer] of this.peers) if (ids.has(id)) this.shareMedia(peer, true);
     for (const id of [...this.peers.keys()]) if (!ids.has(id) && !this.returning.has(id)) this.leftFloor(id);
   }
 
@@ -855,20 +874,29 @@ class CallManager {
   }
 
   /**
-   * The meeting looked at in full (the Meetings page, or a board's column of
-   * its people): the stage, with its cards' video, while any of them is
-   * open; the card over the floor once none is. Returns the letting go.
+   * The meeting looked at in full: on the Meetings page (`stage`), or in the
+   * column beside a board (`board`), each with its cards' video while any is
+   * open; a board over the page wins (the page is under it, out of sight);
+   * the card over the floor once neither is. Returns the letting go.
    */
-  lookAtStage(): () => void {
-    this.lookers++;
-    this.setStageMode("stage");
+  lookAt(how: "stage" | "board"): () => void {
+    this.lookers[how]++;
+    this.setStageMode(this.lookingMode());
     let done = false;
     return () => {
       if (done) return;
       done = true;
-      this.lookers = Math.max(0, this.lookers - 1);
-      if (!this.lookers) this.setStageMode("mini");
+      this.lookers[how] = Math.max(0, this.lookers[how] - 1);
+      this.setStageMode(this.lookingMode());
     };
+  }
+
+  lookAtStage(): () => void {
+    return this.lookAt("stage");
+  }
+
+  private lookingMode(): Exclude<StageMode, "hidden"> {
+    return this.lookers.board ? "board" : this.lookers.stage ? "stage" : "mini";
   }
 
   /** Keeps someone, or a shared screen, big on your stage; null lets the stage choose again. */
@@ -892,7 +920,9 @@ class CallManager {
     const sfu = this.sfu;
     if (!sfu) return;
     const hidden = videoHidden();
-    const mode: StageMode = hidden ? "hidden" : this.stageMode === "stage" && screenTooSmallForDetail() ? "phone" : this.stageMode;
+    // On a phone the stage is the phone's own, and a board's strip shows no video at all.
+    const small = screenTooSmallForDetail();
+    const mode: StageMode = hidden || (this.stageMode === "board" && small) ? "hidden" : this.stageMode === "stage" && small ? "phone" : this.stageMode;
     const { meetings, spokeAt } = meetingsState();
     const members = meetings.find((one) => one.id === this.meeting)?.members ?? [];
     const speaking = new Set(members.filter((member) => member.speaking).map((member) => member.id));
@@ -970,7 +1000,7 @@ class CallManager {
     saveMicPreference(enabled);
     if (enabled) this.openReadyMic();
     // Turned on in a call that lost its microphone (unplugged with nothing to take its place): try again now.
-    if (enabled && this.local && !this.local.getAudioTracks().length) this.queueVoice(() => this.applyVoicePrefs(true));
+    if (enabled && this.local && !this.local.getAudioTracks().some((track) => track.readyState === "live")) this.queueVoice(() => this.applyVoicePrefs(true));
     this.shareMedia();
     this.listenForVoice();
     this.emit();
@@ -1275,10 +1305,10 @@ class CallManager {
     };
   }
 
-  private shareMedia(to?: PeerEntry) {
+  private shareMedia(to?: PeerEntry, back = false) {
     const media = this.flags();
     (to ? [to] : [...this.peers.values()]).forEach((peer) => {
-      if (peer.pc) this.send("signal", peer.id, { signal: { media } });
+      if (peer.pc) this.send("signal", peer.id, { signal: back ? { media, back } : { media } });
     });
     if (!to) this.sfu?.updateLocal(this.local, media);
   }
@@ -1521,6 +1551,9 @@ class CallManager {
   private async onSignal(from: string, signal: Signal) {
     const peer = this.peers.get(from) ?? (this.ringPeer?.id === from ? this.ringPeer : undefined);
     const pc = peer?.pc;
+    // Back after a dropped connection to a call we ended while they were away (our end
+    // didn't reach them): told now, or theirs stays open on us, our mic as it was.
+    if (!peer && signal?.back) return this.send("end", from);
     if (!peer || !pc || !signal) return;
 
     try {
@@ -1539,6 +1572,8 @@ class CallManager {
         peer.mic = signal.media.mic;
         peer.camera = signal.media.camera;
         peer.screen = !!signal.media.screen;
+        // They're back after a dropped connection: what we changed while they were away is told again.
+        if (signal.back) this.shareMedia(peer);
         this.emit();
       } else if (signal.candidate) {
         await pc.addIceCandidate(signal.candidate).catch(() => {});
@@ -1977,7 +2012,9 @@ class CallManager {
       meetingLink: this.sfu?.link ?? null,
       localStream: this.local,
       screenStream: this.screen,
-      micEnabled: this.micEnabled,
+      // As the others have it: on, with a microphone that's actually open. One that dropped and couldn't be
+      // opened again shows as off here too (pressing it tries again), never as on while they hear nothing.
+      micEnabled: this.micEnabled && (!this.local || this.local.getAudioTracks().some((track) => track.readyState === "live")),
       cameraEnabled: this.cameraEnabled,
       speakerEnabled: !isSpeakerMuted(),
       meeting: this.meeting,

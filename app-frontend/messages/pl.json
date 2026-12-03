@@ -162,6 +162,8 @@
     }
   },
   "chat": {
+    "openInChat": "Otwórz w czacie",
+    "closeWindow": "Zamknij",
     "title": "Czat pokoju",
     "close": "Zamknij czat",
     "send": "Wyślij wiadomość",
@@ -343,7 +345,8 @@
     "done": "Zamknij",
     "empty": "Wybierz narzędzie poniżej i zacznij rysować",
     "shapes": "Kształty",
-    "here": "Na tej tablicy"
+    "here": "Na tej tablicy",
+    "you": "{name} (ty)"
   },
   "settings": {
     "title": "Ustawienia",

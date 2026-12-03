@@ -13,7 +13,6 @@ import { useInvite } from "./Invite";
 import { shareLink } from "@/lib/share";
 import { useFloor, useFloorStatus, useMyNote } from "@/lib/floor";
 import { Button } from "@/components/motion/button/base";
-import { Face } from "web-shared/components/ui/Face";
 import { IconButton } from "@/components/ui/IconButton";
 import { Menu, MenuItem, MenuSeparator } from "@/components/ui/Menu";
 import { Dialog } from "@/components/ui/Dialog";
@@ -26,6 +25,7 @@ import { Link } from "@/lib/i18n/navigation";
 import { useOpenPlans } from "@/components/billing/openPlans";
 import { dollars, usePlans } from "web-shared/lib/billing";
 import { PLAN_NAMES, paidPlan } from "@/components/billing/PlanCards";
+import { AvatarOf } from "@/components/character/Avatar";
 
 /** Past this many people, the list gets a search box. */
 const SEARCH_FROM = 8;
@@ -134,7 +134,7 @@ function OfficePeople() {
             <ul className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-background">
               {data.requests.map((one) => (
                 <li key={one.id} className="flex items-center gap-3 px-4 py-3">
-                  <Face seed={one.id} size={36} />
+                  <AvatarOf id={one.id} size={36} />
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-[14px] font-medium text-foreground">{one.displayName}</p>
                     <p data-ph-mask className="truncate text-[12.5px] text-muted-foreground">
@@ -394,7 +394,7 @@ function LobbyPeople() {
                   style={{ marginInlineStart: index ? -12 : 0 }}
                   className="flex shrink-0 rounded-full ring-2 ring-background"
                 >
-                  <Face seed={one.id} size={36} />
+                  <AvatarOf id={one.id} size={36} />
                 </span>
               ))}
             </span>
@@ -411,7 +411,7 @@ function LobbyPeople() {
             className="mt-6"
             art={
               <span className="flex items-center [--face-ring:var(--ui-card)]">
-                {user && <Face seed={user.id} size={44} presence="available" />}
+                {user && <AvatarOf id={user.id} size={44} presence="available" />}
                 {[0, 1].map((one) => (
                   <span
                     key={one}

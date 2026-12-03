@@ -60,9 +60,14 @@ export const IconButton = forwardRef<
 });
 
 /** A keyboard key, for shortcuts in hints and menus. */
-export function Kbd({ children }: { children: ReactNode }) {
+export function Kbd({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <kbd className="inline-flex h-5 min-w-5 items-center justify-center rounded-md border border-border bg-muted px-1 font-sans text-[11px] text-muted-foreground">
+    <kbd
+      className={cn(
+        "squircle inline-flex h-5 min-w-5 items-center justify-center rounded-[7px] border border-border bg-muted px-1 font-sans text-[11px] text-muted-foreground",
+        className,
+      )}
+    >
       {children}
     </kbd>
   );

@@ -6,12 +6,12 @@ import { useTranslations } from "next-intl";
 import { isDm, isPicture, isVoice, type ChatMessage } from "shared-protocol/chat";
 import { useRouter } from "@/lib/i18n/navigation";
 import { chat } from "@/lib/ChatSocket";
-import { Face } from "web-shared/components/ui/Face";
 import { ArrowUp, Check, Mic, Paperclip, X } from "web-shared/components/ui/icons";
 import { usePrefs } from "@/lib/prefs";
 import { SPRING_LAYOUT, SPRING_SWAP } from "@/lib/ease";
 import { POKED_YOU_EVENT, TEAMMATE_ARRIVED_EVENT, WAVED_AT_YOU_EVENT, pokeAt, waveAt } from "@/lib/floor";
 import { cn } from "web-shared/lib/utils";
+import { AvatarOf } from "@/components/character/Avatar";
 
 /*
  * What's worth a glance while you're on the floor (docs/product.md): a message
@@ -333,7 +333,7 @@ function Island({
 function Greeting({ hello, title, action, onAction }: { hello: Hello; title: string; action: string; onAction: () => void }) {
   return (
     <div className="flex h-12 items-center gap-2.5 ps-2 pe-1.5">
-      <Face seed={hello.person} size={32} />
+      <AvatarOf id={hello.person} size={32} />
       <p className="min-w-0 flex-1 truncate text-[13.5px] font-medium tracking-[-0.01em]">
         {title}
         {hello.kind === "wave" && (
@@ -444,7 +444,7 @@ function Message({
     <div className="w-[min(23rem,calc(100vw-1.5rem))] max-w-full p-1.5">
       <button type="button" onClick={onOpen} className="flex w-full items-start gap-3 rounded-[16px] p-2 text-start transition-colors hover:bg-white/[0.04]">
         <span className="relative mt-0.5 shrink-0">
-          <Face seed={note.author} size={34} />
+          <AvatarOf id={note.author} size={34} />
           {note.count > 1 && (
             <span className="absolute -bottom-1 -end-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-white px-1 text-[10.5px] font-bold tabular-nums text-black shadow-[0_0_0_2px_#0c0c0d]">
               {note.count}

@@ -162,6 +162,8 @@
     }
   },
   "chat": {
+    "openInChat": "Avaa chatissa",
+    "closeWindow": "Sulje",
     "title": "Huonechat",
     "close": "Sulje chat",
     "send": "Lähetä viesti",
@@ -343,7 +345,8 @@
     "done": "Sulje",
     "empty": "Valitse työkalu alta ja aloita piirtäminen",
     "shapes": "Muodot",
-    "here": "Tällä taululla"
+    "here": "Tällä taululla",
+    "you": "{name} (sinä)"
   },
   "settings": {
     "title": "Asetukset",

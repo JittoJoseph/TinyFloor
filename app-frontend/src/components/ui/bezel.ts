@@ -11,3 +11,12 @@ export const onBezel = "dark text-foreground [--face-ring:#09090a]";
 
 /** The panel set into a bezel: the theme's own card, with what it asks inside. */
 export const bezelPanel = "bg-card [--face-ring:var(--ui-card)]";
+
+/**
+ * A prompt at the top of the floor or a stage, just under its edge: the
+ * bezel, as a squircle, everything in it on one grid (8 in from its edge, keys
+ * 36 tall with corners its own less those 8).
+ */
+export const island = `${bezel} ${onBezel} squircle rounded-[22px]`;
+/** What separates faces in an island: its own black. */
+export const ISLAND_RING = "#09090a";

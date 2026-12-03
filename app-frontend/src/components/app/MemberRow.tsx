@@ -3,11 +3,12 @@
 import type { ReactNode } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 import { Footprints, MessageSquare, UserRound } from "web-shared/components/ui/icons";
-import { Face, type Presence } from "web-shared/components/ui/Face";
+import { type Presence } from "web-shared/components/ui/Face";
 import { IconButton } from "@/components/ui/IconButton";
 import { cn } from "web-shared/lib/utils";
 import type { StatusNote } from "shared-protocol/messages";
 import { NoteText, noteLine } from "./StatusNote";
+import { AvatarOf } from "@/components/character/Avatar";
 
 const STATUS_DOT: Record<string, string> = {
   available: "bg-ok",
@@ -63,7 +64,7 @@ export function MemberRow({
 
   return (
     <li className="flex min-h-[60px] items-center gap-3 px-4 py-2.5 transition-colors hover:bg-muted/50 [--face-ring:var(--ui-background)] sm:gap-4">
-      <Face seed={id} size={36} presence={onFloor ? presence : null} />
+      <AvatarOf id={id} size={36} presence={onFloor ? presence : null} />
       <div className="min-w-0 flex-1">
         <p className="truncate text-[14px] font-medium text-foreground">
           {name}

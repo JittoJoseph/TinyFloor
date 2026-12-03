@@ -1,86 +1,72 @@
 "use client";
 
-import { Face, faceTone, type Presence } from "web-shared/components/ui/Face";
+import { Avatar } from "web-shared/components/Avatar";
 import { cn } from "web-shared/lib/utils";
+import { usePlaceIfAny } from "@/components/app/place";
+import { useAuthIfAny } from "@/contexts/AuthContext";
 import { useFloor } from "@/lib/floor";
-import { CharacterBust } from "./CharacterBust";
 
-/**
- * How the head sits in the circle, the same at every size: drawn at this much
- * of the circle (of the art's 40 px head-and-shoulders), centred on this row
- * of the frame's 64, so the hair clears the top and the shoulders meet the
- * bottom edge.
- */
-const SCALE = 0.8;
-const CENTER = 33;
+/** Someone as a picture, everywhere: their character in their colour (web-shared's Avatar). */
+export { Avatar };
 
-/**
- * Someone as a picture, everywhere: a circle in their own colour (the one
- * their name tag and pointer wear) with their character's head in it. A
- * `ring` sets it apart from what's under it (faces in a row, a photo);
- * `speaking` rings it in ink, as a meeting's tiles do. Someone without a character (not on a floor
- * yet) is their colour's face.
- */
-export function Avatar({
-  id,
-  character,
-  size = 32,
-  presence,
-  ring,
-  speaking = false,
-  alive = false,
-  title,
-  className,
-}: {
-  id: string;
-  character?: string | null;
-  size?: number;
-  presence?: Presence | string | null;
-  /** The colour of a thin ring round it, to sit apart from its neighbours: usually the surface it's on. */
-  ring?: string;
-  speaking?: boolean;
-  /** Breathing, as on the floor, rather than a still picture. */
-  alive?: boolean;
-  title?: string;
-  className?: string;
-}) {
-  const edge = size >= 40 ? 2.5 : 2;
-  const shadow = speaking
-    ? // Ink, as a meeting's tiles ring whoever's talking; outside the separating ring, if there is one.
-      ring
-      ? `0 0 0 ${edge}px ${ring}, 0 0 0 ${edge + 2}px var(--ui-brand)`
-      : `0 0 0 ${edge}px var(--ui-brand)`
-    : ring
-      ? `0 0 0 ${edge}px ${ring}`
-      : undefined;
-  return (
-    <span
-      title={title}
-      className={cn("relative inline-flex shrink-0 rounded-full transition-shadow duration-200", className)}
-      style={{ width: size, height: size, boxShadow: shadow, ["--face-ring" as string]: ring }}
-    >
-      {character ? (
-        <CharacterBust
-          character={character}
-          size={size}
-          corner={0.5}
-          background={faceTone(id)}
-          zoom={(SCALE * size) / 40}
-          center={CENTER}
-          presence={presence}
-          alive={alive}
-        />
-      ) : (
-        <Face seed={id} size={size} presence={(presence ?? null) as Presence} />
-      )}
-    </span>
-  );
+/** Characters by id, made once for each list of people (a new list is a new array): a lookup, not a search, per avatar. */
+const indexes = new WeakMap<readonly { id: string; character?: string | null }[], Map<string, string>>();
+function indexOf(list: readonly { id: string; character?: string | null }[]): Map<string, string> {
+  let index = indexes.get(list);
+  if (!index) {
+    index = new Map();
+    for (const one of list) if (one.character) index.set(one.id, one.character);
+    indexes.set(list, index);
+  }
+  return index;
 }
 
-/** The same, for someone known only by id: their character is looked up on the floor. */
+/**
+ * Someone's character, by id, from what's already here: the floor (as they
+ * look right now), the office's members (anyone not on the floor), or your
+ * own profile. Nothing is asked of the server for it.
+ */
+export function useCharacter(id: string): string | undefined {
+  const floor = useFloor();
+  const place = usePlaceIfAny();
+  const auth = useAuthIfAny();
+  return indexOf(floor).get(id) ?? (place ? indexOf(place.people).get(id) : undefined) ?? (auth?.user?.id === id ? auth.user.character : undefined);
+}
+
+/** The same, for someone known only by id (useCharacter). */
 export function AvatarOf({ id, ...rest }: Omit<Parameters<typeof Avatar>[0], "character">) {
-  const character = useFloor().find((one) => one.id === id)?.character;
-  return <Avatar id={id} character={character} {...rest} />;
+  return <Avatar id={id} character={useCharacter(id)} {...rest} />;
+}
+
+/**
+ * Who's in something, at a glance: a few of their faces, overlapping, then how
+ * many in all, as a plain number. Never a "+3" in a circle of its own: the
+ * number beside the faces already says it. The number is sized to the faces.
+ */
+export function FacesCount({
+  people,
+  count = people.length,
+  size = 24,
+  max = 3,
+  ring,
+  className,
+}: {
+  people: readonly { id: string; character?: string | null }[];
+  /** How many in all, when it's more than the people given. */
+  count?: number;
+  size?: number;
+  max?: number;
+  ring?: string;
+  className?: string;
+}) {
+  return (
+    <span className={cn("inline-flex shrink-0 items-center", className)} style={{ gap: Math.round(size * 0.32) }}>
+      <AvatarStack people={people} size={size} max={max} ring={ring} />
+      <span className="font-semibold tabular-nums leading-none text-current" style={{ fontSize: size >= 30 ? 14 : size >= 24 ? 13 : 12 }}>
+        {count}
+      </span>
+    </span>
+  );
 }
 
 /**
@@ -92,7 +78,7 @@ export function AvatarStack({
   people,
   size = 24,
   max = 3,
-  ring = "var(--ui-card)",
+  ring = "var(--face-ring, var(--ui-card))",
   className,
 }: {
   people: readonly { id: string; character?: string | null }[];
@@ -103,11 +89,11 @@ export function AvatarStack({
 }) {
   const overlap = -Math.round(size * 0.28);
   return (
-    <span className={cn("flex shrink-0 items-center", className)}>
+    <span className={cn("isolate flex shrink-0 items-center", className)}>
       {people.slice(0, max).map((person, index) => {
-        const style = index ? "relative" : undefined;
+        // The first on top, so the face in front is whole and the rest tuck in behind it.
         return (
-          <span key={person.id} className={style} style={index ? { marginInlineStart: overlap } : undefined}>
+          <span key={person.id} className="relative" style={{ zIndex: max - index, marginInlineStart: index ? overlap : undefined }}>
             {person.character === undefined ? (
               <AvatarOf id={person.id} size={size} ring={ring} />
             ) : (

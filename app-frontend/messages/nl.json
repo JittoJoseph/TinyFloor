@@ -162,6 +162,8 @@
     }
   },
   "chat": {
+    "openInChat": "Openen in Chat",
+    "closeWindow": "Sluiten",
     "title": "Ruimtechat",
     "close": "Chat sluiten",
     "send": "Bericht versturen",
@@ -343,7 +345,8 @@
     "done": "Sluiten",
     "empty": "Kies hieronder een tool en begin met tekenen",
     "shapes": "Vormen",
-    "here": "Op dit bord"
+    "here": "Op dit bord",
+    "you": "{name} (jij)"
   },
   "settings": {
     "title": "Instellingen",

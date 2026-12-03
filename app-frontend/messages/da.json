@@ -162,6 +162,8 @@
     }
   },
   "chat": {
+    "openInChat": "Åbn i Chat",
+    "closeWindow": "Luk",
     "title": "Rumchat",
     "close": "Luk chat",
     "send": "Send besked",
@@ -343,7 +345,8 @@
     "done": "Luk",
     "empty": "Vælg et værktøj nedenfor, og begynd at tegne",
     "shapes": "Former",
-    "here": "På denne tavle"
+    "here": "På denne tavle",
+    "you": "{name} (dig)"
   },
   "settings": {
     "title": "Indstillinger",

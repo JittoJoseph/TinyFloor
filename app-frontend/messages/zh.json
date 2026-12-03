@@ -162,6 +162,8 @@
     }
   },
   "chat": {
+    "openInChat": "在聊天中打开",
+    "closeWindow": "关闭",
     "title": "房间聊天",
     "close": "关闭聊天",
     "send": "发送消息",
@@ -343,7 +345,8 @@
     "done": "关闭",
     "empty": "在下方选择工具，开始绘画",
     "shapes": "形状",
-    "here": "在这块白板上"
+    "here": "在这块白板上",
+    "you": "{name}（你）"
   },
   "settings": {
     "title": "设置",

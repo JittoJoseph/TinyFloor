@@ -24,7 +24,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { usePrefs } from "@/lib/prefs";
 import { SPRING_LAYOUT } from "@/lib/ease";
 import { IconButton } from "@/components/ui/IconButton";
-import { AvatarStack } from "@/components/character/Avatar";
+import { AvatarStack, FacesCount } from "@/components/character/Avatar";
 import { boards } from "@/lib/boards";
 import { bezel, onBezel } from "@/components/ui/bezel";
 import { cn } from "web-shared/lib/utils";
@@ -116,6 +116,9 @@ function arrange(area: Size, { narrow, content, alone }: { narrow: boolean; cont
   const cardHeight = (h - (COLUMN - 1) * GAP) / COLUMN;
   return { big: { width: h * ASPECT, height: h }, card: { width: cardHeight * ASPECT, height: cardHeight } };
 }
+
+/** The bar's keys: squircles inside its own, its corner less the room round them. */
+const KEYS = "squircle [&_button]:[corner-shape:squircle] [&_button]:rounded-[18px]";
 
 /**
  * Inside a meeting (docs/calls.md), laid out like Meet's spotlight: one
@@ -256,7 +259,7 @@ export function MeetingStage({ meeting, office }: { meeting: MeetingInfo; office
                   <button
                     type="button"
                     onClick={() => setPeople(true)}
-                    className="flex size-full cursor-pointer flex-col items-center justify-center gap-2 rounded-xl bg-[color-mix(in_oklab,var(--ui-muted)_85%,var(--ui-background))] text-muted-foreground ring-1 ring-inset ring-foreground/[0.06] transition-colors hover:text-foreground [--face-ring:var(--ui-muted)]"
+                    className="squircle flex size-full cursor-pointer flex-col items-center justify-center gap-2 rounded-[18px] bg-[color-mix(in_oklab,var(--ui-muted)_85%,var(--ui-background))] text-muted-foreground ring-1 ring-inset ring-foreground/[0.06] transition-colors hover:text-foreground [--face-ring:var(--ui-muted)]"
                   >
                     <AvatarStack people={hiddenFaces} size={narrow ? 22 : 28} max={3} ring="var(--ui-muted)" />
                     <span className="text-[12.5px] font-medium">{t("others", { count: hidden })}</span>
@@ -394,7 +397,7 @@ export function MeetingStage({ meeting, office }: { meeting: MeetingInfo; office
           <span className="truncate text-muted-foreground">{title}</span>
         </p>
 
-        <div className={cn(bezel, onBezel, "flex items-center gap-1.5 rounded-full p-1.5 [&_button_svg]:size-5")}>
+        <div className={cn(bezel, onBezel, KEYS, "flex items-center gap-1.5 rounded-[24px] p-1.5 [&_button_svg]:size-5")}>
           <IconButton
             label={micEnabled ? tControls("muteMic") : tControls("unmuteMic")}
             tone={micEnabled ? "soft" : "danger"}
@@ -450,7 +453,7 @@ export function MeetingStage({ meeting, office }: { meeting: MeetingInfo; office
             onClick={() => callManager.leaveMeeting()}
             aria-label={t("leave")}
             title={t("leave")}
-            className="ms-1 inline-flex h-11 cursor-pointer items-center justify-center rounded-full bg-destructive px-5 text-white outline-none transition-[background-color,transform] hover:bg-destructive/90 focus-visible:ring-2 focus-visible:ring-destructive/50 active:scale-[0.97]"
+            className="ms-1 inline-flex h-11 cursor-pointer items-center justify-center bg-destructive px-5 text-white outline-none transition-[background-color,transform] hover:bg-destructive/90 focus-visible:ring-2 focus-visible:ring-destructive/50 active:scale-[0.97]"
           >
             <PhoneOff />
           </button>
@@ -462,8 +465,11 @@ export function MeetingStage({ meeting, office }: { meeting: MeetingInfo; office
           onClick={() => setPeople((open) => !open)}
           aria-pressed={people}
           className={cn(
-            "absolute end-5 hidden h-11 cursor-pointer items-center gap-2.5 rounded-full border px-3 text-[13.5px] font-medium transition-colors lg:flex [--face-ring:var(--ui-background)]",
-            people ? "border-foreground/20 bg-muted text-foreground" : "border-border text-foreground hover:bg-muted",
+            bezel,
+            onBezel,
+            "squircle absolute end-5 hidden h-14 cursor-pointer items-center rounded-[24px] text-[14px] font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-white/50 lg:flex",
+            alone ? "gap-2 pe-5 ps-4" : "pe-[18px] ps-3",
+            people ? "text-foreground [background:#232326]" : "text-foreground/90 hover:text-foreground",
           )}
         >
           {alone ? (
@@ -472,10 +478,7 @@ export function MeetingStage({ meeting, office }: { meeting: MeetingInfo; office
               {t("invite")}
             </>
           ) : (
-            <>
-              <AvatarStack people={meeting.members} size={26} max={3} ring="var(--ui-background)" />
-              <span className="tabular-nums">{meeting.members.length}</span>
-            </>
+            <FacesCount people={meeting.members} size={32} ring={people ? "#232326" : "#09090a"} />
           )}
         </button>
       </footer>

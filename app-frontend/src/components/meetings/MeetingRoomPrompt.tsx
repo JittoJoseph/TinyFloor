@@ -11,10 +11,9 @@ import { callManager } from "@/lib/CallManager";
 import { useCall } from "@/lib/useCall";
 import { useInMeetingRoom, useMeetings } from "@/lib/meetings";
 import { usePlace } from "@/components/app/place";
-import { bezel, onBezel } from "@/components/ui/bezel";
-import { SPRING_PANEL } from "@/lib/ease";
+import { ISLAND_RING, island } from "@/components/ui/bezel";
 import { cn } from "web-shared/lib/utils";
-import { useMeetingName } from "./hooks";
+import { clock, useElapsed, useMeetingName } from "./hooks";
 
 /**
  * Walking into the meeting room yourself doesn't put you in a meeting: it
@@ -34,7 +33,7 @@ export function MeetingRoomPrompt() {
   const open = inRoom && !meeting && !closedFor;
 
   return (
-    <div className="pointer-events-none absolute inset-x-0 top-16 z-40 flex justify-center px-3 sm:top-4">
+    <div className="pointer-events-none absolute inset-x-0 top-16 z-40 flex justify-center px-3 sm:top-3">
       <AnimatePresence>
         {open && <RoomPrompt key="room" onClose={() => setClosedFor(true)} />}
       </AnimatePresence>
@@ -45,10 +44,12 @@ export function MeetingRoomPrompt() {
 function useRise() {
   const reduce = useReducedMotion();
   return {
-    initial: reduce ? { opacity: 0 } : { opacity: 0, y: -10, scale: 0.96 },
-    animate: { opacity: 1, y: 0, scale: 1 },
-    exit: reduce ? { opacity: 0 } : { opacity: 0, y: -6, scale: 0.97 },
-    transition: SPRING_PANEL,
+    // Out of the top edge, the way an island grows: a little narrow and high, then settling into its size.
+    initial: reduce ? { opacity: 0 } : { opacity: 0, y: -14, scaleX: 0.86, scaleY: 0.7 },
+    animate: { opacity: 1, y: 0, scaleX: 1, scaleY: 1 },
+    exit: reduce ? { opacity: 0 } : { opacity: 0, y: -10, scaleX: 0.9, scaleY: 0.8, transition: { duration: 0.16, ease: [0.4, 0, 1, 1] as const } },
+    transition: { type: "spring" as const, stiffness: 520, damping: 34, mass: 0.9 },
+    style: { transformOrigin: "top center" },
   };
 }
 
@@ -75,6 +76,7 @@ function RoomPrompt({ onClose }: { onClose: () => void }) {
   const nameOf = useMeetingName();
   const meeting = offered(meetings);
   const live = meeting.members.length > 0;
+  const elapsed = useElapsed(live ? meeting.startedAt : null);
   // Standing at the door: connected ahead, so going in is quick. The microphone opens on joining.
   useEffect(() => callManager.getReady(false), []);
 
@@ -84,39 +86,41 @@ function RoomPrompt({ onClose }: { onClose: () => void }) {
   };
 
   return (
-    <motion.div
-      {...rise}
-      role="dialog"
-      aria-label={nameOf(meeting, place.name)}
-      className={cn(bezel, onBezel, "pointer-events-auto flex max-w-full items-center gap-2.5 rounded-full p-1.5")}
-    >
+    <motion.div {...rise} role="dialog" aria-label={nameOf(meeting, place.name)} className={cn(island, "pointer-events-auto flex h-[52px] max-w-full items-center gap-3 p-2 ps-2.5")}>
       {live ? (
-        <AvatarStack people={meeting.members} size={30} max={3} ring="var(--ui-card)" />
+        <AvatarStack people={meeting.members} size={32} max={3} ring={ISLAND_RING} />
       ) : (
-        <span className="flex size-[30px] shrink-0 items-center justify-center rounded-full bg-white/10 text-muted-foreground">
-          <Video className="size-3.5" />
+        <span className="squircle flex size-9 shrink-0 items-center justify-center rounded-[14px] bg-white/[0.08] text-foreground/80">
+          <Video className="size-[18px]" />
         </span>
       )}
-      <p className="min-w-0 truncate text-[13.5px] font-semibold text-foreground">{nameOf(meeting, place.name)}</p>
-      <button
-        type="button"
-        onClick={join}
-        className={cn(
-          "ms-1 inline-flex h-[30px] shrink-0 cursor-pointer items-center rounded-full px-3.5 text-[13px] font-semibold outline-none transition-[background-color,transform] active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring/60",
-          live ? "bg-ok text-white hover:bg-ok/90" : "bg-foreground text-background hover:bg-foreground/85",
-        )}
-      >
-        {live ? t("join") : t("start")}
-      </button>
-      <button
-        type="button"
-        onClick={onClose}
-        aria-label={t("notNow")}
-        title={t("notNow")}
-        className="flex size-[30px] shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground outline-none transition-colors hover:bg-white/10 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/60"
-      >
-        <X className="size-3.5" />
-      </button>
+      <span className="flex min-w-0 flex-col pe-1">
+        <span className="truncate text-[13.5px] font-semibold leading-[18px] text-foreground">{nameOf(meeting, place.name)}</span>
+        <span className="truncate text-[12px] tabular-nums leading-4 text-muted-foreground">
+          {live ? `${t("people", { count: meeting.members.length })} · ${clock(elapsed)}` : t("emptyRoom")}
+        </span>
+      </span>
+      <span className="flex shrink-0 items-center gap-1">
+        <button
+          type="button"
+          onClick={join}
+          className={cn(
+            "squircle inline-flex h-9 cursor-pointer items-center rounded-[14px] px-4 text-[13px] font-semibold outline-none transition-[background-color,transform] active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-white/50",
+            live ? "bg-ok text-[rgb(4_32_16)] hover:bg-ok/90" : "bg-foreground text-background hover:bg-foreground/85",
+          )}
+        >
+          {live ? t("join") : t("start")}
+        </button>
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label={t("notNow")}
+          title={t("notNow")}
+          className="squircle flex size-9 cursor-pointer items-center justify-center rounded-[14px] text-muted-foreground outline-none transition-colors hover:bg-white/[0.08] hover:text-foreground focus-visible:ring-2 focus-visible:ring-white/50"
+        >
+          <X className="size-4" />
+        </button>
+      </span>
     </motion.div>
   );
 }

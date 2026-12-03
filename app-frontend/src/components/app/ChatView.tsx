@@ -9,7 +9,6 @@ import {
   Footprints,
   Hand,
   Hash,
-  ImagePlus,
   ExternalLink,
   Lock,
   MapIcon,
@@ -24,11 +23,11 @@ import { motion, useReducedMotion } from "motion/react";
 import { GENERAL_CHANNEL, cleanChannelName, dmChannelId, dmMembers, isDm, type ChannelSummary } from "shared-protocol/chat";
 import { Link, useRouter } from "@/lib/i18n/navigation";
 import { chat, type Found } from "@/lib/ChatSocket";
-import { useChat, useTyping } from "@/lib/useChat";
+import { useChat } from "@/lib/useChat";
 import { useAuth } from "@/contexts/AuthContext";
 import { useFloorStatus } from "@/lib/floor";
 import { CommandPalette, type CommandItem } from "@/components/motion/command-palette";
-import { Face, FaceStack, type Presence } from "web-shared/components/ui/Face";
+import { type Presence } from "web-shared/components/ui/Face";
 import { IconButton, Kbd } from "@/components/ui/IconButton";
 import { Menu, MenuHeader, MenuItem } from "@/components/ui/Menu";
 import { Chip } from "@/components/ui/Empty";
@@ -38,20 +37,19 @@ import { ShellView } from "./AppShell";
 import { PresenceDock } from "./PresenceDock";
 import { NotifyCard } from "./chat/NotifyCard";
 import { usePlace, useWalkTo, type PlacePerson } from "./place";
-import { Conversation, ConversationIntro, type Line } from "./chat/Conversation";
-import { Held } from "./chat/Held";
-import { addToComposer, Composer, focusComposer } from "./chat/Composer";
+import { ConversationIntro } from "./chat/Conversation";
+import { ConversationPane } from "./chat/ConversationPane";
+import { focusComposer } from "./chat/Composer";
 import { HelpTicket } from "./HelpTicket";
 import { Logo } from "web-shared/components/app/Logo";
 import { help, SUPPORT_CHANNEL, useHelp } from "@/lib/help";
 import { conversationToOpen, jumpTo, rememberConversation, takeJump } from "@/lib/chatMemory";
 import { useWide } from "@/lib/hooks/use-wide";
-import { discard, upload } from "@/lib/chatFiles";
-import { mentionsIn } from "@/lib/mentions";
 import { hoursAhead, timeIn } from "@/lib/timeZone";
 import { usePerson } from "@/lib/people";
 import { SpotifyActivity } from "./SpotifyActivity";
 import { Bone } from "./HomeSkeletons";
+import { AvatarOf, FacesCount } from "@/components/character/Avatar";
 
 /**
  * Chat: channels and direct messages, beside the floor. The same screen in an
@@ -72,7 +70,6 @@ export function ChatView({ channel }: { channel?: string }) {
   const { user } = useAuth();
   const floor = useFloorStatus();
   const [jump, setJump] = useState(false);
-  const [dragging, setDragging] = useState(false);
 
   // Chat from a bare address (an old link, or a phone turned wide) opens where you left it,
   // straight away rather than on #general first; the address catches up just after.
@@ -95,26 +92,12 @@ export function ChatView({ channel }: { channel?: string }) {
   );
   const open = channel ?? remembered ?? GENERAL_CHANNEL;
   const support = open === SUPPORT_CHANNEL;
-  // Up in an empty box: edit your last message here.
-  const [editLast, setEditLast] = useState(0);
   const { ticket } = useHelp();
   const people = place.people;
   const personById = useMemo(() => new Map(people.map((one) => [one.id, one])), [people]);
-  const names = useMemo(() => new Map(people.map((one) => [one.id, one.displayName])), [people]);
-  // Who "@" offers: everyone in the office but you. The lobby has strangers in it, so nobody there.
-  const mentionable = useMemo(() => (lobby ? [] : people.filter((one) => one.id !== (user?.id ?? state.me))), [lobby, people, user?.id, state.me]);
   const summary = state.channels.find((one) => one.id === open);
   const pair = dmMembers(open);
   const other = pair ? personById.get(pair[0] === me ? pair[1] : pair[0]) : undefined;
-  const history = state.history[open];
-
-  // Where the new messages start, as it was when you opened this conversation.
-  const [firstUnread, setFirstUnread] = useState<{ channel: string; id: string | null }>({ channel: "", id: null });
-  if (firstUnread.channel !== open && history) {
-    const unread = summary?.unread ?? 0;
-    const first = unread > 0 ? history[Math.max(history.length - unread, 0)] : undefined;
-    setFirstUnread({ channel: open, id: first ? String(first.seq) : null });
-  }
 
   // A search result picked elsewhere: load back to it here, and point the conversation at it.
   const [target, setTarget] = useState<{ channel: string; seq: number } | null>(null);
@@ -171,13 +154,6 @@ export function ChatView({ channel }: { channel?: string }) {
     if (channel && !broken && channel !== SUPPORT_CHANNEL) rememberConversation(place.id, channel);
   }, [channel, broken, place.id]);
 
-  // Files: the lobby asks for an office; an office takes them.
-  const onFiles = (files: File[]) => {
-    if (!files.length) return;
-    if (lobby) return place.officesOnly?.("attachments");
-    addToComposer(files);
-  };
-
   const channels = state.channels.filter((one) => one.kind === "channel");
   const dms = useDirectMessages(people, state.channels, me);
   const [allPeople, setAllPeople] = useState(false);
@@ -185,79 +161,6 @@ export function ChatView({ channel }: { channel?: string }) {
   const listedDms = allPeople || dms.length <= DM_LIST ? dms : shortList(dms, (id) => open === dmChannelId(me, id) || floor.has(id));
   const presenceOf = (id: string): Presence => floor.get(id) ?? null;
 
-  const lines: Line[] = (history ?? []).map((message) => ({
-    id: String(message.seq),
-    key: message.nonce,
-    author: message.author,
-    authorName: personById.get(message.author)?.displayName ?? message.authorName,
-    body: message.body,
-    at: message.at,
-    files: message.files,
-    mentions: message.mentions,
-    reactions: message.reactions,
-    edited: message.edited,
-    meeting: message.meeting,
-    talk: message.talk,
-    reply: message.reply && {
-      id: String(message.reply.seq),
-      author: message.reply.author,
-      authorName: (message.reply.author && personById.get(message.reply.author)?.displayName) || message.reply.authorName,
-      body: message.reply.body,
-      files: message.reply.files,
-      gone: message.reply.gone,
-      held: message.reply.held,
-    },
-  }));
-
-  // What you said that's still on its way, after the rest, in the place it will take.
-  const myName = personById.get(me)?.displayName ?? user?.displayName ?? "";
-  for (const pending of state.pending[open] ?? []) {
-    const answered = pending.replyTo !== undefined ? history?.find((one) => one.seq === pending.replyTo) : undefined;
-    lines.push({
-      id: `pending:${pending.nonce}`,
-      key: pending.nonce,
-      sending: pending.failed ? "failed" : "sending",
-      author: me,
-      authorName: myName,
-      body: pending.body,
-      at: pending.at,
-      files: pending.files,
-      mentions: pending.mentions,
-      reply: answered && {
-        id: String(answered.seq),
-        author: answered.author,
-        authorName: personById.get(answered.author)?.displayName ?? answered.authorName,
-        body: answered.body,
-        files: answered.files?.length,
-      },
-    });
-  }
-
-  // Who else is writing here: one or two by name, more as "several".
-  const typists = [...useTyping(open).entries()].filter(([id]) => id !== me).map(([id, one]) => personById.get(id)?.displayName ?? one.name);
-  const typingLine =
-    typists.length === 0
-      ? null
-      : typists.length === 1
-        ? t("typingOne", { name: typists[0] })
-        : typists.length === 2
-          ? t("typingTwo", { a: typists[0], b: typists[1] })
-          : t("typingMany");
-
-  // The message being answered, in this conversation; another conversation forgets it.
-  const [replyingTo, setReplyingTo] = useState<{ channel: string; line: Line } | null>(null);
-  const reply = replyingTo?.channel === open ? replyingTo.line : null;
-
-  // A lobby direct message is never stored: the conversation lasts while you are both here.
-  const otherId = pair ? (pair[0] === me ? pair[1] : pair[0]) : null;
-  // It ended once they left; before the floor has said who is here, it is simply loading.
-  const ended = lobby && !!otherId && !other && !!state.left[otherId];
-  useEffect(() => {
-    if (lobby && otherId && other && state.ready && !summary) chat.openDm(otherId);
-  }, [lobby, otherId, other, state.ready, summary]);
-
-  // Nothing said here yet: the intro offers a way to start.
-  const empty = !!history && history.length === 0 && !(state.more[open] ?? false);
   const title = pair ? (other?.displayName ?? summary?.name ?? "") : (summary?.name ?? open);
   const go = (id: string) => router.push(place.paths.chat(id));
   const message = (id: string) => go(dmChannelId(me, id));
@@ -289,7 +192,7 @@ export function ChatView({ channel }: { channel?: string }) {
       label: person.displayName,
       group: t("directMessages"),
       keywords: [person.email ?? ""],
-      visual: <Face seed={person.id} size={18} presence={presenceOf(person.id)} />,
+      visual: <AvatarOf id={person.id} size={18} presence={presenceOf(person.id)} />,
       onSelect: () => message(person.id),
     })),
     {
@@ -322,7 +225,7 @@ export function ChatView({ channel }: { channel?: string }) {
             labelNode: <Marked text={text} words={found.q} />,
             detail: [personById.get(message.author)?.displayName ?? message.authorName, where, formatDay(message.at)].filter(Boolean).join(" · "),
             group: t("messages"),
-            visual: <Face seed={message.author} size={28} />,
+            visual: <AvatarOf id={message.author} size={28} />,
             onSelect: () => {
               if (message.channel === open) setTarget({ channel: open, seq: message.seq });
               else {
@@ -364,7 +267,7 @@ export function ChatView({ channel }: { channel?: string }) {
             <button
               type="button"
               onClick={() => setJump(true)}
-              className="flex h-9 w-full cursor-pointer items-center gap-2 rounded-xl border border-border bg-card px-3 text-[13px] text-muted-foreground transition-colors hover:border-border-strong hover:text-foreground"
+              className="flex h-9 w-full cursor-pointer items-center gap-2 squircle rounded-[14px] border border-border bg-card px-3 text-[13px] text-muted-foreground transition-colors hover:border-border-strong hover:text-foreground"
             >
               <Search className="size-4" />
               <span className="flex-1 text-start">{t("jumpTo")}</span>
@@ -416,7 +319,7 @@ export function ChatView({ channel }: { channel?: string }) {
                   active={open === dmChannelId(me, person.id)}
                   unread={dm?.unread ?? 0}
                   count={dm?.unread ?? 0}
-                  icon={<Face seed={person.id} size={20} presence={presenceOf(person.id)} />}
+                  icon={<AvatarOf id={person.id} size={20} presence={presenceOf(person.id)} />}
                   label={person.displayName}
                 />
               ))}
@@ -429,13 +332,13 @@ export function ChatView({ channel }: { channel?: string }) {
                 </button>
               )}
               {dms.length === 0 ? (
-                <div className="mx-1 mt-1 rounded-xl border border-dashed border-border-strong p-3">
+                <div className="mx-1 mt-1 squircle rounded-[16px] border border-dashed border-border-strong p-3">
                   <p className="text-[12.5px] leading-relaxed text-muted-foreground">
                     {lobby ? t("lobbyAlone") : t("aloneHere")}
                   </p>
                   <Link
                     href={place.paths.people}
-                    className="mt-2.5 inline-flex h-8 items-center gap-1.5 rounded-full bg-foreground px-3 text-[12.5px] font-medium text-background"
+                    className="mt-2.5 inline-flex h-8 items-center gap-1.5 squircle rounded-[11px] bg-foreground px-3 text-[12.5px] font-medium text-background"
                   >
                     <UserPlus className="size-3.5" />
                     {t("invitePeople")}
@@ -483,25 +386,7 @@ export function ChatView({ channel }: { channel?: string }) {
       {support ? (
         <HelpTicket />
       ) : (
-      /* The whole conversation takes a dropped image, the way any chat does. */
-      <div
-        className="relative flex min-h-0 flex-1 flex-col"
-        onDragEnter={(event) => event.dataTransfer.types.includes("Files") && setDragging(true)}
-        onDragOver={(event) => {
-          if (!event.dataTransfer.types.includes("Files")) return;
-          event.preventDefault();
-          event.dataTransfer.dropEffect = "copy";
-        }}
-        onDragLeave={(event) => {
-          if (!event.currentTarget.contains(event.relatedTarget as Node)) setDragging(false);
-        }}
-        onDrop={(event) => {
-          if (!event.dataTransfer.files.length) return;
-          event.preventDefault();
-          setDragging(false);
-          onFiles([...event.dataTransfer.files]);
-        }}
-      >
+      <div className="relative flex min-h-0 flex-1 flex-col">
         <header className="flex h-14 shrink-0 items-center gap-2 border-b border-border px-3 sm:px-5">
           <IconButton
             label={ts("back")}
@@ -515,8 +400,8 @@ export function ChatView({ channel }: { channel?: string }) {
               personCard(
                 other.id,
                 other.displayName,
-                <button type="button" className="flex min-w-0 cursor-pointer items-center gap-2.5 rounded-lg px-1 py-1 hover:bg-muted">
-                  <Face seed={other.id} size={24} presence={presenceOf(other.id)} />
+                <button type="button" className="flex min-w-0 cursor-pointer items-center gap-2.5 squircle rounded-[11px] px-1 py-1 hover:bg-muted">
+                  <AvatarOf id={other.id} size={24} presence={presenceOf(other.id)} />
                   <span className="truncate text-[15px] font-semibold text-foreground">{title}</span>
                   <ChevronDown className="size-3.5 shrink-0 text-muted-foreground" />
                 </button>,
@@ -534,52 +419,24 @@ export function ChatView({ channel }: { channel?: string }) {
           {!pair && people.length > 0 && (
             <Link
               href={place.paths.people}
-              className="flex h-8 items-center gap-2 rounded-full border border-border ps-1 pe-2.5 transition-colors hover:bg-muted [--face-ring:var(--ui-card)]"
+              className="squircle flex h-9 items-center rounded-[14px] border border-border pe-3 ps-[5px] text-muted-foreground transition-colors hover:bg-muted hover:text-foreground [--face-ring:var(--ui-card)]"
               title={t("members", { count: people.length })}
             >
-              <FaceStack seeds={people.map((one) => one.id)} size={22} max={3} />
-              <span className="text-[12.5px] font-medium tabular-nums text-muted-foreground">{people.length}</span>
+              <FacesCount people={people} size={24} />
             </Link>
           )}
         </header>
 
-        {ended ? (
-          <div className="flex flex-1 items-center justify-center p-8 text-center">
-            <p className="max-w-sm text-[14px] leading-relaxed text-muted-foreground">
-              {t("gone", { name: (otherId && state.left[otherId]) || summary?.name || "" })}
-            </p>
-          </div>
-        ) : (
-        <>
-        <Conversation
-          key={`conversation-${open}`}
-          lines={lines}
-          me={me}
-          more={state.more[open] ?? false}
-          held={state.held[open] ? <Held days={state.held[open]} href={`${place.paths.settings}#plan`} /> : undefined}
-          onOlder={() => chat.older(open)}
-          firstUnread={firstUnread.channel === open ? firstUnread.id : null}
-          editLast={editLast}
-          onReact={(line, emoji, on) => chat.react(Number(line.id), emoji, on)}
-          onEdit={(line, body) => chat.edit(Number(line.id), body, open, mentionsIn(body, mentionable, me))}
-          names={names}
-          target={target?.channel === open ? String(target.seq) : null}
-          // A lobby direct message is never stored, so there's nothing to wait for.
-          loading={!history && !(lobby && pair)}
-          onDelete={(line) => chat.remove(Number(line.id), open)}
-          // A lobby direct message was never stored, so there's nothing to point a reply at.
-          onReply={lobby && pair ? undefined : (line) => {
-            setReplyingTo({ channel: open, line });
-            focusComposer();
-          }}
-          onOpenReply={(id) => setTarget({ channel: open, seq: Number(id) })}
-          onResend={(line) => line.key && chat.resend(open, line.key)}
-          onDiscard={(line) => line.key && chat.discard(open, line.key)}
+        <ConversationPane
+          open={open}
+          title={title}
           personCard={personCard}
-          intro={
+          target={target?.channel === open ? String(target.seq) : null}
+          onTarget={(seq) => setTarget({ channel: open, seq })}
+          intro={(empty) =>
             pair && other ? (
               <ConversationIntro
-                mark={<Face seed={other.id} size={64} presence={presenceOf(other.id)} />}
+                mark={<AvatarOf id={other.id} size={64} presence={presenceOf(other.id)} />}
                 title={other.displayName}
                 body={lobby ? t("lobbyDmIntro") : t("dmIntro", { name: other.displayName })}
                 actions={
@@ -603,7 +460,7 @@ export function ChatView({ channel }: { channel?: string }) {
             ) : (
               <ConversationIntro
                 mark={
-                  <span className="flex size-14 items-center justify-center rounded-2xl bg-muted text-muted-foreground">
+                  <span className="flex size-14 items-center justify-center squircle rounded-[20px] bg-muted text-muted-foreground">
                     <Hash className="size-7" />
                   </span>
                 }
@@ -612,11 +469,7 @@ export function ChatView({ channel }: { channel?: string }) {
                 actions={
                   empty && (
                     <>
-                      <Chip
-                        solid
-                        icon={<Hand />}
-                        onClick={() => chat.say(open, t("starterHello"))}
-                      >
+                      <Chip solid icon={<Hand />} onClick={() => chat.say(open, t("starterHello"))}>
                         {t("sayHello")}
                       </Chip>
                       <Chip icon={<UserPlus />} onClick={() => router.push(place.paths.people)}>
@@ -629,40 +482,6 @@ export function ChatView({ channel }: { channel?: string }) {
             )
           }
         />
-
-        <Composer
-          key={`composer-${open}`}
-          placeholder={pair ? t("sayTo", { name: title }) : t("say", { channel: `#${title}` })}
-          onSend={(text, files) => {
-            chat.say(open, text, files, mentionsIn(text, mentionable, me), reply ? Number(reply.id) : undefined);
-            setReplyingTo(null);
-          }}
-          replying={reply && { name: reply.authorName }}
-          onCancelReply={() => setReplyingTo(null)}
-          onTyping={(on) => chat.typing(open, on)}
-          typing={typingLine}
-          onFiles={onFiles}
-          onVoiceBlocked={lobby ? () => place.officesOnly?.("voice") : undefined}
-          onAttachBlocked={lobby ? () => place.officesOnly?.("attachments") : undefined}
-          upload={lobby ? undefined : (file, progress, signal) => upload(place.id, file, progress, signal)}
-          discard={lobby ? undefined : discard}
-          people={mentionable}
-          draftKey={`${place.id}:${open}`}
-          onEditLast={() => setEditLast((was) => was + 1)}
-          note={state.slowDown ? t("slowDown") : state.notHere ? t("notHere") : null}
-        />
-        </>
-        )}
-
-        {dragging && (
-          <div className="pointer-events-none absolute inset-3 z-20 flex flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-foreground/30 bg-card/90 text-center backdrop-blur-sm">
-            <span className="flex size-12 items-center justify-center rounded-2xl bg-muted text-foreground">
-              <ImagePlus className="size-6" />
-            </span>
-            <p className="text-[15px] font-semibold text-foreground">{t("dropHere", { channel: pair ? title : `#${title}` })}</p>
-            {lobby && <p className="text-[13px] text-muted-foreground">{t("dropLobby")}</p>}
-          </div>
-        )}
       </div>
       )}
     </ShellView>
@@ -753,7 +572,7 @@ function Row({
 }) {
   const reduce = useReducedMotion();
   const className = cn(
-    "relative flex h-8 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-start text-[13.5px] transition-colors",
+    "relative flex h-8 w-full cursor-pointer items-center gap-2.5 squircle rounded-[11px] px-2.5 text-start text-[13.5px] transition-colors",
     active
       ? "text-foreground [--face-ring:var(--ui-muted)]"
       : unread
@@ -766,7 +585,7 @@ function Row({
         <motion.span
           layoutId="chat-row"
           transition={reduce ? { duration: 0 } : SPRING_LAYOUT}
-          className="absolute inset-0 rounded-lg bg-muted"
+          className="absolute inset-0 squircle rounded-[11px] bg-muted"
         />
       )}
       <span className="relative flex size-5 shrink-0 items-center justify-center">{icon}</span>
@@ -798,7 +617,7 @@ function Row({
 }
 
 const addRowClass =
-  "flex h-8 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-[13.5px] text-muted-foreground transition-colors hover:bg-foreground/[0.05] hover:text-foreground";
+  "flex h-8 w-full cursor-pointer items-center gap-2.5 squircle rounded-[11px] px-2.5 text-[13.5px] text-muted-foreground transition-colors hover:bg-foreground/[0.05] hover:text-foreground";
 const addIconClass = "flex size-5 items-center justify-center rounded-md bg-muted";
 
 /** "Ana Lima" to "Ana": how you would start a message to someone. */
@@ -824,7 +643,7 @@ function NewChannel({ onMade, trigger }: { onMade: (id: string) => void; trigger
         }}
       >
         <p className="mb-2 text-[13px] font-medium text-foreground">{t("newChannel")}</p>
-        <label className="flex h-9 items-center gap-1.5 rounded-lg border border-border bg-background px-2.5 focus-within:border-foreground/35">
+        <label className="flex h-9 items-center gap-1.5 squircle rounded-[12px] border border-border bg-background px-2.5 focus-within:border-foreground/35">
           <Hash className="size-3.5 text-muted-foreground" />
           <input
             autoFocus
@@ -840,7 +659,7 @@ function NewChannel({ onMade, trigger }: { onMade: (id: string) => void; trigger
         <button
           type="submit"
           disabled={!clean}
-          className="mt-2 flex h-8 w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-foreground text-[13px] font-medium text-background disabled:opacity-40"
+          className="mt-2 flex h-8 w-full cursor-pointer items-center justify-center gap-1.5 squircle rounded-[11px] bg-foreground text-[13px] font-medium text-background disabled:opacity-40"
         >
           <Plus className="size-3.5" />
           {t("create")}
@@ -876,7 +695,7 @@ function PersonCard({
   return (
     <Menu align="start" width={264} trigger={trigger as React.ReactElement}>
       <MenuHeader>
-        <Face seed={id} size={56} presence={presence} className="[--face-ring:var(--ui-popover)]" />
+        <AvatarOf id={id} size={56} presence={presence} className="[--face-ring:var(--ui-popover)]" />
         <p className="mt-3 truncate text-[15px] font-semibold text-foreground">{name}</p>
         <p className="truncate text-[12.5px] text-muted-foreground">
           {[role ? tr(role as "admin" | "member") : null, presence ? t("onFloorShort") : t("notOnFloor")]

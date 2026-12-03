@@ -12,6 +12,9 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
+  /* A camera-off card: someone's colour mixed into this, this much (faceTint). */
+  --ui-tint-base: #ffffff;
+  --ui-tint: 15%;
   --ui-background: #fafaf8;
   --ui-rail: #f0f0ec;
   /* The frame's own colour, which .on-floor below leaves alone: what the dock fades into. */
@@ -38,6 +41,9 @@
 }
 
 .dark {
+  /* Lifted off the background, so the colour stays clean instead of sinking to brown. */
+  --ui-tint-base: #232326;
+  --ui-tint: 11%;
   --ui-background: #0f0f10;
   --ui-rail: #09090a;
   --ui-frame: #09090a;
@@ -64,6 +70,8 @@
 /* What sits on the floor (the dock): a touch more contrast than the page's own
    card, since it sits on the floor's art rather than the app's background. */
 .on-floor {
+  --ui-tint-base: #ffffff;
+  --ui-tint: 15%;
   --ui-background: #fafaf8;
   --ui-rail: #f0f0ec;
   --ui-card: #ffffff;
@@ -89,6 +97,8 @@
 /* In the dark theme it's graphite, a few steps above the app's cards: dark like
    everything round it, not the frame's black, which would read as a hole in the floor. */
 .dark .on-floor {
+  --ui-tint-base: #2a2a2d;
+  --ui-tint: 11%;
   --ui-background: #1c1c1e;
   --ui-rail: #1c1c1e;
   --ui-card: #232326;

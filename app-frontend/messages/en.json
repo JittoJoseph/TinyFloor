@@ -162,6 +162,8 @@
     }
   },
   "chat": {
+    "openInChat": "Open in Chat",
+    "closeWindow": "Close",
     "title": "Room Chat",
     "close": "Close chat",
     "send": "Send message",
@@ -343,7 +345,8 @@
     "done": "Close",
     "empty": "Pick a tool below and start drawing",
     "shapes": "Shapes",
-    "here": "On this board"
+    "here": "On this board",
+    "you": "{name} (you)"
   },
   "settings": {
     "title": "Settings",

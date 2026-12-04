@@ -9,6 +9,12 @@ import { NOTE_SIDE, boxAround, makeStore, newId, type BoardStore, type Box, type
 import { BoardSync } from "./sync.ts";
 import { readBoard, writeBoard } from "./cache.ts";
 
+/** Told of each undo, redo, delete, duplicate and paste you make (BoardView counts them for analytics). */
+let counted: ((what: string) => void) | null = null;
+export function countEditorActions(count: ((what: string) => void) | null) {
+  counted = count;
+}
+
 export type ToolId = "select" | "hand" | "pen" | "marker" | "eraser" | "rect" | "ellipse" | "arrow" | "line" | "text" | "sticky";
 
 export interface Camera {
@@ -234,6 +240,7 @@ export class BoardEditor {
     this.finishEditing();
     const diff = this.undoStack.pop();
     if (!diff) return;
+    counted?.("undos");
     this.applyHistory(reverseRecordsDiff(diff));
     this.redoStack.push(diff);
     this.steps.set({ undo: this.undoStack.length, redo: this.redoStack.length });
@@ -242,6 +249,7 @@ export class BoardEditor {
   redo() {
     const diff = this.redoStack.pop();
     if (!diff) return;
+    counted?.("redos");
     this.applyHistory(diff);
     this.undoStack.push(diff);
     this.steps.set({ undo: this.undoStack.length, redo: this.redoStack.length });
@@ -311,6 +319,7 @@ export class BoardEditor {
   deleteSelected() {
     const ids = [...this.selection.get()];
     if (!ids.length) return;
+    counted?.("deletes");
     this.mark();
     this.remove(ids);
     this.mark();
@@ -321,13 +330,15 @@ export class BoardEditor {
   duplicate() {
     const shapes = [...this.selection.get()].map((id) => this.get(id)).filter((shape): shape is Shape => !!shape);
     if (!shapes.length) return;
-    this.paste(shapes, 24);
+    counted?.("duplicates");
+    this.paste(shapes, 24, undefined, false);
   }
 
   /** Shapes put on the board as new ones (copied from this board or another), `offset` from where they were. */
-  paste(shapes: BoardShape[], offset: number, at?: { x: number; y: number }) {
+  paste(shapes: BoardShape[], offset: number, at?: { x: number; y: number }, count = true) {
     const box = boxAround(shapes.map((shape) => boundsOf(shape as Shape)));
     if (!box) return;
+    if (count) counted?.("pastes");
     const dx = at ? at.x - (box.x + box.w / 2) : offset;
     const dy = at ? at.y - (box.y + box.h / 2) : offset;
     const indexes: string[] = getIndicesAbove((this.topIndex || null) as IndexKey | null, shapes.length);

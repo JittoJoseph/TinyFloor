@@ -1,4 +1,5 @@
 import { useLocale } from "next-intl";
+import { settingsDialog, type SettingsSection } from "./settingsDialog";
 import { APP_URL, siteHref } from "web-shared/lib/site";
 
 // Paths people share or open in a new tab. They are deliberately left without a
@@ -46,14 +47,9 @@ export function useSitePage(path = "/") {
   return siteHref(useLocale(), path);
 }
 
-/**
- * Opens one section of a settings page (…/settings#office). Already on that
- * page, only the hash changes, and setting it directly is what tells the page:
- * the router's push changes the address without saying so.
- */
-export function openSettings(router: { push: (href: string) => void }, settingsHref: string, section: string) {
-  if (decodeURIComponent(window.location.pathname).endsWith(decodeURIComponent(settingsHref))) window.location.hash = section;
-  else router.push(`${settingsHref}#${section}`);
+/** Opens settings, over wherever you are, at one of its sections. */
+export function openSettings(section?: SettingsSection, from?: string) {
+  settingsDialog.open(section, from);
 }
 
 /** Moves to `href`, which may be the marketing site's: a page load there, a client-side move here. */

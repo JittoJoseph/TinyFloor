@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Unlink } from "web-shared/components/ui/icons";
-import { EntryHeader, EntryShell } from "./EntryShell";
+import { EntryHeader, EntryIconMark, EntryShell } from "./EntryShell";
 
 /** A door that does not open: what happened, and the one place to go instead. */
 export function EntryProblem({ backHref, title, body, children }: { backHref?: string; title: string; body: string; children: ReactNode }) {
@@ -10,9 +10,7 @@ export function EntryProblem({ backHref, title, body, children }: { backHref?: s
       header={
         <EntryHeader
           mark={
-            <span className="flex size-12 items-center justify-center rounded-[30%] bg-muted text-muted-foreground">
-              <Unlink className="size-5" />
-            </span>
+            <EntryIconMark><Unlink /></EntryIconMark>
           }
           title={title}
           subtitle={body}

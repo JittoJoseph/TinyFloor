@@ -120,6 +120,39 @@
   --ui-ring: rgb(255 255 255 / 0.4);
 }
 
+/* Menus: ink, in either theme, so a menu reads as something laid over the
+   page rather than a piece of it. A step lighter in the dark theme, to lift
+   off the page. */
+.ink {
+  color-scheme: dark;
+  --ui-tint-base: #2c2c2f;
+  --ui-tint: 11%;
+  --ui-background: #1c1c1e;
+  --ui-card: #2a2a2d;
+  --ui-popover: #1c1c1e;
+  --ui-muted: rgb(255 255 255 / 0.08);
+  --ui-border: rgb(255 255 255 / 0.09);
+  --ui-border-strong: rgb(255 255 255 / 0.16);
+  --ui-edge: #3a3a3d;
+  --ui-foreground: #f2f2ef;
+  --ui-muted-foreground: #a7a7a1;
+  --ui-faint: #77776f;
+  --ui-brand: #f2f2ef;
+  --ui-brand-foreground: #1a1a18;
+  --ui-ok: #3dd68c;
+  --ui-warn: #f5b83d;
+  --ui-destructive: #ff6369;
+  --ui-ring: rgb(255 255 255 / 0.4);
+  --ui-shadow: 0 1px 2px rgb(0 0 0 / 0.2), 0 16px 40px -12px rgb(0 0 0 / 0.45);
+}
+
+.dark .ink {
+  --ui-background: #26262a;
+  --ui-card: #313135;
+  --ui-popover: #26262a;
+  --ui-shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 16px 40px -12px rgb(0 0 0 / 0.75);
+}
+
 @theme inline {
   --color-background: var(--ui-background);
   --color-foreground: var(--ui-foreground);

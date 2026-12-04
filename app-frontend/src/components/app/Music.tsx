@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
-import { Link2 } from "web-shared/components/ui/icons";
+import { Link2, Music2 } from "web-shared/components/ui/icons";
 import { MenuRow } from "@/components/ui/MenuViews";
 import { spotifyLink } from "shared-protocol/spotify";
 import { api } from "web-shared/lib/api";
@@ -69,8 +69,8 @@ export function MusicRow({ open, onToggle }: { open: boolean; onToggle: () => vo
 
   if (!item) {
     return (
-      <MenuRow icon={<SpotifyMark className="text-[#1ed760]" />} onClick={onToggle} open={open}>
-        {open ? t("title") : t("play")}
+      <MenuRow icon={<Music2 />} onClick={onToggle} open={open}>
+        {t("title")}
       </MenuRow>
     );
   }
@@ -118,6 +118,56 @@ export function MusicOptions({ onDone }: { onDone: () => void }) {
       {item && <Playing item={item} />}
       <Picker playing={item ? [item.url, from] : []} onPlay={onDone} />
     </>
+  );
+}
+
+/**
+ * Music, as a panel of its own over the dock: what's playing, large, with its
+ * controls, then what to play next and a field for any Spotify link. Nothing
+ * playing, it's the picks.
+ */
+export function MusicPanel() {
+  const t = useTranslations("music");
+  const ts = useTranslations("spotify");
+  const { item, from, playing, loading } = useMusic();
+  useEffect(() => {
+    warmMusic();
+    PICKS.forEach((pick) => void lookUp(pick.url));
+  }, []);
+  const jam = item?.kind === "jam";
+
+  return (
+    <div className="px-1.5 pb-1.5 pt-1.5">
+      {item ? (
+        <>
+          <div className="flex items-center gap-3 px-1.5 pb-1 pt-1">
+            <Cover image={item.image} size="size-11" rounded="rounded-[8px]" />
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-[13.5px] font-semibold text-foreground">{item.title ?? t("yourJam")}</p>
+              <p className="truncate text-[12px] text-muted-foreground">{jam ? ts("jamNote") : (item.subtitle ?? ts(`kinds.${item.kind}`))}</p>
+            </div>
+            {!jam && (
+              <button
+                type="button"
+                onClick={toggleMusic}
+                disabled={loading}
+                aria-label={playing ? t("pause") : t("resume")}
+                className="flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full bg-foreground text-background transition-transform active:scale-95"
+              >
+                <PlayGlyph playing={playing || loading} />
+              </button>
+            )}
+          </div>
+          <Playing item={item} />
+        </>
+      ) : (
+        <div className="flex items-center justify-between px-2 pb-1 pt-1.5">
+          <p className="text-[13px] font-semibold text-foreground">{t("title")}</p>
+          <SpotifyMark className="size-4 text-faint" />
+        </div>
+      )}
+      <Picker playing={item ? [item.url, from] : []} onPlay={() => {}} />
+    </div>
   );
 }
 

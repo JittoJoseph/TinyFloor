@@ -14,6 +14,7 @@ import { cn } from "web-shared/lib/utils";
 import { Bone } from "./HomeSkeletons";
 import { useOfficeMaybe } from "./OfficeShell";
 import { Group } from "./SettingsView";
+import { Logo } from "web-shared/components/app/Logo";
 import { SUPPORT_EMAIL } from "web-shared/lib/site";
 import { track } from "web-shared/lib/analytics";
 
@@ -179,25 +180,32 @@ export function PlanSection() {
   else if (!sub && (unpaid || office.plan === "free")) facts.push({ label: tp("floor"), value: grace ? tp("floorEveryone", { date: shortDate(grace) }) : tp("floorAtOnce", { seats: office.seats }) });
 
   return (
-    <div className="space-y-6">
-      {notice && <Notice {...notice} />}
-
-      {/* The plan the office is on: its name and where it stands, then its facts as rows. */}
-      <section className="overflow-hidden rounded-2xl border border-border bg-background">
-        <div className="p-5">
-          <h2 className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[20px] font-semibold leading-tight tracking-tight text-foreground">
-            {onPro ? PLAN_NAMES.pro : PLAN_NAMES.free}
-            {trial && <Pill tone="brand">{tp("pillTrial")}</Pill>}
-            {unpaid && <Pill tone="brand">{tp("pillBilling")}</Pill>}
-            {sub?.status === "past_due" && <Pill tone="alert">{tp("pillPastDue")}</Pill>}
-            {sub?.endsAt && <Pill>{tp("pillEnding")}</Pill>}
-          </h2>
-          <p className="mt-1 text-[13px] text-muted-foreground">{status}</p>
-          {!on && <PlansSoon className="mt-2" />}
+    <div>
+      {notice && (
+        <div className="mb-6">
+          <Notice {...notice} />
         </div>
+      )}
+
+      {/* The plan the office is on: its mark, name and where it stands, then its facts as rows. */}
+      <Group>
+        <div className="flex items-center gap-3.5 px-4 py-3.5">
+          <Logo size={40} />
+          <div className="min-w-0 flex-1">
+            <h2 className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[17px] font-semibold leading-tight tracking-tight text-foreground">
+              {onPro ? PLAN_NAMES.pro : PLAN_NAMES.free}
+              {trial && <Pill tone="brand">{tp("pillTrial")}</Pill>}
+              {unpaid && <Pill tone="brand">{tp("pillBilling")}</Pill>}
+              {sub?.status === "past_due" && <Pill tone="alert">{tp("pillPastDue")}</Pill>}
+              {sub?.endsAt && <Pill>{tp("pillEnding")}</Pill>}
+            </h2>
+            <p className="mt-0.5 text-[12.5px] text-muted-foreground">{status}</p>
+          </div>
+        </div>
+        {!on && <PlansSoon className="mx-4 mb-3" />}
         {trial && (
           // The trial as days, so how long is left reads at a glance.
-          <div className="-mt-1 px-5 pb-5" aria-hidden>
+          <div className="px-4 pb-3 pt-1" aria-hidden>
             <div className="h-1.5 overflow-hidden rounded-full bg-muted">
               <div
                 className="h-full rounded-full bg-brand"
@@ -206,42 +214,25 @@ export function PlanSection() {
             </div>
           </div>
         )}
-
-        <dl className="divide-y divide-border border-t border-border">
+        <dl className="flex flex-col divide-y divide-border">
           {facts.map((fact) => (
-            <div key={fact.label} className="flex items-baseline justify-between gap-4 px-5 py-3.5 text-[13.5px]">
-              <dt className="shrink-0 text-muted-foreground">{fact.label}</dt>
-              <dd className="min-w-0 text-end font-medium tabular-nums text-foreground">{fact.value}</dd>
+            <div key={fact.label} className="flex items-baseline justify-between gap-4 px-4 py-3 text-[13.5px]">
+              <dt className="shrink-0 font-medium text-foreground">{fact.label}</dt>
+              <dd className="min-w-0 text-end tabular-nums text-muted-foreground">{fact.value}</dd>
             </div>
           ))}
-          {manage && sub && (
-            <div className="flex items-center justify-between gap-4 px-5 py-3">
-              <dt className="flex min-w-0 items-center gap-2 text-[13.5px] text-muted-foreground">
-                <CreditCard className="size-4 shrink-0" />
-                <span className="truncate">{tp("card")}</span>
-              </dt>
-              <dd>
-                {sub.status !== "canceled" && (
-                  <QuietButton busy={busy === "card"} disabled={!!busy} onClick={() => change.portal("card")}>
-                    {tp("update")}
-                  </QuietButton>
-                )}
-              </dd>
-            </div>
-          )}
         </dl>
-
         {change.waiting && (
-          <p className="flex items-center gap-2 border-t border-border px-5 py-3.5 text-[13px] text-foreground">
+          <p className="flex items-center gap-2 px-4 py-3 text-[13px] text-foreground">
             {change.waiting === "now" ? <Loader2 className="size-4 animate-spin" /> : <Check className="size-4 text-ok" />}
             {change.waiting === "now" ? t("settingUp") : t("settingUpSlow")}
           </p>
         )}
-      </section>
+      </Group>
 
       {/* Pro and Free side by side, for an office that hasn't subscribed. */}
       {on && pro?.price && !sub && (
-        <section>
+        <section className="mt-7">
           <div className="grid gap-3 sm:grid-cols-2">
             {/* Pro first on a phone: it's the one to act on. */}
             <PlanCard
@@ -300,51 +291,80 @@ export function PlanSection() {
         </section>
       )}
 
-      {/* Every payment; the invoices are in Creem's portal. */}
+      {/* How the office pays: the card is kept by Creem, and changed there. */}
+      {manage && sub && sub.status !== "canceled" && (
+        <Group title={tp("payment")}>
+          <div className="flex items-center gap-3 px-4 py-3">
+            <span className="squircle flex size-9 shrink-0 items-center justify-center rounded-[10px] border border-border bg-background text-muted-foreground">
+              <CreditCard className="size-[17px]" />
+            </span>
+            <p className="min-w-0 flex-1 truncate text-[13.5px] font-medium text-foreground">{tp("card")}</p>
+            <QuietButton busy={busy === "card"} disabled={!!busy} onClick={() => change.portal("card")}>
+              {tp("update")}
+            </QuietButton>
+          </div>
+        </Group>
+      )}
+
+      {/* Every payment, newest first; each invoice comes from Creem's portal. */}
       {manage && (sub || (details && details.history.length > 0)) && (
         <Group title={tp("invoices")}>
           {details === null ? (
-            <div className="h-16 animate-pulse" />
+            <div className="space-y-3 px-4 py-4" aria-busy>
+              <Bone className="h-3 w-full" />
+              <Bone className="h-3 w-2/3" />
+            </div>
           ) : details.history.length === 0 ? (
-            <p className="px-4 py-6 text-center text-[12.5px] text-muted-foreground">{tp("noInvoices")}</p>
+            <p className="px-4 py-3 text-[13px] text-muted-foreground">{tp("noInvoices")}</p>
           ) : (
-            details.history.map((payment) => (
-              <div key={payment.id} className="flex items-center gap-3 px-4 py-3 text-[13px]">
-                <div className="min-w-0 flex-1">
-                  <p className="truncate font-medium text-foreground">
-                    {payment.plan ? tp("invoicePlan", { plan: PLAN_NAMES[payment.plan] }) : tp("invoice")}
-                  </p>
-                  <p className="text-[12px] tabular-nums text-muted-foreground">{date(payment.at)}</p>
-                </div>
-                <PaymentStatus status={payment.status} />
-                <span className="shrink-0 text-end font-medium tabular-nums text-foreground">{money(payment.amount, payment.currency)}</span>
-                <span className="flex w-8 shrink-0 justify-end">
-                  {payment.invoice && (
-                    <button
-                      type="button"
-                      aria-label={tp("download")}
-                      title={tp("download")}
-                      disabled={!!busy}
-                      onClick={() => change.portal(`invoice:${payment.id}`)}
-                      className="flex size-8 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:opacity-50"
-                    >
-                      {busy === `invoice:${payment.id}` ? <Loader2 className="size-4 animate-spin" /> : <Download className="size-4" />}
-                    </button>
-                  )}
-                </span>
-              </div>
-            ))
+            <table className="w-full text-[13px] [&_td:first-child]:ps-4 [&_td:last-child]:pe-3 [&_th:first-child]:ps-4 [&_th:last-child]:pe-3">
+              <thead>
+                <tr className="border-b border-border text-start text-[12px] text-muted-foreground">
+                  <th className="pb-2 pt-3 text-start font-medium">{tp("date")}</th>
+                  <th className="pb-2 pt-3 text-start font-medium">{tp("amount")}</th>
+                  <th className="pb-2 pt-3 text-start font-medium">{tp("status")}</th>
+                  <th className="w-8 pb-2 pt-3">
+                    <span className="sr-only">{tp("download")}</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {details.history.map((payment) => (
+                  <tr key={payment.id} className="border-b border-border last:border-b-0">
+                    <td className="py-2.5 tabular-nums text-foreground">{date(payment.at)}</td>
+                    <td className="py-2.5 tabular-nums text-foreground">{money(payment.amount, payment.currency)}</td>
+                    <td className="py-2.5">
+                      <PaymentStatus status={payment.status} />
+                    </td>
+                    <td className="py-1.5 text-end">
+                      {payment.invoice && (
+                        <button
+                          type="button"
+                          aria-label={tp("download")}
+                          title={tp("download")}
+                          disabled={!!busy}
+                          onClick={() => change.portal(`invoice:${payment.id}`)}
+                          className="squircle ms-auto flex size-8 cursor-pointer items-center justify-center rounded-[10px] text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:opacity-50"
+                        >
+                          {busy === `invoice:${payment.id}` ? <Loader2 className="size-4 animate-spin" /> : <Download className="size-4" />}
+                        </button>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           )}
         </Group>
       )}
 
-      {on && !admin && <p className="text-[12.5px] text-muted-foreground">{t("adminsOnly")}</p>}
+      {on && !admin && <p className="mt-5 text-[12.5px] text-muted-foreground">{t("adminsOnly")}</p>}
 
-      {/* The small print (cancelling any time, the refund), and cancelling itself, quietly. */}
+      {/* The small print (cancelling any time, the refund), and cancelling itself, last and quietly. */}
       {manage && (
-        <div className="flex flex-col gap-3 border-t border-border pt-5 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-[12px] leading-relaxed text-muted-foreground">
-            {t("offer.assurance")} {tp("fine")}{" "}
+        <div className="mt-5 flex flex-col gap-3 px-1 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-[12px] text-muted-foreground">
+            {t("offer.assurance")}{" "}
             <a href={`mailto:${SUPPORT_EMAIL}`} className="font-medium text-foreground underline-offset-2 hover:underline" dir="ltr">
               {SUPPORT_EMAIL}
             </a>
@@ -497,7 +517,7 @@ function PlanCard({
   return (
     <div
       className={cn(
-        "flex flex-col rounded-2xl border bg-background p-5",
+        "squircle flex flex-col rounded-[20px] border bg-background p-5",
         highlight ? "border-foreground/80 shadow-[0_1px_2px_rgb(0_0_0/0.06),0_8px_24px_-12px_rgb(0_0_0/0.2)]" : "border-border",
         className,
       )}
@@ -521,19 +541,20 @@ function PlanSkeleton() {
   const card = "rounded-2xl border border-border bg-background";
   return (
     <div className="space-y-6" aria-busy>
-      <div className={card}>
-        <div className="p-5">
-          <Bone className="h-5 w-20" />
-          <Bone className="mt-2.5 h-3 w-28" />
+      <div>
+        <div className="flex items-center gap-3.5 py-3.5">
+          <Bone className="size-11 rounded-[13px]" />
+          <div>
+            <Bone className="h-4 w-16" />
+            <Bone className="mt-2 h-3 w-28" />
+          </div>
         </div>
-        <div className="divide-y divide-border border-t border-border">
-          {[0, 1].map((row) => (
-            <div key={row} className="flex h-[49px] items-center justify-between px-5">
-              <Bone className="h-3 w-20" />
-              <Bone className="h-3 w-24" />
-            </div>
-          ))}
-        </div>
+        {[0, 1].map((row) => (
+          <div key={row} className="flex h-[45px] items-center justify-between">
+            <Bone className="h-3 w-20" />
+            <Bone className="h-3 w-24" />
+          </div>
+        ))}
       </div>
       <div className="grid gap-3 sm:grid-cols-2">
         {[0, 1].map((one) => (
@@ -565,14 +586,9 @@ function Pill({ tone, children }: { tone?: "alert" | "brand"; children: ReactNod
 
 function PaymentStatus({ status }: { status: Payment["status"] }) {
   const t = useTranslations("billing.status");
-  if (status === "paid") return null;
   return (
-    <span
-      className={cn(
-        "shrink-0 rounded-full px-2 py-0.5 text-[11.5px] font-medium",
-        status === "failed" ? "bg-destructive/10 text-destructive" : "bg-muted text-muted-foreground",
-      )}
-    >
+    <span className={cn("inline-flex items-center gap-1.5 text-[12.5px]", status === "failed" ? "text-destructive" : "text-muted-foreground")}>
+      <span className={cn("size-1.5 rounded-full", status === "paid" ? "bg-ok" : status === "failed" ? "bg-destructive" : "bg-foreground/30")} />
       {t(status)}
     </span>
   );

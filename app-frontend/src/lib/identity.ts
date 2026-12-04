@@ -1,4 +1,4 @@
-import { DEFAULT_CHARACTER, DOOR_PRESETS, isCharacter } from "shared-protocol/character";
+import { DEFAULT_CHARACTER, DOOR_CHARACTERS, isCharacter } from "shared-protocol/character";
 
 const KEY = "tinyfloorIdentity";
 
@@ -31,12 +31,12 @@ export function saveIdentity(identity: Identity) {
 }
 
 /**
- * Who a door has picked for someone before they choose: one of the presets at
- * random, so a team that presses straight through doesn't arrive as the same
+ * Who a door has picked for someone before they choose: one of the door's
+ * looks at random, so a team that presses straight through doesn't arrive as the same
  * person. Only for a door's own state, never in what the server renders.
  */
 export function anyCharacter(): string {
-  return DOOR_PRESETS[Math.floor(Math.random() * DOOR_PRESETS.length)];
+  return DOOR_CHARACTERS[Math.floor(Math.random() * DOOR_CHARACTERS.length)];
 }
 
 /** One of the characters we have art for, or the default. */

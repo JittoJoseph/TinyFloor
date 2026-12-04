@@ -9,10 +9,8 @@ import { character as cleanCharacter, readIdentity, saveIdentity } from "@/lib/i
 import { randomPersona } from "@/lib/names";
 import { track } from "web-shared/lib/analytics";
 import { EntryHeader, EntryShell } from "./EntryShell";
-import { PersonaField } from "./PersonaField";
-import { CopyLink } from "./DoorParts";
+import { NameField, PersonaStage } from "./PersonaStage";
 import { ActionButton } from "@/components/ui/Action";
-import { CharacterStep } from "./IdentitySteps";
 import { ErrorNote } from "./ErrorNote";
 import { Turnstile, useTurnstileToken } from "@/components/auth/Turnstile";
 import { Agree } from "@/components/legal/Agree";
@@ -21,28 +19,24 @@ import { Agree } from "@/components/legal/Agree";
  * The demo office's door: one press and they're on the floor, as a guest
  * (docs/analytics.md). Who they'll be is filled in, a character and a name
  * that suits it (or the name they used last time), with a die for someone
- * else; the character is a tap away from choosing. Anyone with a session walks
- * straight in as the character on their account.
+ * else; the character stands above it, arrows either side for another. Anyone
+ * with a session walks straight in as the character on their account.
  */
 export function WalkIn({
   mark,
-  eyebrow,
   title,
   subtitle,
   backHref = "/",
-  sharePath,
   onReady,
   detail,
 }: {
   /** The place's mark, beside its name. */
   mark?: React.ReactNode;
-  eyebrow?: string;
   title: string;
   subtitle?: string;
   /** Something about the place behind the door: who is in there, say. */
   detail?: React.ReactNode;
   backHref?: string;
-  sharePath?: string;
   onReady: () => void;
 }) {
   const t = useTranslations("entry");
@@ -53,14 +47,11 @@ export function WalkIn({
 
   const [typedName, setTypedName] = useState<string | null>(null);
   const [pickedCharacter, setPickedCharacter] = useState<string | null>(null);
-  const [wentOn, setWentOn] = useState<boolean | null>(null);
-  // Which way the last step change went, so the new step slides in from there.
-  const [wentBack, setWentBack] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const turnstile = useTurnstileToken();
   // Who the door offers. Random, so it's only shown once the session is known:
-  // the server's page, and the first render, show neither (PersonaField).
+  // the server's page, and the first render, show neither (PersonaStage waits for ready).
   const [persona, setPersona] = useState(randomPersona);
   // How many times the die was rolled.
   const [rolls, setRolls] = useState(0);
@@ -80,11 +71,6 @@ export function WalkIn({
     setPickedCharacter(null);
     setRolls((count) => count + 1);
   };
-  const onCharacterStep = wentOn ?? false;
-
-  const setName = setTypedName;
-  const setCharacter = setPickedCharacter;
-  const setOnCharacterStep = setWentOn;
   const trimmed = name.trim();
 
   // Someone new at the door, once: where the demo's funnel starts in the app (docs/analytics.md).
@@ -139,15 +125,25 @@ export function WalkIn({
     <EntryShell
       backHref={backHref}
       backLabel={tc("back")}
-      header={
-        <EntryHeader
-          mark={mark}
-          eyebrow={eyebrow}
-          title={title}
-          subtitle={subtitle}
-          detail={detail}
-          action={sharePath && <CopyLink path={sharePath} />}
-        />
+      header={<EntryHeader mark={mark} title={title} subtitle={subtitle} detail={detail} />}
+      below={
+        <>
+          <Agree className="mt-5 px-4" />
+          {!isLoading && (
+            <p className="mt-3 text-center text-[13px] text-muted-foreground">
+              {t.rich("guestNote", {
+                link: (chunks) => (
+                  <Link
+                    href={`/auth?${new URLSearchParams({ redirect: pathname })}`}
+                    className="font-medium text-foreground underline-offset-2 hover:underline"
+                  >
+                    {chunks}
+                  </Link>
+                ),
+              })}
+            </p>
+          )}
+        </>
       }
     >
       <form
@@ -156,39 +152,11 @@ export function WalkIn({
           void walkIn();
         }}
       >
-        <div key={onCharacterStep ? "character" : "name"} className="entry-step" data-back={wentBack}>
-          {onCharacterStep ? (
-            <CharacterStep
-              name={trimmed}
-              character={character}
-              onCharacter={setCharacter}
-              onBack={() => {
-                setWentBack(true);
-                setOnCharacterStep(false);
-              }}
-            />
-          ) : (
-            <PersonaField
-              ready={ready}
-              name={name}
-              character={character}
-              rolls={rolls}
-              onName={setName}
-              onRoll={roll}
-              onCharacter={() => {
-                setWentBack(false);
-                setOnCharacterStep(true);
-              }}
-              labels={{ name: t("yourName"), placeholder: t("namePlaceholder"), roll: t("anotherName"), character: t("pickCharacter") }}
-            />
-          )}
-        </div>
+        <PersonaStage character={character} onCharacter={setPickedCharacter} ready={ready} />
+        <NameField className="mt-4" value={name} onChange={setTypedName} onRoll={roll} rolls={rolls} />
 
-        {/* From the first step, so the check runs while a name is typed. It's
-            invisible unless it needs a click, but its box is always there: no gap for it on the name step. */}
-        {!isLoading && (
-          <Turnstile controller={turnstile} action="guest" className={onCharacterStep ? "mt-4 flex justify-center" : "flex justify-center"} />
-        )}
+        {/* Invisible unless it needs a click; it runs while the name is typed. */}
+        {!isLoading && <Turnstile controller={turnstile} action="guest" className="flex justify-center" />}
 
         {error && (
           <div className="mt-4">
@@ -196,47 +164,10 @@ export function WalkIn({
           </div>
         )}
 
-        <ActionButton
-          type="submit"
-          disabled={!trimmed || isLoading}
-          busy={busy}
-          busyLabel={t("openingDoor")}
-          // As tall as the pill above it, so the two read as one control.
-          className="mt-4 h-[3.25rem] text-[15px]"
-          shine
-        >
+        <ActionButton type="submit" disabled={!trimmed || isLoading} busy={busy} busyLabel={t("openingDoor")} className="mt-5" shine>
           {t("walkIn")}
         </ActionButton>
-        {!onCharacterStep && (
-          <button
-            type="button"
-            disabled={!trimmed}
-            onClick={() => {
-              setWentBack(false);
-              setOnCharacterStep(true);
-            }}
-            className="mt-3 w-full cursor-pointer text-center text-[13px] font-medium text-muted-foreground transition-colors hover:text-foreground disabled:cursor-default disabled:opacity-50"
-          >
-            {t("pickCharacter")}
-          </button>
-        )}
       </form>
-      <Agree className="mt-4" />
-
-      {!isLoading && (
-        <p className="mt-5 text-center text-[12.5px] text-muted-foreground">
-          {t.rich("guestNote", {
-            link: (chunks) => (
-              <Link
-                href={`/auth?${new URLSearchParams({ redirect: pathname })}`}
-                className="font-medium text-foreground underline-offset-2 hover:underline"
-              >
-                {chunks}
-              </Link>
-            ),
-          })}
-        </p>
-      )}
     </EntryShell>
   );
 }

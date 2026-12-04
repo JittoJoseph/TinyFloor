@@ -591,7 +591,7 @@ export const api = {
   inviteLink: (officeId: string) => get<{ code: string }>(`/offices/${id(officeId)}/invite`),
   resetInviteLink: (officeId: string) => post<{ code: string }>(`/offices/${id(officeId)}/invite/reset`),
   invitePreview: (token: string) =>
-    get<{ invite: { officeId: string; officeName: string; members: number; role: OfficeRole; full: boolean } }>(`/invites/${id(token)}`),
+    get<{ invite: { officeId: string; officeName: string; members: number; team?: { id: string; character: string }[]; role: OfficeRole; full: boolean } }>(`/invites/${id(token)}`),
   acceptInvite: (token: string) => post<{ officeId: string }>(`/invites/${id(token)}/accept`),
   /** Your colleagues' offices, by your verified work email. */
   myTeam: () => get<{ domain: string | null; offices: TeamOffice[] }>("/me/team"),

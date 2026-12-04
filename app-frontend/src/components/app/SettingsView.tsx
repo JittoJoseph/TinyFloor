@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { Accessibility, ArrowLeft, Bell, Building2, Calendar, ChevronRight, CreditCard, Headphones, KeyRound, Mic, Monitor, Moon, SlidersHorizontal, Sun, UserRound, Video } from "web-shared/components/ui/icons";
+import { Accessibility, ArrowLeft, Bell, Building2, Calendar, ChevronRight, CreditCard, Headphones, KeyRound, Monitor, Moon, SlidersHorizontal, Sun, UserRound } from "web-shared/components/ui/icons";
 import { motion, useReducedMotion } from "motion/react";
 import { usePathname, useRouter } from "@/lib/i18n/navigation";
 import { isChristmas } from "@/lib/christmas";
@@ -16,13 +16,13 @@ import { setTheme, useTheme, type ThemeChoice } from "web-shared/lib/theme";
 import { Switch } from "@/components/motion/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/motion/select";
 import { Button } from "@/components/motion/button/base";
-import { Face } from "web-shared/components/ui/Face";
 import { Dialog } from "@/components/ui/Dialog";
 import { IconButton } from "@/components/ui/IconButton";
+import { Modal } from "@/components/ui/Modal";
+import { CloseButton } from "@/components/ui/CloseButton";
+import { settingsDialog, useSettingsDialog, type SettingsSection } from "@/lib/settingsDialog";
 import { SPRING_LAYOUT } from "@/lib/ease";
 import { cn } from "web-shared/lib/utils";
-import { ShellView } from "./AppShell";
-import { PresenceDock } from "./PresenceDock";
 import { usePlace } from "./place";
 import { useOfficeMaybe } from "./OfficeShell";
 import { PlanSection } from "./PlanSection";
@@ -31,9 +31,9 @@ import { Profile, SignIn } from "@/components/account/AccountView";
 import { leftPath } from "@/lib/links";
 import { calendarAvailable } from "@/lib/calendar";
 import { pip } from "@/lib/pip";
+import { track } from "web-shared/lib/analytics";
 
-type Section = "profile" | "signin" | "calendar" | "general" | "media" | "notifications" | "accessibility" | "office" | "plan";
-const SECTIONS: Section[] = ["profile", "signin", "calendar", "general", "media", "notifications", "accessibility", "office", "plan"];
+type Section = SettingsSection;
 
 const ICONS: Record<Section, ReactNode> = {
   profile: <UserRound />,
@@ -48,37 +48,43 @@ const ICONS: Record<Section, ReactNode> = {
 };
 
 /**
- * Settings, in the shell like everything else: your account (who you are to
- * everyone, how you sign in), your own preferences, kept in this browser, and
- * — in an office — the office's own. A link opens a section by its name:
- * …/settings#profile, …/settings#plan.
+ * Settings, in a window over wherever you are, so nothing behind it stops:
+ * your account (who you are to everyone, how you sign in), your own
+ * preferences, kept in this browser, and, in an office, the office's own.
+ * Sections down the side, the one you picked beside them; on a phone, the
+ * list first and a section a step in from it.
  */
-export function SettingsView() {
+export function SettingsDialog() {
   const t = useTranslations("settings");
   const ts = useTranslations("shell");
   const tp = useTranslations("office.profile");
   const place = usePlace();
   const { user } = useAuth();
+  const dialog = useSettingsDialog();
   const account: Section[] = user && !user.guest ? ["profile", "signin", ...(calendarAvailable ? (["calendar"] as const) : [])] : [];
   const yours: Section[] = ["general", "media", "notifications", "accessibility"];
   const office: Section[] = place.kind === "office" ? ["office", "plan"] : [];
   const shown = [...account, ...yours, ...office];
-  // A link straight to a section ("Get more seats" → …/settings#plan, your profile → #profile).
-  const hashed = useSyncExternalStore(subscribeHash, () => window.location.hash.slice(1), () => "") as Section;
-  const linked = SECTIONS.includes(hashed) && shown.includes(hashed) ? hashed : null;
-  // What was picked by hand, and under which link: a link opened afterwards (the office
-  // menu's "Office settings" while already here) takes over from it.
-  const [chosen, setSection] = useState<{ one: Section; at: string } | null>(null);
-  const [pickedByHand, setPicked] = useState<{ shown: boolean; at: string } | null>(null);
-  const handHolds = (by: { at: string } | null): by is { at: string } => !!by && (by.at === hashed || !linked);
-  const section = (handHolds(chosen) ? chosen.one : linked) ?? "general";
-  const picked = handHolds(pickedByHand) ? pickedByHand.shown : !!linked;
+  // Picked by hand, for this opening; a section asked for when it opened comes first otherwise.
+  const [chosen, setChosen] = useState<{ one: Section; opened: number } | null>(null);
+  // On a phone: whether a section is open, a step in from the list.
+  const [stepped, setStepped] = useState<{ in: boolean; opened: number } | null>(null);
+  const asked = dialog.section && shown.includes(dialog.section) ? dialog.section : null;
+  const section = (chosen?.opened === dialog.opened ? chosen.one : asked) ?? "general";
+  const inside = stepped?.opened === dialog.opened ? stepped.in : !!asked;
   const reduce = useReducedMotion();
   const label = (one: Section) => (one === "profile" || one === "signin" ? tp(`sections.${one}`) : t(`sections.${one}`));
 
+  // Which sections get looked at: once per section shown, per opening. On a phone, only once one is open.
+  useEffect(() => {
+    if (!dialog.open) return;
+    if (!inside && !window.matchMedia("(min-width: 768px)").matches) return;
+    track("settings_section_viewed", { section });
+  }, [dialog.open, dialog.opened, section, inside]);
+
   const choose = (one: Section) => {
-    setSection({ one, at: hashed });
-    setPicked({ shown: true, at: hashed });
+    setChosen({ one, opened: dialog.opened });
+    setStepped({ in: true, opened: dialog.opened });
   };
 
   const item = (one: Section) => (
@@ -88,95 +94,104 @@ export function SettingsView() {
       onClick={() => choose(one)}
       aria-current={section === one ? "page" : undefined}
       className={cn(
-        "relative flex h-9 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-start text-[13.5px] transition-colors [&_svg]:size-4",
-        section === one ? "text-foreground" : "text-muted-foreground hover:bg-foreground/[0.05] hover:text-foreground",
+        "squircle relative flex h-9 w-full cursor-pointer items-center gap-2.5 rounded-[11px] px-2.5 text-start text-[13.5px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring/60 [&_svg]:size-[17px]",
+        // On a phone the list is a step out from every section, so none of it is marked as current.
+        section === one ? "text-foreground md:font-medium" : "text-foreground hover:bg-foreground/[0.05] md:text-muted-foreground md:hover:text-foreground",
       )}
     >
       {section === one && (
         <motion.span
           layoutId="settings-row"
           transition={reduce ? { duration: 0 } : SPRING_LAYOUT}
-          className="absolute inset-0 rounded-lg bg-muted"
+          className="squircle absolute inset-0 rounded-[11px] bg-foreground/[0.06] max-md:hidden dark:bg-foreground/[0.08]"
         />
       )}
       <span className="relative">{ICONS[one]}</span>
-      <span className="relative flex-1">{label(one)}</span>
+      <span className="relative flex-1 truncate">{label(one)}</span>
       <ChevronRight className="relative size-3.5 text-faint md:hidden rtl:rotate-180" />
     </button>
   );
 
+  const heading = (text: string, first = false) => <p className={cn("truncate px-2.5 pb-1.5 text-[12px] font-medium text-faint", first ? "pt-1" : "pt-5")}>{text}</p>;
+
   return (
-    <ShellView
-      showDetail={picked}
-      column={
-        <>
-          <header className="flex h-14 shrink-0 items-center px-4">
-            <h2 className="truncate text-[15px] font-semibold tracking-tight text-foreground">{ts("settings")}</h2>
-          </header>
-          <nav className="min-h-0 flex-1 overflow-y-auto px-2 pb-3">
-            {account.length > 0 && user && (
-              <>
-                <p className="truncate px-2.5 pb-1 pt-1 text-[12px] font-medium text-faint">{user.displayName}</p>
-                <div className="mb-3 flex flex-col gap-px">{account.map(item)}</div>
-              </>
-            )}
-            <p className="px-2.5 pb-1 pt-1 text-[12px] font-medium text-faint">{t("preferences")}</p>
-            <div className="flex flex-col gap-px">{yours.map(item)}</div>
-            {office.length > 0 && (
-              <>
-                <p className="px-2.5 pb-1 pt-4 text-[12px] font-medium text-faint">{place.name}</p>
-                <div className="flex flex-col gap-px">{office.map(item)}</div>
-              </>
-            )}
-          </nav>
-          <PresenceDock place={place.name} settingsHref={place.paths.settings} />
-        </>
-      }
+    <Modal
+      open={dialog.open}
+      onClose={settingsDialog.close}
+      label={ts("settings")}
+      closeLabel={t("close")}
+      closeButton={false}
+      className="squircle flex h-[92dvh] flex-col overflow-hidden p-0 sm:h-[min(680px,calc(100dvh-3rem))] sm:max-w-[920px] sm:flex-row sm:rounded-[24px]"
     >
-      {/* On a phone the page is a step in from the list, and this is the way back to it. */}
-      <header className="flex h-14 shrink-0 items-center gap-2 border-b border-border px-3 md:hidden">
-        <IconButton label={ts("back")} size="sm" onClick={() => setPicked({ shown: false, at: hashed })} icon={<ArrowLeft className="rtl:rotate-180" />} />
-        <span className="text-[15px] font-semibold text-foreground">{label(section)}</span>
-      </header>
-      <div className="min-h-0 flex-1 overflow-y-auto">
-        <div className="mx-auto w-full max-w-2xl px-4 pb-16 pt-6 sm:px-8 md:pt-12">
-          {/* The page's name and what it's for, over its groups and lined up with them. */}
-          <div className="mb-6 md:mb-8">
-            <h1 className="mb-1 text-[22px] font-semibold tracking-tight text-foreground max-md:hidden">{label(section)}</h1>
-            <p className="text-[13.5px] text-muted-foreground">{section === "office" ? <OfficeLine /> : t(`descriptions.${section}`)}</p>
-          </div>
-          {section === "profile" && <Profile />}
-          {section === "signin" && <SignIn />}
-          {section === "calendar" && <CalendarSettings />}
-          {section === "general" && (
-            <>
-              <General />
-              <PopOut />
-            </>
-          )}
-          {section === "media" && <Media />}
-          {section === "notifications" && <Notifications />}
-          {section === "accessibility" && <AccessibilitySection />}
-          {section === "office" && <OfficeSection />}
-          {section === "plan" && <PlanSection />}
+      <nav className={cn("min-h-0 shrink-0 flex-col overflow-y-auto bg-card px-3 pb-4 sm:w-[232px] sm:border-e sm:border-border", inside ? "hidden md:flex" : "flex flex-1 sm:flex-none")}>
+        <div className="flex items-center justify-between gap-2 pb-3 pt-1 sm:pt-5">
+          <h2 className="px-2.5 text-[17px] font-semibold tracking-tight text-foreground">{ts("settings")}</h2>
+          <span className="md:hidden">
+            <CloseButton label={t("close")} onClick={settingsDialog.close} />
+          </span>
         </div>
-      </div>
-    </ShellView>
+        {account.length > 0 && user && (
+          <>
+            {heading(user.displayName, true)}
+            <div className="flex flex-col gap-0.5">{account.map(item)}</div>
+          </>
+        )}
+        {heading(t("preferences"), account.length === 0)}
+        <div className="flex flex-col gap-0.5">{yours.map(item)}</div>
+        {office.length > 0 && (
+          <>
+            {heading(place.name)}
+            <div className="flex flex-col gap-0.5">{office.map(item)}</div>
+          </>
+        )}
+      </nav>
+      <section className={cn("min-h-0 min-w-0 flex-1 flex-col bg-background", inside ? "flex" : "hidden md:flex")}>
+        <header className="flex h-16 shrink-0 items-center gap-2 px-4 sm:px-8">
+          <span className="md:hidden">
+            <IconButton label={ts("back")} size="sm" onClick={() => setStepped({ in: false, opened: dialog.opened })} icon={<ArrowLeft className="rtl:rotate-180" />} />
+          </span>
+          <div className="min-w-0 flex-1">
+            <h1 className="truncate text-[17px] font-semibold tracking-tight text-foreground">{label(section)}</h1>
+            {section === "office" && (
+              <p className="truncate text-[12.5px] text-muted-foreground">
+                <OfficeLine />
+              </p>
+            )}
+          </div>
+          <CloseButton label={t("close")} onClick={settingsDialog.close} />
+        </header>
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+          <div key={section} className="w-full max-w-[680px] px-5 pb-12 pt-2 sm:px-8">
+            {section === "profile" && <Profile />}
+            {section === "signin" && <SignIn />}
+            {section === "calendar" && <CalendarSettings />}
+            {section === "general" && (
+              <>
+                <General />
+                <PopOut />
+              </>
+            )}
+            {section === "media" && <Media />}
+            {section === "notifications" && <Notifications />}
+            {section === "accessibility" && <AccessibilitySection />}
+            {section === "office" && <OfficeSection />}
+            {section === "plan" && <PlanSection />}
+          </div>
+        </div>
+      </section>
+    </Modal>
   );
 }
 
-function subscribeHash(listener: () => void) {
-  window.addEventListener("hashchange", listener);
-  return () => window.removeEventListener("hashchange", listener);
-}
-
-/** A group of settings on one card, the way every settings page reads. */
+/**
+ * A group of settings: its name above, then its rows on a card of their own,
+ * a hairline between each.
+ */
 export function Group({ title, note, action, children }: { title?: string; note?: ReactNode; action?: ReactNode; children: ReactNode }) {
   return (
-    <section className="mb-8">
-      {/* Untitled, it's the page's own: the page's name over it says what it is. */}
+    <section className="mt-7 first:mt-0">
       {(title || note || action) && (
-        <div className="mb-3 flex items-end justify-between gap-3">
+        <div className="mb-2 flex items-end justify-between gap-3 px-1">
           <div className="min-w-0">
             {title && <h3 className="text-[13px] font-semibold text-foreground">{title}</h3>}
             {note && <p className="mt-0.5 text-[12.5px] text-muted-foreground">{note}</p>}
@@ -184,10 +199,7 @@ export function Group({ title, note, action, children }: { title?: string; note?
           {action}
         </div>
       )}
-      {/* Inside a place's panel it sits in; on Home's ground the frame raises it into a panel of its own. */}
-      <div className="divide-y divide-border rounded-2xl border border-border bg-[var(--group-bg,var(--ui-background))] shadow-[var(--group-shadow,none)] [--face-ring:var(--group-bg,var(--ui-background))]">
-        {children}
-      </div>
+      <div className="flex flex-col divide-y divide-border overflow-hidden rounded-[14px] border border-border bg-card [--row-x:16px]">{children}</div>
     </section>
   );
 }
@@ -199,17 +211,17 @@ export function Row({
   icon,
 }: {
   title: string;
-  description?: string;
+  description?: ReactNode;
   control: ReactNode;
   /** A mark for what the row is (another app's icon, say), before its title. */
   icon?: ReactNode;
 }) {
   return (
-    <div className="flex items-center gap-4 px-4 py-3.5">
+    <div className="flex min-h-[56px] items-center gap-4 px-(--row-x) py-3">
       {icon && <span className="-me-1 flex size-8 shrink-0 items-center justify-center">{icon}</span>}
       <div className="min-w-0 flex-1">
         <p className="text-[13.5px] font-medium text-foreground">{title}</p>
-        {description && <p className="mt-0.5 text-[12.5px] leading-relaxed text-muted-foreground">{description}</p>}
+        {description && <p className="mt-0.5 text-[12.5px] text-muted-foreground">{description}</p>}
       </div>
       <div className="shrink-0">{control}</div>
     </div>
@@ -250,16 +262,15 @@ export function General() {
   ];
   return (
     <Group>
-      <div className="px-4 py-3.5">
+      <div className="px-(--row-x) py-3.5">
         <p className="text-[13.5px] font-medium text-foreground">{ts("theme")}</p>
-        <p className="mt-0.5 text-[12.5px] text-muted-foreground">{t("themeNote")}</p>
         <div className="mt-3 grid grid-cols-3 gap-2">
           {themes.map((one) => (
             <button
               key={one.value}
               type="button"
               aria-pressed={theme === one.value}
-              onClick={() => setTheme(one.value)}
+              onClick={() => setTheme(one.value, "settings")}
               className={cn(
                 "group overflow-hidden rounded-xl border text-start transition-colors",
                 theme === one.value ? "border-foreground/40 ring-1 ring-foreground/20" : "border-border hover:border-border-strong",
@@ -276,12 +287,14 @@ export function General() {
       </div>
       <Row
         title={t("languageTitle")}
-        description={t("languageNote")}
         control={
           <div className="w-44">
             <Select
               value={locale}
-              onValueChange={(code) => router.replace(`${pathname}${window.location.search}`, { locale: code as Locale })}
+              onValueChange={(code) => {
+                track("language_changed", { from: locale, to: code, where: "settings" });
+                router.replace(`${pathname}${window.location.search}`, { locale: code as Locale });
+              }}
             >
               <SelectTrigger className="h-9 bg-card text-[13px]">
                 <SelectValue />
@@ -310,7 +323,7 @@ function PopOut() {
   const supported = useSyncExternalStore(noChange, () => pip.supported, () => false);
   if (!supported) return null;
   return (
-    <Group title={t("popOut")}>
+    <Group>
       <Toggle pref="popOutInCalls" title={t("popOutInCalls")} description={t("popOutInCallsNote")} />
     </Group>
   );
@@ -389,6 +402,7 @@ function Media() {
     else setVideo(value);
     const next = { ...savedDevices(), [kind]: value === DEFAULT ? undefined : value };
     saveDevices(next);
+    track("device_changed", { kind: kind === "audio" ? "microphone" : "camera", picked: value === DEFAULT ? "default" : "other" });
   };
 
   const device = (kind: "audio" | "video", value: string, list: Device[], label: string) => (
@@ -411,22 +425,17 @@ function Media() {
 
   return (
     <>
-      <Group title={t("devices")} note={t("devicesNote")}>
+      <Group title={t("devices")}>
         <Row title={t("microphone")} control={device("audio", audio, microphones, t("microphone"))} />
         <Row title={t("camera")} control={device("video", video, cameras, t("camera"))} />
       </Group>
-      <Group title={t("voice")} note={t("voiceNote")}>
-        <Toggle pref="noiseSuppression" title={t("noiseSuppression")} description={t("noiseSuppressionNote")} />
-        <Toggle pref="echoCancellation" title={t("echoCancellation")} description={t("echoCancellationNote")} />
+      <Group title={t("voice")}>
+        <Toggle pref="noiseSuppression" title={t("noiseSuppression")} />
+        <Toggle pref="echoCancellation" title={t("echoCancellation")} />
       </Group>
       <Group title={t("video")}>
         <Toggle pref="mirrorVideo" title={t("mirror")} description={t("mirrorNote")} />
       </Group>
-      <p className="flex items-center gap-2 text-[12px] text-faint">
-        <Mic className="size-3.5" />
-        <Video className="size-3.5" />
-        {t("mediaLocal")}
-      </p>
     </>
   );
 }
@@ -437,12 +446,12 @@ function Notifications() {
     <>
       <Desktop />
       <Group title={t("sounds")}>
-        <Toggle pref="messageSound" title={t("messageSound")} description={t("messageSoundNote")} />
-        <Toggle pref="joinSound" title={t("joinSound")} description={t("joinSoundNote")} />
+        <Toggle pref="messageSound" title={t("messageSound")} />
+        <Toggle pref="joinSound" title={t("joinSound")} />
       </Group>
       <Group title={t("onTheFloor")}>
         <Toggle pref="nudges" title={t("nudges")} description={t("nudgesNote")} />
-        {isChristmas() && <Toggle pref="snow" title={t("snow")} description={t("snowNote")} />}
+        {isChristmas() && <Toggle pref="snow" title={t("snow")} />}
       </Group>
     </>
   );
@@ -460,7 +469,7 @@ function Desktop() {
   if (permission === "unsupported") return null;
   const title = t("desktopNotifications");
   return (
-    <Group title={t("desktop")}>
+    <Group>
       <Row
         title={title}
         description={permission === "denied" ? t("desktopBlocked") : t("desktopNote")}
@@ -482,10 +491,8 @@ function AccessibilitySection() {
   const t = useTranslations("settings");
   return (
     <>
-      <Group title={t("motion")}>
-        <Toggle pref="reduceMotion" title={t("reduceMotion")} description={t("reduceMotionNote")} />
-      </Group>
-      <Group title={t("performance")}>
+      <Group>
+        <Toggle pref="reduceMotion" title={t("reduceMotion")} />
         <Toggle pref="batterySaver" title={t("batterySaver")} description={t("batterySaverNote")} />
       </Group>
     </>
@@ -534,19 +541,17 @@ function OfficeSection() {
             if (!admin || !renamed) return;
             run(async () => {
               await api.renameOffice(office.id, name.trim());
+              track("office_renamed");
               await refresh();
             });
           }}
         >
-          <div className="flex flex-col gap-2 px-4 py-3.5 sm:flex-row sm:items-center sm:gap-4">
-            <div className="flex min-w-0 flex-1 items-center gap-3">
-              <Face seed={office.id} size={36} square />
-              <div className="min-w-0">
-                <label htmlFor="office-name" className="text-[13.5px] font-medium text-foreground">
-                  {t("name")}
-                </label>
-                {!admin && <p className="mt-0.5 text-[12.5px] leading-relaxed text-muted-foreground">{t("nameAdminsOnly")}</p>}
-              </div>
+          <div className="flex flex-col gap-2 px-(--row-x) py-3.5 sm:flex-row sm:items-center sm:gap-4">
+            <div className="min-w-0 flex-1">
+              <label htmlFor="office-name" className="text-[13.5px] font-medium text-foreground">
+                {t("name")}
+              </label>
+              {!admin && <p className="mt-0.5 text-[12.5px] text-muted-foreground">{t("nameAdminsOnly")}</p>}
             </div>
             <input
               id="office-name"
@@ -557,8 +562,8 @@ function OfficeSection() {
               className="h-9 w-full rounded-lg border border-border bg-card px-3 text-[16px] text-foreground outline-none transition-[border-color,box-shadow] focus:border-foreground/35 focus:ring-4 focus:ring-foreground/[0.06] disabled:opacity-60 sm:w-64 sm:text-[13.5px]"
             />
           </div>
-          {admin && (
-            <div className="flex items-center justify-end gap-3 border-t border-border px-4 py-3">
+          {admin && (renamed || error) && (
+            <div className="flex items-center justify-end gap-3 px-(--row-x) pb-3">
               {error && <p className="me-auto text-[12.5px] text-destructive">{error}</p>}
               <Button type="submit" size="sm" disabled={busy || !renamed} className="h-8 px-4 text-[13px]">
                 {tc("save")}
@@ -579,7 +584,7 @@ function OfficeSection() {
 
       {/* Who it belongs to, and the way out: handing it on, then leaving or closing it, each asking first. */}
       <Group>
-        {owner && others.length > 0 && <HandOver officeId={office.id} officeName={office.name} paid={office.plan !== "free"} members={others} />}
+        {owner && others.length > 0 && <HandOver officeId={office.id} officeName={office.name} members={others} />}
         <LeaveOrClose officeId={office.id} officeName={office.name} owner={owner} userId={user.id} />
       </Group>
     </>
@@ -608,12 +613,10 @@ function OfficeLine() {
 function HandOver({
   officeId,
   officeName,
-  paid,
   members,
 }: {
   officeId: string;
   officeName: string;
-  paid: boolean;
   members: Array<{ id: string; displayName: string }>;
 }) {
   const t = useTranslations("office.settings");
@@ -631,6 +634,7 @@ function HandOver({
     setError(null);
     try {
       await api.handOver(officeId, picked.id);
+      track("office_handed_over");
       await refresh();
       setAsking(false);
       setTo("");
@@ -643,10 +647,10 @@ function HandOver({
 
   return (
     <>
-      <div className="flex flex-col gap-3 px-4 py-3.5 sm:flex-row sm:items-center sm:gap-4">
+      <div className="flex flex-col gap-3 px-(--row-x) py-3.5 sm:flex-row sm:items-center sm:gap-4">
         <div className="min-w-0 flex-1">
           <p className="text-[13.5px] font-medium text-foreground">{t("handOver")}</p>
-          <p className="mt-0.5 text-[12.5px] leading-relaxed text-muted-foreground">{paid ? `${t("handOverNote")} ${t("handOverBilling")}` : t("handOverNote")}</p>
+          <p className="mt-0.5 text-[12.5px] text-muted-foreground">{t("handOverNote")}</p>
         </div>
         <div className="flex shrink-0 items-center gap-2">
           <Select value={to} onValueChange={setTo}>
@@ -719,6 +723,7 @@ function LeaveOrClose({ officeId, officeName, owner, userId }: { officeId: strin
     try {
       if (owner) await api.closeOffice(officeId);
       else await api.removeMember(officeId, userId);
+      track(owner ? "office_closed" : "office_left", { from: "settings" });
       router.replace(leftPath(officeId));
     } catch (problem) {
       // A paid plan is cancelled first, on purpose, from the plan section (docs/pricing.md).
@@ -732,7 +737,6 @@ function LeaveOrClose({ officeId, officeName, owner, userId }: { officeId: strin
     <>
       <Row
         title={owner ? t("close") : t("leave")}
-        description={owner ? t("closeSure") : t("leaveSure")}
         control={
           <Button variant="secondary" size="sm" onClick={() => setAsking(true)} className="h-8 px-3.5 text-[13px] text-destructive">
             {owner ? tc("close") : t("leaveButton")}
@@ -812,6 +816,7 @@ function InvitePolicyRow({
     setError(null);
     try {
       await api.updateOffice(officeId, { domainJoin: next });
+      track("office_domain_join_changed", { to: next });
       await refresh();
     } catch (problem) {
       setAccess(before);
@@ -825,6 +830,7 @@ function InvitePolicyRow({
     setError(null);
     try {
       await api.updateOffice(officeId, { invitePolicy: next });
+      track("office_invite_policy_changed", { to: next });
       await refresh();
     } catch (problem) {
       setValue(before);
@@ -836,7 +842,6 @@ function InvitePolicyRow({
     <Group title={t("inviting")}>
       <Row
         title={t("whoInvites")}
-        description={value === "admins" ? t("whoInvitesAdmins") : t("whoInvitesEveryone")}
         control={
           <div className="w-44">
             <Select value={value} onValueChange={(next) => void change(next as InvitePolicy)}>
@@ -854,7 +859,6 @@ function InvitePolicyRow({
       {domain && (
         <Row
           title={t("domainJoin", { domain })}
-          description={access === "open" ? t("domainOpenNote", { domain }) : access === "ask" ? t("domainAskNote") : t("domainOffNote")}
           control={
             <div className="w-44">
               <Select value={access} onValueChange={(next) => void changeAccess(next as DomainAccess)}>
@@ -871,7 +875,7 @@ function InvitePolicyRow({
           }
         />
       )}
-      {error && <p className="px-4 pb-3 text-[12.5px] text-destructive">{error}</p>}
+      {error && <p className="px-(--row-x) pb-3 text-[12.5px] text-destructive">{error}</p>}
     </Group>
   );
 }

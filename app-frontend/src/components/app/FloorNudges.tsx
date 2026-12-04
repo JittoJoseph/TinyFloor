@@ -201,8 +201,8 @@ export function FloorNudges({ chatPath }: { chatPath: (channel: string) => strin
 
   // Waving or poking back shows it was done, then goes on its own, even while the stack is held.
   const answer = (nudge: Hello) => {
-    if (nudge.kind === "poke") pokeAt(nudge.person);
-    else waveAt(nudge.person);
+    if (nudge.kind === "poke") pokeAt(nudge.person, "nudge");
+    else waveAt(nudge.person, "nudge");
     setNudges((all) => all.map((one) => (one.id === nudge.id ? { ...nudge, done: true } : one)));
     const clock = clocks.current.get(nudge.id);
     if (clock?.timer) window.clearTimeout(clock.timer);

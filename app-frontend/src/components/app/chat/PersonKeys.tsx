@@ -27,7 +27,7 @@ export function PersonKeys({ id, name, from, rule = true }: { id: string; name: 
   if (!free) return null;
   return (
     <>
-      <Gesture className={KEY} label={t("wave")} onSend={() => waveAt(id)}>
+      <Gesture className={KEY} label={t("wave")} onSend={() => waveAt(id, "chat")}>
         <span className={cn(EMOJI, "text-[15px]")}>👋</span>
       </Gesture>
       {canTalk && (

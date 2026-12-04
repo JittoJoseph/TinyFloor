@@ -35,6 +35,7 @@ import { Menu, MenuHeader, MenuItem } from "@/components/ui/Menu";
 import { Chip } from "@/components/ui/Empty";
 import { SPRING_LAYOUT } from "@/lib/ease";
 import { cn } from "web-shared/lib/utils";
+import { track } from "web-shared/lib/analytics";
 import { ShellView } from "./AppShell";
 import { PresenceDock } from "./PresenceDock";
 import { NotifyCard } from "./chat/NotifyCard";
@@ -44,9 +45,7 @@ import { ConversationPane } from "./chat/ConversationPane";
 import { KEY, PersonKeys } from "./chat/PersonKeys";
 import { openFloorChatOnFloor } from "@/lib/floorChat";
 import { focusComposer } from "./chat/Composer";
-import { HelpTicket } from "./HelpTicket";
-import { Logo } from "web-shared/components/app/Logo";
-import { help, SUPPORT_CHANNEL, useHelp } from "@/lib/help";
+import { help, SUPPORT_CHANNEL } from "@/lib/help";
 import { conversationToOpen, jumpTo, rememberConversation, takeJump } from "@/lib/chatMemory";
 import { useWide } from "@/lib/hooks/use-wide";
 import { hoursAhead, timeIn } from "@/lib/timeZone";
@@ -60,13 +59,12 @@ import { AvatarOf, FacesCount } from "@/components/character/Avatar";
  * office and in the lobby. Anyone can edit and unsend what they said. In the
  * lobby direct messages last only while both of you are there, and what only
  * an office can do (making channels, images) is all here and asks for an office.
- * A ticket with the TinyFloor team, while one is open, sits at the very bottom.
+ * The conversation with the TinyFloor team isn't here: it has its own panel.
  * Coming back to Chat opens the conversation you were last in, not #general.
  */
 export function ChatView({ channel }: { channel?: string }) {
   const t = useTranslations("chat");
   const ts = useTranslations("shell");
-  const th = useTranslations("help");
   const router = useRouter();
   const place = usePlace();
   const lobby = place.kind === "lobby";
@@ -96,7 +94,6 @@ export function ChatView({ channel }: { channel?: string }) {
   );
   const open = channel ?? remembered ?? GENERAL_CHANNEL;
   const support = open === SUPPORT_CHANNEL;
-  const { ticket } = useHelp();
   const people = place.people;
   const personById = useMemo(() => new Map(people.map((one) => [one.id, one])), [people]);
   const summary = state.channels.find((one) => one.id === open);
@@ -138,10 +135,12 @@ export function ChatView({ channel }: { channel?: string }) {
   useEffect(() => {
     if (!support && state.ready) chat.warm(open);
   }, [support, state.ready, open]);
-  // The conversation with the team, as Chat opens; after that, the chat socket says when it changes (help_changed).
+  // An old link to the conversation with the team: its panel, over Chat.
   useEffect(() => {
-    void help.refresh(true);
-  }, []);
+    if (!support) return;
+    help.open("chat");
+    router.replace(place.paths.chat());
+  }, [support, router, place.paths]);
   // A direct message's address with someone missing from it goes nowhere: back to the start.
   const broken = isDm(open) && !pair;
   useEffect(() => {
@@ -183,13 +182,18 @@ export function ChatView({ channel }: { channel?: string }) {
     />
   );
 
+  /** Jump to, used: which kind of row (channel, dm, floor, people, a found message). */
+  const picked = (kind: string, then: () => void) => {
+    track("chat_jump_used", { kind });
+    then();
+  };
   const items: CommandItem[] = [
     ...channels.map((one) => ({
       id: one.id,
       label: `#${one.name}`,
       group: t("channels"),
       icon: Hash,
-      onSelect: () => go(one.id),
+      onSelect: () => picked("channel", () => go(one.id)),
     })),
     ...dms.map(({ person }) => ({
       id: person.id,
@@ -197,21 +201,21 @@ export function ChatView({ channel }: { channel?: string }) {
       group: t("directMessages"),
       keywords: [person.email ?? ""],
       visual: <AvatarOf id={person.id} size={18} presence={presenceOf(person.id)} />,
-      onSelect: () => message(person.id),
+      onSelect: () => picked("dm", () => message(person.id)),
     })),
     {
       id: "go-floor",
       label: ts("backToFloor"),
       group: t("actions"),
       icon: MapIcon,
-      onSelect: () => router.push(place.paths.floor),
+      onSelect: () => picked("floor", () => router.push(place.paths.floor)),
     },
     {
       id: "go-people",
       label: t("invitePeople"),
       group: t("actions"),
       icon: UserPlus,
-      onSelect: () => router.push(place.paths.people),
+      onSelect: () => picked("people", () => router.push(place.paths.people)),
     },
   ];
 
@@ -231,6 +235,7 @@ export function ChatView({ channel }: { channel?: string }) {
             group: t("messages"),
             visual: <AvatarOf id={message.author} size={28} />,
             onSelect: () => {
+              track("chat_jump_used", { kind: "message" });
               if (message.channel === open) setTarget({ channel: open, seq: message.seq });
               else {
                 jumpTo(message.channel, message.seq);
@@ -270,7 +275,10 @@ export function ChatView({ channel }: { channel?: string }) {
           <div className="px-3 pb-2">
             <button
               type="button"
-              onClick={() => setJump(true)}
+              onClick={() => {
+                if (!jump) track("chat_jump_opened");
+                setJump(true);
+              }}
               className="flex h-9 w-full cursor-pointer items-center gap-2 squircle rounded-[14px] border border-border bg-card px-3 text-[13px] text-muted-foreground transition-colors hover:border-border-strong hover:text-foreground"
             >
               <Search className="size-4" />
@@ -336,13 +344,13 @@ export function ChatView({ channel }: { channel?: string }) {
                 </button>
               )}
               {dms.length === 0 ? (
-                <div className="mx-1 mt-1 squircle rounded-[16px] border border-dashed border-border-strong p-3">
-                  <p className="text-[12.5px] leading-relaxed text-muted-foreground">
+                <div className="mx-1 mt-1 rounded-[12px] border border-border bg-foreground/[0.02] p-3">
+                  <p className="text-[12.5px] leading-snug text-muted-foreground">
                     {lobby ? t("lobbyAlone") : t("aloneHere")}
                   </p>
                   <Link
                     href={place.paths.people}
-                    className="mt-2.5 inline-flex h-8 items-center gap-1.5 squircle rounded-[11px] bg-foreground px-3 text-[12.5px] font-medium text-background"
+                    className="mt-2.5 inline-flex h-8 items-center gap-1.5 rounded-[8px] bg-foreground px-3 text-[12.5px] font-medium text-background transition-opacity hover:opacity-90"
                   >
                     <UserPlus className="size-3.5" />
                     {t("invitePeople")}
@@ -359,24 +367,15 @@ export function ChatView({ channel }: { channel?: string }) {
             </Section>
           </nav>
 
-          {/* The conversation with the TinyFloor team, always there, out of the way at the very bottom. */}
-          <div className="shrink-0 border-t border-border px-2 py-2">
-            <Row
-              href={place.paths.chat(SUPPORT_CHANNEL)}
-              active={support}
-              unread={ticket?.unread ?? 0}
-              count={ticket?.unread ?? 0}
-              icon={<Logo size={18} />}
-              label={th("support")}
-            />
-          </div>
-
-          {!lobby && (dms.length > 0 || ticket) && <NotifyCard />}
+          {!lobby && dms.length > 0 && <NotifyCard />}
           <PresenceDock place={place.name} settingsHref={place.paths.settings} />
           <CommandPalette
             items={items}
             open={jump}
-            onOpenChange={setJump}
+            onOpenChange={(next) => {
+              if (next && !jump) track("chat_jump_opened");
+              setJump(next);
+            }}
             placeholder={t("jumpTo")}
             emptyMessage={t("noMatch")}
             onQueryChange={setQuery}
@@ -387,9 +386,7 @@ export function ChatView({ channel }: { channel?: string }) {
         </>
       }
     >
-      {support ? (
-        <HelpTicket />
-      ) : (
+      {support ? null : (
       <div className="relative flex min-h-0 flex-1 flex-col">
         <header className="flex h-14 shrink-0 items-center gap-2 border-b border-border px-3 sm:px-5">
           <IconButton

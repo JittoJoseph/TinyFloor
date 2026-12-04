@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ChevronLeft, ChevronRight, Dice, Undo, X } from "web-shared/components/ui/icons";
@@ -99,6 +99,12 @@ export function Creator({ onClose }: { onClose: () => void }) {
   const [ready, setReady] = useState(false);
   const look = lookFrom(character);
   const onStage = trying ?? character;
+  // Told once, as it closes (look_closed): whether it was kept, and how much was tried. Never the look.
+  const visit = useRef({ saved: false, changes: 0, undos: 0, tabs: new Set<string>(["characters"]) });
+  useEffect(() => {
+    const now = visit.current;
+    return () => track("look_closed", { saved: now.saved, changes: now.changes, undos: now.undos, tabs: now.tabs.size, tabs_seen: [...now.tabs].join(",") });
+  }, []);
 
   useEffect(() => {
     const later = window.setTimeout(() => setReady(true), reduce ? 0 : 200);
@@ -108,12 +114,14 @@ export function Creator({ onClose }: { onClose: () => void }) {
   /** A change, kept so Undo can take it back. */
   const setCharacter = (next: string) => {
     if (next === character) return;
+    visit.current.changes += 1;
     setHistory((past) => [...past, character].slice(-HISTORY));
     setCharacterNow(next);
   };
   const undo = () => {
     const previous = history[history.length - 1];
     if (previous === undefined) return;
+    visit.current.undos += 1;
     setHistory((past) => past.slice(0, -1));
     setCharacterNow(previous);
   };
@@ -134,6 +142,7 @@ export function Creator({ onClose }: { onClose: () => void }) {
       if (user) saveIdentity({ name: user.displayName, character });
       changeLookOnFloor(character);
       track("look_saved", { preset: isPreset(character) });
+      visit.current.saved = true;
       did("look");
       onClose();
     } catch (err) {
@@ -145,39 +154,21 @@ export function Creator({ onClose }: { onClose: () => void }) {
 
   return (
     <div className={cn("flex flex-col sm:flex-row", CREATOR_HEIGHT)}>
-      {/* The stage: you in a corner of a room, and what you do to yourself there. */}
-      <div className="relative shrink-0 overflow-hidden [--stage-width:128px] max-sm:h-[40%] sm:w-[44%] sm:[--stage-width:160px]">
+      {/* The stage: you in a corner of a room, turning and walking. */}
+      <div className="relative shrink-0 overflow-hidden [--stage-width:96px] max-sm:h-[38%] sm:w-[40%] sm:[--stage-width:128px]">
         <Room />
         <span
           aria-hidden
-          className="absolute bottom-[22%] left-1/2 h-4 w-20 -translate-x-1/2 translate-y-1/2 rounded-[100%] bg-black/25 blur-[3px] sm:w-24"
+          className="absolute bottom-[26%] left-1/2 h-3 w-16 -translate-x-1/2 translate-y-1/2 rounded-[100%] bg-black/20 blur-[3px] sm:w-20"
         />
         <PixelAvatar
           character={onStage}
           direction={TURN[facing]}
           running={walking}
           width={STAGE_WIDTH}
-          style={{ left: "50%", top: "78%" }}
+          style={{ left: "50%", top: "74%" }}
         />
-
-        <StageButton label={tc("close")} onClick={onClose} className="absolute start-3 top-3">
-          <X className="size-4" />
-        </StageButton>
-        <div className="absolute end-3 top-3 flex gap-1.5">
-          <StageButton label={t("undo")} onClick={undo} disabled={!history.length}>
-            <Undo className="size-4" />
-          </StageButton>
-          <StageButton
-            label={t("randomize")}
-            onClick={() => {
-              setCharacter(lookString(randomLook()));
-              track("look_randomized");
-            }}
-          >
-            <Dice className="size-4" />
-          </StageButton>
-        </div>
-        <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-0.5 rounded-full border border-border bg-card/90 p-1 shadow-float backdrop-blur-md">
+        <div className="absolute bottom-4 left-1/2 flex -translate-x-1/2 items-center gap-0.5 rounded-full border border-border bg-card/90 p-1 shadow-float backdrop-blur-md">
           <PillButton label={t("turnLeft")} onClick={() => turn(1)}>
             <ChevronLeft className="size-4 rtl:rotate-180" />
           </PillButton>
@@ -198,21 +189,33 @@ export function Creator({ onClose }: { onClose: () => void }) {
         </div>
       </div>
 
-      {/* The choices. */}
-      <div className="flex min-h-0 flex-1 flex-col border-border sm:border-s">
-        <div className="flex h-14 shrink-0 items-center gap-2 border-b border-border ps-2 pe-3 sm:gap-3 sm:ps-3">
+      {/* The choices, with what to do about them underneath. */}
+      <div className="flex min-h-0 flex-1 flex-col border-border bg-card sm:border-s">
+        <div className="flex h-14 shrink-0 items-center gap-2 border-b border-border ps-3 pe-2.5 sm:ps-4">
           <nav role="tablist" aria-label={t("title")} className="flex min-w-0 flex-1 gap-0.5 overflow-x-auto [scrollbar-width:none]">
             {CATEGORIES.map((key) => (
-              <Tab key={key} active={category === key} onClick={() => setCategory(key)} reduce={reduce}>
+              <Tab
+                key={key}
+                active={category === key}
+                onClick={() => {
+                  visit.current.tabs.add(key);
+                  setCategory(key);
+                }}
+                reduce={reduce}
+              >
                 {t(`tabs.${key}`)}
               </Tab>
             ))}
           </nav>
-          <Button type="button" size="sm" disabled={busy} onClick={save} className="h-9 shrink-0 px-3.5 text-[13px] sm:px-4">
-            {t("save")}
-          </Button>
+          <button
+            type="button"
+            aria-label={tc("close")}
+            onClick={onClose}
+            className="flex size-8 shrink-0 items-center justify-center rounded-[9px] text-muted-foreground outline-none transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/60 [&_svg]:size-[18px]"
+          >
+            <X />
+          </button>
         </div>
-        {error && <p className="border-b border-border px-4 py-2 text-[12.5px] text-destructive">{error}</p>}
 
         <div className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain">
           {ready && (
@@ -263,7 +266,7 @@ export function Creator({ onClose }: { onClose: () => void }) {
                 {category === "extras" && (
                   <>
                     {/* One extra at a time, picked here. */}
-                    <div className="-mx-1 flex flex-wrap gap-1.5">
+                    <div className="flex flex-wrap gap-1.5">
                       {EXTRAS.map((part) => (
                         <Chip key={part} active={extra === part} onClick={() => setExtra(part)} worn={!!look[part]}>
                           {t(`parts.${part}`)}
@@ -276,6 +279,26 @@ export function Creator({ onClose }: { onClose: () => void }) {
               </motion.div>
             </AnimatePresence>
           )}
+        </div>
+
+        <div className="flex shrink-0 items-center gap-1 border-t border-border px-3 py-3 sm:px-4">
+          <FooterButton onClick={undo} disabled={!history.length}>
+            <Undo />
+            {t("undo")}
+          </FooterButton>
+          <FooterButton
+            onClick={() => {
+              setCharacter(lookString(randomLook()));
+              track("look_randomized");
+            }}
+          >
+            <Dice />
+            {t("randomize")}
+          </FooterButton>
+          {error && <p className="min-w-0 flex-1 truncate px-2 text-end text-[12.5px] text-destructive">{error}</p>}
+          <Button type="button" size="sm" disabled={busy} onClick={save} className="ms-auto h-9 shrink-0 px-5 text-[13px]">
+            {t("save")}
+          </Button>
         </div>
       </div>
     </div>
@@ -305,23 +328,18 @@ function Room() {
       {/* The skirting board where wall meets floor. */}
       <span className="absolute inset-x-0 top-[58%] h-2.5 -translate-y-full border-b border-[color-mix(in_oklab,var(--ui-foreground)_14%,transparent)] bg-[color-mix(in_oklab,var(--ui-muted)_70%,var(--ui-foreground)_10%)]" />
       {/* A round rug where you stand. */}
-      <span className="absolute bottom-[22%] left-1/2 h-12 w-56 -translate-x-1/2 translate-y-1/2 rounded-[100%] bg-[color-mix(in_oklab,var(--ui-card)_55%,var(--ui-muted))] shadow-[inset_0_0_0_6px_color-mix(in_oklab,var(--ui-foreground)_7%,transparent),0_1px_0_color-mix(in_oklab,var(--ui-foreground)_10%,transparent)]" />
+      <span className="absolute bottom-[26%] left-1/2 h-10 w-44 -translate-x-1/2 translate-y-1/2 rounded-[100%] bg-[color-mix(in_oklab,var(--ui-card)_55%,var(--ui-muted))] shadow-[inset_0_0_0_6px_color-mix(in_oklab,var(--ui-foreground)_7%,transparent),0_1px_0_color-mix(in_oklab,var(--ui-foreground)_10%,transparent)]" />
     </span>
   );
 }
 
-function StageButton({ label, onClick, disabled, className, children }: { label: string; onClick: () => void; disabled?: boolean; className?: string; children: ReactNode }) {
+function FooterButton({ onClick, disabled, children }: { onClick: () => void; disabled?: boolean; children: ReactNode }) {
   return (
     <button
       type="button"
-      aria-label={label}
-      title={label}
       onClick={onClick}
       disabled={disabled}
-      className={cn(
-        "flex size-9 items-center justify-center rounded-full border border-border bg-card/90 text-foreground shadow-float backdrop-blur-md transition-[background-color,transform,opacity] duration-150 hover:bg-card active:scale-90 disabled:pointer-events-none disabled:opacity-40",
-        className,
-      )}
+      className="flex h-9 shrink-0 items-center gap-1.5 rounded-[10px] px-2.5 text-[13px] font-medium text-foreground outline-none transition-[background-color,opacity] duration-150 hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring/60 disabled:pointer-events-none disabled:opacity-35 [&_svg]:size-4 [&_svg]:text-muted-foreground"
     >
       {children}
     </button>

@@ -67,7 +67,7 @@
     "signOut": "Log ud",
     "switchOffice": "Skift kontor",
     "membersOf": "{used} af {seats} medlemmer",
-    "switchTo": "Dine andre kontorer",
+    "switchTo": "Andre kontorer",
     "newOffice": "Nyt kontor",
     "reply": "Svar",
     "backToFloor": "Tilbage til gulvet",
@@ -108,7 +108,22 @@
     "send": "Send",
     "voiceMessage": "Stemmebesked",
     "photos": "{count, plural, one {Billede} other {# billeder}}",
-    "files": "{count, plural, one {Fil} other {# filer}}"
+    "files": "{count, plural, one {Fil} other {# filer}}",
+    "apps": {
+      "add": "Tilføj apps",
+      "title": "Apps",
+      "note": "Føj værktøjer til sidebjælken",
+      "calendar": {
+        "title": "Kalender",
+        "note": "Din uge, og hvornår kolleger er optaget"
+      },
+      "addOne": "Tilføj",
+      "added": "Tilføjet",
+      "remove": "Fjern",
+      "missing": "Mangler du en app?",
+      "missingNote": "Fortæl os, hvad dit team bruger",
+      "request": "Anmod"
+    }
   },
   "home": {
     "nav": {

@@ -1,11 +1,10 @@
 "use client";
 
-import { HelpCircle, ICON_STROKE } from "web-shared/components/ui/icons";
+import { HelpChat, ICON_STROKE } from "web-shared/components/ui/icons";
 import {
   cloneElement,
   createContext,
   isValidElement,
-  useCallback,
   useContext,
   useEffect,
   useId,
@@ -13,7 +12,7 @@ import {
   type ReactElement,
   type ReactNode,
 } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/lib/i18n/navigation";
 import { SPRING_LAYOUT } from "@/lib/ease";
@@ -25,26 +24,13 @@ import { useDesktopSiteZoom } from "@/lib/hooks/use-desktop-site-zoom";
 import { help, useHelp } from "@/lib/help";
 import { setFloorShown } from "@/lib/floor";
 import { HelpSync } from "./HelpSync";
-
-/**
- * Whether the view on screen has a presence dock with you in it. When it does,
- * the rail leaves you out, so your own face is never shown twice side by side.
- */
-const DockContext = createContext<((shown: boolean) => void) | null>(null);
+import { HelpPanel } from "./HelpPanel";
+import { SettingsDialog } from "./SettingsView";
+import { settingsDialog, useSettingsDialog } from "@/lib/settingsDialog";
 
 /** The panel beside the rail, for a menu from the rail to open in its corner. */
 const FrameContext = createContext<HTMLElement | null>(null);
 export const useShellFrame = () => useContext(FrameContext);
-
-/** Called by the presence dock: while it is mounted, it holds you. */
-export function useDockHoldsYou() {
-  const report = useContext(DockContext);
-  useEffect(() => {
-    if (!report) return;
-    report(true);
-    return () => report(false);
-  }, [report]);
-}
 
 export interface ShellDestination {
   key: string;
@@ -64,12 +50,14 @@ export interface ShellDestination {
  * A rail that never moves, and one panel filling the
  * rest: the floor, with whichever view you opened laid over it. The floor is
  * never unmounted, so your socket, call and position survive reading a message.
- * The way to the TinyFloor team sits quietly at the rail's foot (your menu,
- * on a phone).
+ * The way to the TinyFloor team and settings sit quietly at the rail's foot
+ * (your menu, on a phone). You aren't on the rail: on the floor the dock
+ * holds you, as it does under Chat.
  */
 export function AppShell({
   mark,
   destinations,
+  apps,
   settings,
   leave,
   you,
@@ -81,11 +69,13 @@ export function AppShell({
   /** The top of the rail: the office (a switcher) or the lobby. */
   mark: ReactNode;
   destinations: ShellDestination[];
-  /** Settings sit at the foot of the rail, above you; on a phone they are in your menu. */
-  settings?: ShellDestination;
+  /** After the places, on a wide screen: the way to add apps beside them. */
+  apps?: ReactNode;
+  /** Settings sit at the foot of the rail and open over the place; on a phone they are in your menu. */
+  settings?: { label: string; icon: ReactNode };
   /** The way out, above settings: back to your offices, or home for a guest. */
   leave?: { href: string; label: string };
-  /** The bottom of the rail: you, and your menu. */
+  /** You, and your menu: on a phone, at the end of the bottom bar. A wide screen has you in the floor's dock instead. */
   you: ReactNode;
   floor: ReactNode;
   /** A line across the top of the panel, part of it: the plan, when it changes something. */
@@ -96,9 +86,6 @@ export function AppShell({
 }) {
   useDesktopSiteZoom();
   const indicator = useId();
-  const reduce = useReducedMotion();
-  const [docks, setDocks] = useState(0);
-  const report = useCallback((shown: boolean) => setDocks((count) => count + (shown ? 1 : -1)), []);
   const [frame, setFrame] = useState<HTMLElement | null>(null);
   // A view laid over the floor hides it completely, so the floor stops drawing.
   const floorShown = destinations.find((one) => one.key === "floor")?.active ?? true;
@@ -107,7 +94,7 @@ export function AppShell({
     return () => setFloorShown(true);
   }, [floorShown]);
   return (
-    <DockContext.Provider value={report}>
+    <>
       <FrameContext.Provider value={frame}>
         <div className="fixed inset-0 flex flex-col bg-rail text-foreground md:flex-row [--face-ring:var(--ui-rail)]">
           <nav className="relative hidden w-[72px] shrink-0 flex-col items-center py-3 md:flex">
@@ -117,6 +104,7 @@ export function AppShell({
               {destinations.map((one) => (
                 <RailItem key={one.key} destination={one} indicator={indicator} />
               ))}
+              {apps}
             </div>
             <div className="mt-auto flex w-full flex-col items-center gap-2">
               {help && <HelpRailButton />}
@@ -127,21 +115,7 @@ export function AppShell({
                   quiet
                 />
               )}
-              {settings && <RailItem destination={settings} indicator={indicator} quiet />}
-              <AnimatePresence initial={false}>
-                {docks === 0 && (
-                  <motion.div
-                    key="you"
-                    initial={reduce ? false : { opacity: 0, scale: 0.6, height: 0 }}
-                    animate={{ opacity: 1, scale: 1, height: "auto" }}
-                    exit={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.6, height: 0 }}
-                    transition={SPRING_LAYOUT}
-                    className="pt-1"
-                  >
-                    {you}
-                  </motion.div>
-                )}
-              </AnimatePresence>
+              {settings && <SettingsRailButton label={settings.label} icon={settings.icon} />}
             </div>
           </nav>
 
@@ -166,7 +140,9 @@ export function AppShell({
         </div>
       </FrameContext.Provider>
       {help && <HelpSync />}
-    </DockContext.Provider>
+      {help && <HelpPanel />}
+      {settings && <SettingsDialog />}
+    </>
   );
 }
 
@@ -238,21 +214,57 @@ function RailItem({
   );
 }
 
-/** The way to the TinyFloor team, among the quiet things at the rail's foot: the conversation, in Chat. */
+/** The way to the TinyFloor team, at the rail's foot: opens the conversation beside the rail, with what's new from them. */
 function HelpRailButton() {
   const t = useTranslations("help");
-  // Lit while the conversation is on screen.
-  const here = useHelp().shown;
+  const { shown, ticket } = useHelp();
+  const unread = ticket?.unread ?? 0;
   return (
     <Tooltip content={t("title")} side="right" wrapperClassName="w-full">
-      <button type="button" aria-label={t("title")} onClick={() => help.open()} className="group relative flex w-full cursor-pointer flex-col items-center outline-none">
+      <button
+        type="button"
+        aria-label={t("title")}
+        aria-expanded={shown}
+        onClick={() => help.toggle("rail")}
+        className="group relative flex w-full cursor-pointer flex-col items-center outline-none"
+      >
         <span
           className={cn(
             "relative flex size-10 items-center justify-center rounded-[12px] transition-[background-color,color,transform] duration-150 group-focus-visible:ring-2 group-focus-visible:ring-ring group-active:scale-95",
-            here ? "bg-foreground/[0.08] text-foreground" : "text-muted-foreground group-hover:bg-foreground/[0.06] group-hover:text-foreground",
+            shown ? "bg-foreground/[0.08] text-foreground" : "text-muted-foreground group-hover:bg-foreground/[0.06] group-hover:text-foreground",
           )}
         >
-          <Icon icon={<HelpCircle />} active={here} />
+          <Icon icon={<HelpChat />} active={shown} />
+          {unread > 0 && (
+            <span className="absolute -end-1.5 -top-1.5 min-w-[18px] rounded-full bg-brand px-1 text-center text-[10px] font-semibold leading-[18px] text-brand-foreground tabular-nums ring-2 ring-rail">
+              {unread > 99 ? "99+" : unread}
+            </span>
+          )}
+        </span>
+      </button>
+    </Tooltip>
+  );
+}
+
+/** Settings, at the rail's foot: opens them over wherever you are, and stays lit while they're open. */
+function SettingsRailButton({ label, icon }: { label: string; icon: ReactNode }) {
+  const open = useSettingsDialog().open;
+  return (
+    <Tooltip content={label} side="right" wrapperClassName="w-full">
+      <button
+        type="button"
+        aria-label={label}
+        aria-haspopup="dialog"
+        onClick={() => settingsDialog.open(null, "rail")}
+        className="group relative flex w-full cursor-pointer flex-col items-center outline-none"
+      >
+        <span
+          className={cn(
+            "relative flex size-10 items-center justify-center rounded-[12px] transition-[background-color,color,transform] duration-150 group-focus-visible:ring-2 group-focus-visible:ring-ring group-active:scale-95",
+            open ? "bg-foreground/[0.08] text-foreground" : "text-muted-foreground group-hover:bg-foreground/[0.06] group-hover:text-foreground",
+          )}
+        >
+          <Icon icon={icon} active={open} />
         </span>
       </button>
     </Tooltip>

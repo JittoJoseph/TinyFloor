@@ -15,10 +15,9 @@ const STATUS_DOT: Record<string, string> = { available: "bg-ok", busy: "bg-destr
 
 /**
  * How your team sees you, wherever you set it (the floor's dock, and the
- * account menu of the presence strip under Chat and Settings): your status
- * in one press (a call sets its own), and your note, a row opening its
- * choices beneath it while the status steps aside. Music is the account
- * menu's (YouMenu).
+ * account menu of the presence strip under Chat): your status in one press
+ * (a call sets its own), and your note, a row opening its choices beneath it
+ * while the status steps aside. Music sits under it in both.
  */
 export function PresenceControls() {
   const t = useTranslations("shell");

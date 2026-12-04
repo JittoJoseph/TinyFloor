@@ -5,7 +5,6 @@ import { useLocale, useTranslations } from "next-intl";
 import { Zap } from "web-shared/components/ui/icons";
 import { motion, useReducedMotion } from "motion/react";
 import { useRouter } from "@/lib/i18n/navigation";
-import { useAuth } from "@/contexts/AuthContext";
 import { api, type Office, type PlanId } from "web-shared/lib/api";
 import { dollars, usePlans } from "web-shared/lib/billing";
 import { openCheckout, waitForPlan } from "@/lib/checkout";
@@ -17,12 +16,11 @@ import { InviteActions } from "./Invite";
 import { TeamOffices, useTeamOffices } from "./TeamOffices";
 import { forgetPendingOffice, pendingOffice } from "@/lib/pendingOffice";
 import { useErrorMessage } from "@/lib/useErrorMessage";
-import { LitFace } from "@/components/ui/LitFace";
+import { OfficeMark } from "./OfficeMark";
 import { PlanIncludes, paidPlan } from "@/components/billing/PlanCards";
-import { FloorScene } from "web-shared/components/floor/FloorScene";
 import { ActionButton } from "@/components/ui/Action";
-import { EntryHeader, EntryShell, pillInputClass } from "@/components/entry/EntryShell";
-import { DoorSteps, QuietChoice, StepDots, StepError, StepTitle } from "@/components/entry/DoorSteps";
+import { EntryHeader, EntryShell, inputClass } from "@/components/entry/EntryShell";
+import { DoorSteps, QuietChoice, StepError, StepTitle } from "@/components/entry/DoorSteps";
 import { posthogLog } from "@/lib/posthog-log";
 import { withPostHog } from "web-shared/lib/analytics";
 
@@ -65,7 +63,6 @@ export function CreateOfficeFlow() {
   const router = useRouter();
   const explain = useErrorMessage();
   const reduce = useReducedMotion();
-  const { user } = useAuth();
   const catalog = usePlans();
   // Colleagues with an office already: joining it beats making a second one for the same team.
   const team = useTeamOffices();
@@ -100,7 +97,6 @@ export function CreateOfficeFlow() {
   }, []);
 
   const typed = name.trim();
-  const steps: Step[] = selling && asked ? ["name", "plan"] : ["name", "invite"];
   const picked = paidPlan(catalog?.plans ?? []);
   const plan = "pro" as const;
   const free = catalog?.plans.find((one) => one.id === "free");
@@ -178,8 +174,8 @@ export function CreateOfficeFlow() {
       backHref={back}
       header={
         <EntryHeader
-          mark={<LitFace seed={typed.toLowerCase() || user?.id || "your-office"} size={48} phone={44} square />}
-          eyebrow={t("eyebrow")}
+          mark={<OfficeMark name={typed} size={56} />}
+          subtitle={step === "name" ? t("nameBody") : undefined}
           title={
             <motion.span
               key={typed ? "named" : "unnamed"}
@@ -190,7 +186,6 @@ export function CreateOfficeFlow() {
               {typed || t("untitled")}
             </motion.span>
           }
-          action={steps.length > 1 ? <StepDots at={steps.indexOf(step)} of={steps.length} /> : undefined}
         />
       }
     >
@@ -224,9 +219,8 @@ export function CreateOfficeFlow() {
         >
           {step === "name" && (
             <>
-              <StepTitle title={t("nameTitle")} body={t("nameBody")} />
               {team && !office && <TeamOffices team={team} label={tTeam("alreadyHas", { domain: team.domain })} className="mb-4" />}
-              <label htmlFor="office-name" className="sr-only">
+              <label htmlFor="office-name" className="mb-2 block text-[12.5px] font-medium text-muted-foreground">
                 {t("nameLabel")}
               </label>
               <input
@@ -237,24 +231,8 @@ export function CreateOfficeFlow() {
                 maxLength={48}
                 autoFocus
                 autoComplete="organization"
-                className={pillInputClass}
+                className={inputClass}
               />
-              {/* Their floor, with them already at a desk: what the name is for. A team's office takes its place,
-                  so the floor waits until it's known whether there is one, rather than showing and then going. */}
-              {!(team && !office) && (
-                <div className="relative mt-4 h-[6.5rem] overflow-hidden rounded-2xl sm:mt-5 sm:h-[8.5rem] border border-border" aria-hidden>
-                  {team !== undefined && (
-                    <FloorScene
-                      view={[18, 4.2, 16, 8]}
-                      sitting={
-                        user ? [{ character: user.character, chair: [20, 8], name: user.displayName.split(" ")[0], status: "available" }] : []
-                      }
-                      priority
-                      className="absolute inset-0"
-                    />
-                  )}
-                </div>
-              )}
             </>
           )}
 

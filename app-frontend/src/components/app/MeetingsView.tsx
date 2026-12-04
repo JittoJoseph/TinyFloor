@@ -17,6 +17,8 @@ import { MeetingUsageLine, VideoPausedNote } from "@/components/meetings/Meeting
 import { FreeToTalk, JoinPreview } from "@/components/meetings/BeforeJoining";
 import { YourDay } from "@/components/meetings/YourDay";
 import { usePlace } from "./place";
+import { useInvite } from "./Invite";
+import { useOfficeMaybe } from "./OfficeShell";
 
 /** Space between two pills, in pixels (gap-2). */
 const PILL_GAP = 8;
@@ -105,19 +107,21 @@ function Elapsed({ meeting }: { meeting: MeetingInfo }) {
 }
 
 /**
- * The office's own meeting, as Meet's "Ready to join?": its name, how long
- * it's been on and how many are in, who those are on one line, then the way
- * in, and beside it the way to a meeting of your own.
+ * The office's own meeting: its name, how long it's been on and how many are
+ * in, who those are on one line, then the way in, and beside it the way to a
+ * meeting of your own. Alone in the office, the way to bring someone in.
  */
 function JoinMain({ meeting, office, known, onNew }: { meeting: MeetingInfo; office: string; known: boolean; onNew: () => void }) {
   const t = useTranslations("meetings");
+  const ts = useTranslations("shell");
   const nameOf = useMeetingName();
+  const invite = useInvite();
+  const alone = (useOfficeMaybe()?.office.members ?? 0) <= 1;
   const live = meeting.members.length > 0;
 
   return (
     <section className="min-w-0 [--face-ring:var(--ui-card)]">
-      <p className="text-[13px] font-medium text-muted-foreground">{t("readyTitle")}</p>
-      <h1 className="mt-1.5 text-[28px] font-semibold leading-[1.15] tracking-[-0.02em] text-foreground">{nameOf(meeting, office)}</h1>
+      <h1 className="text-[28px] font-semibold leading-[1.15] tracking-[-0.02em] text-foreground">{nameOf(meeting, office)}</h1>
       <div className="mt-2.5 flex min-h-5 items-center gap-2 text-[13.5px] text-muted-foreground">
         {live ? (
           <>
@@ -126,7 +130,17 @@ function JoinMain({ meeting, office, known, onNew }: { meeting: MeetingInfo; off
             {t("people", { count: meeting.members.length })}
           </>
         ) : known ? (
-          t("emptyRoom")
+          <>
+            {t("emptyRoom")}
+            {invite && alone && (
+              <>
+                <span aria-hidden>·</span>
+                <button type="button" onClick={() => invite("meetings")} className="cursor-pointer font-medium text-foreground underline-offset-2 hover:underline">
+                  {ts("invitePeople")}
+                </button>
+              </>
+            )}
+          </>
         ) : (
           // Until the floor says who's in, nothing is claimed either way.
           <span aria-hidden className="h-2.5 w-28 animate-pulse rounded-full bg-muted" />

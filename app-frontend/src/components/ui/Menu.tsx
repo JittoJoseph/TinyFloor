@@ -6,13 +6,16 @@ import { MorphPopover, MorphPopoverContent, MorphPopoverTrigger } from "@/compon
 import { cn } from "web-shared/lib/utils";
 
 const CloseMenu = createContext<() => void>(() => {});
+/** A menu of many short rows, set closer together. */
+const Dense = createContext(false);
 
 /** Closes the menu this is inside, for something in it that opens elsewhere; outside a menu it does nothing. */
 export const useCloseMenu = () => useContext(CloseMenu);
 
 /**
- * A menu that grows out of its trigger (beUI's morph popover). Items close it
- * when chosen; everything inside is ordinary buttons, so keyboards just work.
+ * A menu that grows out of its trigger (beUI's morph popover), in ink in
+ * either theme. Items close it when chosen; everything inside is ordinary
+ * buttons, so keyboards just work.
  */
 export function Menu({
   trigger,
@@ -25,10 +28,11 @@ export function Menu({
   within,
   rootClassName,
   onOpenChange,
+  dense = false,
 }: {
   trigger: ReactElement;
   children: ReactNode;
-  side?: "top" | "bottom";
+  side?: "top" | "bottom" | "right";
   align?: "start" | "end";
   className?: string;
   width?: number;
@@ -40,6 +44,8 @@ export function Menu({
   rootClassName?: string;
   /** Told when it opens or closes, for a menu that resets what it shows. */
   onOpenChange?: (open: boolean) => void;
+  /** Rows set closer together, for a menu of many. */
+  dense?: boolean;
 }) {
   const [open, setOpenState] = useState(false);
   const setOpen = (next: boolean) => {
@@ -49,9 +55,18 @@ export function Menu({
   return (
     <MorphPopover open={open} onOpenChange={setOpen} className={rootClassName}>
       <MorphPopoverTrigger>{trigger}</MorphPopoverTrigger>
-      <MorphPopoverContent side={side} align={align} sideOffset={offset} within={within} className={cn("bg-popover p-1.5", className)}>
+      <MorphPopoverContent
+        side={side}
+        align={align}
+        sideOffset={offset}
+        within={within}
+        radius={10}
+        className={cn("ink border-white/[0.06] bg-popover p-1 text-foreground shadow-[var(--ui-shadow)]", className)}
+      >
         <div style={{ width }} className="flex flex-col">
-          <CloseMenu.Provider value={() => setOpen(false)}>{children}</CloseMenu.Provider>
+          <CloseMenu.Provider value={() => setOpen(false)}>
+            <Dense.Provider value={dense}>{children}</Dense.Provider>
+          </CloseMenu.Provider>
         </div>
       </MorphPopoverContent>
     </MorphPopover>
@@ -77,6 +92,7 @@ export function MenuItem({
   disabled?: boolean;
 }) {
   const close = useContext(CloseMenu);
+  const dense = useContext(Dense);
   return (
     <button
       type="button"
@@ -86,7 +102,8 @@ export function MenuItem({
         close();
       }}
       className={cn(
-        "group flex h-9 w-full cursor-pointer items-center gap-2.5 rounded-[10px] px-2.5 text-start text-[13px] outline-none transition-colors",
+        "group flex w-full cursor-pointer items-center gap-2.5 px-2 text-start text-[13px] outline-none transition-colors",
+        dense ? "h-8 rounded-[6px]" : "h-9 rounded-[6px]",
         "hover:bg-muted focus-visible:bg-muted disabled:pointer-events-none disabled:opacity-40",
         danger ? "text-destructive" : "text-foreground",
       )}
@@ -102,14 +119,14 @@ export function MenuItem({
 }
 
 export function MenuLabel({ children }: { children: ReactNode }) {
-  return <p className="px-2.5 pb-1 pt-2 text-[11px] font-medium text-faint">{children}</p>;
+  return <p className="px-2 pb-1 pt-2 text-[11.5px] font-medium text-faint">{children}</p>;
 }
 
 export function MenuSeparator() {
-  return <span aria-hidden className="mx-1 my-1 h-px bg-border" />;
+  return <span aria-hidden className="-mx-1 my-1 h-px bg-border" />;
 }
 
 /** Something that is not an action: who you are, at the top of your menu. */
 export function MenuHeader({ children }: { children: ReactNode }) {
-  return <div className="px-2.5 pb-2 pt-1.5">{children}</div>;
+  return <div className="px-2 pb-2 pt-1.5">{children}</div>;
 }

@@ -67,7 +67,7 @@
     "signOut": "Kirjaudu ulos",
     "switchOffice": "Vaihda toimistoa",
     "membersOf": "{used}/{seats} jäsentä",
-    "switchTo": "Muut toimistosi",
+    "switchTo": "Muut toimistot",
     "newOffice": "Uusi toimisto",
     "reply": "Vastaa",
     "backToFloor": "Takaisin kerrokselle",
@@ -108,7 +108,22 @@
     "send": "Lähetä",
     "voiceMessage": "Ääniviesti",
     "photos": "{count, plural, one {Kuva} other {# kuvaa}}",
-    "files": "{count, plural, one {Tiedosto} other {# tiedostoa}}"
+    "files": "{count, plural, one {Tiedosto} other {# tiedostoa}}",
+    "apps": {
+      "add": "Lisää sovelluksia",
+      "title": "Sovellukset",
+      "note": "Lisää työkaluja sivupalkkiin",
+      "calendar": {
+        "title": "Kalenteri",
+        "note": "Viikkosi ja milloin kollegat ovat varattuja"
+      },
+      "addOne": "Lisää",
+      "added": "Lisätty",
+      "remove": "Poista",
+      "missing": "Puuttuuko sovellus?",
+      "missingNote": "Kerro, mitä tiimisi käyttää",
+      "request": "Pyydä"
+    }
   },
   "home": {
     "nav": {

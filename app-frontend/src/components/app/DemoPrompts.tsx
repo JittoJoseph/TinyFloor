@@ -2,7 +2,6 @@
 
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
-import { Check } from "web-shared/components/ui/icons";
 import { useRouter } from "@/lib/i18n/navigation";
 import { useAuth } from "@/contexts/AuthContext";
 import { api } from "web-shared/lib/api";
@@ -16,10 +15,10 @@ import { makeOfficeHref } from "@/lib/pendingOffice";
 import { useErrorMessage } from "@/lib/useErrorMessage";
 import { CLIENT_ID, GoogleButton, googleAvailable, loadGoogle } from "web-shared/components/auth/GoogleButton";
 import { Modal } from "@/components/ui/Modal";
-import { Face } from "web-shared/components/ui/Face";
+import { OfficeMark } from "./OfficeMark";
+import { EntryHeader, inputClass } from "@/components/entry/EntryShell";
 import { ActionButton } from "@/components/ui/Action";
-import { bezel, bezelPanel, onBezel } from "@/components/ui/bezel";
-import { QuietChoice, StepError, StepTitle } from "@/components/entry/DoorSteps";
+import { QuietChoice, StepError } from "@/components/entry/DoorSteps";
 import { cn } from "web-shared/lib/utils";
 
 /** How long someone has looked around the demo office before Google offers to make them an account. */
@@ -179,31 +178,37 @@ function OfficePrompt({ open, onClose }: { open: boolean; onClose: () => void })
 
   const submit = () => {
     if (!typed || busy) return;
+    track("office_create_started", { from: "demo_prompt", account: !!user && !user.guest });
     if (user && !user.guest) void make();
     else setStep("account");
   };
 
+  // Put away without an office made, and how far it got.
+  const dismiss = () => {
+    if (!busy) track("office_prompt_closed", { step, named: !!typed });
+    onClose();
+  };
+
   const byEmail = () => {
     // /create makes it as soon as there is an account to own it.
+    track("office_prompt_email_chosen");
     router.push(makeOfficeHref({ account: false, name: typed, fromDemo: true }));
   };
 
   return (
-    <Modal open={open} onClose={onClose} label={t("title")} closeLabel={tc("close")} className="border-0 bg-transparent shadow-none">
-      <div className={cn(bezel, "rounded-t-[30px] p-1.5 sm:rounded-[30px]")}>
-        <div className={cn(onBezel, "px-3.5 pb-4 pt-3.5 sm:px-[18px] sm:pt-[18px]")}>
-          <div className="flex items-center gap-3.5">
-            <span key={typed.toLowerCase() || "your-office"} className="persona-pop flex shrink-0">
-              <Face seed={typed.toLowerCase() || "your-office"} size={48} square />
+    <Modal open={open} onClose={dismiss} label={t("title")} closeLabel={tc("close")} className="squircle sm:max-w-[26rem] sm:rounded-[36px]">
+      <div className="p-6 sm:p-7">
+        <EntryHeader
+          mark={
+            <span key={typed ? "named" : "unnamed"} className="persona-pop flex">
+              <OfficeMark name={typed} size={56} />
             </span>
-            <div className="min-w-0 flex-1 pe-8">
-              <p className="text-[12.5px] font-medium text-muted-foreground">{t("placeholderName")}</p>
-              <h2 className="break-words text-[24px] font-bold leading-tight tracking-[-0.03em] text-foreground">{typed || t("title")}</h2>
-            </div>
-          </div>
-          <p className="mt-3 text-[14px] leading-relaxed text-muted-foreground">{t("body")}</p>
-        </div>
-        <div className={cn(bezelPanel, "rounded-[24px] p-5 sm:p-6")}>
+          }
+          title={step === "account" ? tp("accountTitle") : typed || t("title")}
+          subtitle={step === "account" ? tp("accountBody") : t("body")}
+        />
+        <div aria-hidden className="-mx-6 my-6 h-px bg-border sm:-mx-7" />
+        <div>
           <form
             onSubmit={(event) => {
               event.preventDefault();
@@ -224,19 +229,15 @@ function OfficePrompt({ open, onClose }: { open: boolean; onClose: () => void })
                     autoFocus
                     onChange={(event) => setName(event.target.value)}
                     placeholder={t("namePlaceholder")}
-                    className="h-[3.25rem] w-full rounded-full border border-transparent bg-rail px-5 text-[17px] font-medium text-foreground outline-none transition-[border-color] placeholder:font-normal placeholder:text-faint focus:border-foreground/15"
+                    className={cn(inputClass, "font-medium placeholder:font-normal")}
                   />
-                  <ActionButton type="submit" disabled={!typed} busy={busy} className="mt-4 h-[3.25rem] text-[15px]" shine>
+                  <ActionButton type="submit" disabled={!typed} busy={busy} className="mt-5" shine>
                     {t("create")}
                   </ActionButton>
-                  <p className="mt-3 flex items-center justify-center gap-1.5 text-[12.5px] text-muted-foreground">
-                    <Check className="size-3.5 text-ok" />
-                    {t("free")}
-                  </p>
+                  <p className="mt-3 text-center text-[12.5px] text-muted-foreground">{t("free")}</p>
                 </>
               ) : (
                 <>
-                  <StepTitle title={tp("accountTitle")} body={tp("accountBody")} />
                   {googleAvailable ? (
                     <GoogleButton label={tAuth("continueWithGoogle")} busy={busy} onCode={withGoogle} onError={() => setError(tAuth("errors.google_failed"))} />
                   ) : (

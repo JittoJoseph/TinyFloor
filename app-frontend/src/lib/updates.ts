@@ -6,8 +6,8 @@ import { decorateState } from "@/lib/decorate";
 import { ROOM_CONNECTION_EVENT } from "@/lib/RoomSocket";
 import { characterCreatorShown } from "@/components/character/creatorOpen";
 
-/** A deploy drops the room before the new app is up: asked again a little after it's back. */
-const CHECK_AGAIN_MS = 5 * 60_000;
+/** A deploy drops the room before the new app is up, which can take a while to build: asked again a few times after it's back. */
+const CHECK_AGAIN_MS = [2, 5, 10, 20].map((minutes) => minutes * 60_000);
 /** Shown and in use, the page waits until it's been left alone this long. */
 const IDLE_MS = 60_000;
 /** The page reloaded for this key already: a page that comes back as old as it was doesn't try again. */
@@ -26,10 +26,12 @@ const RELOADED_FOR = "tf-reloaded-for";
  */
 export function useAppUpdates() {
   useEffect(() => {
+    // This page's own key, read now: after a deploy its build's files are gone, so asking only then would fail.
+    const ours = import("./compat").then(({ COMPAT }) => COMPAT, () => null);
     let due: string | null = null;
     let checking = false;
     let lastInput = Date.now();
-    let again: ReturnType<typeof setTimeout> | undefined;
+    let again: ReturnType<typeof setTimeout>[] = [];
 
     const reloadIfQuiet = () => {
       if (!due || busy()) return;
@@ -41,7 +43,7 @@ export function useAppUpdates() {
     const check = async () => {
       if (due || checking) return;
       checking = true;
-      due = await newer();
+      due = await newer(ours);
       checking = false;
       reloadIfQuiet();
     };
@@ -53,8 +55,8 @@ export function useAppUpdates() {
       if (state !== "connected" || !dropped) return;
       dropped = false;
       void check();
-      clearTimeout(again);
-      again = setTimeout(() => void check(), CHECK_AGAIN_MS);
+      again.forEach(clearTimeout);
+      again = CHECK_AGAIN_MS.map((ms) => setTimeout(() => void check(), ms));
     };
     const onVisibility = () => (document.visibilityState === "visible" ? void check() : reloadIfQuiet());
     const onInput = () => (lastInput = Date.now());
@@ -66,7 +68,7 @@ export function useAppUpdates() {
     for (const type of ["pointerdown", "pointermove", "keydown", "wheel"]) window.addEventListener(type, onInput, { passive: true });
     return () => {
       clearInterval(tick);
-      clearTimeout(again);
+      again.forEach(clearTimeout);
       window.removeEventListener(ROOM_CONNECTION_EVENT, onConnection);
       document.removeEventListener("visibilitychange", onVisibility);
       for (const type of ["pointerdown", "pointermove", "keydown", "wheel"]) window.removeEventListener(type, onInput);
@@ -75,12 +77,12 @@ export function useAppUpdates() {
 }
 
 /** The deployed app's key, when it isn't this page's (and this page hasn't already reloaded for it); null otherwise. */
-async function newer(): Promise<string | null> {
+async function newer(ours: Promise<string | null>): Promise<string | null> {
   try {
-    const [{ COMPAT }, response] = await Promise.all([import("./compat"), fetch("/compat.json", { cache: "no-store" })]);
-    if (!response.ok) return null;
+    const [mine, response] = await Promise.all([ours, fetch("/compat.json", { cache: "no-store" })]);
+    if (!mine || !response.ok) return null;
     const { compat } = (await response.json()) as { compat?: unknown };
-    if (typeof compat !== "string" || compat === COMPAT) return null;
+    if (typeof compat !== "string" || compat === mine) return null;
     return reloadedFor() === compat ? null : compat;
   } catch {
     return null;

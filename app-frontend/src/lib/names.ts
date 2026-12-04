@@ -1,3 +1,4 @@
+import { DOOR_LOOKS } from "shared-protocol/character";
 import { anyCharacter } from "@/lib/identity";
 
 /**
@@ -14,8 +15,8 @@ const MEN = [
   "Liam", "Noah", "Oliver", "James", "Elijah", "Lucas", "Mason", "Logan", "Ethan", "Jacob",
   "Jack", "Henry", "Owen", "Ryan", "Nathan", "Caleb", "Dylan", "Tyler", "Austin", "Jordan",
 ];
-/** The presets drawn as women (shared-protocol character.ts); the rest are men. */
-const DRAWN_AS_WOMEN = new Set(["Amelia", "Lucy", "Molly", "Jenny"]);
+/** The door's looks drawn as women (shared-protocol character.ts); the rest are men. */
+const DRAWN_AS_WOMEN = new Set(DOOR_LOOKS.filter((one) => one.femme).map((one) => one.look));
 
 export interface Persona {
   name: string;

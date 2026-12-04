@@ -21,7 +21,10 @@ import { usePopoverPortalPosition } from "@/components/motion/popover-position";
 import { EASE_OUT } from "@/lib/ease";
 import { cn } from "web-shared/lib/utils";
 
-type Side = "top" | "bottom";
+/** Which side of the trigger it opens on; "right" lines its top up with the trigger's (a rail's menu). */
+type Side = "top" | "bottom" | "right";
+/** How far a panel opened within an element sits from its edges: the shell's own margin, so it reads as part of the frame. */
+export const WITHIN_GAP = 8;
 type Align = "start" | "end";
 
 type MorphContextValue = {
@@ -219,22 +222,25 @@ export function MorphPopoverContent({
   let left = 0;
   let top = 0;
   let corners = `${radius}px`;
-  let origin = `${side === "bottom" ? "top" : "bottom"} ${align === "end" ? "right" : "left"}`;
-  let shift = { y: side === "bottom" ? -4 : 4 };
+  let origin = side === "right" ? "top left" : `${side === "bottom" ? "top" : "bottom"} ${align === "end" ? "right" : "left"}`;
+  let shift: { x?: number; y?: number } = side === "right" ? { x: -4 } : { y: side === "bottom" ? -4 : 4 };
   if (layout) {
     const { trigger: anchor, content } = layout;
     if (within) {
+      // In the element's corner nearest the trigger, the same gap from both of its edges, its corners
+      // following the element's (its radius less the gap), so the two curves run side by side.
       const trigger = ctx.triggerRef.current?.getBoundingClientRect();
       const right = !!trigger && trigger.left + trigger.width / 2 > anchor.left + anchor.width / 2;
       const bottom = !!trigger && trigger.top + trigger.height / 2 > anchor.top + anchor.height / 2;
-      left = right ? anchor.left + anchor.width - content.width : anchor.left;
-      top = bottom ? anchor.top + anchor.height - content.height : anchor.top;
-      // The corner it shares is shaped like the element's; the other three are its own.
-      const shared = getComputedStyle(within)[`border${bottom ? "Bottom" : "Top"}${right ? "Right" : "Left"}Radius`];
-      const round = (corner: boolean) => (corner ? shared : `${radius}px`);
-      corners = [round(!bottom && !right), round(!bottom && right), round(bottom && right), round(bottom && !right)].join(" ");
+      left = right ? anchor.left + anchor.width - content.width - WITHIN_GAP : anchor.left + WITHIN_GAP;
+      top = bottom ? anchor.top + anchor.height - content.height - WITHIN_GAP : anchor.top + WITHIN_GAP;
+      const shared = parseFloat(getComputedStyle(within)[`border${bottom ? "Bottom" : "Top"}${right ? "Right" : "Left"}Radius`]) || 0;
+      corners = `${Math.max(shared - WITHIN_GAP, 8)}px`;
       origin = `${right ? "right" : "left"} ${bottom ? "bottom" : "top"}`;
       shift = { y: bottom ? 4 : -4 };
+    } else if (side === "right") {
+      left = clamp(anchor.left + anchor.width + sideOffset, content.width, window.innerWidth);
+      top = clamp(anchor.top, content.height, window.innerHeight);
     } else {
       left = clamp(align === "end" ? anchor.left + anchor.width - content.width : anchor.left, content.width, window.innerWidth);
       top = clamp(
@@ -246,7 +252,7 @@ export function MorphPopoverContent({
   }
 
   const hidden = reduce ? { opacity: 0 } : { opacity: 0, scale: 0.97, ...shift };
-  const shown = reduce ? { opacity: 1 } : { opacity: 1, scale: 1, y: 0 };
+  const shown = reduce ? { opacity: 1 } : { opacity: 1, scale: 1, x: 0, y: 0 };
 
   // Keep the server and first client render identical, then mount the portal.
   if (!portalReady) return null;

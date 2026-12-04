@@ -32,7 +32,7 @@ import { Avatar, FacesCount } from "@/components/character/Avatar";
 import { boards } from "@/lib/boards";
 import { EASE_OUT } from "@/lib/ease";
 import { touchFirst } from "@/lib/touch";
-import { BoardEditor, type ToolId } from "./editor";
+import { BoardEditor, countEditorActions, type ToolId } from "./editor";
 import { BoardSurface } from "./BoardSurface";
 import { INK, PAPER, STROKE } from "./model";
 import { useValue } from "./useValue";
@@ -41,9 +41,12 @@ import { tally } from "@/lib/usage";
 
 // How much gets drawn and wiped, for the board's summary (lib/usage.ts): counts, never what.
 countYourChanges((added, removed) => {
-  if (added) tally("board", "shapes_drawn", added);
+  if (added.length) tally("board", "shapes_drawn", added.length);
+  // By kind, as drawn_pen, drawn_marker, drawn_rect, drawn_ellipse, drawn_arrow, drawn_line, drawn_text, drawn_sticky: which tools are used.
+  for (const kind of added) tally("board", `drawn_${kind}`);
   if (removed) tally("board", "shapes_removed", removed);
 });
+countEditorActions((what) => tally("board", what));
 
 type Icon = (props: { className?: string }) => ReactNode;
 /** A straight line and a straight arrow, drawn as they'll come out (the icon set's are curved or boxed). */

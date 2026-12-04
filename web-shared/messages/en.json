@@ -67,7 +67,7 @@
     "signOut": "Sign out",
     "switchOffice": "Switch office",
     "membersOf": "{used} of {seats} members",
-    "switchTo": "Your other offices",
+    "switchTo": "Other offices",
     "newOffice": "New office",
     "reply": "Reply",
     "backToFloor": "Back to the floor",
@@ -108,7 +108,22 @@
     "voiceMessage": "Voice message",
     "photos": "{count, plural, one {Photo} other {# photos}}",
     "files": "{count, plural, one {File} other {# files}}",
-    "installApp": "Install app"
+    "installApp": "Install app",
+    "apps": {
+      "add": "Add apps",
+      "title": "Apps",
+      "note": "Add tools to your sidebar",
+      "calendar": {
+        "title": "Calendar",
+        "note": "Your week and when teammates are busy"
+      },
+      "addOne": "Add",
+      "added": "Added",
+      "remove": "Remove",
+      "missing": "Missing an app?",
+      "missingNote": "Tell us what your team uses",
+      "request": "Request"
+    }
   },
   "home": {
     "nav": {

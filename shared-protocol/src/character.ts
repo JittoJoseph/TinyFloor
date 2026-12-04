@@ -33,8 +33,31 @@ export const CHARACTER_CATALOG = catalog as unknown as CharacterCatalog;
 
 /** Every preset, the eight the floor began with first. */
 export const PRESETS = Object.keys(CHARACTER_CATALOG.presets);
-/** Who people pick from at their first door: those eight. The rest are in the creator. */
+/** The eight the floor began with, for anything that needs a preset to fall back on. */
 export const DOOR_PRESETS = PRESETS.slice(0, 8);
+
+/**
+ * Who people are offered at their first door: everyday people in bright
+ * clothes, a mix of skin, hair and style, so a team that presses straight
+ * through arrives looking like a team and not eight grey suits. Each is a
+ * look, so it opens in the creator as itself. `femme` picks a name to suit.
+ */
+export const DOOR_LOOKS: ReadonlyArray<{ look: string; femme: boolean }> = [
+  { look: "body.2/eyes.6/outfit.16-1/hair.9-1", femme: true },
+  { look: "body.4/eyes.1/outfit.13-1/hair.3-4", femme: false },
+  { look: "body.3/eyes.2/outfit.1-7/hair.15-3", femme: true },
+  { look: "body.1/eyes.1/outfit.19-1/hair.20-7", femme: false },
+  { look: "body.7/eyes.6/outfit.13-3/hair.18-2", femme: true },
+  { look: "body.2/eyes.4/outfit.16-2/hair.17-1", femme: false },
+  { look: "body.4/eyes.1/outfit.2-4/hair.10-4", femme: true },
+  { look: "body.3/eyes.5/outfit.1-4/hair.8-3", femme: false },
+  { look: "body.2/eyes.6/outfit.25-1/hair.4-2", femme: true },
+  { look: "body.1/eyes.1/outfit.16-3/hair.12-7/glasses.15-1", femme: false },
+  { look: "body.7/eyes.3/outfit.13-2/hair.27-1", femme: true },
+  { look: "body.3/eyes.2/outfit.17-1/hair.21-3", femme: false },
+];
+/** Just the looks, in order: what a door's character stage steps through. */
+export const DOOR_CHARACTERS = DOOR_LOOKS.map((one) => one.look);
 export const DEFAULT_CHARACTER = PRESETS[0];
 
 /** Longer than any look can be. */

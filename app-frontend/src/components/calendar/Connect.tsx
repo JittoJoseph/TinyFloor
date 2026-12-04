@@ -37,7 +37,7 @@ export function useConnect() {
 }
 
 /** Connect: a small pill at the end of a row, or the full "Connect Google Calendar" on its own. */
-export function ConnectButton({ connect, size = "sm", label }: { connect: ReturnType<typeof useConnect>; size?: "sm" | "lg"; label?: string }) {
+export function ConnectButton({ connect, size = "sm", label }: { connect: ReturnType<typeof useConnect>; size?: "sm" | "row" | "lg"; label?: string }) {
   const t = useTranslations("calendar");
   return (
     <button
@@ -46,7 +46,7 @@ export function ConnectButton({ connect, size = "sm", label }: { connect: Return
       disabled={!connect.ready || connect.busy}
       className={cn(
         "inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-full bg-foreground font-medium text-background transition-opacity hover:opacity-90 disabled:cursor-default disabled:opacity-50",
-        size === "sm" ? "h-7 px-3 text-[12px]" : "h-9 px-4 text-[13px]",
+        size === "sm" ? "h-7 px-3 text-[12px]" : size === "row" ? "h-8 px-4 text-[13px]" : "h-9 px-4 text-[13px]",
       )}
     >
       {connect.busy && <Loader2 className="size-3.5 animate-spin" />}

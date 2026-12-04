@@ -145,11 +145,11 @@ export const ProximityActions = memo(function ProximityActions({
 
       {!busy && (
         <>
-          <Gesture className={button} label={t("wave")} onSend={() => waveAt(player.id)} settle="wave">
+          <Gesture className={button} label={t("wave")} onSend={() => waveAt(player.id, "floor")} settle="wave">
             <span className={cn(EMOJI, glyph)}>👋</span>
           </Gesture>
           {poke && (
-            <Gesture className={button} label={t("poke")} onSend={() => pokeAt(player.id)}>
+            <Gesture className={button} label={t("poke")} onSend={() => pokeAt(player.id, "floor")}>
               <span className={cn(EMOJI, glyph)}>👉</span>
             </Gesture>
           )}

@@ -5,8 +5,9 @@ import { useTranslations } from "next-intl";
 import { Link, useRouter } from "@/lib/i18n/navigation";
 import { useAuth } from "@/contexts/AuthContext";
 import { api, ApiError } from "web-shared/lib/api";
+import { track } from "web-shared/lib/analytics";
 import { homePath } from "@/lib/links";
-import { Field, inputClass } from "@/components/entry/EntryShell";
+import { EntryHeader, Field, inputClass } from "@/components/entry/EntryShell";
 import { ActionButton } from "@/components/ui/Action";
 import { CenteredAuthLayout } from "./AuthLayout";
 import { ErrorNote } from "@/components/entry/ErrorNote";
@@ -14,6 +15,7 @@ import { Turnstile, useTurnstileToken } from "./Turnstile";
 import { GoogleButton, googleAvailable } from "web-shared/components/auth/GoogleButton";
 import { CodeField, CODE_LENGTH } from "./CodeField";
 import { Agree } from "@/components/legal/Agree";
+import { Logo } from "web-shared/components/app/Logo";
 
 export type AuthMode = "signin" | "signup";
 
@@ -58,6 +60,14 @@ export function AuthScreen({ initialMode, redirect }: { initialMode: AuthMode; r
   const signingUp = mode === "signup";
   const onCode = step === "code";
 
+  // The sign-in page seen by someone without an account yet: the top of its funnel.
+  const viewed = useRef(false);
+  useEffect(() => {
+    if (isLoading || hasAccount || viewed.current) return;
+    viewed.current = true;
+    track("sign_in_viewed", { mode, google: googleAvailable });
+  }, [isLoading, hasAccount, mode]);
+
   // Already signed in with an account (or just did): carry on.
   useEffect(() => {
     if (!isLoading && hasAccount) router.replace(redirect);
@@ -87,6 +97,7 @@ export function AuthScreen({ initialMode, redirect }: { initialMode: AuthMode; r
 
   const switchMode = (next: AuthMode) => {
     if (next === mode) return;
+    track("sign_in_mode_switched", { to: next });
     setMode(next);
     setEmailError("");
     setFormError(null);
@@ -97,8 +108,10 @@ export function AuthScreen({ initialMode, redirect }: { initialMode: AuthMode; r
     window.history.replaceState(null, "", `${window.location.pathname}${query ? `?${query}` : ""}`);
   };
 
-  const explain = (error: unknown) => {
+  const explain = (error: unknown, at: "email" | "code" | "google" = step) => {
     const code = error instanceof ApiError ? error.code : "generic";
+    // The error's code only, never what was typed: where sign-in trips people up.
+    track("sign_in_failed", { reason: code.startsWith("turnstile") ? "turnstile" : code, step: at, mode });
     // Email ran out while they were using it: back to the start, where Google is the way in.
     if (code === "email_unavailable") {
       setEmailOff(true);
@@ -162,6 +175,7 @@ export function AuthScreen({ initialMode, redirect }: { initialMode: AuthMode; r
     setSubmitting(true);
     try {
       await sendCode();
+      track("sign_in_code_sent", { again: false, mode });
       setCode("");
       setCodeWrong(false);
       setNotice("");
@@ -201,6 +215,7 @@ export function AuthScreen({ initialMode, redirect }: { initialMode: AuthMode; r
     setSubmitting(true);
     try {
       await sendCode();
+      track("sign_in_code_sent", { again: true, mode });
       setCode("");
       setCodeWrong(false);
       setNotice(t("codeSentAgain"));
@@ -213,6 +228,7 @@ export function AuthScreen({ initialMode, redirect }: { initialMode: AuthMode; r
   };
 
   const changeEmail = () => {
+    track("sign_in_email_changed");
     setStep("email");
     setCode("");
     setCodeWrong(false);
@@ -228,7 +244,7 @@ export function AuthScreen({ initialMode, redirect }: { initialMode: AuthMode; r
     try {
       await signInWithGoogle({ code: googleCode });
     } catch (error) {
-      explain(error);
+      explain(error, "google");
     } finally {
       setGoogling(false);
     }
@@ -237,26 +253,51 @@ export function AuthScreen({ initialMode, redirect }: { initialMode: AuthMode; r
   const waitSeconds = Math.max(0, Math.ceil((resendAt - now) / 1000));
 
   return (
-    <CenteredAuthLayout>
-      <div className="text-center">
-        <h1 className="text-[26px] font-semibold leading-tight tracking-[-0.02em] text-foreground">
-          {onCode ? t("codeTitle") : signingUp ? t("signUpTitle") : t("signInTitle")}
-        </h1>
-        {/* "Google is quickest, or use your email" says nothing true while email is off. */}
-        {!(signingUp && emailOff && !onCode) && (
-          <p className="mt-2 text-[14px] leading-relaxed text-muted-foreground">
-            {onCode
-              ? t.rich("codeSubtitle", { email: email.trim(), strong: (chunks) => <span className="font-medium text-foreground">{chunks}</span> })
-              : signingUp
-                ? t("signUpSubtitle")
-                : t("signInSubtitle")}
-          </p>
-        )}
-      </div>
-
-      <div className="mt-8">
+    <CenteredAuthLayout
+      header={
+        <EntryHeader
+          mark={<Logo size={56} className="block" />}
+          title={onCode ? t("codeTitle") : signingUp ? t("signUpTitle") : t("signInTitle")}
+          subtitle={
+            // "Google is quickest, or use your email" says nothing true while email is off.
+            signingUp && emailOff && !onCode
+              ? undefined
+              : onCode
+                ? t.rich("codeSubtitle", { email: email.trim(), strong: (chunks) => <span className="font-medium text-foreground">{chunks}</span> })
+                : signingUp
+                  ? t("signUpSubtitle")
+                  : t("signInSubtitle")
+          }
+        />
+      }
+      below={
+        !onCode && (
+          <>
+            <Agree className="mt-5 px-4" />
+            <div className="mt-6 flex flex-col items-center gap-2 text-[13px]">
+              <p className="text-foreground">
+                <span className="text-muted-foreground">{signingUp ? t("haveAccount") : t("noAccount")}</span>{" "}
+                <button
+                  type="button"
+                  onClick={() => switchMode(signingUp ? "signin" : "signup")}
+                  className="cursor-pointer font-medium underline-offset-2 hover:underline"
+                >
+                  {signingUp ? t("signInInstead") : t("createOne")}
+                </button>
+              </p>
+              {!user && (
+                <Link href="/lobby" className="text-muted-foreground underline-offset-2 transition-colors hover:text-foreground hover:underline">
+                  {t("continueGuest")}
+                </Link>
+              )}
+            </div>
+          </>
+        )
+      }
+    >
+      <div>
         {emailOff && !onCode && (
-          <p role="status" className="mb-4 rounded-xl bg-muted px-4 py-3 text-center text-[13px] leading-relaxed text-muted-foreground">
+          <p role="status" className="squircle mb-4 rounded-[16px] bg-foreground/[0.04] px-4 py-3 text-center text-[13px] leading-relaxed text-muted-foreground">
             {t("emailUnavailable")}
           </p>
         )}
@@ -266,15 +307,21 @@ export function AuthScreen({ initialMode, redirect }: { initialMode: AuthMode; r
               label={t("continueWithGoogle")}
               busy={googling}
               onCode={withGoogle}
-              onError={() => setFormError(t("errors.google_failed"))}
+              onError={() => {
+                track("sign_in_failed", { reason: "google_popup", step: "google", mode });
+                setFormError(t("errors.google_failed"));
+              }}
             />
-            {!emailOff && (
-              <p className="my-6 flex items-center gap-3 text-[12px] text-muted-foreground before:h-px before:flex-1 before:bg-border after:h-px after:flex-1 after:bg-border">
+            {withEmail && !emailOff && (
+              <p className="my-5 flex items-center gap-3 text-[12px] text-muted-foreground before:h-px before:flex-1 before:bg-border after:h-px after:flex-1 after:bg-border">
                 {t("or")}
               </p>
             )}
             {!withEmail && !emailOff && (
-              <ActionButton tone="secondary" icon={null} onClick={() => setWithEmail(true)}>
+              <ActionButton tone="secondary" icon={null} onClick={() => {
+                track("sign_in_email_opened", { mode });
+                setWithEmail(true);
+              }} className="mt-3">
                 {t("continueWithEmail")}
               </ActionButton>
             )}
@@ -380,30 +427,7 @@ export function AuthScreen({ initialMode, redirect }: { initialMode: AuthMode; r
 
         {/* Kept across both steps: sending another code needs a token too. */}
         {withEmail && !emailOff && <Turnstile controller={turnstile} action="code" className="mt-4 flex justify-center" />}
-
-        {!onCode && <Agree className={emailOff ? "mt-6 text-center" : "mt-4 text-center"} />}
       </div>
-
-      {!onCode && (
-        <p className="mt-8 text-center text-[13.5px] text-foreground">
-          <span className="text-muted-foreground">{signingUp ? t("haveAccount") : t("noAccount")}</span>{" "}
-          <button
-            type="button"
-            onClick={() => switchMode(signingUp ? "signin" : "signup")}
-            className="cursor-pointer font-medium underline-offset-2 hover:underline"
-          >
-            {signingUp ? t("signInInstead") : t("createOne")}
-          </button>
-        </p>
-      )}
-
-      {!user && !onCode && (
-        <p className="mt-3 text-center text-[12.5px]">
-          <Link href="/lobby" className="text-muted-foreground underline-offset-2 transition-colors hover:text-foreground hover:underline">
-            {t("continueGuest")}
-          </Link>
-        </p>
-      )}
     </CenteredAuthLayout>
   );
 }

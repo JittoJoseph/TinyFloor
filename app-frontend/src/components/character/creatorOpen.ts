@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from "react";
 import { did } from "@/lib/settle";
+import { track } from "web-shared/lib/analytics";
 import { preloadCharacters } from "web-shared/lib/characterSheet";
 import { CHARACTER_CATALOG, PRESETS } from "shared-protocol/character";
 
@@ -47,7 +48,8 @@ export const warmCharacterCreator = () => {
  * once its code is here: the dialog comes in whole, never as an empty frame
  * that then fills. Usually it's here already (warmed as the floor came in).
  */
-export const openCharacterCreator = () => {
+export const openCharacterCreator = (from: "dock" | "settings") => {
+  if (!shown) track("look_opened", { from });
   warmCharacterCreator();
   const asked = ++opening;
   void loadCharacterCreator()

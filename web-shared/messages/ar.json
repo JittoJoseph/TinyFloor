@@ -67,7 +67,7 @@
     "signOut": "تسجيل الخروج",
     "switchOffice": "تبديل المكتب",
     "membersOf": "{used} من {seats} أعضاء",
-    "switchTo": "مكاتبك الأخرى",
+    "switchTo": "مكاتب أخرى",
     "newOffice": "مكتب جديد",
     "reply": "رد",
     "backToFloor": "العودة إلى الطابق",
@@ -108,7 +108,22 @@
     "send": "إرسال",
     "voiceMessage": "رسالة صوتية",
     "photos": "{count, plural, one {صورة} two {صورتان} few {# صور} many {# صورة} other {# صورة}}",
-    "files": "{count, plural, one {ملف} two {ملفان} few {# ملفات} many {# ملفًا} other {# ملف}}"
+    "files": "{count, plural, one {ملف} two {ملفان} few {# ملفات} many {# ملفًا} other {# ملف}}",
+    "apps": {
+      "add": "إضافة تطبيقات",
+      "title": "التطبيقات",
+      "note": "أضف أدوات إلى الشريط الجانبي",
+      "calendar": {
+        "title": "التقويم",
+        "note": "أسبوعك ومتى يكون زملاؤك مشغولين"
+      },
+      "addOne": "إضافة",
+      "added": "تمت الإضافة",
+      "remove": "إزالة",
+      "missing": "هل ينقص تطبيق؟",
+      "missingNote": "أخبرنا بما يستخدمه فريقك",
+      "request": "طلب"
+    }
   },
   "home": {
     "nav": {

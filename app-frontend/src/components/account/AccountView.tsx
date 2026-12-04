@@ -1,5 +1,6 @@
 "use client";
 
+import { track } from "web-shared/lib/analytics";
 import { useMemo, useState, type ReactNode } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Check, Search } from "web-shared/components/ui/icons";
@@ -12,7 +13,7 @@ import { useErrorMessage } from "@/lib/useErrorMessage";
 import { cn } from "web-shared/lib/utils";
 import { Button } from "@/components/motion/button/base";
 import { Dialog, fieldClass } from "@/components/ui/forms";
-import { CharacterStage } from "@/components/character/CharacterStage";
+import { Avatar } from "@/components/character/Avatar";
 import { isPreset } from "shared-protocol/character";
 import { openCharacterCreator, warmCharacterCreator } from "@/components/character/creatorOpen";
 import { GoogleButton, googleAvailable } from "web-shared/components/auth/GoogleButton";
@@ -24,14 +25,14 @@ import { Group, Row } from "@/components/app/SettingsView";
 /** A setting with a text field: side by side where there is room, stacked on a phone. */
 function FieldRow({ id, title, description, children }: { id: string; title: string; description?: string; children: ReactNode }) {
   return (
-    <div className="flex flex-col gap-2 px-4 py-3.5 sm:flex-row sm:items-center sm:gap-4">
+    <div className="flex flex-col gap-2 px-(--row-x) py-3.5 sm:flex-row sm:items-center sm:gap-4">
       <div className="min-w-0 flex-1">
         <label htmlFor={id} className="text-[13.5px] font-medium text-foreground">
           {title}
         </label>
-        {description && <p className="mt-0.5 text-[12.5px] leading-relaxed text-muted-foreground">{description}</p>}
+        {description && <p className="mt-0.5 text-[12.5px] text-muted-foreground">{description}</p>}
       </div>
-      <div className="w-full sm:w-64">{children}</div>
+      <div className="w-full sm:w-60">{children}</div>
     </div>
   );
 }
@@ -64,6 +65,7 @@ export function Profile() {
     try {
       const renamed = currentName.trim() !== user.displayName;
       await updateProfile({ displayName: currentName.trim(), link: currentLink.trim() });
+      track("profile_saved", { name_changed: renamed, link: !!currentLink.trim(), link_changed: currentLink.trim() !== (user.link ?? "") });
       // The floor under Settings keeps running: your tag changes there, and for everyone.
       if (renamed) renameOnFloor(currentName.trim());
       setName(null);
@@ -80,7 +82,7 @@ export function Profile() {
   return (
     <>
       <Group>
-        <form onSubmit={save}>
+        <form onSubmit={save} className="flex flex-col divide-y divide-border">
           <div>
             <FieldRow id="profile-name" title={t("name")}>
               <input
@@ -93,7 +95,7 @@ export function Profile() {
               />
             </FieldRow>
           </div>
-          <div className="border-t border-border">
+          <div>
             <FieldRow id="profile-link" title={t("link")} description={t("linkNote")}>
               <input
                 id="profile-link"
@@ -111,31 +113,32 @@ export function Profile() {
               />
             </FieldRow>
           </div>
-          <div className="flex items-center justify-end gap-3 border-t border-border px-4 py-3">
+          {(changed || saved || error) && (
+          <div className="flex items-center justify-end gap-3 px-(--row-x) py-3">
             {error && <p className="me-auto text-[12.5px] text-destructive">{error}</p>}
             <Button type="submit" size="sm" disabled={busy || !changed || !currentName.trim()} className="h-8 gap-1.5 px-4 text-[13px]">
               {saved && <Check className="size-3.5" />}
               {saved ? t("saved") : t("save")}
             </Button>
           </div>
+          )}
         </form>
       </Group>
 
-      <Group title={t("character")} note={t("characterNote")}>
+      <Group>
         {/* You as you walk in, the way the floor shows you, and the creator to change it (CharacterCreator, which saves it). */}
-        <div className="flex items-center gap-4 px-4 py-3">
-          <CharacterStage character={user.character} scale={2} ground={10} still className="h-28 w-[5.5rem] shrink-0" />
+        <div className="flex items-center gap-3.5 px-(--row-x) py-2.5">
+          <Avatar id={user.id} character={user.character} size={40} />
           <div className="min-w-0 flex-1">
-            <p className="truncate text-[13.5px] font-medium text-foreground">{isPreset(user.character) ? user.character : tLook("own")}</p>
-            <p className="mt-0.5 text-[12.5px] leading-relaxed text-muted-foreground">{tLook(isPreset(user.character) ? "presetNote" : "ownNote")}</p>
+            <p className="text-[13.5px] font-medium text-foreground">{t("character")}</p>
+            <p className="mt-0.5 truncate text-[12.5px] text-muted-foreground">{isPreset(user.character) ? user.character : tLook("own")}</p>
           </div>
-          <Button type="button" size="sm" variant="secondary" onClick={openCharacterCreator} onPointerEnter={warmCharacterCreator} className="h-8 px-3.5 text-[13px]">
+          <Button type="button" size="sm" variant="secondary" onClick={() => openCharacterCreator("settings")} onPointerEnter={warmCharacterCreator} className="h-8 px-3.5 text-[13px]">
             {tLook("change")}
           </Button>
         </div>
+        <TimeZone />
       </Group>
-
-      <TimeZone />
     </>
   );
 }
@@ -143,7 +146,6 @@ export function Profile() {
 /** Your time zone, for the local time people see on your profile: your browser's, unless you pick one. */
 function TimeZone() {
   const t = useTranslations("office.profile");
-  const locale = useLocale();
   const { user, updateProfile } = useAuth();
   const explain = useErrorMessage();
   const [open, setOpen] = useState(false);
@@ -157,25 +159,26 @@ function TimeZone() {
     setError("");
     try {
       await updateProfile(next ? { timeZone: next } : { timeZone: null, ...(browserZone() ? { detectedZone: browserZone()! } : {}) });
+      track("time_zone_changed", { auto: !next });
     } catch (err) {
       setError(explain(err));
     }
   };
 
   return (
-    <Group title={t("timeZone")} note={t("timeZoneNote")}>
+    <>
       <Row
-        title={auto ? t("timeZoneAuto") : zone ? zoneCity(zone) : t("timeZoneAuto")}
-        description={zone ? [auto ? zoneCity(zone) : null, offsetLabel(zone), timeIn(zone, locale)].filter(Boolean).join(" · ") : undefined}
+        title={t("timeZone")}
+        description={zone ? [zoneCity(zone), offsetLabel(zone), auto ? t("timeZoneAuto") : null].filter(Boolean).join(" · ") : t("timeZoneAuto")}
         control={
           <Button variant="secondary" size="sm" onClick={() => setOpen(true)} className="h-8 px-3.5 text-[13px]">
             {t("timeZoneChange")}
           </Button>
         }
       />
-      {error && <p className="px-4 py-3 text-[12.5px] text-destructive">{error}</p>}
+      {error && <p className="px-(--row-x) py-3 text-[12.5px] text-destructive">{error}</p>}
       {open && <ZonePicker current={auto ? null : zone} onPick={pick} onClose={() => setOpen(false)} />}
-    </Group>
+    </>
   );
 }
 
@@ -219,7 +222,7 @@ function ZonePicker({
   );
 
   return (
-    <Dialog open title={t("timeZone")} description={t("timeZoneNote")} onClose={onClose}>
+    <Dialog open title={t("timeZone")} onClose={onClose}>
       <div className="relative">
         <Search className="pointer-events-none absolute start-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
         <input
@@ -259,6 +262,7 @@ export function SignIn() {
     setError("");
     try {
       await api.connectGoogle(code);
+      track("google_connected", { from: "settings" });
       await refresh();
     } catch (err) {
       setError(explain(err));
@@ -269,17 +273,17 @@ export function SignIn() {
 
   return (
     <>
-      <Group title={t("methods")} note={user.email ? <span data-ph-mask>{user.email}</span> : undefined}>
+      <Group title={t("methods")}>
         {user.email &&
           (user.emailVerified === false ? (
             <ConfirmEmail email={user.email} />
           ) : (
-            <Row title={t("emailCode")} description={t("emailCodeNote")} control={null} />
+            <Row title={t("emailCode")} description={<span data-ph-mask>{user.email}</span>} control={null} />
           ))}
         {(googleAvailable || user.google) && (
           <Row
             title={t("google")}
-            description={t("googleNote")}
+            description={user.google ? undefined : t("googleNote")}
             control={
               user.google ? (
                 <span className="inline-flex h-7 items-center gap-1.5 rounded-full bg-ok/10 px-2.5 text-[12px] font-medium text-ok">
@@ -287,30 +291,29 @@ export function SignIn() {
                   {t("googleConnected")}
                 </span>
               ) : (
-                <div className="w-44">
-                  <GoogleButton
-                    label={t("connectGoogle")}
-                    busy={busy}
-                    onCode={connect}
-                    onError={() => setError(explain(new ApiError(0, "google_failed", "")))}
-                  />
-                </div>
+                <GoogleButton
+                  compact
+                  label={t("connectGoogle")}
+                  busy={busy}
+                  onCode={connect}
+                  onError={() => setError(explain(new ApiError(0, "google_failed", "")))}
+                />
               )
             }
           />
         )}
-        {error && <p className="px-4 py-3 text-[12.5px] text-destructive">{error}</p>}
+        {error && <p className="px-(--row-x) py-3 text-[12.5px] text-destructive">{error}</p>}
       </Group>
 
-      <Group title={t("thisBrowser")}>
+      <Group>
         <Row
           title={t("signedInAs", { name: user.displayName })}
-          description={t("signOutNote")}
           control={
             <Button
               variant="secondary"
               size="sm"
               onClick={async () => {
+                track("signed_out", { from: "settings" });
                 await signOut();
                 window.location.assign(home);
               }}
@@ -357,6 +360,7 @@ function ConfirmEmail({ email }: { email: string }) {
     setError("");
     try {
       await api.verifyCode({ email, code: value });
+      track("email_sign_in_added");
       await refresh();
     } catch (err) {
       setError(explain(err));
@@ -387,7 +391,7 @@ function ConfirmEmail({ email }: { email: string }) {
             event.preventDefault();
             void confirm();
           }}
-          className="flex items-center gap-2 px-4 pb-4"
+          className="flex items-center gap-2 px-(--row-x) pb-4"
         >
           <CodeField
             value={code}
@@ -405,7 +409,7 @@ function ConfirmEmail({ email }: { email: string }) {
           </Button>
         </form>
       )}
-      {error && <p className="px-4 pb-3 text-[12.5px] text-destructive">{error}</p>}
+      {error && <p className="px-(--row-x) pb-3 text-[12.5px] text-destructive">{error}</p>}
     </div>
   );
 }

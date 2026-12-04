@@ -74,3 +74,13 @@ __pycache__/
 
 # Agents' worktrees
 .claude/worktrees/
+
+# Docs holding our own numbers (analytics, usage, costs, customers, search
+# data) and the business's private setup: kept on this machine, out of the
+# public repo.
+/docs/analytics.md
+/docs/billing.md
+/docs/costs.md
+/docs/pricing.md
+/docs/product.md
+/docs/search.md

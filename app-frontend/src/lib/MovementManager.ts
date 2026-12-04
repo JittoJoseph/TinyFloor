@@ -5,8 +5,9 @@ import { facing } from "./facing";
 import type { RoomSocket } from "./RoomSocket";
 import { joystick } from "./joystick";
 import { NavGrid, Vec, advanceAlongPath, advanceHeading, headingOf, headingVector, keyRunSpeed, pathLength, runSpeed, strideAt } from "./Navigation";
+import type { Route } from "./PlayerManager";
 import { depthForY } from "./MapManager";
-import { pixelToTile, MOVEMENT_SPEED, RUN_FROM_TILES, TILE_SIZE, tileToPixel } from "web-shared/lib/types";
+import { pixelToTile, MOVEMENT_SPEED, RUN_FROM_TILES, RUN_SPEED, TILE_SIZE, tileToPixel } from "web-shared/lib/types";
 import { isValidTile } from "shared-protocol/map";
 import { wasDrag } from "./CameraRig";
 import { TileHover } from "./TileHover";
@@ -18,6 +19,17 @@ const ARRIVE_RANGE = 3;
  * not one per tile.
  */
 const DRIFT_LIMIT = TILE_SIZE;
+/** Near enough to someone we walked over to: a tile away, diagonals included. */
+const BESIDE = TILE_SIZE * 1.5;
+/**
+ * Walking over to someone on their way somewhere: if we'd be there this many
+ * seconds before them, we meet them on their way instead of waiting there.
+ */
+const EARLY_BY_S = 1;
+/** How many times a walk over to someone sets off again (they went on, or we met them on their way) before it's left. */
+const MOST_LEGS = 6;
+/** And how long it lasts at most, in milliseconds. */
+const WALK_OVER_FOR = 60_000;
 
 /** Walk next to a world point, then run `arrive` (MovementManager.goTo). */
 export type GoTo = (x: number, y: number, arrive: () => void) => void;
@@ -116,6 +128,7 @@ export class MovementManager {
     if (dx || dy) {
       this.path.length = 0;
       this.arrive = undefined;
+      this.going = undefined;
       const len = Math.hypot(dx, dy);
       manualMoved = this.moveBy((dx / len) * step, (dy / len) * step);
       moving = manualMoved;
@@ -123,14 +136,16 @@ export class MovementManager {
         this.signalMove("manual");
         this.setOff?.();
       }
-    } else if (this.path.length) {
-      const pos = { x: this.player.x, y: this.player.y };
-      advanceAlongPath(pos, this.path, step);
-      dx = pos.x - this.player.x;
-      dy = pos.y - this.player.y;
-      moving = dx !== 0 || dy !== 0;
-      if (moving) this.player.setPosition(pos.x, pos.y);
-      this.walked += Math.hypot(dx, dy);
+    } else {
+      if (this.path.length) {
+        const pos = { x: this.player.x, y: this.player.y };
+        advanceAlongPath(pos, this.path, step);
+        dx = pos.x - this.player.x;
+        dy = pos.y - this.player.y;
+        moving = dx !== 0 || dy !== 0;
+        if (moving) this.player.setPosition(pos.x, pos.y);
+        this.walked += Math.hypot(dx, dy);
+      }
     }
 
     // Steering, facing the heading the others are sent (syncManualMovement), so they turn the same way; on a path, along it.
@@ -190,6 +205,7 @@ export class MovementManager {
   private onPointerUp(pointer: Phaser.Input.Pointer, over: Phaser.GameObjects.GameObject[]) {
     if (!this.inputEnabled || over.length || pointer.button !== 0 || wasDrag(this.scene, pointer)) return;
     if (!this.unfreeze()) return;
+    this.going = undefined;
 
     // On a wall, a desk, a tree or beside a wall: as near it as you can stand.
     const clicked = pixelToTile(pointer.worldX, pointer.worldY);
@@ -213,7 +229,7 @@ export class MovementManager {
    * Every walk goes through here so everyone else sees it too. A long one is
    * run, a few steps walked, and the others are told which so they match.
    */
-  private follow(path: Vec[], tileX: number, tileY: number) {
+  private follow(path: Vec[], tileX: number, tileY: number, to?: string) {
     this.path = path;
     this.pathRun = pathLength({ x: this.player.x, y: this.player.y }, path) > RUN_FROM_TILES * TILE_SIZE;
     this.walked = 0;
@@ -221,7 +237,7 @@ export class MovementManager {
     // The others walk the path themselves, so our heading is theirs to forget.
     this.shown.sent = false;
     this.arrive = undefined;
-    this.wsManager.send({ t: "walk_to", x: tileX, y: tileY, ...(this.pathRun ? { r: 1 as const } : {}) });
+    this.wsManager.send({ t: "walk_to", x: tileX, y: tileY, ...(this.pathRun ? { r: 1 as const } : {}), ...(to ? { to } : {}) });
   }
 
   /**
@@ -248,7 +264,18 @@ export class MovementManager {
     } = {},
   ) {
     if ((!force && !this.inputEnabled) || !this.unfreeze()) return;
+    this.going = undefined;
+    if (!this.head(worldX, worldY, avoid, range)) return;
+    if (this.path.length) this.arrive = arrive;
+    else arrive?.();
+  }
 
+  /**
+   * Sets off for the reachable tile nearest a world point: false when there's
+   * none. Already there, we stop where we are (the others are told, if we were
+   * partway along a walk they finish for us by themselves).
+   */
+  private head(worldX: number, worldY: number, avoid?: (tileX: number, tileY: number) => boolean, range = ARRIVE_RANGE, to?: string): boolean {
     const goal = pixelToTile(worldX, worldY);
     const here = pixelToTile(this.player.x, this.player.y);
     const spots: Array<{ tileX: number; tileY: number; away: number; near: number }> = [];
@@ -265,20 +292,108 @@ export class MovementManager {
 
     for (const spot of spots) {
       if (spot.near === 0) {
-        // Stopping here, partway along a walk the others are finishing for us by themselves: they're told where we are.
-        const walking = this.path.length > 0;
-        this.path.length = 0;
-        this.arrive = undefined;
-        if (walking) this.sendPosition(null, false);
-        arrive?.();
-        return;
+        this.stand();
+        return true;
       }
       const path = this.nav.buildPath(this.player.x, this.player.y, spot.tileX, spot.tileY);
       if (!path.length) continue;
-      this.follow(path, spot.tileX, spot.tileY);
-      this.arrive = arrive;
+      this.follow(path, spot.tileX, spot.tileY, to);
+      return true;
+    }
+    return false;
+  }
+
+  /** Stops partway along a walk the others are finishing for us by themselves: they're told where we are. */
+  private stand() {
+    const walking = this.path.length > 0;
+    this.path.length = 0;
+    this.arrive = undefined;
+    if (walking) this.sendPosition(null, false);
+  }
+
+  /**
+   * Someone we're walking over to (clicked, or "Walk to" from People or chat).
+   * Planned once, from where they are and where they're walking to, and again
+   * only when that changes (they set off, stop, sit or go: personMoved) or we
+   * reach a stop on the way. Nothing is looked up frame by frame.
+   */
+  private going?: {
+    id: string;
+    self: string;
+    route: () => Route | null;
+    avoid: () => (tileX: number, tileY: number) => boolean;
+    legs: number;
+    until: number;
+  };
+
+  /** Walks over to someone, standing, sitting or on their way somewhere. */
+  walkToPerson(id: string, self: string, route: () => Route | null, avoid: () => (tileX: number, tileY: number) => boolean) {
+    if (!route() || !this.unfreeze()) return;
+    this.going = { id, self, route, avoid, legs: 0, until: performance.now() + WALK_OVER_FOR };
+    this.planWalkOver();
+  }
+
+  /** Where someone will be has changed: a walk over to them is planned again. */
+  personMoved(id: string) {
+    if (this.going?.id === id) this.planWalkOver();
+  }
+
+  /**
+   * Where to go for them now. Standing: beside them. On their way somewhere:
+   * beside where they'll stop, if we'd get there after them; if we'd be there
+   * well before them, we meet them on their way and walk on with them. Coming
+   * over to us: we wait. Both of us walking over to the other at once: one
+   * waits (by id) and the other goes, so we meet rather than swap places.
+   */
+  private planWalkOver() {
+    const going = this.going;
+    if (!going) return;
+    const them = going.route();
+    if (!them || going.legs++ >= MOST_LEGS || performance.now() > going.until) return void (this.going = undefined);
+    const me = { x: this.player.x, y: this.player.y };
+    if (them.to === going.self && going.self < going.id) {
+      this.stand();
+      this.going = undefined;
       return;
     }
+    const end = them.path.at(-1) ?? them.at;
+    let goal = end;
+    let last = true;
+    const theirs = them.path.length ? pathLength(them.at, them.path) : 0;
+    if (theirs && travel(Math.hypot(end.x - me.x, end.y - me.y), false) + EARLY_BY_S < travel(theirs, them.run)) {
+      // Along their way, the first place we'd reach no later than they do.
+      let walked = 0;
+      let from = them.at;
+      for (const point of them.path) {
+        const length = Math.hypot(point.x - from.x, point.y - from.y);
+        for (let along = Math.min(TILE_SIZE, length); along <= length; along += TILE_SIZE) {
+          const at = { x: from.x + ((point.x - from.x) * along) / length, y: from.y + ((point.y - from.y) * along) / length };
+          if (travel(Math.hypot(at.x - me.x, at.y - me.y), false) <= travel(walked + along, them.run)) {
+            goal = at;
+            last = false;
+            break;
+          }
+        }
+        if (!last) break;
+        walked += length;
+        from = point;
+      }
+    }
+    // Never onto the tile they're making for, nor anyone else's.
+    const target = pixelToTile(goal.x, goal.y);
+    const others = going.avoid();
+    const avoid = (tileX: number, tileY: number) => others(tileX, tileY) || (tileX === target.tileX && tileY === target.tileY);
+    if (!this.head(goal.x, goal.y, avoid, ARRIVE_RANGE, going.id)) return void (this.going = undefined);
+    const done = () => {
+      if (this.going !== going) return;
+      // Met on their way: on with them to where they stop. There: done, unless they've gone on meanwhile.
+      const now = going.route();
+      const away = now ? Math.hypot(now.at.x - this.player.x, now.at.y - this.player.y) : 0;
+      if (!last || away > BESIDE * 2) this.planWalkOver();
+      else this.going = undefined;
+    };
+    if (this.path.length) this.arrive = done;
+    else done();
   }
 
   private signalMove(method: "manual" | "click") {
@@ -358,6 +473,7 @@ export class MovementManager {
    * next click starts afresh.
    */
   halt() {
+    this.going = undefined;
     this.path.length = 0;
     this.arrive = undefined;
     this.moving = false;
@@ -371,6 +487,7 @@ export class MovementManager {
    */
   stopHere() {
     const walking = this.moving || this.path.length > 0 || (this.shown.sent && this.shown.heading !== null);
+    this.going = undefined;
     this.path.length = 0;
     this.arrive = undefined;
     this.moving = false;
@@ -382,6 +499,7 @@ export class MovementManager {
     this.moving = false;
     this.shown.sent = false;
     this.release = release;
+    this.going = undefined;
     this.path.length = 0;
     this.arrive = undefined;
     this.player.anims.timeScale = 1;
@@ -391,4 +509,9 @@ export class MovementManager {
     this.scene.input.off("pointerup", this.onPointerUp, this);
     this.tileHover.destroy();
   }
+}
+
+/** Roughly how long a walk takes, in seconds: a long one is run, as on every screen. */
+function travel(distance: number, run: boolean): number {
+  return distance / (run || distance > RUN_FROM_TILES * TILE_SIZE ? RUN_SPEED : MOVEMENT_SPEED);
 }

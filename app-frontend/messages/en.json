@@ -65,7 +65,7 @@
     "anotherName": "Someone else"
   },
   "room": {
-    "connecting": "Connecting...",
+    "connecting": "Connecting…",
     "leave": "Leave",
     "reconnecting": "Reconnecting…",
     "peopleHere": "On the floor · {count}",
@@ -73,9 +73,9 @@
       "back": "Back",
       "fullTitle": "This room is full",
       "full": "Everyone who fits is already inside. Try again in a little while.",
-      "fullFree": "On Free, {free} people can be on the floor at once, and they're all here. Try again in a little while; an admin can keep Pro for everyone.",
+      "fullFree": "On the Free plan, {free} people can be on the floor at once, and it's full. Try again soon, or ask an admin to get Pro.",
       "replacedTitle": "Open in another tab",
-      "replaced": "You joined this room from another tab or device, so this one stepped out.",
+      "replaced": "You opened this office in another tab or on another device, so this tab disconnected.",
       "closedTitle": "This room is closed",
       "closed": "Its owner closed this office.",
       "revokedTitle": "Your access ended",
@@ -101,7 +101,7 @@
   "call": {
     "incoming": "wants to talk",
     "onCall": "On the call",
-    "connecting": "Connecting...",
+    "connecting": "Connecting…",
     "decline": "Not now",
     "accept": "Talk",
     "calling": "Asking to talk",
@@ -119,7 +119,7 @@
       "camera": "Camera unavailable"
     },
     "outcome": {
-      "declined": "Not now",
+      "declined": "Can't talk right now",
       "busy": "Busy right now",
       "unanswered": "No answer",
       "missed": "Wanted to talk"
@@ -141,7 +141,7 @@
     "settings": "Settings",
     "leaveCall": "Leave call",
     "leaveMeeting": "Leave meeting",
-    "cameraRested": "Camera off while it's quiet",
+    "cameraRested": "Camera turned off after a quiet while",
     "openBoard": "Open a board"
   },
   "status": {
@@ -165,6 +165,7 @@
   "chat": {
     "openInChat": "Open in Chat",
     "closeWindow": "Close",
+    "openOnFloor": "Minimize to the floor",
     "title": "Room Chat",
     "close": "Close chat",
     "send": "Send message",
@@ -187,7 +188,7 @@
     "newLine": "new line",
     "jumpTo": "Search or jump to…",
     "noMatch": "Nothing matches that.",
-    "aloneHere": "Just you so far. Bring your team in, and everyone you add shows up here to message.",
+    "aloneHere": "Just you so far. Invite your team, and everyone you add shows up here.",
     "invitePeople": "Invite people",
     "members": "{count, plural, one {# member} other {# members}}",
     "dmIntro": "This is the start of your conversation with {name}. Only the two of you can see it.",
@@ -196,7 +197,7 @@
     "sayTo": "Message {name}",
     "channelHint": "Lowercase, no spaces. Everyone in the office can join.",
     "create": "Create channel",
-    "slowDown": "Slow down a little — too many messages at once.",
+    "slowDown": "Too many messages at once. Wait a moment.",
     "addChannel": "Add a channel",
     "starterHi": "Hey {name} 👋",
     "sayHi": "Say hi",
@@ -428,10 +429,10 @@
       "signin": "How you get into your account.",
       "general": "How TinyFloor looks, its language, and its pop-out window.",
       "media": "Your microphone and camera, and how you sound.",
-      "notifications": "What lets you know something's happening.",
+      "notifications": "Sounds and alerts for messages, calls and arrivals.",
       "accessibility": "Motion and performance, to suit you and your device.",
       "plan": "What your office is on, and how it's paid for.",
-      "calendar": "Show your office when you're in a meeting, and see your day in Meetings."
+      "calendar": "Let your office see when you're in a meeting, and see your day in Meetings."
     },
     "calendar": {
       "google": "Google Calendar",
@@ -499,7 +500,7 @@
       }
     },
     "yourOffice": {
-      "title": "Make this floor yours",
+      "title": "Make an office for your team",
       "body": "A private floor for your team, where you walk up to talk, with channels and messages that stay.",
       "nameLabel": "Name your office",
       "namePlaceholder": "Acme Studio",
@@ -945,7 +946,7 @@
     "emailNote": "Opens your email, ready to send",
     "shareNote": "Send it from any app on this device",
     "full": "Nobody new can join: {office}'s plan has room for {seats} people.",
-    "fullMember": "An admin can keep Pro to make room.",
+    "fullMember": "Ask an admin to get Pro to make room.",
     "keepPro": "Keep Pro",
     "ways": {
       "message": "Message",
@@ -953,10 +954,10 @@
     }
   },
   "desk": {
-    "claimConfirm": "Claim",
+    "claimConfirm": "Move here",
     "goTo": "Go to your desk",
-    "claimTitle": "Claim this desk?",
-    "claimNote": "Your current desk will be freed.",
+    "claimTitle": "Move to this desk?",
+    "claimNote": "Your things come with you",
     "claimed": "Claimed"
   },
   "decorate": {
@@ -970,7 +971,7 @@
     "undo": "Undo",
     "redo": "Redo",
     "reset": "Reset",
-    "resetConfirm": "Put your desk back as it came?",
+    "resetConfirm": "Reset your desk to how it started?",
     "cancel": "Cancel",
     "done": "Done",
     "wood": {
@@ -1031,7 +1032,7 @@
     "style": "Style"
   },
   "you": {
-    "customizeDesk": "Customize your desk",
+    "customizeDesk": "Decorate your desk",
     "noDeskTitle": "No desk yet",
     "noDesk": "Sit at a free desk to claim it",
     "atDesk": "At your desk",
@@ -1206,12 +1207,12 @@
   "settle": {
     "move": "Click anywhere to walk",
     "moveTouch": "Tap anywhere to walk",
-    "look": "Make your character yours",
-    "desk": "Get a desk of your own",
-    "claim": "Make it yours",
-    "decorate": "Make your desk yours",
+    "look": "Change how you look",
+    "desk": "Find a desk",
+    "claim": "Claim this desk to keep it",
+    "decorate": "Decorate your desk",
     "hello": "Say hi",
-    "invite": "Bring your team in",
+    "invite": "Invite your team",
     "calendar": "Show your meetings on the floor",
     "notNow": "Not now"
   }

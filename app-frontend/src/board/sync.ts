@@ -67,6 +67,11 @@ const SILENT_MS = 45_000;
 const RETRY_MS = [500, 1500, 4000, 10_000, 20_000];
 /** How long after the last change the board's copy in this browser is brought up to date. */
 const CACHE_AFTER_MS = 1500;
+/**
+ * How long this browser's copy waits for the board's own before it's shown: it
+ * usually answers sooner, and then what was erased meanwhile never flashes up.
+ */
+const CACHE_SHOWN_AFTER_MS = 500;
 /** What the board says is taken in once a frame; in a tab in the background, at least this often. */
 const APPLY_FALLBACK_MS = 100;
 
@@ -152,6 +157,9 @@ export class BoardSync {
   private unlistenCache: (() => void) | null = null;
   /** The board's own copy has arrived at least once: a copy from this browser, slower to read, mustn't land over it. */
   private heard = false;
+  /** This browser's copy, read but not shown yet (CACHE_SHOWN_AFTER_MS): what changed since it lands on it when the board answers. */
+  private held: Shape[] | null = null;
+  private heldTimer: ReturnType<typeof setTimeout> | null = null;
   private readonly onLeave = () => {
     if (document.visibilityState === "hidden") this.flush();
   };
@@ -232,6 +240,9 @@ export class BoardSync {
     } else socket?.close(1000, "closed");
     this.socket = null;
     if (this.retryTimer) clearTimeout(this.retryTimer);
+    if (this.heldTimer) clearTimeout(this.heldTimer);
+    this.heldTimer = null;
+    this.held = null;
     if (this.tidyTimer) clearTimeout(this.tidyTimer);
     this.tidyTimer = null;
     if (this.timer) clearTimeout(this.timer);
@@ -283,12 +294,22 @@ export class BoardSync {
       // No copy to show: the board's own comes whole.
     }
     if (!kept || !Array.isArray(kept.shapes) || typeof kept.clock !== "number" || this.heard || this.stopped) return;
-    const shapes = kept.shapes.map((shape) => checkShape(shape)).filter((shape): shape is BoardShape => !!shape) as Shape[];
+    this.held = kept.shapes.map((shape) => checkShape(shape)).filter((shape): shape is BoardShape => !!shape) as Shape[];
+    // Asked for only what changed since, so the copy has to be there for it to land on.
+    this.clock = kept.clock;
+    this.heldTimer = setTimeout(() => this.showHeld(), CACHE_SHOWN_AFTER_MS);
+  }
+
+  /** The board is slow to answer: this browser's copy is shown meanwhile. */
+  private showHeld() {
+    this.heldTimer = null;
+    const held = this.held;
+    if (!held || this.heard || this.stopped) return;
+    this.held = null;
     this.store.mergeRemoteChanges(() => {
-      this.store.put(shapes);
+      this.store.put(held);
       for (const op of this.pending) applyOp(this.store, op);
     });
-    this.clock = kept.clock;
     this.ready.set(true);
   }
 
@@ -401,7 +422,9 @@ export class BoardSync {
     // Stopped (and maybe started again) while the ticket came: this answer is for a connection that's gone.
     // Or another connection was made meanwhile: one is all there may be, or the other is left open, unseen.
     if (this.stopped || run !== this.run || this.socket) return;
-    if (!url) return this.status.set("denied");
+    // Refused on the way back to a board you were at: the call's other half isn't back on the floor yet (after a
+    // restart, say). Asked again; once the call or meeting is really over, the board is closed and this stops.
+    if (!url) return this.heard ? this.retry() : this.status.set("denied");
 
     // Asked for what changed since the clock this store is as of; nothing to go on, the whole board.
     const socket = new WebSocket(this.clock ? `${url}&since=${this.clock}` : url);
@@ -555,6 +578,11 @@ export class BoardSync {
     this.store.mergeRemoteChanges(() => {
       for (const message of batch) {
         if (message.t === "load") {
+          // This browser's copy, still held back: under what changed since, or gone if the board came whole.
+          if (this.held) {
+            if (!message.full) this.store.put(this.held);
+            this.held = null;
+          }
           if (message.full) {
             whole = true;
             const ids = new Set(message.shapes.map((shape) => shape.id));

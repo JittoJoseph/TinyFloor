@@ -30,6 +30,7 @@ import { useWide } from "@/lib/hooks/use-wide";
 import { AppShell, Logo, useShellFrame } from "./AppShell";
 import { YouMenu } from "./YouMenu";
 import { FloorNudges } from "./FloorNudges";
+import { FloorTyping } from "@/components/room/FloorTyping";
 import { DemoPrompts } from "./DemoPrompts";
 import { PlaceProvider, type OfficeFeature, type Place } from "./place";
 import { useAppUpdates } from "@/lib/updates";
@@ -146,6 +147,7 @@ export default function LobbyInside({
               leaveHref={leave.href}
             />
             {!onChat && <FloorNudges chatPath={lobbyChatPath} />}
+            <FloorTyping chatPath={lobbyChatPath} />
             <DemoPrompts />
           </>
         }

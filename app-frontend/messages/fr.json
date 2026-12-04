@@ -65,7 +65,7 @@
     "anotherName": "Quelqu’un d’autre"
   },
   "room": {
-    "connecting": "Connexion...",
+    "connecting": "Connexion…",
     "leave": "Quitter",
     "reconnecting": "Reconnexion…",
     "peopleHere": "Sur l'étage · {count}",
@@ -73,9 +73,9 @@
       "back": "Retour",
       "fullTitle": "Cette salle est pleine",
       "full": "Tout le monde qui peut entrer est déjà à l’intérieur. Réessayez dans un moment.",
-      "fullFree": "Avec Free, {free} personnes peuvent être sur l'étage en même temps, et elles sont toutes là. Réessayez dans un moment ; un admin peut garder Pro pour tout le monde.",
+      "fullFree": "Avec l'offre Free, {free} personnes peuvent être dans le bureau en même temps, et c'est complet. Réessayez bientôt, ou demandez à un admin de passer à Pro.",
       "replacedTitle": "Ouverte dans un autre onglet",
-      "replaced": "Vous avez rejoint cette salle depuis un autre onglet ou appareil, celui-ci s’est donc retiré.",
+      "replaced": "Vous avez ouvert ce bureau dans un autre onglet ou sur un autre appareil, cet onglet a donc été déconnecté.",
       "closedTitle": "Cette salle est fermée",
       "closed": "Son propriétaire a fermé ce bureau.",
       "revokedTitle": "Votre accès a pris fin",
@@ -101,7 +101,7 @@
   "call": {
     "incoming": "veut vous parler",
     "onCall": "En appel",
-    "connecting": "Connexion...",
+    "connecting": "Connexion…",
     "decline": "Pas maintenant",
     "accept": "Parler",
     "calling": "Demande à parler",
@@ -119,7 +119,7 @@
       "camera": "Caméra indisponible"
     },
     "outcome": {
-      "declined": "Pas maintenant",
+      "declined": "Ne peut pas parler pour l'instant",
       "busy": "Occupé pour le moment",
       "unanswered": "Pas de réponse",
       "missed": "Voulait vous parler"
@@ -141,7 +141,7 @@
     "settings": "Paramètres",
     "leaveCall": "Quitter l’appel",
     "leaveMeeting": "Quitter la réunion",
-    "cameraRested": "Caméra coupée pendant le calme",
+    "cameraRested": "Caméra coupée après un moment calme",
     "openBoard": "Ouvrir un tableau"
   },
   "status": {
@@ -165,6 +165,7 @@
   "chat": {
     "openInChat": "Ouvrir dans le chat",
     "closeWindow": "Fermer",
+    "openOnFloor": "Réduire sur l'étage",
     "title": "Chat de la salle",
     "close": "Fermer le chat",
     "send": "Envoyer le message",
@@ -187,7 +188,7 @@
     "newLine": "nouvelle ligne",
     "jumpTo": "Rechercher ou aller à…",
     "noMatch": "Rien ne correspond.",
-    "aloneHere": "Vous êtes seul pour l'instant. Faites venir votre équipe : chaque personne ajoutée apparaît ici.",
+    "aloneHere": "Vous êtes seul pour l'instant. Invitez votre équipe : chaque personne ajoutée apparaît ici.",
     "invitePeople": "Inviter des personnes",
     "members": "{count, plural, one {# membre} other {# membres}}",
     "dmIntro": "C'est le début de votre conversation avec {name}. Vous seuls pouvez la voir.",
@@ -196,7 +197,7 @@
     "sayTo": "Écrire à {name}",
     "channelHint": "Minuscules, sans espaces. Tout le bureau peut rejoindre.",
     "create": "Créer le canal",
-    "slowDown": "Doucement : trop de messages à la fois.",
+    "slowDown": "Trop de messages à la fois. Patientez un instant.",
     "addChannel": "Ajouter un canal",
     "starterHi": "Salut {name} 👋",
     "sayHi": "Dire bonjour",
@@ -428,7 +429,7 @@
       "signin": "Comment vous accédez à votre compte.",
       "general": "L'apparence de TinyFloor, sa langue et sa fenêtre flottante.",
       "media": "Votre micro et votre caméra, et comment vous sonnez.",
-      "notifications": "Ce qui vous signale qu'il se passe quelque chose.",
+      "notifications": "Sons et alertes pour les messages, les appels et les arrivées.",
       "accessibility": "Animations et performances, selon vous et votre appareil.",
       "plan": "La formule de votre bureau et son paiement.",
       "calendar": "Montrez à votre bureau quand vous êtes en réunion, et voyez votre journée dans Réunions."
@@ -499,7 +500,7 @@
       }
     },
     "yourOffice": {
-      "title": "Faites de cet étage le vôtre",
+      "title": "Créez un bureau pour votre équipe",
       "body": "Un étage privé pour votre équipe, où l'on va se parler, avec des canaux et des messages qui restent.",
       "nameLabel": "Nommez votre bureau",
       "namePlaceholder": "Acme Studio",
@@ -945,7 +946,7 @@
     "emailNote": "Ouvre votre messagerie, prête à envoyer",
     "shareNote": "L'envoyer depuis une app de cet appareil",
     "full": "Personne de nouveau ne peut rejoindre : le forfait de {office} accueille {seats} personnes.",
-    "fullMember": "Un admin peut garder Pro pour faire de la place.",
+    "fullMember": "Demandez à un admin de passer à Pro pour faire de la place.",
     "keepPro": "Garder Pro",
     "ways": {
       "message": "Message",
@@ -953,10 +954,10 @@
     }
   },
   "desk": {
-    "claimConfirm": "Prendre",
+    "claimConfirm": "M'installer ici",
     "goTo": "Aller à votre bureau",
-    "claimTitle": "Prendre ce bureau ?",
-    "claimNote": "Votre bureau actuel sera libéré.",
+    "claimTitle": "Passer à ce bureau ?",
+    "claimNote": "Vos affaires vous suivent",
     "claimed": "Pris"
   },
   "decorate": {
@@ -970,7 +971,7 @@
     "undo": "Annuler",
     "redo": "Rétablir",
     "reset": "Réinitialiser",
-    "resetConfirm": "Remettre votre bureau comme à l'origine ?",
+    "resetConfirm": "Remettre votre bureau comme au départ ?",
     "cancel": "Annuler",
     "done": "Terminé",
     "wood": {
@@ -1031,7 +1032,7 @@
     "style": "Style"
   },
   "you": {
-    "customizeDesk": "Personnaliser votre bureau",
+    "customizeDesk": "Décorer votre bureau",
     "noDeskTitle": "Pas encore de bureau",
     "noDesk": "Asseyez-vous à un bureau libre pour le réserver",
     "atDesk": "À votre bureau",
@@ -1206,12 +1207,12 @@
   "settle": {
     "move": "Cliquez n’importe où pour marcher",
     "moveTouch": "Touchez n’importe où pour marcher",
-    "look": "Créez votre personnage",
-    "desk": "Ayez votre propre bureau",
-    "claim": "Faites-en le vôtre",
-    "decorate": "Personnalisez votre bureau",
+    "look": "Changer d'apparence",
+    "desk": "Trouver un bureau",
+    "claim": "Prenez ce bureau pour le garder",
+    "decorate": "Décorer votre bureau",
     "hello": "Dites bonjour",
-    "invite": "Faites venir votre équipe",
+    "invite": "Invitez votre équipe",
     "calendar": "Affichez vos réunions sur l’étage",
     "notNow": "Pas maintenant"
   }

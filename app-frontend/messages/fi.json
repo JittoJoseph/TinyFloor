@@ -65,7 +65,7 @@
     "anotherName": "Joku muu"
   },
   "room": {
-    "connecting": "Yhdistetään...",
+    "connecting": "Yhdistetään…",
     "leave": "Poistu",
     "reconnecting": "Yhdistetään uudelleen…",
     "peopleHere": "Kerroksella · {count}",
@@ -73,9 +73,9 @@
       "back": "Takaisin",
       "fullTitle": "Huone on täynnä",
       "full": "Kaikki mahtuvat ovat jo sisällä. Yritä hetken päästä uudelleen.",
-      "fullFree": "Freessä kerroksessa voi olla {free} henkeä kerrallaan, ja kaikki ovat jo täällä. Yritä hetken päästä uudelleen; ylläpitäjä voi pitää Pron kaikille.",
+      "fullFree": "Free-paketissa toimistossa voi olla {free} henkeä kerralla, ja se on täynnä. Yritä pian uudelleen tai pyydä ylläpitäjää hankkimaan Pro.",
       "replacedTitle": "Avattu toisessa välilehdessä",
-      "replaced": "Tulit huoneeseen toisesta välilehdestä tai laitteesta, joten tämä poistui.",
+      "replaced": "Avasit tämän toimiston toisessa välilehdessä tai laitteessa, joten tämä välilehti katkaistiin.",
       "closedTitle": "Huone on suljettu",
       "closed": "Omistaja sulki tämän toimiston.",
       "revokedTitle": "Pääsysi päättyi",
@@ -101,7 +101,7 @@
   "call": {
     "incoming": "haluaa puhua",
     "onCall": "Puhelussa",
-    "connecting": "Yhdistetään...",
+    "connecting": "Yhdistetään…",
     "decline": "Ei nyt",
     "accept": "Puhu",
     "calling": "Pyytää puhumaan",
@@ -119,7 +119,7 @@
       "camera": "Kamera ei ole käytettävissä"
     },
     "outcome": {
-      "declined": "Ei nyt",
+      "declined": "Ei voi puhua nyt",
       "busy": "Varattu juuri nyt",
       "unanswered": "Ei vastausta",
       "missed": "Halusi puhua"
@@ -141,7 +141,7 @@
     "settings": "Asetukset",
     "leaveCall": "Poistu puhelusta",
     "leaveMeeting": "Poistu kokouksesta",
-    "cameraRested": "Kamera pois, kun on hiljaista",
+    "cameraRested": "Kamera sammui hiljaisen hetken jälkeen",
     "openBoard": "Avaa taulu"
   },
   "status": {
@@ -165,6 +165,7 @@
   "chat": {
     "openInChat": "Avaa chatissa",
     "closeWindow": "Sulje",
+    "openOnFloor": "Pienennä kerrokseen",
     "title": "Huonechat",
     "close": "Sulje chat",
     "send": "Lähetä viesti",
@@ -187,7 +188,7 @@
     "newLine": "uusi rivi",
     "jumpTo": "Hae tai siirry…",
     "noMatch": "Mikään ei vastaa.",
-    "aloneHere": "Vain sinä toistaiseksi. Tuo tiimisi – jokainen lisäämäsi näkyy täällä.",
+    "aloneHere": "Vain sinä toistaiseksi. Kutsu tiimisi, niin jokainen lisäämäsi näkyy täällä.",
     "invitePeople": "Kutsu ihmisiä",
     "members": "{count, plural, one {# jäsen} other {# jäsentä}}",
     "dmIntro": "Tästä alkaa keskustelusi käyttäjän {name} kanssa. Vain te kaksi näette sen.",
@@ -196,7 +197,7 @@
     "sayTo": "Viesti: {name}",
     "channelHint": "Pienet kirjaimet, ei välilyöntejä. Kaikki toimistossa voivat liittyä.",
     "create": "Luo kanava",
-    "slowDown": "Hiukan hitaammin – liikaa viestejä kerralla.",
+    "slowDown": "Liian monta viestiä kerralla. Odota hetki.",
     "addChannel": "Lisää kanava",
     "starterHi": "Moi {name} 👋",
     "sayHi": "Sano hei",
@@ -428,10 +429,10 @@
       "signin": "Miten pääset tilillesi.",
       "general": "Miltä TinyFloor näyttää, mitä kieltä se käyttää ja sen pieni ikkuna.",
       "media": "Mikrofonisi ja kamerasi, ja miltä kuulostat.",
-      "notifications": "Mikä kertoo, että jotain tapahtuu.",
+      "notifications": "Äänet ja ilmoitukset viesteistä, puheluista ja saapujista.",
       "accessibility": "Liike ja suorituskyky, sinulle ja laitteellesi sopiviksi.",
       "plan": "Toimistosi tilaus ja sen maksaminen.",
-      "calendar": "Näytä toimistolle, milloin olet kokouksessa, ja näe päiväsi Kokouksissa."
+      "calendar": "Näytä toimistolle, milloin olet palaverissa, ja näe päiväsi kohdassa Kokoukset."
     },
     "calendar": {
       "google": "Google-kalenteri",
@@ -499,7 +500,7 @@
       }
     },
     "yourOffice": {
-      "title": "Tee tästä kerroksesta omanne",
+      "title": "Tee tiimillesi toimisto",
       "body": "Yksityinen kerros tiimillesi: kävelette toistenne luo juttelemaan, ja kanavat ja viestit säilyvät.",
       "nameLabel": "Anna toimistollesi nimi",
       "namePlaceholder": "Acme Studio",
@@ -945,7 +946,7 @@
     "emailNote": "Avaa sähköpostisi valmiina lähetettäväksi",
     "shareNote": "Lähetä millä tahansa tämän laitteen sovelluksella",
     "full": "Uusia ei voi liittyä: toimiston {office} tilaukseen mahtuu {seats} henkeä.",
-    "fullMember": "Ylläpitäjä voi pitää Pron, jotta tilaa tulee lisää.",
+    "fullMember": "Pyydä ylläpitäjää hankkimaan Pro, niin tilaa riittää.",
     "keepPro": "Pidä Pro",
     "ways": {
       "message": "Viesti",
@@ -953,10 +954,10 @@
     }
   },
   "desk": {
-    "claimConfirm": "Varaa",
+    "claimConfirm": "Siirry tähän",
     "goTo": "Mene työpisteellesi",
-    "claimTitle": "Varataanko tämä työpiste?",
-    "claimNote": "Nykyinen työpisteesi vapautuu.",
+    "claimTitle": "Siirrytäänkö tähän työpöytään?",
+    "claimNote": "Tavarasi tulevat mukana",
     "claimed": "Varattu"
   },
   "decorate": {
@@ -1031,7 +1032,7 @@
     "style": "Tyyli"
   },
   "you": {
-    "customizeDesk": "Muokkaa työpöytääsi",
+    "customizeDesk": "Sisusta työpöytäsi",
     "noDeskTitle": "Ei vielä työpöytää",
     "noDesk": "Istu vapaan työpöydän ääreen ottaaksesi sen",
     "atDesk": "Työpöydän ääressä",
@@ -1206,12 +1207,12 @@
   "settle": {
     "move": "Kävele klikkaamalla mihin tahansa",
     "moveTouch": "Kävele napauttamalla mihin tahansa",
-    "look": "Tee hahmosta omasi",
-    "desk": "Hanki oma työpöytä",
-    "claim": "Tee siitä omasi",
-    "decorate": "Tee työpöydästä omasi",
+    "look": "Muuta ulkonäköäsi",
+    "desk": "Etsi työpöytä",
+    "claim": "Varaa tämä työpöytä itsellesi",
+    "decorate": "Sisusta työpöytäsi",
     "hello": "Sano hei",
-    "invite": "Tuo tiimisi mukaan",
+    "invite": "Kutsu tiimisi",
     "calendar": "Näytä kokouksesi kerroksessa",
     "notNow": "Ei nyt"
   }

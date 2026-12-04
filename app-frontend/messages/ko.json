@@ -65,7 +65,7 @@
     "anotherName": "다른 사람"
   },
   "room": {
-    "connecting": "연결 중...",
+    "connecting": "연결 중…",
     "leave": "나가기",
     "reconnecting": "다시 연결하는 중…",
     "peopleHere": "층 · {count}",
@@ -73,9 +73,9 @@
       "back": "뒤로",
       "fullTitle": "이 방은 꽉 찼어요",
       "full": "들어올 수 있는 인원이 모두 안에 있어요. 잠시 후 다시 시도해 주세요.",
-      "fullFree": "Free에서는 플로어에 동시에 {free}명까지 있을 수 있고, 지금 모두 와 있어요. 잠시 후 다시 시도하세요. 관리자는 Pro를 유지해 모두가 들어오게 할 수 있어요.",
+      "fullFree": "Free 요금제에서는 한 번에 {free}명까지 오피스에 있을 수 있는데, 지금 가득 찼어요. 잠시 후 다시 시도하거나 관리자에게 Pro로 업그레이드해 달라고 요청하세요.",
       "replacedTitle": "다른 탭에서 열렸어요",
-      "replaced": "다른 탭이나 기기에서 이 방에 들어와서 여기서는 나갔어요.",
+      "replaced": "다른 탭이나 다른 기기에서 이 오피스를 열어서 이 탭의 연결이 끊겼어요.",
       "closedTitle": "이 방은 닫혔어요",
       "closed": "소유자가 이 사무실을 닫았어요.",
       "revokedTitle": "접근 권한이 끝났어요",
@@ -101,7 +101,7 @@
   "call": {
     "incoming": "대화하고 싶어 해요",
     "onCall": "통화 중",
-    "connecting": "연결 중...",
+    "connecting": "연결 중…",
     "decline": "나중에",
     "accept": "대화",
     "calling": "대화를 요청하는 중",
@@ -119,7 +119,7 @@
       "camera": "카메라를 사용할 수 없어요"
     },
     "outcome": {
-      "declined": "나중에",
+      "declined": "지금은 통화할 수 없어요",
       "busy": "지금은 바빠요",
       "unanswered": "응답 없음",
       "missed": "대화하고 싶어 했어요"
@@ -141,7 +141,7 @@
     "settings": "설정",
     "leaveCall": "통화 나가기",
     "leaveMeeting": "회의 나가기",
-    "cameraRested": "조용한 동안 카메라 꺼짐",
+    "cameraRested": "한동안 조용해서 카메라가 꺼졌어요",
     "openBoard": "보드 열기"
   },
   "status": {
@@ -165,6 +165,7 @@
   "chat": {
     "openInChat": "채팅에서 열기",
     "closeWindow": "닫기",
+    "openOnFloor": "층으로 최소화",
     "title": "방 채팅",
     "close": "채팅 닫기",
     "send": "메시지 보내기",
@@ -187,7 +188,7 @@
     "newLine": "줄바꿈",
     "jumpTo": "검색 또는 이동…",
     "noMatch": "일치하는 항목이 없어요.",
-    "aloneHere": "아직 나 혼자예요. 팀을 데려오세요. 추가한 사람은 여기에 보여요.",
+    "aloneHere": "아직 나 혼자예요. 팀을 초대하면 추가한 사람이 여기에 보여요.",
     "invitePeople": "사람 초대",
     "members": "{count, plural, other {멤버 #명}}",
     "dmIntro": "{name}님과의 대화가 여기서 시작돼요. 두 분만 볼 수 있어요.",
@@ -196,7 +197,7 @@
     "sayTo": "{name}님에게 메시지",
     "channelHint": "소문자, 공백 없이. 사무실의 누구나 참여할 수 있어요.",
     "create": "채널 만들기",
-    "slowDown": "조금 천천히 — 한 번에 메시지가 너무 많아요.",
+    "slowDown": "한꺼번에 메시지가 너무 많아요. 잠시 기다려 주세요.",
     "addChannel": "채널 추가",
     "starterHi": "{name}님, 안녕하세요 👋",
     "sayHi": "인사하기",
@@ -428,10 +429,10 @@
       "signin": "계정에 들어가는 방법.",
       "general": "TinyFloor의 모양, 사용하는 언어, 작은 창.",
       "media": "마이크와 카메라, 그리고 목소리가 들리는 방식.",
-      "notifications": "무슨 일이 생겼을 때 알려 주는 방식.",
+      "notifications": "메시지, 통화, 입장 소리와 알림.",
       "accessibility": "나와 기기에 맞춘 움직임과 성능.",
       "plan": "오피스의 요금제와 결제 방법.",
-      "calendar": "회의 중일 때 오피스에 알리고, 미팅에서 하루 일정을 확인하세요."
+      "calendar": "회의 중일 때 오피스에 표시하고, 회의에서 하루 일정을 확인하세요."
     },
     "calendar": {
       "google": "Google 캘린더",
@@ -499,7 +500,7 @@
       }
     },
     "yourOffice": {
-      "title": "이 층을 우리 것으로",
+      "title": "팀을 위한 오피스 만들기",
       "body": "팀을 위한 비공개 층. 다가가서 이야기하고, 채널과 메시지는 계속 남아요.",
       "nameLabel": "오피스 이름 정하기",
       "namePlaceholder": "Acme Studio",
@@ -945,7 +946,7 @@
     "emailNote": "이메일이 열려 바로 보낼 수 있어요",
     "shareNote": "이 기기의 앱으로 보내기",
     "full": "새로운 사람은 참여할 수 없어요: {office}의 플랜은 {seats}명까지예요.",
-    "fullMember": "관리자가 Pro를 유지하면 자리가 생겨요.",
+    "fullMember": "관리자에게 Pro로 업그레이드해 달라고 하면 자리가 생겨요.",
     "keepPro": "Pro 유지하기",
     "ways": {
       "message": "메시지",
@@ -953,10 +954,10 @@
     }
   },
   "desk": {
-    "claimConfirm": "맡기",
+    "claimConfirm": "여기로 옮기기",
     "goTo": "내 자리로 가기",
-    "claimTitle": "이 자리를 맡을까요?",
-    "claimNote": "지금 자리는 비게 돼요.",
+    "claimTitle": "이 책상으로 옮길까요?",
+    "claimNote": "책상 위 물건도 함께 옮겨져요",
     "claimed": "맡았어요"
   },
   "decorate": {
@@ -1206,12 +1207,12 @@
   "settle": {
     "move": "아무 곳이나 클릭해 걸어 보세요",
     "moveTouch": "아무 곳이나 탭해 걸어 보세요",
-    "look": "캐릭터를 나답게 꾸며 보세요",
-    "desk": "내 책상을 마련해 보세요",
-    "claim": "내 책상으로 만들기",
-    "decorate": "책상을 나답게 꾸며 보세요",
+    "look": "모습 바꾸기",
+    "desk": "책상 찾기",
+    "claim": "이 책상을 맡아 내 자리로 만드세요",
+    "decorate": "내 책상 꾸미기",
     "hello": "인사해 보세요",
-    "invite": "팀을 초대해 보세요",
+    "invite": "팀 초대하기",
     "calendar": "회의 일정을 층에 표시하기",
     "notNow": "나중에"
   }

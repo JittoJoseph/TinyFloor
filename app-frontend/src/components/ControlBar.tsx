@@ -368,12 +368,13 @@ function BackToDesk() {
   const tDesk = useTranslations("desk");
   const tYou = useTranslations("you");
   const { user } = useAuth();
-  const { desks, seat, canClaim } = useDesks();
+  const { desks, seat, canClaim, ready } = useDesks();
   const mine = user ? deskOf(desks, user.id) : undefined;
   const there = !!mine && seat === mine.seat;
-  const finds = !mine && canClaim;
-  const resting = there || (!mine && !canClaim);
-  const label = mine ? (there ? tYou("atDesk") : tDesk("goTo")) : finds ? tYou("findDesk") : `${tYou("noDeskTitle")}. ${tYou("noDesk")}`;
+  // Not before the floor has said whose desks are whose: you may well have one.
+  const finds = ready && !mine && canClaim;
+  const resting = there || (!mine && !finds);
+  const label = mine || !ready ? (there ? tYou("atDesk") : tDesk("goTo")) : finds ? tYou("findDesk") : `${tYou("noDeskTitle")}. ${tYou("noDesk")}`;
   return (
     <IconButton
       label={label}

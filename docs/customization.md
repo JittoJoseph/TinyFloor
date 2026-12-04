@@ -322,7 +322,9 @@ same way, in a few milliseconds.
 
 - **Your desk**, once it's yours: what stands in each of its spots, its
   chair and its wood. The room checks the piece is on the desk you hold and
-  fits. Letting it go puts its things back.
+  fits. Moving to another desk takes your changes with you, each onto the
+  same part of the new desk where it fits there (`carryDesk`), and the old
+  desk goes back to the floor's own; leaving the office puts them back.
 - **Admins**: the furniture (move, add, take away, put back), and the rooms
   (below). A desk bank with a claimed desk can't be taken away until it's let
   go.

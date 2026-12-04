@@ -36,29 +36,41 @@ import { onPrefsChange, prefs } from "../lib/prefs";
 import { did, SETTLE_CHEER_EVENT, setFloorSpot } from "../lib/settle";
 import { WalkSpot } from "../lib/WalkSpot";
 import { radarFloor } from "../lib/radar";
+import { chat } from "../lib/ChatSocket";
 
 const CAMERA_LERP = 0.08;
-/** How close the camera sits wherever there is room for it. */
-const CAMERA_ZOOM = 1.2;
+/** How close the camera sits wherever there is room for it: far enough out that you see the office round you, not just your corner of it. */
+const CAMERA_ZOOM = 0.8;
+/** How big name tags and desk plates stay on screen, however near or far the camera is. */
+const TAG_ZOOM = 1.08;
 /** On a small screen it pulls back until at least this many tiles show each way... */
 const MIN_TILES_SHORT = 15;
 const MIN_TILES_LONG = 24;
 /** ...but never so far that people and their names get too small to read. */
 const MIN_ZOOM = 0.62;
-/** Walking over to someone who has since moved further than this, we follow. */
-const FOLLOW_AFTER = 2 * TILE_SIZE;
 /** How far you can zoom from the usual view, out and in, a step at a time; remembered on this device. */
-const ZOOM_RANGE: [number, number] = [0.4, 1.6];
+const ZOOM_RANGE: [number, number] = [0.6, 2.4];
 const ZOOM_STEP = 1.15;
 /** Zoomed all the way out, the view is at most this much of the floor each way, so there's always more to drag to. */
 const MOST_IN_VIEW = 0.8;
-const ZOOM_KEY = "tinyfloor:zoom";
+const ZOOM_KEY = "tinyfloor:zoom-v2";
+/** Zoom saved against the closer usual view the floor had before (1.2), carried over so it shows the same. */
+const OLD_ZOOM_KEY = "tinyfloor:zoom";
+const OLD_CAMERA_ZOOM = 1.2;
 /** How much closer the view leans in while the tour points at your desk's Claim: a little, never past the closest you can zoom. */
 const LEAN_IN = 1.25;
 
 function savedZoom(): number {
   try {
-    const value = Number(localStorage.getItem(ZOOM_KEY));
+    let value = Number(localStorage.getItem(ZOOM_KEY));
+    if (!value) {
+      const old = Number(localStorage.getItem(OLD_ZOOM_KEY));
+      if (old) {
+        value = Phaser.Math.Clamp((old * OLD_CAMERA_ZOOM) / CAMERA_ZOOM, ...ZOOM_RANGE);
+        localStorage.setItem(ZOOM_KEY, String(value));
+        localStorage.removeItem(OLD_ZOOM_KEY);
+      }
+    }
     return value ? Phaser.Math.Clamp(value, ...ZOOM_RANGE) : 1;
   } catch {
     return 1;
@@ -102,6 +114,9 @@ class GameScene extends Phaser.Scene {
   private unsubscribeShown?: () => void;
   private unsubscribeRename?: () => void;
   private unsubscribeLook?: () => void;
+  private unsubscribeTyping?: () => void;
+  /** Who has a typing bubble over them, and where they're writing (showTyping). */
+  private typists = new Map<string, string>();
   /** How much closer or further than the usual view you've zoomed (1 is the usual). */
   private userZoom = savedZoom();
   /** Leaning in for the tour (lib/floor leanInOnFloor): closer than userZoom for a moment, not kept. */
@@ -187,6 +202,8 @@ class GameScene extends Phaser.Scene {
     this.movementManager = new MovementManager(this, this.player, this.animationManager, this.wsManager, nav, (x, y) =>
       this.mapManager.checkCollisionAt(x, y),
     );
+    // Someone set off, stopped, sat or left: a walk over to them is planned again.
+    this.playerManager.onRoute = (id) => this.movementManager.personMoved(id);
 
     this.seatManager = new SeatManager(
       this,
@@ -196,6 +213,7 @@ class GameScene extends Phaser.Scene {
       this.playerId,
       this.mapManager.getTable(),
       (key, taken) => this.mapManager.press(key, taken),
+      (key) => this.mapManager.pieceBox(key),
     );
     const approach = (x: number, y: number, arrive: () => void) => this.movementManager.goTo(x, y, arrive);
     this.seatManager.attach(this.wsManager, (seated) => this.movementManager.setFrozen(seated, () => this.seatManager?.leave()), approach);
@@ -371,6 +389,9 @@ class GameScene extends Phaser.Scene {
       this.playerManager.changeLook(this.playerId, character);
     });
 
+    // Writing where you can read it, you included: a bubble over them (PlayerManager.setTyping).
+    this.unsubscribeTyping = chat.subscribeTyping(() => this.showTyping());
+
     // Everything is listening now: what the room has said so far, its welcome first, is heard from here.
     floorStep("built");
     this.wsManager.listen((message) => this.messageHandler.handleMessage(message));
@@ -449,7 +470,7 @@ class GameScene extends Phaser.Scene {
 
   /** Name tags and desk claims at one small size on screen, however near or far the camera is. */
   private fitTags() {
-    const tagScale = (CAMERA_ZOOM * 0.9) / cssZoom(this);
+    const tagScale = TAG_ZOOM / cssZoom(this);
     this.playerManager.setTagScale(tagScale);
     this.seatManager?.setClaimScale(tagScale);
   }
@@ -462,23 +483,31 @@ class GameScene extends Phaser.Scene {
   }
 
   /**
-   * "Walk to" someone, from People or chat (floor.ts): to the free tile nearest
-   * them, never onto them or anyone else, from our side of them. If they've
-   * moved on by the time we get there, we follow, a few times at most.
+   * Over to someone, clicked on the floor or "Walk to" from People or chat
+   * (floor.ts): to the free tile nearest them, never onto them or anyone else,
+   * from our side of them. On their way somewhere, we meet them there or on
+   * the way (MovementManager.walkToPerson), so two people who click each
+   * other meet rather than swap places.
    */
-  private walkOver(id: string, tries = 3) {
-    const them = this.playerManager.positionOf(id);
-    if (!them || id === this.playerId) return;
-    const taken = new Set(this.others().map(({ x, y }) => tileKey(pixelToTile(x, y))));
-    this.movementManager.goTo(
-      them.x,
-      them.y,
+  private walkOver(id: string) {
+    if (id === this.playerId) return;
+    this.movementManager.walkToPerson(
+      id,
+      this.playerId,
+      () => this.playerManager.routeOf(id),
       () => {
-        const now = this.playerManager.positionOf(id);
-        if (now && tries > 1 && Math.hypot(now.x - them.x, now.y - them.y) > FOLLOW_AFTER) this.walkOver(id, tries - 1);
+        const taken = new Set(this.others().map(({ x, y }) => tileKey(pixelToTile(x, y))));
+        return (tileX, tileY) => taken.has(tileKey({ tileX, tileY }));
       },
-      { force: true, avoid: (tileX, tileY) => taken.has(tileKey({ tileX, tileY })) },
     );
+  }
+
+  /** Typing bubbles as chat has them: gone from whoever stopped, over whoever's writing (someone just arrived included). */
+  private showTyping() {
+    const now = chat.typingAnywhere();
+    for (const id of this.typists.keys()) if (!now.has(id)) this.playerManager.setTyping(id, null);
+    for (const [id, channel] of now) this.playerManager.setTyping(id, channel);
+    this.typists = now;
   }
 
   /** Walks to a free place in the meeting room, unless we are already standing in it. */
@@ -580,6 +609,7 @@ class GameScene extends Phaser.Scene {
     this.unsubscribeShown?.();
     this.unsubscribeRename?.();
     this.unsubscribeLook?.();
+    this.unsubscribeTyping?.();
 
     this.movementManager?.destroy();
     this.wsManager?.disconnect();

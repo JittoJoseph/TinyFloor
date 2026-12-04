@@ -65,7 +65,7 @@
     "anotherName": "Qualcun altro"
   },
   "room": {
-    "connecting": "Connessione...",
+    "connecting": "Connessione…",
     "leave": "Esci",
     "reconnecting": "Riconnessione…",
     "peopleHere": "Sul piano · {count}",
@@ -73,9 +73,9 @@
       "back": "Indietro",
       "fullTitle": "Questa stanza è piena",
       "full": "Chi ci sta è già dentro. Riprova tra poco.",
-      "fullFree": "Con Free, {free} persone possono stare sul piano insieme, e sono già tutte qui. Riprova tra poco; un admin può tenere Pro per tutti.",
+      "fullFree": "Con il piano Free possono esserci {free} persone in ufficio contemporaneamente, ed è pieno. Riprova tra poco o chiedi a un admin di passare a Pro.",
       "replacedTitle": "Aperta in un'altra scheda",
-      "replaced": "Sei entrato in questa stanza da un'altra scheda o da un altro dispositivo, quindi questa è uscita.",
+      "replaced": "Hai aperto questo ufficio in un'altra scheda o su un altro dispositivo, quindi questa scheda si è disconnessa.",
       "closedTitle": "Questa stanza è chiusa",
       "closed": "Il proprietario ha chiuso questo ufficio.",
       "revokedTitle": "Il tuo accesso è terminato",
@@ -101,7 +101,7 @@
   "call": {
     "incoming": "vuole parlare",
     "onCall": "In chiamata",
-    "connecting": "Connessione...",
+    "connecting": "Connessione…",
     "decline": "Non ora",
     "accept": "Parla",
     "calling": "Chiedi di parlare",
@@ -119,7 +119,7 @@
       "camera": "Fotocamera non disponibile"
     },
     "outcome": {
-      "declined": "Non ora",
+      "declined": "Non può parlare ora",
       "busy": "Occupato in questo momento",
       "unanswered": "Nessuna risposta",
       "missed": "Voleva parlare"
@@ -141,7 +141,7 @@
     "settings": "Impostazioni",
     "leaveCall": "Abbandona chiamata",
     "leaveMeeting": "Esci dalla riunione",
-    "cameraRested": "Videocamera spenta mentre c'è silenzio",
+    "cameraRested": "Fotocamera spenta dopo un momento di silenzio",
     "openBoard": "Apri una lavagna"
   },
   "status": {
@@ -165,6 +165,7 @@
   "chat": {
     "openInChat": "Apri nella chat",
     "closeWindow": "Chiudi",
+    "openOnFloor": "Riduci sul piano",
     "title": "Chat della stanza",
     "close": "Chiudi chat",
     "send": "Invia messaggio",
@@ -187,7 +188,7 @@
     "newLine": "nuova riga",
     "jumpTo": "Cerca o vai a…",
     "noMatch": "Nessun risultato.",
-    "aloneHere": "Per ora ci sei solo tu. Porta il tuo team: chi aggiungi comparirà qui.",
+    "aloneHere": "Per ora ci sei solo tu. Invita il tuo team: chi aggiungi comparirà qui.",
     "invitePeople": "Invita persone",
     "members": "{count, plural, one {# membro} other {# membri}}",
     "dmIntro": "Qui inizia la tua conversazione con {name}. Solo voi due potete vederla.",
@@ -196,7 +197,7 @@
     "sayTo": "Messaggio a {name}",
     "channelHint": "Minuscole, senza spazi. Tutto l'ufficio può unirsi.",
     "create": "Crea canale",
-    "slowDown": "Piano piano: troppi messaggi insieme.",
+    "slowDown": "Troppi messaggi insieme. Aspetta un momento.",
     "addChannel": "Aggiungi un canale",
     "starterHi": "Ciao {name} 👋",
     "sayHi": "Saluta",
@@ -428,10 +429,10 @@
       "signin": "Come accedi al tuo account.",
       "general": "L'aspetto di TinyFloor, la sua lingua e la sua finestra mobile.",
       "media": "Il microfono e la fotocamera, e come si sente la tua voce.",
-      "notifications": "Cosa ti avvisa quando succede qualcosa.",
+      "notifications": "Suoni e avvisi per messaggi, chiamate e arrivi.",
       "accessibility": "Movimento e prestazioni, adatti a te e al tuo dispositivo.",
       "plan": "Il piano del tuo ufficio e come viene pagato.",
-      "calendar": "Mostra al tuo ufficio quando sei in riunione e vedi la tua giornata in Riunioni."
+      "calendar": "Fai vedere al tuo ufficio quando sei in riunione e guarda la tua giornata in Riunioni."
     },
     "calendar": {
       "google": "Google Calendar",
@@ -499,7 +500,7 @@
       }
     },
     "yourOffice": {
-      "title": "Rendi tuo questo piano",
+      "title": "Crea un ufficio per il tuo team",
       "body": "Un piano privato per il tuo team, dove ci si avvicina per parlare, con canali e messaggi che restano.",
       "nameLabel": "Dai un nome al tuo ufficio",
       "namePlaceholder": "Acme Studio",
@@ -945,7 +946,7 @@
     "emailNote": "Apre la tua email, pronta da inviare",
     "shareNote": "Invialo da un'app su questo dispositivo",
     "full": "Nessuno di nuovo può unirsi: il piano di {office} accoglie {seats} persone.",
-    "fullMember": "Un admin può tenere Pro per fare spazio.",
+    "fullMember": "Chiedi a un admin di passare a Pro per fare spazio.",
     "keepPro": "Tieni Pro",
     "ways": {
       "message": "Messaggio",
@@ -953,10 +954,10 @@
     }
   },
   "desk": {
-    "claimConfirm": "Prendi",
+    "claimConfirm": "Spostati qui",
     "goTo": "Vai alla tua scrivania",
-    "claimTitle": "Prendere questa scrivania?",
-    "claimNote": "La tua scrivania attuale verrà liberata.",
+    "claimTitle": "Spostarti a questa scrivania?",
+    "claimNote": "Le tue cose vengono con te",
     "claimed": "Presa"
   },
   "decorate": {
@@ -970,7 +971,7 @@
     "undo": "Annulla",
     "redo": "Ripeti",
     "reset": "Ripristina",
-    "resetConfirm": "Rimettere la scrivania com'era?",
+    "resetConfirm": "Riportare la scrivania com'era all'inizio?",
     "cancel": "Annulla",
     "done": "Fatto",
     "wood": {
@@ -1031,7 +1032,7 @@
     "style": "Stile"
   },
   "you": {
-    "customizeDesk": "Personalizza la tua scrivania",
+    "customizeDesk": "Arreda la tua scrivania",
     "noDeskTitle": "Ancora nessuna scrivania",
     "noDesk": "Siediti a una scrivania libera per prenderla",
     "atDesk": "Alla tua scrivania",
@@ -1206,12 +1207,12 @@
   "settle": {
     "move": "Fai clic ovunque per camminare",
     "moveTouch": "Tocca ovunque per camminare",
-    "look": "Rendi tuo il tuo personaggio",
-    "desk": "Prendi una scrivania tutta tua",
-    "claim": "Rendila tua",
-    "decorate": "Personalizza la tua scrivania",
+    "look": "Cambia aspetto",
+    "desk": "Trova una scrivania",
+    "claim": "Prendi questa scrivania per tenerla",
+    "decorate": "Arreda la tua scrivania",
     "hello": "Saluta",
-    "invite": "Porta il tuo team",
+    "invite": "Invita il tuo team",
     "calendar": "Mostra le tue riunioni sul piano",
     "notNow": "Non ora"
   }

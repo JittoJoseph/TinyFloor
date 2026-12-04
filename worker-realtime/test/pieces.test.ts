@@ -112,13 +112,17 @@ describe("desk pieces", () => {
     expect((await take(ben, "pieces")).pieces).toEqual({});
   });
 
-  it("puts a desk back as the floor has it when it's given up", async () => {
+  it("takes what you made of your desk to the desk you move to, and puts the old one back as the floor has it", async () => {
     const { ava, ben } = await office();
+    const thing: PieceChange = { item: fitting(FILLED) };
+    const chair: PieceChange = { item: FLOOR.chairs.front.find((one) => one.item !== SPEC.chair.item)!.item };
     await pace();
-    ava.send({ t: "piece", key: spotKey(DESK, FILLED.id), change: { item: fitting(FILLED) } });
+    ava.send({ t: "piece", key: spotKey(DESK, FILLED.id), change: thing });
+    await take(ben, "piece");
+    await pace();
+    ava.send({ t: "piece", key: SPEC.chair.key, change: chair });
     await take(ben, "piece");
     ava.send({ t: "desk_claim", seat: FLOOR.desks[OTHER].seat });
-    expect((await take(ben, "pieces")).pieces).toEqual({});
+    expect((await take(ben, "pieces")).pieces).toEqual({ [spotKey(OTHER, FILLED.id)]: thing, [FLOOR.desks[OTHER].chair.key]: chair });
     expect(deskOfSeat(SEAT, FLOOR)).toBe(DESK);
-  });
-});
+  });});

@@ -299,7 +299,7 @@ export class Chat extends DurableObject<Env> {
 
     switch (message.t) {
       case "chat_send":
-        return this.post(socket, me, message.channel, message.body, message.files, message.mentions, message.replyTo, now, message.nonce);
+        return this.post(socket, me, message.channel, message.body, message.files, message.mentions, message.replyTo, now, message.nonce, message.quote);
       case "chat_history":
         return this.page(socket, me, message.channel, message.before, message.to);
       case "chat_search":
@@ -309,7 +309,7 @@ export class Chat extends DurableObject<Env> {
       case "chat_read":
         return this.markRead(me.userId, message.channel, message.seq);
       case "chat_react":
-        return this.react(me, message.seq, message.emoji, message.on);
+        return this.react(me, message.seq, message.emoji, message.on, message.channel);
       case "chat_channel":
         return this.makeChannel(socket, me, message.name, now);
       case "chat_dm":
@@ -329,7 +329,10 @@ export class Chat extends DurableObject<Env> {
     // The last tab of someone in the lobby closed: whatever they said privately there goes with them.
     if (!this.lobby || !who) return;
     const still = this.ctx.getWebSockets().some((other) => other !== socket && this.attachmentOf(other)?.userId === who.userId);
-    if (!still) this.broadcast({ t: "chat_gone", userId: who.userId });
+    if (still) return;
+    this.broadcast({ t: "chat_gone", userId: who.userId });
+    // And the room's own short memory of it (kept for resends) goes too.
+    for (const [key, message] of this.passed) if (dmMembers(message.channel)?.includes(who.userId)) this.passed.delete(key);
   }
 
   /**
@@ -507,6 +510,7 @@ export class Chat extends DurableObject<Env> {
     replyTo: unknown,
     now: number,
     rawNonce?: unknown,
+    quote?: unknown,
   ): void {
     const tagged = nonceOf(rawNonce);
     const nonce = tagged.nonce;
@@ -516,7 +520,7 @@ export class Chat extends DurableObject<Env> {
     if (!text && !shared.length) return;
     const named = parseMentions(mentions, me.userId);
     if (!this.mayPost(me.userId, channel)) return this.send(socket, { t: "chat_error", code: "no_such_channel", ...tagged });
-    if (this.lobby && isDm(channel)) return this.pass(socket, me, channel, text, now, nonce);
+    if (this.lobby && isDm(channel)) return this.pass(socket, me, channel, text, now, nonce, replyTo, quote);
 
     // Sent again after a dropped connection, and it had got through: the one posted, to this tab only.
     if (nonce) {
@@ -631,13 +635,23 @@ export class Chat extends DurableObject<Env> {
    */
   private passing = 0;
   private passed = new Map<string, ChatMessage>();
-  private pass(socket: WebSocket, me: Attachment, channel: string, text: string, now: number, nonce?: string): void {
+  private pass(socket: WebSocket, me: Attachment, channel: string, text: string, now: number, nonce?: string, replyTo?: unknown, quote?: unknown): void {
     const again = nonce ? this.passed.get(`${me.userId}:${nonce}`) : undefined;
     if (again) return this.send(socket, { t: "chat_new", message: again });
     const pair = dmMembers(channel)!;
     const other = pair[0] === me.userId ? pair[1] : pair[0];
-    const here = this.ctx.getWebSockets().some((one) => this.attachmentOf(one)?.userId === other);
-    if (!here) return this.send(socket, { t: "chat_error", code: "not_here", ...nonceOf(nonce) });
+    const theirs = this.ctx.getWebSockets().map((one) => this.attachmentOf(one)).find((one) => one?.userId === other);
+    if (!theirs) return this.send(socket, { t: "chat_error", code: "not_here", ...nonceOf(nonce) });
+    // Answering one said here a moment ago: the room kept none of it, so it's quoted from the page that answers,
+    // by one of the two of them, under the name the room knows them by.
+    const said = quote as { author?: unknown; body?: unknown } | undefined;
+    const by = said?.author === me.userId ? me : said?.author === other ? theirs : null;
+    const reply =
+      typeof replyTo === "number" && replyTo < 0
+        ? by && typeof said?.body === "string"
+          ? { seq: replyTo, author: by.userId, authorName: by.name, body: said.body.slice(0, REPLY_SNIPPET) }
+          : { seq: replyTo, gone: true as const }
+        : undefined;
     const message: ChatMessage = {
       seq: -(now * 1000 + (this.passing++ % 1000)),
       channel,
@@ -647,6 +661,7 @@ export class Chat extends DurableObject<Env> {
       at: now,
       passing: true,
       ...nonceOf(nonce),
+      ...(reply ? { reply } : {}),
     };
     if (nonce) {
       this.passed.set(`${me.userId}:${nonce}`, message);
@@ -930,9 +945,11 @@ export class Chat extends DurableObject<Env> {
     );
   }
 
-  private react(me: Attachment, seq: number, emoji: unknown, on: boolean): void {
+  private react(me: Attachment, seq: number, emoji: unknown, on: boolean, channel?: unknown): void {
     const mark = typeof emoji === "string" ? emoji.slice(0, 8) : "";
     if (!mark || !Number.isFinite(seq)) return;
+    // A lobby direct message, never written down: the reaction is passed to the two of them like the message was.
+    if (seq < 0) return this.passChange(me, channel, (dm) => ({ t: "chat_reacted", seq, channel: dm, emoji: mark, by: me.userId, on }));
     const row = this.sql.exec<{ channel: string }>("SELECT channel FROM messages WHERE seq = ?", seq).toArray()[0];
     // Only on a message in a conversation you're in: two other people's direct messages aren't yours to react to.
     if (!row || !this.mayPost(me.userId, String(row.channel))) return;

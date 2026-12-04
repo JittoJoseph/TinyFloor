@@ -328,7 +328,7 @@ function Island({
           type="button"
           onClick={onDismiss}
           aria-label={closeLabel}
-          className="absolute -start-1.5 -top-1.5 flex size-5 items-center justify-center rounded-full border border-border bg-card text-muted-foreground opacity-0 shadow-float transition-opacity hover:text-foreground focus-visible:opacity-100 group-hover/nudge:opacity-100"
+          className="absolute -end-1.5 -top-1.5 flex size-5 items-center justify-center rounded-full border border-border bg-card text-muted-foreground opacity-0 shadow-float transition-opacity hover:text-foreground focus-visible:opacity-100 group-hover/nudge:opacity-100"
         >
           <X className="size-3" strokeWidth={2.4} />
         </button>

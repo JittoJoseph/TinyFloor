@@ -39,6 +39,8 @@ export interface PendingMessage {
   files?: ChatFile[];
   mentions?: string[];
   replyTo?: number;
+  /** Who said the lobby direct message answered, and what (ChatClientMessage chat_send). */
+  quote?: { author: string; body: string };
   at: number;
   failed?: "error" | "timeout";
 }
@@ -221,10 +223,16 @@ class ChatSocket {
    * posted twice when it has to go again.
    */
   say(channel: string, body: string, files: ChatFile[] = [], mentions: string[] = [], replyTo?: number) {
-    // A lobby direct message (below zero) was never stored, so it can't be answered by number.
-    const answering = replyTo !== undefined && replyTo > 0 ? { replyTo } : {};
+    const answering: { replyTo?: number; quote?: { author: string; body: string } } =
+      replyTo !== undefined && Number.isFinite(replyTo) && replyTo !== 0 ? { replyTo } : {};
+    // A lobby direct message (below zero) was never stored: the room can only quote it from what this page has.
+    const answered = replyTo !== undefined && replyTo < 0 ? this.state.history[channel]?.find((one) => one.seq === replyTo) : undefined;
+    if (answered) answering.quote = { author: answered.author, body: answered.body.slice(0, REPLY_SNIPPET) };
     // The message itself tells the others you've stopped typing.
-    if (this.typingIn === channel) this.typingIn = null;
+    if (this.typingIn === channel) {
+      this.typingIn = null;
+      this.typingChanged();
+    }
     const pending: PendingMessage = {
       nonce: newNonce(),
       channel,
@@ -253,9 +261,11 @@ class ChatSocket {
       this.typingIn = channel;
       this.typedAt = now;
       this.sayTyping(channel, true);
+      this.typingChanged();
     } else if (this.typingIn === channel) {
       this.typingIn = null;
       this.sayTyping(channel, false);
+      this.typingChanged();
     }
   }
 
@@ -270,22 +280,54 @@ class ChatSocket {
   };
   typistsIn = (channel: string): Typists => this.typists.get(channel) ?? NOBODY;
 
+  /**
+   * Everyone writing where you can read it, you included, each with the
+   * conversation they're writing in (one, a direct message with you first):
+   * the floor shows a bubble over them (GameScene).
+   */
+  typingAnywhere(): Map<string, string> {
+    const now = Date.now();
+    const where = new Map<string, string>();
+    for (const [channel, typists] of this.typists) {
+      for (const [userId, typist] of typists) {
+        if (typist.until > now && (!where.has(userId) || isDm(channel))) where.set(userId, channel);
+      }
+    }
+    if (this.typingIn && this.state.me && now - this.typedAt < TYPING_SHOWN_MS) where.set(this.state.me, this.typingIn);
+    return where;
+  }
+
   private setTypists(channel: string, next: Map<string, { name: string; until: number }>) {
     if (next.size) this.typists.set(channel, next);
     else this.typists.delete(channel);
+    this.typingChanged();
+  }
+
+  /** Tells whoever shows typing, and sets the one timer for every conversation: each typist goes a moment after they stop saying so. */
+  private typingChanged() {
     this.typingListeners.forEach((listener) => listener());
-    // Gone a moment after they stop saying so: one timer for every conversation.
     clearTimeout(this.typingSweep);
-    const soonest = Math.min(...[...this.typists.values()].flatMap((one) => [...one.values()].map((typist) => typist.until)));
+    const theirs = [...this.typists.values()].flatMap((one) => [...one.values()].map((typist) => typist.until));
+    const soonest = Math.min(...theirs, this.typingIn ? this.typedAt + TYPING_SHOWN_MS : Infinity);
     if (Number.isFinite(soonest)) this.typingSweep = setTimeout(() => this.sweepTypists(), Math.max(0, soonest - Date.now()) + 50);
   }
 
   private sweepTypists() {
     const now = Date.now();
+    let changed = false;
     for (const [channel, typists] of [...this.typists]) {
       const left = new Map([...typists].filter(([, typist]) => typist.until > now));
-      if (left.size !== typists.size) this.setTypists(channel, left);
+      if (left.size === typists.size) continue;
+      if (left.size) this.typists.set(channel, left);
+      else this.typists.delete(channel);
+      changed = true;
     }
+    // Yours, left with words in the box and not a key since: the others' copy has gone by now too.
+    if (this.typingIn && now - this.typedAt >= TYPING_SHOWN_MS) {
+      this.typingIn = null;
+      changed = true;
+    }
+    if (changed) this.typingChanged();
   }
 
   /** A message that wasn't sent, tried again. */
@@ -307,7 +349,7 @@ class ChatSocket {
   /** Sends a pending message if the socket is open; otherwise it goes when the room is back (chat_ready). */
   private dispatch(pending: PendingMessage) {
     if (this.ws?.readyState !== WebSocket.OPEN) return;
-    const { channel, body, files, mentions, replyTo, nonce } = pending;
+    const { channel, body, files, mentions, replyTo, quote, nonce } = pending;
     this.ws.send(
       JSON.stringify({
         t: "chat_send",
@@ -317,6 +359,7 @@ class ChatSocket {
         ...(files ? { files } : {}),
         ...(mentions ? { mentions } : {}),
         ...(replyTo !== undefined ? { replyTo } : {}),
+        ...(quote ? { quote } : {}),
       } satisfies ChatClientMessage),
     );
     this.sentAt.set(nonce, Date.now());
@@ -408,8 +451,9 @@ class ChatSocket {
     this.send({ t: "chat_history", channel, ...(first ? { before: first } : {}) });
   }
 
-  react(seq: number, emoji: string, on: boolean) {
-    this.send({ t: "chat_react", seq, emoji, on });
+  /** A reaction, or taken back. A lobby direct message (below zero) was never stored, so it says which conversation it is in. */
+  react(seq: number, emoji: string, on: boolean, channel: string) {
+    this.send({ t: "chat_react", seq, emoji, on, ...(seq < 0 ? { channel } : {}) });
   }
 
   /**

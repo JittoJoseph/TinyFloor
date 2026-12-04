@@ -23,7 +23,7 @@ let text: SceneText = {
   yourDesk: "Your desk",
   claimDesk: "Claim desk",
   claimTitle: "Claim this desk?",
-  claimNote: "Your current desk will be freed.",
+  claimNote: "Your things come with you",
   claimConfirm: "Claim",
   cancel: "Cancel",
   claimed: "Claimed",

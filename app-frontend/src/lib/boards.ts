@@ -81,7 +81,11 @@ export const boards = {
 
   /** What this browser files its copy of a board under: the room and the board. */
   cacheKey(doc: BoardDoc): string | null {
-    return socket?.roomUrl ? `${socket.roomUrl}#${doc}` : null;
+    const url = socket?.roomUrl;
+    // Not the demo office's: its boards are wiped once nobody is at one, and which copy of it you walk into
+    // changes, so a copy kept here would only show drawings that are gone, for a moment, before they vanish.
+    if (!url || /\/lobby(?:[?#]|$)/.test(url)) return null;
+    return `${url}#${doc}`;
   },
 
   /** Whoever else is at a board now. */

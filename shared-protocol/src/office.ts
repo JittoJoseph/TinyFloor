@@ -138,6 +138,33 @@ export function spotsOn(desk: string, changes: PieceChanges, floor: Floor = FLOO
 }
 
 /**
+ * What someone made of their desk, carried to the desk they move to: each of
+ * their changes to its spots, its chair and its wood, against the same part of
+ * the new desk, where it's a change that desk can have. What doesn't fit there
+ * stays behind, and the old desk goes back to the floor's own.
+ */
+export function carryDesk(from: string, to: string, changes: PieceChanges, floor: Floor = FLOOR): PieceChanges {
+  const old = floor.desks[from];
+  const next = floor.desks[to];
+  const carried: PieceChanges = {};
+  if (!old || !next || from === to) return carried;
+  for (const [key, change] of Object.entries(changes)) {
+    if (deskOfKey(key, floor) !== from) continue;
+    const spot = spotOfKey(key, floor);
+    const target =
+      key === old.chair.key
+        ? next.chair.key
+        : key === old.body?.key
+          ? (next.body?.key ?? null)
+          : spot && next.spots.some((one) => one.id === spot.spot.id)
+            ? spotKey(to, spot.spot.id)
+            : null;
+    if (target && canChange(target, change, to, carried, floor)) carried[target] = change;
+  }
+  return carried;
+}
+
+/**
  * Whether whoever has `desk` may make this change (null: putting the piece
  * back as the floor has it): only to their own desk's pieces, a spot's thing
  * to one that fits there (or none), a chair to another chair for that side,

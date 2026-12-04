@@ -2,11 +2,10 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from "motion/react";
 import { dmChannelId } from "shared-protocol/chat";
 import { Dismiss, ExpandDiagonal } from "web-shared/components/ui/icons";
-import { statusColor } from "web-shared/lib/status";
 import { cn } from "web-shared/lib/utils";
 import { Avatar } from "@/components/character/Avatar";
 import { IconButton } from "@/components/ui/IconButton";
@@ -15,31 +14,34 @@ import { useAuth } from "@/contexts/AuthContext";
 import { chat } from "@/lib/ChatSocket";
 import { EASE_OUT } from "@/lib/ease";
 import { useFloor } from "@/lib/floor";
-import { closeFloorChat, useFloorChat } from "@/lib/floorChat";
+import { closeFloorChat, openFloorChat, takeFloorChatWaiting, useFloorChat } from "@/lib/floorChat";
 import { useRouter } from "@/lib/i18n/navigation";
 import { NoteGlyph } from "@/lib/noteIcons";
+import { usePerson } from "@/lib/people";
+import { hoursAhead, timeIn } from "@/lib/timeZone";
 import { useChat } from "@/lib/useChat";
 import { useWide } from "@/lib/hooks/use-wide";
 import { usePlace } from "../place";
 import { ConversationPane } from "./ConversationPane";
+import { KEY, PersonKeys } from "./PersonKeys";
 
 /** The window's corner: a squircle, so a few px rounder than a round corner would be. */
 const RADIUS = 28;
 /** Its height with a conversation in it, at most. */
 const FULL = 544;
-/** How the face and the name move between the open card and the header. */
+/** How the name moves between the open card and the header. */
 const MORPH = { type: "spring", stiffness: 420, damping: 38, mass: 0.9 } as const;
-/** Its keys: squircles of their own, the window's corner less the room round them. */
-const KEY = "squircle size-8 rounded-[12px] text-muted-foreground hover:bg-foreground/[0.06] hover:text-foreground [&_svg]:size-4";
 
 /**
  * A conversation with someone, in a small window in the floor's corner, opened
  * from beside them: everything Chat does (replies, reactions, emoji, files,
  * voice messages), without leaving the floor. Before anything is said it's
  * their card: who they are, large, with the box under it. Once there's a
- * message the card folds into the header, their face and name moving up into
- * it, and the conversation has the room. The floor keeps its keys: the box
- * takes them only once you're in it.
+ * message the card folds into the header, their name moving up into it, and
+ * the conversation has the room. Along the top, always in the same place: a
+ * wave and Talk while they're in the office and free, then opening it in Chat
+ * and closing it. The floor keeps its keys: the box takes them only once
+ * you're in it.
  */
 export function FloorChat() {
   const id = useFloorChat();
@@ -49,12 +51,15 @@ export function FloorChat() {
   const place = usePlace();
   const { user } = useAuth();
   const { me } = useChat();
-  // Leaving the floor puts it away: Chat itself is where the conversation is then.
+  // Leaving the floor puts it away: Chat itself is where the conversation is then. Coming back from
+  // a conversation in Chat made small, it opens here.
   const path = usePathname();
   const was = useRef(path);
   useEffect(() => {
     if (was.current !== path) closeFloorChat();
     was.current = path;
+    const back = takeFloorChatWaiting();
+    if (back) openFloorChat(back);
   }, [path]);
   // On a phone there's no room for a window beside the floor's keys: the conversation opens in Chat.
   useEffect(() => {
@@ -87,6 +92,8 @@ export function FloorChat() {
 function Window({ id }: { id: string }) {
   const t = useTranslations("chat");
   const tStatus = useTranslations("status");
+  const tShell = useTranslations("shell");
+  const locale = useLocale();
   const router = useRouter();
   const place = usePlace();
   const reduce = useReducedMotion();
@@ -112,23 +119,43 @@ function Window({ id }: { id: string }) {
   const said =
     !!state.history[open]?.length || !!state.pending[open]?.length || !!state.channels.find((one) => one.id === open)?.lastAt || !!state.more[open];
 
-  // How they are: their note, or their status.
-  const how: ReactNode = onFloor?.note ? (
+  // Under their name, only what's worth saying: their note, that they're busy, away, on a call or not
+  // in; otherwise their time, when it isn't yours. Free in the office says itself, in the wave and Talk.
+  const profile = usePerson(id);
+  const zone = profile?.timeZone;
+  const time = zone && hoursAhead(zone) !== 0 ? timeIn(zone, locale) : null;
+  const how: ReactNode = !onFloor ? (
+    <span className="truncate">{tShell("notOnFloor")}</span>
+  ) : onFloor.note ? (
     <>
       <NoteGlyph icon={onFloor.note.icon} className="size-3.5 shrink-0" />
       <span className="truncate">{onFloor.note.text}</span>
     </>
-  ) : onFloor ? (
-    <>
-      <span aria-hidden className="size-2 shrink-0 rounded-full" style={{ background: statusColor(onFloor.status) }} />
-      <span className="truncate">{tStatus(`${onFloor.status as "available"}.label`)}</span>
-    </>
+  ) : onFloor.status !== "available" ? (
+    <span className="truncate">{tStatus(`${onFloor.status as "busy"}.label`)}</span>
+  ) : time ? (
+    <span className="truncate">{tShell("localTime", { time })}</span>
   ) : null;
+  // The header keeps clear of the keys over its end, however many there are.
+  const keys = useRef<HTMLDivElement>(null);
+  const [keysWidth, setKeysWidth] = useState(88);
+  useEffect(() => {
+    const element = keys.current;
+    if (!element) return;
+    const watch = new ResizeObserver(() => setKeysWidth(element.offsetWidth));
+    watch.observe(element);
+    return () => watch.disconnect();
+  }, []);
   const morph = reduce ? { duration: 0 } : MORPH;
   const fade = { duration: reduce ? 0 : 0.18, ease: EASE_OUT };
 
   // As tall as the card while it's only that; once there's a conversation, the window's full height, growing into it.
   const [full, setFull] = useState(0);
+  // A reply's quote pressed for a message further back than what's loaded: fetched, then brought into view.
+  const [target, setTarget] = useState<{ channel: string; seq: number } | null>(null);
+  useEffect(() => {
+    if (target && state.ready) chat.reach(target.channel, target.seq);
+  }, [target, state.ready]);
   const frame = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const room = frame.current?.parentElement?.parentElement;
@@ -150,7 +177,8 @@ function Window({ id }: { id: string }) {
         className="relative flex max-h-[calc(100dvh-6rem)] flex-col"
       >
         {/* Its keys, in the corner, over the card or beside the header: always in the same place. */}
-        <div className="absolute end-3 top-3.5 z-10 flex items-center gap-0.5">
+        <div ref={keys} className="absolute end-3 top-3.5 z-10 flex items-center gap-1">
+          <PersonKeys id={id} name={name} />
           <IconButton
             label={t("openInChat")}
             size="sm"
@@ -172,22 +200,14 @@ function Window({ id }: { id: string }) {
               animate={{ height: 60, opacity: 1 }}
               exit={{ height: 0, opacity: 0 }}
               transition={reduce ? { duration: 0 } : { height: MORPH, opacity: fade }}
-              className="relative flex shrink-0 items-center gap-3 overflow-hidden pe-24 ps-4"
+              style={{ paddingInlineEnd: keysWidth + 20 }}
+              className="relative flex shrink-0 items-center overflow-hidden ps-5"
             >
-              <motion.span layoutId="face" transition={morph} className="flex shrink-0">
-                <Avatar id={id} character={character} size={36} presence={onFloor?.status ?? null} ring="var(--ui-card)" />
-              </motion.span>
               <span className="flex min-w-0 flex-col">
                 <motion.span layoutId="name" transition={morph} className="w-fit max-w-full truncate text-[15px] font-semibold leading-5 text-foreground">
                   {name}
                 </motion.span>
-                {/* Their note, if they've set one; how they are is the dot on their face already. */}
-                {onFloor?.note && (
-                  <span className="flex min-w-0 items-center gap-1.5 text-[12.5px] leading-[18px] text-muted-foreground">
-                    <NoteGlyph icon={onFloor.note.icon} className="size-3.5 shrink-0" />
-                    <span className="truncate">{onFloor.note.text}</span>
-                  </span>
-                )}
+                {how && <span className="flex min-w-0 items-center gap-1.5 text-[12.5px] leading-[18px] text-muted-foreground">{how}</span>}
               </span>
               <span aria-hidden className="absolute inset-x-0 bottom-0 h-px bg-border" />
             </motion.header>
@@ -205,9 +225,7 @@ function Window({ id }: { id: string }) {
               className="shrink-0 overflow-hidden"
             >
               <div className="flex flex-col items-start px-5 pb-5 pt-5">
-                <motion.span layoutId="face" transition={morph} className="flex">
-                  <Avatar id={id} character={character} size={64} />
-                </motion.span>
+                <Avatar id={id} character={character} size={64} />
                 <motion.h3 layoutId="name" transition={morph} className="mt-3.5 w-fit max-w-full truncate text-[19px] font-semibold leading-7 tracking-tight text-foreground">
                   {name}
                 </motion.h3>
@@ -218,7 +236,14 @@ function Window({ id }: { id: string }) {
           )}
         </AnimatePresence>
 
-        <ConversationPane open={open} title={name} compact intro={() => null} />
+        <ConversationPane
+          open={open}
+          title={name}
+          compact
+          intro={() => null}
+          target={target?.channel === open ? String(target.seq) : null}
+          onTarget={(seq) => setTarget({ channel: open, seq })}
+        />
       </motion.div>
     </LayoutGroup>
   );

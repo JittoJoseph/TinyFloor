@@ -17,6 +17,7 @@ import {
   MoreHorizontal,
   Plus,
   Search,
+  ShrinkDiagonal,
   SquarePen,
   UserPlus,
 } from "web-shared/components/ui/icons";
@@ -40,6 +41,8 @@ import { NotifyCard } from "./chat/NotifyCard";
 import { usePlace, useWalkTo, type PlacePerson } from "./place";
 import { ConversationIntro } from "./chat/Conversation";
 import { ConversationPane } from "./chat/ConversationPane";
+import { KEY, PersonKeys } from "./chat/PersonKeys";
+import { openFloorChatOnFloor } from "@/lib/floorChat";
 import { focusComposer } from "./chat/Composer";
 import { HelpTicket } from "./HelpTicket";
 import { Logo } from "web-shared/components/app/Logo";
@@ -417,6 +420,24 @@ export function ChatView({ channel }: { channel?: string }) {
             </span>
           )}
           <span className="ms-auto" />
+          {/* With someone: a wave and Talk, and the conversation made small again, in its window over the floor. */}
+          {pair && other && (
+            <span className="flex shrink-0 items-center gap-1">
+              <PersonKeys id={other.id} name={other.displayName} rule={wide} />
+              {wide && (
+                <IconButton
+                  label={t("openOnFloor")}
+                  size="sm"
+                  className={KEY}
+                  onClick={() => {
+                    openFloorChatOnFloor(other.id);
+                    router.push(place.paths.floor);
+                  }}
+                  icon={<ShrinkDiagonal />}
+                />
+              )}
+            </span>
+          )}
           {!pair && people.length > 0 && (
             <Link
               href={place.paths.people}

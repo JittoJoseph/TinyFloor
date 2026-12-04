@@ -86,7 +86,7 @@ export function SettleIn({ demo }: { demo: boolean }) {
   const { user } = useAuth();
   const office = useOfficeMaybe();
   const place = demo ? "demo" : (office?.office.id ?? null);
-  const { desks, canClaim } = useDesks();
+  const { desks, canClaim, ready: desksKnown } = useDesks();
   const changes = usePieceChanges();
   const calendar = useCalendar();
   useSettle();
@@ -141,7 +141,7 @@ export function SettleIn({ demo }: { demo: boolean }) {
     // Someone beside you is a moment that passes: it comes before the rest while it lasts.
     { step: "hello", open: !isDone("hello"), at: [["[data-settle=wave]", "hello"]] },
     // So is sitting at a free desk (found from the dock, or just sat at): its Claim chip, while it's there.
-    { step: "desk", open: canClaim && !mine && !isDone("desk"), at: [["[data-settle=claim]", "claim"]] },
+    { step: "desk", open: desksKnown && canClaim && !mine && !isDone("desk"), at: [["[data-settle=claim]", "claim"]] },
     {
       step: "look",
       open: !isDone("look"),
@@ -152,7 +152,7 @@ export function SettleIn({ demo }: { demo: boolean }) {
     },
     {
       step: "desk",
-      open: canClaim && !mine && !isDone("desk"),
+      open: desksKnown && canClaim && !mine && !isDone("desk"),
       at: [
         ["[data-settle=claim]", "claim"],
         ["[data-settle=desk]", "desk"],

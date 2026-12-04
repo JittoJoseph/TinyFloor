@@ -16,6 +16,9 @@
   overflow: hidden;
   pointer-events: none;
   contain: strict;
+  /* Names and labels on the floor are part of the picture: a drag across the floor never selects them. */
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 .plate {
@@ -107,6 +110,95 @@
 }
 
 /*
+ * Someone writing (PlayerManager.setTyping): a white speech bubble over their
+ * name, outlined in the tag's dark like the floor's art is, its tail pointing
+ * down at the name, three dots rising in turn. Sized in floor pixels: it grows
+ * and shrinks with the floor, like the character does.
+ */
+.plate-typing {
+  --ink: #2a2a30;
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  height: 16px;
+  min-width: 30px;
+  padding: 0 7px;
+  border: 0;
+  border-radius: 7px;
+  background: #fff;
+  box-shadow:
+    0 0 0 1px var(--ink),
+    0 2px 0 0 rgb(0 0 0 / 0.16);
+  cursor: pointer;
+  pointer-events: auto;
+  will-change: transform;
+}
+
+/* The tail: a square turned on its corner, outlined on its two outer sides, over the bubble's own edge. */
+.plate-typing::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -3.5px;
+  width: 6px;
+  height: 6px;
+  border-radius: 0 0 1.5px 0;
+  background: inherit;
+  box-shadow: 1px 1px 0 0 var(--ink);
+  transform: translateX(-50%) rotate(45deg);
+}
+
+.plate-typing:hover {
+  background: #f4f4f5;
+}
+
+.plate-typing:focus-visible {
+  outline: 1.5px solid #fff;
+  outline-offset: 2px;
+}
+
+.plate-typing i {
+  width: 3.5px;
+  height: 3.5px;
+  border-radius: 50%;
+  background: var(--ink);
+  opacity: 0.3;
+  animation: plate-typing 1.2s ease-in-out infinite;
+}
+
+.plate-typing i:nth-child(2) {
+  animation-delay: 0.16s;
+}
+
+.plate-typing i:nth-child(3) {
+  animation-delay: 0.32s;
+}
+
+@keyframes plate-typing {
+  0%,
+  60%,
+  100% {
+    opacity: 0.4;
+    transform: translateY(0);
+  }
+  30% {
+    opacity: 1;
+    transform: translateY(-2px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .plate-typing i {
+    animation: none;
+    opacity: 0.75;
+  }
+}
+
+/*
  * A desk's chip (lib/DeskPlate.ts): light, like a card set on the desk, so it
  * reads as part of the office and not as someone standing there. The owner's
  * face in a circle, with a dot while they're in the office; it opens to their
@@ -129,8 +221,9 @@
   white-space: nowrap;
   font: 500 9.5px/1 Geist, ui-sans-serif, system-ui, sans-serif;
   letter-spacing: -0.005em;
-  /* Pointed at, it opens to the name, as walking up does. */
+  /* Pointed at, it opens to the name, as walking up does; pressed, to what you can do with them (DeskCard). */
   pointer-events: auto;
+  cursor: pointer;
   will-change: transform;
   -webkit-font-smoothing: antialiased;
 }
@@ -298,25 +391,46 @@
   }
 }
 
-.desk-claim[data-asking] {
+/*
+ * Claiming a desk while you have one: the chip grows into a bar, in the same
+ * ink, the question on one side and its answers on the other.
+ */
+.desk-claim-q {
   display: flex;
-  flex-direction: column;
-  gap: 7px;
-  width: 172px;
-  padding: 8px;
-  border-radius: 10px;
-  background: rgb(17 17 19 / 0.94);
+  align-items: center;
+  gap: 12px;
+  padding: 5px 5px 5px 11px;
+  border-radius: 12px;
+  corner-shape: squircle;
+  background: rgb(17 17 19 / 0.96);
   color: #fafaf9;
+  white-space: nowrap;
   box-shadow:
     inset 0 0 0 0.5px rgb(255 255 255 / 0.14),
-    0 4px 14px rgb(0 0 0 / 0.32);
+    0 6px 18px rgb(0 0 0 / 0.3);
+  animation: desk-claim-in 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.desk-claim[data-hang="top"] .desk-claim-q {
+  transform-origin: top center;
+}
+
+.desk-claim[data-hang="bottom"] .desk-claim-q {
+  transform-origin: bottom center;
+}
+
+@keyframes desk-claim-in {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
 }
 
 .desk-claim-ask {
   display: flex;
   flex-direction: column;
   gap: 3px;
-  line-height: 1.25;
+  line-height: 1.2;
 }
 
 .desk-claim-ask strong {
@@ -324,30 +438,31 @@
 }
 
 .desk-claim-ask span {
-  color: rgb(250 250 249 / 0.68);
+  color: rgb(250 250 249 / 0.6);
   font-size: 9.5px;
 }
 
 .desk-claim-row {
   display: flex;
-  justify-content: flex-end;
-  gap: 4px;
+  gap: 3px;
 }
 
 .desk-claim-row button {
-  height: 18px;
-  padding: 0 8px;
+  height: 22px;
+  padding: 0 9px;
   border: 0;
-  border-radius: 999px;
-  background: transparent;
-  color: inherit;
+  border-radius: 8px;
+  corner-shape: squircle;
+  background: rgb(255 255 255 / 0.08);
+  color: rgb(250 250 249 / 0.86);
   font: inherit;
   font-weight: 600;
   cursor: pointer;
+  transition: background-color 140ms ease;
 }
 
 .desk-claim-row button:hover {
-  background: rgb(255 255 255 / 0.1);
+  background: rgb(255 255 255 / 0.14);
 }
 
 .desk-claim-row .desk-claim-yes {
@@ -357,6 +472,18 @@
 
 .desk-claim-row .desk-claim-yes:hover {
   background: #fff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .desk-claim-q {
+    animation-name: desk-claim-fade;
+  }
+
+  @keyframes desk-claim-fade {
+    from {
+      opacity: 0;
+    }
+  }
 }
 
 /* By finger, on a phone or a tablet: a claim and its answers big enough to press without care. */
@@ -381,11 +508,10 @@
     height: 12px;
   }
 
-  .desk-claim[data-asking] {
-    gap: 10px;
-    width: 204px;
-    padding: 10px;
-    border-radius: 12px;
+  .desk-claim-q {
+    gap: 14px;
+    padding: 6px 6px 6px 13px;
+    border-radius: 14px;
   }
 
   .desk-claim-ask span {
@@ -393,19 +519,18 @@
   }
 
   .desk-claim-row {
-    gap: 6px;
+    gap: 4px;
   }
 
   .desk-claim-row button {
-    height: 28px;
-    padding: 0 14px;
+    height: 30px;
+    padding: 0 13px;
+    border-radius: 10px;
   }
 }
 
 /* Yours, in ink, so it's the one you spot; pressing it walks you there. */
 .desk-plate[data-mine] {
-  pointer-events: auto;
-  cursor: pointer;
   background: rgb(17 17 19 / 0.86);
   color: #fafaf9;
   box-shadow:

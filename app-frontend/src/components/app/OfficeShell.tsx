@@ -24,6 +24,7 @@ import { OfficeSwitcher } from "./OfficeSwitcher";
 import { PlaceProvider, type Place } from "./place";
 import { Entering } from "./Entering";
 import { FloorNudges } from "./FloorNudges";
+import { FloorTyping } from "@/components/room/FloorTyping";
 import { DesktopAlerts } from "./DesktopAlerts";
 import { WelcomeNote } from "./WelcomeNote";
 import { dmMembers } from "shared-protocol/chat";
@@ -294,6 +295,7 @@ function Office({ officeId, children }: { officeId: string; children: React.Reac
                   leaveHref={door}
                 />
                 {!onChat && <FloorNudges chatPath={(channel) => officeChatPath(office.id, channel)} />}
+                <FloorTyping chatPath={(channel) => officeChatPath(office.id, channel)} />
                 <DesktopAlerts chatPath={(channel) => officeChatPath(office.id, channel)} waiting={waiting} />
                 <WelcomeNote />
               </>

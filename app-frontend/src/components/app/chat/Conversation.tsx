@@ -226,7 +226,7 @@ export function Conversation({
           atEnd.current = element.scrollHeight - element.scrollTop - element.clientHeight < 60;
           if (atEnd.current) setBehind(false);
         }}
-        className="absolute inset-0 overflow-y-auto overscroll-contain pb-7"
+        className="absolute inset-0 overflow-y-auto overscroll-contain pb-3"
       >
         <div ref={top} />
         {loading ? (
@@ -835,7 +835,8 @@ function MoreReactions({ onPick, label }: { onPick: (emoji: string) => void; lab
         <SmilePlus className="size-3.5" />
       </button>
       {open && (
-        <span className="absolute end-0 top-8 flex gap-0.5 squircle rounded-[16px] border border-border bg-popover p-0.5 shadow-float">
+        // Two rows of four, so it fits under the actions in the small window over the floor as well as in Chat.
+        <span className="absolute end-0 top-8 z-10 grid grid-cols-[repeat(4,1.75rem)] gap-0.5 squircle rounded-[16px] border border-border bg-popover p-0.5 shadow-float">
           {["🙌", "🔥", "💯", "🙏", "🤔", "😮", "👀", "✅"].map((emoji) => (
             <button
               key={emoji}

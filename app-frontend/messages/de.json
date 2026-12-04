@@ -65,7 +65,7 @@
     "anotherName": "Jemand anderes"
   },
   "room": {
-    "connecting": "Verbinde...",
+    "connecting": "Verbinde…",
     "leave": "Verlassen",
     "reconnecting": "Verbindung wird wiederhergestellt…",
     "peopleHere": "Auf der Fläche · {count}",
@@ -73,9 +73,9 @@
       "back": "Zurück",
       "fullTitle": "Dieser Raum ist voll",
       "full": "Alle, die hineinpassen, sind schon drin. Versuch es gleich noch einmal.",
-      "fullFree": "Mit Free können {free} Personen gleichzeitig auf der Fläche sein, und sie sind alle da. Versuch es gleich noch einmal; ein Admin kann Pro für alle behalten.",
+      "fullFree": "Mit Free können {free} Personen gleichzeitig im Büro sein, und es ist voll. Versuch es gleich noch mal oder bitte einen Admin, Pro zu holen.",
       "replacedTitle": "In einem anderen Tab geöffnet",
-      "replaced": "Du hast den Raum in einem anderen Tab oder auf einem anderen Gerät betreten, deshalb hat sich dieser abgemeldet.",
+      "replaced": "Du hast dieses Büro in einem anderen Tab oder auf einem anderen Gerät geöffnet, deshalb wurde dieser Tab getrennt.",
       "closedTitle": "Dieser Raum ist geschlossen",
       "closed": "Die Inhaberin hat dieses Büro geschlossen.",
       "revokedTitle": "Dein Zugang ist beendet",
@@ -101,7 +101,7 @@
   "call": {
     "incoming": "möchte sprechen",
     "onCall": "Im Gespräch",
-    "connecting": "Verbinde...",
+    "connecting": "Verbinde…",
     "decline": "Nicht jetzt",
     "accept": "Sprechen",
     "calling": "Fragt nach einem Gespräch",
@@ -119,7 +119,7 @@
       "camera": "Kamera nicht verfügbar"
     },
     "outcome": {
-      "declined": "Nicht jetzt",
+      "declined": "Kann gerade nicht reden",
       "busy": "Gerade beschäftigt",
       "unanswered": "Keine Antwort",
       "missed": "Wollte sprechen"
@@ -141,7 +141,7 @@
     "settings": "Einstellungen",
     "leaveCall": "Anruf verlassen",
     "leaveMeeting": "Meeting verlassen",
-    "cameraRested": "Kamera aus, solange es ruhig ist",
+    "cameraRested": "Kamera nach einer ruhigen Weile ausgeschaltet",
     "openBoard": "Board öffnen"
   },
   "status": {
@@ -165,6 +165,7 @@
   "chat": {
     "openInChat": "Im Chat öffnen",
     "closeWindow": "Schließen",
+    "openOnFloor": "Auf die Fläche verkleinern",
     "title": "Raum-Chat",
     "close": "Chat schließen",
     "send": "Nachricht senden",
@@ -187,7 +188,7 @@
     "newLine": "neue Zeile",
     "jumpTo": "Suchen oder springen…",
     "noMatch": "Dazu passt nichts.",
-    "aloneHere": "Bisher nur du. Hol dein Team dazu – alle, die du hinzufügst, kannst du hier anschreiben.",
+    "aloneHere": "Bisher nur du. Lade dein Team ein, dann erscheinen alle, die du hinzufügst, hier.",
     "invitePeople": "Leute einladen",
     "members": "{count, plural, one {# Mitglied} other {# Mitglieder}}",
     "dmIntro": "Hier beginnt deine Unterhaltung mit {name}. Nur ihr beide könnt sie sehen.",
@@ -196,7 +197,7 @@
     "sayTo": "Nachricht an {name}",
     "channelHint": "Kleinbuchstaben, keine Leerzeichen. Alle im Büro können beitreten.",
     "create": "Kanal erstellen",
-    "slowDown": "Etwas langsamer – zu viele Nachrichten auf einmal.",
+    "slowDown": "Zu viele Nachrichten auf einmal. Warte einen Moment.",
     "addChannel": "Kanal hinzufügen",
     "starterHi": "Hey {name} 👋",
     "sayHi": "Hallo sagen",
@@ -428,7 +429,7 @@
       "signin": "Wie du in dein Konto kommst.",
       "general": "Wie TinyFloor aussieht, welche Sprache es spricht und sein kleines Fenster.",
       "media": "Dein Mikrofon und deine Kamera, und wie du klingst.",
-      "notifications": "Was dir zeigt, dass etwas passiert.",
+      "notifications": "Töne und Hinweise für Nachrichten, Anrufe und Ankünfte.",
       "accessibility": "Bewegung und Leistung, passend zu dir und deinem Gerät.",
       "plan": "Welchen Plan dein Büro hat und wie er bezahlt wird.",
       "calendar": "Zeig deinem Büro, wann du in einem Meeting bist, und sieh deinen Tag unter Meetings."
@@ -499,7 +500,7 @@
       }
     },
     "yourOffice": {
-      "title": "Mach diese Fläche zu deiner",
+      "title": "Erstelle ein Büro für dein Team",
       "body": "Eine private Fläche für dein Team, auf der ihr zum Reden einfach hingeht – mit Kanälen und Nachrichten, die bleiben.",
       "nameLabel": "Gib deinem Büro einen Namen",
       "namePlaceholder": "Acme Studio",
@@ -945,7 +946,7 @@
     "emailNote": "Öffnet deine E-Mail, fertig zum Senden",
     "shareNote": "Mit einer App auf diesem Gerät senden",
     "full": "Niemand Neues kann beitreten: Der Plan von {office} hat Platz für {seats} Personen.",
-    "fullMember": "Ein Admin kann Pro behalten, um Platz zu schaffen.",
+    "fullMember": "Bitte einen Admin, Pro zu holen, damit Platz ist.",
     "keepPro": "Pro behalten",
     "ways": {
       "message": "Nachricht",
@@ -953,10 +954,10 @@
     }
   },
   "desk": {
-    "claimConfirm": "Beanspruchen",
+    "claimConfirm": "Wechseln",
     "goTo": "Zu deinem Platz",
-    "claimTitle": "Diesen Platz beanspruchen?",
-    "claimNote": "Dein jetziger Platz wird frei.",
+    "claimTitle": "An diesen Platz wechseln?",
+    "claimNote": "Deine Sachen ziehen mit um",
     "claimed": "Beansprucht"
   },
   "decorate": {
@@ -1031,7 +1032,7 @@
     "style": "Stil"
   },
   "you": {
-    "customizeDesk": "Schreibtisch gestalten",
+    "customizeDesk": "Schreibtisch einrichten",
     "noDeskTitle": "Noch kein Schreibtisch",
     "noDesk": "Setz dich an einen freien Schreibtisch, um ihn zu beanspruchen",
     "atDesk": "Am Schreibtisch",
@@ -1206,12 +1207,12 @@
   "settle": {
     "move": "Klick irgendwohin, um zu laufen",
     "moveTouch": "Tippe irgendwohin, um zu laufen",
-    "look": "Gestalte deine Figur",
-    "desk": "Hol dir einen eigenen Schreibtisch",
-    "claim": "Mach ihn zu deinem",
-    "decorate": "Richte deinen Schreibtisch ein",
+    "look": "Aussehen ändern",
+    "desk": "Schreibtisch finden",
+    "claim": "Nimm diesen Platz, dann bleibt er deiner",
+    "decorate": "Schreibtisch einrichten",
     "hello": "Sag Hallo",
-    "invite": "Hol dein Team dazu",
+    "invite": "Lade dein Team ein",
     "calendar": "Zeig deine Termine auf der Etage",
     "notNow": "Nicht jetzt"
   }

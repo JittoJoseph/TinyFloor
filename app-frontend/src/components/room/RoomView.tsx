@@ -9,6 +9,7 @@ import { AnimatePresence, motion } from "motion/react";
 import ControlBar from "@/components/ControlBar";
 import { Joystick } from "./Joystick";
 import ProximityOverlay from "@/components/ProximityOverlay";
+import { DeskCard } from "@/components/room/DeskCard";
 import CallOverlay from "@/components/CallOverlay";
 import BoardHost from "@/board/BoardHost";
 import { FloorChat } from "@/components/app/chat/FloorChat";
@@ -185,6 +186,7 @@ export function RoomView({ user, ticketFor, onInvite, inviteChip = false, leaveH
       <PopOutKey />
       <Joystick />
       <ProximityOverlay />
+      <DeskCard />
       <CallOverlay />
       <MeetingRoomPrompt />
       <MeetingMini />

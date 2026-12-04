@@ -6,6 +6,7 @@ import { FLOOR } from "shared-protocol/map";
 import { GROUNDS } from "shared-protocol/shell";
 import { officePieces, officeSolids, type OfficePiece } from "shared-protocol/office";
 import { crisp } from "./crisp";
+import { solidBox, type FloorBox } from "./floorOutline";
 import { floorWalls, floorWallsNow } from "./floorWalls";
 import { drawnChanges, subscribePieces } from "./pieces";
 import atlas from "shared-protocol/catalog/atlas.json";
@@ -223,6 +224,14 @@ export class MapManager {
 
   getImage(key: string): Phaser.GameObjects.Image | undefined {
     return this.images.get(key);
+  }
+
+  /** Where a piece's solid body is on the floor: without the empty space round its picture, or the soft shadow under it. */
+  pieceBox(key: string): FloorBox | null {
+    const image = this.images.get(key);
+    if (!image) return null;
+    const art = solidBox(this.scene, image.texture.key, image.frame.name, image.width, image.height);
+    return { x: image.x + art.x, y: image.y + art.y, w: art.w, h: art.h };
   }
 
   destroy() {

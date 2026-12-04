@@ -17,6 +17,17 @@ function set(next: string | null) {
 export const openFloorChat = (id: string) => set(id);
 export const closeFloorChat = () => set(null);
 
+/** A conversation in Chat, made small again: it opens in the window as the floor comes back (FloorChat). */
+let waiting: string | null = null;
+export const openFloorChatOnFloor = (id: string) => {
+  waiting = id;
+};
+export function takeFloorChatWaiting(): string | null {
+  const id = waiting;
+  waiting = null;
+  return id;
+}
+
 export function useFloorChat(): string | null {
   return useSyncExternalStore(
     (listener) => {

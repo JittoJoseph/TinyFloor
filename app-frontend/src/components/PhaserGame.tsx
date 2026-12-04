@@ -161,7 +161,7 @@ const PhaserGame: React.FC<PhaserGameProps> = ({
     };
   }, [userId]);
 
-  return <div ref={gameRef} className="w-full h-full" />;
+  return <div ref={gameRef} className="h-full w-full select-none" />;
 };
 
 export default PhaserGame;

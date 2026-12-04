@@ -21,6 +21,7 @@ import {
   LOBBY_PIECE_MS,
   lobbyDeskOpen,
   canChange,
+  carryDesk,
   deskArrival,
   deskOfKey,
   deskOfSeat,
@@ -426,7 +427,7 @@ export class Room extends DurableObject<Env> {
         this.move(socket, me, message.x, message.y, message.d, message.r);
         break;
       case "walk_to":
-        this.walkTo(socket, me, message.x, message.y, message.r);
+        this.walkTo(socket, me, message.x, message.y, message.r, message.to);
         break;
       case "sit":
         this.sit(socket, me, message);
@@ -542,12 +543,13 @@ export class Room extends DurableObject<Env> {
     this.broadcast({ t: "moved", id: me.userId, x, y, ...heading, ...running }, socket);
   }
 
-  private walkTo(socket: WebSocket, me: Attachment, x: number, y: number, r: unknown): void {
+  private walkTo(socket: WebSocket, me: Attachment, x: number, y: number, r: unknown, to: unknown): void {
     if (!this.takeAction(me) || !isInsideMap(x, y)) return;
     this.leaveSeat(me);
     me.x = x;
     me.y = y;
-    this.broadcast({ t: "walking", id: me.userId, x, y, ...(r === 1 ? { r: 1 as const } : {}) }, socket);
+    const over = typeof to === "string" && to.length <= 64 && to !== me.userId ? { to } : {};
+    this.broadcast({ t: "walking", id: me.userId, x, y, ...(r === 1 ? { r: 1 as const } : {}), ...over }, socket);
   }
 
   private sit(socket: WebSocket, me: Attachment, message: Extract<ClientMessage, { t: "sit" }>): void {
@@ -603,9 +605,25 @@ export class Room extends DurableObject<Env> {
     const before = this.desks.of(me.userId);
     if (!this.desks.claim(seat as number, me.userId, me.name, now, takeOver) || before === seat) return;
     this.broadcastDesks();
-    // In an office the desk given up goes back to the floor's own: the next person gets a clean one.
-    // The demo office's changes go back one at a time instead, each in its own time.
-    if (before !== null && !lobby) this.resetDesk(before);
+    // In an office what you made of your desk comes with you, and the one given up goes back to the floor's own:
+    // the next person gets a clean one. The demo office's changes go back one at a time instead, each in its own time.
+    if (before !== null && !lobby) this.moveDesk(before, seat as number, me.userId, now);
+  }
+
+  /** Someone moved desks: their changes to the old one go onto the new one where they fit, and everyone sees it. */
+  private moveDesk(from: number, to: number, userId: string, now: number): void {
+    const old = deskOfSeat(from);
+    const desk = deskOfSeat(to);
+    if (!old) return;
+    const carried = desk ? carryDesk(old, desk, this.pieces.all()) : {};
+    // Only theirs on the new one: anything left on it from before goes, as it would have when it was let go.
+    const leftover = !!desk && this.pieces.clearDesk(desk);
+    let changed = this.pieces.clearDesk(old) || leftover;
+    for (const [key, change] of Object.entries(carried)) {
+      this.pieces.set(key, desk!, change, userId, now);
+      changed = true;
+    }
+    if (changed) this.broadcast({ t: "pieces", pieces: this.pieces.all() });
   }
 
   /** Someone else's desk in the demo office that this person may sit at and claim (lobby.ts); never in an office. */

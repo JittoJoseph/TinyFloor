@@ -107,7 +107,7 @@ export class MessageHandler {
         break;
       case "walking":
         if (message.id === this.playerId) break;
-        this.playerManager.walkPlayerTo(message.id, message.x, message.y, message.r === 1);
+        this.playerManager.walkPlayerTo(message.id, message.x, message.y, message.r === 1, message.to);
         radarFloor.walking(message.id, message.x, message.y, message.r === 1);
         break;
       case "move_rejected":

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { NearbyPlayer, ProximityActions, TOUCH_BREAKPOINT } from "./ProximityActions";
-import { setCardPlacer, setCardWidth } from "@/lib/proximity";
+import { setCardPlacer, setCardSize } from "@/lib/proximity";
 
 /** Kept this far from the floor's edges. */
 const PADDING = 12;
@@ -57,7 +57,7 @@ export default function ProximityOverlay() {
         // Before the observer has said: measured once, so it's centred from its first frame.
         width = card.offsetWidth;
         widths.current.set(card, width);
-        setCardWidth(width);
+        setCardSize({ width, height: card.offsetHeight });
       }
       const transform = place(x, y, width, viewport.current);
       // Only when it moved: a write is a style change the page (and its session recording) has to take in.
@@ -68,14 +68,14 @@ export default function ProximityOverlay() {
     return () => setCardPlacer(null);
   }, []);
 
-  // Its width, as it changes (a longer name, a meeting offered instead of Talk): for keeping it on the screen, and for the floor to clear room.
+  // Its size, as it changes (a longer name, a meeting offered instead of Talk): for keeping it on the screen, and for the floor to clear room.
   useEffect(() => {
     const observer = new ResizeObserver((entries) =>
       entries.forEach((entry) => {
         const card = entry.target as HTMLDivElement;
         const width = entry.borderBoxSize?.[0]?.inlineSize ?? card.offsetWidth;
         widths.current.set(card, width);
-        setCardWidth(width);
+        setCardSize({ width, height: entry.borderBoxSize?.[0]?.blockSize ?? card.offsetHeight });
       }),
     );
     cards.current.forEach((card) => observer.observe(card));

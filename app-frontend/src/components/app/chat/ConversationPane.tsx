@@ -189,22 +189,17 @@ export function ConversationPane({
             onOlder={() => chat.older(open)}
             firstUnread={firstUnread.channel === open ? firstUnread.id : null}
             editLast={editLast}
-            onReact={(line, emoji, on) => chat.react(Number(line.id), emoji, on)}
+            onReact={(line, emoji, on) => chat.react(Number(line.id), emoji, on, open)}
             onEdit={(line, body) => chat.edit(Number(line.id), body, open, mentionsIn(body, mentionable, me))}
             names={names}
             target={target}
             // A lobby direct message is never stored, so there's nothing to wait for.
             loading={!history && !(lobby && pair)}
             onDelete={(line) => chat.remove(Number(line.id), open)}
-            // A lobby direct message was never stored, so there's nothing to point a reply at.
-            onReply={
-              lobby && pair
-                ? undefined
-                : (line) => {
-                    setReplyingTo({ channel: open, line });
-                    focusComposer();
-                  }
-            }
+            onReply={(line) => {
+              setReplyingTo({ channel: open, line });
+              focusComposer();
+            }}
             onOpenReply={onTarget ? (id) => onTarget(Number(id)) : undefined}
             onResend={(line) => line.key && chat.resend(open, line.key)}
             onDiscard={(line) => line.key && chat.discard(open, line.key)}

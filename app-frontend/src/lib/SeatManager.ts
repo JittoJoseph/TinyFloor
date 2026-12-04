@@ -1,5 +1,5 @@
 import * as Phaser from "phaser";
-import { drawOutline } from "./floorOutline";
+import { drawOutline, type FloorBox } from "./floorOutline";
 import { AnimationManager } from "./AnimationManager";
 import type { CardinalDirection } from "./facing";
 import { ChairSpec, MapAnchor, depthForY } from "./MapManager";
@@ -10,12 +10,15 @@ import { meetingsState, peopleInMeetings, subscribeMeetings } from "./meetings";
 import { SceneLabel } from "./SceneLabel";
 import { sceneText } from "./sceneText";
 import { pixelToTile } from "web-shared/lib/types";
-import { isDesk } from "shared-protocol/map";
+import { FLOOR, isDesk } from "shared-protocol/map";
+import { deskOfSeat } from "shared-protocol/office";
 import { cancelClaim, confirmClaim, deskAt, deskOf, deskState, openToClaim, requestClaim, setFindDesk, setGoHome, setMySeat, subscribeDesks } from "./desks";
 import { floorStatusOf, subscribeFloor } from "./floor";
 import { DeskPlate } from "./DeskPlate";
 import { decorateState, subscribeDecorate } from "./decorate";
 import { offFloor, wasDrag } from "./CameraRig";
+import { closeDeskCard, deskCardOf, openDeskCard, placeDeskCard } from "./deskCard";
+import { toCss } from "./plates";
 
 /**
  * Where a seated character sits relative to the chair's base, and whether they
@@ -87,6 +90,8 @@ export class SeatManager {
     table?: MapAnchor,
     /** A chair pressed, answered on the floor (MapManager.press). */
     private readonly press: (key: string, taken?: boolean) => void = () => {},
+    /** Where a piece's own pixels are (MapManager.pieceBox): someone's desk is outlined round the desk itself. */
+    private readonly pieceBox: (key: string) => FloorBox | null = () => null,
   ) {
     this.scene = scene;
     this.player = player;
@@ -123,7 +128,7 @@ export class SeatManager {
           chip,
           depthForY(up ? seat.baseY : seat.baseY + 48) + 1,
           () => sceneText(),
-          () => this.goToDesk(seat.id),
+          (owner) => (owner.mine ? this.goToDesk(seat.id) : openDeskCard({ id: owner.userId, name: owner.name, seat: seat.id })),
           { claim: () => requestClaim(seat.id, this.selfId), confirm: () => confirmClaim(seat.id), cancel: cancelClaim },
         ),
       );
@@ -141,12 +146,16 @@ export class SeatManager {
     // An owner's dot follows them in and out of the office.
     this.unsubscribeFloor = subscribeFloor(() => this.showPlates());
     // While a desk is decorated the plates step aside, so nothing sits over what's being arranged.
-    this.unsubscribeDecorate = subscribeDecorate(() => this.showPlates());
+    this.unsubscribeDecorate = subscribeDecorate(() => {
+      if (decorateState().desk) closeDeskCard();
+      this.showPlates();
+    });
 
     this.seats.forEach((seat) => {
-      const [bx, by, bw, bh] = seat.box;
+      // A desk is pointed at anywhere on it or its chair: it's the desk that's someone's.
+      const { x: bx, y: by, w: bw, h: bh } = this.boxOf(seat);
       const zone = scene.add.zone(bx, by, bw, bh).setOrigin(0).setInteractive({ useHandCursor: true });
-      // Pointing at a free seat outlines it, as coming near does: somewhere to sit.
+      // Pointing at a free seat outlines it, as coming near does: somewhere to sit. Someone else's desk too: it opens to them.
       zone.on("pointerover", () => {
         this.hovered = seat;
         this.showHover();
@@ -159,6 +168,9 @@ export class SeatManager {
       zone.on("pointerup", (pointer: Phaser.Input.Pointer) => {
         if (decorateState().desk || pointer.button !== 0 || wasDrag(scene, pointer) || offFloor(scene, pointer)) return;
         pointer.event.stopPropagation();
+        // Someone else's desk stands for them: pressed, it's what you can do with them, there on it.
+        const owner = this.reserved(seat) ? deskAt(deskState().desks, seat.id) : undefined;
+        if (owner) return openDeskCard({ id: owner.userId, name: owner.name, seat: seat.id });
         const taken = this.seated !== seat && (!!seat.occupant || this.reserved(seat));
         this.press(seat.key, taken);
         if (this.seated === seat) return this.stand();
@@ -312,21 +324,52 @@ export class SeatManager {
   }
 
   private changed() {
+    // A card on a desk that isn't theirs any more (they moved, or let it go) goes with it.
+    const card = deskCardOf();
+    if (card && deskAt(deskState().desks, card.seat)?.userId !== card.id) closeDeskCard();
     this.dirty = true;
     this.showPlates();
     this.showHover();
   }
 
-  /** The seat under the pointer, outlined while it's free to sit on and isn't already the one within reach. */
+  /**
+   * The seat under the pointer, outlined while it's free to sit on and isn't already the one within reach;
+   * someone else's desk always, sat at or not, since pressing it opens to them.
+   */
   private showHover() {
     const seat = this.hovered;
     this.hoverRing.clear();
-    if (!seat || seat.occupant || this.reserved(seat) || seat === this.nearest?.seat || decorateState().desk) return;
+    if (!seat || seat === this.nearest?.seat || decorateState().desk) return;
+    if (!this.reserved(seat) && seat.occupant) return;
     this.outline(this.hoverRing, seat);
   }
 
-  /** Draws a seat's outline at the chair's own depth, so a desk hides the half of it that hides the chair. */
+  /** Where a seat is pointed at: a desk anywhere on it or its chair, as one; any other chair, the chair. */
+  private boxOf(seat: Seat): FloorBox {
+    const [x, y, w, h] = seat.box;
+    const top = this.deskBox(seat);
+    if (!top) return { x, y, w, h };
+    const left = Math.min(x, top.x);
+    const up = Math.min(y, top.y);
+    return { x: left, y: up, w: Math.max(x + w, top.x + top.w) - left, h: Math.max(y + h, top.y + top.h) - up };
+  }
+
+  /** A desk seat's desk, to its own pixels; null for any other chair. */
+  private deskBox(seat: Seat): FloorBox | null {
+    const desk = isDesk(seat.id) ? deskOfSeat(seat.id) : null;
+    const body = desk ? FLOOR.desks[desk]?.body?.key : undefined;
+    return body ? this.pieceBox(body) : null;
+  }
+
+  /**
+   * Draws a seat's outline round what pressing it acts on. Someone's desk: the desk, tight to it, over what
+   * stands on it and behind its chair. Otherwise the chair you'd sit on, at its own depth, so a desk hides
+   * the half of it that hides the chair.
+   */
   private outline(ring: Phaser.GameObjects.Graphics, seat: Seat) {
+    const desk = this.reserved(seat) ? deskOfSeat(seat.id) : null;
+    const box = desk ? this.deskBox(seat) : null;
+    if (desk && box) return drawOutline(ring, box, FLOOR.desks[desk].depth + 0.75);
     const [x, y, w, h] = seat.box;
     drawOutline(ring, { x, y, w, h }, depthForY(seat.baseY) + (seat.direction === "down" ? -0.5 : 0.5));
   }
@@ -400,6 +443,14 @@ export class SeatManager {
       plate.setNear(offered === null && !atChair && near);
       plate.setOffered(id === offered);
     });
+    // A desk's card stands over the desk as the camera moves.
+    const card = deskCardOf();
+    const seat = card ? this.byId.get(card.seat) : undefined;
+    if (seat) {
+      const box = this.deskBox(seat) ?? this.boxOf(seat);
+      const at = toCss(this.scene, box.x + box.w / 2, box.y);
+      placeDeskCard(at.x, at.y);
+    }
   }
 
   /** The free chair within reach, outlined: what E or its hint sits you on. */
@@ -422,6 +473,7 @@ export class SeatManager {
   }
 
   destroy() {
+    closeDeskCard();
     this.unsubscribe?.();
     this.unsubscribeDesks();
     setGoHome(null);

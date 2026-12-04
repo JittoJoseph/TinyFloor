@@ -57,7 +57,7 @@ function YouPanelBody({ onDone }: { onDone: () => void }) {
   const { user } = useAuth();
   const status = useMyStatus();
   const note = useMyNote();
-  const { desks, seat, canClaim } = useDesks();
+  const { desks, seat, canClaim, ready } = useDesks();
   if (!user) return null;
   const presence = status === "offline" ? "away" : status;
   const mine = deskOf(desks, user.id);
@@ -99,7 +99,8 @@ function YouPanelBody({ onDone }: { onDone: () => void }) {
             {t("customizeDesk")}
           </Row>
         ) : (
-          canClaim && (
+          canClaim &&
+          ready && (
             <Row icon={<Desk />} onClick={act(findDeskToDecorate)} settle="desk">
               {t("findDesk")}
             </Row>

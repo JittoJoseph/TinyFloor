@@ -73,7 +73,8 @@ export class DeskPlate {
     chip: { y: number; hang: "top" | "bottom" },
     depth: number,
     private readonly text: () => SceneText,
-    goHome: () => void,
+    /** Its plate pressed: yours walks you there, someone else's opens to them. */
+    pressed: (owner: DeskOwner) => void,
     actions: { claim: () => void; confirm: () => void; cancel: () => void },
   ) {
     this.depth = depth;
@@ -89,7 +90,7 @@ export class DeskPlate {
     this.name = document.createElement("span");
     this.name.className = "desk-plate-name";
     this.root.append(this.face, this.name);
-    this.root.addEventListener("click", () => this.owner?.mine && goHome());
+    this.root.addEventListener("click", () => this.owner && pressed(this.owner));
     this.remove = plateLayer(scene).add(this.anchor, this.root);
 
     this.chipAnchor = scene.add.container(x, chip.y).setDepth(depth);
@@ -171,9 +172,9 @@ export class DeskPlate {
     this.chip.toggleAttribute("data-asking", this.asking);
     this.chipAnchor.setDepth(this.asking ? ASKING_DEPTH : this.depth);
     this.chip.innerHTML = this.asking
-      ? `<span class="desk-claim-ask"><strong>${escape(t.claimTitle)}</strong><span>${escape(t.claimNote)}</span></span>` +
+      ? `<div class="desk-claim-q"><span class="desk-claim-ask"><strong>${escape(t.claimTitle)}</strong><span>${escape(t.claimNote)}</span></span>` +
         `<span class="desk-claim-row"><button type="button" data-act="cancel">${escape(t.cancel)}</button>` +
-        `<button type="button" data-act="confirm" class="desk-claim-yes">${escape(t.claimConfirm)}</button></span>`
+        `<button type="button" data-act="confirm" class="desk-claim-yes">${escape(t.claimConfirm)}</button></span></div>`
       : `<button type="button" data-act="claim" class="plate desk-claim-go">` +
         `<span class="desk-claim-dot">${PLUS}${CHECK}</span>` +
         `<span class="desk-claim-label"><span class="desk-claim-ready">${escape(t.claimDesk)}</span><span class="desk-claim-done">${escape(t.claimed)}</span></span>` +

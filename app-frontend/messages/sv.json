@@ -65,7 +65,7 @@
     "anotherName": "Någon annan"
   },
   "room": {
-    "connecting": "Ansluter...",
+    "connecting": "Ansluter…",
     "leave": "Lämna",
     "reconnecting": "Ansluter igen…",
     "peopleHere": "På golvet · {count}",
@@ -73,9 +73,9 @@
       "back": "Tillbaka",
       "fullTitle": "Rummet är fullt",
       "full": "Alla som får plats är redan inne. Försök igen om en stund.",
-      "fullFree": "Med Free kan {free} personer vara på våningen samtidigt, och alla är redan här. Försök igen om en stund; en admin kan behålla Pro för alla.",
+      "fullFree": "Med Free kan {free} personer vara på kontoret samtidigt, och det är fullt. Försök igen snart, eller be en admin att skaffa Pro.",
       "replacedTitle": "Öppnat i en annan flik",
-      "replaced": "Du gick in i rummet från en annan flik eller enhet, så den här lämnade.",
+      "replaced": "Du öppnade kontoret i en annan flik eller på en annan enhet, så den här fliken kopplades från.",
       "closedTitle": "Rummet är stängt",
       "closed": "Ägaren har stängt det här kontoret.",
       "revokedTitle": "Din åtkomst har upphört",
@@ -101,7 +101,7 @@
   "call": {
     "incoming": "vill prata",
     "onCall": "I samtalet",
-    "connecting": "Ansluter...",
+    "connecting": "Ansluter…",
     "decline": "Inte nu",
     "accept": "Prata",
     "calling": "Frågar om att prata",
@@ -119,7 +119,7 @@
       "camera": "Kameran är inte tillgänglig"
     },
     "outcome": {
-      "declined": "Inte nu",
+      "declined": "Kan inte prata just nu",
       "busy": "Upptagen just nu",
       "unanswered": "Inget svar",
       "missed": "Ville prata"
@@ -141,7 +141,7 @@
     "settings": "Inställningar",
     "leaveCall": "Lämna samtalet",
     "leaveMeeting": "Lämna mötet",
-    "cameraRested": "Kameran av medan det är tyst",
+    "cameraRested": "Kameran stängdes av efter en stund av tystnad",
     "openBoard": "Öppna en tavla"
   },
   "status": {
@@ -165,6 +165,7 @@
   "chat": {
     "openInChat": "Öppna i chatten",
     "closeWindow": "Stäng",
+    "openOnFloor": "Minimera till planet",
     "title": "Rumschatt",
     "close": "Stäng chatten",
     "send": "Skicka meddelande",
@@ -187,7 +188,7 @@
     "newLine": "ny rad",
     "jumpTo": "Sök eller gå till…",
     "noMatch": "Inget matchar.",
-    "aloneHere": "Bara du än så länge. Ta in ditt team – alla du lägger till syns här.",
+    "aloneHere": "Bara du än så länge. Bjud in ditt team, så syns alla du lägger till här.",
     "invitePeople": "Bjud in personer",
     "members": "{count, plural, one {# medlem} other {# medlemmar}}",
     "dmIntro": "Här börjar din konversation med {name}. Bara ni två kan se den.",
@@ -196,7 +197,7 @@
     "sayTo": "Meddelande till {name}",
     "channelHint": "Små bokstäver, inga mellanslag. Alla på kontoret kan gå med.",
     "create": "Skapa kanal",
-    "slowDown": "Lugna ner dig lite – för många meddelanden på en gång.",
+    "slowDown": "För många meddelanden på en gång. Vänta en stund.",
     "addChannel": "Lägg till en kanal",
     "starterHi": "Hej {name} 👋",
     "sayHi": "Säg hej",
@@ -428,10 +429,10 @@
       "signin": "Hur du kommer in på ditt konto.",
       "general": "Hur TinyFloor ser ut, vilket språk det använder och dess lilla fönster.",
       "media": "Din mikrofon och kamera, och hur du låter.",
-      "notifications": "Det som säger till när något händer.",
+      "notifications": "Ljud och aviseringar för meddelanden, samtal och ankomster.",
       "accessibility": "Rörelse och prestanda, efter dig och din enhet.",
       "plan": "Vilken plan ditt kontor har och hur den betalas.",
-      "calendar": "Visa kontoret när du sitter i möte, och se din dag under Möten."
+      "calendar": "Låt kontoret se när du är i möte, och se din dag under Möten."
     },
     "calendar": {
       "google": "Google Kalender",
@@ -499,7 +500,7 @@
       }
     },
     "yourOffice": {
-      "title": "Gör det här planet till ditt",
+      "title": "Skapa ett kontor för ditt team",
       "body": "Ett privat plan för ditt team, där ni går fram till varandra för att prata, med kanaler och meddelanden som finns kvar.",
       "nameLabel": "Namnge ditt kontor",
       "namePlaceholder": "Acme Studio",
@@ -945,7 +946,7 @@
     "emailNote": "Öppnar din e-post, redo att skicka",
     "shareNote": "Skicka den från en app på den här enheten",
     "full": "Ingen ny kan gå med: planen för {office} rymmer {seats} personer.",
-    "fullMember": "En admin kan behålla Pro för att göra plats.",
+    "fullMember": "Be en admin att skaffa Pro för att få plats.",
     "keepPro": "Behåll Pro",
     "ways": {
       "message": "Meddelande",
@@ -953,10 +954,10 @@
     }
   },
   "desk": {
-    "claimConfirm": "Ta det",
+    "claimConfirm": "Flytta hit",
     "goTo": "Gå till ditt skrivbord",
-    "claimTitle": "Ta det här skrivbordet?",
-    "claimNote": "Ditt nuvarande skrivbord blir ledigt.",
+    "claimTitle": "Flytta till det här skrivbordet?",
+    "claimNote": "Dina saker flyttar med",
     "claimed": "Tagen"
   },
   "decorate": {
@@ -970,7 +971,7 @@
     "undo": "Ångra",
     "redo": "Gör om",
     "reset": "Återställ",
-    "resetConfirm": "Återställa skrivbordet som det var?",
+    "resetConfirm": "Återställa skrivbordet till hur det var från början?",
     "cancel": "Avbryt",
     "done": "Klar",
     "wood": {
@@ -1031,7 +1032,7 @@
     "style": "Stil"
   },
   "you": {
-    "customizeDesk": "Anpassa ditt skrivbord",
+    "customizeDesk": "Inred ditt skrivbord",
     "noDeskTitle": "Inget skrivbord än",
     "noDesk": "Sätt dig vid ett ledigt skrivbord för att ta det",
     "atDesk": "Vid ditt skrivbord",
@@ -1206,12 +1207,12 @@
   "settle": {
     "move": "Klicka var som helst för att gå",
     "moveTouch": "Tryck var som helst för att gå",
-    "look": "Gör din figur till din",
-    "desk": "Skaffa ett eget skrivbord",
-    "claim": "Gör det till ditt",
-    "decorate": "Gör skrivbordet till ditt",
+    "look": "Ändra utseende",
+    "desk": "Hitta ett skrivbord",
+    "claim": "Ta skrivbordet så blir det ditt",
+    "decorate": "Inred ditt skrivbord",
     "hello": "Säg hej",
-    "invite": "Ta in ditt team",
+    "invite": "Bjud in ditt team",
     "calendar": "Visa dina möten på våningen",
     "notNow": "Inte nu"
   }

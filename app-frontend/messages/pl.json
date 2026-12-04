@@ -65,7 +65,7 @@
     "anotherName": "Ktoś inny"
   },
   "room": {
-    "connecting": "Łączenie...",
+    "connecting": "Łączenie…",
     "leave": "Wyjdź",
     "reconnecting": "Ponowne łączenie…",
     "peopleHere": "Na piętrze · {count}",
@@ -73,9 +73,9 @@
       "back": "Wróć",
       "fullTitle": "Ten pokój jest pełny",
       "full": "Wszyscy, którzy się mieszczą, są już w środku. Spróbuj za chwilę.",
-      "fullFree": "Na Free na piętrze może być naraz {free} osoby i wszystkie już tu są. Spróbuj za chwilę; administrator może zachować Pro dla wszystkich.",
+      "fullFree": "W planie Free w biurze może być naraz {free} osób i teraz jest pełno. Spróbuj za chwilę albo poproś administratora o przejście na Pro.",
       "replacedTitle": "Otwarty w innej karcie",
-      "replaced": "Wszedłeś do pokoju z innej karty lub urządzenia, więc ta karta wyszła.",
+      "replaced": "To biuro jest otwarte w innej karcie lub na innym urządzeniu, więc ta karta została rozłączona.",
       "closedTitle": "Ten pokój jest zamknięty",
       "closed": "Właściciel zamknął to biuro.",
       "revokedTitle": "Twój dostęp wygasł",
@@ -101,7 +101,7 @@
   "call": {
     "incoming": "chce porozmawiać",
     "onCall": "W rozmowie",
-    "connecting": "Łączenie...",
+    "connecting": "Łączenie…",
     "decline": "Nie teraz",
     "accept": "Rozmowa",
     "calling": "Prośba o rozmowę",
@@ -119,7 +119,7 @@
       "camera": "Kamera jest niedostępna"
     },
     "outcome": {
-      "declined": "Nie teraz",
+      "declined": "Nie może teraz rozmawiać",
       "busy": "Teraz zajęty",
       "unanswered": "Brak odpowiedzi",
       "missed": "Chciał(a) porozmawiać"
@@ -141,7 +141,7 @@
     "settings": "Ustawienia",
     "leaveCall": "Opuść rozmowę",
     "leaveMeeting": "Opuść spotkanie",
-    "cameraRested": "Kamera wyłączona, gdy jest cicho",
+    "cameraRested": "Kamera wyłączyła się po chwili ciszy",
     "openBoard": "Otwórz tablicę"
   },
   "status": {
@@ -165,6 +165,7 @@
   "chat": {
     "openInChat": "Otwórz w czacie",
     "closeWindow": "Zamknij",
+    "openOnFloor": "Zminimalizuj na piętro",
     "title": "Czat pokoju",
     "close": "Zamknij czat",
     "send": "Wyślij wiadomość",
@@ -196,7 +197,7 @@
     "sayTo": "Wiadomość do {name}",
     "channelHint": "Małe litery, bez spacji. Całe biuro może dołączyć.",
     "create": "Utwórz kanał",
-    "slowDown": "Trochę wolniej — za dużo wiadomości naraz.",
+    "slowDown": "Za dużo wiadomości naraz. Poczekaj chwilę.",
     "addChannel": "Dodaj kanał",
     "starterHi": "Cześć {name} 👋",
     "sayHi": "Przywitaj się",
@@ -428,10 +429,10 @@
       "signin": "Jak dostajesz się na swoje konto.",
       "general": "Wygląd TinyFloor, jego język i pływające okno.",
       "media": "Twój mikrofon i kamera, i jak brzmisz.",
-      "notifications": "Co daje ci znać, że coś się dzieje.",
+      "notifications": "Dźwięki i powiadomienia o wiadomościach, rozmowach i przybyciu osób.",
       "accessibility": "Ruch i wydajność, dopasowane do ciebie i urządzenia.",
       "plan": "Plan twojego biura i sposób płatności.",
-      "calendar": "Pokaż biuru, kiedy jesteś na spotkaniu, i zobacz swój dzień w Spotkaniach."
+      "calendar": "Pokaż biuru, kiedy jesteś na spotkaniu, i zobacz swój dzień w sekcji Spotkania."
     },
     "calendar": {
       "google": "Kalendarz Google",
@@ -499,7 +500,7 @@
       }
     },
     "yourOffice": {
-      "title": "Niech to piętro będzie twoje",
+      "title": "Utwórz biuro dla swojego zespołu",
       "body": "Prywatne piętro dla twojego zespołu, na którym podchodzicie do siebie pogadać, z kanałami i wiadomościami, które zostają.",
       "nameLabel": "Nazwij swoje biuro",
       "namePlaceholder": "Acme Studio",
@@ -945,7 +946,7 @@
     "emailNote": "Otwiera pocztę, gotową do wysłania",
     "shareNote": "Wyślij z dowolnej aplikacji na tym urządzeniu",
     "full": "Nikt nowy nie może dołączyć: plan biura {office} mieści {seats} osoby.",
-    "fullMember": "Administrator może zachować Pro, żeby zrobić miejsce.",
+    "fullMember": "Poproś administratora o przejście na Pro, żeby zrobić miejsce.",
     "keepPro": "Zachowaj Pro",
     "ways": {
       "message": "Wiadomość",
@@ -953,10 +954,10 @@
     }
   },
   "desk": {
-    "claimConfirm": "Zajmij",
+    "claimConfirm": "Przenieś się",
     "goTo": "Idź do swojego biurka",
-    "claimTitle": "Zająć to biurko?",
-    "claimNote": "Twoje obecne biurko zostanie zwolnione.",
+    "claimTitle": "Przenieść się do tego biurka?",
+    "claimNote": "Twoje rzeczy przeniosą się z tobą",
     "claimed": "Zajęte"
   },
   "decorate": {
@@ -970,7 +971,7 @@
     "undo": "Cofnij",
     "redo": "Ponów",
     "reset": "Przywróć",
-    "resetConfirm": "Przywrócić biurko do stanu początkowego?",
+    "resetConfirm": "Przywrócić biurko do początkowego wyglądu?",
     "cancel": "Anuluj",
     "done": "Gotowe",
     "wood": {
@@ -1031,7 +1032,7 @@
     "style": "Styl"
   },
   "you": {
-    "customizeDesk": "Dostosuj swoje biurko",
+    "customizeDesk": "Urządź swoje biurko",
     "noDeskTitle": "Nie masz jeszcze biurka",
     "noDesk": "Usiądź przy wolnym biurku, aby je zająć",
     "atDesk": "Przy swoim biurku",
@@ -1206,12 +1207,12 @@
   "settle": {
     "move": "Kliknij gdziekolwiek, by iść",
     "moveTouch": "Stuknij gdziekolwiek, by iść",
-    "look": "Zrób postać na swoją modłę",
-    "desk": "Zdobądź własne biurko",
-    "claim": "Zrób je swoim",
+    "look": "Zmień wygląd",
+    "desk": "Znajdź biurko",
+    "claim": "Zajmij to biurko, żeby było twoje",
     "decorate": "Urządź swoje biurko",
     "hello": "Przywitaj się",
-    "invite": "Zaproś swój zespół",
+    "invite": "Zaproś zespół",
     "calendar": "Pokaż swoje spotkania na piętrze",
     "notNow": "Nie teraz"
   }

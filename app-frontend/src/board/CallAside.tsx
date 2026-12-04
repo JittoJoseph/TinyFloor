@@ -46,12 +46,6 @@ const KEY = "size-9 rounded-[10px]";
 const DOCK_RADIUS = 16;
 const squircle = "[corner-shape:squircle]";
 
-/** Whether there's a call or a meeting for a board to show beside it: a meeting even with only you in it. */
-export function useInCall(): boolean {
-  const { meeting, peers } = useCall();
-  return !!meeting || peers.length > 0;
-}
-
 /**
  * The call beside whichever board is open, the office's or the call's own:
  * the board on the left, the people on the right, them above and you below,

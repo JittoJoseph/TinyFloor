@@ -65,7 +65,7 @@
     "anotherName": "Iemand anders"
   },
   "room": {
-    "connecting": "Verbinden...",
+    "connecting": "Verbinden…",
     "leave": "Verlaten",
     "reconnecting": "Opnieuw verbinden…",
     "peopleHere": "Op de vloer · {count}",
@@ -73,9 +73,9 @@
       "back": "Terug",
       "fullTitle": "Deze ruimte is vol",
       "full": "Iedereen die erin past, is al binnen. Probeer het zo nog eens.",
-      "fullFree": "Met Free kunnen {free} mensen tegelijk op de vloer zijn, en ze zijn er allemaal. Probeer het zo nog eens; een beheerder kan Pro voor iedereen houden.",
+      "fullFree": "Met Free kunnen {free} mensen tegelijk op kantoor zijn, en het is vol. Probeer het zo opnieuw, of vraag een beheerder om Pro te nemen.",
       "replacedTitle": "Geopend in een ander tabblad",
-      "replaced": "Je bent deze ruimte binnengegaan vanuit een ander tabblad of apparaat, dus deze is gestopt.",
+      "replaced": "Je hebt dit kantoor in een ander tabblad of op een ander apparaat geopend, dus dit tabblad is losgekoppeld.",
       "closedTitle": "Deze ruimte is gesloten",
       "closed": "De eigenaar heeft dit kantoor gesloten.",
       "revokedTitle": "Je toegang is beëindigd",
@@ -101,7 +101,7 @@
   "call": {
     "incoming": "wil even praten",
     "onCall": "In gesprek",
-    "connecting": "Verbinden...",
+    "connecting": "Verbinden…",
     "decline": "Nu niet",
     "accept": "Praten",
     "calling": "Vraagt om te praten",
@@ -119,7 +119,7 @@
       "camera": "Camera niet beschikbaar"
     },
     "outcome": {
-      "declined": "Nu niet",
+      "declined": "Kan nu niet praten",
       "busy": "Nu even bezet",
       "unanswered": "Geen antwoord",
       "missed": "Wilde praten"
@@ -141,7 +141,7 @@
     "settings": "Instellingen",
     "leaveCall": "Gesprek verlaten",
     "leaveMeeting": "Vergadering verlaten",
-    "cameraRested": "Camera uit zolang het stil is",
+    "cameraRested": "Camera uit na een rustig moment",
     "openBoard": "Bord openen"
   },
   "status": {
@@ -165,6 +165,7 @@
   "chat": {
     "openInChat": "Openen in Chat",
     "closeWindow": "Sluiten",
+    "openOnFloor": "Minimaliseren naar de vloer",
     "title": "Ruimtechat",
     "close": "Chat sluiten",
     "send": "Bericht versturen",
@@ -187,7 +188,7 @@
     "newLine": "nieuwe regel",
     "jumpTo": "Zoeken of naar…",
     "noMatch": "Niets gevonden.",
-    "aloneHere": "Nog alleen jij. Haal je team erbij; wie je toevoegt zie je hier.",
+    "aloneHere": "Nog alleen jij. Nodig je team uit; wie je toevoegt zie je hier.",
     "invitePeople": "Mensen uitnodigen",
     "members": "{count, plural, one {# lid} other {# leden}}",
     "dmIntro": "Hier begint je gesprek met {name}. Alleen jullie twee kunnen het zien.",
@@ -196,7 +197,7 @@
     "sayTo": "Bericht aan {name}",
     "channelHint": "Kleine letters, geen spaties. Iedereen in het kantoor kan meedoen.",
     "create": "Kanaal maken",
-    "slowDown": "Iets rustiger: te veel berichten tegelijk.",
+    "slowDown": "Te veel berichten tegelijk. Wacht even.",
     "addChannel": "Kanaal toevoegen",
     "starterHi": "Hoi {name} 👋",
     "sayHi": "Hallo zeggen",
@@ -428,10 +429,10 @@
       "signin": "Hoe je in je account komt.",
       "general": "Hoe TinyFloor eruitziet, welke taal het gebruikt en het zwevende venster.",
       "media": "Je microfoon en camera, en hoe je klinkt.",
-      "notifications": "Wat je laat weten dat er iets gebeurt.",
+      "notifications": "Geluiden en meldingen voor berichten, gesprekken en wie binnenkomt.",
       "accessibility": "Beweging en prestaties, passend bij jou en je apparaat.",
       "plan": "Welk abonnement je kantoor heeft en hoe het wordt betaald.",
-      "calendar": "Laat je kantoor zien wanneer je in een meeting zit, en zie je dag bij Meetings."
+      "calendar": "Laat je kantoor zien wanneer je in een vergadering zit, en bekijk je dag bij Meetings."
     },
     "calendar": {
       "google": "Google Agenda",
@@ -499,7 +500,7 @@
       }
     },
     "yourOffice": {
-      "title": "Maak deze vloer van jou",
+      "title": "Maak een kantoor voor je team",
       "body": "Een privévloer voor je team, waar je naar elkaar toe loopt om te praten, met kanalen en berichten die blijven.",
       "nameLabel": "Geef je kantoor een naam",
       "namePlaceholder": "Acme Studio",
@@ -945,7 +946,7 @@
     "emailNote": "Opent je e-mail, klaar om te versturen",
     "shareNote": "Verstuur het met een app op dit apparaat",
     "full": "Niemand nieuw kan erbij: het abonnement van {office} biedt plek aan {seats} mensen.",
-    "fullMember": "Een beheerder kan Pro houden om ruimte te maken.",
+    "fullMember": "Vraag een beheerder om Pro te nemen voor meer ruimte.",
     "keepPro": "Pro houden",
     "ways": {
       "message": "Bericht",
@@ -953,10 +954,10 @@
     }
   },
   "desk": {
-    "claimConfirm": "Claimen",
+    "claimConfirm": "Hierheen",
     "goTo": "Naar je bureau",
-    "claimTitle": "Dit bureau claimen?",
-    "claimNote": "Je huidige bureau komt dan vrij.",
+    "claimTitle": "Naar dit bureau verhuizen?",
+    "claimNote": "Je spullen verhuizen mee",
     "claimed": "Geclaimd"
   },
   "decorate": {
@@ -970,7 +971,7 @@
     "undo": "Ongedaan maken",
     "redo": "Opnieuw",
     "reset": "Herstellen",
-    "resetConfirm": "Je bureau terugzetten zoals het was?",
+    "resetConfirm": "Je bureau terugzetten naar hoe het begon?",
     "cancel": "Annuleren",
     "done": "Klaar",
     "wood": {
@@ -1031,7 +1032,7 @@
     "style": "Stijl"
   },
   "you": {
-    "customizeDesk": "Je bureau aanpassen",
+    "customizeDesk": "Je bureau inrichten",
     "noDeskTitle": "Nog geen bureau",
     "noDesk": "Ga aan een vrij bureau zitten om het te claimen",
     "atDesk": "Aan je bureau",
@@ -1206,12 +1207,12 @@
   "settle": {
     "move": "Klik ergens om te lopen",
     "moveTouch": "Tik ergens om te lopen",
-    "look": "Maak je personage van jou",
-    "desk": "Neem een eigen bureau",
-    "claim": "Maak het van jou",
-    "decorate": "Richt je bureau in",
+    "look": "Uiterlijk aanpassen",
+    "desk": "Zoek een bureau",
+    "claim": "Claim dit bureau om het te houden",
+    "decorate": "Je bureau inrichten",
     "hello": "Zeg hoi",
-    "invite": "Haal je team erbij",
+    "invite": "Nodig je team uit",
     "calendar": "Laat je afspraken zien op de verdieping",
     "notNow": "Niet nu"
   }

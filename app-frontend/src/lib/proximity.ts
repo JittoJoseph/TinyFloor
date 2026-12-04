@@ -8,8 +8,9 @@
 type Placer = (id: string, x: number, y: number) => void;
 
 let placer: Placer | null = null;
-/** How wide the actions are on the page, in CSS pixels, so the floor can clear that much room around them. */
+/** How big the actions are on the page, in CSS pixels, so the floor can clear that much room around them. */
 let width = 0;
+let height = 0;
 
 export function setCardPlacer(next: Placer | null) {
   placer = next;
@@ -20,12 +21,17 @@ export function placeCard(id: string, x: number, y: number) {
   placer?.(id, x, y);
 }
 
-export function setCardWidth(next: number) {
-  width = next;
+export function setCardSize(next: { width: number; height: number }) {
+  width = next.width;
+  height = next.height;
 }
 
 export function cardWidth(): number {
   return width;
+}
+
+export function cardHeight(): number {
+  return height;
 }
 
 /**

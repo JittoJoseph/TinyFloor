@@ -480,7 +480,7 @@ export function Composer({
   };
 
   return (
-    <div className={cn("relative shrink-0", compact ? "px-2.5 pb-2.5" : "px-4 pb-4 sm:px-5")}>
+    <div className={cn("relative shrink-0", compact ? "px-2.5 pb-[18px]" : "px-4 pb-5 sm:px-5")}>
       {shownNote && (
         <p role="status" className="mb-2 px-1 text-[12px] text-muted-foreground">
           {shownNote}
@@ -493,20 +493,6 @@ export function Composer({
           compact ? "rounded-[18px]" : "rounded-[22px]",
         )}
       >
-        {/* 8 above the box, in the room the conversation keeps under its last message (Conversation's pb-7), so nothing moves when it comes and goes. */}
-        {typing && (
-          <p
-            aria-live="polite"
-            className="typing-in pointer-events-none absolute bottom-full start-4 mb-2 flex h-4 max-w-[calc(100%-2rem)] items-center gap-1.5 text-[12px] text-muted-foreground"
-          >
-            <span className="typing-dots shrink-0" aria-hidden>
-              <span />
-              <span />
-              <span />
-            </span>
-            <span className="truncate">{typing}</span>
-          </p>
-        )}
         {replying && (
           <div className="flex h-9 items-center gap-2 squircle rounded-t-[inherit] border-b border-border bg-muted/60 ps-4 pe-1.5 text-[12.5px] text-muted-foreground">
             <Reply className="size-3.5 shrink-0" />
@@ -838,6 +824,29 @@ export function Composer({
           })()}
         </div>
       </div>
+      {/*
+        Who else is writing, under the box in the room always kept there, the
+        way Discord and Slack do it: off the messages, so none scroll behind
+        it, and nothing moves when it comes and goes.
+      */}
+      <p
+        aria-live="polite"
+        className={cn(
+          "pointer-events-none absolute inset-x-0 bottom-0 flex items-center gap-1.5 text-muted-foreground",
+          compact ? "h-[18px] px-4 text-[11.5px]" : "h-5 px-5 text-[12px] sm:px-6",
+        )}
+      >
+        {typing && (
+          <span className="typing-in flex min-w-0 items-center gap-1.5">
+            <span className="typing-dots shrink-0" aria-hidden>
+              <span />
+              <span />
+              <span />
+            </span>
+            <span className="truncate">{typing}</span>
+          </span>
+        )}
+      </p>
     </div>
   );
 }

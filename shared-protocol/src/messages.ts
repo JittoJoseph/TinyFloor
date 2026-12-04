@@ -292,8 +292,8 @@ export type ClientMessage =
    * (Shift held), so they walk you at the running speed.
    */
   | { t: "move"; x: number; y: number; d?: number; r?: 1 }
-  /** Walking a path to a tile; `r`: run it (a long walk), as you do. */
-  | { t: "walk_to"; x: number; y: number; r?: 1 }
+  /** Walking a path to a tile; `r`: run it (a long walk), as you do; `to`: over to someone, by id. */
+  | { t: "walk_to"; x: number; y: number; r?: 1; to?: string }
   | { t: "sit"; seat: number; x: number; y: number }
   | { t: "stand"; x: number; y: number }
   | { t: "status"; status: PresenceStatus }
@@ -373,7 +373,8 @@ export type ServerMessage =
   | { t: "poked"; from: string; to: string }
   | { t: "player_left"; id: string }
   | { t: "moved"; id: string; x: number; y: number; d?: number; r?: 1 }
-  | { t: "walking"; id: string; x: number; y: number; r?: 1 }
+  /** `to`: walking over to someone, so they can wait for them rather than set off too (MovementManager.walkToPerson). */
+  | { t: "walking"; id: string; x: number; y: number; r?: 1; to?: string }
   | { t: "move_rejected"; x: number; y: number }
   | { t: "sat"; id: string; seat: number; x: number; y: number }
   | { t: "stood"; id: string }

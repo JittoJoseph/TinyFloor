@@ -6,8 +6,9 @@ import { NavGrid, Vec, advanceAlongPath, advanceHeading, headingVector, keyRunSp
 import { depthForY } from "./MapManager";
 import type { SeatPose } from "./SeatManager";
 import { SceneLabel } from "./SceneLabel";
-import { cssZoom } from "./plates";
-import { stepBack } from "./proximity";
+import { cssZoom, plateLayer } from "./plates";
+import { openTyping, typingLabel } from "./floorTyping";
+import { cardHeight, stepBack } from "./proximity";
 import { TILE_SIZE, MOVEMENT_SPEED, pixelToTile, tileToPixel } from "web-shared/lib/types";
 import { statusColorValue } from "web-shared/lib/status";
 import { liveBusy, liveNote, type CalendarBusy, type StatusNote } from "shared-protocol/messages";
@@ -32,6 +33,17 @@ interface RemotePlayerState {
   guest: boolean;
   seat?: SeatPose;
   onArrive?: () => void;
+  /** Who they're walking over to, if anyone (MovementManager.walkToPerson). */
+  to: string | null;
+}
+
+/** Where someone is and where they're walking to, for walking over to them (MovementManager.walkToPerson). */
+export interface Route {
+  at: Vec;
+  /** What's left of their walk; empty while they stand, sit or steer with keys. */
+  path: Vec[];
+  run: boolean;
+  to: string | null;
 }
 
 const SNAP_THRESHOLD = TILE_SIZE * 6;
@@ -51,9 +63,13 @@ const BEHIND_TAG_OFFSET_Y = 58;
 /** A tag's height, before scaling (the taller of the canvas and HTML tags). */
 const TAG_HEIGHT = 18;
 const TAG_DEPTH = 100000;
+/** The typing bubble's height and how far its tail reaches under it, in floor pixels (globals.css .plate-typing). */
+const BUBBLE_HEIGHT = 16;
+const BUBBLE_TRAIL = 6;
 type Box = { left: number; right: number; top: number; bottom: number };
-/** How tall the actions that take a tag's place are, in CSS pixels (ProximityActions). */
-const HELD_HEIGHT = 36;
+/** How tall the actions that take a tag's place are, in CSS pixels (ProximityActions), until they've been measured. */
+const HELD_HEIGHT = 48;
+const heldHeight = () => cardHeight() || HELD_HEIGHT;
 /** How often crowded tags are sorted out, in milliseconds. */
 const DECLUTTER_EVERY = 150;
 /** Room kept between two tags before the farther one steps away, in screen pixels. */
@@ -102,6 +118,8 @@ export class PlayerManager {
   private declutterAt = 0;
   /** The person whose tag has grown into what you can do with them (ProximityOverlay), and how wide that is on screen. */
   private held: { id: string; width: number } | null = null;
+  /** A bubble over each person writing where you can read it, you included (setTyping). */
+  private typing = new Map<string, { anchor: Phaser.GameObjects.Container; button: HTMLButtonElement; channel: string }>();
 
   constructor(
     scene: Phaser.Scene,
@@ -177,6 +195,7 @@ export class PlayerManager {
       runFor: 0,
       status,
       guest,
+      to: null,
     });
 
     this.updatePlayerStatus(id, status);
@@ -224,11 +243,82 @@ export class PlayerManager {
     this.nameTags
       .get(this.playerId)
       ?.container.setPosition(pixelX, pixelY + nameTagOffset(seated));
+    // Every frame, while anyone writes: yours moves with you, and anyone's lifts over the actions as they come.
+    if (this.typing.size) this.placeTyping();
   }
 
   setTagScale(scale: number) {
     this.tagScale = scale;
     this.nameTags.forEach((tag) => tag.container.setScale(scale));
+    this.typing.forEach(({ anchor }) => anchor.setScale(this.bubbleScale()));
+  }
+
+  /**
+   * The typing bubble goes with the floor, the size it is beside the character;
+   * zoomed far out, it stops shrinking before the dots do (tags hold one size, so
+   * the tag's scale says how far out the camera is).
+   */
+  private bubbleScale() {
+    return Math.max(1, this.tagScale * 0.8);
+  }
+
+  /**
+   * Someone writing in `channel`, or no longer (null): a small bubble of
+   * dots over them, just above their name, that opens the conversation when
+   * clicked (lib/floorTyping). Who's shown is chat's to say: the people
+   * writing where you can read it (ChatSocket.typingAnywhere).
+   */
+  setTyping(id: string, channel: string | null) {
+    const had = this.typing.get(id);
+    if (!channel) {
+      if (had) {
+        had.anchor.destroy();
+        this.typing.delete(id);
+      }
+      return;
+    }
+    if (had) {
+      had.channel = channel;
+      return;
+    }
+    const container = this.players.get(id);
+    if (!container && id !== this.playerId) return;
+    const anchor = this.scene.add.container(0, 0).setScale(this.bubbleScale());
+    if (container) container.add(anchor);
+    else anchor.setDepth(TAG_DEPTH + 1);
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "plate-typing";
+    button.setAttribute("aria-label", typingLabel(this.nameTags.get(id)?.text ?? ""));
+    button.append(document.createElement("i"), document.createElement("i"), document.createElement("i"));
+    const entry = { anchor, button, channel };
+    button.addEventListener("click", () => openTyping(entry.channel));
+    // A press on it is its own, not the floor's: the floor listens on the window too, and would walk you there.
+    for (const type of ["pointerdown", "mousedown", "touchstart"]) button.addEventListener(type, (event) => event.stopPropagation());
+    anchor.once(Phaser.GameObjects.Events.DESTROY, plateLayer(this.scene).add(anchor, button, "bottom"));
+    this.typing.set(id, entry);
+    this.placeTyping();
+  }
+
+  /**
+   * Each bubble just over its person's name; over the head when the name hangs
+   * under the chair; over the actions when they've taken the name's place.
+   */
+  private placeTyping() {
+    // The bubble and its tail, as one: its bottom edge is the tail's tip, just over the name.
+    const trail = (BUBBLE_TRAIL + 1) * this.bubbleScale();
+    const lift = (TAG_HEIGHT + 1) * this.tagScale;
+    const tall = BUBBLE_HEIGHT * this.bubbleScale() + trail;
+    this.typing.forEach(({ anchor }, id) => {
+      const tag = this.nameTags.get(id);
+      const container = this.players.get(id);
+      const body = container ?? this.localPlayer;
+      if (!tag || !body) return;
+      const offset = container ? tag.container.y : tag.container.y - body.y;
+      const y = this.overHeld(body.x, body.y + (offset > 0 ? TAG_OFFSET_Y : offset - lift), tall) - trail - body.y;
+      if (container) anchor.setPosition(0, y);
+      else anchor.setPosition(body.x, body.y + y);
+    });
   }
 
   /** Your own tag off the floor while your desk is decorated (the panel is about you; the tag would only sit in the picture). */
@@ -275,7 +365,7 @@ export class PlayerManager {
     const held = this.held && this.tagCenter(this.held.id);
     if (held && this.held) {
       const half = this.held.width / zoom / 2;
-      const halfHeight = HELD_HEIGHT / zoom / 2;
+      const halfHeight = heldHeight() / zoom / 2;
       placed.push({ left: held.x - half - gap, right: held.x + half + gap, top: held.y - halfHeight - gap, bottom: held.y + halfHeight + gap });
     }
     for (const { tag, x, y } of tags) {
@@ -397,14 +487,15 @@ export class PlayerManager {
    * Someone, you included, as something on the floor that answers a click,
    * the way a chair does: a hand cursor over them, no tile marked under them,
    * and in front of a chair they stand before (Phaser hands a click to the top
-   * one). Only the character, not the empty margin of its frame.
+   * one). Generous: the character and a margin round it, up to the name over
+   * its head, since people are small on the floor and often walking.
    */
   private clickable(sprite: Phaser.GameObjects.Sprite, id: string) {
     sprite.setInteractive({
       hitArea: {},
       hitAreaCallback: (_: unknown, x: number, y: number) => {
         const { width, height } = sprite;
-        return x > width * 0.28 && x < width * 0.72 && y > height * 0.3 && y <= height;
+        return x > width * 0.16 && x < width * 0.84 && y > 0 && y <= height;
       },
       useHandCursor: true,
     });
@@ -503,6 +594,9 @@ export class PlayerManager {
     state.run = running;
     state.path.length = 0;
     state.correcting = true;
+    state.to = null;
+    // Steering, every turn is a move; only stopping changes where they'll be for good.
+    if (heading === undefined) this.onRoute?.(id);
 
     if (away > SNAP_THRESHOLD) {
       container.setPosition(point.x, point.y);
@@ -517,7 +611,7 @@ export class PlayerManager {
     state.path.push(point);
   }
 
-  walkPlayerTo(id: string, tileX: number, tileY: number, run = false) {
+  walkPlayerTo(id: string, tileX: number, tileY: number, run = false, to?: string) {
     const state = this.playerStates.get(id);
     const container = this.players.get(id);
     if (!state || !container || state.seat) return;
@@ -526,11 +620,26 @@ export class PlayerManager {
     state.correcting = false;
     state.run = run;
     state.walked = 0;
+    state.to = to ?? null;
     state.path = this.nav.buildPath(container.x, container.y, tileX, tileY);
     if (!state.path.length) {
       const point = tileToPixel(tileX, tileY);
       container.setPosition(point.x, point.y);
     }
+    this.onRoute?.(id);
+  }
+
+  /** Told when someone sets off, stops, sits, stands or goes: where they'll be has changed (GameScene). */
+  onRoute?: (id: string) => void;
+
+  /** Where someone is and where they're headed; null when they're not on the floor. */
+  routeOf(id: string): Route | null {
+    const state = this.playerStates.get(id);
+    const container = this.players.get(id);
+    if (!state || !container) return null;
+    // A correction is only catching up with where they said they are, not somewhere they're going.
+    const path = state.seat || state.correcting ? [] : [...state.path];
+    return { at: { x: container.x, y: container.y }, path, run: state.run, to: state.to };
   }
 
   /**
@@ -548,6 +657,8 @@ export class PlayerManager {
     state.correcting = false;
     state.onArrive = undefined;
     state.path = [];
+    state.to = null;
+    this.onRoute?.(id);
 
     if (!walk) {
       container.setPosition(pose.x, pose.y).setDepth(pose.depth);
@@ -701,6 +812,7 @@ export class PlayerManager {
   }
 
   removePlayer(id: string) {
+    this.setTyping(id, null);
     const tag = this.nameTags.get(id);
     if (tag) {
       this.scene.tweens.killTweensOf(tag.container);
@@ -716,6 +828,7 @@ export class PlayerManager {
     }
     this.players.delete(id);
     this.playerStates.delete(id);
+    this.onRoute?.(id);
     this.noteTimers.get(id)?.remove();
     this.noteTimers.delete(id);
     this.notes.delete(id);
@@ -740,8 +853,8 @@ export class PlayerManager {
     if (!held || !this.held) return y;
     const zoom = cssZoom(this.scene);
     const half = this.held.width / zoom / 2 + 12;
-    const top = held.y - HELD_HEIGHT / zoom / 2 - 2;
-    const bottom = held.y + HELD_HEIGHT / zoom / 2;
+    const top = held.y - heldHeight() / zoom / 2 - 3 / zoom;
+    const bottom = held.y + heldHeight() / zoom / 2;
     // `y` is its bottom edge: behind them if it reaches into them at all.
     return Math.abs(x - held.x) < half && y > top && y - height < bottom ? top : y;
   }

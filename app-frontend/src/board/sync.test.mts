@@ -150,6 +150,33 @@ test("coming back, it asks for what changed since its clock, and sends again wha
   sync.stop();
 });
 
+test("refused on the way back to a board it was at, it asks again, keeping what it has; refused at first, it doesn't", async () => {
+  let answer: string | null = "ws://board?ticket=t";
+  const store = makeStore();
+  const sync = new BoardSync(store, async () => answer);
+  sync.start();
+  await wait(5);
+  const socket = FakeSocket.last!;
+  socket.say(hello({ clock: 3, shapes: [ink("kept")] }));
+  // The room restarts: the call's other half isn't back yet, so no ticket.
+  answer = null;
+  socket.onclose?.({ code: 1006 });
+  await wait(600);
+  assert.equal(sync.status.get(), "offline");
+  assert.ok(store.get(ink("kept").id));
+  answer = "ws://board?ticket=t2";
+  await wait(1600);
+  assert.notEqual(FakeSocket.last, socket);
+  assert.match(FakeSocket.last!.url, /ticket=t2&since=3$/);
+  sync.stop();
+
+  const never = new BoardSync(makeStore(), async () => null);
+  never.start();
+  await wait(5);
+  assert.equal(never.status.get(), "denied");
+  never.stop();
+});
+
 test("a stroke being drawn by someone else goes when its shape lands", async () => {
   const { sync, socket } = await connected();
   socket.say({ t: "live", by: "ben", id: "shape:stroke1", color: "red", size: "s", marker: false, pen: false, points: [1, 2, 3, 4] });
@@ -175,22 +202,35 @@ test("alone at a board, changes go in fewer, bigger batches", async () => {
   sync.stop();
 });
 
-test("a board opens with this browser's copy at once, asks only for what changed, and keeps the board's copy", async () => {
+test("a board opens on this browser's copy, asks only for what changed, never flashes what was erased, and keeps the board's copy", async () => {
   const kept = new Map<string, CachedBoard>([["room#office", { clock: 4, shapes: [ink("older"), ink("stale")] }]]);
   const cache = { key: "room#office", read: async (key: string) => kept.get(key) ?? null, write: async (key: string, board: CachedBoard) => void kept.set(key, board) };
   const store = makeStore();
   const sync = new BoardSync(store, async () => "ws://board?ticket=t", cache);
   sync.start();
   await wait(5);
-  assert.ok(store.get(ink("older").id), "shown before the board answers");
+  assert.equal(store.get(ink("stale").id), undefined, "held back while the board is quick to answer");
   const socket = FakeSocket.last!;
   assert.match(socket.url, /since=4$/);
   socket.say(hello({ clock: 6, full: false, shapes: [ink("older", 9)], deleted: [ink("stale").id] }));
   assert.equal((store.get(ink("older").id) as Shape).x, 9);
-  assert.equal(store.get(ink("stale").id), undefined, "gone from the board, gone from the screen");
+  assert.equal(store.get(ink("stale").id), undefined, "gone from the board, never on the screen");
   sync.stop();
   assert.equal(kept.get("room#office")!.clock, 6);
   assert.deepEqual(kept.get("room#office")!.shapes.map((shape) => shape.id), [ink("older").id]);
+});
+
+test("a board slow to answer shows this browser's copy meanwhile; one wiped since comes whole and clears it", async () => {
+  const kept = new Map<string, CachedBoard>([["k", { clock: 4, shapes: [ink("drawn")] }]]);
+  const cache = { key: "k", read: async (key: string) => kept.get(key) ?? null, write: async () => {} };
+  const store = makeStore();
+  const sync = new BoardSync(store, async () => "ws://board?ticket=t", cache);
+  sync.start();
+  await wait(600);
+  assert.ok(store.get(ink("drawn").id), "shown once the board is slow");
+  FakeSocket.last!.say(hello({ clock: 9, full: true, shapes: [], deleted: [] }));
+  assert.equal(store.get(ink("drawn").id), undefined);
+  sync.stop();
 });
 
 test("started, stopped and started again at once (as React does in development), it opens one connection", async () => {

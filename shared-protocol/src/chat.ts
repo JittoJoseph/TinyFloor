@@ -180,14 +180,19 @@ export const MEETING_PEOPLE_MAX = 24;
 
 /** What a client sends up the chat socket. */
 export type ChatClientMessage =
-  | { t: "chat_send"; channel: string; body: string; files?: ChatFile[]; mentions?: string[]; replyTo?: number; nonce?: string }
+  /**
+   * `quote`: only answering a lobby direct message, which the room never keeps:
+   * who said it and what, from the page, for the room to quote.
+   */
+  | { t: "chat_send"; channel: string; body: string; files?: ChatFile[]; mentions?: string[]; replyTo?: number; quote?: { author: string; body: string }; nonce?: string }
   /** A page of history; with `to`, everything back to that message, so a search result can be opened in place. */
   | { t: "chat_history"; channel: string; before?: number; to?: number }
   | { t: "chat_search"; q: string }
   /** You're writing in this conversation: passed to the others in it, never stored. */
   | { t: "chat_typing"; channel: string; on: boolean }
   | { t: "chat_read"; channel: string; seq: number }
-  | { t: "chat_react"; seq: number; emoji: string; on: boolean }
+  /** `channel`: only for a lobby direct message, which was never stored, so the room can't look it up. */
+  | { t: "chat_react"; seq: number; emoji: string; on: boolean; channel?: string }
   | { t: "chat_channel"; name: string }
   | { t: "chat_dm"; userId: string }
   /** You've just asked someone to talk, from the floor: its card goes in your direct messages with them (ChatMessage.talk). */

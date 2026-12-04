@@ -42,6 +42,11 @@ export const LISTINGS = [
   "https://www.g2.com/products/tinyfloor/reviews",
   "https://alternativeto.net/software/tinyfloor/about/",
   "https://www.saashub.com/tinyfloor",
+  "https://www.producthunt.com/products/tinyfloor",
+  "https://www.capterra.com/p/10264617/TinyFloor/",
+  "https://www.getapp.com/all-software/a/tinyfloor/",
+  "https://www.softwareadvice.com/product/765661-TinyFloor/",
+  "https://webcatalog.io/en/apps/tinyfloor",
   "https://tinyfloor.hashnode.dev",
 ] as const;
 

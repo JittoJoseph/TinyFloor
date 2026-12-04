@@ -141,7 +141,7 @@ export function appNode(
     // Pictures of the app itself (public/screens), not drawings of it.
     screenshot: SCREENSHOTS.map((name) => `${SITE_URL}/screens/${name}.webp`),
     // The same product elsewhere: its Wikidata item, its listings and its code.
-    sameAs: [LISTINGS[0], ...LISTINGS.filter((url) => /g2\.com|alternativeto\.net/.test(url)), SOCIALS.github],
+    sameAs: [LISTINGS[0], ...LISTINGS.filter((url) => !/wikidata|crunchbase|hashnode/.test(url)), SOCIALS.github],
     isAccessibleForFree: true,
     featureList: features,
     // Free for 3, Pro $29 for the whole team (docs/pricing.md).

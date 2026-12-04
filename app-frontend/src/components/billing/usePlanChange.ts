@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { api, ApiError, type OfficeBilling, type PlanId } from "web-shared/lib/api";
 import { openCheckout, openPortal, waitForPlan } from "@/lib/checkout";
+import { track } from "web-shared/lib/analytics";
 
 type Paid = Exclude<PlanId, "free">;
 
@@ -61,8 +62,16 @@ export function usePlanChange(officeId: string | undefined, onChanged: (billing?
         setWaiting(landed ? null : "slow");
         await onChanged();
       }),
-    cancel: () => run("cancel", async (office) => onChanged(await api.cancelPlan(office))),
-    resume: () => run("resume", async (office) => onChanged(await api.resumePlan(office))),
+    cancel: () =>
+      run("cancel", async (office) => {
+        onChanged(await api.cancelPlan(office));
+        track("plan_cancelled");
+      }),
+    resume: () =>
+      run("resume", async (office) => {
+        onChanged(await api.resumePlan(office));
+        track("plan_resumed");
+      }),
     portal: (key = "portal") => run(key, (office) => openPortal(office)),
   };
 }

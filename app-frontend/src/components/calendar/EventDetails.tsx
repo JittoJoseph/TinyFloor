@@ -87,7 +87,7 @@ export function EventDetails({ event, at, now, onClose }: { event: CalendarEvent
             <button
               type="button"
               onClick={() => {
-                callManager.joinMeeting(MAIN_MEETING);
+                callManager.joinMeeting(MAIN_MEETING, "calendar");
                 onClose();
               }}
               className="h-9 cursor-pointer rounded-full bg-foreground px-4 text-[13px] font-medium text-background transition-opacity hover:opacity-90"

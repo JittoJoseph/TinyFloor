@@ -48,7 +48,7 @@ export function TalkCard({ author, authorName, at, me }: { author: string; autho
           ) : ringing || (here && free) ? (
             <button
               type="button"
-              onClick={() => (ringing ? void callManager.accept() : callManager.invite(author, authorName))}
+              onClick={() => (ringing ? void callManager.accept() : callManager.invite(author, authorName, "chat_card"))}
               className={cn(
                 "inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-[13px] bg-ok px-3.5 text-[12.5px] font-semibold text-white outline-none transition-[background-color,transform] [corner-shape:squircle]",
                 "hover:bg-ok/90 focus-visible:ring-2 focus-visible:ring-ok/50 active:scale-[0.97] dark:text-[rgb(4_32_16)]",

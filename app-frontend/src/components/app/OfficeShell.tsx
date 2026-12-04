@@ -164,13 +164,29 @@ function Office({ officeId, children }: { officeId: string; children: React.Reac
     return () => watch.disconnect();
   }, [office?.name, waiting]);
 
-  // Everything done in here carries which office it was, and its plan, so
-  // analytics can ask about teams, not only people (docs/analytics.md).
+  // Everything done in here carries which office it was, its plan, whether
+  // that's the trial, how many are in it and whether you run it, so analytics
+  // can ask about teams, not only people (docs/analytics.md).
+  const memberCount = members.length;
+  const trialEndsAt = office?.trialEndsAt ?? null;
   useEffect(() => {
     if (!office?.id) return;
-    withPostHog((posthog) => posthog.register({ place: "office", office_id: office.id, office_plan: office.plan }));
-    return () => withPostHog((posthog) => ["place", "office_id", "office_plan"].forEach((key) => posthog.unregister(key)));
-  }, [office?.id, office?.plan]);
+    const trial = !!trialEndsAt && trialEndsAt > Date.now();
+    withPostHog((posthog) =>
+      posthog.register({
+        place: "office",
+        office_id: office.id,
+        office_plan: office.plan,
+        office_trial: trial,
+        office_role: office.role,
+        ...(memberCount ? { office_members: memberCount } : {}),
+      }),
+    );
+    return () =>
+      withPostHog((posthog) =>
+        ["place", "office_id", "office_plan", "office_trial", "office_role", "office_members"].forEach((key) => posthog.unregister(key)),
+      );
+  }, [office?.id, office?.plan, office?.role, trialEndsAt, memberCount]);
 
   // Opening the app again brings you back here.
   useEffect(() => {

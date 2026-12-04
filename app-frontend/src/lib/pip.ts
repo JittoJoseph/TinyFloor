@@ -1,5 +1,7 @@
 "use client";
 
+import { begin, end, note } from "./usage";
+
 /**
  * A small window of the office's own that stays on top of everything
  * (Chrome's Document Picture-in-Picture). It holds the call, the way Meet
@@ -65,6 +67,7 @@ class Pip {
     if (!(await this.open(false))) return false;
     this.byItself = false;
     this.radar = true;
+    note("pop_out", "kind", "office");
     this.emit();
     return true;
   }
@@ -81,6 +84,8 @@ class Pip {
     }
     this.byItself = byItself;
     this.win = win;
+    // How long it stays out, and whether it opened itself (leaving the tab on a call) or was asked for.
+    begin("pop_out", { kind: "call", by_itself: byItself });
     copyLook(win.document);
     this.themeWatch = new MutationObserver(() => copyTheme(win.document));
     this.themeWatch.observe(document.documentElement, { attributes: true });
@@ -108,6 +113,7 @@ class Pip {
 
   private forget(win: Window) {
     if (this.win !== win) return;
+    end("pop_out");
     this.themeWatch?.disconnect();
     this.themeWatch = null;
     this.win = null;

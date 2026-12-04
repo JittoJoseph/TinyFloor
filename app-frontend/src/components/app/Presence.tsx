@@ -8,6 +8,7 @@ import type { PlayerStatus } from "web-shared/lib/types";
 import { MenuExpand, MenuFold } from "@/components/ui/MenuViews";
 import { cn } from "web-shared/lib/utils";
 import { NoteOptions, NoteRow } from "./StatusNote";
+import { track } from "web-shared/lib/analytics";
 
 const STATUSES: Array<Exclude<PlayerStatus, "in_call" | "offline">> = ["available", "busy", "away"];
 const STATUS_DOT: Record<string, string> = { available: "bg-ok", busy: "bg-destructive", away: "bg-warn", in_call: "bg-violet-500" };
@@ -47,7 +48,10 @@ export function PresenceControls() {
                   role="radio"
                   aria-checked={status === one}
                   title={tStatus(`${one}.description`)}
-                  onClick={() => setMyStatus(one)}
+                  onClick={() => {
+                    if (one !== status) track("status_changed", { status: one });
+                    setMyStatus(one);
+                  }}
                   className={cn(
                     "flex h-8 min-w-0 cursor-pointer items-center justify-center gap-1.5 rounded-[8px] px-1.5 text-[12.5px] font-medium outline-none transition-[background-color,color,box-shadow] focus-visible:ring-2 focus-visible:ring-ring/60",
                     status === one ? "bg-card text-foreground shadow-[0_1px_2px_rgb(0_0_0/0.12),inset_0_0_0_1px_var(--ui-border)]" : "text-muted-foreground hover:text-foreground",

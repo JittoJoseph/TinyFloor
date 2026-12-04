@@ -92,7 +92,7 @@ export function Sidebar({
                       </button>
                       {offer &&
                         (where === "tinyfloor" ? (
-                          <button type="button" onClick={() => callManager.joinMeeting(MAIN_MEETING)} className="squircle h-7 shrink-0 cursor-pointer rounded-[10px] bg-foreground px-3 text-[12px] font-medium text-background hover:opacity-90">
+                          <button type="button" onClick={() => callManager.joinMeeting(MAIN_MEETING, "calendar")} className="squircle h-7 shrink-0 cursor-pointer rounded-[10px] bg-foreground px-3 text-[12px] font-medium text-background hover:opacity-90">
                             {t("joinHere")}
                           </button>
                         ) : (

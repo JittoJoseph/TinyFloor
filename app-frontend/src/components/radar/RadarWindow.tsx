@@ -34,7 +34,7 @@ export function RadarWindow() {
         callManager.dismissOutcome();
       },
       talk: (id, name) => {
-        callManager.invite(id, name);
+        callManager.invite(id, name, "pop_out");
         setNudge(null);
       },
       dismiss: () => callManager.dismissOutcome(),

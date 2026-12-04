@@ -1,6 +1,8 @@
 "use client";
 
+import { useEffect } from "react";
 import { useTranslations } from "next-intl";
+import { track } from "web-shared/lib/analytics";
 import { Link } from "@/lib/i18n/navigation";
 import { Face } from "web-shared/components/ui/Face";
 
@@ -18,6 +20,8 @@ const SHAPES = [
  */
 export function Held({ days, href }: { days: number; href: string }) {
   const t = useTranslations("chat");
+  // Free's one limit besides people, met: how often, and how often it brings someone to the plan.
+  useEffect(() => track("plan_limit_seen", { limit: "chat_history" }), []);
   return (
     <div className="relative px-5 pt-6 sm:px-6">
       <div aria-hidden className="pointer-events-none select-none space-y-4 opacity-70 blur-[5px]">
@@ -40,6 +44,7 @@ export function Held({ days, href }: { days: number; href: string }) {
         <p className="mt-0.5 text-[13px] text-muted-foreground">{t("heldBody")}</p>
         <Link
           href={href}
+          onClick={() => track("plan_limit_clicked", { limit: "chat_history" })}
           className="mt-3 inline-flex h-8 items-center rounded-full bg-foreground px-3.5 text-[13px] font-medium text-background transition-opacity hover:opacity-90"
         >
           {t("heldAction")}

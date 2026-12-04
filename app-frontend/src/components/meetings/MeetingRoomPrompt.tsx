@@ -82,7 +82,7 @@ function RoomPrompt({ onClose }: { onClose: () => void }) {
 
   const join = () => {
     if (place.paths.meetings) router.push(place.paths.meetings);
-    callManager.joinMeeting(meeting.id);
+    callManager.joinMeeting(meeting.id, "floor");
   };
 
   return (

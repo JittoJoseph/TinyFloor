@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { track } from "web-shared/lib/analytics";
 
 /**
  * Your own preferences, kept in this browser and nowhere else: nothing here is
@@ -63,6 +64,8 @@ export function prefs(): Prefs {
 }
 
 export function setPref<K extends keyof Prefs>(key: K, value: Prefs[K]) {
+  // Which of these people change, and which way: what the defaults should be (docs/analytics.md).
+  if (prefs()[key] !== value) track("setting_changed", { setting: key, on: value });
   current = { ...prefs(), [key]: value };
   try {
     localStorage.setItem(KEY, JSON.stringify(current));

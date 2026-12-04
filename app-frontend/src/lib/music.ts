@@ -4,6 +4,7 @@ import { useSyncExternalStore } from "react";
 import { SPOTIFY_REFRESH_MS, spotifyLink, spotifyUri, type SpotifyShare } from "shared-protocol/spotify";
 import { api } from "web-shared/lib/api";
 import { track } from "web-shared/lib/analytics";
+import { begin, end } from "./usage";
 import { follow, startFollowing } from "./musicFollow";
 import { forgetPerson } from "@/lib/people";
 
@@ -250,6 +251,8 @@ export async function playMusic(item: MusicItem, source: "pick" | "recent" | "li
   remember(item);
   // What and from where, never the song: is the music player used?
   track("music_played", { kind: item.kind, source });
+  // And how long it plays for, told when it's stopped or the page goes (usage.ts).
+  begin("music", { kind: item.kind, source });
   const pick = ++picks;
   queue = [];
   list = null;
@@ -404,6 +407,7 @@ export function seekMusic(ms: number) {
 }
 
 export function stopMusic() {
+  end("music");
   playWhenReady = false;
   picks++;
   queue = [];

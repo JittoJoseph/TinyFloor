@@ -15,6 +15,7 @@ import { Bone } from "./HomeSkeletons";
 import { useOfficeMaybe } from "./OfficeShell";
 import { Group } from "./SettingsView";
 import { SUPPORT_EMAIL } from "web-shared/lib/site";
+import { track } from "web-shared/lib/analytics";
 
 const DAY = 24 * 60 * 60 * 1000;
 type Asking = "cancel" | "downgrade" | null;
@@ -116,6 +117,7 @@ export function PlanSection() {
     setDowngrading(true);
     try {
       setBilling(await api.stayOnFree(office.id));
+      track("plan_downgraded");
       setAsking(null);
       await context.refresh();
     } finally {

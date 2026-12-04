@@ -4,6 +4,7 @@ import { AnimationManager } from "./AnimationManager";
 import { facing } from "./facing";
 import type { RoomSocket } from "./RoomSocket";
 import { joystick } from "./joystick";
+import { tally } from "./usage";
 import { NavGrid, Vec, advanceAlongPath, advanceHeading, headingOf, headingVector, keyRunSpeed, pathLength, runSpeed, strideAt } from "./Navigation";
 import type { Route } from "./PlayerManager";
 import { depthForY } from "./MapManager";
@@ -107,12 +108,15 @@ export class MovementManager {
   }
 
   update(delta: number) {
-    const input = this.inputEnabled && !typingElsewhere() ? this.readInput() : { x: 0, y: 0, run: false };
+    const input = this.inputEnabled && !typingElsewhere() ? this.readInput() : { x: 0, y: 0, run: false, stick: false };
     if (this.frozen && (!(input.x || input.y) || !this.unfreeze())) return;
 
     // Keys walk, and run with Shift; a path runs when it's a long one (follow). Both ease into it and a path out of it.
     const steering = !!(input.x || input.y);
     const running = steering ? input.run : this.path.length > 0 && this.pathRun;
+    // How people get about, for the visit's summary (usage.ts): each time they set off by keys or the
+    // joystick, and each time Shift starts a run.
+    if (steering && input.run && !this.keyRunFor) tally("floor_visit", "runs");
     this.keyRunFor = steering && input.run ? this.keyRunFor + delta / 1000 : 0;
     const speed = !running
       ? MOVEMENT_SPEED
@@ -133,6 +137,7 @@ export class MovementManager {
       manualMoved = this.moveBy((dx / len) * step, (dy / len) * step);
       moving = manualMoved;
       if (manualMoved && !this.movingBefore) {
+        tally("floor_visit", input.stick ? "stick_moves" : "key_moves");
         this.signalMove("manual");
         this.setOff?.();
       }
@@ -173,16 +178,17 @@ export class MovementManager {
   }
 
   /** Which way the keys (or the joystick) steer, and whether Shift is held to run. */
-  private readInput(): Vec & { run: boolean } {
+  private readInput(): Vec & { run: boolean; stick: boolean } {
     const stick = joystick();
-    if (stick.x || stick.y) return { x: stick.x, y: stick.y, run: false };
+    if (stick.x || stick.y) return { x: stick.x, y: stick.y, run: false, stick: true };
     const keys = this.keys;
-    if (!keys) return { x: 0, y: 0, run: false };
+    if (!keys) return { x: 0, y: 0, run: false, stick: false };
     const held = (...names: string[]) => (names.some((n) => keys[n].isDown) ? 1 : 0);
     return {
       x: held("D", "RIGHT") - held("A", "Q", "LEFT"),
       y: held("S", "DOWN") - held("W", "Z", "UP"),
       run: keys.SHIFT.isDown,
+      stick: false,
     };
   }
 
@@ -215,6 +221,7 @@ export class MovementManager {
     if (!path.length) return;
 
     this.follow(path, goal.tileX, goal.tileY);
+    tally("floor_visit", "click_moves");
     this.signalMove("click");
     this.pulseTile(path[path.length - 1]);
   }
@@ -264,6 +271,8 @@ export class MovementManager {
     } = {},
   ) {
     if ((!force && !this.inputEnabled) || !this.unfreeze()) return;
+    // A walk to something pressed on the floor (a desk, a board, a door); the app sending you isn't counted.
+    if (!force) tally("floor_visit", "object_moves");
     this.going = undefined;
     if (!this.head(worldX, worldY, avoid, range)) return;
     if (this.path.length) this.arrive = arrive;
@@ -329,6 +338,7 @@ export class MovementManager {
   /** Walks over to someone, standing, sitting or on their way somewhere. */
   walkToPerson(id: string, self: string, route: () => Route | null, avoid: () => (tileX: number, tileY: number) => boolean) {
     if (!route() || !this.unfreeze()) return;
+    tally("floor_visit", "person_moves");
     this.going = { id, self, route, avoid, legs: 0, until: performance.now() + WALK_OVER_FOR };
     this.planWalkOver();
   }

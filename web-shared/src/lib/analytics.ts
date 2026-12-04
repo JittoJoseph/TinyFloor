@@ -95,6 +95,16 @@ export function track(event: string, properties?: Record<string, string | number
 }
 
 /**
+ * Records something as the page goes (a tab closed, a reload): sent there and
+ * then, by beacon, rather than waiting in PostHog's queue, which has already
+ * been sent by then. Only once PostHog is set up: a page leaving is no time to
+ * fetch it.
+ */
+export function trackGoing(event: string, properties?: Record<string, string | number | boolean | null>) {
+  instance?.capture(event, properties, { send_instantly: true, transport: "sendBeacon" });
+}
+
+/**
  * Records a click on a link that leaves for the other site (the marketing
  * site's way into the app). It joins PostHog's queue like any event, and
  * PostHog sends the queue as the page goes, with its $pageleave, which

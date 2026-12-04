@@ -241,7 +241,7 @@ export function FreeToTalk({ className }: { className?: string }) {
             <span className="min-w-0 flex-1 truncate text-[13px] font-medium text-foreground">{one.name}</span>
             <button
               type="button"
-              onClick={() => callManager.startMeeting("", [one.id])}
+              onClick={() => callManager.startMeeting("", [one.id], "person")}
               className="squircle h-7 shrink-0 cursor-pointer rounded-[11px] border border-border px-3 text-[12px] font-medium text-foreground transition-colors hover:bg-muted"
             >
               {t("meet")}

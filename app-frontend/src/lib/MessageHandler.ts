@@ -17,6 +17,7 @@ import { myCalendarBusy } from "./calendar";
 import { track } from "web-shared/lib/analytics";
 import { stepAside, WAVE_ASIDE_MS } from "./proximity";
 import { radarFloor } from "./radar";
+import { begin, peak } from "./usage";
 
 /** Applies what the room says to the scene and the React overlays. */
 export class MessageHandler {
@@ -227,6 +228,8 @@ export class MessageHandler {
     // Who shows up, and with how many already there: whether a team is on the floor together.
     // And how long they waited for it, from the floor being asked for to here.
     track("floor_entered", { people_here: players.length, load_ms: sinceFloorRequested(), ...floorSteps() });
+    // And the visit, told as it ends: how long, and how they got about (docs/analytics.md).
+    begin("floor_visit", { people_here: players.length });
     this.scene.tweens.add({ targets: this.scene.cameras.main, alpha: 1, duration: 260, ease: "Cubic.easeOut" });
     window.dispatchEvent(new Event(FLOOR_ARRIVED_EVENT));
     const desk = deskOf(deskState().desks, this.playerId);
@@ -268,6 +271,8 @@ export class MessageHandler {
 
   /** Everyone on the floor, as views show them (People, the dock), told again. */
   dispatchPlayerList() {
-    window.dispatchEvent(new CustomEvent("playerListUpdated", { detail: this.playerManager.getPlayerList() }));
+    const list = this.playerManager.getPlayerList();
+    peak("floor_visit", "most_people", list.length);
+    window.dispatchEvent(new CustomEvent("playerListUpdated", { detail: list }));
   }
 }

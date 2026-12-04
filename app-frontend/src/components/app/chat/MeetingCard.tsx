@@ -85,7 +85,7 @@ export function MeetingCard({ meeting, latest }: { meeting: ChatMeeting; latest:
                 type="button"
                 onClick={() => {
                   if (place.paths.meetings) router.push(place.paths.meetings);
-                  callManager.joinMeeting(MAIN_MEETING);
+                  callManager.joinMeeting(MAIN_MEETING, "chat");
                 }}
                 className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-[13px] bg-ok px-3.5 text-[12.5px] font-semibold text-white outline-none transition-[background-color,transform] [corner-shape:squircle] hover:bg-ok/90 focus-visible:ring-2 focus-visible:ring-ok/50 active:scale-[0.97] dark:text-[rgb(4_32_16)]"
               >

@@ -3,6 +3,7 @@ import type { CalendarBusy } from "shared-protocol/messages";
 import { api, ApiError, type BusyBlock, type CalendarEvent, type CalendarInfo } from "web-shared/lib/api";
 import { did } from "./settle";
 import { busyAt, holds, isOurs } from "./calendarBusy";
+import { track } from "web-shared/lib/analytics";
 
 export { isOurs } from "./calendarBusy";
 
@@ -80,12 +81,14 @@ export async function connectCalendar(code: string): Promise<void> {
   const { calendar } = await api.connectCalendar(code);
   set({ status: "on", info: calendar });
   did("calendar");
+  track("calendar_connected");
   await readCalendar();
 }
 
 export async function disconnectCalendar(): Promise<void> {
   await api.disconnectCalendar();
   set({ status: "off", info: null, events: [] });
+  track("calendar_disconnected");
 }
 
 export async function showCalendarTitles(show: boolean): Promise<void> {

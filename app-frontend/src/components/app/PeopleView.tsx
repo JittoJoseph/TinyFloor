@@ -17,6 +17,7 @@ import { IconButton } from "@/components/ui/IconButton";
 import { Menu, MenuItem, MenuSeparator } from "@/components/ui/Menu";
 import { Dialog } from "@/components/ui/Dialog";
 import { cn } from "web-shared/lib/utils";
+import { track } from "web-shared/lib/analytics";
 import { Chip, Empty } from "@/components/ui/Empty";
 import { useOffice } from "./OfficeShell";
 import { usePlace, useWalkTo } from "./place";
@@ -143,14 +144,20 @@ function OfficePeople() {
                   </div>
                   <button
                     type="button"
-                    onClick={() => void run(() => api.answerJoinRequest(office.id, one.id, false).then())}
+                    onClick={() => {
+                      track("join_request_answered", { let_in: false });
+                      void run(() => api.answerJoinRequest(office.id, one.id, false).then());
+                    }}
                     className="inline-flex h-9 shrink-0 cursor-pointer items-center rounded-full px-3.5 text-[13px] font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
                   >
                     {t("decline")}
                   </button>
                   <button
                     type="button"
-                    onClick={() => void run(() => api.answerJoinRequest(office.id, one.id, true).then())}
+                    onClick={() => {
+                      track("join_request_answered", { let_in: true });
+                      void run(() => api.answerJoinRequest(office.id, one.id, true).then());
+                    }}
                     className="inline-flex h-9 shrink-0 cursor-pointer items-center rounded-full bg-foreground px-4 text-[13px] font-medium text-background transition-colors hover:bg-foreground/90"
                   >
                     {t("letIn")}
@@ -226,7 +233,10 @@ function OfficePeople() {
                     <Menu align="end" width={208} trigger={<IconButton label={t("more")} size="sm" icon={<MoreHorizontal />} bare />}>
                       <MenuItem
                         icon={member.role === "admin" ? <ShieldOff /> : <Shield />}
-                        onSelect={() => run(() => api.setRole(office.id, member.id, member.role === "admin" ? "member" : "admin").then())}
+                        onSelect={() => {
+                          track("member_role_changed", { to: member.role === "admin" ? "member" : "admin" });
+                          return run(() => api.setRole(office.id, member.id, member.role === "admin" ? "member" : "admin").then());
+                        }}
                       >
                         {member.role === "admin" ? t("makeMember") : t("makeAdmin")}
                       </MenuItem>
@@ -257,6 +267,7 @@ function OfficePeople() {
                   onClick={() => {
                     const { id, isMe } = removing;
                     setRemoving(null);
+                    track(isMe ? "office_left" : "member_removed");
                     // Leaving yourself goes straight out: there is no office left to read again.
                     if (isMe) void api.removeMember(office.id, id).then(() => router.replace(leftPath(office.id)), () => setError(t("wrong")));
                     else void run(() => api.removeMember(office.id, id).then());
@@ -298,6 +309,11 @@ function Seats({
   const tb = useTranslations("billing");
   const open = useOpenPlans();
   const pro = paidPlan(usePlans()?.plans ?? []);
+  // A free office out of room, seen by whoever could add more: the limit that matters most for Pro.
+  const limited = full && upgrade;
+  useEffect(() => {
+    if (limited) track("plan_limit_seen", { limit: "seats" });
+  }, [limited]);
   return (
     <section className="overflow-hidden rounded-2xl border border-border bg-background p-4">
       <div className="flex items-baseline justify-between gap-2">

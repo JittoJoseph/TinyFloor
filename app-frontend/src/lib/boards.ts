@@ -3,6 +3,7 @@
 import { callBoard, type BoardDoc } from "shared-protocol/board";
 import type { ServerMessage } from "shared-protocol/messages";
 import type { RoomSocket } from "./RoomSocket";
+import { begin, end, peak } from "./usage";
 
 /**
  * The floor's side of the whiteboards (app-frontend board/): which one is
@@ -46,6 +47,7 @@ export const boards = {
   },
 
   detach() {
+    end("board");
     socket = null;
     for (const answers of waiting.values()) answers.forEach((answer) => answer({ ticket: null }));
     waiting.clear();
@@ -53,15 +55,23 @@ export const boards = {
   },
 
   open(doc: BoardDoc) {
-    if (snapshot.open !== doc) set({ open: doc });
+    if (snapshot.open === doc) return;
+    // How a board gets used, told as it's closed (usage.ts): whose it is, how long, and with how many at it.
+    const others = this.othersAt(doc).length;
+    begin("board", { kind: doc === "office" ? "office" : doc.startsWith("meeting-") ? "meeting" : "call", others_there: others, most_people: others + 1 });
+    set({ open: doc });
   },
 
   close() {
+    end("board");
     if (snapshot.open) set({ open: null });
   },
 
   handleMessage(message: Extract<ServerMessage, { t: "board_ticket" | "boards" }>) {
-    if (message.t === "boards") return set({ people: message.people });
+    if (message.t === "boards") {
+      if (snapshot.open) peak("board", "most_people", message.people[snapshot.open]?.length ?? 0);
+      return set({ people: message.people });
+    }
     const answers = waiting.get(message.doc) ?? [];
     waiting.delete(message.doc);
     answers.forEach((answer) => answer(message));

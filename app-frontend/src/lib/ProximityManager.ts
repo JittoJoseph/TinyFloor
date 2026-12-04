@@ -4,6 +4,7 @@ import { toCss } from "./plates";
 import { TILE_SIZE } from "web-shared/lib/types";
 import type { StatusNote } from "shared-protocol/messages";
 import { cardWidth, isAside, placeCard } from "./proximity";
+import { tally } from "./usage";
 
 const PROXIMITY_RADIUS = 2.5 * TILE_SIZE;
 const DWELL_TIME = 1000;
@@ -51,6 +52,9 @@ export class ProximityManager {
    * stood still a moment (passing by asks nothing of anyone). Their name tag
    * gives way to what you can do with them, which is placed on it every frame.
    */
+  /** Who you last stopped by, so a stay beside them counts once. */
+  private stoppedBy: string | null = null;
+
   update() {
     if (!this.currentPlayer) return;
 
@@ -79,6 +83,9 @@ export class ProximityManager {
     const near = (nearest as { id: string } | null)?.id ?? null;
     const id = settled && near && !isAside(near) && !this.quiet() ? near : null;
     const at = id ? this.playerManager.tagCenter(id) : null;
+    // Each time you stop by someone, for the visit's summary: whether people meet on the floor at all.
+    if (id && id !== this.stoppedBy) tally("floor_visit", "stopped_by_people");
+    this.stoppedBy = id;
     const nearby: NearbyPlayer[] = [];
     let signature = "";
     if (id && at) {

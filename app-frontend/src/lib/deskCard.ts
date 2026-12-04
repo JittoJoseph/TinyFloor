@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from "react";
+import { track } from "web-shared/lib/analytics";
 
 /**
  * Someone's desk, pressed: what you can do with them, on their desk
@@ -20,6 +21,7 @@ const notify = () => listeners.forEach((listener) => listener());
 
 export function openDeskCard(next: DeskCardOf) {
   if (open && open.id === next.id && open.seat === next.seat) return;
+  track("desk_card_opened");
   open = next;
   notify();
 }

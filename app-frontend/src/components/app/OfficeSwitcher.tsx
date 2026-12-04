@@ -15,6 +15,7 @@ import { usePlans } from "web-shared/lib/billing";
 import { useInvite } from "./Invite";
 import { useShellFrame } from "./AppShell";
 import { PLAN_NAMES } from "@/components/billing/PlanCards";
+import { track } from "web-shared/lib/analytics";
 
 const DAY = 24 * 60 * 60 * 1000;
 
@@ -111,6 +112,7 @@ export function OfficeMenu({ office, others, header = false }: { office: Office;
           key={one.id}
           icon={<Face seed={one.id} size={22} square />}
           onSelect={() => {
+            track("office_switched");
             openOfficeAhead(one.id);
             router.push(officePath(one.id));
           }}

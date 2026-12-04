@@ -67,7 +67,7 @@ export function MeetingReminder({ onShown }: { onShown: (shown: boolean) => void
               className="h-8 px-3.5 text-[12.5px]"
               onClick={() => {
                 dismiss(due.id);
-                callManager.joinMeeting(MAIN_MEETING);
+                callManager.joinMeeting(MAIN_MEETING, "reminder");
               }}
             >
               {t("join")}

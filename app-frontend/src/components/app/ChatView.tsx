@@ -423,7 +423,7 @@ export function ChatView({ channel }: { channel?: string }) {
           {/* With someone: a wave and Talk, and the conversation made small again, in its window over the floor. */}
           {pair && other && (
             <span className="flex shrink-0 items-center gap-1">
-              <PersonKeys id={other.id} name={other.displayName} rule={wide} />
+              <PersonKeys id={other.id} name={other.displayName} from="chat" rule={wide} />
               {wide && (
                 <IconButton
                   label={t("openOnFloor")}

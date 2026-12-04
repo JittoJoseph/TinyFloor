@@ -36,6 +36,14 @@ import { BoardEditor, type ToolId } from "./editor";
 import { BoardSurface } from "./BoardSurface";
 import { INK, PAPER, STROKE } from "./model";
 import { useValue } from "./useValue";
+import { countYourChanges } from "./sync";
+import { tally } from "@/lib/usage";
+
+// How much gets drawn and wiped, for the board's summary (lib/usage.ts): counts, never what.
+countYourChanges((added, removed) => {
+  if (added) tally("board", "shapes_drawn", added);
+  if (removed) tally("board", "shapes_removed", removed);
+});
 
 type Icon = (props: { className?: string }) => ReactNode;
 /** A straight line and a straight arrow, drawn as they'll come out (the icon set's are curved or boxed). */

@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import { prefs } from "./prefs";
+import { track } from "web-shared/lib/analytics";
 
 /**
  * Desktop notifications, for what's meant for you while TinyFloor is open in
@@ -52,6 +53,7 @@ export async function askToNotify(): Promise<Permission> {
     } catch {
       // Older browsers take a callback; they're not worth a second path.
     }
+    track("notifications_asked", { answer: permission() });
     emit();
   }
   return permission();

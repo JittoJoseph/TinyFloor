@@ -21,6 +21,7 @@ import { playSound } from "./sounds";
 import { help } from "./help";
 import { track } from "web-shared/lib/analytics";
 import { lastConversation } from "./chatMemory";
+import { floorChatWith } from "./floorChat";
 import { Lifeline, OPEN_WITHIN_MS, STEADY_AFTER_MS, onReconnectHint, retryDelay } from "./socketLife";
 
 /** No word back this long after a message went out on an open socket, and it's said to have not been sent. */
@@ -245,7 +246,16 @@ class ChatSocket {
     this.setPending(channel, [...(this.state.pending[channel] ?? []), pending]);
     this.dispatch(pending);
     // Where and what kind, never the words.
-    track("message_sent", { kind: isDm(channel) ? "dm" : "channel", picture: files.length > 0, mentions: mentions.length, reply: "replyTo" in answering });
+    track("message_sent", {
+      kind: isDm(channel) ? "dm" : "channel",
+      picture: files.some((file) => file.type.startsWith("image/")),
+      voice: files.some((file) => file.duration !== undefined),
+      file: files.some((file) => !file.type.startsWith("image/") && file.duration === undefined),
+      mentions: mentions.length,
+      reply: "replyTo" in answering,
+      // Said from the small window over the floor rather than in Chat.
+      on_floor: !!floorChatWith() && channel.includes(floorChatWith()!),
+    });
   }
 
   /**
@@ -453,6 +463,7 @@ class ChatSocket {
 
   /** A reaction, or taken back. A lobby direct message (below zero) was never stored, so it says which conversation it is in. */
   react(seq: number, emoji: string, on: boolean, channel: string) {
+    if (on) track("reaction_added", { kind: isDm(channel) ? "dm" : "channel" });
     this.send({ t: "chat_react", seq, emoji, on, ...(seq < 0 ? { channel } : {}) });
   }
 
@@ -461,14 +472,17 @@ class ChatSocket {
    * was never stored, so it says which conversation it is in.
    */
   edit(seq: number, body: string, channel: string, mentions: string[] = []) {
+    track("message_edited");
     this.send({ t: "chat_edit", seq, body, ...(seq < 0 ? { channel } : {}), ...(mentions.length ? { mentions } : {}) });
   }
 
   remove(seq: number, channel: string) {
+    track("message_deleted");
     this.send({ t: "chat_delete", seq, ...(seq < 0 ? { channel } : {}) });
   }
 
   makeChannel(name: string) {
+    track("channel_created");
     this.send({ t: "chat_channel", name });
   }
 
@@ -784,6 +798,9 @@ class ChatSocket {
         break;
       }
       case "chat_found":
+        // Whether search finds things, and whether Free's 90 days kept some back; never the words.
+        track("chat_searched", { results: message.messages.length, held: !!message.held });
+        if (message.held) track("plan_limit_seen", { limit: "chat_search" });
         this.answer(message.q, { messages: message.messages, ...(message.held ? { held: message.held } : {}) });
         break;
       case "help_changed":

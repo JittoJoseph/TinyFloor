@@ -86,7 +86,7 @@ function DayEvent({ event, now }: { event: CalendarEvent; now: number }) {
         (ours ? (
           <button
             type="button"
-            onClick={() => callManager.joinMeeting(MAIN_MEETING)}
+            onClick={() => callManager.joinMeeting(MAIN_MEETING, "today")}
             className="squircle h-8 shrink-0 cursor-pointer rounded-[12px] border border-border px-3.5 text-[12.5px] font-medium text-foreground transition-colors hover:bg-muted"
           >
             {t("join")}

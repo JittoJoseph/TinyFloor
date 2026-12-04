@@ -31,6 +31,7 @@ import { DeskPanel } from "./DecoratePanel";
 import { SettleIn } from "./SettleIn";
 import { FLOOR_ARRIVED_EVENT, floorRequested, sinceFloorRequested } from "@/lib/floor";
 import { track } from "web-shared/lib/analytics";
+import { end } from "@/lib/usage";
 import { EASE_OUT } from "@/lib/ease";
 import { ROOM_CONNECTION_EVENT, ROOM_ENDED_EVENT, type RoomEnd } from "@/lib/RoomSocket";
 
@@ -89,6 +90,9 @@ export function RoomView({ user, ticketFor, onInvite, inviteChip = false, leaveH
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   }, [officeInvite, onInvite]);
+
+  // Leaving the office (or the lobby) ends the visit the floor started on arriving (MessageHandler).
+  useEffect(() => () => end("floor_visit"), []);
 
   useEffect(() => {
     floorRequested();

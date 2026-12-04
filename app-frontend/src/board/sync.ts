@@ -103,6 +103,12 @@ const idOf = (op: BoardOp) => (op.o === "put" ? op.shape.id : op.id);
  *   what changed after it. Every change can be applied twice to the same
  *   effect, so whatever wasn't confirmed before a drop is simply sent again.
  */
+/** Told how many shapes each change of yours added and took away (BoardView counts them for analytics). */
+let yours: ((added: number, removed: number) => void) | null = null;
+export function countYourChanges(count: ((added: number, removed: number) => void) | null) {
+  yours = count;
+}
+
 export class BoardSync {
   readonly status: Atom<SyncStatus> = atom("board status", "connecting");
   readonly people: Atom<BoardPerson[]> = atom("board people", []);
@@ -177,6 +183,7 @@ export class BoardSync {
     this.attempts = 0;
     this.unlisten = this.store.listen(
       ({ changes }) => {
+        yours?.(Object.keys(changes.added).length, Object.keys(changes.removed).length);
         for (const shape of Object.values(changes.added)) this.queue({ o: "put", shape: strip(shape) });
         for (const [from, to] of Object.values(changes.updated)) {
           const fields = changed(from, to);

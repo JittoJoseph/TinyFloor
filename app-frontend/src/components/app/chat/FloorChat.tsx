@@ -6,6 +6,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from "motion/react";
 import { dmChannelId } from "shared-protocol/chat";
 import { Dismiss, ExpandDiagonal } from "web-shared/components/ui/icons";
+import { track } from "web-shared/lib/analytics";
 import { cn } from "web-shared/lib/utils";
 import { Avatar } from "@/components/character/Avatar";
 import { IconButton } from "@/components/ui/IconButton";
@@ -178,12 +179,13 @@ function Window({ id }: { id: string }) {
       >
         {/* Its keys, in the corner, over the card or beside the header: always in the same place. */}
         <div ref={keys} className="absolute end-3 top-3.5 z-10 flex items-center gap-1">
-          <PersonKeys id={id} name={name} />
+          <PersonKeys id={id} name={name} from="floor_chat" />
           <IconButton
             label={t("openInChat")}
             size="sm"
             className={KEY}
             onClick={() => {
+              track("floor_chat_expanded");
               closeFloorChat();
               router.push(place.paths.chat(open));
             }}

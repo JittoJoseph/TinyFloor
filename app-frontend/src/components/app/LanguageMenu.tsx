@@ -8,6 +8,7 @@ import { usePathname, useRouter } from "@/lib/i18n/navigation";
 import { locales, type Locale } from "web-shared/lib/i18n/routing";
 import { getBrowserPrefs, getServerPrefs, orderLocales, subscribePrefs } from "@/lib/i18n/locale-ordering";
 import { Menu, MenuItem } from "@/components/ui/Menu";
+import { track } from "web-shared/lib/analytics";
 
 /**
  * The app's language picker, for bars like the dashboard's: a globe and the
@@ -33,6 +34,7 @@ export function LanguageMenu() {
   const pick = (code: Locale) => {
     setQuery("");
     if (code === active) return;
+    track("language_changed", { from: active, to: code });
     // Keep the query string across the switch.
     startTransition(() => router.replace(`${pathname}${window.location.search}`, { locale: code }));
   };

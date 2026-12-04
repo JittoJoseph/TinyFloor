@@ -380,7 +380,7 @@ function Notice({ notice }: { notice: MeetingNotice }) {
       {walked && (
         <button
           type="button"
-          onClick={() => join(() => callManager.joinMeeting(notice.meeting))}
+          onClick={() => join(() => callManager.joinMeeting(notice.meeting, "notice"))}
           className={cn(primary, small)}
         >
           {t("rejoin")}

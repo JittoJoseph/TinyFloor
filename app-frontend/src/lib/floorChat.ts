@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from "react";
+import { track } from "web-shared/lib/analytics";
 
 /**
  * Who you're writing to in the small window over the floor (FloorChat), if
@@ -14,12 +15,18 @@ function set(next: string | null) {
   listeners.forEach((listener) => listener());
 }
 
-export const openFloorChat = (id: string) => set(id);
+export const openFloorChat = (id: string) => {
+  if (withId !== id) track("floor_chat_opened");
+  set(id);
+};
 export const closeFloorChat = () => set(null);
+/** Who the small window is open with, for code outside React. */
+export const floorChatWith = () => withId;
 
 /** A conversation in Chat, made small again: it opens in the window as the floor comes back (FloorChat). */
 let waiting: string | null = null;
 export const openFloorChatOnFloor = (id: string) => {
+  track("chat_minimized");
   waiting = id;
 };
 export function takeFloorChatWaiting(): string | null {

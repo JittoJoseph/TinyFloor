@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import { AudioLines } from "web-shared/components/ui/icons";
 import { cn } from "web-shared/lib/utils";
 import { EMOJI, Gesture } from "@/components/ProximityActions";
-import { callManager } from "@/lib/CallManager";
+import { callManager, type CallFrom } from "@/lib/CallManager";
 import { useFloor, waveAt } from "@/lib/floor";
 import { useCall } from "@/lib/useCall";
 
@@ -17,7 +17,7 @@ export const KEY = "squircle size-8 rounded-[12px] bg-foreground/[0.05] text-mut
  * on one either), then a little room before the window's own keys, if it has any.
  * Nothing while they can't be reached that way.
  */
-export function PersonKeys({ id, name, rule = true }: { id: string; name: string; rule?: boolean }) {
+export function PersonKeys({ id, name, from, rule = true }: { id: string; name: string; from: CallFrom; rule?: boolean }) {
   const t = useTranslations("proximity");
   const { peers, outgoing } = useCall();
   const onFloor = useFloor().find((one) => one.id === id);
@@ -34,7 +34,7 @@ export function PersonKeys({ id, name, rule = true }: { id: string; name: string
         <button
           type="button"
           aria-disabled={asking}
-          onClick={() => !asking && callManager.invite(id, name)}
+          onClick={() => !asking && callManager.invite(id, name, from)}
           className={cn(
             "squircle inline-flex h-8 shrink-0 items-center gap-1.5 rounded-[12px] px-3 text-[13px] font-medium outline-none transition-[background-color,transform] duration-150 focus-visible:ring-2 focus-visible:ring-ok/40 active:scale-[0.97]",
             // The green of the office's "go", kept to a tint like the keys beside it; its words a shade deeper on light.

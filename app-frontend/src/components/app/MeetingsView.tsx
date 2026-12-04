@@ -134,7 +134,7 @@ function JoinMain({ meeting, office, known, onNew }: { meeting: MeetingInfo; off
       </div>
       {live && <PeopleLine people={meeting.members} className="mt-4" />}
       <div className="mt-7 flex flex-wrap items-center gap-2.5">
-        <Button size="md" disabled={!known} onClick={() => callManager.joinMeeting(meeting.id)} className="squircle h-12 min-w-40 rounded-[18px] px-7 text-[15px]">
+        <Button size="md" disabled={!known} onClick={() => callManager.joinMeeting(meeting.id, "meetings")} className="squircle h-12 min-w-40 rounded-[18px] px-7 text-[15px]">
           {live ? t("joinNow") : t("start")}
         </Button>
         <Button size="md" variant="secondary" onClick={onNew} className="squircle h-12 gap-2 rounded-[18px] px-5 text-[14px]">
@@ -161,7 +161,7 @@ function OtherMeeting({ meeting, office }: { meeting: MeetingInfo; office: strin
       </div>
       <button
         type="button"
-        onClick={() => callManager.joinMeeting(meeting.id)}
+        onClick={() => callManager.joinMeeting(meeting.id, "meetings")}
         className="squircle h-8 shrink-0 cursor-pointer rounded-[12px] border border-border px-3.5 text-[12.5px] font-medium text-foreground transition-colors hover:bg-muted"
       >
         {t("join")}

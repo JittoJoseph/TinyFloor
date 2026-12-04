@@ -175,7 +175,7 @@ export const ProximityActions = memo(function ProximityActions({
           type="button"
           onClick={() => {
             router.push(meetingPath!);
-            callManager.startMeeting("", [player.id]);
+            callManager.startMeeting("", [player.id], "call");
             onDone?.();
           }}
           title={tMeetings("makeMeetingHint")}
@@ -190,7 +190,7 @@ export const ProximityActions = memo(function ProximityActions({
           aria-disabled={asking}
           onClick={() => {
             if (asking) return;
-            callManager.invite(player.id, player.name);
+            callManager.invite(player.id, player.name, poke ? "floor" : "desk");
             onDone?.();
           }}
           className={cn(go, asking && "cursor-default bg-ok/15 text-ok hover:bg-ok/15 active:scale-100 dark:text-ok")}

@@ -37,6 +37,7 @@ import { did, SETTLE_CHEER_EVENT, setFloorSpot } from "../lib/settle";
 import { WalkSpot } from "../lib/WalkSpot";
 import { radarFloor } from "../lib/radar";
 import { chat } from "../lib/ChatSocket";
+import { note, tally } from "../lib/usage";
 
 const CAMERA_LERP = 0.08;
 /** How close the camera sits wherever there is room for it: far enough out that you see the office round you, not just your corner of it. */
@@ -435,6 +436,9 @@ class GameScene extends Phaser.Scene {
     // Zooming by hand while leaning in: stepped from what's shown, and yours from here.
     this.leaning = false;
     this.userZoom = next;
+    // Whether people find the floor's own zoom right: how often they change it, and where they leave it.
+    tally("floor_visit", "zoom_steps");
+    note("floor_visit", "zoom", Math.round(next * 100) / 100);
     try {
       localStorage.setItem(ZOOM_KEY, String(next));
     } catch {

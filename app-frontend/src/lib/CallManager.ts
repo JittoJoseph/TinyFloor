@@ -23,11 +23,16 @@ import { VoiceActivity } from "./voiceActivity";
 import { playSound, loopSound, stopSound } from "./sounds";
 import { isSpeakerMuted, onSpeakerChange, setSpeakerMuted } from "./speaker";
 import { track } from "web-shared/lib/analytics";
+import { begin, end, going, note, peak } from "./usage";
 import { did } from "./settle";
 import { chat } from "./ChatSocket";
 import { pip } from "./pip";
 
 // Error codes, not copy: the call overlay turns them into translated text.
+/** Where Talk was pressed, and where a meeting was joined from: which ways in get used (docs/analytics.md). */
+export type CallFrom = "floor" | "desk" | "floor_chat" | "chat" | "chat_card" | "pop_out";
+export type MeetingFrom = "meetings" | "chat" | "calendar" | "reminder" | "notice" | "floor" | "invite" | "today";
+
 export type CallError = "connection" | "unsupported" | "media" | "camera";
 
 /**
@@ -363,6 +368,9 @@ class CallManager {
   /** The camera, chosen before joining (the Meetings page, as Meet asks): on for the next meeting you go into. */
   private cameraOnJoin = false;
   private meeting: string | null = null;
+  /** Where the meeting being joined was joined from, for analytics, and how many are in yours. */
+  private joiningFrom: MeetingFrom | "started" | null = null;
+  private meetingSize = 0;
   /** Whose video the meeting shows, and where it is being looked at. */
   private stage: Stage = EMPTY_STAGE;
   /** How many views are looking at the meeting in full, by how (lookAt): the Meetings page, and a board's column. */
@@ -490,9 +498,10 @@ class CallManager {
     return this.peers.has(id);
   }
 
-  /** Calls someone, with voice. A call is two people: a third makes it a meeting (startMeeting). */
-  invite(id: string, name: string) {
+  /** Calls someone, with voice. A call is two people: a third makes it a meeting (startMeeting). `from`: where Talk was pressed, for analytics. */
+  invite(id: string, name: string, from: CallFrom) {
     if (this.busy() || this.peers.size || !this.ws) return;
+    track("call_asked", { from });
     did("hello");
     if (!this.callsWork()) return;
 
@@ -524,6 +533,7 @@ class CallManager {
     this.clearRing();
     stopSound("ring");
     this.incoming = null;
+    track("call_answered", { answer: "accepted" });
 
     this.answered(call.id, call.name, false);
     // `early`: this end takes the offer made while it rang (an older app doesn't, and is offered again).
@@ -583,6 +593,7 @@ class CallManager {
     stopSound("ring");
     this.dropRing(this.incoming.id);
     this.send("decline", this.incoming.id, { reason });
+    track("call_answered", { answer: reason });
     if (reason === "missed") this.tell({ ...this.incoming, kind: "missed" });
     this.incoming = null;
     this.emit();
@@ -596,6 +607,8 @@ class CallManager {
   }
 
   private tell(outcome: CallOutcome) {
+    // What became of a call you made (one you missed is told by call_answered).
+    if (outcome.kind !== "missed") track("call_not_answered", { why: outcome.kind });
     clearTimeout(this.outcomeTimer);
     this.outcome = outcome;
     this.outcomeTimer = setTimeout(() => this.dismissOutcome(), outcome.kind === "missed" ? 9000 : 3500);
@@ -723,9 +736,12 @@ class CallManager {
         break;
       case "meeting_member_joined":
         this.sfu?.addMember(message.id, message.name);
+        this.meetingSize += 1;
+        peak("meeting", "most_people", this.meetingSize);
         break;
       case "meeting_member_left":
         this.sfu?.removeMember(message.id);
+        this.meetingSize = Math.max(1, this.meetingSize - 1);
         break;
       case "meetings":
         setMeetings(message.meetings);
@@ -760,8 +776,9 @@ class CallManager {
    * Joins a meeting: the room answers with `meeting_joined`, which opens the
    * media and walks you into the meeting room. A one-to-one call ends first.
    */
-  joinMeeting(id: string) {
+  joinMeeting(id: string, from: MeetingFrom) {
     if (!this.ws || this.meeting === id || !this.callsWork()) return;
+    this.joiningFrom = from;
     this.dismissInvite();
     if (this.peers.size) this.hangUp();
     this.prepareVoice();
@@ -769,21 +786,25 @@ class CallManager {
   }
 
   /** Starts a meeting of your own, asking these people in: a call becoming a meeting asks its other half. */
-  startMeeting(name: string, invite: string[] = []) {
+  startMeeting(name: string, invite: string[] = [], from: "new" | "call" | "person" = "new") {
     if (!this.ws || !this.callsWork()) return;
     const everyone = new Set([...invite, ...this.peers.keys()]);
+    track("meeting_started", { from, invited: everyone.size, named: !!name });
+    this.joiningFrom = "started";
     if (this.peers.size) this.hangUp();
     this.ws.send({ t: "meeting_start", name, invite: [...everyone] });
   }
 
   inviteToMeeting(ids: string[]) {
     if (!this.meeting || !ids.length) return;
+    track("meeting_invite_sent", { people: ids.length });
+    note("meeting", "invited_more", true);
     this.ws?.send({ t: "meeting_invite", to: ids });
   }
 
   acceptInvite() {
     const invitation = this.invitation;
-    if (invitation) this.joinMeeting(invitation.meeting);
+    if (invitation) this.joinMeeting(invitation.meeting, "invite");
   }
 
   dismissInvite() {
@@ -903,6 +924,7 @@ class CallManager {
   setPin(pin: Pin | null) {
     if (pin?.id === this.pin?.id && pin?.kind === this.pin?.kind) return;
     this.pin = pin;
+    if (pin) note("meeting", "pinned", true);
     this.refreshStage();
     this.emit();
   }
@@ -911,6 +933,8 @@ class CallManager {
   setVideoPaused(paused: boolean) {
     if (this.videoPaused === paused) return;
     this.videoPaused = paused;
+    // The meeting hours ran out while you're in one: video stops for everyone, voice carries on.
+    if (paused && this.meeting) track("plan_limit_seen", { limit: "meeting_hours" });
     this.sfu?.pauseVideo(paused);
     this.emit();
   }
@@ -1072,6 +1096,7 @@ class CallManager {
     }
 
     this.cameraEnabled = enabled;
+    if (enabled) note(this.meeting ? "meeting" : "call", "camera", true);
     this.shareTracks();
   }
 
@@ -1102,6 +1127,7 @@ class CallManager {
     track.contentHint = "detail";
     track.addEventListener("ended", () => this.stopScreen());
     this.screen = stream;
+    note(this.meeting ? "meeting" : "call", "screen_shared", true);
     this.sfu?.setScreen(stream);
     this.shareTracks();
   }
@@ -1150,10 +1176,17 @@ class CallManager {
     this.sfu = sfu;
     sfu.pauseVideo(this.videoPaused);
     members.forEach((member) => sfu.addMember(member.id, member.name));
+    this.meetingSize = members.length;
     if (!moving) {
       playSound("connect");
-      track("meeting_joined", { people_here: members.length });
+      const from = this.joiningFrom ?? "elsewhere";
+      track("meeting_joined", { people_here: members.length, from });
+      // Joined past the meeting hours: voice only.
+      if (this.videoPaused) track("plan_limit_seen", { limit: "meeting_hours" });
+      // And how it went, told as you leave (releaseMedia): how long, how many, camera, screen.
+      begin("meeting", { from, people_here: members.length, most_people: members.length, camera: withCamera, screen_shared: false });
     }
+    this.joiningFrom = null;
     window.dispatchEvent(new Event(WALK_TO_MEETING_EVENT));
     this.emit();
 
@@ -1544,6 +1577,7 @@ class CallManager {
       clearTimeout(peer.heardTimer);
       playSound("connect");
       track("call_connected");
+      if (!going("call")) begin("call", { made: !!peer.offerer, camera: this.cameraEnabled, screen_shared: false });
     }
     peer.connected = live;
     if (answered) this.emit();
@@ -1866,6 +1900,8 @@ class CallManager {
 
   /** The call is over: everything stops, and the camera is off again for the next one. */
   private releaseMedia() {
+    end("call");
+    if (!this.meeting) end("meeting");
     this.cameraEnabled = false;
     this.cameraWanted = false;
     this.stopVoice();

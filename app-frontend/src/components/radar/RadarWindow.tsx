@@ -24,12 +24,12 @@ export function RadarWindow() {
   const actions = useMemo<RadarActions>(
     () => ({
       wave: (id) => {
-        waveAt(id);
+        waveAt(id, "pop_out");
         setNudge(null);
         callManager.dismissOutcome();
       },
       poke: (id) => {
-        pokeAt(id);
+        pokeAt(id, "pop_out");
         setNudge(null);
         callManager.dismissOutcome();
       },

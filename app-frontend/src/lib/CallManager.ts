@@ -22,7 +22,7 @@ import { meetingsState, setMeetings, setSpeaking, subscribeMeetings, WALK_TO_MEE
 import { VoiceActivity } from "./voiceActivity";
 import { playSound, loopSound, stopSound } from "./sounds";
 import { isSpeakerMuted, onSpeakerChange, setSpeakerMuted } from "./speaker";
-import { track } from "web-shared/lib/analytics";
+import { track, track as report } from "web-shared/lib/analytics";
 import { begin, end, going, note, peak } from "./usage";
 import { did } from "./settle";
 import { chat } from "./ChatSocket";
@@ -1019,7 +1019,13 @@ class CallManager {
     });
   }
 
+  /** Where a toggle happened, for analytics: in a meeting, on a call, or on the floor. */
+  private where(): "meeting" | "call" | "floor" {
+    return this.meeting ? "meeting" : this.peers.size ? "call" : "floor";
+  }
+
   setMic(enabled: boolean) {
+    if (enabled !== this.micEnabled) track("mic_toggled", { on: enabled, where: this.where() });
     this.micEnabled = enabled;
     this.local?.getAudioTracks().forEach((track) => (track.enabled = enabled));
     saveMicPreference(enabled);
@@ -1082,8 +1088,10 @@ class CallManager {
   }
 
   /** Your camera, on the call you are in: there is nothing to turn on outside one. */
-  async setCamera(enabled: boolean) {
+  /** `auto` when it's switched off for you (unplugged, resting in a quiet meeting): not counted as a toggle. */
+  async setCamera(enabled: boolean, auto = false) {
     if (!this.local) return;
+    if (!auto && enabled !== this.cameraEnabled) track("camera_toggled", { on: enabled, where: this.where() });
     this.cameraWanted = enabled;
     if (enabled) this.clearRested();
     if (enabled && !this.local.getVideoTracks().length) {
@@ -1128,6 +1136,7 @@ class CallManager {
     track.addEventListener("ended", () => this.stopScreen());
     this.screen = stream;
     note(this.meeting ? "meeting" : "call", "screen_shared", true);
+    report("screen_share_started", { where: this.where() });
     this.sfu?.setScreen(stream);
     this.shareTracks();
   }
@@ -1141,6 +1150,7 @@ class CallManager {
   }
 
   setSpeaker(enabled: boolean) {
+    track("sound_toggled", { on: enabled, where: this.where() });
     setSpeakerMuted(!enabled);
   }
 
@@ -1894,7 +1904,7 @@ class CallManager {
   /** A camera unplugged mid-call switches the camera off, as if you had. */
   private watchCamera(track: MediaStreamTrack) {
     track.addEventListener("ended", () => {
-      if (this.local?.getVideoTracks()[0] === track) void this.setCamera(false);
+      if (this.local?.getVideoTracks()[0] === track) void this.setCamera(false, true);
     });
   }
 
@@ -1988,7 +1998,7 @@ class CallManager {
     const now = Date.now();
     if (await this.heardTalk(now)) this.heardAt = now;
     if (!this.cameraEnabled || now - this.heardAt < QUIET_REST_MS) return;
-    await this.setCamera(false);
+    await this.setCamera(false, true);
     this.cameraRested = true;
     clearTimeout(this.restedTimer);
     this.restedTimer = setTimeout(() => this.clearRested(), 12_000);

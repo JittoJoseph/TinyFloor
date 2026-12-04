@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import { THEME_KEY as KEY } from "./theme-script";
+import { track } from "./analytics";
 
 export type ThemeChoice = "system" | "light" | "dark";
 
@@ -32,7 +33,9 @@ export function clearTheme() {
   document.documentElement.classList.remove("app", "dark");
 }
 
-export function setTheme(choice: ThemeChoice) {
+/** Sets the theme; `from` says where it was picked, for analytics (settings, you_menu, site). */
+export function setTheme(choice: ThemeChoice, from?: string) {
+  if (from && choice !== (current ?? read())) track("theme_changed", { theme: choice, from });
   try {
     if (choice === "system") localStorage.removeItem(KEY);
     else localStorage.setItem(KEY, choice);

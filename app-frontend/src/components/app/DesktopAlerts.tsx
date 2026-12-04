@@ -11,7 +11,7 @@ import { notify, setBadge, useNotifyPermission } from "@/lib/notify";
 import { onOpenFromPush, startPush, stopPush } from "@/lib/push";
 import { usePrefs } from "@/lib/prefs";
 import { POKED_YOU_EVENT, WAVED_AT_YOU_EVENT } from "@/lib/floor";
-import { help, SUPPORT_CHANNEL } from "@/lib/help";
+import { help } from "@/lib/help";
 
 /**
  * What reaches you in another window (lib/notify.ts): a direct message, a
@@ -46,7 +46,7 @@ export function DesktopAlerts({ chatPath, waiting }: { chatPath: (channel: strin
     [],
   );
 
-  useEffect(() => help.onNews((news) => notify({ title: news.title, body: news.body, tag: "help", onClick: () => open(SUPPORT_CHANNEL) })), []);
+  useEffect(() => help.onNews((news) => notify({ title: news.title, body: news.body, tag: "help", onClick: () => help.open("notification") })), []);
 
   // A call rings until it's answered or over, and so does its notification.
   useEffect(() => {

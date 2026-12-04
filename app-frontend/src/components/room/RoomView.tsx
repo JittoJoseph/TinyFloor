@@ -18,7 +18,7 @@ import { MeetingMini } from "@/components/meetings/MeetingMini";
 import { PopOutKey } from "@/components/radar/PopOutKey";
 import { PipHost } from "@/components/calls/PipHost";
 import { MeetingRoomPrompt } from "@/components/meetings/MeetingRoomPrompt";
-import { EntryHeader, EntryShell } from "@/components/entry/EntryShell";
+import { EntryHeader, EntryIconMark, EntryShell } from "@/components/entry/EntryShell";
 import { ActionButton, ActionLink } from "@/components/ui/Action";
 import { Loader } from "@/components/motion/loader";
 import type { RoomTicket } from "web-shared/lib/api";
@@ -85,7 +85,7 @@ export function RoomView({ user, ticketFor, onInvite, inviteChip = false, leaveH
   const officeInvite = useInvite();
   const canInvite = !!officeInvite || !!onInvite;
   const invite = useCallback(async () => {
-    if (officeInvite) return officeInvite();
+    if (officeInvite) return officeInvite("dock");
     if ((await onInvite?.()) !== "copied") return;
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
@@ -228,9 +228,7 @@ function RoomEnded({ reason, leaveHref, onRetry }: { reason: RoomEnd; leaveHref:
       header={
         <EntryHeader
           mark={
-            <span className="flex size-12 items-center justify-center rounded-[30%] bg-warn/15 text-warn">
-              <AlertCircle className="size-5" />
-            </span>
+            <EntryIconMark tone="warn"><AlertCircle /></EntryIconMark>
           }
           title={copy[reason].title}
           subtitle={copy[reason].body}

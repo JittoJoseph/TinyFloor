@@ -5,7 +5,7 @@ import dynamic from "next/dynamic";
 import { useTranslations } from "next-intl";
 import { useAuth } from "@/contexts/AuthContext";
 import { api } from "web-shared/lib/api";
-import { lobbyPath, useSitePage } from "@/lib/links";
+import { useSitePage } from "@/lib/links";
 import { WalkIn } from "@/components/entry/WalkIn";
 import { EntryDetail } from "@/components/entry/EntryShell";
 import { LobbyMark as LobbyDoorMark } from "@/components/entry/DoorParts";
@@ -77,10 +77,8 @@ export function LobbyShell({ children }: { children: React.ReactNode }) {
   if (!inside || !user) {
     const walkIn = (
       <WalkIn
-        eyebrow={t("eyebrow")}
         title={t("title")}
         subtitle={t("subtitle")}
-        sharePath={lobbyPath}
         onReady={() => {}}
         mark={<LobbyDoorMark />}
         detail={

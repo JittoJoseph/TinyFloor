@@ -5,9 +5,9 @@ import { usePathname } from "next/navigation";
 import { useFormatter, useTranslations } from "next-intl";
 import { ChevronRight, X } from "web-shared/components/ui/icons";
 import { usePlans } from "web-shared/lib/billing";
-import { Link } from "@/lib/i18n/navigation";
-import { officeSettingsPath } from "@/lib/links";
+import { openSettings } from "@/lib/links";
 import { useOfficeMaybe } from "./OfficeShell";
+import { track } from "web-shared/lib/analytics";
 
 const DAY = 24 * 60 * 60 * 1000;
 /** The trial's end is said to admins in its last days, not before. */
@@ -63,6 +63,7 @@ export function PlanBar() {
   const { kind } = bar;
 
   const hide = () => {
+    track("plan_bar_hidden", { kind });
     setHidden(kind);
     try {
       localStorage.setItem(hiddenKey(office.id, kind), new Date().toDateString());
@@ -90,9 +91,9 @@ export function PlanBar() {
   return (
     <div role="status" className="flex min-h-10 shrink-0 items-center gap-1 bg-signal ps-3.5 pe-1 text-signal-foreground sm:ps-4 sm:pe-1.5">
       {admin ? (
-        <Link href={`${officeSettingsPath(office.id)}#plan`} className={`group ${row}`}>
+        <button type="button" onClick={() => openSettings("plan", "plan_bar")} className={`group cursor-pointer text-start ${row}`}>
           {body}
-        </Link>
+        </button>
       ) : (
         <div className={row}>{body}</div>
       )}

@@ -67,7 +67,7 @@
     "signOut": "로그아웃",
     "switchOffice": "사무실 전환",
     "membersOf": "멤버 {seats}명 중 {used}명",
-    "switchTo": "다른 사무실",
+    "switchTo": "다른 오피스",
     "newOffice": "새 사무실",
     "reply": "답장",
     "backToFloor": "층으로 돌아가기",
@@ -108,7 +108,22 @@
     "send": "보내기",
     "voiceMessage": "음성 메시지",
     "photos": "{count, plural, one {사진 1장} other {사진 #장}}",
-    "files": "{count, plural, one {파일 1개} other {파일 #개}}"
+    "files": "{count, plural, one {파일 1개} other {파일 #개}}",
+    "apps": {
+      "add": "앱 추가",
+      "title": "앱",
+      "note": "사이드바에 도구 추가",
+      "calendar": {
+        "title": "캘린더",
+        "note": "내 일정과 팀원이 바쁜 시간"
+      },
+      "addOne": "추가",
+      "added": "추가됨",
+      "remove": "제거",
+      "missing": "원하는 앱이 없나요?",
+      "missingNote": "팀에서 쓰는 도구를 알려 주세요",
+      "request": "요청"
+    }
   },
   "home": {
     "nav": {

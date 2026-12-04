@@ -2,25 +2,29 @@
 
 import { useState, type ReactElement, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
-import { Bell, ChevronRight, DoorOpen, Headphones, HelpCircle, LogOut, Monitor, MonitorDown, Moon, Settings2, Sun, UserPlus } from "web-shared/components/ui/icons";
+import { Bell, ChevronRight, DoorOpen, Headphones, HelpCircle, LayoutGrid, LogOut, Monitor, MonitorDown, Moon, Settings2, Sun, UserPlus } from "web-shared/components/ui/icons";
 import { useRouter } from "@/lib/i18n/navigation";
 import { useAuth } from "@/contexts/AuthContext";
 import { useShellFrame } from "./AppShell";
 import { useOfficeMaybe } from "./OfficeShell";
 import { OfficeMenu, useOtherOffices } from "./OfficeSwitcher";
-import { Face } from "web-shared/components/ui/Face";
+import { OfficeMark } from "./OfficeMark";
 import { Menu, MenuItem, MenuSeparator, useCloseMenu } from "@/components/ui/Menu";
 import { MenuExpand, MenuFold, MenuRow } from "@/components/ui/MenuViews";
 import { cn } from "web-shared/lib/utils";
 import { useWide } from "@/lib/hooks/use-wide";
 import { help } from "@/lib/help";
 import { goTo, openSettings, useSitePage } from "@/lib/links";
+import type { SettingsSection } from "@/lib/settingsDialog";
 import { install, useCanInstall } from "@/lib/install";
 import { setTheme, useTheme, type ThemeChoice } from "web-shared/lib/theme";
 import { useMusic } from "@/lib/music";
 import { MusicOptions, MusicRow } from "./Music";
+import { track } from "web-shared/lib/analytics";
 import { PresenceControls } from "./Presence";
 import { AvatarOf } from "@/components/character/Avatar";
+import { RAIL_APPS } from "@/lib/railApps";
+import { appsDialog } from "./AppsDialog";
 
 const THEMES: Array<{ value: ThemeChoice; icon: ReactNode }> = [
   { value: "system", icon: <Monitor className="size-4" /> },
@@ -29,7 +33,8 @@ const THEMES: Array<{ value: ThemeChoice; icon: ReactNode }> = [
 ];
 
 /**
- * You, at the bottom of the rail: your account, the same on every page. Your
+ * You, at the end of a phone's bottom bar (a wide screen has you in the
+ * floor's dock instead), and in the presence strip under Chat. Your
  * face as your team knows it, no status on it (that's the floor's dock), and
  * while music plays, the name tag's moving bars, so you know where to stop
  * it. Pressed: who you are (your profile, a press away), your music, the look
@@ -40,10 +45,9 @@ const THEMES: Array<{ value: ThemeChoice; icon: ReactNode }> = [
  * you off the floor in front of your team; a guest, who has no settings,
  * signs out here.
  *
- * Under Chat and Settings, where there's no floor and so no dock, the
- * presence strip holds you instead of the rail (useDockHoldsYou), and its
- * menu is the whole of you: this, with your status and note under who you
- * are (`presence`).
+ * Under Chat, where there's no floor and so no dock, the presence strip
+ * holds you, and its menu is the whole of you: this, with your status and
+ * note under who you are (`presence`).
  */
 export function YouMenu({
   settingsHref,
@@ -66,6 +70,7 @@ export function YouMenu({
   const t = useTranslations("shell");
   const tSettings = useTranslations("settings");
   const tHelp = useTranslations("help");
+  const tApps = useTranslations("shell.apps");
   const router = useRouter();
   const home = useSitePage();
   const { user, isGuest, signOut } = useAuth();
@@ -82,7 +87,7 @@ export function YouMenu({
   const office = useOfficeMaybe()?.office ?? null;
   const { others, load } = useOtherOffices(office?.id ?? "");
   if (!user) return null;
-  const settings = (section: string) => settingsHref && openSettings(router, settingsHref, section);
+  const settings = (section?: SettingsSection) => settingsHref && openSettings(section, "you_menu");
 
   return (
     <Menu
@@ -94,7 +99,10 @@ export function YouMenu({
       rootClassName={panel ? "min-w-0 flex-1" : undefined}
       // It opens with everything folded each time.
       onOpenChange={(shown) => {
-        if (shown) return;
+        if (shown) {
+          track("menu_opened", { menu: "you" });
+          return;
+        }
         setOfficeOpen(false);
         setMusicOpen(false);
         setOpened((now) => now + 1);
@@ -134,7 +142,13 @@ export function YouMenu({
         </div>
       )}
       <MenuFold shown>
-        <MusicRow open={musicOpen} onToggle={() => setMusicOpen((now) => !now)} />
+        <MusicRow
+          open={musicOpen}
+          onToggle={() => {
+            if (!musicOpen) track("music_opened", { from: "you_menu" });
+            setMusicOpen((now) => !now);
+          }}
+        />
         <MenuExpand open={musicOpen}>
           <MusicOptions onDone={() => setMusicOpen(false)} />
         </MenuExpand>
@@ -142,16 +156,16 @@ export function YouMenu({
       <MenuSeparator />
 
       {/* The look of the app, one press: it's yours, the same in every office. */}
-      <div role="radiogroup" aria-label={t("theme")} className="mx-1 mb-1 mt-0.5 grid grid-cols-3 gap-1 rounded-[11px] bg-foreground/[0.05] p-1">
+      <div role="radiogroup" aria-label={t("theme")} className="mb-1 mt-0.5 grid grid-cols-3 gap-0.5 rounded-[6px] bg-foreground/[0.05] p-0.5">
         {THEMES.map((one) => (
           <button
             key={one.value}
             type="button"
             role="radio"
             aria-checked={theme === one.value}
-            onClick={() => setTheme(one.value)}
+            onClick={() => setTheme(one.value, "you_menu")}
             className={cn(
-              "flex h-8 min-w-0 cursor-pointer items-center justify-center gap-1.5 rounded-[8px] px-1.5 text-[12.5px] font-medium outline-none transition-[background-color,color,box-shadow] focus-visible:ring-2 focus-visible:ring-ring/60",
+              "flex h-8 min-w-0 cursor-pointer items-center justify-center gap-1.5 rounded-[4px] px-1.5 text-[12.5px] font-medium outline-none transition-[background-color,color,box-shadow] focus-visible:ring-2 focus-visible:ring-ring/60",
               theme === one.value ? "bg-card text-foreground shadow-[0_1px_2px_rgb(0_0_0/0.12),inset_0_0_0_1px_var(--ui-border)]" : "text-muted-foreground hover:text-foreground",
             )}
           >
@@ -166,7 +180,7 @@ export function YouMenu({
           <MenuSeparator />
           <MenuFold shown>
             <MenuRow
-              icon={<Face seed={office.id} size={18} square />}
+              icon={<OfficeMark name={office.name} size={18} />}
               onClick={() => {
                 load();
                 setOfficeOpen((now) => !now);
@@ -196,12 +210,23 @@ export function YouMenu({
       )}
       {/* A wide screen has Settings and Help on the rail; a phone has no rail. The dashboard's bar has no help dialog. */}
       {settingsHref && !wide && (
-        <MenuItem icon={<Settings2 />} onSelect={() => router.push(settingsHref)}>
+        <MenuItem icon={<Settings2 />} onSelect={() => settings()}>
           {t("settings")}
         </MenuItem>
       )}
+      {/* The rail's plus, where a phone has no rail. */}
+      {office && !wide && RAIL_APPS.length > 0 && (
+        <MenuItem
+          icon={<LayoutGrid />}
+          onSelect={() => {
+            appsDialog.open("you_menu");
+          }}
+        >
+          {tApps("title")}
+        </MenuItem>
+      )}
       {!wide && !bar && (
-        <MenuItem icon={<HelpCircle />} onSelect={() => help.open()}>
+        <MenuItem icon={<HelpCircle />} onSelect={() => help.open("you_menu")}>
           {tHelp("title")}
         </MenuItem>
       )}
@@ -212,14 +237,26 @@ export function YouMenu({
         </MenuItem>
       )}
       {isGuest && (
-        <MenuItem icon={<UserPlus />} onSelect={() => router.push("/auth?mode=signup")}>
+        <MenuItem
+          icon={<UserPlus />}
+          onSelect={() => {
+            track("menu_item_picked", { item: "make_account" });
+            router.push("/auth?mode=signup");
+          }}
+        >
           {t("makeAccount")}
         </MenuItem>
       )}
       {leave && !wide && (
         <>
           <MenuSeparator />
-          <MenuItem icon={<DoorOpen className="rtl:-scale-x-100" />} onSelect={() => goTo(router, leave.href)}>
+          <MenuItem
+            icon={<DoorOpen className="rtl:-scale-x-100" />}
+            onSelect={() => {
+              track("menu_item_picked", { item: "leave" });
+              goTo(router, leave.href);
+            }}
+          >
             {leave.label}
           </MenuItem>
         </>
@@ -230,6 +267,7 @@ export function YouMenu({
           <MenuItem
             icon={<LogOut className="rtl:rotate-180" />}
             onSelect={async () => {
+              track("signed_out", { from: "menu" });
               await signOut();
               window.location.assign(home);
             }}

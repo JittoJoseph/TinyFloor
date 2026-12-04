@@ -49,11 +49,11 @@ export function CalendarSettings() {
 
   return (
     <>
-      <Group note={t("privacy")}>
+      <Group>
         <Row
           icon={<GoogleCalendarIcon size={28} />}
           title={t("google")}
-          description={status === "on" ? (info?.email ?? t("connected")) : t("connectNote")}
+          description={status === "on" ? (info?.email ?? t("connected")) : t("privacy")}
           control={
             status === "unknown" ? (
               <Loader variant="dots" size={16} />
@@ -62,7 +62,7 @@ export function CalendarSettings() {
                 {t("disconnect")}
               </Button>
             ) : (
-              <ConnectButton connect={connect} label={t("connect")} />
+              <ConnectButton connect={connect} size="row" label={t("connect")} />
             )
           }
         />
@@ -76,7 +76,7 @@ export function CalendarSettings() {
           />
         )}
       </Group>
-      {(error || connect.error) && <p className="-mt-5 mb-8 px-1 text-[12.5px] text-destructive">{error || connect.error}</p>}
+      {(error || connect.error) && <p className="mt-2 px-1 text-[12.5px] text-destructive">{error || connect.error}</p>}
     </>
   );
 }

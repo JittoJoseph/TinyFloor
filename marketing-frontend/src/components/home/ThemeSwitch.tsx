@@ -23,7 +23,7 @@ export function ThemeSwitch({ label, names, className }: { label: string; names:
           aria-checked={theme === value}
           aria-label={names[value]}
           title={names[value]}
-          onClick={() => setTheme(value)}
+          onClick={() => setTheme(value, "site")}
           className={cn(
             "flex size-7 cursor-pointer items-center justify-center rounded-full transition-colors",
             theme === value

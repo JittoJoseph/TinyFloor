@@ -3,8 +3,7 @@
 import { useOfficeMaybe } from "@/components/app/OfficeShell";
 import { track } from "web-shared/lib/analytics";
 import { usePlans } from "web-shared/lib/billing";
-import { useRouter } from "@/lib/i18n/navigation";
-import { officeSettingsPath, openSettings } from "@/lib/links";
+import { openSettings } from "@/lib/links";
 
 /**
  * Opens the office's plan page, from wherever a limit is felt: inviting past
@@ -15,12 +14,10 @@ import { officeSettingsPath, openSettings } from "@/lib/links";
 export function useOpenPlans(): ((reason: string) => void) | null {
   const context = useOfficeMaybe();
   const catalog = usePlans();
-  const router = useRouter();
   if (!context || context.office.role !== "admin" || !catalog?.billing) return null;
-  const officeId = context.office.id;
   return (reason) => {
     // Seen, against checkout_opened: whether the plans, or the price, is where buying stops.
     track("upgrade_opened", { reason });
-    openSettings(router, officeSettingsPath(officeId), "plan");
+    openSettings("plan", "plans");
   };
 }

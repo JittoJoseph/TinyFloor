@@ -3,7 +3,7 @@
 import { useSyncExternalStore } from "react";
 import type { HelpNews } from "shared-protocol/chat";
 import { api, ApiError, type HelpContext, type HelpTicket, type HelpTicketView } from "web-shared/lib/api";
-import { analyticsConfigured, withPostHog } from "web-shared/lib/analytics";
+import { analyticsConfigured, track, withPostHog } from "web-shared/lib/analytics";
 import { playSound } from "@/lib/sounds";
 
 /** Read again when you come back to the tab, but not more often than this. */
@@ -12,11 +12,11 @@ const FRESH_MS = 60_000;
 export { SUPPORT_CHANNEL } from "shared-protocol/chat";
 
 interface HelpState {
-  /** The conversation is on screen, in Chat. */
+  /** The conversation is open, in its own panel. */
   shown: boolean;
   /** The open ticket where you are, if there is one. */
   ticket: HelpTicket | null;
-  /** The ticket on screen in Chat; it stays, closed, if the team closes it while you're on it. */
+  /** The ticket on screen; it stays, closed, if the team closes it while it's open. */
   view: HelpTicketView | null;
 }
 
@@ -24,8 +24,9 @@ const EMPTY: HelpState = { shown: false, ticket: null, view: null };
 
 /**
  * The conversation with the TinyFloor team where you are (a ticket, to the
- * API). It's in Chat, like any conversation: the rail's "?" opens it, and the
- * first message starts it. The office's chat socket says when the team has
+ * API). It has a panel of its own, apart from the office's Chat, so it's
+ * plain that only what's written there reaches the team: the rail's help
+ * button opens it, and the first message starts it. The office's chat socket says when the team has
  * written, so its count turns up at once and, with news, the app can say so;
  * it's also read now and then, in case a word was missed while the socket was
  * down.
@@ -36,8 +37,6 @@ class Help {
   /** The office whose ticket this is; undefined in the demo office. */
   private office: string | undefined;
   private readAt = 0;
-  /** Opens the conversation in Chat; given by the place's shell, which knows the way. */
-  private toTicket: (() => void) | null = null;
   private hearers = new Set<(news: HelpNews) => void>();
 
   subscribe = (listener: () => void) => {
@@ -90,18 +89,22 @@ class Help {
     return () => void this.hearers.delete(hear);
   }
 
-  goToTicket(go: () => void) {
-    this.toTicket = go;
+  /** The rail's help button, a menu, or a notification: the conversation, in its panel. */
+  open(from: "rail" | "office_menu" | "you_menu" | "apps" | "chat" | "notification" | "other" = "other") {
+    if (!this.state.shown) track("help_opened", { from, ticket_open: !!this.state.ticket, unread: this.state.ticket?.unread ?? 0 });
+    this.set({ shown: true });
   }
 
-  /** The rail's "?" or the phone menu: the conversation, in Chat. */
-  open() {
-    this.toTicket?.();
+  toggle(from: Parameters<Help["open"]>[0] = "other") {
+    if (this.state.shown) this.close();
+    else this.open(from);
   }
 
   /** Something for the team: added to the open ticket, or the start of one (which notes where it came from). */
   async say(body: string) {
-    const { id } = await api.sayToHelp({ body, ...(this.office ? { office: this.office } : {}), ...(this.state.ticket ? {} : await context()) });
+    const first = !this.state.ticket;
+    const { id } = await api.sayToHelp({ body, ...(this.office ? { office: this.office } : {}), ...(first ? await context() : {}) });
+    track("help_message_sent", { first });
     this.set({ ticket: { id, unread: 0 } });
     if (this.state.view) await this.load(id);
   }
@@ -118,13 +121,8 @@ class Help {
     }
   }
 
-  /** On screen, in Chat. */
-  show() {
-    this.set({ shown: true });
-  }
-
-  /** Off screen: a ticket that was closed meanwhile goes with it. */
-  leave() {
+  /** Put away: a ticket that was closed meanwhile goes with it. */
+  close() {
     this.set({ shown: false, view: null });
   }
 

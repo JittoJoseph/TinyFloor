@@ -8,7 +8,8 @@ import { api, type TeamOffice } from "web-shared/lib/api";
 import { officePath } from "@/lib/links";
 import { openOfficeAhead } from "@/lib/officeAhead";
 import { track } from "web-shared/lib/analytics";
-import { Face, FaceStack } from "web-shared/components/ui/Face";
+import { FaceStack } from "web-shared/components/ui/Face";
+import { OfficeMark } from "./OfficeMark";
 import { cn } from "web-shared/lib/utils";
 
 export interface Team {
@@ -112,7 +113,7 @@ export function TeamOffices({ team, label, className }: { team: Team; label?: st
         <ul className="divide-y divide-border">
           {offices.map((office) => (
             <li key={office.id} className="flex items-center gap-3.5 px-4 py-3.5">
-              <Face seed={office.id} size={40} square />
+              <OfficeMark name={office.name} size={40} />
               <div className="min-w-0 flex-1">
                 <p className="truncate text-[14.5px] font-semibold leading-5 text-foreground">{office.name}</p>
                 <p className="mt-1 flex min-w-0 items-center gap-2 text-[12.5px] leading-[18px] text-muted-foreground">

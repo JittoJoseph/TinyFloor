@@ -67,7 +67,7 @@
     "signOut": "Afmelden",
     "switchOffice": "Ander kantoor",
     "membersOf": "{used} van {seats} leden",
-    "switchTo": "Je andere kantoren",
+    "switchTo": "Andere kantoren",
     "newOffice": "Nieuw kantoor",
     "reply": "Beantwoorden",
     "backToFloor": "Terug naar de vloer",
@@ -108,7 +108,22 @@
     "send": "Verstuur",
     "voiceMessage": "Spraakbericht",
     "photos": "{count, plural, one {Foto} other {# foto's}}",
-    "files": "{count, plural, one {Bestand} other {# bestanden}}"
+    "files": "{count, plural, one {Bestand} other {# bestanden}}",
+    "apps": {
+      "add": "Apps toevoegen",
+      "title": "Apps",
+      "note": "Voeg tools toe aan je zijbalk",
+      "calendar": {
+        "title": "Agenda",
+        "note": "Je week en wanneer collega's bezet zijn"
+      },
+      "addOne": "Toevoegen",
+      "added": "Toegevoegd",
+      "remove": "Verwijderen",
+      "missing": "Mis je een app?",
+      "missingNote": "Vertel ons wat je team gebruikt",
+      "request": "Aanvragen"
+    }
   },
   "home": {
     "nav": {

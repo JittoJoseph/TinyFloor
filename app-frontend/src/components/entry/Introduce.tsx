@@ -7,18 +7,18 @@ import { useAuth } from "@/contexts/AuthContext";
 import { anyCharacter, character as cleanCharacter, saveIdentity } from "@/lib/identity";
 import { useErrorMessage } from "@/lib/useErrorMessage";
 import { ActionButton } from "@/components/ui/Action";
+import { Logo } from "web-shared/components/app/Logo";
 import { EntryHeader, EntryShell } from "./EntryShell";
-import { DoorSteps, StepDots, StepError } from "./DoorSteps";
-import { NameQuestion, CharacterQuestion } from "./IdentitySteps";
-import { YouMark } from "./DoorParts";
+import { StepError } from "./DoorSteps";
+import { NameField, PersonaStage } from "./PersonaStage";
 import { warmFloor } from "@/lib/floorWarmup";
 
 /**
- * A new account's first door (docs/product.md): the name people will see, then who
- * they'll be on the floor, one at a time. Someone who signed up with Google
- * finds their Google name filled in and still presses Continue (or changes
- * it); someone who used an email types it. A character is already picked, at
- * random, so the second step can be one press too.
+ * A new account's first door (docs/product.md): who they'll be on the floor and
+ * the name people will see, together. Someone who signed up with Google finds
+ * their Google name filled in and presses the button (or changes it); someone
+ * who used an email types it. A character is already picked, at random, with
+ * arrows for another.
  */
 export function Introduce({ backHref = "/" }: { backHref?: string }) {
   const t = useTranslations("entry");
@@ -26,8 +26,6 @@ export function Introduce({ backHref = "/" }: { backHref?: string }) {
   const explain = useErrorMessage();
   const [name, setName] = useState<string | null>(null);
   const [character, setCharacter] = useState<string | null>(null);
-  const [step, setStep] = useState<"name" | "character">("name");
-  const [wentBack, setWentBack] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [anyone] = useState(anyCharacter);
@@ -66,50 +64,22 @@ export function Introduce({ backHref = "/" }: { backHref?: string }) {
   return (
     <EntryShell
       backHref={backHref}
-      header={
-        <EntryHeader
-          mark={<YouMark character={picked} />}
-          eyebrow={t("introEyebrow")}
-          title={typed || t("introTitle")}
-          action={<StepDots at={step === "name" ? 0 : 1} of={2} />}
-        />
-      }
+      header={<EntryHeader mark={<Logo size={56} className="block" />} title={t("introTitle")} subtitle={t("introBody")} />}
     >
       <form
         onSubmit={(event) => {
           event.preventDefault();
-          if (step === "character") void finish();
-          else if (typed) {
-            track("door_name_entered", { door: "introduce", name: name === null && suggested ? "suggested" : "typed" });
-            setWentBack(false);
-            setStep("character");
-          }
+          if (!typed) return;
+          track("door_name_entered", { door: "introduce", name: name === null && suggested ? "suggested" : "typed" });
+          void finish();
         }}
       >
-        <DoorSteps
-          step={step}
-          back={wentBack}
-          onBack={
-            step === "character"
-              ? () => {
-                  setWentBack(true);
-                  setStep("name");
-                }
-              : undefined
-          }
-          action={
-            <ActionButton type="submit" disabled={!typed} busy={busy} busyLabel={t("openingDoor")} shine>
-              {step === "name" ? t("continue") : t("thatsMe")}
-            </ActionButton>
-          }
-        >
-          {step === "name" ? (
-            <NameQuestion name={name ?? suggested} onName={setName} />
-          ) : (
-            <CharacterQuestion character={picked} onCharacter={setCharacter} />
-          )}
-          {error && <StepError>{error}</StepError>}
-        </DoorSteps>
+        <PersonaStage character={picked} onCharacter={setCharacter} />
+        <NameField className="mt-4" value={name ?? suggested} onChange={setName} autoFocus={!suggested} />
+        {error && <StepError>{error}</StepError>}
+        <ActionButton type="submit" disabled={!typed} busy={busy} busyLabel={t("openingDoor")} className="mt-5" shine>
+          {t("thatsMe")}
+        </ActionButton>
       </form>
     </EntryShell>
   );

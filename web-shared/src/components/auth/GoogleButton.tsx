@@ -132,8 +132,11 @@ export function GoogleButton({
   onError,
   busy,
   scope = SIGN_IN,
+  compact = false,
 }: {
   label: string;
+  /** A small pill, for a settings row, in place of the full-width button. */
+  compact?: boolean;
   /** What to ask Google for: signing in by default. */
   scope?: string;
   /** The one-time code, once the person has picked their account and agreed. */
@@ -149,7 +152,11 @@ export function GoogleButton({
       type="button"
       onClick={request}
       disabled={!ready || busy}
-      className="flex h-11 w-full cursor-pointer items-center justify-center gap-2.5 rounded-full border border-border bg-card text-[14px] font-medium text-foreground transition-[background-color,transform] hover:bg-muted active:scale-[0.99] disabled:cursor-default disabled:opacity-60"
+      className={
+        compact
+          ? "flex h-8 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full border border-border-strong bg-card px-3.5 text-[13px] font-medium text-foreground transition-[background-color,transform] hover:bg-muted active:scale-[0.99] disabled:cursor-default disabled:opacity-60 [&_svg]:size-4"
+          : "flex h-11 w-full cursor-pointer items-center justify-center gap-2.5 rounded-full border border-border bg-card text-[14px] font-medium text-foreground transition-[background-color,transform] hover:bg-muted active:scale-[0.99] disabled:cursor-default disabled:opacity-60"
+      }
     >
       {busy ? <Loader2 className="size-4 animate-spin" /> : <GoogleMark />}
       {label}

@@ -30,6 +30,7 @@ import {
   AudioWave01Icon,
   BookOpen01Icon,
   BubbleChatIcon,
+  BubbleChatQuestionIcon,
   Building03Icon,
   CalendarRemove01Icon,
   Call02Icon,
@@ -238,6 +239,7 @@ export const Hash = icon(HashtagIcon, "Hash");
 export const HeadphoneOff = icon(HeadphoneMuteIcon, "HeadphoneOff");
 export const Headphones = icon(HeadphonesIcon, "Headphones");
 export const HelpCircle = icon(HelpCircleIcon, "HelpCircle");
+export const HelpChat = icon(BubbleChatQuestionIcon, "HelpChat");
 export const ImagePlus = icon(ImageAdd01Icon, "ImagePlus");
 export const Inbox = icon(InboxIcon, "Inbox");
 export const Info = icon(InformationCircleIcon, "Info");

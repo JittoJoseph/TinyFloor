@@ -108,7 +108,22 @@
     "send": "送信",
     "voiceMessage": "ボイスメッセージ",
     "photos": "{count, plural, one {写真} other {# 枚の写真}}",
-    "files": "{count, plural, one {ファイル} other {# 件のファイル}}"
+    "files": "{count, plural, one {ファイル} other {# 件のファイル}}",
+    "apps": {
+      "add": "アプリを追加",
+      "title": "アプリ",
+      "note": "サイドバーにツールを追加",
+      "calendar": {
+        "title": "カレンダー",
+        "note": "自分の予定と、メンバーの予定が入っている時間"
+      },
+      "addOne": "追加",
+      "added": "追加済み",
+      "remove": "削除",
+      "missing": "欲しいアプリがない?",
+      "missingNote": "チームで使っているツールを教えてください",
+      "request": "リクエスト"
+    }
   },
   "home": {
     "nav": {

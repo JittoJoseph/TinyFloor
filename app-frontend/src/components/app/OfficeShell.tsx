@@ -2,6 +2,8 @@
 
 import { RailIcons } from "@/components/app/railIcons";
 import { calendarAvailable, syncCalendar } from "@/lib/calendar";
+import { RAIL_APPS, useRailApps } from "@/lib/railApps";
+import { AddAppsButton, AppsDialogHost } from "./AppsDialog";
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -90,6 +92,7 @@ function Office({ officeId, children }: { officeId: string; children: React.Reac
   const helpUnread = useHelp().ticket?.unread ?? 0;
   const inMeetings = usePeopleInMeetings();
   const wide = useWide();
+  const apps = useRailApps();
   const overview = read?.overview ?? null;
   const office = overview?.office ?? null;
   const members = overview?.members ?? [];
@@ -240,7 +243,6 @@ function Office({ officeId, children }: { officeId: string; children: React.Reac
   const onPeople = on(people);
   const onMeetings = on(meetings);
   const onCalendar = on(calendar);
-  const onSettings = on(settingsPath);
 
   const place: Place = {
     kind: "office",
@@ -275,9 +277,9 @@ function Office({ officeId, children }: { officeId: string; children: React.Reac
                 href: floor,
                 label: ts("floor"),
                 icon: RailIcons.floor,
-                active: !onChat && !onPeople && !onMeetings && !onCalendar && !onSettings,
+                active: !onChat && !onPeople && !onMeetings && !onCalendar,
               },
-              { key: "chat", href: lastChat ? officeChatPath(office.id, lastChat) : chatPath, label: ts("chat"), icon: RailIcons.chat, active: onChat, badge: unread + helpUnread },
+              { key: "chat", href: lastChat ? officeChatPath(office.id, lastChat) : chatPath, label: ts("chat"), icon: RailIcons.chat, active: onChat, badge: unread },
               {
                 key: "meetings",
                 href: meetings,
@@ -287,7 +289,6 @@ function Office({ officeId, children }: { officeId: string; children: React.Reac
                 // Green while a meeting is on: how many are in them.
                 live: inMeetings || undefined,
               },
-              ...(calendarAvailable ? [{ key: "calendar", href: calendar, label: ts("calendar"), icon: RailIcons.calendar, active: onCalendar }] : []),
               {
                 key: "people",
                 href: people,
@@ -297,8 +298,13 @@ function Office({ officeId, children }: { officeId: string; children: React.Reac
                 // Colleagues asking to join, for whoever can let them in.
                 badge: office.role === "admin" ? read.overview.requests?.length || undefined : undefined,
               },
+              // Apps you added, after the places every office has; one you're on shows while you're there.
+              ...(calendarAvailable && (apps.includes("calendar") || onCalendar)
+                ? [{ key: "calendar", href: calendar, label: ts("calendar"), icon: RailIcons.calendar, active: onCalendar }]
+                : []),
             ]}
-            settings={{ key: "settings", href: settingsPath, label: ts("settings"), icon: RailIcons.settings, active: onSettings }}
+            apps={RAIL_APPS.length > 0 && <AddAppsButton />}
+            settings={{ label: ts("settings"), icon: RailIcons.settings }}
             you={<YouMenu settingsHref={settingsPath} />}
             notice={<PlanBar />}
             floor={
@@ -319,6 +325,7 @@ function Office({ officeId, children }: { officeId: string; children: React.Reac
           >
             {children}
           </AppShell>
+          {RAIL_APPS.length > 0 && <AppsDialogHost />}
         </PlaceProvider>
       </InviteProvider>
     </Context.Provider>

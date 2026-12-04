@@ -67,7 +67,7 @@
     "signOut": "Logga ut",
     "switchOffice": "Byt kontor",
     "membersOf": "{used} av {seats} medlemmar",
-    "switchTo": "Dina andra kontor",
+    "switchTo": "Andra kontor",
     "newOffice": "Nytt kontor",
     "reply": "Svara",
     "backToFloor": "Tillbaka till golvet",
@@ -108,7 +108,22 @@
     "send": "Skicka",
     "voiceMessage": "Röstmeddelande",
     "photos": "{count, plural, one {Bild} other {# bilder}}",
-    "files": "{count, plural, one {Fil} other {# filer}}"
+    "files": "{count, plural, one {Fil} other {# filer}}",
+    "apps": {
+      "add": "Lägg till appar",
+      "title": "Appar",
+      "note": "Lägg till verktyg i sidofältet",
+      "calendar": {
+        "title": "Kalender",
+        "note": "Din vecka och när kollegor är upptagna"
+      },
+      "addOne": "Lägg till",
+      "added": "Tillagd",
+      "remove": "Ta bort",
+      "missing": "Saknas en app?",
+      "missingNote": "Berätta vad ditt team använder",
+      "request": "Önska"
+    }
   },
   "home": {
     "nav": {

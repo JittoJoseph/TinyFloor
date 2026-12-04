@@ -2,18 +2,20 @@
 
 import { useRef, useState } from "react";
 import { useTranslations } from "next-intl";
-import { ChevronRight, Plus, Settings2, UserPlus } from "web-shared/components/ui/icons";
+import { Building2, ChevronDown, CreditCard, HelpCircle, LogOut, MonitorDown, Plus, Settings2, UserPlus, UserRound } from "web-shared/components/ui/icons";
 import { useRouter } from "@/lib/i18n/navigation";
 import { api, type Office, type OfficeSummary } from "web-shared/lib/api";
-import { officePath, officeSettingsPath, openSettings } from "@/lib/links";
+import { officePath, openSettings, useSitePage } from "@/lib/links";
+import { Logo } from "web-shared/components/app/Logo";
+import { useAuth } from "@/contexts/AuthContext";
+import { help } from "@/lib/help";
 import { openOfficeAhead } from "@/lib/officeAhead";
-import { Face } from "web-shared/components/ui/Face";
-import { Menu, MenuItem, MenuLabel, MenuSeparator, useCloseMenu } from "@/components/ui/Menu";
-import { useWide } from "@/lib/hooks/use-wide";
-import { useOpenPlans } from "@/components/billing/openPlans";
-import { usePlans } from "web-shared/lib/billing";
-import { useInvite } from "./Invite";
+import { OfficeMark } from "./OfficeMark";
 import { useShellFrame } from "./AppShell";
+import { Menu, MenuItem, MenuLabel, MenuSeparator, useCloseMenu } from "@/components/ui/Menu";
+import { install, useCanInstall } from "@/lib/install";
+import { cn } from "web-shared/lib/utils";
+import { useInvite } from "./Invite";
 import { PLAN_NAMES } from "@/components/billing/PlanCards";
 import { track } from "web-shared/lib/analytics";
 
@@ -35,33 +37,41 @@ export function useOtherOffices(officeId: string) {
 }
 
 /**
- * The office's mark at the top of the rail, and its menu: which office this
- * is, its plan for an admin, what you do for it (bring people in, its
- * settings), and the way to your other offices. Nothing here leads out of the
- * office: someone with an office has no use for the demo.
+ * TinyFloor's mark at the top of the rail, and the office's menu under it:
+ * which office this is, bringing people in (the one thing most worth doing
+ * here, so it leads), settings and help, what an admin looks after, your
+ * other offices, and signing out. Nothing here leads out to the demo.
  */
 export function OfficeSwitcher({ office }: { office: Office }) {
   const t = useTranslations("shell");
-  const wide = useWide();
-  const frame = useShellFrame();
   const { others, load } = useOtherOffices(office.id);
+  const frame = useShellFrame();
 
   return (
     <Menu
       align="start"
-      within={wide ? frame : undefined}
-      width={280}
+      within={frame}
+      width={256}
+      dense
+      onOpenChange={(shown) => shown && track("menu_opened", { menu: "office" })}
       trigger={
         <button
           type="button"
-          aria-label={t("switchOffice")}
+          aria-label={`${office.name} · ${t("switchOffice")}`}
           title={office.name}
           onPointerEnter={load}
           onFocus={load}
           onPointerDown={load}
-          className="cursor-pointer rounded-[30%] outline-none transition-transform active:scale-95 focus-visible:ring-2 focus-visible:ring-ring/60"
+          className="group relative block cursor-pointer rounded-[13px] outline-none transition-transform active:scale-95 focus-visible:ring-2 focus-visible:ring-ring/60"
         >
-          <Face seed={office.id} size={40} square />
+          <Logo size={40} />
+          {/* A menu opens here: the small chevron on the mark's corner says so. */}
+          <span
+            aria-hidden
+            className="absolute -bottom-1 -end-1 flex size-[17px] items-center justify-center rounded-full bg-card text-muted-foreground shadow-[0_1px_2px_rgb(0_0_0/0.12),0_0_0_1px_var(--ui-border)] transition-colors group-hover:text-foreground group-aria-expanded:rotate-180"
+          >
+            <ChevronDown className="size-3" strokeWidth={2.4} />
+          </span>
         </button>
       }
     >
@@ -72,37 +82,68 @@ export function OfficeSwitcher({ office }: { office: Office }) {
 
 /**
  * What the office menu holds, wherever it opens: the rail's menu, or a phone's
- * own menu, where the office is a row and this opens beneath it. Every row's
- * mark sits on one centre line, so faces, icons and the plus line up.
+ * own menu, where the office is a row and this opens beneath it. Bringing
+ * people in leads; then settings and help, what an admin looks after, your
+ * other offices, and signing out. Every row's mark sits on one centre line.
  */
 export function OfficeMenu({ office, others, header = false }: { office: Office; others: OfficeSummary[]; header?: boolean }) {
   const t = useTranslations("shell");
-  const tSettings = useTranslations("office.settings");
+  const tSettings = useTranslations("settings");
+  const tOffice = useTranslations("office.settings");
+  const tHelp = useTranslations("help");
   const router = useRouter();
   const invite = useInvite();
+  const close = useCloseMenu();
+  const canInstall = useCanInstall();
+  const { signOut, isGuest } = useAuth();
+  const home = useSitePage();
+  const admin = office.role === "admin";
 
   return (
     <>
-      {header && (
-        <div className="flex items-center gap-3 px-2.5 pb-2.5 pt-2">
-          <Face seed={office.id} size={40} square />
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-[15px] font-semibold leading-snug text-foreground">{office.name}</p>
-            <p className="truncate text-[12.5px] text-muted-foreground">
-              {office.plan === "free" ? t("membersOf", { used: office.members, seats: office.seats }) : t("members", { count: office.members })}
-            </p>
-          </div>
-        </div>
-      )}
-      <PlanCard office={office} />
+      {header && <OfficeHead office={office} />}
       {invite && (
-        <MenuItem icon={<UserPlus />} onSelect={invite}>
+        <button
+          type="button"
+          onClick={() => {
+            close();
+            invite("office_menu");
+          }}
+          className="mb-1 mt-0.5 flex h-8 w-full cursor-pointer items-center justify-center gap-2 rounded-[6px] bg-foreground text-[13px] font-medium text-background outline-none transition-[background-color,transform] hover:bg-foreground/90 focus-visible:ring-2 focus-visible:ring-ring/60 active:scale-[0.99] [&_svg]:size-4"
+        >
+          <UserPlus />
           {t("invitePeople")}
+        </button>
+      )}
+      {header && (
+        <>
+          <MenuSeparator />
+          <MenuItem icon={<Settings2 />} onSelect={() => openSettings(undefined, "office_menu")}>
+            {t("settings")}
+          </MenuItem>
+        </>
+      )}
+      {admin && (
+        <MenuItem icon={<CreditCard />} onSelect={() => openSettings("plan", "office_menu")}>
+          {tSettings("sections.plan")}
         </MenuItem>
       )}
-      <MenuItem icon={<Settings2 />} onSelect={() => openSettings(router, officeSettingsPath(office.id), "office")}>
-        {tSettings("title")}
-      </MenuItem>
+      {!header && admin && (
+        <MenuItem icon={<Building2 />} onSelect={() => openSettings("office", "office_menu")}>
+          {tOffice("title")}
+        </MenuItem>
+      )}
+      {/* A phone's menu has Help of its own, under the office. */}
+      {header && (
+        <MenuItem icon={<HelpCircle />} onSelect={() => help.open("office_menu")}>
+          {tHelp("title")}
+        </MenuItem>
+      )}
+      {header && canInstall && (
+        <MenuItem icon={<MonitorDown />} onSelect={() => void install()}>
+          {t("installApp")}
+        </MenuItem>
+      )}
 
       {/* Opened beneath a row, the inset already sets it apart; a line there reads as a gap. */}
       {header && <MenuSeparator />}
@@ -110,7 +151,7 @@ export function OfficeMenu({ office, others, header = false }: { office: Office;
       {others.map((one) => (
         <MenuItem
           key={one.id}
-          icon={<Face seed={one.id} size={22} square />}
+          icon={<OfficeMark name={one.name} size={20} />}
           onSelect={() => {
             track("office_switched");
             openOfficeAhead(one.id);
@@ -129,63 +170,67 @@ export function OfficeMenu({ office, others, header = false }: { office: Office;
         </MenuItem>
       ))}
       <MenuItem
-        icon={
-          // The size of an office's mark, so a new one reads as one more office.
-          <span className="flex size-[22px] shrink-0 items-center justify-center rounded-[30%] border border-dashed border-border-strong [&_svg]:size-3.5">
-            <Plus />
-          </span>
-        }
-        onSelect={() => router.push("/create")}
+        icon={<Plus />}
+        onSelect={() => {
+          track("menu_item_picked", { item: "new_office" });
+          router.push("/create");
+        }}
       >
         {t("newOffice")}
       </MenuItem>
+      {header && (
+        <>
+          <MenuSeparator />
+          {isGuest && (
+            <MenuItem
+              icon={<UserRound />}
+              onSelect={() => {
+                track("menu_item_picked", { item: "make_account" });
+                router.push("/auth?mode=signup");
+              }}
+            >
+              {t("makeAccount")}
+            </MenuItem>
+          )}
+          <MenuItem
+            icon={<LogOut className="rtl:rotate-180" />}
+            onSelect={async () => {
+              track("signed_out", { from: "menu" });
+              await signOut();
+              window.location.assign(home);
+            }}
+          >
+            {t("signOut")}
+          </MenuItem>
+        </>
+      )}
     </>
   );
 }
 
 /**
- * The plan, for an admin where plans are sold: its name and state (the
- * trial's days, billing to add after it, or Free), a press away from the plan
- * page. Members don't see it; it isn't theirs to change.
+ * The office, at the head of its menu: its letter, its name, and its plan with
+ * what matters about it now (the trial's days, billing to add, or who's in it).
  */
-function PlanCard({ office }: { office: Office }) {
+function OfficeHead({ office }: { office: Office }) {
+  const t = useTranslations("shell");
   const tp = useTranslations("billing.page");
-  const openPlans = useOpenPlans();
-  const catalog = usePlans();
-  const close = useCloseMenu();
   // Days are counted from when the menu first rendered; a trial ends at its own pace, not by the render.
   const [now] = useState(() => Date.now());
-  if (!openPlans) return null;
-
   const trialDays = office.trialEndsAt ? Math.max(0, Math.ceil((office.trialEndsAt - now) / DAY)) : null;
   const unpaid = office.plan === "free" && !!office.trialEndedAt;
-  const pro = office.plan !== "free" || unpaid;
-  const pill = trialDays !== null ? tp("pillTrial") : unpaid ? tp("pillBilling") : null;
-  const length = catalog?.trialDays || 14;
-  const end = trialDays !== null ? tp("daysLeft", { count: trialDays }) : !pro ? tp("upgrade") : null;
-
+  const plan = office.plan !== "free" || unpaid ? PLAN_NAMES.pro : PLAN_NAMES.free;
+  const members = office.plan === "free" ? t("membersOf", { used: office.members, seats: office.seats }) : t("members", { count: office.members });
+  const state = trialDays !== null ? tp("daysLeft", { count: trialDays }) : unpaid ? tp("pillBilling") : members;
   return (
-    <button
-      type="button"
-      onClick={() => {
-        close();
-        openPlans(trialDays !== null ? "trial" : "plans");
-      }}
-      className="group mb-1 w-full cursor-pointer rounded-[12px] bg-foreground/[0.045] px-2.5 py-2.5 text-start outline-none transition-colors hover:bg-foreground/[0.07] focus-visible:bg-foreground/[0.07]"
-    >
-      <span className="flex items-center gap-2">
-        <span className="text-[13px] font-semibold text-foreground">{pro ? PLAN_NAMES.pro : PLAN_NAMES.free}</span>
-        {pill && <span className="rounded-full bg-foreground/[0.08] px-1.5 py-px text-[11px] font-medium text-foreground">{pill}</span>}
-        <span className="ms-auto flex min-w-0 items-center gap-0.5 text-[12px] text-muted-foreground">
-          {end && <span className="truncate">{end}</span>}
-          <ChevronRight className="size-3.5 shrink-0 transition-transform group-hover:translate-x-0.5 rtl:rotate-180" />
-        </span>
-      </span>
-      {trialDays !== null && (
-        <span className="mt-2 block h-1 overflow-hidden rounded-full bg-foreground/[0.08]" aria-hidden>
-          <span className="block h-full rounded-full bg-foreground" style={{ width: `${Math.min(100, Math.max(4, (1 - trialDays / length) * 100))}%` }} />
-        </span>
-      )}
-    </button>
+    <div className="flex items-center gap-2.5 px-1.5 pb-2 pt-1.5">
+      <OfficeMark name={office.name} size={32} />
+      <div className="min-w-0 flex-1">
+        <p className="truncate text-[13.5px] font-semibold leading-tight text-foreground">{office.name}</p>
+        <p className="mt-0.5 truncate text-[12px] leading-tight text-muted-foreground">
+          {plan} · <span className={cn((trialDays !== null || unpaid) && (unpaid ? "text-warn" : "text-foreground"))}>{state}</span>
+        </p>
+      </div>
+    </div>
   );
 }

@@ -1,18 +1,15 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { Headphones, HeadphoneOff, Mic, MicOff, MonitorUp, MonitorX, PhoneOff, Settings, Video } from "web-shared/components/ui/icons";
-import { Link } from "@/lib/i18n/navigation";
+import { Headphones, HeadphoneOff, Mic, MicOff, MonitorUp, MonitorX, PhoneOff, Video } from "web-shared/components/ui/icons";
 import { useAuth } from "@/contexts/AuthContext";
 import { callManager } from "@/lib/CallManager";
 import { useCall } from "@/lib/useCall";
 import { useMyNote, useMyStatus } from "@/lib/floor";
 import { NoteText } from "./StatusNote";
 import { IconButton } from "@/components/ui/IconButton";
-import { Tooltip } from "@/components/motion/tooltip";
 import { cn } from "web-shared/lib/utils";
 import { useMeetingName, useMyMeeting } from "@/components/meetings/hooks";
-import { useDockHoldsYou } from "./AppShell";
 import { YouMenu } from "./YouMenu";
 import { MusicLine } from "./Music";
 import { useMusic } from "@/lib/music";
@@ -22,8 +19,8 @@ import { AvatarOf, FacesCount } from "@/components/character/Avatar";
  * You, at the foot of every column — the way Discord keeps you in the corner.
  * While you are in a call, a band above says so and holds the call's own
  * controls; below it, always, your face and status with your microphone,
- * sound and settings to hand. Pressing yourself opens your menu, the same one
- * the rail has — which steps aside while this is on screen (useDockHoldsYou).
+ * sound to hand (settings are on the rail). Pressing yourself opens your menu, with your
+ * status and note in it.
  */
 export function PresenceDock({ place, settingsHref }: { place: string; settingsHref: string }) {
   const t = useTranslations("shell");
@@ -34,7 +31,6 @@ export function PresenceDock({ place, settingsHref }: { place: string; settingsH
   const status = useMyStatus();
   const note = useMyNote();
   const music = useMusic();
-  useDockHoldsYou();
   const { peers, meeting, micEnabled, cameraEnabled, speakerEnabled, screenStream } = useCall();
   const myMeeting = useMyMeeting();
   const nameOf = useMeetingName();
@@ -141,15 +137,6 @@ export function PresenceDock({ place, settingsHref }: { place: string; settingsH
             offIcon={<HeadphoneOff />}
             onClick={() => callManager.setSpeaker(!speakerEnabled)}
           />
-          <Tooltip content={t("settings")} side="top">
-            <Link
-              href={settingsHref}
-              aria-label={t("settings")}
-              className="flex size-9 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-foreground/[0.06] hover:text-foreground"
-            >
-              <Settings className="size-[18px]" />
-            </Link>
-          </Tooltip>
         </div>
       </div>
     </div>

@@ -8,7 +8,7 @@ import { dmChannelId } from "shared-protocol/chat";
 import { useRouter } from "@/lib/i18n/navigation";
 import { useAuth } from "@/contexts/AuthContext";
 import { api, ApiError } from "web-shared/lib/api";
-import { leftPath, lobbyPath, officeChatPath, officeSettingsPath, shareUrl } from "@/lib/links";
+import { leftPath, lobbyPath, officeChatPath, openSettings, shareUrl } from "@/lib/links";
 import { useInvite } from "./Invite";
 import { shareLink } from "@/lib/share";
 import { useFloor, useFloorStatus, useMyNote } from "@/lib/floor";
@@ -104,7 +104,7 @@ function OfficePeople() {
         <header className="flex items-center justify-between gap-4">
           <h1 className="text-[24px] font-semibold tracking-tight text-foreground">{t("title")}</h1>
           {invite && (
-            <Button size="md" onClick={invite} className="h-10 gap-2 px-4 text-[13px]">
+            <Button size="md" onClick={() => invite("people")} className="h-10 gap-2 px-4 text-[13px]">
               <UserPlus className="size-4" />
               {t("invite")}
             </Button>
@@ -225,7 +225,7 @@ function OfficePeople() {
                 role={owner ? t("owner") : t(member.role)}
                 joinedAt={member.joinedAt}
                 isMe={isMe}
-                onProfile={() => router.push(`${officeSettingsPath(office.id)}#profile`)}
+                onProfile={() => openSettings("profile", "people")}
                 onMessage={() => user && router.push(officeChatPath(office.id, dmChannelId(user.id, member.id)))}
                 onWalk={() => walkTo(member.id)}
                 menu={

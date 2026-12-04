@@ -67,7 +67,7 @@
     "signOut": "退出登录",
     "switchOffice": "切换办公室",
     "membersOf": "{used}/{seats} 名成员",
-    "switchTo": "你的其他办公室",
+    "switchTo": "其他办公室",
     "newOffice": "新建办公室",
     "reply": "回复",
     "backToFloor": "回到楼层",
@@ -108,7 +108,22 @@
     "send": "发送",
     "voiceMessage": "语音消息",
     "photos": "{count, plural, one {# 张照片} other {# 张照片}}",
-    "files": "{count, plural, one {# 个文件} other {# 个文件}}"
+    "files": "{count, plural, one {# 个文件} other {# 个文件}}",
+    "apps": {
+      "add": "添加应用",
+      "title": "应用",
+      "note": "将工具添加到侧边栏",
+      "calendar": {
+        "title": "日历",
+        "note": "你的日程，以及同事何时忙碌"
+      },
+      "addOne": "添加",
+      "added": "已添加",
+      "remove": "移除",
+      "missing": "缺少应用？",
+      "missingNote": "告诉我们你的团队在用什么",
+      "request": "提出需求"
+    }
   },
   "home": {
     "nav": {

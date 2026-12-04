@@ -7,11 +7,9 @@ import { cn } from "web-shared/lib/utils";
 import { ErrorNote } from "./ErrorNote";
 
 /**
- * A door that asks a few things one after another (docs/product.md). Every step is
- * the same height, so the big button never moves: someone can keep pressing
- * the same place, on a phone with their thumb. What a step asks sits at the
- * top; the button, and one quiet way out under it, sit at the bottom. The
- * quiet line keeps its room even when a step has nothing to put there.
+ * A door that asks a few things one after another (docs/product.md): what a
+ * step asks, then the one big button, and one quiet way out under it when
+ * the step has one.
  */
 export function DoorSteps({
   step,
@@ -40,25 +38,21 @@ export function DoorSteps({
   const tc = useTranslations("common");
   return (
     <div className={cn("flex flex-col", className)}>
-      <div className="flex h-[19rem] flex-col overflow-y-auto overflow-x-hidden overscroll-contain [scrollbar-width:thin]">
-        <div className="h-7 shrink-0">
-          {onBack && (
-            <button
-              type="button"
-              onClick={onBack}
-              className="-ms-1 inline-flex h-7 cursor-pointer items-center gap-1 rounded-full px-1 text-[12.5px] text-muted-foreground transition-colors hover:text-foreground"
-            >
-              <ArrowLeft className="size-3.5 rtl:rotate-180" />
-              {backLabel ?? tc("back")}
-            </button>
-          )}
-        </div>
-        <div key={step} className="entry-step flex-1" data-back={back}>
-          {children}
-        </div>
+      {onBack && (
+        <button
+          type="button"
+          onClick={onBack}
+          className="-ms-1 mb-3 inline-flex h-7 w-fit cursor-pointer items-center gap-1 rounded-full px-1 text-[12.5px] text-muted-foreground transition-colors hover:text-foreground"
+        >
+          <ArrowLeft className="size-3.5 rtl:rotate-180" />
+          {backLabel ?? tc("back")}
+        </button>
+      )}
+      <div key={step} className="entry-step" data-back={back}>
+        {children}
       </div>
-      <div className="pt-4">{action}</div>
-      <div className="flex h-11 items-end justify-center text-center">{secondary}</div>
+      <div className="pt-5">{action}</div>
+      {secondary && <div className="mt-2 flex min-h-9 items-center justify-center text-center">{secondary}</div>}
     </div>
   );
 }
@@ -66,8 +60,8 @@ export function DoorSteps({
 /** What a step asks, in the door's own words: a question and a line under it. */
 export function StepTitle({ title, body }: { title: ReactNode; body?: ReactNode }) {
   return (
-    <div className="mb-4">
-      <h2 className="text-[18px] font-semibold leading-snug tracking-[-0.01em] text-foreground">{title}</h2>
+    <div className="mb-5 text-center">
+      <h2 className="text-[17px] font-semibold leading-snug tracking-[-0.01em] text-foreground">{title}</h2>
       {body && <p className="mt-1 text-[13.5px] leading-relaxed text-muted-foreground">{body}</p>}
     </div>
   );

@@ -67,7 +67,7 @@
     "signOut": "התנתקות",
     "switchOffice": "החלפת משרד",
     "membersOf": "{used} מתוך {seats} חברים",
-    "switchTo": "המשרדים האחרים שלך",
+    "switchTo": "משרדים אחרים",
     "newOffice": "משרד חדש",
     "reply": "תגובה",
     "backToFloor": "חזרה לקומה",
@@ -108,7 +108,22 @@
     "send": "שליחה",
     "voiceMessage": "הודעה קולית",
     "photos": "{count, plural, one {תמונה} other {# תמונות}}",
-    "files": "{count, plural, one {קובץ} other {# קבצים}}"
+    "files": "{count, plural, one {קובץ} other {# קבצים}}",
+    "apps": {
+      "add": "הוספת אפליקציות",
+      "title": "אפליקציות",
+      "note": "הוסיפו כלים לסרגל הצד",
+      "calendar": {
+        "title": "יומן",
+        "note": "השבוע שלך ומתי עמיתים עסוקים"
+      },
+      "addOne": "הוספה",
+      "added": "נוסף",
+      "remove": "הסרה",
+      "missing": "חסרה אפליקציה?",
+      "missingNote": "ספרו לנו במה הצוות שלכם משתמש",
+      "request": "בקשה"
+    }
   },
   "home": {
     "nav": {

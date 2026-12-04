@@ -4,7 +4,8 @@ import { RailIcons } from "@/components/app/railIcons";
 import { useEffect, useMemo, useState } from "react";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { Hash, ImagePlus, LogOut, MessagesSquare, Mic, Plus, Users } from "web-shared/components/ui/icons";
+import { Hash, ImagePlus, LogOut, MessagesSquare, Mic, MonitorDown, Plus, Users } from "web-shared/components/ui/icons";
+import { install, useCanInstall } from "@/lib/install";
 import { useRouter } from "@/lib/i18n/navigation";
 import { api, type RoomTicket, type SessionUser } from "web-shared/lib/api";
 import {
@@ -19,12 +20,11 @@ import {
 } from "@/lib/links";
 import { chat } from "@/lib/ChatSocket";
 import { useChat } from "@/lib/useChat";
-import { useHelp } from "@/lib/help";
 import { clearFloor, useFloor } from "@/lib/floor";
 import { clearMeetings, usePeopleInMeetings } from "@/lib/meetings";
 import { RoomView } from "@/components/room/RoomView";
 import { Menu, MenuItem, MenuSeparator } from "@/components/ui/Menu";
-import { Dialog } from "@/components/ui/Dialog";
+import { Modal } from "@/components/ui/Modal";
 import { ActionLink } from "@/components/ui/Action";
 import { useWide } from "@/lib/hooks/use-wide";
 import { AppShell, Logo, useShellFrame } from "./AppShell";
@@ -34,6 +34,7 @@ import { FloorTyping } from "@/components/room/FloorTyping";
 import { DemoPrompts } from "./DemoPrompts";
 import { PlaceProvider, type OfficeFeature, type Place } from "./place";
 import { useAppUpdates } from "@/lib/updates";
+import { track } from "web-shared/lib/analytics";
 
 /**
  * Inside the lobby, past its door (LobbyShell): the same shell an office has
@@ -58,7 +59,6 @@ export default function LobbyInside({
   const [asked, setAsked] = useState<OfficeFeature | null>(null);
   const { unread } = useChat();
   // The ticket with the TinyFloor team lives in Chat, so what's new in it counts there too.
-  const helpUnread = useHelp().ticket?.unread ?? 0;
   const everyone = useFloor();
   const inMeetings = usePeopleInMeetings();
 
@@ -83,7 +83,6 @@ export default function LobbyInside({
   const onChat = on(lobbyChatPath());
   const onPeople = on(lobbyPeoplePath);
   const onMeetings = on(lobbyMeetingsPath);
-  const onSettings = on(lobbySettingsPath);
   const onOffice = on(lobbyOfficePath);
 
   const place: Place = {
@@ -100,7 +99,10 @@ export default function LobbyInside({
       meetings: lobbyMeetingsPath,
       yourOffice: lobbyOfficePath,
     },
-    officesOnly: setAsked,
+    officesOnly: (feature: OfficeFeature) => {
+      track("office_feature_gated", { feature });
+      setAsked(feature);
+    },
   };
 
   // Out of the demo office is the site's home page, for guests and accounts alike: most come from it, and the rest should see it.
@@ -116,9 +118,9 @@ export default function LobbyInside({
             href: lobbyPath,
             label: ts("floor"),
             icon: RailIcons.floor,
-            active: !onChat && !onPeople && !onMeetings && !onSettings && !onOffice,
+            active: !onChat && !onPeople && !onMeetings && !onOffice,
           },
-          { key: "chat", href: lobbyChatPath(), label: ts("chat"), icon: RailIcons.chat, active: onChat, badge: unread + helpUnread },
+          { key: "chat", href: lobbyChatPath(), label: ts("chat"), icon: RailIcons.chat, active: onChat, badge: unread },
           {
             key: "meetings",
             href: lobbyMeetingsPath,
@@ -131,7 +133,7 @@ export default function LobbyInside({
           { key: "people", href: lobbyPeoplePath, label: ts("people"), icon: RailIcons.people, active: onPeople },
           { key: "office", href: lobbyOfficePath, label: ts("yourOffice"), icon: RailIcons.office, active: onOffice, dot: !onOffice },
         ]}
-        settings={{ key: "settings", href: lobbySettingsPath, label: ts("settings"), icon: RailIcons.settings, active: onSettings }}
+        settings={{ label: ts("settings"), icon: RailIcons.settings }}
         leave={leave}
         you={<YouMenu settingsHref={lobbySettingsPath} leave={leave} />}
         floor={
@@ -159,6 +161,7 @@ export default function LobbyInside({
         feature={asked}
         onClose={() => setAsked(null)}
         onGo={() => {
+          track("office_feature_gate_clicked", { feature: asked });
           setAsked(null);
           router.push(lobbyOfficePath);
         }}
@@ -181,26 +184,27 @@ function OfficesOnly({ feature, onClose, onGo }: { feature: OfficeFeature | null
   const tc = useTranslations("common");
   const shown = feature ?? "channels";
   return (
-    <Dialog open={!!feature} onClose={onClose} title={t(`${shown}.title`)} description={t(`${shown}.body`)} closeLabel={tc("close")}>
-      <div className="flex items-center gap-3 rounded-2xl bg-muted p-3">
-        <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-card text-foreground shadow-[0_1px_2px_rgb(0_0_0/0.06)]">
+    <Modal open={!!feature} onClose={onClose} label={t(`${shown}.title`)} closeLabel={tc("close")} closeButton={false} className="sm:max-w-[24rem]">
+      <div className="p-6">
+        <span aria-hidden className="flex size-11 items-center justify-center rounded-[12px] bg-foreground/[0.06] text-foreground">
           {FEATURE_ICON[shown]}
         </span>
-        <p className="text-[13px] leading-relaxed text-muted-foreground">{t("free")}</p>
+        <h2 className="mt-4 text-[17px] font-semibold tracking-tight text-foreground">{t(`${shown}.title`)}</h2>
+        <p className="mt-1.5 text-[13.5px] leading-relaxed text-muted-foreground">{t(`${shown}.body`)}</p>
+        <div className="mt-6 flex flex-col gap-2 sm:flex-row-reverse">
+          <span className="sm:flex-1" onClickCapture={onGo}>
+            <ActionLink href={lobbyOfficePath}>{t("go")}</ActionLink>
+          </span>
+          <button
+            type="button"
+            onClick={onClose}
+            className="h-11 cursor-pointer rounded-full px-5 text-[14px] font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+          >
+            {t("notNow")}
+          </button>
+        </div>
       </div>
-      <div className="mt-4 flex flex-col gap-2 pb-3 sm:flex-row-reverse">
-        <span className="sm:flex-1" onClickCapture={onGo}>
-          <ActionLink href={lobbyOfficePath}>{t("go")}</ActionLink>
-        </span>
-        <button
-          type="button"
-          onClick={onClose}
-          className="h-11 cursor-pointer rounded-full px-5 text-[14px] font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-        >
-          {t("notNow")}
-        </button>
-      </div>
-    </Dialog>
+    </Modal>
   );
 }
 
@@ -212,6 +216,7 @@ function LobbyMark() {
   const home = useSitePage();
   const wide = useWide();
   const frame = useShellFrame();
+  const canInstall = useCanInstall();
   return (
     <Menu
       align="start"
@@ -225,7 +230,7 @@ function LobbyMark() {
     >
       <a
         href={home}
-        className="flex cursor-pointer items-center gap-3 rounded-[10px] px-2.5 py-1.5 outline-none transition-colors hover:bg-muted focus-visible:bg-muted"
+        className="flex cursor-pointer items-center gap-3 rounded-[6px] px-2 py-1.5 outline-none transition-colors hover:bg-muted focus-visible:bg-muted"
       >
         <Logo size={36} />
         <div className="min-w-0">
@@ -237,6 +242,11 @@ function LobbyMark() {
       <MenuItem icon={<Plus />} onSelect={() => router.push(lobbyOfficePath)}>
         {ts("yourOffice")}
       </MenuItem>
+      {canInstall && (
+        <MenuItem icon={<MonitorDown />} onSelect={() => void install()}>
+          {ts("installApp")}
+        </MenuItem>
+      )}
       <MenuSeparator />
       <MenuItem icon={<LogOut className="rtl:rotate-180" />} onSelect={() => goTo(router, home)}>
         {ts("leaveLobby")}

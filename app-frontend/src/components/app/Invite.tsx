@@ -21,10 +21,13 @@ import { useOfficeMaybe } from "./OfficeShell";
  * address, the phone's share sheet. An office with no room says so instead,
  * with the way to more.
  */
-const Context = createContext<(() => void) | null>(null);
+/** Where the invite dialog was opened from, for invite_opened. */
+export type InviteFrom = "office_menu" | "people" | "meetings" | "dock";
+
+const Context = createContext<((from: InviteFrom) => void) | null>(null);
 
 /** Opens the invite dialog; null outside an office, and for members where only admins invite. */
-export function useInvite(): (() => void) | null {
+export function useInvite(): ((from: InviteFrom) => void) | null {
   return useContext(Context);
 }
 
@@ -32,9 +35,9 @@ export function InviteProvider({ children }: { children: ReactNode }) {
   const context = useOfficeMaybe();
   const [open, setOpen] = useState(false);
   // Opened, against invite_sent: whether the dialog brings the team or loses them.
-  const show = useCallback(() => {
+  const show = useCallback((from: InviteFrom) => {
     setOpen(true);
-    track("invite_opened");
+    track("invite_opened", { from });
     did("invite");
   }, []);
   // Every way to invite (the office menu, People, the chip on an empty floor) goes through here.

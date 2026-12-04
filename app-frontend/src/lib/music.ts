@@ -4,7 +4,7 @@ import { useSyncExternalStore } from "react";
 import { SPOTIFY_REFRESH_MS, spotifyLink, spotifyUri, type SpotifyShare } from "shared-protocol/spotify";
 import { api } from "web-shared/lib/api";
 import { track } from "web-shared/lib/analytics";
-import { begin, end } from "./usage";
+import { begin, end, tally } from "./usage";
 import { follow, startFollowing } from "./musicFollow";
 import { forgetPerson } from "@/lib/people";
 
@@ -320,6 +320,7 @@ function showListSong(index: number, named?: string) {
  * when there's no one new.
  */
 export async function nextMusic() {
+  tally("music", "skips");
   // A list in Spotify's player: to the end of this song, and it goes on to the next itself;
   // pressed before the song has started, as soon as its length is known.
   if (list) {
@@ -347,6 +348,7 @@ export async function nextMusic() {
 
 /** One song from a list: its name now, its own cover once Spotify gives it. */
 function playSong(song: MusicItem, from: string | null) {
+  tally("music", "songs");
   void load({ ...song, image: song.image ?? queueCover }, from);
   if (song.image) return;
   void api.lookUpSpotify(song.url).then(
@@ -397,17 +399,19 @@ function whenShown(): Promise<void> {
 }
 
 export function toggleMusic() {
+  tally("music", now.playing ? "pauses" : "resumes");
   controller?.togglePlay();
 }
 
 export function seekMusic(ms: number) {
+  tally("music", "seeks");
   controller?.seek(ms / 1000);
   time = { ...time, position: ms };
   changed();
 }
 
 export function stopMusic() {
-  end("music");
+  end("music", { stopped: true });
   playWhenReady = false;
   picks++;
   queue = [];

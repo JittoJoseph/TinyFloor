@@ -6,7 +6,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { FLOOR_ARRIVED_EVENT } from "@/lib/floor";
 import { track } from "web-shared/lib/analytics";
 import { Modal } from "@/components/ui/Modal";
-import { Face } from "web-shared/components/ui/Face";
+import { OfficeMark } from "./OfficeMark";
 import { Button } from "@/components/motion/button/base";
 import { useOffice } from "./OfficeShell";
 import { AvatarStack, FacesCount } from "@/components/character/Avatar";
@@ -83,7 +83,7 @@ export function WelcomeNote() {
   return (
     <Modal open onClose={close} label={t("title", { office: office.name })} closeLabel={t("close")}>
       <div className="px-6 pb-6 pt-7 pe-14">
-        <Face seed={office.id} size={44} square />
+        <OfficeMark name={office.name} size={44} />
         <h2 className="mt-4 text-[19px] font-semibold tracking-tight text-foreground">{t("title", { office: office.name })}</h2>
         <p className="mt-2 text-[14px] leading-relaxed text-muted-foreground">{t("body")}</p>
         {team.length > 0 && (

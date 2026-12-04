@@ -15,7 +15,9 @@ import { MicMutedHint } from "@/components/meetings/MicMutedHint";
 import { boards } from "@/lib/boards";
 import { useBoardActivity } from "@/board/BoardActivity";
 import { cn } from "web-shared/lib/utils";
-import { YouKey, YouPanel } from "@/components/room/DockYou";
+import { MusicKey, YouKey, YouPanel } from "@/components/room/DockYou";
+import { MusicPanel } from "@/components/app/Music";
+import { track } from "web-shared/lib/analytics";
 import { DemoPanel, HereKey, HerePanel } from "@/components/room/DockHere";
 import { findDeskToDecorate, useDecorate } from "@/lib/decorate";
 
@@ -34,8 +36,8 @@ const FALL: Transition = { duration: 0.2, ease: [0.4, 0, 0.2, 1] };
 const STEP = 0.14;
 const KEY_IN: Transition = { type: "spring", stiffness: 600, damping: 36 };
 
-type Panel = "you" | "here";
-const PANELS: Panel[] = ["you", "here"];
+type Panel = "you" | "music" | "here";
+const PANELS: Panel[] = ["you", "music", "here"];
 
 /** The dock's corners: at rest, and open into a panel. */
 const RADIUS = 16;
@@ -128,7 +130,10 @@ export default function ControlBar({
   const keys = useSize(keysRef);
   const content = useSize(contentRef, held);
   const openWidth = Math.max(OPEN_WIDTH, keys.width);
-  const toggle = (which: Panel) => setPanel((now) => (now === which ? null : which));
+  const toggle = (which: Panel) => {
+    if (panel !== which) track("dock_panel_opened", { panel: which });
+    setPanel((now) => (now === which ? null : which));
+  };
   const done = useCallback(() => setPanel(null), []);
   // Opening from a closed dock, it rises once it has widened; going from one panel to the other, or a
   // panel changing its height (a note's choices opening), it moves at once.
@@ -248,6 +253,7 @@ export default function ControlBar({
     items.push(["mic", mic]);
     items.push(["divider-floor", <Divider key="divider-floor" />]);
     items.push(["desk", <BackToDesk key="desk" />]);
+    items.push(["music", <MusicKey key="music" open={shown === "music"} onToggle={() => toggle("music")} />]);
     items.push(["here", <HereKey key="here" userId={userId} open={shown === "here"} onToggle={() => toggle("here")} label={demo ? tShell("yourOffice") : undefined} icon={demo ? <Office className="size-[18px]" /> : undefined} />]);
     if (inviteShown && onInvite)
       items.push([
@@ -325,6 +331,8 @@ export default function ControlBar({
                   >
                     {which === "you" ? (
                       <YouPanel onDone={done} />
+                    ) : which === "music" ? (
+                      <MusicPanel />
                     ) : demo ? (
                       <DemoPanel onDone={done} />
                     ) : (

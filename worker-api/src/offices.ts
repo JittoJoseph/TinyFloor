@@ -201,12 +201,19 @@ export function officeRoutes(router: Router): void {
       if (await endTrials(env, invite.office_id)) invite = await findInvite(env, params.token);
       const used = await seatsUsed(env, invite.office_id);
       const full = used >= invite.seats;
+      // A few of the people already in it, as their characters only (no names): the door shows who you'd be joining.
+      const { results: team } = await env.DB.prepare(
+        "SELECT u.id, u.character FROM memberships m JOIN users u ON u.id = m.user_id WHERE m.office_id = ? ORDER BY m.joined_at LIMIT 5",
+      )
+        .bind(invite.office_id)
+        .all<{ id: string; character: string }>();
       return json({
         invite: {
           // The office's id seeds its mark, so the door shows the mark the office has inside.
           officeId: invite.office_id,
           officeName: invite.office_name,
           members: used,
+          team,
           role: invite.role,
           full,
         },

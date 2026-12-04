@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
-import { Users } from "web-shared/components/ui/icons";
 import { useRouter } from "@/lib/i18n/navigation";
 import { useAuth } from "@/contexts/AuthContext";
 import { api } from "web-shared/lib/api";
@@ -10,12 +9,13 @@ import { anyCharacter, character as cleanCharacter, saveIdentity } from "@/lib/i
 import { homePath, invitePath, officePath } from "@/lib/links";
 import { openOfficeAhead } from "@/lib/officeAhead";
 import { warmFloor } from "@/lib/floorWarmup";
-import { EntryDetail, EntryHeader, EntryShell } from "@/components/entry/EntryShell";
-import { OfficeMark, YouSummary } from "@/components/entry/DoorParts";
+import { EntryHeader, EntryShell, entryCard } from "@/components/entry/EntryShell";
+import { OfficeMark } from "@/components/app/OfficeMark";
+import { Avatar, AvatarRow } from "web-shared/components/Avatar";
 import { EntryProblem } from "@/components/entry/EntryProblem";
 import { ActionButton, ActionLink } from "@/components/ui/Action";
-import { CharacterQuestion, NameQuestion } from "@/components/entry/IdentitySteps";
-import { DoorSteps, QuietChoice, StepDots, StepError, StepTitle } from "@/components/entry/DoorSteps";
+import { NameField, PersonaStage } from "@/components/entry/PersonaStage";
+import { QuietChoice, StepError } from "@/components/entry/DoorSteps";
 import { GoogleButton, googleAvailable } from "web-shared/components/auth/GoogleButton";
 import { Agree } from "@/components/legal/Agree";
 import { useErrorMessage } from "@/lib/useErrorMessage";
@@ -26,30 +26,30 @@ export interface InvitePreview {
   officeId: string;
   officeName: string;
   members: number;
+  /** A few of the people in it, as their characters. */
+  team?: { id: string; character: string }[];
   role: string;
   full?: boolean;
 }
 
-type Step = "account" | "name" | "character" | "join";
+type Step = "account" | "you" | "join";
 
 /**
  * An office's invite link (docs/product.md). An account first, with Google if they
- * like; then, for someone new, their name and their character, one at a time;
- * and then they are in: the office is joined and waiting on their dashboard.
+ * like; then, for someone new, who they'll be on the floor and their name,
+ * together; and then they are in, on the floor.
  * Someone who already has an account and a character joins with one press.
  */
 export function InviteEntry({ token, initialPreview }: { token: string; initialPreview: InvitePreview | null }) {
   const t = useTranslations("office.invite");
   const tc = useTranslations("common");
-  const tEntry = useTranslations("entry");
   const tAuth = useTranslations("auth");
+  const tEntry = useTranslations("entry");
   const router = useRouter();
   const explain = useErrorMessage();
   const { user, isLoading, updateProfile, signInWithGoogle, signOut } = useAuth();
   const [invite, setInvite] = useState(initialPreview);
   const [state, setState] = useState<"loading" | "ready" | "invalid">(initialPreview ? "ready" : "loading");
-  const [identity, setIdentity] = useState<"name" | "character">("name");
-  const [wentBack, setWentBack] = useState(false);
   const [typedName, setTypedName] = useState<string | null>(null);
   const [pickedCharacter, setPickedCharacter] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -84,7 +84,7 @@ export function InviteEntry({ token, initialPreview }: { token: string; initialP
 
   const account = !!user && !user.guest;
   const introduced = account && user.introduced !== false;
-  const step: Step = !account ? "account" : introduced ? "join" : identity;
+  const step: Step = !account ? "account" : introduced ? "join" : "you";
   // Google's name to confirm, for a Google account; an email sign-up types it.
   const suggested = user?.google ? user.displayName : "";
   const name = (typedName ?? suggested).trim();
@@ -95,8 +95,8 @@ export function InviteEntry({ token, initialPreview }: { token: string; initialP
   useEffect(() => {
     if (seen.current || isLoading || state !== "ready") return;
     seen.current = true;
-    track("door_viewed", { door: "invite", step });
-  }, [isLoading, state, step]);
+    track("door_viewed", { door: "invite", step, full: !!invite?.full, team: invite?.team?.length ?? 0 });
+  }, [isLoading, state, step, invite]);
 
   /** Into the office, then home, where it is waiting with a way to walk in. */
   const join = async () => {
@@ -137,8 +137,8 @@ export function InviteEntry({ token, initialPreview }: { token: string; initialP
 
   if (state === "loading" || isLoading) {
     return (
-      <EntryShell header={<DoorHeaderSkeleton />}>
-        <DoorSkeleton />
+      <EntryShell backHref={homePath}>
+        <InviteSkeleton />
       </EntryShell>
     );
   }
@@ -156,146 +156,133 @@ export function InviteEntry({ token, initialPreview }: { token: string; initialP
 
   const here = invitePath(token);
   const emailHref = `/auth?${new URLSearchParams({ mode: "signup", redirect: here })}`;
-  // The dots count what is left for this person: new people have three steps, others one.
-  const steps: Step[] = account && introduced ? ["join"] : ["account", "name", "character"];
   const full = !!invite.full;
-
-  const back = () => {
-    setWentBack(true);
-    setIdentity("name");
-  };
+  const team = invite.team ?? [];
 
   return (
     <EntryShell
       backHref={homePath}
       header={
+        // The invitation: whose office, and the people already in it.
         <EntryHeader
-          mark={<OfficeMark officeId={invite.officeId} />}
-          eyebrow={t("eyebrow")}
+          mark={<OfficeMark name={invite.officeName} size={56} />}
           title={invite.officeName}
-          action={steps.length > 1 ? <StepDots at={steps.indexOf(step)} of={steps.length} /> : undefined}
-          detail={
-            invite.members > 0 && (
-              <EntryDetail
-                lead={
-                  <span className="flex size-[22px] items-center justify-center rounded-full bg-muted text-muted-foreground">
-                    <Users className="size-3" />
-                  </span>
-                }
-              >
-                {t("members", { count: invite.members })}
-              </EntryDetail>
-            )
-          }
+          subtitle={step === "you" ? tEntry("introBody") : t("invited")}
+          detail={step !== "you" && team.length > 0 ? <AvatarRow people={team} size={32} max={5} ring="var(--ui-card)" /> : undefined}
         />
       }
+      below={step === "account" ? <Agree className="mt-5 px-4" /> : undefined}
     >
       <form
         onSubmit={(event) => {
           event.preventDefault();
           if (full) return;
-          setWentBack(false);
-          if (step === "name" && name) {
+          if (step === "you" && name) {
             track("door_name_entered", { door: "invite", name: typedName === null && suggested ? "suggested" : "typed" });
-            setIdentity("character");
-          }
-          else if (step === "character" || step === "join") void join();
+            void join();
+          } else if (step === "join") void join();
         }}
       >
-        <DoorSteps
-          step={step}
-          back={wentBack}
-          onBack={step === "character" ? back : undefined}
-          action={
-            step === "account" ? (
-              googleAvailable ? (
+        <div key={step} className="entry-step">
+          {/* A full office says so first, before anything asks for an account or a name. */}
+          {full && (
+            <div className="mb-5 [&>div]:mt-0">
+              <StepError>{t("fullBody")}</StepError>
+            </div>
+          )}
+          {step === "account" && (
+            <div className="flex flex-col items-center">
+              {googleAvailable ? (
                 <GoogleButton label={tAuth("continueWithGoogle")} busy={googling} onCode={withGoogle} onError={() => setError(tAuth("errors.google_failed"))} />
               ) : (
                 <ActionLink href={emailHref}>{t("createAccount")}</ActionLink>
-              )
-            ) : (
-              <ActionButton type="submit" disabled={full || (step === "name" && !name)} busy={busy} busyLabel={t("joining")} shine>
-                {step === "name" ? tEntry("continue") : t("join", { office: invite.officeName })}
-              </ActionButton>
-            )
-          }
-          secondary={
-            step === "account" ? (
-              googleAvailable ? (
-                <QuietChoice href={emailHref}>{t("useEmail")}</QuietChoice>
-              ) : (
-                <QuietChoice href={`/auth?${new URLSearchParams({ redirect: here })}`}>{t("signIn")}</QuietChoice>
-              )
-            ) : null
-          }
-        >
-          {step === "account" && (
+              )}
+              <div className="mt-2">
+                {googleAvailable ? (
+                  <QuietChoice href={emailHref}>{t("useEmail")}</QuietChoice>
+                ) : (
+                  <QuietChoice href={`/auth?${new URLSearchParams({ redirect: here })}`}>{t("signIn")}</QuietChoice>
+                )}
+              </div>
+            </div>
+          )}
+
+          {step === "you" && (
             <>
-              <StepTitle title={t("accountTitle")} body={t("accountBody")} />
-              <ul className="space-y-2.5 text-[13.5px] text-muted-foreground">
-                {(["perkFloor", "perkTalk", "perkChat"] as const).map((key) => (
-                  <li key={key} className="flex items-start gap-2.5">
-                    <span className="mt-[7px] size-1.5 shrink-0 rounded-full bg-foreground/30" />
-                    {t(key)}
-                  </li>
-                ))}
-              </ul>
-              <Agree className="mt-5 text-[12px]" />
+              <PersonaStage character={character} onCharacter={setPickedCharacter} />
+              <NameField className="mt-4" value={typedName ?? suggested} onChange={setTypedName} autoFocus={!suggested} />
             </>
           )}
-          {step === "name" && <NameQuestion name={typedName ?? suggested} onName={setTypedName} />}
-          {step === "character" && <CharacterQuestion character={character} onCharacter={setPickedCharacter} />}
+
           {step === "join" && user && (
-            <>
-              <StepTitle title={full ? t("fullTitle") : t("joinTitle")} body={full ? t("fullBody") : t("joinBody")} />
-              <YouSummary name={user.displayName} character={character} />
-              <p className="mt-3 text-[12.5px] text-muted-foreground">
-                <span data-ph-mask>{t("joiningAs", { email: user.email ?? user.displayName })}</span>{" "}
-                {/* Another account: signed out, and back here once signed in as them. */}
-                <button
-                  type="button"
-                  onClick={async () => {
-                    await signOut();
-                    router.replace(`/auth?${new URLSearchParams({ redirect: here })}`);
-                  }}
-                  className="cursor-pointer underline-offset-2 hover:text-foreground hover:underline"
-                >
-                  {t("change")}
-                </button>
-              </p>
-            </>
+            <div className="squircle flex items-center gap-3 rounded-[22px] bg-foreground/[0.04] py-2 pe-4 ps-2">
+              <Avatar id={user.id} character={character} size={44} />
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-[14px] font-medium text-foreground">{user.displayName}</p>
+                <p data-ph-mask className="truncate text-[12.5px] text-muted-foreground">
+                  {user.email ?? t("joiningAs", { email: user.displayName })}
+                </p>
+              </div>
+              {/* Another account: signed out, and back here once signed in as them. */}
+              <button
+                type="button"
+                onClick={async () => {
+                  await signOut();
+                  router.replace(`/auth?${new URLSearchParams({ redirect: here })}`);
+                }}
+                className="shrink-0 cursor-pointer text-[12.5px] font-medium text-muted-foreground transition-colors hover:text-foreground"
+              >
+                {t("change")}
+              </button>
+            </div>
           )}
-          {full && step !== "join" && step !== "account" && <StepError>{t("fullBody")}</StepError>}
+
           {error && <StepError>{error}</StepError>}
-        </DoorSteps>
+
+          {step !== "account" && (
+            <ActionButton type="submit" className="mt-5" disabled={full || (step === "you" && !name)} busy={busy} busyLabel={t("joining")} shine>
+              {t("join", { office: invite.officeName })}
+            </ActionButton>
+          )}
+        </div>
       </form>
     </EntryShell>
+  );
+}
+
+/** The invitation's shape while it looks itself up. */
+function InviteSkeleton() {
+  return (
+    <div aria-hidden className={entryCard}>
+      <div className="flex flex-col items-center">
+        <span className="squircle size-14 animate-pulse rounded-[18px] bg-foreground/[0.07]" />
+        <span className="mt-5 block h-6 w-44 animate-pulse rounded-full bg-foreground/[0.07]" />
+        <span className="mt-3 block h-3.5 w-56 animate-pulse rounded-full bg-foreground/[0.06]" />
+      </div>
+      <div className="-mx-6 my-6 h-px bg-border sm:-mx-7" />
+      <span className="block h-11 w-full animate-pulse rounded-full bg-foreground/[0.06]" />
+    </div>
   );
 }
 
 /** The door's own shape while it looks itself up: the place, on the bezel. */
 export function DoorHeaderSkeleton() {
   return (
-    <div aria-hidden>
-      <div className="flex items-center gap-3.5">
-        <span className="size-12 animate-pulse rounded-[30%] bg-foreground/[0.08]" />
-        <span className="flex-1 space-y-2">
-          <span className="block h-3 w-24 animate-pulse rounded-full bg-foreground/[0.08]" />
-          <span className="block h-5 w-40 animate-pulse rounded-full bg-foreground/[0.08]" />
-        </span>
-      </div>
-      <span className="mt-4 block h-3.5 w-3/4 animate-pulse rounded-full bg-foreground/[0.08]" />
+    <div aria-hidden className="flex flex-col items-center">
+      <span className="squircle size-14 animate-pulse rounded-[18px] bg-foreground/[0.08]" />
+      <span className="mt-5 block h-6 w-40 animate-pulse rounded-full bg-foreground/[0.08]" />
+      <span className="mt-3 block h-3.5 w-56 animate-pulse rounded-full bg-foreground/[0.07]" />
     </div>
   );
 }
 
-/** And what it will ask, in the panel. */
+/** And what it will ask. */
 export function DoorSkeleton() {
   return (
     <div aria-hidden>
       <span className="block h-3 w-20 animate-pulse rounded-full bg-foreground/[0.07]" />
-      <span className="mt-2 block h-12 w-full rounded-full bg-rail" />
-      <span className="mt-4 block h-11 w-full animate-pulse rounded-full bg-foreground/[0.07]" />
+      <span className="squircle mt-2 block h-11 w-full animate-pulse rounded-[14px] bg-foreground/[0.06]" />
+      <span className="mt-5 block h-11 w-full animate-pulse rounded-full bg-foreground/[0.07]" />
     </div>
   );
 }

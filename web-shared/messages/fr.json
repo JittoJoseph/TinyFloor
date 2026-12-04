@@ -67,7 +67,7 @@
     "signOut": "Se déconnecter",
     "switchOffice": "Changer de bureau",
     "membersOf": "{used} membres sur {seats}",
-    "switchTo": "Vos autres bureaux",
+    "switchTo": "Autres bureaux",
     "newOffice": "Nouveau bureau",
     "reply": "Répondre",
     "backToFloor": "Retour sur l'étage",
@@ -108,7 +108,22 @@
     "send": "Envoyer",
     "voiceMessage": "Message vocal",
     "photos": "{count, plural, one {Photo} other {# photos}}",
-    "files": "{count, plural, one {Fichier} other {# fichiers}}"
+    "files": "{count, plural, one {Fichier} other {# fichiers}}",
+    "apps": {
+      "add": "Ajouter des apps",
+      "title": "Apps",
+      "note": "Ajoutez des outils à votre barre latérale",
+      "calendar": {
+        "title": "Agenda",
+        "note": "Votre semaine et quand vos collègues sont occupés"
+      },
+      "addOne": "Ajouter",
+      "added": "Ajoutée",
+      "remove": "Retirer",
+      "missing": "Une app manque ?",
+      "missingNote": "Dites-nous ce que votre équipe utilise",
+      "request": "Demander"
+    }
   },
   "home": {
     "nav": {

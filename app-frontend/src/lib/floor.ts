@@ -75,10 +75,13 @@ export const WAVED_AT_YOU_EVENT = "wavedAtYou";
 /** Asks the floor to wave at someone (see GameScene). */
 export const WAVE_EVENT = "waveAt";
 
-export function waveAt(id: string) {
+/** Where a wave or a poke was sent from, for wave_sent and poke_sent. */
+export type GestureFrom = "floor" | "chat" | "nudge" | "pop_out";
+
+export function waveAt(id: string, from: GestureFrom) {
   stepAside(id, WAVE_ASIDE_MS);
   window.dispatchEvent(new CustomEvent(WAVE_EVENT, { detail: { id } }));
-  track("wave_sent");
+  track("wave_sent", { from });
   did("hello");
 }
 
@@ -87,10 +90,10 @@ export const POKED_YOU_EVENT = "pokedYou";
 /** Asks the floor to poke someone (see GameScene). */
 export const POKE_EVENT = "pokeAt";
 
-export function pokeAt(id: string) {
+export function pokeAt(id: string, from: GestureFrom) {
   stepAside(id);
   window.dispatchEvent(new CustomEvent(POKE_EVENT, { detail: { id } }));
-  track("poke_sent");
+  track("poke_sent", { from });
   did("hello");
 }
 

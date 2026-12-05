@@ -1,6 +1,6 @@
 {
   "landing": {
-    "description": "Virtuaalitoimisto etätiimeille selaimessa. Jokaisella on työpöytä samassa kerroksessa: näe kuka on paikalla, kävele luo ja soita kollegalle, tapaa kokoushuoneessa ja chattaa sen vieressä.",
+    "description": "Virtuaalitoimisto keskittyville etätiimeille. Jokaisella on työpiste samassa kerroksessa: näe kuka on vapaana, puhu kollegalle yhdellä klikkauksella, tapaa neuvotteluhuoneessa ja pidä päätökset tiimin chatissa.",
     "features": [
       "Ääni- ja videopuhelut kollegan kanssa",
       "Näytön jako puheluissa ja kokouksissa",
@@ -15,11 +15,15 @@
     "items": [
       {
         "q": "Mikä TinyFloor on?",
-        "a": "TinyFloor on virtuaalitoimisto, jossa liikut kävellen. Tiimisi näkyy pikselitaidehahmoina yhteisessä 2D-kerroksessa, ja puhelu alkaa, kun asetut jonkun viereen, eikä silloin, kun napsautat palaverilinkkiä."
+        "a": "TinyFloor on virtuaalitoimisto keskittyville etätiimeille. Jokaisella on työpiste yhteisessä kerroksessa, joten näet kuka on vapaana, puhut kollegalle yhdellä klikkauksella puhelun sopimisen sijaan, tapaat neuvotteluhuoneessa ja pidät päätökset tiimin chatissa."
       },
       {
         "q": "Miten läheisyyteen perustuva videochat toimii?",
         "a": "Kävele kollegan luo ja pysähdy: hänen nimilappunsa avautuu valinnoiksi Vilkuta, Tökkää, Viesti ja Puhu. Paina Puhu, niin kollega näkee, että haluat puhua; kun hän suostuu, puhe alkaa äänellä alle sekunnissa, ja voit laittaa kameran päälle tai jakaa näytön. Keskustelut kulkevat WebRTC:llä Cloudflaren verkossa, joten ne yhdistyvät missä tahansa toimisto- tai kotiverkossa ja jatkuvat, kunnes toinen teistä lähtee. Ryhmänä liity kokoukseen, niin hahmosi kävelee neuvotteluhuoneeseen."
+      },
+      {
+        "q": "Eikö virtuaalitoimisto keskeytä keskittynyttä työtä?",
+        "a": "Se on tehty niin, ettei keskeytä. Kukaan ei voi tupsahtaa puheluusi: Puhu kysyy ensin, ja kollegasi vastaa kyllä. Aseta tilaksi ”Keskittymässä”, eikä TinyFloor koskaan merkitse sinua poissaolevaksi, vaikka työskentelisit toisessa välilehdessä. Puheluita ei koskaan tallenneta."
       },
       {
         "q": "Onko TinyFloor ilmainen?",
@@ -45,7 +49,6 @@
   },
   "landings": {
     "create": "Luo toimistosi",
-    "free": "Ilmainen enintään 3 hengelle · Ei korttia",
     "compare": "Vertailut",
     "useCases": "Käyttötavat",
     "compareTitle": "TinyFloor ja {name} <em>rinnakkain.</em>",
@@ -68,8 +71,8 @@
       "gather": {
         "label": "Gather-vaihtoehdot",
         "meta": {
-          "title": "7 parasta Gather Town -vaihtoehtoa vuonna 2026, hinnat tiimillesi",
-          "description": "Gather lopetti ilmaisversion ja laskuttaa jokaisesta jäsenestä. Seitsemän vaihtoehtoa Gatherille vertailtuna sen mukaan, mitä 8 hengen tiimi maksaa, ilmaisversiot, sovellukset ja missä kukin on paras, TinyFloor mukana."
+          "title": "7 parasta Gather Town -vaihtoehtoa 2026, hintoineen",
+          "description": "Gather lopetti ilmaisversionsa ja laskuttaa jäseneltä. Seitsemän Gather-vaihtoehtoa vertailussa: 8 hengen tiimin hinta, ilmaisversiot ja vahvuudet."
         },
         "title": "Parhaat <em>vaihtoehdot Gatherille</em> vuonna 2026.",
         "subtitle": "Gather (ennen Gather Town) lopetti ilmaisversion syyskuussa 2025 ja laskuttaa nyt jokaisesta jäsenestä. Tässä on seitsemän vaihtoehtoa vertailtuna sen mukaan, mitä oikea tiimi maksaa, mikä on ilmaista ja missä kukin on paras. Me teemme TinyFlooria, joten se on ensimmäisenä; kaikki muu on peräisin kunkin tuotteen omilta sivuilta.",
@@ -109,8 +112,8 @@
       "kumospace": {
         "label": "Kumospace-vaihtoehto",
         "meta": {
-          "title": "Vaihtoehto Kumospacelle: hinnat, ilmaisversion rajat ja kiinteä hinta",
-          "description": "Kumospacen ilmaisversio loppuu 5 jäseneen julkisessa kerroksessa, ja Business maksaa 16–20 $ jäseneltä, vähintään 5. Mitä pieni tiimi maksaa, missä Kumospace on parempi ja TinyFloor 29 $:lla koko tiimiltä."
+          "title": "Kumospace-vaihtoehto: hinnat, ilmaisversio, kiinteä hinta",
+          "description": "Kumospacen ilmaisversio loppuu 5 jäseneen; Business on 16–20 $ jäseneltä. Mitä tiimi maksaa, missä Kumospace on parempi, ja TinyFloor 29 $:lla tiimiltä."
         },
         "title": "<em>Kumospace-vaihtoehto</em> koko tiimille.",
         "subtitle": "Kumospacen ilmaisversioon mahtuu 5 jäsentä yhteen julkiseen kerrokseen, ja Business laskutetaan jäsentä kohden, vähintään 5. TinyFloor on ilmainen 3 hengelle, sitten yksi hinta koko tiimille: 29 $ kuukaudessa.",
@@ -150,8 +153,8 @@
       "spatialchat": {
         "label": "SpatialChat-vaihtoehto",
         "meta": {
-          "title": "Vaihtoehto SpatialChatille: hinnat, 2 tunnin ilmaisversio ja koko päivän toimisto",
-          "description": "SpatialChatin ilmaisversio sallii 2 tuntia kokouksia päivässä, ja virtuaalitoimiston tilaus maksaa 8 $ käyttäjältä kuukaudessa. Mitä pieni tiimi maksaa, missä SpatialChat on parempi ja TinyFloor, koko päivän auki pysyvä toimisto, 29 $:lla koko tiimiltä."
+          "title": "SpatialChat-vaihtoehto: hinnat ja koko päivän toimisto",
+          "description": "SpatialChatin ilmaisversio loppuu 2 tunnin palavereihin päivässä; toimistopaketti on 8 $ käyttäjältä. Mitä tiimi maksaa, ja TinyFloor, auki koko päivän 29 $:lla."
         },
         "title": "<em>SpatialChat-vaihtoehto</em>, joka on auki koko päivän.",
         "subtitle": "SpatialChat syntyi tapahtumien ympärille, ja sen ilmaisversio loppuu 2 tunnin kokousten jälkeen päivässä. Virtuaalitoimiston tilaus maksaa 8 $ käyttäjältä kuukaudessa. TinyFloor on toimisto, joten huone pysyy auki niin kauan kuin tiimi tekee töitä, yhdellä hinnalla tiimiä kohden.",
@@ -187,8 +190,8 @@
       "workadventure": {
         "label": "WorkAdventure-vaihtoehto",
         "meta": {
-          "title": "Vaihtoehto WorkAdventurelle: hinnat, ilmaisversio ja ylläpidetty vaihtoehto",
-          "description": "WorkAdventuren ilmaisversioon mahtuu 10 henkeä kerrallaan julkisiin huoneisiin, ja Business maksaa 9–11 $ käyttäjältä kuukaudessa. Mitä pieni tiimi maksaa, missä WorkAdventure on parempi ja TinyFloor 29 $:lla koko tiimiltä."
+          "title": "WorkAdventure-vaihtoehto: hinnat ja ilmaisversio",
+          "description": "WorkAdventuren ilmaisversioon mahtuu 10 julkisiin huoneisiin; Business on 9–11 $ käyttäjältä. Mitä tiimi maksaa, missä se on parempi, ja TinyFloor 29 $:lla."
         },
         "title": "<em>WorkAdventure-vaihtoehto</em>, jossa on tilaa kasvaa.",
         "subtitle": "WorkAdventure on myös pikselitaidetoimisto: ilmaisversioon mahtuu 10 henkeä kerrallaan julkisiin huoneisiin, ja Business laskutetaan sen mukaan, montako voi olla paikalla yhtä aikaa. TinyFloor on ilmainen 3 hengelle, sitten yksi hinta koko tiimille: 29 $ kuukaudessa.",
@@ -228,7 +231,7 @@
           "description": "Wonder.me lopetti vuonna 2023. TinyFloor on virtuaalitoimisto etätiimeille: liikutat hahmoa ja aloitat videopuhelun kävelemällä tiimiläisen luo."
         },
         "title": "Onko <em>Wonder</em> ikävä?",
-        "subtitle": "Wonder.me lopetti huhtikuussa 2023. TinyFloor säilyttää sen, mikä toimi, liikkumisen ja juttelun niiden kanssa, joiden luo kävelet, pikselitaiteisessa toimistossa.",
+        "subtitle": "Wonder.me lopetti huhtikuussa 2023. TinyFloor säilyttää sen, mikä toimi, liikkumisen ja juttelun sen kanssa, jonka luo kävelet, virtuaalitoimistossa, joka on tehty tiimin työpäivään.",
         "points": [
           {
             "title": "Kävele juttelemaan",
@@ -265,8 +268,8 @@
       "virtualOffice": {
         "label": "Virtuaalitoimisto",
         "meta": {
-          "title": "Virtuaalitoimisto etätiimeille: mikä se on ja mitä se maksaa",
-          "description": "Virtuaalitoimisto selaimessa. Näe, kuka on paikalla, kävele juttelemaan läheisyyteen perustuvalla videopuhelulla ja pidä yksi huone auki etätiimillesi."
+          "title": "Virtuaalitoimisto etätiimeille: opas ja kustannukset",
+          "description": "Virtuaalitoimisto on paikka, jossa etätiimi tekee töitä yhdessä: näe kuka on paikalla, kävele juttelemaan, tapaa huoneessa. Mikä se on, hinta ja käyttöönotto."
         },
         "title": "<em>Virtuaalitoimisto</em> etätiimeille.",
         "subtitle": "Anna tiimillesi paikka, jossa olla päivän aikana. Näe, kuka on paikalla, käy kysymässä nopea kysymys ja astu kokoushuoneeseen, kun on aika puhua.",
@@ -293,7 +296,7 @@
         "label": "Virtuaalinen coworking",
         "meta": {
           "title": "Virtuaalinen coworking-tila etätiimeille",
-          "description": "Virtuaalinen coworking-tila etätiimillesi. Tehkää töitä rinnakkain pikseligrafiikkakerroksessa, näkekää kuka on paikalla ja jutelkaa kun tarvitsette. Ilmainen enintään 3 hengelle."
+          "description": "Virtuaalinen coworking-tila etätiimillesi. Tehkää töitä vierekkäin, nähkää kuka on paikalla ja puhukaa tarvittaessa rikkomatta kenenkään keskittymistä."
         },
         "title": "<em>Virtuaalista coworkingia</em> etätiimillesi.",
         "subtitle": "Kotoa on helpompi tehdä töitä, kun tiimi on lähellä. Jakakaa yksi toimistokerros, keskittykää töihin ja kävele toisen luo, kun tarvitset jotakuta.",
@@ -320,7 +323,7 @@
         "label": "Lähichat",
         "meta": {
           "title": "Lähichat etätiimeille",
-          "description": "Lähichat etätiimeille: mene kollegan luo ja paina Puhu. Ääni alle sekunnissa, ei avoimia mikrofoneja, selaimessa ilman asennusta."
+          "description": "Läheisyyschat etätiimeille: kävele kollegan luo ja paina Puhu. Ääni alle sekunnissa, ei avoimia mikrofoneja, eikä kukaan tule puheluusi kysymättä."
         },
         "title": "<em>Lähichat</em>, joka alkaa, kun kävelet luo.",
         "subtitle": "TinyFloorissa se, missä seisot, ratkaisee, kenen kanssa puhut. Mene jonkun luo ja pyydä puhumaan, kokoontukaa ryhmänä neuvotteluhuoneeseen ja jatka matkaa, kun olette valmiita.",
@@ -351,11 +354,11 @@
       "sococo": {
         "label": "Sococo-vaihtoehto",
         "meta": {
-          "title": "Vaihtoehto Sococolle: hinnat, 10 paikan vähimmäismäärä ja kuukausivaihtoehto",
-          "description": "Sococo maksaa 13,49–14,99 $ paikalta kuukaudessa, vähintään 10 paikkaa ja 500 minuuttia paikkaa kohden. Mitä pieni tiimi maksaa, missä Sococo on parempi ja TinyFloor 29 $:lla kuukaudessa koko tiimiltä."
+          "title": "Sococo-vaihtoehto: hinnat ja 10 paikan minimi",
+          "description": "Sococo maksaa 13,49–14,99 $ paikalta, vähintään 10 paikkaa ja 500 minuuttia paikalle. Mitä tiimi maksaa, missä Sococo on parempi, ja TinyFloor 29 $:lla."
         },
         "title": "<em>Sococo-vaihtoehto</em> ilman 10 paikan minimiä.",
-        "subtitle": "Sococo myy paikkoja vähintään kymmenen kerrallaan, 13,49 $ paikalta vuoden ennakkomaksulla tai 14,99 $ kuukausittain, ja jokaiseen paikkaan kuuluu 500 minuuttia. TinyFloor on yksi kuukausihinta koko toimistolle, ja pieni tiimi voi aloittaa ilmaiseksi.",
+        "subtitle": "Sococo myy paikkoja vähintään kymmenen kerrallaan, 13,49 $ paikalta vuoden ennakkomaksulla tai 14,99 $ kuukausittain, ja jokaiseen paikkaan kuuluu 500 minuuttia. TinyFloor on yksi kuukausihinta koko toimistolle, ilman paikkaminimiä.",
         "them": {
           "price": "13,49 $ paikalta kuukaudessa vuoden ennakkomaksulla, 14,99 $ kuukausittain, vähintään 10 paikkaa",
           "freePlan": "Ei ole, vain ilmainen kokeilu",
@@ -387,11 +390,11 @@
       "ovice": {
         "label": "oVice-vaihtoehto",
         "meta": {
-          "title": "Vaihtoehto oVicelle: hinnat, ilmaisversio ja yksinkertaisempi toimisto pienille tiimeille",
-          "description": "oVicen Entry-S maksaa 65–78 $ kuukaudessa yhdestä tilasta noin 10 jäsenelle, ja Business Starter alkaa 20 käyttäjästä. Mitä pieni tiimi maksaa, missä oVice on parempi ja TinyFloor 29 $:lla koko tiimiltä."
+          "title": "oVice-vaihtoehto: hinnat, ilmaisversio ja kiinteä hinta",
+          "description": "oVicen Entry-S maksaa 65–78 $ kuussa noin 10 jäsenelle; Business alkaa 20 käyttäjästä. Mitä tiimi maksaa, ja TinyFloor 29 $:lla tiimiltä."
         },
-        "title": "<em>oVice-vaihtoehto</em> pienten tiimien kokoon.",
-        "subtitle": "oVice on tehty yrityksille ja yhteisöille, ja sen hinta on kiinteä tilaa kohden tai käyttäjää kohden 20 käyttäjästä alkaen. TinyFloor on tehty pienille tiimeille, ja sillä on yksi yksinkertainen hinta toimistoa kohden: 29 $ kuukaudessa.",
+        "title": "<em>oVice-vaihtoehto</em> päivittäiseen tiimityöhön.",
+        "subtitle": "oVice on tehty yrityksille ja yhteisöille, ja sen hinta on kiinteä tilaa kohden tai käyttäjää kohden 20 käyttäjästä alkaen. TinyFloor on tehty tiimille, joka tekee töitä yhdessä joka päivä, yhdellä hinnalla toimistoa kohden: 29 $ kuukaudessa.",
         "them": {
           "price": "$65 kuussa tilaa kohden tai $16 käyttäjältä 20 käyttäjästä alkaen, vuosilaskutus",
           "freePlan": "Kyllä, esiversiossa ilman tukea",
@@ -420,11 +423,11 @@
       "teamflow": {
         "label": "Teamflow-vaihtoehto",
         "meta": {
-          "title": "Vaihtoehto Teamflowlle: hinnat, ilmaisversion rajat ja selainvaihtoehto",
-          "description": "Teamflow on ilmainen 5 hengelle 45 minuutin kokouksilla, sitten 15–20 $ työntekijältä kuukaudessa, tietokonesovelluksessa. Mitä pieni tiimi maksaa, missä Teamflow on parempi ja TinyFloor selaimessa 29 $:lla koko tiimiltä."
+          "title": "Teamflow-vaihtoehto: hinnat, ilmaisrajat ja yksi hinta",
+          "description": "Teamflow on ilmainen viidelle 45 minuutin palavereilla, sitten 15–20 $ työntekijältä. Mitä tiimi maksaa, missä Teamflow on parempi, ja TinyFloor 29 $:lla tiimiltä."
         },
-        "title": "<em>Teamflow-vaihtoehto</em> ilman mitään ladattavaa.",
-        "subtitle": "Teamflow on ilmainen 5 hengelle 45 minuutin kokouksilla, laskuttaa sitten työntekijää kohden ja toimii sovelluksena tietokoneella. TinyFloor avautuu selaimen välilehdessä, tietokoneella tai puhelimella, yhdellä hinnalla toimistoa kohden: 29 $ kuukaudessa.",
+        "title": "<em>Teamflow-vaihtoehto</em> päivittäiseen tiimityöhön.",
+        "subtitle": "Teamflow on ilmainen 5 hengelle 45 minuutin kokouksilla, laskuttaa sitten työntekijää kohden ja toimii sovelluksena tietokoneella. TinyFloor on tehty koko työpäivää varten: näe kuka on vapaana, puhu yhdellä klikkauksella ja pidä keskittymisaika rauhallisena, yhdellä hinnalla toimistoa kohden: 29 $ kuukaudessa.",
         "them": {
           "price": "Seed 15 $ työntekijältä kuukaudessa vuosimaksulla, 20 $ kuukausittain",
           "freePlan": "Enintään 5 työntekijää, 45 minuutin kokoukset",
@@ -457,11 +460,11 @@
       "roam": {
         "label": "Roam-vaihtoehto",
         "meta": {
-          "title": "Vaihtoehto Roamille: Roam-virtuaalitoimiston hinnat ja yksinkertaisempi vaihtoehto",
-          "description": "Roam maksaa 19,50 $ aktiiviselta jäseneltä kuukaudessa kymmenen tuotteen paketista tietokonesovelluksessa, eikä ilmaisversiota ole. Mitä pieni tiimi maksaa, missä Roam on parempi ja TinyFloor selaimessa 29 $:lla koko tiimiltä."
+          "title": "Roam-vaihtoehto: Roamin virtuaalitoimiston hinnat",
+          "description": "Roam maksaa 19,50 $ jäseneltä kuussa kymmenestä tuotteesta työpöytäsovelluksessa, ei ilmaisversiota. Mitä tiimi maksaa, missä Roam on parempi, ja TinyFloor 29 $:lla."
         },
-        "title": "<em>Roam-vaihtoehto</em>, joka aukeaa selaimessa.",
-        "subtitle": "Roam niputtaa virtuaalitoimiston, tekoälymuistiinpanot, avustajan, webinaarit ja muuta tietokonesovellukseen hintaan 19,50 $ aktiiviselta jäseneltä kuukaudessa. TinyFloor hoitaa toimisto-osan yksinkertaisesti selaimessa: kävele luo, kokoonnu ja chattaa, yhdellä hinnalla tiimiä kohden.",
+        "title": "<em>Roam-vaihtoehto</em>, joka pitää asiat yksinkertaisina.",
+        "subtitle": "Roam niputtaa virtuaalitoimiston, tekoälymuistiinpanot, avustajan, webinaarit ja muuta tietokonesovellukseen hintaan 19,50 $ aktiiviselta jäseneltä kuukaudessa. TinyFloor hoitaa toimisto-osan hyvin: näe kuka on vapaana, puhu yhdellä klikkauksella, tapaa ja chattaa, yhdellä hinnalla tiimiä kohden.",
         "them": {
           "price": "19,50 $ aktiiviselta jäseneltä kuukaudessa",
           "freePlan": "Ei ole, 14 päivän kokeilu jokaiselle uudelle jäsenelle",
@@ -494,8 +497,8 @@
       "slackHuddles": {
         "label": "Vaihtoehto Slackin huddleille",
         "meta": {
-          "title": "Slackin huddlet: rajoitukset, hinnoittelu ja vaihtoehto, joka näyttää kuka on vapaana",
-          "description": "Slackin huddle on soitto sokkona, ja Slackin ilmaisversio rajaa sen kahteen henkeen. TinyFloor näyttää ensin, kuka on vapaana, sitten kävelet luo. Virtuaalitoimisto Slackin rinnalle, ilmainen 3 hengelle, 29 $ kuukaudessa koko tiimiltä."
+          "title": "Slack Huddles: rajat, hinnat ja vaihtoehto",
+          "description": "Slack-huddle on puhelu tuntemattomaan. TinyFloor näyttää ensin, kuka on vapaana, sitten kävelet luo juttelemaan: virtuaalitoimisto Slackin rinnalle, 29 $/kk."
         },
         "title": "<em>Vaihtoehto Slackin huddleille</em>, jossa näet ensin, kuka on vapaana.",
         "subtitle": "Huddle on puhelu, jonka aloitat tietämättä, sopiiko se, ja Slackin ilmaisversiossa siihen mahtuu kaksi henkeä. TinyFloorissa näet, kuka on paikalla, kuka on kiireinen ja kuka jo juttelee, ja kävelet sitten luo.",
@@ -528,7 +531,7 @@
         "label": "Discord töihin",
         "meta": {
           "title": "Discord töihin? Tiimeille tehty virtuaalitoimisto",
-          "description": "Tiimit käyttävät Discordin puhekanavia tunteakseen olevansa yhdessä. TinyFloor antaa etätiimille saman tunteen, että voi poiketa toisen luona, yksityisessä toimistossa, joka on tehty työtä varten."
+          "description": "Tiimit käyttävät Discordin puhekanavia ollakseen yhdessä. TinyFloor antaa etätiimille saman tunteen poiketa toisen luona, yksityisessä toimistossa työtä varten."
         },
         "title": "Kuin <em>Discord töihin</em>, tehty tiimillesi.",
         "subtitle": "Puhekanavat osoittivat, että yhden klikkauksen päässä toisistaan oleminen toimii. TinyFloor säilyttää tuon tunteen tiimisi yksityisessä toimistossa, ilman ympäröivää peliyhteisöä.",
@@ -561,10 +564,10 @@
         "label": "Gather vs Kumospace",
         "meta": {
           "title": "Gather vs Kumospace: hinnat, ilmaiset paketit ja kolmas vaihtoehto",
-          "description": "Gather ja Kumospace rinnakkain: mitä tiimi maksaa kummassakin, ilmaiset paketit, tallennus, sovellukset ja toimiston suunnittelu, sekä mihin TinyFloor sopii enintään 15 hengen tiimeille, 29 $ koko tiimiltä."
+          "description": "Gather vs Kumospace: mitä tiimi maksaa kummastakin, ilmaisversiot, tallennus ja sovellukset, ja mihin TinyFloor sopii 29 $:lla kuussa koko tiimille."
         },
         "title": "<em>Gather vs Kumospace</em>, ja kolmas vaihtoehto.",
-        "subtitle": "Molemmat laskuttavat jäsentä kohden, kun ilmainen taso loppuu: Gatherilla ei ole ilmaista pakettia, ja Kumospacen paketti loppuu viiteen. Jos tiimisi on pieni ja haluaa yksinkertaisen toimiston, TinyFloor on yksi hinta koko kerrokselle.",
+        "subtitle": "Molemmat laskuttavat jäsentä kohden, kun ilmainen taso loppuu: Gatherilla ei ole ilmaista pakettia, ja Kumospacen paketti loppuu viiteen. Jos tiimisi haluaa toimiston päivittäiseen työhön maksamatta jäsentä kohden, TinyFloor on yksi hinta koko kerrokselle.",
         "faq": [
           {
             "q": "Kumpi on halvempi, Gather vai Kumospace?",
@@ -588,7 +591,7 @@
         "label": "Etäpariohjelmointi",
         "meta": {
           "title": "Etäpariohjelmointi virtuaalitoimistossa",
-          "description": "Ohjelmoikaa pareittain etänä ilman ajanvarausta: katso kuka on vapaana, kävele luo, jaa näyttö ja puhukaa asia läpi. Ilmainen 3 hengen tiimeille."
+          "description": "Pariohjelmoi etänä ilman aikataulutusta: näe kuka on vapaana, kävele luo, jaa näyttösi ja puhukaa asia läpi, ja palaa sitten omiin töihisi."
         },
         "title": "<em>Etäpariohjelmointi</em>, joka alkaa kävelemällä luo.",
         "subtitle": "Pariohjelmointi toimii parhaiten, kun se on helppo aloittaa. TinyFloorissa näet kuka on vapaana, kävelet hänen työpisteelleen, jaat näytön ja juttelette, ja sitten palaat omiin töihisi.",
@@ -669,7 +672,7 @@
         "label": "Virtuaalinen kahvinurkka",
         "meta": {
           "title": "Virtuaalinen kahvinurkka etätiimeille",
-          "description": "Jutustelu, jota etätiimit kaipaavat: törmää kollegoihin kerroksessa, juttele loungessa ja näe, mitä muut kuuntelevat, tiimisi virtuaalitoimistossa."
+          "description": "Jutustelu, jota etätiimit kaipaavat: törmää kollegoihin kerroksessa, juttele loungessa ja näe, mitä kukin kuuntelee."
         },
         "title": "<em>Virtuaalinen kahvinurkka</em>, joka syntyy itsestään.",
         "subtitle": "Etätiimit varaavat aikaa yhdessäololle, koska mitään ei tapahdu sattumalta. Yhteisessä kerroksessa ohitat ihmisiä, näet kuka on paikalla ja pysähdyt juttelemaan.",
@@ -723,7 +726,7 @@
         "label": "Designtiimit",
         "meta": {
           "title": "Virtuaalitoimisto etädesigntiimeille",
-          "description": "Virtuaalitoimisto etädesigntiimeille: nopeat katselmoinnit näytön jakamisella, yhteinen taulu ja tiimi, jonka näet, kaikki selaimessa."
+          "description": "Virtuaalitoimisto etänä toimiville suunnittelutiimeille: nopeat katselmoinnit näytön jaolla, yhteinen taulu eikä kalenterikutsua jokaiseen katselmointiin."
         },
         "title": "Virtuaalitoimisto <em>etädesigntiimeille.</em>",
         "subtitle": "Design paranee nopealla ja rehellisellä palautteella. TinyFloorissa katselmointi on kävely kerroksen poikki, ei kalenterikutsu.",
@@ -750,7 +753,7 @@
         "label": "Startupit",
         "meta": {
           "title": "Virtuaalitoimisto etästartupeille",
-          "description": "Virtuaalitoimisto etätyötä tekeville startupeille: säilytä yhdessä istumisen vauhti yhdellä hinnalla toimistoa kohden. Ilmainen 3 hengelle, sitten $29 kuukaudessa koko tiimille."
+          "description": "Virtuaalitoimisto etästartupeille: säilytä yhdessä istumisen vauhti yhdellä hinnalla toimistoa kohden: 29 $ kuukaudessa koko tiimille."
         },
         "title": "Virtuaalitoimisto <em>etästartupeille.</em>",
         "subtitle": "Varhaiset tiimit ovat nopeita, koska kaikki ovat samassa huoneessa. TinyFloor kokoaa etästartupin taas yhteen huoneeseen, hinnalla toimistoa kohden, ei rekrytointia kohden.",
@@ -777,7 +780,7 @@
         "label": "Toimistot",
         "meta": {
           "title": "Virtuaalitoimisto etänä toimiville toimistoille",
-          "description": "Virtuaalitoimisto etänä toimiville mainos- ja suunnittelutoimistoille: näe kuka voi auttaa, katselmoikaa työtä yhdessä jaetulla näytöllä ja säilyttäkää studiofiilis, missä kukin työskenteleekin."
+          "description": "Virtuaalitoimisto etätoimistoille: näe kuka voi auttaa, katselmoikaa työtä yhdessä jaetulla näytöllä ja säilyttäkää studiofiilis, missä kukin työskenteleekin."
         },
         "title": "Virtuaalitoimisto <em>etänä toimiville toimistoille.</em>",
         "subtitle": "Toimisto pyörii nopeiden katselmointien ja sen varassa, että tietää kuka voi auttaa. TinyFloor antaa etästudiolle kerroksen, jossa molemmat tapahtuvat ilman kokouslinkkiä.",
@@ -804,10 +807,10 @@
         "label": "Virtuaalinen kokoushuone",
         "line": "Kävele sisään kokoukseen, ulos lähteäksesi",
         "meta": {
-          "title": "Ilmainen virtuaalinen kokoushuone tiimeille: aina auki, ei linkkejä",
-          "description": "Virtuaalinen kokoushuone, johon tiimisi kävelee sisään, ilmainen jopa 3 hengelle: liity ja hahmosi istuu pöydän ääreen kameroiden ja näytönjaon kera ilman lähetettäviä kokouslinkkejä."
+          "title": "Virtuaalinen kokoushuone tiimeille: aina auki, ei linkkejä",
+          "description": "Virtuaalinen kokoushuone, johon tiimi kävelee sisään: liity, niin hahmosi istuu pöytään, ja käytössä ovat kamerat ja näytön jako ilman kokouslinkkejä."
         },
-        "title": "<em>Virtuaalinen kokoushuone</em> käytävän päässä.",
+        "title": "<em>Virtuaalinen kokoushuone</em>, joka on aina auki.",
         "subtitle": "Jokaisessa toimistossa on kokoushuone, joka on aina paikallaan. Liity kokoukseen, niin hahmosi kävelee sisään; kävele ulos, niin olet lähtenyt. Ei linkkejä, ei odotushuonetta.",
         "faq": [
           {
@@ -915,8 +918,8 @@
       "sowork": {
         "label": "SoWork-vaihtoehto",
         "meta": {
-          "title": "Vaihtoehto SoWorkille: hinnat, 30 minuutin ilmaisversio ja kiinteä hinta",
-          "description": "SoWork on ilmainen 10 jäsenelle 30 minuutin kokouksilla, sitten 5,40–15 $ jäseneltä kuukaudessa. Mitä pieni tiimi maksaa, missä SoWork on parempi ja TinyFloor 29 $:lla koko tiimiltä."
+          "title": "SoWork-vaihtoehto: hinnat ja 30 minuutin ilmaisversio",
+          "description": "SoWork on ilmainen kymmenelle 30 minuutin palavereilla, sitten 5,40–15 $ jäseneltä. Mitä tiimi maksaa, missä SoWork on parempi, ja TinyFloor 29 $:lla tiimiltä."
         },
         "title": "<em>SoWork-vaihtoehto</em> yhdellä hinnalla koko tiimille.",
         "subtitle": "SoWorkin ilmaisversiossa kokoukset on rajattu 30 minuuttiin, ja sen maksulliset tilaukset laskutetaan jäseneltä. TinyFloor on ilmainen 3 hengelle, sitten yksi hinta koko tiimille: 29 $ kuukaudessa.",
@@ -952,11 +955,11 @@
       "zep": {
         "label": "ZEP-vaihtoehto",
         "meta": {
-          "title": "Vaihtoehto ZEPille: hinnat, ilmaisversion rajat ja yksityinen toimisto",
-          "description": "ZEPin ilmaisversioon mahtuu 10 henkeä kerrallaan, ja siinä on yksi näytönjako karttaa kohden ilman salasanaa. Mitä tiimi maksaa ZEPissä, missä ZEP on parempi ja TinyFloor, yksityinen toimisto pienille tiimeille."
+          "title": "ZEP-vaihtoehto töihin: hinnat ja yksityinen toimisto",
+          "description": "ZEPin ilmaisversioon mahtuu 10, yksi näytön jako karttaa kohden eikä salasanaa. Mitä tiimi maksaa, missä ZEP on parempi, ja TinyFloor, yksityinen toimisto."
         },
         "title": "<em>ZEP-vaihtoehto</em> tiimin työpäivää varten.",
-        "subtitle": "ZEP on laaja virtuaalinen tila oppitunneille, tapahtumille ja toimistoille. TinyFloor tekee vain yhden asian: yksityisen toimiston, jossa pieni tiimi näkee kuka on paikalla ja juttelee. Ilmainen 3 hengelle, sitten 29 $ kuukaudessa koko tiimiltä.",
+        "subtitle": "ZEP on laaja virtuaalitila tunneille, tapahtumille ja toimistoille. TinyFloor tekee yhden asian: yksityisen toimiston, jossa tiimi näkee kuka on vapaana ja puhuu yhdellä klikkauksella, 29 $:lla kuukaudessa koko tiimille.",
         "them": {
           "price": "Basic alkaen 4 $ käyttäjältä kuukaudessa",
           "freePlan": "Enintään 10 henkeä kerrallaan, yksi näytönjako karttaa kohden",
@@ -989,8 +992,8 @@
       "hybrid": {
         "label": "Hybriditiimit",
         "meta": {
-          "title": "Virtuaalitoimisto hybriditiimeille: Kerros toimistolle ja kotiin",
-          "description": "Virtuaalitoimisto hybriditiimeille, jotta kotona olevat eivät jää paitsi toimiston tapahtumista. Kaikki samassa kerroksessa omalta kannettavaltaan. Ilmainen 3 hengelle, sitten $29 kuukaudessa koko tiimille."
+          "title": "Virtuaalitoimisto hybriditiimeille: yksi kerros kaikille",
+          "description": "Virtuaalitoimisto hybriditiimeille, jotta kotona olevat eivät jää paitsi toimiston tapahtumista. Kaikki samassa kerroksessa, 29 $ kuussa tiimiltä."
         },
         "title": "Yksi toimisto <em>hybriditiimille.</em>",
         "subtitle": "Kun puolet tiimistä on toimistolla, kotona olevat jäävät paitsi siellä käytävistä keskusteluista. TinyFloor tuo kaikki samaan kerrokseen riippumatta siitä, missä he kulloinkin istuvat.",
@@ -1017,10 +1020,10 @@
         "label": "ZEP vs Gather",
         "meta": {
           "title": "ZEP vs Gather: hinnat, ilmaiset paketit ja kolmas vaihtoehto",
-          "description": "ZEP ja Gather rinnakkain: mitä kumpikin maksaa, ilmaiset paketit, yksityisyys, tallennus ja mihin kumpikin on tehty, sekä mihin TinyFloor sopii pienelle tiimille, 29 $ kuukaudessa kaikilta."
+          "description": "ZEP vs Gather: mitä kumpikin maksaa, ilmaisversiot, yksityisyys ja mihin kumpikin on tehty, ja mihin TinyFloor sopii 29 $:lla kuussa koko tiimille."
         },
         "title": "<em>ZEP vs Gather</em>, ja kolmas vaihtoehto.",
-        "subtitle": "Molemmat ovat 2D-virtuaalitiloja, joissa kävellään ympäriinsä. ZEP on ilmainen enintään 10 hengelle kerrallaan ja painottuu oppitunteihin ja tapahtumiin; Gatherilla ei ole ilmaista pakettia, ja se on tehty etätoimistoille. TinyFloor on yksityinen toimisto pienelle tiimille yhdellä hinnalla.",
+        "subtitle": "Molemmat ovat 2D-virtuaalitiloja, joissa kävellään ympäriinsä. ZEP on ilmainen enintään 10 hengelle kerrallaan ja painottuu oppitunteihin ja tapahtumiin; Gatherilla ei ole ilmaista pakettia, ja se on tehty etätoimistoille. TinyFloor on yksityinen toimisto tiimille, joka tekee töitä yhdessä joka päivä, yhdellä hinnalla.",
         "faq": [
           {
             "q": "Kumpi on halvempi, ZEP vai Gather?",
@@ -1043,8 +1046,8 @@
       "spot": {
         "label": "Spot-vaihtoehto",
         "meta": {
-          "title": "Vaihtoehto Spotille: hinnat, ei ilmaisversiota ja kiinteä hinta",
-          "description": "Spot Virtualilla ei ole ilmaisversiota: 30 päivän kokeilujakson jälkeen se maksaa 4,80–10 $ käyttäjältä kuukaudessa. Mitä pieni tiimi maksaa, missä Spot on parempi ja TinyFloor 29 $:lla koko tiimiltä."
+          "title": "Spot Virtual -vaihtoehto: hinnat, ei ilmaisversiota",
+          "description": "Spot Virtualissa ei ole ilmaisversiota: 30 päivän kokeilun jälkeen 4,80–10 $ käyttäjältä. Mitä tiimi maksaa, missä Spot on parempi, ja TinyFloor 29 $:lla."
         },
         "title": "<em>Spot-vaihtoehto</em> yhdellä hinnalla koko tiimille.",
         "subtitle": "Spot Virtual laskuttaa jokaisesta käyttäjästä eikä sillä ole ilmaisversiota 30 päivän kokeilujakson jälkeen. TinyFloor on ilmainen enintään 3 hengelle, sitten yksi hinta koko tiimille: 29 $ kuukaudessa.",
@@ -1098,7 +1101,7 @@
       },
       "teams": {
         "meta": {
-          "title": "TinyFloor kehitys-, suunnittelu-, startup-, toimisto- ja hybriditiimeille",
+          "title": "Virtuaalitoimistot kehitys-, suunnittelu- ja startup-tiimeille",
           "description": "Virtuaalitoimisto, joka on muotoiltu tiiminne työtapojen mukaan. Kehitystiimeille, suunnittelutiimeille, startupeille, toimistoille ja hybriditiimeille."
         },
         "title": "Tehty <em>kaltaisillesi tiimeille.</em>",
@@ -1119,11 +1122,11 @@
   "about": {
     "meta": {
       "title": "Tietoa TinyFloorista",
-      "description": "TinyFloor on virtuaalitoimisto etätiimeille: yhteinen kerros selaimessa, jossa näet, kuka on paikalla, ja voit kävellä juttelemaan. Keitä olemme ja miten tavoitat meidät."
+      "description": "TinyFloor on virtuaalitoimisto keskittyville etätiimeille: näe kuka on vapaana ja puhu varaamatta palaveria. Keitä olemme ja miten tavoitat meidät."
     },
     "eyebrow": "Tietoa meistä",
     "title": "Etätyö muutti jokaisen keskustelun palaveriksi. Me korjaamme sen.",
-    "intro": "TinyFloor on virtuaalitoimisto etätiimeille: yhteinen kerros selaimessa, jossa näet, kuka on paikalla, ja voit kävellä juttelemaan.",
+    "intro": "TinyFloor on virtuaalitoimisto keskittyville etätiimeille: yksi yhteinen kerros, jossa näet kuka on vapaana ja voit puhua varaamatta palaveria.",
     "why": {
       "title": "Miksi rakennamme sitä",
       "body": "Etätyö auttaa keskittymään, mutta pienet hetket katosivat: nopea kysymys, ohimennen sanottu moi, tieto siitä, kuka on paikalla. Videopuhelut tekivät jokaisesta keskustelusta palaverin. TinyFloor antaa tiimille yhden paikan olla yhdessä, jotta puhuminen on yhtä helppoa kuin kävellä jonkun luo."
@@ -1139,8 +1142,8 @@
         "body": "Toimiston hinta on koko tiimille, ei henkeä kohden. Pienet tiimit voivat käyttää sitä ilmaiseksi."
       },
       "browser": {
-        "title": "Ei mitään asennettavaa",
-        "body": "TinyFloor toimii kaikissa nykyaikaisissa selaimissa, 18 kielellä."
+        "title": "Keskittyminen ensin",
+        "body": "Juttelemaan pyydetään ensin lupa, eikä ketään merkitä poissaolevaksi siksi, että hän työskentelee toisessa välilehdessä."
       }
     },
     "team": {
@@ -1172,12 +1175,11 @@
       "main": "Päävalikko"
     },
     "hero": {
-      "title": "Etätiimisi,",
-      "muted": "yhdessä kerroksessa.",
-      "body": "Virtuaalitoimisto selaimessa. Näe, kuka on paikalla, kävele juttelemaan ja palaa töihin. Ei mitään aikataulutettavaa tai asennettavaa.",
+      "title": "Virtuaalitoimisto",
+      "muted": "keskittyville tiimeille.",
+      "body": "Etätiimisi näkee, kuka on vapaana, kysyy nopean kysymyksen yhdellä klikkauksella ja tapaa ilman linkkejä. Vähemmän palavereja ja keskittymisaika, joka pysyy rauhallisena.",
       "cta": "Luo toimistosi",
       "lobby": "Kokeile demotoimistoa",
-      "note": "Yksi hinta koko tiimille · Ei korttia",
       "film": "TinyFloor: koko toimisto töissä, viesti saapuu ja chat aukeaa, sitten kävelet kollegan luo ja pyydät puhumaan"
     },
     "floor": {
@@ -1195,7 +1197,7 @@
       },
       "sit": {
         "title": "Astu kokoushuoneeseen",
-        "body": "Kokoushuone on käytävän päässä. Liity kokoukseen, niin hahmosi kävelee sisään; kävele ulos, niin olet poistunut."
+        "body": "Liity kokoukseen, niin hahmosi kävelee kokoushuoneeseen; kävele ulos, niin olet poistunut."
       }
     },
     "pricing": {
@@ -1219,9 +1221,8 @@
       "note": "Jokainen hinta koskee koko toimistoa, ei koskaan henkeä kohden.",
       "daily": "Alle {price} päivässä",
       "assurance": "Peru milloin vain · 14 päivän hyvitys",
-      "noCard": "Ei korttia",
       "perPerson": "{price} henkeä kohden {team} hengen tiimissä",
-      "trial": "Jokainen uusi toimisto alkaa {days} päivän ilmaisella Prolla. Korttia ei tarvita.",
+      "trial": "Jokainen uusi toimisto saa {days} päivää Prota ilmaiseksi.",
       "founding": "Perustajahinta, sinun niin kauan kuin tilaus jatkuu. 1. maaliskuuta 2027 alkaen uudet tilaukset maksavat 39 $.",
       "list": {
         "people": "Enintään {people} henkeä",
@@ -1249,7 +1250,7 @@
     "closing": {
       "title": "Anna tiimillesi",
       "muted": "yhteinen kerros.",
-      "note": "14 päivää Prota jokaiselle uudelle toimistolle · Toimii Cloudflaressa"
+      "note": "14 päivää Prota jokaiselle uudelle toimistolle"
     },
     "countries": {
       "label": "Tiimit tekevät töitä TinyFloorissa maassa"
@@ -1259,8 +1260,8 @@
       "line": "Startupien, toimistojen ja studioiden luottama ympäri maailman"
     },
     "presence": {
-      "title": "Tiedä kuka on paikalla ennen kuin kysyt.",
-      "body": "Koko etätiimisi samassa kerroksessa, jokainen omalla työpöydällään tilatietoineen. Näet yhdellä silmäyksellä, kuka on vapaana, kuka keskittyy ja kuka on kokouksessa – ilman tilannekatsauksia tai ”oletko siellä?” -viestejä.",
+      "title": "Näe kuka on vapaana ennen kuin kysyt.",
+      "body": "Jokaisella on työpiste ja tila, joten näet yhdellä silmäyksellä, kuka on vapaana, kuka keskittyy ja kuka on palaverissa. Ei tilannepalavereja, ei ”oletko paikalla?” -viestejä, eikä ketään merkitä poissaolevaksi siksi, että hän työskentelee toisessa välilehdessä.",
       "more": "Lisätietoa tiimin läsnäolosta",
       "here": "Kerroksessa",
       "away": "Poissa",
@@ -1276,7 +1277,7 @@
     },
     "price": {
       "title": "Yksi hinta koko toimistolle.",
-      "body": "Yksi kuukausihinta koko tiimille, riippumatta siitä, kuinka monta teitä on. Jokainen uusi toimisto alkaa 14 päivän Prolla, korttia ei tarvita, ja enintään 3 hengen tiimi voi jatkaa Free-tasolla.",
+      "body": "Yksi kuukausihinta koko tiimille, olipa teitä kuinka monta tahansa. Jokainen uusi toimisto aloittaa 14 päivän Prolla, ja enintään 3 henkeä voi jäädä Free-tasolle.",
       "team": "Tiimisi",
       "people": "{count} henkeä",
       "ours": "TinyFloor Pro",
@@ -1286,17 +1287,17 @@
       "more": "Katso tilaukset ja hinnoittelu"
     },
     "statement": {
-      "text": "Virtuaalitoimisto etätiimeille, <muted>jossa puhuminen ei vaadi palaveria.</muted>",
+      "text": "Toimiston parhaat puolet <muted>ilman jatkuvia keskeytyksiä.</muted>",
       "points": {
         "seen": "Näe, kuka on paikalla",
         "talk": "Kävele juttelemaan",
-        "meet": "Tapaa käytävän päässä"
+        "meet": "Tapaa ilman linkkiä"
       },
       "here": "{count} kerroksessa",
       "room": "Kokoushuone"
     },
     "meet": {
-      "title": "Virtuaalinen kokoushuone käytävän päässä.",
+      "title": "Virtuaalinen kokoushuone, aina auki.",
       "body": "Kun kolmen tai useamman teistä täytyy jutella, tapaatte kokoushuoneessa, jossa on HD-video, näytön jako ja valkotaulu seinällä. Kävele sisään liittyäksesi ja kävele ulos poistuaksesi. Ei lähetettäviä linkkejä, ei mitään aikataulutettavaa.",
       "more": "Lisätietoa kokoushuoneesta",
       "meeting": "Standup"
@@ -1397,7 +1398,7 @@
       },
       "change": {
         "title": "Pro ilmaiseksi 14 päivää",
-        "body": "Jokainen uusi toimisto alkaa Prolla 14 päiväksi, ja tilaa on koko tiimille. Korttia ei tarvita. Sen jälkeen pidä Pro tai jää Freehen."
+        "body": "Jokainen uusi toimisto aloittaa Prolla 14 päiväksi, ja tilaa on koko tiimille. Sen jälkeen jatka Prolla tai jää Free-tasolle."
       },
       "founding": {
         "title": "Perustajahinta",
@@ -1408,7 +1409,7 @@
         "body": "Hinnat ovat Yhdysvaltain dollareina. Jälleenmyyjämme Creem lisää mahdollisen arvonlisä- tai myyntiveron maksaessasi."
       },
       "size": {
-        "title": "Tehty pienille tiimeille",
+        "title": "Yksi toimisto tiimiä kohden",
         "body": "Toimisto on tiimille, joka tekee töitä yhdessä joka päivä, enintään 15 hengelle. Isompi yritys antaa jokaiselle tiimille oman toimiston."
       }
     }
@@ -1463,7 +1464,7 @@
     "hub": {
       "meta": {
         "title": "Oppaat etätiimien vetäjille",
-        "description": "Käytännön oppaita etätiimien vetäjille: tiimiytyminen, pelit palavereihin, kulttuuri, viestintä, läheisyyschat ja virtuaalitoimisto-ohjelmiston valinta."
+        "description": "Käytännön oppaat etätiimien vetäjille: tiimiytyminen, pelit palavereihin, kulttuuri, viestintä ja virtuaalitoimisto-ohjelmiston valinta."
       },
       "title": "Oppaat <em>etätiimeille.</em>",
       "body": "Käytännöllisiä, lyhyitä ja itse etätöitä tekevien kirjoittamia. Ota mikä auttaa, ohita loput."

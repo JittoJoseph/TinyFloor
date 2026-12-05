@@ -1,7 +1,7 @@
 {
   "metadata": {
-    "title": "TinyFloor: Wirtualne biuro dla zespołów zdalnych",
-    "description": "TinyFloor to wirtualne biuro w przeglądarce dla zespołów zdalnych. Zobacz, kto jest, podejdź porozmawiać i spotkaj się na korytarzu. Jedna cena za cały zespół.",
+    "title": "TinyFloor: Wirtualne biuro dla skupionych zespołów zdalnych",
+    "description": "Wirtualne biuro dla skupionych zespołów zdalnych: zobacz, kto jest wolny, rozmawiaj jednym kliknięciem zamiast umawiać spotkanie i chroń czas na skupienie.",
     "ogAlt": "Pokój TinyFloor: 16-bitowe piętro biura z biurkami i członkami zespołu",
     "keywords": "wirtualne biuro, oprogramowanie do wirtualnego biura, wirtualna przestrzeń pracy, zespoły zdalne, praca zdalna, obecność zespołu, wirtualny pokój spotkań, czat zespołowy, wirtualne biuro open source",
     "joinTitle": "Dołącz do pokoju",
@@ -246,7 +246,7 @@
       "newLine": "nowy wiersz"
     },
     "footer": {
-      "tagline": "Wirtualne biuro, po którym chodzisz.",
+      "tagline": "Wirtualne biuro dla skupionych zespołów.",
       "product": "Produkt",
       "useCases": "Zastosowania",
       "compare": "Porównania",
@@ -270,6 +270,7 @@
       "facts": "Fakty",
       "help": "Pomoc",
       "changelog": "Co nowego",
+      "status": "Status",
       "contact": "Kontakt",
       "privacy": "Prywatność",
       "terms": "Regulamin",

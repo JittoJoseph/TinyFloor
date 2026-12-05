@@ -1,6 +1,6 @@
 {
   "landing": {
-    "description": "Een virtueel kantoor voor remote teams, in de browser. Iedereen heeft een bureau op één verdieping: zie wie er is, loop langs en bel een collega, ontmoet elkaar in de vergaderruimte en chat ernaast.",
+    "description": "Een virtueel kantoor voor gefocuste remote teams. Iedereen heeft een bureau op één verdieping: zie wie vrij is, praat met één klik met een collega, vergader in de vergaderruimte en houd besluiten bij in de teamchat.",
     "features": [
       "Audio- en videogesprekken met een collega",
       "Schermdelen in gesprekken en vergaderingen",
@@ -15,11 +15,15 @@
     "items": [
       {
         "q": "Wat is TinyFloor?",
-        "a": "TinyFloor is een virtueel kantoor waar je in rondloopt. Je team verschijnt als pixel-art personages op een gedeelde 2D-verdieping, en een gesprek begint wanneer je naast iemand gaat staan, niet wanneer je op een vergaderlink klikt."
+        "a": "TinyFloor is een virtueel kantoor voor gefocuste remote teams. Iedereen heeft een bureau op één gedeelde verdieping, dus je ziet wie vrij is, praat met één klik met een collega in plaats van een gesprek in te plannen, vergadert in de vergaderruimte en houdt besluiten bij in de teamchat."
       },
       {
         "q": "Hoe werkt proximity-videochat?",
         "a": "Loop naar een collega en blijf staan: het naamlabel opent in Zwaaien, Porren, Bericht en Praten. Druk op Praten en de ander ziet dat je wilt praten; zodra die ja zegt, begint het met spraak binnen een seconde, en kun je je camera aanzetten of je scherm delen. Gesprekken lopen via WebRTC over het netwerk van Cloudflare, dus ze komen tot stand op elk kantoor- of thuisnetwerk, en blijven bestaan tot een van jullie weggaat. Voor een groep ga je naar een meeting, en je personage loopt de vergaderruimte in."
+      },
+      {
+        "q": "Stoort een virtueel kantoor niet bij geconcentreerd werken?",
+        "a": "Het is gemaakt om dat niet te doen. Niemand kan je gesprek binnenvallen: Praten vraagt eerst, en je collega zegt ja. Zet je status op ‘Geconcentreerd’, en TinyFloor markeert je nooit als afwezig omdat je in een ander tabblad werkt. Gesprekken worden nooit opgenomen."
       },
       {
         "q": "Is TinyFloor gratis?",
@@ -45,7 +49,6 @@
   },
   "landings": {
     "create": "Maak je kantoor",
-    "free": "Gratis voor maximaal 3 mensen · Geen creditcard nodig",
     "compare": "Vergelijkingen",
     "useCases": "Toepassingen",
     "compareTitle": "TinyFloor en {name}, <em>naast elkaar.</em>",
@@ -68,8 +71,8 @@
       "gather": {
         "label": "Alternatieven voor Gather",
         "meta": {
-          "title": "De 7 beste alternatieven voor Gather Town in 2026, met prijzen voor je team",
-          "description": "Gather stopte met het gratis abonnement en rekent per lid. Zeven alternatieven voor Gather vergeleken op wat een team van 8 betaalt, gratis abonnementen, apps en waar elk goed in is, met TinyFloor erbij."
+          "title": "De 7 beste Gather Town-alternatieven in 2026, met prijzen",
+          "description": "Gather schrapte het gratis plan en rekent per lid. Zeven Gather-alternatieven vergeleken op prijs voor een team van 8, gratis plannen en sterke punten."
         },
         "title": "De beste <em>alternatieven voor Gather</em> in 2026.",
         "subtitle": "Gather (voorheen Gather Town) stopte in september 2025 met het gratis abonnement en rekent nu voor elk lid. Hier zijn zeven alternatieven, vergeleken op wat een echt team betaalt, wat gratis is en waar elk het best in is. Wij maken TinyFloor, dus dat staat bovenaan; al het andere komt van de pagina's van elk product.",
@@ -109,8 +112,8 @@
       "kumospace": {
         "label": "Kumospace-alternatief",
         "meta": {
-          "title": "Alternatief voor Kumospace: prijzen, grenzen van het gratis abonnement en een vaste prijs",
-          "description": "Het gratis abonnement van Kumospace stopt bij 5 leden op een openbare verdieping, en Business kost $ 16–20 per lid, minimaal 5. Wat een klein team betaalt, wat Kumospace beter doet en TinyFloor voor $ 29 voor het hele team."
+          "title": "Kumospace-alternatief: prijzen, gratis plan, vaste prijs",
+          "description": "Het gratis plan van Kumospace stopt bij 5 leden; Business kost $ 16–20 per lid. Wat een team betaalt, wat Kumospace beter doet en TinyFloor voor $ 29 per team."
         },
         "title": "Een <em>Kumospace-alternatief</em> voor het hele team.",
         "subtitle": "Het gratis abonnement van Kumospace past bij 5 leden op één openbare verdieping, en Business rekent per lid, minimaal 5. TinyFloor is gratis voor 3, daarna één prijs voor het hele team: $ 29 per maand.",
@@ -150,8 +153,8 @@
       "spatialchat": {
         "label": "SpatialChat-alternatief",
         "meta": {
-          "title": "Alternatief voor SpatialChat: prijzen, het gratis abonnement van 2 uur en een kantoor voor de hele dag",
-          "description": "Het gratis abonnement van SpatialChat staat 2 uur vergaderen per dag toe, en het abonnement voor een virtueel kantoor kost $ 8 per gebruiker per maand. Wat een klein team betaalt, wat SpatialChat beter doet en TinyFloor, een kantoor dat de hele dag openblijft, voor $ 29 voor het hele team."
+          "title": "SpatialChat-alternatief: prijzen en een kantoor voor de dag",
+          "description": "Het gratis plan van SpatialChat stopt bij 2 uur vergaderen per dag; het kantoorplan kost $ 8 per gebruiker. Wat een team betaalt, en TinyFloor voor $ 29."
         },
         "title": "Een <em>SpatialChat-alternatief</em> dat de hele dag open blijft.",
         "subtitle": "SpatialChat is ontstaan rond evenementen, en het gratis abonnement stopt na 2 uur vergaderen per dag. Het abonnement voor een virtueel kantoor kost $ 8 per gebruiker per maand. TinyFloor is een kantoor, dus de ruimte blijft open zolang je team werkt, voor één prijs per team.",
@@ -187,8 +190,8 @@
       "workadventure": {
         "label": "WorkAdventure-alternatief",
         "meta": {
-          "title": "Alternatief voor WorkAdventure: prijzen, het gratis abonnement en een gehoste optie",
-          "description": "Het gratis abonnement van WorkAdventure past bij 10 mensen tegelijk in openbare ruimtes, en Business kost $ 9–11 per gebruiker per maand. Wat een klein team betaalt, wat WorkAdventure beter doet en TinyFloor voor $ 29 voor het hele team."
+          "title": "WorkAdventure-alternatief: prijzen en het gratis plan",
+          "description": "Het gratis plan van WorkAdventure past 10 mensen in openbare ruimtes; Business kost $ 9–11 per gebruiker. Wat een team betaalt, en TinyFloor voor $ 29 per team."
         },
         "title": "Een <em>WorkAdventure-alternatief</em> met ruimte om te groeien.",
         "subtitle": "WorkAdventure is ook een kantoor in pixel art: het gratis abonnement past bij 10 mensen tegelijk in openbare ruimtes, en Business rekent naar hoeveel mensen tegelijk online kunnen zijn. TinyFloor is gratis voor 3, daarna één prijs voor het hele team: $ 29 per maand.",
@@ -225,10 +228,10 @@
         "label": "Wonder-alternatief",
         "meta": {
           "title": "Wonder.me-alternatief: loop erheen en praat",
-          "description": "Wonder.me stopte in 2023. TinyFloor is een virtueel kantoor voor remote teams waar je een personage beweegt en een videogesprek start door naar een teamgenoot te lopen."
+          "description": "Wonder.me stopte in 2023. TinyFloor is een virtueel kantoor voor remote teams: loop met je personage naar een teamgenoot en start een videogesprek."
         },
         "title": "Mis je <em>Wonder?</em>",
-        "subtitle": "Wonder.me stopte in april 2023. TinyFloor houdt vast aan wat het goed maakte, rondlopen en praten met wie je tegenkomt, op een pixel-art kantoorvloer.",
+        "subtitle": "Wonder.me stopte in april 2023. TinyFloor houdt wat het goed maakte, rondlopen en praten met wie je opzoekt, in een virtueel kantoor gemaakt voor de werkdag van een team.",
         "points": [
           {
             "title": "Loop erheen om te praten",
@@ -265,8 +268,8 @@
       "virtualOffice": {
         "label": "Virtueel kantoor",
         "meta": {
-          "title": "Virtueel kantoor voor remote teams: wat het is en wat het kost",
-          "description": "Een virtueel kantoor in je browser. Zie wie er is, loop erheen voor een videogesprek op nabijheid en houd één ruimte open voor je remote team."
+          "title": "Virtueel kantoor voor remote teams: gids en kosten",
+          "description": "Een virtueel kantoor is waar een remote team online samenwerkt: zie wie er is, loop erheen om te praten, vergader in een ruimte. Wat het is, kost en hoe je begint."
         },
         "title": "Een <em>virtueel kantoor</em> voor remote teams.",
         "subtitle": "Geef je team een plek om overdag te zijn. Zie wie er is, loop langs voor een snelle vraag en stap de vergaderruimte in als het tijd is om te praten.",
@@ -293,7 +296,7 @@
         "label": "Virtueel coworken",
         "meta": {
           "title": "Virtuele coworkingruimte voor remote teams",
-          "description": "Een virtuele coworkingruimte voor je remote team. Werk zij aan zij op een pixelart-verdieping, zie wie er is en praat wanneer het nodig is. Gratis tot 3 mensen."
+          "description": "Een virtuele coworkingruimte voor je remote team. Werk zij aan zij, zie wie er is en praat wanneer het nodig is, zonder iemands focus te verstoren."
         },
         "title": "<em>Virtueel coworken</em> voor je remote team.",
         "subtitle": "Thuiswerken gaat makkelijker met je team in de buurt. Deel één kantoorverdieping, werk door en loop naar iemand toe als je die nodig hebt.",
@@ -320,7 +323,7 @@
         "label": "Proximity chat",
         "meta": {
           "title": "Proximity chat voor remote teams",
-          "description": "Proximity chat voor remote teams: loop naar een collega en druk op Praten. Spraak binnen een seconde, geen open microfoons, in de browser zonder iets te installeren."
+          "description": "Nabijheidschat voor remote teams: loop naar een collega en druk op Praten. Geluid binnen een seconde, geen open microfoons, en niemand valt je gesprek binnen."
         },
         "title": "<em>Proximity chat</em> die begint als je erheen loopt.",
         "subtitle": "In TinyFloor bepaalt waar je staat met wie je praat. Loop naar iemand toe en vraag om te praten, kom als groep samen in een vergaderruimte, en loop verder als jullie klaar zijn.",
@@ -351,11 +354,11 @@
       "sococo": {
         "label": "Sococo-alternatief",
         "meta": {
-          "title": "Alternatief voor Sococo: prijzen, het minimum van 10 plekken en een maandoptie",
-          "description": "Sococo kost $ 13,49–14,99 per plek per maand, met een minimum van 10 plekken en 500 minuten per plek. Wat een klein team betaalt, wat Sococo beter doet en TinyFloor voor $ 29 per maand voor het hele team."
+          "title": "Sococo-alternatief: prijzen en het minimum van 10 plekken",
+          "description": "Sococo kost $ 13,49–14,99 per plek, minimaal 10 plekken en 500 minuten per plek. Wat een team betaalt, wat Sococo beter doet en TinyFloor voor $ 29 per team."
         },
         "title": "Een <em>Sococo-alternatief</em> zonder minimum van 10 plekken.",
-        "subtitle": "Sococo verkoopt plekken per 10 als minimum, voor $ 13,49 per plek bij jaarlijkse vooruitbetaling of $ 14,99 per maand, met 500 minuten per plek. TinyFloor is één maandprijs voor het hele kantoor, en een klein team kan gratis beginnen.",
+        "subtitle": "Sococo verkoopt plekken per 10 als minimum, voor $ 13,49 per plek bij jaarlijkse vooruitbetaling of $ 14,99 per maand, met 500 minuten per plek. TinyFloor is één maandprijs voor het hele kantoor, zonder minimum aantal plekken.",
         "them": {
           "price": "$ 13,49 per plek per maand bij jaarlijkse vooruitbetaling, $ 14,99 maandelijks, minimaal 10 plekken",
           "freePlan": "Geen, alleen een gratis proefperiode",
@@ -387,11 +390,11 @@
       "ovice": {
         "label": "oVice-alternatief",
         "meta": {
-          "title": "Alternatief voor oVice: prijzen, het gratis abonnement en een eenvoudiger kantoor voor kleine teams",
-          "description": "oVice Entry-S kost $ 65–78 per maand voor één ruimte voor ongeveer 10 leden, en Business Starter begint bij 20 gebruikers. Wat een klein team betaalt, wat oVice beter doet en TinyFloor voor $ 29 voor het hele team."
+          "title": "oVice-alternatief: prijzen, gratis plan en een vaste prijs",
+          "description": "oVice Entry-S kost $ 65–78 per maand voor zo'n 10 leden; Business begint bij 20 gebruikers. Wat een team betaalt, en TinyFloor voor $ 29 per team."
         },
-        "title": "Een <em>oVice-alternatief</em> op maat van kleine teams.",
-        "subtitle": "oVice is gemaakt voor bedrijven en community's, met een vaste prijs per ruimte of per gebruiker vanaf 20 gebruikers. TinyFloor is gemaakt voor kleine teams, met één eenvoudige prijs per kantoor: $ 29 per maand.",
+        "title": "Een <em>oVice-alternatief</em> voor dagelijks teamwerk.",
+        "subtitle": "oVice is gemaakt voor bedrijven en community's, met een vaste prijs per ruimte of per gebruiker vanaf 20 gebruikers. TinyFloor is gemaakt voor een team dat elke dag samenwerkt, met één prijs per kantoor: $ 29 per maand.",
         "them": {
           "price": "$65 per maand per ruimte, of $16 per gebruiker vanaf 20 gebruikers, jaarlijks gefactureerd",
           "freePlan": "Ja, op een voorlopige versie zonder ondersteuning",
@@ -420,11 +423,11 @@
       "teamflow": {
         "label": "Teamflow-alternatief",
         "meta": {
-          "title": "Alternatief voor Teamflow: prijzen, grenzen van het gratis abonnement en een browseroptie",
-          "description": "Teamflow is gratis voor 5 met vergaderingen van 45 minuten, daarna $ 15–20 per medewerker per maand, in een desktop-app. Wat een klein team betaalt, wat Teamflow beter doet en TinyFloor in de browser voor $ 29 voor het hele team."
+          "title": "Teamflow-alternatief: prijzen, gratis limieten, één prijs",
+          "description": "Teamflow is gratis voor 5 met vergaderingen van 45 minuten, daarna $ 15–20 per medewerker. Wat een team betaalt, wat Teamflow beter doet en TinyFloor voor $ 29."
         },
-        "title": "Een <em>Teamflow-alternatief</em> zonder iets te downloaden.",
-        "subtitle": "Teamflow is gratis voor 5 met vergaderingen van 45 minuten, rekent daarna per medewerker en draait als app op je computer. TinyFloor opent in een browsertabblad, op een laptop of telefoon, voor één prijs per kantoor: $ 29 per maand.",
+        "title": "Een <em>Teamflow-alternatief</em> voor dagelijks teamwerk.",
+        "subtitle": "Teamflow is gratis voor 5 met vergaderingen van 45 minuten, rekent daarna per medewerker en draait als app op je computer. TinyFloor is gemaakt voor de hele werkdag: zie wie vrij is, praat met één klik en houd focustijd rustig, voor één prijs per kantoor: $ 29 per maand.",
         "them": {
           "price": "Seed $ 15 per medewerker per maand bij jaarbetaling, $ 20 maandelijks",
           "freePlan": "Tot 5 medewerkers, met vergaderingen van 45 minuten",
@@ -457,11 +460,11 @@
       "roam": {
         "label": "Roam-alternatief",
         "meta": {
-          "title": "Alternatief voor Roam: prijzen van Roam Virtual Office en een eenvoudigere optie",
-          "description": "Roam kost $ 19,50 per actief lid per maand voor een bundel van tien producten in een desktop-app, zonder gratis abonnement. Wat een klein team betaalt, wat Roam beter doet en TinyFloor in de browser voor $ 29 voor het hele team."
+          "title": "Roam-alternatief: prijzen van het virtuele kantoor van Roam",
+          "description": "Roam kost $ 19,50 per lid per maand voor tien producten in een desktop-app, zonder gratis plan. Wat een team betaalt, wat Roam beter doet en TinyFloor voor $ 29."
         },
-        "title": "Een <em>Roam-alternatief</em> dat in de browser opent.",
-        "subtitle": "Roam bundelt een virtueel kantoor met AI-notities, een assistent, webinars en meer in een desktop-app, voor $ 19,50 per actief lid per maand. TinyFloor doet het kantoorgedeelte eenvoudig, in de browser: naar iemand toe lopen, vergaderen en chatten, voor één prijs per team.",
+        "title": "Een <em>Roam-alternatief</em> dat het eenvoudig houdt.",
+        "subtitle": "Roam bundelt een virtueel kantoor met AI-notities, een assistent, webinars en meer in een desktop-app, voor $ 19,50 per actief lid per maand. TinyFloor doet het kantoorgedeelte goed: zie wie vrij is, praat met één klik, vergader en chat, voor één prijs per team.",
         "them": {
           "price": "$ 19,50 per actief lid per maand",
           "freePlan": "Geen, 14 dagen proef voor elk nieuw lid",
@@ -494,8 +497,8 @@
       "slackHuddles": {
         "label": "Alternatief voor Slack huddles",
         "meta": {
-          "title": "Slack huddles: limieten, prijzen en een alternatief dat laat zien wie vrij is",
-          "description": "Een Slack-huddle is een gesprek in het wilde weg, en het gratis abonnement van Slack beperkt het tot twee mensen. TinyFloor laat eerst zien wie vrij is, daarna loop je erheen. Een virtueel kantoor naast Slack, gratis voor 3, $ 29 per maand voor het hele team."
+          "title": "Slack Huddles: limieten, prijzen en een alternatief",
+          "description": "Een Slack-huddle is een gesprek in het wilde weg. TinyFloor laat eerst zien wie vrij is, dan loop je erheen: een virtueel kantoor naast Slack, $ 29 per maand."
         },
         "title": "Een <em>alternatief voor Slack huddles</em> waarbij je eerst ziet wie vrij is.",
         "subtitle": "Een huddle is een gesprek dat je start zonder te weten of het uitkomt, en op het gratis abonnement van Slack past het bij twee mensen. In TinyFloor zie je wie er is, wie bezig is en wie al praat, en dan loop je erheen.",
@@ -528,7 +531,7 @@
         "label": "Discord voor werk",
         "meta": {
           "title": "Discord voor werk? Een virtueel kantoor gemaakt voor teams",
-          "description": "Teams gebruiken spraakkanalen in Discord om zich samen te voelen. TinyFloor geeft een remote team datzelfde gevoel van even binnenlopen, in een privékantoor gemaakt voor werk."
+          "description": "Teams gebruiken spraakkanalen in Discord om zich samen te voelen. TinyFloor geeft een remote team dat gevoel van binnenlopen, in een privékantoor voor werk."
         },
         "title": "Zoals <em>Discord voor werk</em>, gemaakt voor je team.",
         "subtitle": "Spraakkanalen lieten zien dat het werkt om één klik van elkaar te zitten. TinyFloor houdt dat gevoel vast in een privékantoor voor je team, zonder de gamingcommunity eromheen.",
@@ -560,11 +563,11 @@
       "gatherVsKumospace": {
         "label": "Gather vs Kumospace",
         "meta": {
-          "title": "Gather vs Kumospace: prijzen, gratis abonnementen en een derde optie",
-          "description": "Gather en Kumospace naast elkaar: wat een team bij elk betaalt, gratis abonnementen, opnemen, apps en het kantoor inrichten, en waar TinyFloor past voor teams tot 15 personen, voor $ 29 voor het hele team."
+          "title": "Gather vs Kumospace: prijzen, gratis plannen, derde optie",
+          "description": "Gather vs Kumospace: wat een team bij elk betaalt, gratis plannen, opnemen en apps, en waar TinyFloor past voor $ 29 per maand voor het hele team."
         },
         "title": "<em>Gather vs Kumospace</em>, en een derde optie.",
-        "subtitle": "Beide rekenen per lid zodra je voorbij het gratis deel bent: Gather heeft geen gratis abonnement, dat van Kumospace stopt bij 5. Is je team klein en wil het een eenvoudig kantoor, dan is TinyFloor één prijs voor de hele verdieping.",
+        "subtitle": "Beide rekenen per lid zodra je voorbij het gratis deel bent: Gather heeft geen gratis abonnement, dat van Kumospace stopt bij 5. Wil je team een kantoor voor dagelijks werk zonder per lid te betalen, dan is TinyFloor één prijs voor de hele verdieping.",
         "faq": [
           {
             "q": "Wat is goedkoper, Gather of Kumospace?",
@@ -588,7 +591,7 @@
         "label": "Remote pair programming",
         "meta": {
           "title": "Remote pair programming in een virtueel kantoor",
-          "description": "Programmeer op afstand in tweetallen zonder het te plannen: zie wie vrij is, loop erheen, deel je scherm en praat het door. Gratis voor teams van 3."
+          "description": "Pair programmen op afstand zonder het in te plannen: zie wie vrij is, loop erheen, deel je scherm en bespreek het, en ga dan terug naar je eigen werk."
         },
         "title": "<em>Remote pair programming</em> dat begint met even erheen lopen.",
         "subtitle": "Pairen werkt het best als het makkelijk begint. Op TinyFloor zie je wie vrij is, loop je naar het bureau, deel je je scherm en praat je, en daarna loop je terug naar je eigen werk.",
@@ -669,7 +672,7 @@
         "label": "Virtueel koffieapparaat",
         "meta": {
           "title": "Virtueel koffieapparaat voor remote teams",
-          "description": "Het praatje dat remote teams missen: kom collega's tegen op de verdieping, klets in de lounge en zie waar iedereen naar luistert, in een virtueel kantoor voor je team."
+          "description": "Het praatje dat remote teams missen: collega's tegenkomen op de verdieping, kletsen in de lounge en zien waar iedereen naar luistert."
         },
         "title": "Een <em>virtueel koffieapparaat</em> dat vanzelf gebeurt.",
         "subtitle": "Remote teams plannen sociale momenten omdat niets toevallig gebeurt. Op een gedeelde verdieping loop je langs mensen, zie je wie er is en blijf je even staan voor een praatje.",
@@ -723,7 +726,7 @@
         "label": "Designteams",
         "meta": {
           "title": "Virtueel kantoor voor remote designteams",
-          "description": "Een virtueel kantoor voor remote designteams: snelle feedbacksessies met schermdelen, een gedeeld whiteboard en een team dat je kunt zien, allemaal in de browser."
+          "description": "Een virtueel kantoor voor remote designteams: snelle reviews met schermdelen, een gedeeld whiteboard en geen agenda-uitnodiging voor elke review."
         },
         "title": "Een virtueel kantoor voor <em>remote designteams.</em>",
         "subtitle": "Design wordt beter met snelle, eerlijke feedback. Op TinyFloor is een feedbacksessie even de verdieping oversteken, geen agenda-uitnodiging.",
@@ -750,7 +753,7 @@
         "label": "Startups",
         "meta": {
           "title": "Virtueel kantoor voor remote startups",
-          "description": "Een virtueel kantoor voor remote startups: houd het tempo van samen zitten, voor één prijs per kantoor. Gratis voor 3 mensen, daarna $29 per maand voor het hele team."
+          "description": "Een virtueel kantoor voor remote startups: houd de snelheid van samen zitten, voor één prijs per kantoor: $ 29 per maand voor het hele team."
         },
         "title": "Een virtueel kantoor voor <em>remote startups.</em>",
         "subtitle": "Jonge teams gaan snel omdat iedereen in dezelfde ruimte zit. TinyFloor zet een remote startup weer in één ruimte, voor één prijs per kantoor, niet per nieuwe collega.",
@@ -804,10 +807,10 @@
         "label": "Virtuele vergaderruimte",
         "line": "Loop naar binnen om te vergaderen, loop weg om te gaan",
         "meta": {
-          "title": "Gratis virtuele vergaderruimte voor teams: altijd open, geen links",
-          "description": "Een virtuele vergaderruimte waar je team zo binnenloopt, gratis tot 3 personen: doe mee en je personage neemt plaats aan tafel, met camera's, schermdelen en geen meetinglink om te sturen."
+          "title": "Virtuele vergaderruimte voor teams: altijd open, zonder links",
+          "description": "Een virtuele vergaderruimte waar je team binnenloopt: doe mee en je personage neemt plaats aan tafel, met camera's, schermdelen en geen vergaderlink om te sturen."
         },
-        "title": "Een <em>virtuele vergaderruimte</em> verderop in de gang.",
+        "title": "Een <em>virtuele vergaderruimte</em> die altijd open is.",
         "subtitle": "Elk kantoor heeft een vergaderruimte die er altijd is. Doe mee aan een meeting en je personage loopt naar binnen; loop naar buiten en je bent weg. Geen links, geen wachtkamer.",
         "faq": [
           {
@@ -915,8 +918,8 @@
       "sowork": {
         "label": "SoWork-alternatief",
         "meta": {
-          "title": "Alternatief voor SoWork: prijzen, gratis limiet en een vaste prijs",
-          "description": "SoWork is gratis voor 10 leden met vergaderingen van 30 minuten, daarna $ 5,40 tot $ 15 per lid per maand. Wat een klein team betaalt, wat SoWork beter doet en TinyFloor voor $ 29 voor het hele team."
+          "title": "SoWork-alternatief: prijzen en gratis plan van 30 minuten",
+          "description": "SoWork is gratis voor 10 met vergaderingen van 30 minuten, daarna $ 5,40–15 per lid. Wat een team betaalt, wat SoWork beter doet en TinyFloor voor $ 29."
         },
         "title": "Een <em>SoWork-alternatief</em> met één prijs voor het team.",
         "subtitle": "Het gratis abonnement van SoWork beperkt vergaderingen tot 30 minuten, en de betaalde abonnementen rekenen per lid. TinyFloor is gratis voor 3, daarna één prijs voor het hele team: $ 29 per maand.",
@@ -952,11 +955,11 @@
       "zep": {
         "label": "ZEP-alternatief",
         "meta": {
-          "title": "Alternatief voor ZEP: prijzen, gratis limieten en een privé kantoor",
-          "description": "Het gratis abonnement van ZEP is voor 10 personen tegelijk, met één keer schermdelen per kaart en geen wachtwoord. Wat een team betaalt op ZEP, wat ZEP beter doet en TinyFloor, een privé kantoor voor kleine teams."
+          "title": "ZEP-alternatief voor werk: prijzen en een privékantoor",
+          "description": "Het gratis plan van ZEP past 10 mensen, met één schermdeling per map en geen wachtwoord. Wat een team betaalt, wat ZEP beter doet en TinyFloor, een privékantoor."
         },
         "title": "Een <em>ZEP-alternatief</em> gemaakt voor de werkdag van je team.",
-        "subtitle": "ZEP is een brede virtuele space voor lessen, evenementen en kantoren. TinyFloor doet één ding: een privé kantoor waarin een klein team ziet wie er is en met elkaar praat. Gratis voor 3, daarna $ 29 per maand voor het hele team.",
+        "subtitle": "ZEP is een brede virtuele ruimte voor lessen, evenementen en kantoren. TinyFloor doet één ding: een privékantoor waar een team ziet wie vrij is en met één klik praat, voor $ 29 per maand voor het hele team.",
         "them": {
           "price": "Basic vanaf $ 4 per gebruiker per maand",
           "freePlan": "Tot 10 mensen tegelijk, één keer schermdelen per kaart",
@@ -989,8 +992,8 @@
       "hybrid": {
         "label": "Hybride teams",
         "meta": {
-          "title": "Virtueel kantoor voor hybride teams: één verdieping voor kantoor en thuis",
-          "description": "Een virtueel kantoor voor hybride teams, zodat de mensen thuis niets missen van wat er op kantoor gebeurt. Iedereen op één verdieping, vanaf de eigen laptop. Gratis voor 3, daarna $29 per maand voor het hele team."
+          "title": "Virtueel kantoor voor hybride teams: één verdieping",
+          "description": "Een virtueel kantoor voor hybride teams, zodat de mensen thuis niet missen wat er op kantoor gebeurt. Iedereen op één verdieping, $ 29 per maand."
         },
         "title": "Eén kantoor voor een <em>hybride team.</em>",
         "subtitle": "Als de helft van het team op kantoor is, missen de mensen thuis de gesprekken die daar plaatsvinden. TinyFloor zet iedereen op één verdieping, waar ze vandaag ook zitten.",
@@ -1017,10 +1020,10 @@
         "label": "ZEP vs Gather",
         "meta": {
           "title": "ZEP vs Gather: prijzen, gratis abonnementen en een derde optie",
-          "description": "ZEP en Gather naast elkaar: wat elk kost, gratis abonnementen, privacy, opnemen en waarvoor ze gemaakt zijn, en waar TinyFloor past voor een klein team, voor $ 29 per maand voor iedereen."
+          "description": "ZEP vs Gather: wat ze kosten, gratis plannen, privacy en waarvoor ze gemaakt zijn, en waar TinyFloor past voor $ 29 per maand voor het hele team."
         },
         "title": "<em>ZEP vs Gather</em>, en een derde optie.",
-        "subtitle": "Beide zijn virtuele 2D-ruimtes waar je in rondloopt. ZEP is gratis voor 10 mensen tegelijk en richt zich meer op lessen en events; Gather heeft geen gratis abonnement en is gemaakt voor remote kantoren. TinyFloor is een privékantoor voor een klein team, voor één prijs.",
+        "subtitle": "Beide zijn virtuele 2D-ruimtes waar je in rondloopt. ZEP is gratis voor 10 mensen tegelijk en richt zich meer op lessen en events; Gather heeft geen gratis abonnement en is gemaakt voor remote kantoren. TinyFloor is een privékantoor voor een team dat elke dag samenwerkt, voor één prijs.",
         "faq": [
           {
             "q": "Wat is goedkoper, ZEP of Gather?",
@@ -1043,8 +1046,8 @@
       "spot": {
         "label": "Spot-alternatief",
         "meta": {
-          "title": "Alternatief voor Spot: prijzen van Spot Virtual, geen gratis abonnement en een vaste prijs",
-          "description": "Spot Virtual heeft geen gratis abonnement: na een proefperiode van 30 dagen kost het $ 4,80 tot $ 10 per gebruiker per maand. Wat een klein team betaalt, wat Spot beter doet en TinyFloor, gratis voor 3 en $ 29 voor het hele team."
+          "title": "Spot Virtual-alternatief: prijzen en geen gratis plan",
+          "description": "Spot Virtual heeft geen gratis plan: na 30 dagen proef kost het $ 4,80–10 per gebruiker. Wat een team betaalt, wat Spot beter doet en TinyFloor voor $ 29."
         },
         "title": "Een <em>Spot-alternatief</em> met één prijs voor het team.",
         "subtitle": "Spot Virtual rekent per gebruiker en heeft geen gratis abonnement na de proefperiode van 30 dagen. TinyFloor is gratis voor maximaal 3 mensen, daarna één prijs voor het hele team: $ 29 per maand.",
@@ -1098,7 +1101,7 @@
       },
       "teams": {
         "meta": {
-          "title": "TinyFloor voor engineering, design, startups, bureaus en hybride teams",
+          "title": "Virtuele kantoren voor engineering-, design- en startupteams",
           "description": "Een virtueel kantoor afgestemd op hoe jouw team werkt, voor engineeringteams, designteams, startups, bureaus en hybride teams."
         },
         "title": "Gemaakt voor <em>teams zoals het jouwe.</em>",
@@ -1119,11 +1122,11 @@
   "about": {
     "meta": {
       "title": "Over TinyFloor",
-      "description": "TinyFloor is een virtueel kantoor voor remote teams: een gedeelde verdieping in de browser waar je ziet wie er is en even naar iemand toe loopt om te praten. Wie we zijn en hoe je ons bereikt."
+      "description": "TinyFloor is een virtueel kantoor voor gefocuste remote teams: zie wie vrij is en praat zonder een meeting te plannen. Wie we zijn en hoe je ons bereikt."
     },
     "eyebrow": "Over ons",
     "title": "Op afstand werken veranderde elk gesprek in een vergadering. Wij lossen dat op.",
-    "intro": "TinyFloor is een virtueel kantoor voor remote teams: een gedeelde verdieping in de browser waar je ziet wie er is en even naar iemand toe loopt om te praten.",
+    "intro": "TinyFloor is een virtueel kantoor voor gefocuste remote teams: één gedeelde verdieping waar je ziet wie vrij is en praat zonder een meeting te plannen.",
     "why": {
       "title": "Waarom we het bouwen",
       "body": "Op afstand werken is goed voor focus, maar de kleine momenten zijn verdwenen: een snelle vraag, een groet in het voorbijgaan, weten wie er is. Videobellen maakte van elk gesprek een vergadering. TinyFloor geeft een team één plek om samen te zijn, zodat praten net zo makkelijk is als even langslopen."
@@ -1139,8 +1142,8 @@
         "body": "Een kantoor kost iets voor het hele team, niet per persoon. Kleine teams gebruiken het gratis."
       },
       "browser": {
-        "title": "Niets te installeren",
-        "body": "TinyFloor werkt in elke moderne browser, in 18 talen."
+        "title": "Focus eerst",
+        "body": "Wie iemand wil spreken, vraagt eerst, en niemand wordt als afwezig gemarkeerd omdat die in een ander tabblad werkt."
       }
     },
     "team": {
@@ -1172,12 +1175,11 @@
       "main": "Hoofdmenu"
     },
     "hero": {
-      "title": "Je remote team,",
-      "muted": "op één verdieping.",
-      "body": "Een virtueel kantoor in de browser. Zie wie er is, loop langs om te praten en ga weer aan het werk. Niets te plannen, niets te installeren.",
+      "title": "Een virtueel kantoor",
+      "muted": "voor gefocuste teams.",
+      "body": "Je remote team ziet wie vrij is, stelt met één klik een snelle vraag en vergadert zonder link. Minder vergaderingen, en focustijd die rustig blijft.",
       "cta": "Maak je kantoor",
       "lobby": "Probeer het demokantoor",
-      "note": "Eén prijs voor het hele team · Geen creditcard nodig",
       "film": "TinyFloor: het hele kantoor aan het werk, er komt een bericht binnen en de chat opent, daarna loop je naar een collega en vraag je om te praten"
     },
     "floor": {
@@ -1195,7 +1197,7 @@
       },
       "sit": {
         "title": "Stap de vergaderruimte in",
-        "body": "De vergaderruimte is verderop in de gang. Doe mee aan de meeting en je poppetje loopt naar binnen; loop naar buiten en je bent weg."
+        "body": "Doe mee aan de vergadering en je personage loopt de vergaderruimte in; loop naar buiten en je bent weg."
       }
     },
     "pricing": {
@@ -1219,9 +1221,8 @@
       "note": "Elke prijs geldt voor het hele kantoor, nooit per persoon.",
       "daily": "Minder dan {price} per dag",
       "assurance": "Altijd opzegbaar · 14 dagen terugbetaling",
-      "noCard": "Geen kaart nodig",
       "perPerson": "{price} per persoon bij een team van {team}",
-      "trial": "Elk nieuw kantoor begint met {days} dagen Pro gratis. Geen kaart nodig.",
+      "trial": "Elk nieuw kantoor begint met {days} dagen Pro gratis.",
       "founding": "Oprichtersprijs, van jou zolang je abonnement loopt. Vanaf 1 maart 2027 kosten nieuwe abonnementen $ 39.",
       "list": {
         "people": "Tot {people} mensen",
@@ -1249,7 +1250,7 @@
     "closing": {
       "title": "Geef je team",
       "muted": "een verdieping om te delen.",
-      "note": "14 dagen Pro voor elk nieuw kantoor · Draait op Cloudflare"
+      "note": "14 dagen Pro voor elk nieuw kantoor"
     },
     "countries": {
       "label": "Teams werken op TinyFloor in"
@@ -1259,8 +1260,8 @@
       "line": "Vertrouwd door startups, bureaus en studio's wereldwijd"
     },
     "presence": {
-      "title": "Weet wie er is voor je het vraagt.",
-      "body": "Je hele remote team op één verdieping, ieder aan een bureau met een status. Zie in één oogopslag wie er vrij is, wie geconcentreerd werkt en wie er in vergadering is, zonder statusmeetings of „ben je er?”-berichten.",
+      "title": "Zie wie vrij is voordat je het vraagt.",
+      "body": "Iedereen heeft een bureau en een status, dus je ziet in één oogopslag wie vrij is, wie geconcentreerd werkt en wie in een vergadering zit. Geen statusoverleg, geen ‘ben je er?’-berichtjes, en niemand wordt als afwezig gemarkeerd omdat die in een ander tabblad werkt.",
       "more": "Meer over de aanwezigheid van het team",
       "here": "Op de verdieping",
       "away": "Afwezig",
@@ -1276,7 +1277,7 @@
     },
     "price": {
       "title": "Eén prijs voor het hele kantoor.",
-      "body": "Eén prijs per maand voor het hele team, met hoeveel jullie ook zijn. Elk nieuw kantoor begint met 14 dagen Pro, geen kaart nodig, en tot 3 mensen kunnen op Free blijven.",
+      "body": "Eén maandprijs voor het hele team, hoeveel jullie ook zijn. Elk nieuw kantoor begint met 14 dagen Pro, en tot 3 personen kunnen op Free blijven.",
       "team": "Je team",
       "people": "{count} mensen",
       "ours": "TinyFloor Pro",
@@ -1286,17 +1287,17 @@
       "more": "Bekijk abonnementen en prijzen"
     },
     "statement": {
-      "text": "Een virtueel kantoor voor remote teams, <muted>waar praten geen vergadering nodig heeft.</muted>",
+      "text": "Het beste van een kantoor, <muted>zonder de constante onderbrekingen.</muted>",
       "points": {
         "seen": "Zie wie er is",
         "talk": "Loop langs om te praten",
-        "meet": "Ontmoet elkaar verderop in de gang"
+        "meet": "Vergaderen zonder link"
       },
       "here": "{count} op de verdieping",
       "room": "Vergaderruimte"
     },
     "meet": {
-      "title": "Een virtuele vergaderruimte, verderop in de gang.",
+      "title": "Een virtuele vergaderruimte, altijd open.",
       "body": "Als je met drie of meer mensen moet praten, ontmoet elkaar dan in de vergaderruimte, compleet met HD-video, schermdelen en een whiteboard aan de muur. Loop naar binnen om mee te doen en loop naar buiten om weg te gaan. Geen links om te sturen, niets te plannen.",
       "more": "Meer over de vergaderruimte",
       "meeting": "Stand-up"
@@ -1397,7 +1398,7 @@
       },
       "change": {
         "title": "Pro 14 dagen gratis",
-        "body": "Elk nieuw kantoor begint 14 dagen op Pro, met ruimte voor het hele team. Geen kaart nodig. Houd daarna Pro of blijf op Free."
+        "body": "Elk nieuw kantoor begint 14 dagen op Pro, met ruimte voor het hele team. Houd daarna Pro, of blijf op Free."
       },
       "founding": {
         "title": "Een oprichtersprijs",
@@ -1408,7 +1409,7 @@
         "body": "Prijzen zijn in Amerikaanse dollars. Creem, onze wederverkoper, rekent bij het betalen eventuele btw of omzetbelasting."
       },
       "size": {
-        "title": "Gemaakt voor kleine teams",
+        "title": "Eén kantoor per team",
         "body": "Een kantoor is voor een team dat elke dag samenwerkt, tot 15 mensen. Een groter bedrijf geeft elk team een eigen kantoor."
       }
     }
@@ -1463,7 +1464,7 @@
     "hub": {
       "meta": {
         "title": "Gidsen voor leidinggevenden van remote teams",
-        "description": "Praktische gidsen voor wie remote teams leidt: teambuilding, spellen voor vergaderingen, cultuur, communicatie, proximity chat en het kiezen van virtuele-kantoorsoftware."
+        "description": "Praktische gidsen voor wie remote teams leidt: teambuilding, spellen voor vergaderingen, cultuur, communicatie en software voor een virtueel kantoor kiezen."
       },
       "title": "Gidsen voor <em>remote teams.</em>",
       "body": "Praktisch, kort en geschreven door mensen die zelf op afstand werken. Gebruik wat helpt, sla de rest over."

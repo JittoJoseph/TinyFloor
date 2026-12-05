@@ -21,7 +21,8 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   const landing = LANDINGS.find((one) => one.slug === page);
   const raw =
     page === "home"
-      ? t.raw("home.hero.title")
+      ? // The home page's own headline, its second half in the brand colour as on the page.
+        `${t.raw("homepage.hero.title")}${locale === "ja" || locale === "zh" ? "" : " "}<em>${t.raw("homepage.hero.muted")}</em>`
       : page === "lobby"
         ? t("home.hero.secondary")
         : page === "invite"
@@ -65,7 +66,7 @@ function Split({ title, over }: { title: ReactNode; over: ReactNode | null }) {
           <p className="text-balance text-[56px] font-bold leading-[1.04] tracking-[-0.035em] [:lang(ja)_&]:tracking-normal [:lang(ko)_&]:tracking-normal [:lang(zh)_&]:tracking-normal">{title}</p>
         ) : (
           <p className="text-balance text-[56px] font-bold leading-[1.04] tracking-[-0.035em]">
-            A virtual office <span className="text-brand">you walk around in.</span>
+            A virtual office <span className="text-brand">for focused teams.</span>
           </p>
         )}
         <div className="flex items-center gap-3 text-[20px] text-muted-foreground [--face-ring:var(--ui-background)]">

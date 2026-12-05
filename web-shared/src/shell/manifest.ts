@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "TinyFloor",
     short_name: "TinyFloor",
-    description: "A virtual office you walk around in.",
+    description: "A virtual office for focused teams.",
     start_url: "/",
     display: "standalone",
     background_color: "#fafaf8",

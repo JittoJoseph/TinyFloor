@@ -1,6 +1,6 @@
 {
   "landing": {
-    "description": "Ett virtuellt kontor för distansteam, i webbläsaren. Alla har ett skrivbord på ett och samma plan: se vem som är på plats, gå fram och ring en kollega, träffas i mötesrummet och chatta bredvid.",
+    "description": "Ett virtuellt kontor för fokuserade distansteam. Alla har ett skrivbord på ett plan: se vem som är ledig, prata med en kollega med ett klick, ses i mötesrummet och håll besluten samlade i teamchatten.",
     "features": [
       "Röst- och videosamtal med en kollega",
       "Skärmdelning i samtal och möten",
@@ -15,11 +15,15 @@
     "items": [
       {
         "q": "Vad är TinyFloor?",
-        "a": "TinyFloor är ett virtuellt kontor som du går runt i. Ditt team syns som figurer i pixelgrafik på en delad 2D-våning, och ett samtal startar när du ställer dig bredvid någon i stället för när du klickar på en möteslänk."
+        "a": "TinyFloor är ett virtuellt kontor för fokuserade distansteam. Alla har ett skrivbord på ett gemensamt plan, så du ser vem som är ledig, pratar med en kollega med ett klick i stället för att boka ett samtal, ses i mötesrummet och samlar besluten i teamchatten."
       },
       {
         "q": "Hur fungerar närhetsbaserad videochatt?",
         "a": "Gå fram till en kollega och stanna: namnskylten öppnas till Vinka, Peta, Meddelande och Prata. Tryck på Prata så ser kollegan att du vill prata; när hen säger ja börjar det med röst på under en sekund, och du kan slå på kameran eller dela skärmen. Samtalen går via WebRTC i Cloudflares nät, så de kopplas upp i alla kontors- och hemnätverk och fortsätter tills någon av er går. För en grupp går du med i ett möte, och din figur går in i mötesrummet."
+      },
+      {
+        "q": "Stör inte ett virtuellt kontor fokuserat arbete?",
+        "a": "Det är byggt för att inte göra det. Ingen kan klampa in i ditt samtal: Prata frågar först, och din kollega säger ja. Sätt din status till ”Fokuserar”, så markerar TinyFloor dig aldrig som borta för att du jobbar i en annan flik. Samtal spelas aldrig in."
       },
       {
         "q": "Är TinyFloor gratis?",
@@ -45,7 +49,6 @@
   },
   "landings": {
     "create": "Skapa ditt kontor",
-    "free": "Gratis för upp till 3 personer · Inget kort behövs",
     "compare": "Jämförelser",
     "useCases": "Användningsområden",
     "compareTitle": "TinyFloor och {name}, <em>sida vid sida.</em>",
@@ -68,8 +71,8 @@
       "gather": {
         "label": "Alternativ till Gather",
         "meta": {
-          "title": "De 7 bästa alternativen till Gather Town 2026, med priser för ditt team",
-          "description": "Gather slutade med gratisplanen och tar betalt per medlem. Sju alternativ till Gather jämförda efter vad ett team på 8 betalar, gratisplaner, appar och vad vart och ett är bäst på, med TinyFloor."
+          "title": "7 bästa Gather Town-alternativen 2026, med priser",
+          "description": "Gather har tagit bort gratisplanen och tar betalt per medlem. Sju Gather-alternativ jämförda på pris för ett team på 8, gratisplaner och styrkor."
         },
         "title": "De bästa <em>alternativen till Gather</em> 2026.",
         "subtitle": "Gather (tidigare Gather Town) slutade med gratisplanen i september 2025 och tar nu betalt för varje medlem. Här är sju alternativ, jämförda efter vad ett riktigt team betalar, vad som är gratis och vad vart och ett är bäst på. Vi gör TinyFloor, så det står först; allt annat kommer från varje produkts egna sidor.",
@@ -109,8 +112,8 @@
       "kumospace": {
         "label": "Alternativ till Kumospace",
         "meta": {
-          "title": "Alternativ till Kumospace: priser, gratisplanens gränser och ett fast pris",
-          "description": "Kumospaces gratisplan tar slut vid 5 medlemmar på en offentlig våning, och Business kostar 16–20 $ per medlem, minst 5. Vad ett litet team betalar, vad Kumospace gör bättre och TinyFloor för 29 $ för hela teamet."
+          "title": "Kumospace-alternativ: Priser, gratisplan och fast pris",
+          "description": "Kumospaces gratisplan slutar vid 5 medlemmar; Business kostar 16–20 $ per medlem. Vad ett team betalar, vad Kumospace gör bättre och TinyFloor för 29 $ per team."
         },
         "title": "Ett <em>alternativ till Kumospace</em> för hela teamet.",
         "subtitle": "Kumospaces gratisplan rymmer 5 medlemmar på en offentlig våning, och Business tar betalt per medlem, minst 5. TinyFloor är gratis för 3, sedan ett pris för hela teamet: 29 $ per månad.",
@@ -150,8 +153,8 @@
       "spatialchat": {
         "label": "Alternativ till SpatialChat",
         "meta": {
-          "title": "Alternativ till SpatialChat: priser, gratisplanen på 2 timmar och ett kontor för hela dagen",
-          "description": "SpatialChats gratisplan tillåter 2 timmars möten om dagen, och planen för virtuellt kontor kostar 8 $ per användare och månad. Vad ett litet team betalar, vad SpatialChat gör bättre och TinyFloor, ett kontor som är öppet hela dagen, för 29 $ för hela teamet."
+          "title": "SpatialChat-alternativ: Priser och ett kontor hela dagen",
+          "description": "SpatialChats gratisplan slutar vid 2 timmars möten om dagen; kontorsplanen kostar 8 $ per användare. Vad ett team betalar, och TinyFloor, öppet hela dagen för 29 $."
         },
         "title": "Ett <em>alternativ till SpatialChat</em> som är öppet hela dagen.",
         "subtitle": "SpatialChat växte fram kring evenemang, och gratisplanen tar slut efter 2 timmars möten om dagen. Planen för virtuellt kontor kostar 8 $ per användare och månad. TinyFloor är ett kontor, så rummet är öppet så länge teamet jobbar, för ett pris per team.",
@@ -187,8 +190,8 @@
       "workadventure": {
         "label": "Alternativ till WorkAdventure",
         "meta": {
-          "title": "Alternativ till WorkAdventure: priser, gratisplanen och ett hostat alternativ",
-          "description": "WorkAdventures gratisplan rymmer 10 personer samtidigt i offentliga rum, och Business kostar 9–11 $ per användare och månad. Vad ett litet team betalar, vad WorkAdventure gör bättre och TinyFloor för 29 $ för hela teamet."
+          "title": "WorkAdventure-alternativ: Priser och gratisplanen",
+          "description": "WorkAdventures gratisplan rymmer 10 i offentliga rum; Business kostar 9–11 $ per användare. Vad ett team betalar, vad den gör bättre och TinyFloor för 29 $."
         },
         "title": "Ett <em>alternativ till WorkAdventure</em> med plats att växa.",
         "subtitle": "WorkAdventure är också ett kontor i pixelkonst: gratisplanen rymmer 10 personer samtidigt i offentliga rum, och Business tar betalt efter hur många som kan vara online samtidigt. TinyFloor är gratis för 3, sedan ett pris för hela teamet: 29 $ per månad.",
@@ -228,7 +231,7 @@
           "description": "Wonder.me lades ner 2023. TinyFloor är ett virtuellt kontor för distansteam där du flyttar en figur och startar ett videosamtal genom att gå fram till en kollega."
         },
         "title": "Saknar du <em>Wonder?</em>",
-        "subtitle": "Wonder.me lades ner i april 2023. TinyFloor behåller det som fick det att fungera, att gå runt och prata med dem du går fram till, på ett kontorsgolv i pixelgrafik.",
+        "subtitle": "Wonder.me lades ner i april 2023. TinyFloor behåller det som fick det att fungera, att röra sig och prata med den man går fram till, i ett virtuellt kontor gjort för teamets arbetsdag.",
         "points": [
           {
             "title": "Gå fram för att prata",
@@ -265,8 +268,8 @@
       "virtualOffice": {
         "label": "Virtuellt kontor",
         "meta": {
-          "title": "Virtuellt kontor för distansteam: vad det är och vad det kostar",
-          "description": "Ett virtuellt kontor i webbläsaren. Se vem som är här, gå fram för att prata med videosamtal på nära håll och håll ett rum öppet för ditt distansteam."
+          "title": "Virtuellt kontor för distansteam: Guide och kostnader",
+          "description": "Ett virtuellt kontor är där ett distansteam jobbar tillsammans online: se vem som är där, gå fram och prata, mötas i ett rum. Vad det är, pris och upplägg."
         },
         "title": "Ett <em>virtuellt kontor</em> för distansteam.",
         "subtitle": "Ge ditt team en plats att vara på under dagen. Se vilka som är här, gå över med en snabb fråga och gå in i mötesrummet när det är dags att prata.",
@@ -293,7 +296,7 @@
         "label": "Virtuell coworking",
         "meta": {
           "title": "Virtuellt coworkingutrymme för distansteam",
-          "description": "Ett virtuellt coworkingutrymme för ditt distansteam. Jobba sida vid sida på en pixelkonst-våning, se vem som är här och prata när ni behöver. Gratis för upp till 3 personer."
+          "description": "Ett virtuellt coworkingutrymme för ditt distansteam. Jobba sida vid sida, se vem som är där och prata när ni behöver, utan att bryta någons fokus."
         },
         "title": "<em>Virtuell coworking</em> för ditt distansteam.",
         "subtitle": "Det är lättare att jobba hemifrån med teamet omkring sig. Dela en kontorsvåning, jobba på och gå fram till någon när du behöver.",
@@ -320,7 +323,7 @@
         "label": "Närhetschatt",
         "meta": {
           "title": "Närhetschatt för distansteam",
-          "description": "Närhetschatt för distansteam: gå fram till en kollega och tryck på Prata. Röst på under en sekund, inga öppna mikrofoner, i webbläsaren utan installation."
+          "description": "Närhetschatt för distansteam: gå fram till en kollega och tryck på Prata. Ljud på under en sekund, inga öppna mikrofoner, och ingen klampar in i ditt samtal."
         },
         "title": "<em>Närhetschatt</em> som börjar när du går fram.",
         "subtitle": "I TinyFloor avgör var du står vem du pratar med. Gå fram till någon och fråga om att prata, träffas som grupp i ett mötesrum och gå vidare när ni är klara.",
@@ -351,11 +354,11 @@
       "sococo": {
         "label": "Sococo-alternativ",
         "meta": {
-          "title": "Alternativ till Sococo: priser, minimum på 10 platser och ett månadsalternativ",
-          "description": "Sococo kostar 13,49–14,99 $ per plats och månad, med minst 10 platser och 500 minuter per plats. Vad ett litet team betalar, vad Sococo gör bättre och TinyFloor för 29 $ per månad för hela teamet."
+          "title": "Sococo-alternativ: Priser och minimum på 10 platser",
+          "description": "Sococo kostar 13,49–14,99 $ per plats, minst 10 platser och 500 minuter per plats. Vad ett team betalar, vad Sococo gör bättre och TinyFloor för 29 $."
         },
         "title": "Ett <em>Sococo-alternativ</em> utan minimum på 10 platser.",
-        "subtitle": "Sococo säljer platser i minst tiotal, för 13,49 $ per plats med årlig förskottsbetalning eller 14,99 $ månadsvis, med 500 minuter per plats. TinyFloor är ett månadspris för hela kontoret, och ett litet team kan börja gratis.",
+        "subtitle": "Sococo säljer platser i minst tiotal, för 13,49 $ per plats med årlig förskottsbetalning eller 14,99 $ månadsvis, med 500 minuter per plats. TinyFloor är ett månadspris för hela kontoret, utan minsta antal platser.",
         "them": {
           "price": "13,49 $ per plats och månad med årlig förskottsbetalning, 14,99 $ månadsvis, minst 10 platser",
           "freePlan": "Ingen, bara en gratis provperiod",
@@ -387,11 +390,11 @@
       "ovice": {
         "label": "oVice-alternativ",
         "meta": {
-          "title": "Alternativ till oVice: priser, gratisplanen och ett enklare kontor för små team",
-          "description": "oVices Entry-S kostar 65–78 $ per månad för ett utrymme för cirka 10 medlemmar, och Business Starter börjar vid 20 användare. Vad ett litet team betalar, vad oVice gör bättre och TinyFloor för 29 $ för hela teamet."
+          "title": "oVice-alternativ: Priser, gratisplanen och ett fast pris",
+          "description": "oVices Entry-S kostar 65–78 $ i månaden för cirka 10 medlemmar; Business börjar vid 20 användare. Vad ett team betalar, och TinyFloor för 29 $ per team."
         },
-        "title": "Ett <em>oVice-alternativ</em> i storlek för små team.",
-        "subtitle": "oVice är byggt för företag och communityn, med ett fast pris per utrymme eller per användare från 20 användare. TinyFloor är gjort för små team, med ett enkelt pris per kontor: 29 $ per månad.",
+        "title": "Ett <em>oVice-alternativ</em> för det dagliga samarbetet.",
+        "subtitle": "oVice är byggt för företag och communityn, med ett fast pris per utrymme eller per användare från 20 användare. TinyFloor är gjort för ett team som jobbar tillsammans varje dag, med ett pris per kontor: 29 $ i månaden.",
         "them": {
           "price": "$65 i månaden per yta, eller $16 per användare från 20 användare, faktureras årsvis",
           "freePlan": "Ja, på en förhandsversion utan support",
@@ -420,11 +423,11 @@
       "teamflow": {
         "label": "Teamflow-alternativ",
         "meta": {
-          "title": "Alternativ till Teamflow: priser, gratisplanens gränser och ett alternativ i webbläsaren",
-          "description": "Teamflow är gratis för 5 med möten på 45 minuter, sedan 15–20 $ per anställd och månad, i en datorapp. Vad ett litet team betalar, vad Teamflow gör bättre och TinyFloor i webbläsaren för 29 $ för hela teamet."
+          "title": "Teamflow-alternativ: Priser, gratisgränser och ett pris",
+          "description": "Teamflow är gratis för 5 med möten på 45 minuter, sedan 15–20 $ per anställd. Vad ett team betalar, vad Teamflow gör bättre och TinyFloor för 29 $ per team."
         },
-        "title": "Ett <em>Teamflow-alternativ</em> utan något att ladda ner.",
-        "subtitle": "Teamflow är gratis för 5 med möten på 45 minuter, tar sedan betalt per anställd och körs som en app på datorn. TinyFloor öppnas i en webbläsarflik, på dator eller mobil, för ett pris per kontor: 29 $ per månad.",
+        "title": "Ett <em>Teamflow-alternativ</em> för det dagliga samarbetet.",
+        "subtitle": "Teamflow är gratis för 5 med möten på 45 minuter, tar sedan betalt per anställd och körs som en app på datorn. TinyFloor är byggt för hela arbetsdagen: se vem som är ledig, prata med ett klick och håll fokustiden lugn, för ett pris per kontor: 29 $ i månaden.",
         "them": {
           "price": "Seed 15 $ per anställd och månad vid årsbetalning, 20 $ månadsvis",
           "freePlan": "Upp till 5 anställda, med möten på 45 minuter",
@@ -457,11 +460,11 @@
       "roam": {
         "label": "Roam-alternativ",
         "meta": {
-          "title": "Alternativ till Roam: priser för Roams virtuella kontor och ett enklare alternativ",
-          "description": "Roam kostar 19,50 $ per aktiv medlem och månad för ett paket med tio produkter i en datorapp, utan gratisplan. Vad ett litet team betalar, vad Roam gör bättre och TinyFloor i webbläsaren för 29 $ för hela teamet."
+          "title": "Roam-alternativ: Priser för Roams virtuella kontor",
+          "description": "Roam kostar 19,50 $ per medlem i månaden för tio produkter i en skrivbordsapp, utan gratisplan. Vad ett team betalar, vad Roam gör bättre och TinyFloor för 29 $."
         },
-        "title": "Ett <em>Roam-alternativ</em> som öppnas i webbläsaren.",
-        "subtitle": "Roam paketerar ett virtuellt kontor med AI-anteckningar, en assistent, webbinarier med mera i en datorapp, för 19,50 $ per aktiv medlem och månad. TinyFloor gör kontorsdelen enkelt, i webbläsaren: gå fram, träffas och chatta, för ett pris per team.",
+        "title": "Ett <em>Roam-alternativ</em> som håller det enkelt.",
+        "subtitle": "Roam paketerar ett virtuellt kontor med AI-anteckningar, en assistent, webbinarier med mera i en datorapp, för 19,50 $ per aktiv medlem och månad. TinyFloor gör kontorsdelen bra: se vem som är ledig, prata med ett klick, ha möten och chatta, för ett pris per team.",
         "them": {
           "price": "19,50 $ per aktiv medlem och månad",
           "freePlan": "Ingen, 14 dagars provperiod för varje ny medlem",
@@ -494,8 +497,8 @@
       "slackHuddles": {
         "label": "Alternativ till Slack-huddles",
         "meta": {
-          "title": "Slack-huddles: Begränsningar, priser och ett alternativ som visar vem som är ledig",
-          "description": "En Slack-huddle är ett samtal i blindo, och Slacks gratisplan begränsar den till två personer. TinyFloor visar först vem som är ledig, sedan går du fram. Ett virtuellt kontor bredvid Slack, gratis för 3, 29 $ per månad för hela teamet."
+          "title": "Slack Huddles: Gränser, priser och ett alternativ",
+          "description": "Ett Slack-huddle är ett samtal i blindo. TinyFloor visar först vem som är ledig, sedan går du fram och pratar: ett virtuellt kontor bredvid Slack, 29 $ i månaden."
         },
         "title": "Ett <em>alternativ till Slack-huddles</em> där du först ser vem som är ledig.",
         "subtitle": "En huddle är ett samtal du startar utan att veta om det passar, och på Slacks gratisplan rymmer den två personer. I TinyFloor ser du vem som är där, vem som är upptagen och vem som redan pratar, och sedan går du fram.",
@@ -528,7 +531,7 @@
         "label": "Discord för jobbet",
         "meta": {
           "title": "Discord för jobbet? Ett virtuellt kontor byggt för team",
-          "description": "Team använder röstkanaler i Discord för att känna sig samlade. TinyFloor ger ett distansteam samma känsla av att kunna titta förbi, i ett privat kontor gjort för jobbet."
+          "description": "Team använder röstkanaler i Discord för att känna sig samlade. TinyFloor ger distansteam samma känsla av att titta förbi, i ett privat kontor gjort för jobbet."
         },
         "title": "Som <em>Discord för jobbet</em>, gjort för ditt team.",
         "subtitle": "Röstkanalerna visade att det fungerar att vara ett klick från varandra. TinyFloor behåller den känslan i ett privat kontor för ditt team, utan gamingcommunityn runt omkring.",
@@ -560,11 +563,11 @@
       "gatherVsKumospace": {
         "label": "Gather vs Kumospace",
         "meta": {
-          "title": "Gather vs Kumospace: priser, gratisplaner och ett tredje alternativ",
-          "description": "Gather och Kumospace sida vid sida: vad ett team betalar på varje, gratisplaner, inspelning, appar och kontorsdesign, och var TinyFloor passar för team på upp till 15 personer, för 29 $ för hela teamet."
+          "title": "Gather vs Kumospace: priser, gratisplaner och ett alternativ",
+          "description": "Gather vs Kumospace: vad ett team betalar för var och en, gratisplaner, inspelning och appar, och var TinyFloor passar för 29 $ i månaden för hela teamet."
         },
         "title": "<em>Gather vs Kumospace</em>, och ett tredje alternativ.",
-        "subtitle": "Båda tar betalt per medlem när du passerat gratisnivån: Gather har ingen gratisplan och Kumospaces stannar vid 5. Om ert team är litet och vill ha ett enkelt kontor är TinyFloor ett pris för hela våningen.",
+        "subtitle": "Båda tar betalt per medlem när du passerat gratisnivån: Gather har ingen gratisplan och Kumospaces stannar vid 5. Om ditt team vill ha ett kontor för det dagliga arbetet utan att betala per medlem är TinyFloor ett pris för hela våningen.",
         "faq": [
           {
             "q": "Vilket är billigast, Gather eller Kumospace?",
@@ -588,7 +591,7 @@
         "label": "Parprogrammering på distans",
         "meta": {
           "title": "Parprogrammering på distans i ett virtuellt kontor",
-          "description": "Parprogrammera på distans utan att boka det: se vem som är ledig, gå fram, dela skärmen och prata igenom det. Gratis för team på 3."
+          "description": "Parprogrammera på distans utan att boka det: se vem som är ledig, gå dit, dela skärmen och prata igenom det, och gå sedan tillbaka till ditt eget arbete."
         },
         "title": "<em>Parprogrammering på distans</em> som börjar med att gå fram.",
         "subtitle": "Parprogrammering fungerar bäst när den är lätt att starta. På TinyFloor ser du vem som är ledig, går till skrivbordet, delar skärmen och pratar, och sedan går du tillbaka till ditt eget arbete.",
@@ -669,7 +672,7 @@
         "label": "Virtuell fikahörna",
         "meta": {
           "title": "Virtuell fikahörna för distansteam",
-          "description": "Småpratet distansteam saknar: stöt på kollegor på våningen, prata i loungen och se vad alla lyssnar på, i ett virtuellt kontor för ditt team."
+          "description": "Småpratet distansteam saknar: stöt på kollegor på våningen, prata i loungen och se vad alla lyssnar på."
         },
         "title": "En <em>virtuell fikahörna</em> som händer av sig själv.",
         "subtitle": "Distansteam bokar in social tid eftersom inget händer av en slump. På en delad våning passerar du folk, ser vem som är här och stannar för en pratstund.",
@@ -723,7 +726,7 @@
         "label": "Designteam",
         "meta": {
           "title": "Virtuellt kontor för designteam på distans",
-          "description": "Ett virtuellt kontor för designteam på distans: snabba granskningar med skärmdelning, en delad whiteboard och ett team du kan se, allt i webbläsaren."
+          "description": "Ett virtuellt kontor för designteam på distans: snabba genomgångar med skärmdelning, en gemensam whiteboard och ingen kalenderinbjudan till varje genomgång."
         },
         "title": "Ett virtuellt kontor för <em>designteam på distans.</em>",
         "subtitle": "Design blir bättre med snabb och ärlig feedback. På TinyFloor är en granskning en promenad över våningen, inte en kalenderinbjudan.",
@@ -750,7 +753,7 @@
         "label": "Startups",
         "meta": {
           "title": "Virtuellt kontor för startups på distans",
-          "description": "Ett virtuellt kontor för remote-startups: behåll farten från att sitta tillsammans, för ett pris per kontor. Gratis för 3 personer, sedan $29 i månaden för hela teamet."
+          "description": "Ett virtuellt kontor för startups på distans: behåll farten från att sitta tillsammans, för ett pris per kontor: 29 $ i månaden för hela teamet."
         },
         "title": "Ett virtuellt kontor för <em>startups på distans.</em>",
         "subtitle": "Tidiga team är snabba för att alla sitter i samma rum. TinyFloor samlar en startup på distans i ett rum igen, för ett pris per kontor, inte per anställning.",
@@ -804,10 +807,10 @@
         "label": "Virtuellt mötesrum",
         "line": "Gå in för att mötas, gå ut för att lämna",
         "meta": {
-          "title": "Gratis virtuellt mötesrum för team: alltid öppet, inga länkar",
-          "description": "Ett virtuellt mötesrum som ditt team går in i, gratis för upp till 3 personer: gå med så tar din figur plats vid bordet, med kameror, skärmdelning och ingen möteslänk att skicka."
+          "title": "Virtuellt mötesrum för team: alltid öppet, inga länkar",
+          "description": "Ett virtuellt mötesrum som ditt team går in i: gå med så sätter sig din figur vid bordet, med kameror, skärmdelning och ingen möteslänk att skicka."
         },
-        "title": "Ett <em>virtuellt mötesrum</em> längre ner i korridoren.",
+        "title": "Ett <em>virtuellt mötesrum</em> som alltid är öppet.",
         "subtitle": "Varje kontor har ett mötesrum som alltid finns där. Gå med i ett möte så går din figur in; gå ut så har du lämnat. Inga länkar, inget väntrum.",
         "faq": [
           {
@@ -915,8 +918,8 @@
       "sowork": {
         "label": "Alternativ till SoWork",
         "meta": {
-          "title": "Alternativ till SoWork: priser, 30-minutersgräns och ett fast pris",
-          "description": "SoWork är gratis för 10 medlemmar med 30-minutersmöten, sedan 5,40 till 15 $ per medlem och månad. Vad ett litet team betalar, vad SoWork gör bättre och TinyFloor för 29 $ för hela teamet."
+          "title": "SoWork-alternativ: Priser och gratisplan på 30 minuter",
+          "description": "SoWork är gratis för 10 med möten på 30 minuter, sedan 5,40–15 $ per medlem. Vad ett team betalar, vad SoWork gör bättre och TinyFloor för 29 $ per team."
         },
         "title": "Ett <em>alternativ till SoWork</em> med ett pris för teamet.",
         "subtitle": "SoWorks gratisplan begränsar möten till 30 minuter, och dess betalplaner tar betalt för varje medlem. TinyFloor är gratis för 3, sedan ett pris för hela teamet: 29 $ per månad.",
@@ -952,11 +955,11 @@
       "zep": {
         "label": "Alternativ till ZEP",
         "meta": {
-          "title": "Alternativ till ZEP för arbete: priser, gränser och privat kontor",
-          "description": "ZEPs gratisplan rymmer 10 personer samtidigt, med en skärmdelning per karta och utan lösenord. Vad ett team betalar på ZEP, vad ZEP gör bättre och TinyFloor, ett privat kontor för små team."
+          "title": "ZEP-alternativ för jobbet: Priser och ett privat kontor",
+          "description": "ZEP:s gratisplan rymmer 10, med en skärmdelning per karta och inget lösenord. Vad ett team betalar, vad ZEP gör bättre och TinyFloor, ett privat kontor."
         },
         "title": "Ett <em>alternativ till ZEP</em> byggt för teamets arbetsdag.",
-        "subtitle": "ZEP är ett brett virtuellt space för klasser, evenemang och kontor. TinyFloor gör en sak: ett privat kontor där ett litet team ser vem som är där och pratar. Gratis för 3, sedan 29 $ per månad för hela teamet.",
+        "subtitle": "ZEP är ett brett virtuellt rum för lektioner, evenemang och kontor. TinyFloor gör en sak: ett privat kontor där ett team ser vem som är ledig och pratar med ett klick, för 29 $ i månaden för hela teamet.",
         "them": {
           "price": "Basic från 4 $ per användare i månaden",
           "freePlan": "Upp till 10 personer samtidigt, en skärmdelning per karta",
@@ -989,8 +992,8 @@
       "hybrid": {
         "label": "Hybridteam",
         "meta": {
-          "title": "Virtuellt kontor för hybridteam: En våning för kontor och hem",
-          "description": "Ett virtuellt kontor för hybridteam, så att de som är hemma inte hamnar utanför det som händer på kontoret. Alla på en våning, från sin egen laptop. Gratis för 3, sedan $29 i månaden för hela teamet."
+          "title": "Virtuellt kontor för hybridteam: En våning för alla",
+          "description": "Ett virtuellt kontor för hybridteam, så att de som är hemma inte missar det som händer på kontoret. Alla på en våning, 29 $ i månaden för teamet."
         },
         "title": "Ett kontor för ett <em>hybridteam.</em>",
         "subtitle": "När halva teamet är på kontoret missar de som är hemma samtalen som sker där. TinyFloor samlar alla på en våning, var de än sitter för dagen.",
@@ -1017,10 +1020,10 @@
         "label": "ZEP vs Gather",
         "meta": {
           "title": "ZEP vs Gather: priser, gratisplaner och ett tredje alternativ",
-          "description": "ZEP och Gather sida vid sida: vad de kostar, gratisplaner, integritet, inspelning och vad de är byggda för, och var TinyFloor passar för ett litet team för 29 $ i månaden för alla."
+          "description": "ZEP vs Gather: vad de kostar, gratisplaner, integritet och vad de är gjorda för, och var TinyFloor passar för 29 $ i månaden för hela teamet."
         },
         "title": "<em>ZEP vs Gather</em>, och ett tredje alternativ.",
-        "subtitle": "Båda är virtuella 2D-utrymmen som du går runt i. ZEP är gratis för 10 personer samtidigt och lutar mer åt lektioner och evenemang; Gather har ingen gratisplan och är byggt för distanskontor. TinyFloor är ett privat kontor för ett litet team, till ett pris.",
+        "subtitle": "Båda är virtuella 2D-utrymmen som du går runt i. ZEP är gratis för 10 personer samtidigt och lutar mer åt lektioner och evenemang; Gather har ingen gratisplan och är byggt för distanskontor. TinyFloor är ett privat kontor för ett team som jobbar tillsammans varje dag, till ett pris.",
         "faq": [
           {
             "q": "Vilket är billigast, ZEP eller Gather?",
@@ -1043,8 +1046,8 @@
       "spot": {
         "label": "Alternativ till Spot",
         "meta": {
-          "title": "Alternativ till Spot: priser, ingen gratisplan och ett fast pris",
-          "description": "Spot Virtual har ingen gratisplan: efter en 30-dagars testperiod kostar det 4,80 till 10 $ per användare och månad. Vad ett litet team betalar, vad Spot gör bättre och TinyFloor, gratis för 3 och 29 $ för hela teamet."
+          "title": "Spot Virtual-alternativ: Priser och ingen gratisplan",
+          "description": "Spot Virtual har ingen gratisplan: efter 30 dagars test kostar det 4,80–10 $ per användare. Vad ett team betalar, vad Spot gör bättre och TinyFloor för 29 $."
         },
         "title": "Ett <em>alternativ till Spot</em> med ett pris för teamet.",
         "subtitle": "Spot Virtual tar betalt för varje användare och har ingen gratisplan efter sin 30-dagars testperiod. TinyFloor är gratis för upp till 3 personer, sedan ett pris för hela teamet: 29 $ per månad.",
@@ -1098,7 +1101,7 @@
       },
       "teams": {
         "meta": {
-          "title": "TinyFloor för utveckling, design, startups, byråer och hybridteam",
+          "title": "Virtuella kontor för utvecklar-, design- och startupteam",
           "description": "Ett virtuellt kontor utformat efter hur ditt team arbetar, för utvecklingsteam, designteam, startups, byråer och hybridteam."
         },
         "title": "Gjort för <em>team som ditt.</em>",
@@ -1119,11 +1122,11 @@
   "about": {
     "meta": {
       "title": "Om TinyFloor",
-      "description": "TinyFloor är ett virtuellt kontor för distansteam: en gemensam våning i webbläsaren där du ser vem som är här och går fram för att prata. Vilka vi är och hur du når oss."
+      "description": "TinyFloor är ett virtuellt kontor för fokuserade distansteam: se vem som är ledig och prata utan att boka ett möte. Vilka vi är och hur du når oss."
     },
     "eyebrow": "Om oss",
     "title": "Distansarbetet förvandlade varje samtal till ett möte. Det fixar vi.",
-    "intro": "TinyFloor är ett virtuellt kontor för distansteam: en gemensam våning i webbläsaren där du ser vem som är här och går fram för att prata.",
+    "intro": "TinyFloor är ett virtuellt kontor för fokuserade distansteam: ett gemensamt plan där du ser vem som är ledig och kan prata utan att boka ett möte.",
     "why": {
       "title": "Varför vi bygger det",
       "body": "Distansarbete är bra för fokus, men de små stunderna försvann: en snabb fråga, ett hej i förbifarten, att veta vem som är här. Videosamtal gjorde varje samtal till ett möte. TinyFloor ger ett team en plats att vara tillsammans, så att det är lika lätt att prata som att gå fram till någon."
@@ -1139,8 +1142,8 @@
         "body": "Ett kontor kostar för hela teamet, inte per person. Små team kan använda det gratis."
       },
       "browser": {
-        "title": "Inget att installera",
-        "body": "TinyFloor fungerar i alla moderna webbläsare, på 18 språk."
+        "title": "Fokus först",
+        "body": "Att prata med någon börjar med en fråga, och ingen markeras som borta för att hen jobbar i en annan flik."
       }
     },
     "team": {
@@ -1172,12 +1175,11 @@
       "main": "Huvudmeny"
     },
     "hero": {
-      "title": "Ditt distansteam,",
-      "muted": "på ett och samma plan.",
-      "body": "Ett virtuellt kontor i webbläsaren. Se vem som är där, gå fram och prata, och fortsätt jobba. Inget att boka, inget att installera.",
+      "title": "Ett virtuellt kontor",
+      "muted": "för fokuserade team.",
+      "body": "Ditt distansteam ser vem som är ledig, ställer en snabb fråga med ett klick och möts utan att skicka länkar. Färre möten, och fokustid som förblir lugn.",
       "cta": "Skapa ditt kontor",
       "lobby": "Prova demokontoret",
-      "note": "Ett pris för hela teamet · Inget kort behövs",
       "film": "TinyFloor: hela kontoret i arbete, ett meddelande kommer in och chatten öppnas, sedan går du fram till en kollega och frågar om att prata"
     },
     "floor": {
@@ -1195,7 +1197,7 @@
       },
       "sit": {
         "title": "Gå in i mötesrummet",
-        "body": "Mötesrummet ligger längre ner i korridoren. Gå med i mötet så går din figur in; gå ut så har du lämnat det."
+        "body": "Gå med i mötet så går din figur in i mötesrummet; gå ut så har du lämnat det."
       }
     },
     "pricing": {
@@ -1219,9 +1221,8 @@
       "note": "Alla priser gäller hela kontoret, aldrig per person.",
       "daily": "Under {price} om dagen",
       "assurance": "Avsluta när du vill · 14 dagars återbetalning",
-      "noCard": "Inget kort behövs",
       "perPerson": "{price} per person i ett team på {team}",
-      "trial": "Varje nytt kontor börjar med {days} dagar Pro gratis. Inget kort behövs.",
+      "trial": "Varje nytt kontor börjar med {days} dagars Pro gratis.",
       "founding": "Grundarpris, ditt så länge prenumerationen fortsätter. Från 1 mars 2027 kostar nya prenumerationer 39 $.",
       "list": {
         "people": "Upp till {people} personer",
@@ -1249,7 +1250,7 @@
     "closing": {
       "title": "Ge ditt team",
       "muted": "ett plan att dela.",
-      "note": "14 dagar Pro för varje nytt kontor · Körs på Cloudflare"
+      "note": "14 dagars Pro för varje nytt kontor"
     },
     "countries": {
       "label": "Team jobbar på TinyFloor i"
@@ -1259,8 +1260,8 @@
       "line": "Betrott av startups, byråer och studios världen över"
     },
     "presence": {
-      "title": "Se vem som är på plats innan du frågar.",
-      "body": "Hela ditt distansteam på ett och samma plan, var och en vid ett skrivbord med en status. Se med en snabb blick vem som är ledig, vem som fokuserar och vem som sitter i möte, helt utan statusmöten eller ”är du där?”-meddelanden.",
+      "title": "Se vem som är ledig innan du frågar.",
+      "body": "Alla har ett skrivbord och en status, så du ser med en blick vem som är ledig, vem som fokuserar och vem som sitter i möte. Inga statusmöten, inga ”är du där?”-meddelanden, och ingen markeras som borta för att hen jobbar i en annan flik.",
       "more": "Mer om närvaro i teamet",
       "here": "På planet",
       "away": "Borta",
@@ -1276,7 +1277,7 @@
     },
     "price": {
       "title": "Ett pris för hela kontoret.",
-      "body": "Ett månadspris för hela teamet, oavsett hur många ni är. Varje nytt kontor börjar med 14 dagar Pro, inget kort behövs, och upp till 3 personer kan stanna på Free.",
+      "body": "Ett månadspris för hela teamet, hur många ni än är. Varje nytt kontor börjar med 14 dagars Pro, och upp till 3 personer kan stanna på Free.",
       "team": "Ditt team",
       "people": "{count} personer",
       "ours": "TinyFloor Pro",
@@ -1286,17 +1287,17 @@
       "more": "Se planer och priser"
     },
     "statement": {
-      "text": "Ett virtuellt kontor för distansteam, <muted>där man inte behöver ett möte för att prata.</muted>",
+      "text": "Det bästa med ett kontor, <muted>utan de ständiga avbrotten.</muted>",
       "points": {
         "seen": "Se vem som är på plats",
         "talk": "Gå fram och prata",
-        "meet": "Träffas längre ner i korridoren"
+        "meet": "Möts utan länk"
       },
       "here": "{count} på planet",
       "room": "Mötesrum"
     },
     "meet": {
-      "title": "Ett virtuellt mötesrum, längre ner i korridoren.",
+      "title": "Ett virtuellt mötesrum, alltid öppet.",
       "body": "När tre eller fler av er behöver prata, träffas i mötesrummet med HD-video, skärmdelning och en whiteboard på väggen. Gå in för att ansluta och gå ut för att lämna. Inga länkar att skicka, inget att boka.",
       "more": "Mer om mötesrummet",
       "meeting": "Standup"
@@ -1397,7 +1398,7 @@
       },
       "change": {
         "title": "Pro gratis i 14 dagar",
-        "body": "Varje nytt kontor börjar på Pro i 14 dagar, med plats för hela teamet. Inget kort behövs. Behåll sedan Pro eller stanna på Free."
+        "body": "Varje nytt kontor börjar på Pro i 14 dagar, med plats för hela teamet. Behåll sedan Pro eller stanna på Free."
       },
       "founding": {
         "title": "Ett grundarpris",
@@ -1408,7 +1409,7 @@
         "body": "Priserna är i amerikanska dollar. Creem, vår återförsäljare, lägger på moms eller försäljningsskatt när du betalar."
       },
       "size": {
-        "title": "Gjort för små team",
+        "title": "Ett kontor per team",
         "body": "Ett kontor är för ett team som jobbar ihop varje dag, upp till 15 personer. Ett större företag ger varje team ett eget kontor."
       }
     }
@@ -1463,7 +1464,7 @@
     "hub": {
       "meta": {
         "title": "Guider för dig som leder distansteam",
-        "description": "Praktiska guider för dig som leder distansteam: teambuilding, lekar för möten, kultur, kommunikation, närhetschatt och hur du väljer programvara för virtuella kontor."
+        "description": "Praktiska guider för den som leder distansteam: teambuilding, möteslekar, kultur, kommunikation och val av programvara för virtuellt kontor."
       },
       "title": "Guider för <em>distansteam.</em>",
       "body": "Praktiska, korta och skrivna av folk som själva jobbar på distans. Ta det som hjälper och hoppa över resten."

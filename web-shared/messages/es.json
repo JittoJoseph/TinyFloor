@@ -1,7 +1,7 @@
 {
   "metadata": {
-    "title": "TinyFloor: Oficina virtual para equipos remotos",
-    "description": "TinyFloor es una oficina virtual en el navegador para equipos remotos. Mira quién está, acércate a hablar y reúnete en el pasillo. Un solo precio para todo el equipo.",
+    "title": "TinyFloor: Oficina virtual para equipos remotos enfocados",
+    "description": "Una oficina virtual para equipos remotos enfocados: mira quién está libre, habla con un clic en vez de agendar una reunión y protege tu concentración.",
     "ogAlt": "Una sala de TinyFloor: una planta de oficina de 16 bits con escritorios y compañeros",
     "keywords": "oficina virtual, software de oficina virtual, espacio de trabajo virtual, equipos remotos, trabajo remoto, presencia de equipo, sala de reuniones virtual, chat de equipo, oficina virtual de código abierto",
     "joinTitle": "Unirse a la sala",
@@ -246,7 +246,7 @@
       "newLine": "nueva línea"
     },
     "footer": {
-      "tagline": "Una oficina virtual por la que caminas.",
+      "tagline": "Una oficina virtual para equipos enfocados.",
       "product": "Producto",
       "useCases": "Casos de uso",
       "compare": "Comparar",
@@ -270,6 +270,7 @@
       "facts": "Datos",
       "help": "Ayuda",
       "changelog": "Novedades",
+      "status": "Estado",
       "contact": "Contacto",
       "privacy": "Privacidad",
       "terms": "Términos",

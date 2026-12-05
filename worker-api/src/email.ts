@@ -148,7 +148,7 @@ ${body}${codeBlock}${action}${note}
 </td></tr>
 <tr><td style="padding:40px 0 0;"><div style="border-top:1px solid ${RULE};font-size:0;line-height:0;">&nbsp;</div></td></tr>
 <tr><td style="padding:24px 0 0;font-size:13px;line-height:21px;color:${MUTED};">
-<p style="margin:0 0 12px;"><b style="color:${INK};">TinyFloor</b>, a virtual office your remote team can walk around in.<br>Questions? Reply to this email. A person reads every one.</p>
+<p style="margin:0 0 12px;"><b style="color:${INK};">TinyFloor</b>, a virtual office for focused remote teams.<br>Questions? Reply to this email. A person reads every one.</p>
 <p style="margin:0;">${link("https://tinyfloor.com", "tinyfloor.com")} &nbsp;·&nbsp; ${link("https://tinyfloor.com/privacy", "Privacy")} &nbsp;·&nbsp; ${link("https://tinyfloor.com/terms", "Terms")}</p>
 </td></tr>
 </table>
@@ -163,7 +163,7 @@ ${body}${codeBlock}${action}${note}
     ...(button ? [`${button.label}: ${button.url}`, ""] : []),
     ...(footnote ? [footnote, ""] : []),
     "--",
-    "TinyFloor, a virtual office your remote team can walk around in.",
+    "TinyFloor, a virtual office for focused remote teams.",
     "Questions? Reply to this email. A person reads every one.",
     "https://tinyfloor.com",
   ].join("\n");

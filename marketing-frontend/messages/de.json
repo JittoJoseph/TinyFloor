@@ -1,6 +1,6 @@
 {
   "landing": {
-    "description": "Ein virtuelles Büro für Remote-Teams, im Browser. Jeder hat einen Schreibtisch auf einer Etage: Sieh, wer da ist, geh rüber und rufe ein Teammitglied an, triff dich im Meetingraum und chatte direkt daneben.",
+    "description": "Ein virtuelles Büro für fokussierte Remote-Teams. Alle haben einen Schreibtisch auf einer Etage: Sieh, wer frei ist, sprich mit einem Klick mit Kollegen, triff dich im Meetingraum und halte Entscheidungen im Team-Chat fest.",
     "features": [
       "Sprach- und Videoanrufe mit einem Teammitglied",
       "Bildschirmfreigabe in Anrufen und Meetings",
@@ -15,11 +15,15 @@
     "items": [
       {
         "q": "Was ist TinyFloor?",
-        "a": "TinyFloor ist ein virtuelles Büro, in dem du herumläufst. Dein Team erscheint als Pixel-Art-Figuren auf einer gemeinsamen 2D-Etage, und ein Anruf startet, wenn du dich neben jemanden stellst – nicht, wenn du auf einen Meeting-Link klickst."
+        "a": "TinyFloor ist ein virtuelles Büro für fokussierte Remote-Teams. Alle haben einen Schreibtisch auf einer gemeinsamen Etage. So siehst du, wer frei ist, sprichst mit einem Klick mit Kollegen, statt einen Call zu planen, triffst dich im Meetingraum und hältst Entscheidungen im Team-Chat fest."
       },
       {
         "q": "Wie funktioniert Proximity-Videochat?",
         "a": "Geh zu einer Kollegin und bleib stehen: Ihr Namensschild öffnet sich zu Winken, Anstupsen, Nachricht und Sprechen. Drück auf Sprechen, und sie sieht, dass du sprechen möchtest; sagt sie zu, beginnt es mit Stimme in unter einer Sekunde, und du kannst deine Kamera einschalten oder deinen Bildschirm teilen. Gespräche laufen über WebRTC im Netz von Cloudflare, sie kommen also in jedem Büro- oder Heimnetz zustande und bleiben bestehen, bis jemand von euch geht. Für eine Gruppe tritt einem Meeting bei, und deine Figur geht in den Meetingraum."
+      },
+      {
+        "q": "Stört ein virtuelles Büro nicht beim konzentrierten Arbeiten?",
+        "a": "Es ist so gebaut, dass es das nicht tut. Niemand platzt in deinen Call: „Reden“ fragt zuerst, und deine Kollegin oder dein Kollege sagt ja. Setz deinen Status auf „Konzentriert“, und TinyFloor markiert dich nie als abwesend, nur weil du in einem anderen Tab arbeitest. Calls werden nie aufgezeichnet."
       },
       {
         "q": "Ist TinyFloor kostenlos?",
@@ -45,7 +49,6 @@
   },
   "landings": {
     "create": "Büro einrichten",
-    "free": "Kostenlos für bis zu 3 Personen · Keine Karte nötig",
     "compare": "Vergleiche",
     "useCases": "Einsatzbereiche",
     "compareTitle": "TinyFloor und {name} <em>im Vergleich.</em>",
@@ -68,8 +71,8 @@
       "gather": {
         "label": "Gather-Alternativen",
         "meta": {
-          "title": "Gather Town Alternativen: die 7 besten 2026, mit Preisen für dein Team",
-          "description": "Gather hat den kostenlosen Tarif beendet und berechnet jedes Mitglied. Sieben Gather-Alternativen im Vergleich: was ein Team von 8 zahlt, kostenlose Tarife, Apps und wofür jede am besten ist, mit TinyFloor darunter."
+          "title": "Die 7 besten Gather-Town-Alternativen 2026, mit Preisen",
+          "description": "Gather hat den Gratisplan gestrichen und rechnet pro Mitglied ab. Sieben Gather-Alternativen im Vergleich: Preis für ein 8er-Team, Gratispläne, Stärken."
         },
         "title": "Die besten <em>Gather-Alternativen</em> 2026.",
         "subtitle": "Gather (früher Gather Town) hat seinen kostenlosen Tarif im September 2025 beendet und berechnet jetzt jedes Mitglied. Hier sind sieben Alternativen, verglichen danach, was ein echtes Team zahlt, was kostenlos ist und was jede am besten kann. Wir machen TinyFloor, deshalb steht es zuerst; alles andere stammt von den Seiten der jeweiligen Produkte.",
@@ -109,8 +112,8 @@
       "kumospace": {
         "label": "Kumospace-Alternative",
         "meta": {
-          "title": "Kumospace-Alternative: Preise, Grenzen des Gratis-Tarifs und ein Festpreis",
-          "description": "Der Gratis-Tarif von Kumospace endet bei 5 Mitgliedern auf einer öffentlichen Etage, Business kostet 16–20 $ pro Mitglied, mindestens 5. Was ein kleines Team zahlt, was Kumospace besser kann und TinyFloor für 29 $ für das ganze Team."
+          "title": "Kumospace-Alternative: Preise, Gratisplan und Festpreis",
+          "description": "Kumospaces Gratisplan endet bei 5 Mitgliedern, Business kostet 16–20 $ pro Mitglied. Was ein Team zahlt, was Kumospace besser macht, und TinyFloor für 29 $."
         },
         "title": "Eine <em>Kumospace-Alternative</em> fürs ganze Team.",
         "subtitle": "Der Gratis-Tarif von Kumospace reicht für 5 Mitglieder auf einer öffentlichen Etage, und Business wird pro Mitglied abgerechnet, mindestens 5. TinyFloor ist kostenlos für 3, danach ein Preis für das ganze Team: 29 $ im Monat.",
@@ -150,8 +153,8 @@
       "spatialchat": {
         "label": "SpatialChat-Alternative",
         "meta": {
-          "title": "SpatialChat-Alternative: Preise, der 2-Stunden-Gratis-Tarif und ein Büro für den ganzen Tag",
-          "description": "Der Gratis-Tarif von SpatialChat erlaubt 2 Stunden Meetings am Tag, der Tarif fürs virtuelle Büro kostet 8 $ pro Nutzer im Monat. Was ein kleines Team zahlt, was SpatialChat besser kann und TinyFloor, ein Büro, das den ganzen Tag offen bleibt, für 29 $ für das ganze Team."
+          "title": "SpatialChat-Alternative: Preise und ein Büro für den Tag",
+          "description": "SpatialChats Gratisplan endet nach 2 Stunden Meetings am Tag, der Büro-Plan kostet 8 $ pro Nutzer. Was ein Team zahlt, und TinyFloor, ganztags offen für 29 $."
         },
         "title": "Eine <em>SpatialChat-Alternative</em>, die den ganzen Tag offen bleibt.",
         "subtitle": "SpatialChat ist rund um Events entstanden, und der Gratis-Tarif endet nach 2 Stunden Meetings am Tag. Der Tarif fürs virtuelle Büro kostet 8 $ pro Nutzer im Monat. TinyFloor ist ein Büro, der Raum bleibt also offen, solange dein Team arbeitet, für einen Preis pro Team.",
@@ -187,8 +190,8 @@
       "workadventure": {
         "label": "WorkAdventure-Alternative",
         "meta": {
-          "title": "WorkAdventure-Alternative: Preise, der Gratis-Tarif und eine gehostete Option",
-          "description": "Der Gratis-Tarif von WorkAdventure reicht für 10 Personen gleichzeitig in öffentlichen Räumen, Business kostet 9–11 $ pro Nutzer im Monat. Was ein kleines Team zahlt, was WorkAdventure besser kann und TinyFloor für 29 $ für das ganze Team."
+          "title": "WorkAdventure-Alternative: Preise und der Gratisplan",
+          "description": "WorkAdventures Gratisplan fasst 10 in öffentlichen Räumen, Business kostet 9–11 $ pro Nutzer. Was ein Team zahlt, was es besser macht, und TinyFloor für 29 $."
         },
         "title": "Eine <em>WorkAdventure-Alternative</em> mit Platz zum Wachsen.",
         "subtitle": "WorkAdventure ist auch ein Pixel-Art-Büro: Der Gratis-Tarif reicht für 10 Personen gleichzeitig in öffentlichen Räumen, und Business wird danach abgerechnet, wie viele gleichzeitig online sein können. TinyFloor ist kostenlos für 3, danach ein Preis für das ganze Team: 29 $ im Monat.",
@@ -225,10 +228,10 @@
         "label": "Wonder-Alternative",
         "meta": {
           "title": "Wonder.me-Alternative: hingehen und reden",
-          "description": "Wonder.me wurde 2023 eingestellt. TinyFloor ist ein virtuelles Büro für Remote-Teams, in dem du eine Figur bewegst und einen Videoanruf startest, indem du zu einer Kollegin oder einem Kollegen gehst."
+          "description": "Wonder.me wurde 2023 eingestellt. TinyFloor ist ein virtuelles Büro für Remote-Teams: Bewege deine Figur zu jemandem, und ihr startet einen Videoanruf."
         },
         "title": "Du vermisst <em>Wonder?</em>",
-        "subtitle": "Wonder.me wurde im April 2023 eingestellt. TinyFloor behält, was es ausgemacht hat, herumlaufen und mit denen reden, zu denen du gehst, auf einer Pixel-Art-Büroetage.",
+        "subtitle": "Wonder.me wurde im April 2023 eingestellt. TinyFloor behält, was es ausgemacht hat, herumlaufen und mit denen reden, zu denen du gehst, in einem virtuellen Büro für den Arbeitstag eines Teams.",
         "points": [
           {
             "title": "Hingehen und reden",
@@ -265,8 +268,8 @@
       "virtualOffice": {
         "label": "Virtuelles Büro",
         "meta": {
-          "title": "Virtuelles Büro für Remote-Teams: was es ist, was es kostet",
-          "description": "Ein virtuelles Büro im Browser. Sieh, wer da ist, geh für Video-Calls in der Nähe einfach hin und halte einen Raum für dein Remote-Team offen."
+          "title": "Virtuelles Büro für Remote-Teams: Leitfaden und Kosten",
+          "description": "Ein virtuelles Büro ist, wo ein Remote-Team online zusammenarbeitet: sehen, wer da ist, hingehen und reden, im Raum treffen. Was es ist, kostet und wie es startet."
         },
         "title": "Ein <em>virtuelles Büro</em> für Remote-Teams.",
         "subtitle": "Gib deinem Team einen Ort für den Arbeitstag. Sieh, wer da ist, geh für eine kurze Frage rüber und geh in den Meetingraum, wenn es Zeit zum Reden ist.",
@@ -293,7 +296,7 @@
         "label": "Virtuelles Coworking",
         "meta": {
           "title": "Virtueller Coworking-Space für Remote-Teams",
-          "description": "Ein virtueller Coworking-Space für dein Remote-Team. Arbeitet Seite an Seite auf einer Pixel-Art-Etage, seht, wer da ist, und redet, wenn ihr es braucht. Kostenlos für bis zu 3 Personen."
+          "description": "Ein virtueller Coworking-Space für dein Remote-Team. Arbeitet Seite an Seite, seht, wer da ist, und redet bei Bedarf, ohne jemanden aus dem Fokus zu reißen."
         },
         "title": "<em>Virtuelles Coworking</em> für dein Remote-Team.",
         "subtitle": "Im Homeoffice arbeitet es sich leichter, wenn dein Team in der Nähe ist. Teilt euch eine Büroetage, macht eure Arbeit und geht rüber, wenn ihr jemanden braucht.",
@@ -320,7 +323,7 @@
         "label": "Proximity-Chat",
         "meta": {
           "title": "Proximity-Chat für Remote-Teams",
-          "description": "Proximity-Chat für Remote-Teams: Geh zu einer Kollegin und drück auf Sprechen. Stimme in unter einer Sekunde, keine offenen Mikrofone, im Browser ohne Installation."
+          "description": "Proximity-Chat für Remote-Teams: Geh zu jemandem und drück auf Reden. Ton in unter einer Sekunde, keine offenen Mikrofone, und niemand platzt in deinen Call."
         },
         "title": "<em>Proximity-Chat</em>, der beginnt, wenn du hingehst.",
         "subtitle": "In TinyFloor entscheidet dein Standort, mit wem du redest. Geh zu jemandem und frag, ob ihr sprecht, trefft euch als Gruppe im Meetingraum, und geh weiter, wenn ihr fertig seid.",
@@ -351,11 +354,11 @@
       "sococo": {
         "label": "Sococo-Alternative",
         "meta": {
-          "title": "Sococo-Alternative: Preise, das Minimum von 10 Plätzen und eine monatliche Option",
-          "description": "Sococo kostet 13,49–14,99 $ pro Platz im Monat, mindestens 10 Plätze, mit 500 Minuten pro Platz. Was ein kleines Team zahlt, was Sococo besser kann und TinyFloor für 29 $ im Monat für das ganze Team."
+          "title": "Sococo-Alternative: Preise und das 10-Plätze-Minimum",
+          "description": "Sococo kostet 13,49–14,99 $ pro Platz, mindestens 10 Plätze, 500 Minuten pro Platz. Was ein Team zahlt, was Sococo besser macht, und TinyFloor für 29 $ pro Team."
         },
         "title": "Eine <em>Sococo-Alternative</em> ohne Mindestabnahme von 10 Plätzen.",
-        "subtitle": "Sococo verkauft Plätze ab 10 Stück, für 13,49 $ pro Platz bei jährlicher Vorauszahlung oder 14,99 $ monatlich, mit 500 Minuten pro Platz. TinyFloor ist ein monatlicher Preis für das ganze Büro, und ein kleines Team kann kostenlos starten.",
+        "subtitle": "Sococo verkauft Plätze ab 10 Stück, für 13,49 $ pro Platz bei jährlicher Vorauszahlung oder 14,99 $ monatlich, mit 500 Minuten pro Platz. TinyFloor ist ein Monatspreis für das ganze Büro, ohne Mindestzahl an Plätzen.",
         "them": {
           "price": "13,49 $ pro Platz im Monat bei jährlicher Vorauszahlung, 14,99 $ monatlich, mindestens 10 Plätze",
           "freePlan": "Keiner, nur eine kostenlose Testphase",
@@ -387,11 +390,11 @@
       "ovice": {
         "label": "oVice-Alternative",
         "meta": {
-          "title": "oVice-Alternative: Preise, der Gratis-Tarif und ein einfacheres Büro für kleine Teams",
-          "description": "oVice Entry-S kostet 65–78 $ im Monat für einen Space für etwa 10 Mitglieder, Business Starter beginnt bei 20 Nutzern. Was ein kleines Team zahlt, was oVice besser kann und TinyFloor für 29 $ für das ganze Team."
+          "title": "oVice-Alternative: Preise, Gratisplan und ein Festpreis",
+          "description": "oVices Entry-S kostet 65–78 $ im Monat für etwa 10 Mitglieder, Business beginnt bei 20 Nutzern. Was ein Team zahlt, und TinyFloor für 29 $ pro Team."
         },
-        "title": "Eine <em>oVice-Alternative</em> in der Größe kleiner Teams.",
-        "subtitle": "oVice ist für Firmen und Communitys gebaut, mit einem Festpreis pro Space oder einem Preis pro Nutzer ab 20 Nutzern. TinyFloor ist für kleine Teams gemacht, mit einem einfachen Preis pro Büro: 29 $ im Monat.",
+        "title": "Eine <em>oVice-Alternative</em> für die tägliche Teamarbeit.",
+        "subtitle": "oVice ist für Firmen und Communitys gebaut, mit einem Festpreis pro Space oder einem Preis pro Nutzer ab 20 Nutzern. TinyFloor ist für ein Team gemacht, das jeden Tag zusammenarbeitet, mit einem Preis pro Büro: 29 $ im Monat.",
         "them": {
           "price": "$65 im Monat pro Space oder $16 pro Nutzer ab 20 Nutzern, jährlich abgerechnet",
           "freePlan": "Ja, auf einer Vorabversion ohne Support",
@@ -420,11 +423,11 @@
       "teamflow": {
         "label": "Teamflow-Alternative",
         "meta": {
-          "title": "Teamflow-Alternative: Preise, Grenzen des Gratis-Tarifs und eine Browser-Option",
-          "description": "Teamflow ist kostenlos für 5 mit 45-Minuten-Meetings, danach 15–20 $ pro Mitarbeiter im Monat, in einer Desktop-App. Was ein kleines Team zahlt, was Teamflow besser kann und TinyFloor im Browser für 29 $ für das ganze Team."
+          "title": "Teamflow-Alternative: Preise, Gratisgrenzen, ein Preis",
+          "description": "Teamflow ist gratis für 5 mit 45-Minuten-Meetings, danach 15–20 $ pro Mitarbeiter. Was ein Team zahlt, was Teamflow besser macht, und TinyFloor für 29 $ pro Team."
         },
-        "title": "Eine <em>Teamflow-Alternative</em> ganz ohne Download.",
-        "subtitle": "Teamflow ist kostenlos für 5 mit 45-Minuten-Meetings, rechnet danach pro Mitarbeiter ab und läuft als App auf deinem Computer. TinyFloor öffnet sich in einem Browser-Tab, auf Laptop oder Handy, für einen Preis pro Büro: 29 $ im Monat.",
+        "title": "Eine <em>Teamflow-Alternative</em> für die tägliche Teamarbeit.",
+        "subtitle": "Teamflow ist kostenlos für 5 mit 45-Minuten-Meetings, rechnet danach pro Mitarbeiter ab und läuft als App auf deinem Computer. TinyFloor ist für den ganzen Arbeitstag gemacht: Sieh, wer frei ist, sprich mit einem Klick und halte Fokuszeit ruhig, für einen Preis pro Büro: 29 $ im Monat.",
         "them": {
           "price": "Seed 15 $ pro Mitarbeiter im Monat bei jährlicher Abrechnung, 20 $ monatlich",
           "freePlan": "Bis zu 5 Mitarbeiter, mit 45-Minuten-Meetings",
@@ -457,11 +460,11 @@
       "roam": {
         "label": "Roam-Alternative",
         "meta": {
-          "title": "Roam-Alternative: Preise für das virtuelle Büro von Roam und eine einfachere Option",
-          "description": "Roam kostet 19,50 $ pro aktivem Mitglied im Monat für ein Paket aus zehn Produkten in einer Desktop-App, ohne Gratis-Tarif. Was ein kleines Team zahlt, was Roam besser kann und TinyFloor im Browser für 29 $ für das ganze Team."
+          "title": "Roam-Alternative: Preise des virtuellen Büros von Roam",
+          "description": "Roam kostet 19,50 $ pro Mitglied im Monat für zehn Produkte in einer Desktop-App, ohne Gratisplan. Was ein Team zahlt, was Roam besser macht, und TinyFloor für 29 $."
         },
-        "title": "Eine <em>Roam-Alternative</em>, die sich im Browser öffnet.",
-        "subtitle": "Roam bündelt ein virtuelles Büro mit KI-Notizen, einem Assistenten, Webinaren und mehr in einer Desktop-App, für 19,50 $ pro aktivem Mitglied im Monat. TinyFloor macht den Büro-Teil einfach, im Browser: hingehen, treffen, chatten, für einen Preis pro Team.",
+        "title": "Eine <em>Roam-Alternative</em>, die es einfach hält.",
+        "subtitle": "Roam bündelt ein virtuelles Büro mit KI-Notizen, einem Assistenten, Webinaren und mehr in einer Desktop-App, für 19,50 $ pro aktivem Mitglied im Monat. TinyFloor macht den Büro-Teil gut: Sieh, wer frei ist, sprich mit einem Klick, triff dich und chatte, für einen Preis pro Team.",
         "them": {
           "price": "19,50 $ pro aktivem Mitglied im Monat",
           "freePlan": "Keiner, 14 Tage Test für jedes neue Mitglied",
@@ -494,8 +497,8 @@
       "slackHuddles": {
         "label": "Alternative zu Slack Huddles",
         "meta": {
-          "title": "Slack Huddles: Limits, Preise und eine Alternative, die zeigt, wer frei ist",
-          "description": "Ein Slack Huddle ist ein Anruf ins Blaue, und im Gratis-Tarif von Slack ist er auf zwei Personen begrenzt. TinyFloor zeigt zuerst, wer frei ist, dann gehst du hin. Ein virtuelles Büro neben Slack, kostenlos für 3, 29 $ im Monat für das ganze Team."
+          "title": "Slack Huddles: Limits, Preise und eine Alternative",
+          "description": "Ein Slack-Huddle ist ein Anruf ins Blaue. TinyFloor zeigt zuerst, wer frei ist, dann gehst du hin und redest: ein virtuelles Büro neben Slack, 29 $ im Monat."
         },
         "title": "Eine <em>Alternative zu Slack Huddles</em>, bei der du zuerst siehst, wer frei ist.",
         "subtitle": "Ein Huddle ist ein Anruf, den du startest, ohne zu wissen, ob es gerade passt, und im Gratis-Tarif von Slack fasst er zwei Personen. In TinyFloor siehst du, wer da ist, wer beschäftigt ist und wer schon redet, und gehst dann hin.",
@@ -528,7 +531,7 @@
         "label": "Discord für die Arbeit",
         "meta": {
           "title": "Discord für die Arbeit? Ein virtuelles Büro für Teams",
-          "description": "Teams nutzen Discord-Sprachkanäle, um sich verbunden zu fühlen. TinyFloor gibt einem Remote-Team dasselbe Gefühl zum Vorbeischauen, in einem privaten Büro für die Arbeit."
+          "description": "Teams nutzen Discord-Sprachkanäle, um sich verbunden zu fühlen. TinyFloor gibt Remote-Teams dasselbe Gefühl zum Vorbeischauen, in einem privaten Büro für die Arbeit."
         },
         "title": "Wie <em>Discord für die Arbeit</em>, gemacht für dein Team.",
         "subtitle": "Sprachkanäle haben gezeigt, dass es funktioniert, nur einen Klick voneinander entfernt zu sein. TinyFloor behält dieses Gefühl, in einem privaten Büro für dein Team, ohne die Gaming-Community drumherum.",
@@ -561,10 +564,10 @@
         "label": "Gather vs. Kumospace",
         "meta": {
           "title": "Gather vs. Kumospace: Preise, Gratis-Tarife und eine dritte Option",
-          "description": "Gather und Kumospace im Vergleich: was ein Team bei beiden zahlt, Gratis-Tarife, Aufnahmen, Apps und Bürogestaltung, und wo TinyFloor für Teams von bis zu 15 passt, für 29 $ für das ganze Team."
+          "description": "Gather vs. Kumospace: was ein Team bei beiden zahlt, Gratispläne, Aufnahmen und Apps, und wo TinyFloor passt, für 29 $ im Monat für das ganze Team."
         },
         "title": "<em>Gather vs. Kumospace</em>, und eine dritte Option.",
-        "subtitle": "Beide rechnen pro Mitglied ab, sobald der Gratis-Bereich endet: Gather hat keinen Gratis-Tarif, der von Kumospace endet bei 5. Wenn dein Team klein ist und ein einfaches Büro will, ist TinyFloor ein Preis für die ganze Fläche.",
+        "subtitle": "Beide rechnen pro Mitglied ab, sobald der Gratis-Bereich endet: Gather hat keinen Gratis-Tarif, der von Kumospace endet bei 5. Wenn dein Team ein Büro für die tägliche Arbeit will, ohne pro Mitglied zu zahlen, ist TinyFloor ein Preis für die ganze Fläche.",
         "faq": [
           {
             "q": "Was ist günstiger, Gather oder Kumospace?",
@@ -588,7 +591,7 @@
         "label": "Remote Pair Programming",
         "meta": {
           "title": "Remote Pair Programming in einem virtuellen Büro",
-          "description": "Pair Programming aus der Ferne, ohne es zu planen: Sieh, wer frei ist, geh hin, teile deinen Bildschirm und sprecht es durch. Kostenlos für Teams mit 3 Personen."
+          "description": "Pair Programming aus der Ferne, ohne es zu planen: Sieh, wer frei ist, geh hin, teile deinen Bildschirm und sprecht es durch, dann zurück an die eigene Arbeit."
         },
         "title": "<em>Remote Pair Programming</em>, das mit einem Gang zum Schreibtisch beginnt.",
         "subtitle": "Pairing funktioniert am besten, wenn es leicht anfängt. Auf TinyFloor siehst du, wer frei ist, gehst zum Schreibtisch, teilst deinen Bildschirm und redest, dann gehst du zurück an deine eigene Arbeit.",
@@ -669,7 +672,7 @@
         "label": "Virtuelle Kaffeeküche",
         "meta": {
           "title": "Virtuelle Kaffeeküche für Remote-Teams",
-          "description": "Der Smalltalk, der Remote-Teams fehlt: Begegne Kolleginnen und Kollegen auf der Etage, plaudere in der Lounge und sieh, was alle gerade hören, in einem virtuellen Büro für dein Team."
+          "description": "Der Smalltalk, den Remote-Teams vermissen: Kollegen auf der Etage treffen, in der Lounge plaudern und sehen, was alle gerade hören."
         },
         "title": "Eine <em>virtuelle Kaffeeküche</em>, die von selbst passiert.",
         "subtitle": "Remote-Teams planen soziale Zeit, weil nichts zufällig passiert. Auf einer gemeinsamen Etage gehst du an Leuten vorbei, siehst, wer da ist, und bleibst für ein Gespräch stehen.",
@@ -723,7 +726,7 @@
         "label": "Design-Teams",
         "meta": {
           "title": "Virtuelles Büro für Remote-Design-Teams",
-          "description": "Ein virtuelles Büro für Remote-Design-Teams: schnelle Kritik mit Bildschirmfreigabe, ein gemeinsames Whiteboard und ein Team, das du siehst, alles im Browser."
+          "description": "Ein virtuelles Büro für Remote-Design-Teams: schnelle Kritik mit Bildschirmfreigabe, ein gemeinsames Whiteboard und keine Kalendereinladung für jedes Review."
         },
         "title": "Ein virtuelles Büro für <em>Remote-Design-Teams.</em>",
         "subtitle": "Design wird besser mit schnellem, ehrlichem Feedback. Auf TinyFloor ist eine Design-Kritik ein Gang über die Etage, keine Kalendereinladung.",
@@ -750,7 +753,7 @@
         "label": "Startups",
         "meta": {
           "title": "Virtuelles Büro für Remote-Startups",
-          "description": "Ein virtuelles Büro für Remote-Startups: das Tempo vom Zusammensitzen behalten, zu einem Preis pro Büro. Kostenlos für 3 Personen, danach $29 im Monat für das ganze Team."
+          "description": "Ein virtuelles Büro für Remote-Startups: das Tempo vom Zusammensitzen behalten, zu einem Preis pro Büro: 29 $ im Monat für das ganze Team."
         },
         "title": "Ein virtuelles Büro für <em>Remote-Startups.</em>",
         "subtitle": "Frühe Teams sind schnell, weil alle im selben Raum sind. TinyFloor bringt ein Remote-Startup zurück in einen Raum, zu einem Preis pro Büro, nicht pro Einstellung.",
@@ -777,7 +780,7 @@
         "label": "Agenturen",
         "meta": {
           "title": "Virtuelles Büro für Remote-Agenturen",
-          "description": "Ein virtuelles Büro für Remote-Agenturen: Sieh, wer helfen kann, prüft Arbeit gemeinsam auf einem geteilten Bildschirm und behaltet das Studio-Gefühl, wo auch immer alle arbeiten."
+          "description": "Ein virtuelles Büro für Remote-Agenturen: Sieh, wer helfen kann, prüft Arbeit gemeinsam am geteilten Bildschirm und behaltet das Studio-Gefühl, wo alle auch sind."
         },
         "title": "Ein virtuelles Büro für <em>Remote-Agenturen.</em>",
         "subtitle": "Eine Agentur lebt von schnellen Reviews und davon, zu wissen, wer helfen kann. TinyFloor gibt einem Remote-Studio eine Etage, auf der beides ohne Meeting-Link passiert.",
@@ -804,10 +807,10 @@
         "label": "Virtueller Meetingraum",
         "line": "Reingehen zum Treffen, rausgehen zum Verlassen",
         "meta": {
-          "title": "Kostenloser virtueller Meetingraum für Teams: immer offen, ohne Links",
-          "description": "Ein virtueller Meetingraum, den dein Team betritt, kostenlos für bis zu 3 Personen: Tritt bei und deine Figur nimmt am Tisch Platz, mit Kameras, Bildschirmfreigabe und ohne Meeting-Link."
+          "title": "Virtueller Meetingraum für Teams: immer offen, ohne Links",
+          "description": "Ein virtueller Meetingraum, den dein Team betritt: Tritt bei und deine Figur nimmt am Tisch Platz, mit Kameras, Bildschirmfreigabe und ohne Meeting-Link."
         },
-        "title": "Ein <em>virtueller Meetingraum</em> den Flur hinunter.",
+        "title": "Ein <em>virtueller Meetingraum</em>, der immer offen ist.",
         "subtitle": "Jedes Büro hat einen Meetingraum, der immer da ist. Tritt einem Meeting bei, und deine Figur geht hinein; geh hinaus, und du hast es verlassen. Keine Links, kein Warteraum.",
         "faq": [
           {
@@ -915,8 +918,8 @@
       "sowork": {
         "label": "SoWork-Alternative",
         "meta": {
-          "title": "SoWork-Alternative: Preise, Gratis-Tarif und Festpreis",
-          "description": "SoWork ist kostenlos für 10 Mitglieder mit 30-Minuten-Meetings, danach 5,40 $ bis 15 $ pro Mitglied im Monat. Was ein kleines Team zahlt, was SoWork besser kann und TinyFloor für 29 $ für das ganze Team."
+          "title": "SoWork-Alternative: Preise und 30-Minuten-Gratisplan",
+          "description": "SoWork ist gratis für 10 mit 30-Minuten-Meetings, danach 5,40–15 $ pro Mitglied. Was ein Team zahlt, was SoWork besser macht, und TinyFloor für 29 $ pro Team."
         },
         "title": "Eine <em>SoWork-Alternative</em> mit einem Preis fürs Team.",
         "subtitle": "Der Gratis-Tarif von SoWork begrenzt Meetings auf 30 Minuten, und die kostenpflichtigen Tarife werden pro Mitglied abgerechnet. TinyFloor ist kostenlos für 3, danach ein Preis für das ganze Team: 29 $ im Monat.",
@@ -952,11 +955,11 @@
       "zep": {
         "label": "ZEP-Alternative",
         "meta": {
-          "title": "ZEP-Alternative fürs Büro: Preise, Gratis-Tarif und privates Büro",
-          "description": "Der Gratis-Tarif von ZEP erlaubt 10 Personen gleichzeitig, mit einer Bildschirmfreigabe pro Map und ohne Passwort. Was ein Team bei ZEP zahlt, was ZEP besser kann und TinyFloor als privates Büro für kleine Teams."
+          "title": "ZEP-Alternative fürs Büro: Preise und privates Büro",
+          "description": "ZEPs Gratisplan fasst 10 Personen, mit einer Bildschirmfreigabe pro Map und ohne Passwort. Was ein Team zahlt, was ZEP besser kann, und TinyFloor als privates Büro."
         },
         "title": "Eine <em>ZEP-Alternative</em>, gebaut für den Arbeitstag im Team.",
-        "subtitle": "ZEP ist ein vielseitiger virtueller Raum für Kurse, Events und Büros. TinyFloor macht nur eine Sache: ein privates Büro, in dem ein kleines Team sieht, wer da ist, und miteinander spricht. Kostenlos für 3, danach 29 $ im Monat für das ganze Team.",
+        "subtitle": "ZEP ist ein vielseitiger virtueller Raum für Kurse, Events und Büros. TinyFloor macht nur eine Sache: ein privates Büro, in dem ein Team sieht, wer frei ist, und mit einem Klick spricht, für 29 $ im Monat für das ganze Team.",
         "them": {
           "price": "Basic ab 4 $ pro Nutzer pro Monat",
           "freePlan": "Bis zu 10 Personen gleichzeitig, eine Bildschirmfreigabe pro Map",
@@ -989,8 +992,8 @@
       "hybrid": {
         "label": "Hybride Teams",
         "meta": {
-          "title": "Virtuelles Büro für hybride Teams: Eine Fläche für Büro und Homeoffice",
-          "description": "Ein virtuelles Büro für hybride Teams, damit die Leute im Homeoffice nicht abgehängt werden. Alle auf einer Fläche, vom eigenen Laptop aus. Kostenlos für 3, danach $29 im Monat für das ganze Team."
+          "title": "Virtuelles Büro für hybride Teams: Eine Fläche für alle",
+          "description": "Ein virtuelles Büro für hybride Teams, damit die Leute zu Hause nicht verpassen, was im Büro passiert. Alle auf einer Fläche, 29 $ im Monat fürs Team."
         },
         "title": "Ein Büro für ein <em>hybrides Team.</em>",
         "subtitle": "Wenn die Hälfte des Teams im Büro ist, verpassen die Leute im Homeoffice die Gespräche vor Ort. TinyFloor bringt alle auf eine Fläche, egal wo sie heute sitzen.",
@@ -1017,10 +1020,10 @@
         "label": "ZEP vs. Gather",
         "meta": {
           "title": "ZEP vs. Gather: Preise, Gratis-Tarife und eine dritte Option",
-          "description": "ZEP und Gather im Vergleich: was beide kosten, Gratis-Tarife, Privatsphäre, Aufnahmen und wofür sie gebaut sind, und wo TinyFloor für kleine Teams für 29 $ im Monat für alle passt."
+          "description": "ZEP vs. Gather: was beide kosten, Gratispläne, Privatsphäre und wofür sie gebaut sind, und wo TinyFloor passt, für 29 $ im Monat für das ganze Team."
         },
         "title": "<em>ZEP vs. Gather</em>, und eine dritte Option.",
-        "subtitle": "Beide sind virtuelle 2D-Räume, in denen man sich herumbewegt. ZEP ist für bis zu 10 Personen gleichzeitig kostenlos und richtet sich eher an Klassen und Events; Gather hat keinen Gratis-Tarif und ist für Remote-Büros gebaut. TinyFloor ist ein privates Büro für ein kleines Team, zu einem Preis.",
+        "subtitle": "Beide sind virtuelle 2D-Räume, in denen man sich herumbewegt. ZEP ist für bis zu 10 Personen gleichzeitig kostenlos und richtet sich eher an Klassen und Events; Gather hat keinen Gratis-Tarif und ist für Remote-Büros gebaut. TinyFloor ist ein privates Büro für ein Team, das jeden Tag zusammenarbeitet, zu einem Preis.",
         "faq": [
           {
             "q": "Was ist günstiger, ZEP oder Gather?",
@@ -1043,8 +1046,8 @@
       "spot": {
         "label": "Spot-Alternative",
         "meta": {
-          "title": "Spot-Alternative: Spot-Preise, kein Gratis-Tarif und Festpreis",
-          "description": "Spot Virtual hat keinen Gratis-Tarif: Nach einer 30-Tage-Testversion kostet es 4,80 $ bis 10 $ pro Nutzer im Monat. Was ein kleines Team zahlt, was Spot besser kann und TinyFloor für 29 $ für das ganze Team."
+          "title": "Spot-Virtual-Alternative: Preise und kein Gratisplan",
+          "description": "Spot Virtual hat keinen Gratisplan: nach 30 Tagen Test kostet es 4,80–10 $ pro Nutzer. Was ein Team zahlt, was Spot besser macht, und TinyFloor für 29 $ pro Team."
         },
         "title": "Eine <em>Spot-Alternative</em> mit einem Preis fürs Team.",
         "subtitle": "Spot Virtual rechnet jeden Nutzer ab und hat nach der 30-Tage-Testversion keinen Gratis-Tarif. TinyFloor ist kostenlos für bis zu 3 Personen, danach ein Preis für das ganze Team: 29 $ im Monat.",
@@ -1098,7 +1101,7 @@
       },
       "teams": {
         "meta": {
-          "title": "TinyFloor für Engineering, Design, Startups, Agenturen und hybride Teams",
+          "title": "Virtuelle Büros für Engineering-, Design- und Startup-Teams",
           "description": "Ein virtuelles Büro, das sich an die Arbeitsweise deines Teams anpasst – für Engineering-Teams, Design-Teams, Startups, Agenturen und hybride Teams."
         },
         "title": "Gemacht für <em>Teams wie deins.</em>",
@@ -1119,11 +1122,11 @@
   "about": {
     "meta": {
       "title": "Über TinyFloor",
-      "description": "TinyFloor ist ein virtuelles Büro für Remote-Teams: eine gemeinsame Etage im Browser, auf der du siehst, wer da ist, und einfach rübergehst, um zu reden. Wer wir sind und wie du uns erreichst."
+      "description": "TinyFloor ist ein virtuelles Büro für fokussierte Remote-Teams: Sieh, wer frei ist, und rede, ohne ein Meeting zu buchen. Wer wir sind und wie du uns erreichst."
     },
     "eyebrow": "Über uns",
     "title": "Remote-Arbeit hat jedes Gespräch in ein Meeting verwandelt. Wir ändern das.",
-    "intro": "TinyFloor ist ein virtuelles Büro für Remote-Teams: eine gemeinsame Etage im Browser, auf der du siehst, wer da ist, und einfach rübergehst, um zu reden.",
+    "intro": "TinyFloor ist ein virtuelles Büro für fokussierte Remote-Teams: eine gemeinsame Etage, auf der du siehst, wer frei ist, und redest, ohne ein Meeting zu buchen.",
     "why": {
       "title": "Warum wir es bauen",
       "body": "Remote-Arbeit ist gut für den Fokus, aber sie hat die kleinen Momente verloren: die kurze Frage, das Hallo im Vorbeigehen, zu wissen, wer da ist. Videocalls haben jedes Gespräch zu einem Meeting gemacht. TinyFloor gibt einem Team einen Ort, an dem es zusammen ist, damit Reden so einfach ist wie Rübergehen."
@@ -1139,8 +1142,8 @@
         "body": "Ein Büro kostet für das ganze Team, nicht pro Person. Kleine Teams nutzen es kostenlos."
       },
       "browser": {
-        "title": "Nichts zu installieren",
-        "body": "TinyFloor läuft in jedem modernen Browser, in 18 Sprachen."
+        "title": "Fokus zuerst",
+        "body": "Wer jemanden ansprechen will, fragt zuerst, und niemand wird als abwesend markiert, nur weil er in einem anderen Tab arbeitet."
       }
     },
     "team": {
@@ -1172,12 +1175,11 @@
       "main": "Hauptmenü"
     },
     "hero": {
-      "title": "Dein Remote-Team,",
-      "muted": "auf einer Etage.",
-      "body": "Ein virtuelles Büro im Browser. Sieh, wer da ist, geh rüber zum Reden und arbeite weiter. Nichts zu planen, nichts zu installieren.",
+      "title": "Ein virtuelles Büro",
+      "muted": "für fokussierte Teams.",
+      "body": "Dein Remote-Team sieht, wer frei ist, stellt mit einem Klick eine kurze Frage und trifft sich ohne Link. Weniger Meetings und Fokuszeit, die ruhig bleibt.",
       "cta": "Büro erstellen",
       "lobby": "Demo-Büro ausprobieren",
-      "note": "Ein Preis für das ganze Team · Keine Karte nötig",
       "film": "TinyFloor: Das ganze Büro bei der Arbeit, eine Nachricht kommt an und der Chat öffnet sich, dann gehst du zu einer Kollegin hinüber und fragst nach einem Gespräch"
     },
     "floor": {
@@ -1195,7 +1197,7 @@
       },
       "sit": {
         "title": "Ab in den Meetingraum",
-        "body": "Der Meetingraum ist den Flur hinunter. Tritt dem Meeting bei, und deine Figur geht hinein; geh hinaus, und du hast es verlassen."
+        "body": "Tritt dem Meeting bei, und deine Figur geht in den Meetingraum; geh hinaus, und du hast es verlassen."
       }
     },
     "pricing": {
@@ -1219,9 +1221,8 @@
       "note": "Jeder Preis gilt für das ganze Büro, nie pro Person.",
       "daily": "Unter {price} am Tag",
       "assurance": "Jederzeit kündbar · 14 Tage Erstattung",
-      "noCard": "Keine Karte nötig",
       "perPerson": "{price} pro Person bei {team} Leuten",
-      "trial": "Jedes neue Büro startet mit {days} Tagen Pro gratis. Keine Karte nötig.",
+      "trial": "Jedes neue Büro startet mit {days} Tagen Pro gratis.",
       "founding": "Gründerpreis, deiner, solange dein Abo läuft. Ab 1. März 2027 kosten neue Abos 39 $.",
       "list": {
         "people": "Bis zu {people} Personen",
@@ -1249,7 +1250,7 @@
     "closing": {
       "title": "Gib deinem Team",
       "muted": "eine gemeinsame Etage.",
-      "note": "14 Tage Pro für jedes neue Büro · Läuft auf Cloudflare"
+      "note": "14 Tage Pro für jedes neue Büro"
     },
     "countries": {
       "label": "Teams arbeiten auf TinyFloor in"
@@ -1259,8 +1260,8 @@
       "line": "Weltweit geschätzt von Startups, Agenturen und Studios"
     },
     "presence": {
-      "title": "Sieh, wer da ist, bevor du fragst.",
-      "body": "Dein ganzes Remote-Team auf einer Etage, jeder an einem Schreibtisch mit einem Status. Sieh auf einen Blick, wer frei ist, wer konzentriert arbeitet und wer in einem Meeting ist – ganz ohne Status-Meetings oder „Bist du da?“-Nachrichten.",
+      "title": "Sieh, wer frei ist, bevor du fragst.",
+      "body": "Alle haben einen Schreibtisch und einen Status. So siehst du auf einen Blick, wer frei ist, wer konzentriert arbeitet und wer im Meeting sitzt. Keine Status-Meetings, keine „Bist du da?“-Nachrichten, und niemand wird als abwesend markiert, nur weil er in einem anderen Tab arbeitet.",
       "more": "Mehr über die Anwesenheit im Team",
       "here": "Auf der Etage",
       "away": "Abwesend",
@@ -1276,7 +1277,7 @@
     },
     "price": {
       "title": "Ein Preis für das ganze Büro.",
-      "body": "Ein monatlicher Preis für das ganze Team, egal wie viele ihr seid. Jedes neue Büro startet mit 14 Tagen Pro, keine Karte nötig, und bis zu 3 Personen können bei Free bleiben.",
+      "body": "Ein Monatspreis für das ganze Team, egal wie viele ihr seid. Jedes neue Büro startet mit 14 Tagen Pro, und bis zu 3 Personen können bei Free bleiben.",
       "team": "Dein Team",
       "people": "{count} Personen",
       "ours": "TinyFloor Pro",
@@ -1286,17 +1287,17 @@
       "more": "Pläne und Preise ansehen"
     },
     "statement": {
-      "text": "Ein virtuelles Büro für Remote-Teams, <muted>bei dem Reden kein Meeting braucht.</muted>",
+      "text": "Das Beste am Büro, <muted>ohne die ständigen Unterbrechungen.</muted>",
       "points": {
         "seen": "Sieh, wer da ist",
         "talk": "Geh rüber zum Reden",
-        "meet": "Triff dich am Ende des Flurs"
+        "meet": "Treffen ohne Link"
       },
       "here": "{count} auf der Etage",
       "room": "Meetingraum"
     },
     "meet": {
-      "title": "Ein virtueller Meetingraum, am Ende des Flurs.",
+      "title": "Ein virtueller Meetingraum, immer offen.",
       "body": "Wenn ihr zu dritt oder mit mehreren sprechen müsst, trefft euch im Meetingraum – mit HD-Video, Bildschirmfreigabe und einem Whiteboard an der Wand. Geh einfach rein, um beizutreten, und geh raus, um zu gehen. Keine Links zum Versenden, nichts zu planen.",
       "more": "Mehr über den Meetingraum",
       "meeting": "Standup"
@@ -1397,7 +1398,7 @@
       },
       "change": {
         "title": "Pro 14 Tage gratis",
-        "body": "Jedes neue Büro startet 14 Tage auf Pro, mit Platz für das ganze Team. Keine Karte nötig. Danach Pro behalten oder bei Free bleiben."
+        "body": "Jedes neue Büro startet 14 Tage auf Pro, mit Platz für das ganze Team. Danach behältst du Pro oder bleibst bei Free."
       },
       "founding": {
         "title": "Ein Gründerpreis",
@@ -1408,7 +1409,7 @@
         "body": "Die Preise sind in US-Dollar. Creem, unser Wiederverkäufer, schlägt beim Bezahlen die Umsatz- oder Mehrwertsteuer auf."
       },
       "size": {
-        "title": "Für kleine Teams gemacht",
+        "title": "Ein Büro pro Team",
         "body": "Ein Büro ist für ein Team, das jeden Tag zusammenarbeitet, bis zu 15 Personen. Ein größeres Unternehmen gibt jedem Team ein eigenes Büro."
       }
     }
@@ -1463,7 +1464,7 @@
     "hub": {
       "meta": {
         "title": "Ratgeber für Leitende von Remote-Teams",
-        "description": "Praktische Guides für alle, die Remote-Teams führen: Teambuilding, Spiele für Meetings, Kultur, Kommunikation, Proximity Chat und die Wahl der richtigen Virtual-Office-Software."
+        "description": "Praxisleitfäden für alle, die Remote-Teams führen: Teambuilding, Spiele für Meetings, Kultur, Kommunikation und die Wahl einer Software fürs virtuelle Büro."
       },
       "title": "Ratgeber für <em>Remote-Teams.</em>",
       "body": "Praktisch, kurz und von Leuten geschrieben, die selbst remote arbeiten. Nimm, was hilft, und lass den Rest."

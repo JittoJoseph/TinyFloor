@@ -10,8 +10,8 @@
 <h1 align="center">TinyFloor: an open source virtual office for remote teams</h1>
 
 <p align="center">
-  <b>Your remote team on one floor, in the browser.</b><br>
-  See who's in, walk over to talk, and meet in the meeting room. Free for up to 3 people.
+  <b>A virtual office for focused teams.</b><br>
+  See who's free, talk in one click instead of booking a meeting, and keep focus time quiet.
 </p>
 
 <p align="center">
@@ -42,9 +42,9 @@
 
 ## What is TinyFloor?
 
-TinyFloor is a **virtual office** for remote teams: a shared pixel-art floor in the browser where everyone has a desk and a status. You can see who's in, walk over to a teammate's desk and ask to talk in one click, and meet in the meeting room. The office stays open all day, so a quick question stays quick and nobody has to schedule a call to say hello.
+TinyFloor is a **virtual office** where remote teams work together: one shared floor where everyone has a desk and a status. You can see who's in, walk over to a teammate's desk and ask to talk in one click, and meet in the meeting room. The office stays open all day, so a quick question stays quick and nobody has to schedule a call to say hello.
 
-Talking to a teammate shouldn't need a calendar invite. TinyFloor makes it one click, with nothing to install.
+Talking to a teammate shouldn't need a calendar invite, and focus time shouldn't be interrupted. TinyFloor makes talking one click, and Talk always asks first.
 
 It's a hosted service at **[tinyfloor.com](https://www.tinyfloor.com)**: make an office in a minute, send your team the invite link, and you're working side by side. The code is open source under the AGPL-3.0, here on GitHub.
 
@@ -87,9 +87,9 @@ One price for the whole office, never one per person.
 | Plan | Price | For |
 |---|---|---|
 | **Pro** | $29 a month for the whole team | Your whole team, meetings as often as you need, all your chat history and priority help |
-| **Free** | $0, no card | Up to 3 people, with every feature |
+| **Free** | $0 | Up to 3 people, with every feature |
 
-- **Every new office starts with 14 days of Pro,** with no card needed.
+- **Every new office starts with 14 days of Pro.**
 - **$29 is the founding price.** New subscriptions from 1 March 2027 are $39; teams that subscribe before then keep $29.
 - **Monthly, cancel any time,** and ask within 14 days of any payment for a full refund.
 - Prices are in US dollars, before tax. Payments go through Creem, our reseller. [See the pricing page](https://www.tinyfloor.com/pricing).
@@ -120,7 +120,7 @@ Zoom and Meet put everyone in one grid until the meeting ends. A TinyFloor offic
 
 ### What does TinyFloor cost?
 
-Pro is one price for the whole team, $29 a month, not a price per person, and every new office starts with 14 days of Pro, no card needed. A team of up to 3 can stay on Free, with every feature.
+Pro is one price for the whole team, $29 a month, not a price per person, and every new office starts with 14 days of Pro. A team of up to 3 can stay on Free, with every feature.
 
 ### Can I try it without signing up?
 

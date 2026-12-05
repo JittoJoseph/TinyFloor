@@ -9,7 +9,7 @@ import { guideCopies } from "@/lib/guide-copy";
 import { TOOLS_PATH, hasPage } from "@/lib/tools/catalog";
 import { FEW_TOOL_NAMES } from "@/lib/tools/hub-copy";
 import { HUBS, LANDINGS, landingByKey, type Landing, type LandingGroup } from "web-shared/lib/landings";
-import { SOCIALS, SUPPORT_EMAIL } from "web-shared/lib/site";
+import { SOCIALS, STATUS_URL, SUPPORT_EMAIL } from "web-shared/lib/site";
 import { Logo } from "web-shared/components/app/Logo";
 import { TOP_ALTERNATIVES, TOP_TOOLS, topGuidesIn } from "./HomeNav";
 import { ThemeSwitch } from "./ThemeSwitch";
@@ -135,6 +135,7 @@ export async function SiteFooter({ path = "/" }: { path?: string }) {
     { label: t("facts"), href: "/facts" },
     { label: t("help"), href: "/help" },
     { label: t("changelog"), href: "/changelog" },
+    { label: t("status"), href: STATUS_URL },
     // The blog, in the languages it has posts in (lib/blog).
     ...(blog ? [{ label: blog.label, href: BLOG_PATH }] : []),
     { label: t("contact"), href: `mailto:${SUPPORT_EMAIL}` },
@@ -221,8 +222,8 @@ export async function SiteFooter({ path = "/" }: { path?: string }) {
             <li className="text-faint">{t("rights", { year: new Date().getFullYear() })}</li>
             {company.map((link) => (
               <li key={link.href}>
-                {/* A mail address and a text file aren't pages: no locale in front of them. */}
-                {link.href.startsWith("mailto:") || link.href.endsWith(".txt") ? (
+                {/* A mail address, a text file and the status page aren't our pages: no locale in front of them. */}
+                {/^(mailto:|https:)/.test(link.href) || link.href.endsWith(".txt") ? (
                   <a href={link.href} className="transition-colors hover:text-foreground">
                     {link.label}
                   </a>

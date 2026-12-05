@@ -51,7 +51,7 @@ export const H2 =
 export const LEAD = "text-pretty text-[16.5px] leading-[1.6] text-muted-foreground sm:text-[18px]";
 
 /** Chinese, Japanese and Korean headlines keep their own spacing. */
-export const CJK_HEADLINE = "[:lang(ja)_&]:tracking-normal [:lang(ja)_&]:[word-break:auto-phrase] [:lang(ko)_&]:tracking-normal [:lang(zh)_&]:tracking-normal";
+export const CJK_HEADLINE = "[:lang(ja)_&]:tracking-normal [:lang(ja)_&]:[word-break:auto-phrase] [:lang(ja)_&]:[overflow-wrap:anywhere] [:lang(ja)_&]:max-sm:text-[34px] [:lang(ko)_&]:tracking-normal [:lang(zh)_&]:tracking-normal";
 
 /**
  * The black of the app's bezel; what sits on it wears the dark theme. In the
@@ -117,9 +117,6 @@ export function Hero({
           {body}
         </p>
         <Joined placement="hero" className="rise mt-10" style={{ "--d": "180ms" } as CSSProperties} />
-        <p className="rise mt-5 text-[13px] text-faint" style={{ "--d": "220ms" } as CSSProperties}>
-          {t("note")}
-        </p>
       </div>
 
       <div
@@ -319,7 +316,6 @@ export function PlanCards({ className, level = "h3" }: { className?: string; lev
           <Link href="/create" className={cn(action, "mt-6 bg-foreground/[0.07] text-foreground hover:bg-foreground/[0.12]")}>
             {th("cta")}
           </Link>
-          <p className="mt-3 text-center text-[12.5px] text-muted-foreground">{t("noCard")}</p>
           <PlanList lead={t("list.included")} items={[t("list.floor"), t("list.meetings"), t("list.desks")]} />
           <PlanFoot>{t("grow")}</PlanFoot>
         </section>

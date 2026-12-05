@@ -1,7 +1,7 @@
 {
   "metadata": {
-    "title": "TinyFloor: 远程团队的虚拟办公室",
-    "description": "TinyFloor 是一款浏览器中的远程团队虚拟办公室。看看谁在，走过去交谈，在走廊碰面。整个团队一个价格。",
+    "title": "TinyFloor：为专注的远程团队打造的虚拟办公室",
+    "description": "为专注的远程团队打造的虚拟办公室：看到谁有空，一键交谈而不用预约会议，专注时间保持安静。",
     "ogAlt": "TinyFloor 房间：摆满办公桌和同事的 16 位像素办公楼层",
     "keywords": "虚拟办公室, 虚拟办公室软件, 虚拟工作区, 远程团队, 远程办公, 团队状态, 虚拟会议室, 团队聊天, 开源虚拟办公室",
     "joinTitle": "加入房间",
@@ -246,7 +246,7 @@
       "newLine": "换行"
     },
     "footer": {
-      "tagline": "可以四处走动的虚拟办公室。",
+      "tagline": "为专注的团队打造的虚拟办公室。",
       "product": "产品",
       "useCases": "使用场景",
       "compare": "对比",
@@ -270,6 +270,7 @@
       "facts": "基本信息",
       "help": "帮助",
       "changelog": "更新日志",
+      "status": "服务状态",
       "contact": "联系我们",
       "privacy": "隐私",
       "terms": "条款",

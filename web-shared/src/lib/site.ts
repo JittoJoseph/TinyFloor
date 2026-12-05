@@ -62,5 +62,8 @@ export const AUTHOR = {
 /** Where people write to us: support, privacy, billing and refunds alike. */
 export const SUPPORT_EMAIL = "support@tinyfloor.com";
 
+/** The public status page (Better Stack), watching the site, the app, the API and the realtime server. */
+export const STATUS_URL = "https://status.tinyfloor.com";
+
 /** The company's handle on X, for link cards there. */
 export const X_HANDLE = "@tinyflooroffice";

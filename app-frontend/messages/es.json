@@ -821,7 +821,9 @@
         "pastDueTitle": "Tu último pago no se completó",
         "pastDueBody": "Creem volverá a intentar con la tarjeta. Actualízala para mantener Pro.",
         "endingTitle": "Pro termina el {date}",
-        "endingBody": "Después, la oficina pasa a Free, con espacio para {free} a la vez."
+        "endingBody": "Después, la oficina pasa a Free, con espacio para {free} a la vez.",
+        "pastDueOther": "Creem volverá a intentar el cobro. Solo {name} puede actualizar la tarjeta.",
+        "pastDueGone": "La cuenta que paga ya no está en la oficina. Escríbenos y pasaremos la facturación a tu nombre."
       },
       "trialEnds": "Fin de la prueba",
       "ends": "Termina",
@@ -867,7 +869,26 @@
       "payment": "Método de pago",
       "date": "Fecha",
       "amount": "Importe",
-      "status": "Estado"
+      "status": "Estado",
+      "addBilling": "Añadir pago",
+      "keepTitle": "Mantén Pro después de la prueba",
+      "keepBody": "{price} al mes para toda la oficina. Cancela cuando quieras.",
+      "askTrial": "Un admin puede mantener Pro después de la prueba",
+      "askTrialBody": "Si no, al terminar la oficina pasa a Free, con espacio para {free} a la vez.",
+      "askBilling": "Pide a un admin que añada la facturación",
+      "askBillingBody": "La prueba ha terminado. Un admin puede mantener Pro añadiendo la facturación.",
+      "askUpgrade": "Pide a un admin que cambie a Pro",
+      "askUpgradeBody": "Solo los admins pueden cambiar el plan de la oficina.",
+      "askPro": "Los admins se ocupan del plan",
+      "askProBody": "La facturación y las facturas las gestionan los admins de la oficina.",
+      "includedPro": "Incluido en Pro",
+      "proAdds": "Lo que añade Pro",
+      "moreAdmins": "{count, plural, one {y # admin más} other {y # admins más}}",
+      "paidBy": "Lo paga {name}",
+      "paidByBody": "Solo esa persona puede cambiar la tarjeta o descargar las facturas.",
+      "paidByGone": "Lo paga una cuenta que ya no está en la oficina",
+      "paidByGoneBody": "Escríbenos y pasaremos la facturación a tu nombre.",
+      "messageName": "Escribir a {name}"
     }
   },
   "planBar": {

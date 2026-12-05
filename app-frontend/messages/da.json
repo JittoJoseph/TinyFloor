@@ -821,7 +821,9 @@
         "pastDueTitle": "Din seneste betaling gik ikke igennem",
         "pastDueBody": "Creem prøver kortet igen. Opdater det for at beholde Pro.",
         "endingTitle": "Pro slutter {date}",
-        "endingBody": "Derefter skifter kontoret til Free, med plads til {free} ad gangen."
+        "endingBody": "Derefter skifter kontoret til Free, med plads til {free} ad gangen.",
+        "pastDueOther": "Creem prøver kortet igen. Kun {name} kan opdatere det.",
+        "pastDueGone": "Kontoen, der betaler, har forladt kontoret. Skriv til os, så flytter vi betalingen over til dig."
       },
       "trialEnds": "Prøveperioden slutter",
       "ends": "Slutter",
@@ -867,7 +869,26 @@
       "payment": "Betalingsmetode",
       "date": "Dato",
       "amount": "Beløb",
-      "status": "Status"
+      "status": "Status",
+      "addBilling": "Tilføj betaling",
+      "keepTitle": "Behold Pro efter prøveperioden",
+      "keepBody": "{price} om måneden for hele kontoret. Opsig når som helst.",
+      "askTrial": "En admin kan beholde Pro efter prøveperioden",
+      "askTrialBody": "Ellers skifter kontoret til Free, når den slutter, med plads til {free} ad gangen.",
+      "askBilling": "Bed en admin om at tilføje betaling",
+      "askBillingBody": "Prøveperioden er slut. En admin kan beholde Pro ved at tilføje betaling.",
+      "askUpgrade": "Bed en admin om at opgradere til Pro",
+      "askUpgradeBody": "Kun admins kan ændre kontorets abonnement.",
+      "askPro": "Admins tager sig af abonnementet",
+      "askProBody": "Betaling og fakturaer ligger hos kontorets admins.",
+      "includedPro": "Med i Pro",
+      "proAdds": "Det giver Pro",
+      "moreAdmins": "{count, plural, one {og # admin mere} other {og # admins mere}}",
+      "paidBy": "Betales af {name}",
+      "paidByBody": "Kun vedkommende kan skifte kortet eller hente fakturaer.",
+      "paidByGone": "Betales af en konto, der har forladt kontoret",
+      "paidByGoneBody": "Skriv til os, så flytter vi betalingen over til dig.",
+      "messageName": "Skriv til {name}"
     }
   },
   "planBar": {

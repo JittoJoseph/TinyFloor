@@ -326,6 +326,8 @@ async function billingJson(env: Env, office: Office) {
           status: row.status,
           renewsAt: row.cancel_at ? null : row.current_period_end,
           endsAt: row.cancel_at,
+          // Who pays: only they can open Creem's portal (the card, the invoices), so the page names them to the other admins.
+          payer: row.payer_id,
         }
       : null,
   };

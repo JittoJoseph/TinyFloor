@@ -821,7 +821,9 @@
         "pastDueTitle": "Deine letzte Zahlung ist nicht durchgegangen",
         "pastDueBody": "Creem versucht es erneut mit der Karte. Aktualisiere sie, um Pro zu behalten.",
         "endingTitle": "Pro endet am {date}",
-        "endingBody": "Danach wechselt das Büro zu Free, mit Platz für {free} gleichzeitig."
+        "endingBody": "Danach wechselt das Büro zu Free, mit Platz für {free} gleichzeitig.",
+        "pastDueOther": "Creem versucht es erneut mit der Karte. Nur {name} kann sie aktualisieren.",
+        "pastDueGone": "Das zahlende Konto hat das Büro verlassen. Schreib uns, dann übertragen wir die Abrechnung auf dich."
       },
       "trialEnds": "Testphase endet",
       "ends": "Endet",
@@ -867,7 +869,26 @@
       "payment": "Zahlungsmethode",
       "date": "Datum",
       "amount": "Betrag",
-      "status": "Status"
+      "status": "Status",
+      "addBilling": "Zahlung hinzufügen",
+      "keepTitle": "Pro nach der Testphase behalten",
+      "keepBody": "{price} im Monat fürs ganze Büro. Jederzeit kündbar.",
+      "askTrial": "Ein Admin kann Pro nach der Testphase behalten",
+      "askTrialBody": "Sonst wechselt das Büro danach zu Free, mit Platz für {free} gleichzeitig.",
+      "askBilling": "Bitte einen Admin, eine Zahlungsmethode hinzuzufügen",
+      "askBillingBody": "Die Testphase ist vorbei. Ein Admin kann Pro mit einer Zahlungsmethode behalten.",
+      "askUpgrade": "Bitte einen Admin, auf Pro zu upgraden",
+      "askUpgradeBody": "Nur Admins können den Tarif des Büros ändern.",
+      "askPro": "Admins kümmern sich um den Tarif",
+      "askProBody": "Abrechnung und Rechnungen liegen bei den Admins des Büros.",
+      "includedPro": "In Pro enthalten",
+      "proAdds": "Was Pro dazu bringt",
+      "moreAdmins": "{count, plural, one {und # weiterer Admin} other {und # weitere Admins}}",
+      "paidBy": "Bezahlt von {name}",
+      "paidByBody": "Nur diese Person kann die Karte ändern oder Rechnungen herunterladen.",
+      "paidByGone": "Bezahlt von einem Konto, das das Büro verlassen hat",
+      "paidByGoneBody": "Schreib uns, dann übertragen wir die Abrechnung auf dich.",
+      "messageName": "{name} schreiben"
     }
   },
   "planBar": {

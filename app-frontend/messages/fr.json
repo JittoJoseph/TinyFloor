@@ -821,7 +821,9 @@
         "pastDueTitle": "Votre dernier paiement n'est pas passé",
         "pastDueBody": "Creem va réessayer la carte. Mettez-la à jour pour garder Pro.",
         "endingTitle": "Pro se termine le {date}",
-        "endingBody": "Ensuite, le bureau passe à Free, avec de la place pour {free} à la fois."
+        "endingBody": "Ensuite, le bureau passe à Free, avec de la place pour {free} à la fois.",
+        "pastDueOther": "Creem va réessayer la carte. Seul·e {name} peut la mettre à jour.",
+        "pastDueGone": "Le compte qui paie a quitté le bureau. Écrivez-nous et nous vous transférerons la facturation."
       },
       "trialEnds": "Fin de l'essai",
       "ends": "Se termine",
@@ -867,7 +869,26 @@
       "payment": "Moyen de paiement",
       "date": "Date",
       "amount": "Montant",
-      "status": "Statut"
+      "status": "Statut",
+      "addBilling": "Ajouter un paiement",
+      "keepTitle": "Garder Pro après l'essai",
+      "keepBody": "{price} par mois pour tout le bureau. Résiliable à tout moment.",
+      "askTrial": "Un admin peut garder Pro après l'essai",
+      "askTrialBody": "Sinon, le bureau passe à Free à la fin de l'essai, avec de la place pour {free} à la fois.",
+      "askBilling": "Demandez à un admin d'ajouter la facturation",
+      "askBillingBody": "L'essai est terminé. Un admin peut garder Pro en ajoutant la facturation.",
+      "askUpgrade": "Demandez à un admin de passer à Pro",
+      "askUpgradeBody": "Seuls les admins peuvent changer l'offre du bureau.",
+      "askPro": "Les admins gèrent l'offre",
+      "askProBody": "La facturation et les factures sont gérées par les admins du bureau.",
+      "includedPro": "Inclus avec Pro",
+      "proAdds": "Ce que Pro ajoute",
+      "moreAdmins": "{count, plural, one {et # autre admin} other {et # autres admins}}",
+      "paidBy": "Payé par {name}",
+      "paidByBody": "Seule cette personne peut changer la carte ou télécharger les factures.",
+      "paidByGone": "Payé par un compte qui a quitté le bureau",
+      "paidByGoneBody": "Écrivez-nous et nous vous transférerons la facturation.",
+      "messageName": "Écrire à {name}"
     }
   },
   "planBar": {

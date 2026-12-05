@@ -46,8 +46,57 @@
   display: none;
 }
 
+/*
+ * A name tag (SceneLabel): a dark rounded rectangle on the 4px grid, even
+ * padding, with a short tail at whoever or whatever it names. It's lifted by
+ * the tail's height, so the tail's tip sits where the tag hangs from. The
+ * status dot leads; a note's icon takes the dot's place as a chip in the
+ * status colour (data-chip), its corners the tag's less the padding round it.
+ */
 .plate-tag {
-  padding: 0 7px 0 5px;
+  height: 20px;
+  gap: 6px;
+  padding: 0 8px;
+  border-radius: 6px;
+  background: #1d1d20;
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 0.28),
+    0 2px 6px rgb(0 0 0 / 0.12);
+  font: 500 11px/1 Geist, ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: 0;
+  translate: 0 -3px;
+}
+
+.plate-tag::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -3px;
+  width: 7px;
+  height: 7px;
+  border-radius: 0 0 2px 0;
+  background: inherit;
+  transform: translateX(-50%) rotate(45deg);
+}
+
+/* Under whoever it names (SceneLabel.setBelow): the tail on top, pointing up at them. */
+.plate-tag[data-below] {
+  translate: 0 3px;
+}
+
+.plate-tag[data-below]::after {
+  top: -3px;
+  bottom: auto;
+  border-radius: 2px 0 0 0;
+}
+
+.plate-tag[data-chip] {
+  gap: 5px;
+  padding-inline-start: 3px;
+}
+
+.plate-tag[data-chip] .plate-dot {
+  display: none;
 }
 
 .plate-dot {
@@ -59,7 +108,27 @@
 
 .plate-icon {
   display: flex;
-  margin-inline-start: 1px;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+  background: var(--dot, #10b981);
+}
+
+.plate-icon[hidden] {
+  display: none;
+}
+
+.plate-icon svg {
+  width: 10px;
+  height: 10px;
+}
+
+/* The note's own colour is the chip's ground here, so its lines are white. */
+.plate-icon svg * {
+  stroke: #fff;
 }
 
 /* Playing music (SceneLabel.setListening): three bars in Spotify's green. */
@@ -68,7 +137,7 @@
   align-items: flex-end;
   gap: 1.5px;
   height: 9px;
-  margin-inline-start: 2px;
+  margin-inline-start: -1px;
 }
 
 .plate-music[hidden] {

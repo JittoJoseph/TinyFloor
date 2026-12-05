@@ -821,7 +821,9 @@
         "pastDueTitle": "Din senaste betalning gick inte igenom",
         "pastDueBody": "Creem försöker med kortet igen. Uppdatera det för att behålla Pro.",
         "endingTitle": "Pro slutar {date}",
-        "endingBody": "Därefter går kontoret över till Free, med plats för {free} åt gången."
+        "endingBody": "Därefter går kontoret över till Free, med plats för {free} åt gången.",
+        "pastDueOther": "Creem försöker med kortet igen. Bara {name} kan uppdatera det.",
+        "pastDueGone": "Kontot som betalar har lämnat kontoret. Skriv till oss så flyttar vi betalningen till dig."
       },
       "trialEnds": "Provperioden slutar",
       "ends": "Slutar",
@@ -867,7 +869,26 @@
       "payment": "Betalningsmetod",
       "date": "Datum",
       "amount": "Belopp",
-      "status": "Status"
+      "status": "Status",
+      "addBilling": "Lägg till betalning",
+      "keepTitle": "Behåll Pro efter provperioden",
+      "keepBody": "{price} i månaden för hela kontoret. Avsluta när du vill.",
+      "askTrial": "En admin kan behålla Pro efter provperioden",
+      "askTrialBody": "Annars byter kontoret till Free när den tar slut, med plats för {free} åt gången.",
+      "askBilling": "Be en admin lägga till betalning",
+      "askBillingBody": "Provperioden är slut. En admin kan behålla Pro genom att lägga till betalning.",
+      "askUpgrade": "Be en admin uppgradera till Pro",
+      "askUpgradeBody": "Bara admins kan ändra kontorets abonnemang.",
+      "askPro": "Admins sköter abonnemanget",
+      "askProBody": "Betalning och fakturor ligger hos kontorets admins.",
+      "includedPro": "Ingår i Pro",
+      "proAdds": "Det här ger Pro",
+      "moreAdmins": "{count, plural, one {och # admin till} other {och # admins till}}",
+      "paidBy": "Betalas av {name}",
+      "paidByBody": "Bara den personen kan byta kort eller ladda ner fakturor.",
+      "paidByGone": "Betalas av ett konto som har lämnat kontoret",
+      "paidByGoneBody": "Skriv till oss så flyttar vi betalningen till dig.",
+      "messageName": "Skriv till {name}"
     }
   },
   "planBar": {

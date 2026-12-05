@@ -821,7 +821,9 @@
         "pastDueTitle": "Il tuo ultimo pagamento non è andato a buon fine",
         "pastDueBody": "Creem riproverà con la carta. Aggiornala per tenere Pro.",
         "endingTitle": "Pro finisce il {date}",
-        "endingBody": "Dopo, l'ufficio passa a Free, con posto per {free} alla volta."
+        "endingBody": "Dopo, l'ufficio passa a Free, con posto per {free} alla volta.",
+        "pastDueOther": "Creem riproverà con la carta. Solo {name} può aggiornarla.",
+        "pastDueGone": "L'account che paga ha lasciato l'ufficio. Scrivici e sposteremo la fatturazione su di te."
       },
       "trialEnds": "Fine della prova",
       "ends": "Finisce",
@@ -867,7 +869,26 @@
       "payment": "Metodo di pagamento",
       "date": "Data",
       "amount": "Importo",
-      "status": "Stato"
+      "status": "Stato",
+      "addBilling": "Aggiungi pagamento",
+      "keepTitle": "Mantieni Pro dopo la prova",
+      "keepBody": "{price} al mese per tutto l'ufficio. Disdici quando vuoi.",
+      "askTrial": "Un admin può mantenere Pro dopo la prova",
+      "askTrialBody": "Altrimenti alla fine l'ufficio passa a Free, con posto per {free} alla volta.",
+      "askBilling": "Chiedi a un admin di aggiungere la fatturazione",
+      "askBillingBody": "La prova è finita. Un admin può mantenere Pro aggiungendo la fatturazione.",
+      "askUpgrade": "Chiedi a un admin di passare a Pro",
+      "askUpgradeBody": "Solo gli admin possono cambiare il piano dell'ufficio.",
+      "askPro": "Del piano si occupano gli admin",
+      "askProBody": "Fatturazione e fatture sono gestite dagli admin dell'ufficio.",
+      "includedPro": "Incluso in Pro",
+      "proAdds": "Cosa aggiunge Pro",
+      "moreAdmins": "{count, plural, one {e # altro admin} other {e altri # admin}}",
+      "paidBy": "Pagato da {name}",
+      "paidByBody": "Solo questa persona può cambiare la carta o scaricare le fatture.",
+      "paidByGone": "Pagato da un account che ha lasciato l'ufficio",
+      "paidByGoneBody": "Scrivici e sposteremo la fatturazione su di te.",
+      "messageName": "Scrivi a {name}"
     }
   },
   "planBar": {

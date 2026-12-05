@@ -821,7 +821,9 @@
         "pastDueTitle": "上次付款未成功",
         "pastDueBody": "Creem 会再次尝试扣款。请更新银行卡以继续使用 Pro。",
         "endingTitle": "Pro 将于 {date} 结束",
-        "endingBody": "之后办公室将转为 Free，同时最多 {free} 人。"
+        "endingBody": "之后办公室将转为 Free，同时最多 {free} 人。",
+        "pastDueOther": "Creem 会再次尝试扣款。只有 {name} 能更新卡片。",
+        "pastDueGone": "付款的账号已离开办公室。联系我们，我们会把付款转到你名下。"
       },
       "trialEnds": "试用结束",
       "ends": "结束",
@@ -867,7 +869,26 @@
       "payment": "付款方式",
       "date": "日期",
       "amount": "金额",
-      "status": "状态"
+      "status": "状态",
+      "addBilling": "添加付款方式",
+      "keepTitle": "试用结束后继续使用 Pro",
+      "keepBody": "整个办公室每月 {price}，可随时取消。",
+      "askTrial": "试用结束后，管理员可以保留 Pro",
+      "askTrialBody": "否则试用结束后，办公室将改为 Free，同时最多容纳 {free} 人。",
+      "askBilling": "请管理员添加付款方式",
+      "askBillingBody": "试用已结束。管理员添加付款方式即可保留 Pro。",
+      "askUpgrade": "请管理员升级到 Pro",
+      "askUpgradeBody": "只有管理员可以更改办公室的套餐。",
+      "askPro": "套餐由管理员管理",
+      "askProBody": "付款和发票由办公室的管理员管理。",
+      "includedPro": "Pro 包含",
+      "proAdds": "Pro 带来的",
+      "moreAdmins": "{count, plural, other {还有 # 位管理员}}",
+      "paidBy": "由 {name} 付款",
+      "paidByBody": "只有 TA 能更换卡片或下载发票。",
+      "paidByGone": "由已离开办公室的账号付款",
+      "paidByGoneBody": "联系我们，我们会把付款转到你名下。",
+      "messageName": "给 {name} 发消息"
     }
   },
   "planBar": {

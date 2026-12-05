@@ -61,7 +61,9 @@
     "anotherName": "Someone else",
     "previousCharacter": "Previous character",
     "nextCharacter": "Next character",
-    "introBody": "Pick a character and a name."
+    "introBody": "Pick a character and a name.",
+    "sceneTitle": "Your team, in one place",
+    "sceneLine": "The virtual office for remote teams."
   },
   "room": {
     "connecting": "Connecting…",
@@ -661,6 +663,8 @@
     "continue": "Continue",
     "untitled": "Your office",
     "nameBody": "This is the name everyone sees when they walk in.",
+    "sceneLine": "Where your team works together, every day.",
+    "sceneInvite": "Ready when your team is.",
     "namePlaceholder": "Acme Studio",
     "renameLater": "You can rename it any time.",
     "planTitle": "Pro for {office}",

@@ -61,7 +61,9 @@
     "anotherName": "別の人にする",
     "previousCharacter": "前のキャラクター",
     "nextCharacter": "次のキャラクター",
-    "introBody": "キャラクターと名前を選びましょう。"
+    "introBody": "キャラクターと名前を選びましょう。",
+    "sceneTitle": "チームが、ひとつの場所に",
+    "sceneLine": "リモートチームのためのバーチャルオフィス。"
   },
   "room": {
     "connecting": "接続中…",
@@ -661,6 +663,8 @@
     "continue": "次へ",
     "untitled": "あなたのオフィス",
     "nameBody": "入ってきた人全員に表示される名前です。",
+    "sceneLine": "チームが毎日一緒に働く場所。",
+    "sceneInvite": "チームの準備ができたら、いつでも。",
     "namePlaceholder": "Acme スタジオ",
     "renameLater": "名前はいつでも変えられます。",
     "planTitle": "{office}をProに",

@@ -1,9 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Zap } from "web-shared/components/ui/icons";
-import { motion, useReducedMotion } from "motion/react";
 import { useRouter } from "@/lib/i18n/navigation";
 import { api, type Office, type PlanId } from "web-shared/lib/api";
 import { dollars, usePlans } from "web-shared/lib/billing";
@@ -16,12 +15,13 @@ import { InviteActions } from "./Invite";
 import { TeamOffices, useTeamOffices } from "./TeamOffices";
 import { forgetPendingOffice, pendingOffice } from "@/lib/pendingOffice";
 import { useErrorMessage } from "@/lib/useErrorMessage";
-import { OfficeMark } from "./OfficeMark";
 import { PlanIncludes, paidPlan } from "@/components/billing/PlanCards";
 import { ActionButton } from "@/components/ui/Action";
-import { EntryHeader, EntryShell, inputClass } from "@/components/entry/EntryShell";
-import { DoorSteps, QuietChoice, StepError, StepTitle } from "@/components/entry/DoorSteps";
+import { EntryHeader, EntryShell, doorButtonClass, inputClass } from "@/components/entry/EntryShell";
+import { OfficeTitle } from "@/components/entry/DoorScene";
+import { DoorSteps, QuietChoice, StepError } from "@/components/entry/DoorSteps";
 import { posthogLog } from "@/lib/posthog-log";
+import { cn } from "web-shared/lib/utils";
 import { withPostHog } from "web-shared/lib/analytics";
 
 /** Plan names stay in English everywhere, like on the pricing page. */
@@ -59,10 +59,10 @@ export function CreateOfficeFlow() {
   const t = useTranslations("create");
   const tEntry = useTranslations("entry");
   const tOffer = useTranslations("billing.offer");
+  const tLobby = useTranslations("lobby.yourOffice");
   const locale = useLocale();
   const router = useRouter();
   const explain = useErrorMessage();
-  const reduce = useReducedMotion();
   const catalog = usePlans();
   // Colleagues with an office already: joining it beats making a second one for the same team.
   const team = useTeamOffices();
@@ -90,10 +90,15 @@ export function CreateOfficeFlow() {
   const [error, setError] = useState("");
 
   // A name typed in the lobby before signing up waits here, read once the page is in the browser.
+  // Named and asked for in the demo office (?from=demo), it isn't asked again: it's made as soon as
+  // it's clear the team has no office already, and the door opens on inviting them.
+  const [carried, setCarried] = useState(false);
   useEffect(() => {
     const waiting = pendingOffice();
+    if (!waiting) return;
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    if (waiting) setName(waiting);
+    setName(waiting);
+    setCarried(new URLSearchParams(window.location.search).get("from") === "demo");
   }, []);
 
   const typed = name.trim();
@@ -139,6 +144,14 @@ export function CreateOfficeFlow() {
     }
   };
 
+  // Carried from the demo office: made once, without asking its name again.
+  const carriedOn = useRef(false);
+  useEffect(() => {
+    if (!carried || carriedOn.current || team === undefined || team) return;
+    carriedOn.current = true;
+    void saveName();
+  });
+
   /** Creem's checkout over the door; paid, the plan lands and they walk in. */
   const pay = async () => {
     if (!office || busy) return;
@@ -164,28 +177,30 @@ export function CreateOfficeFlow() {
   };
 
   const submit = () => {
-    if (step === "name") void saveName();
+    // Nothing typed yet: the button points at what's missing instead of sitting greyed out.
+    if (step === "name" && !typed) document.getElementById("office-name")?.focus();
+    else if (step === "name") void saveName();
     else if (step === "invite" && office) walkIn(office.id);
     else if (step === "plan") void pay();
   };
 
+  const stepBack = step === "invite" || step === "plan" ? () => go("name", true) : undefined;
+
   return (
     <EntryShell
       backHref={back}
+      onBack={stepBack}
+      scene={
+        // The office's name, large, as it's typed.
+        <OfficeTitle name={typed} unnamed={t("untitled")} line={step === "invite" ? t("sceneInvite") : undefined} />
+      }
       header={
+        // Each step's own title, sliding in with what it asks.
         <EntryHeader
-          mark={<OfficeMark name={typed} size={56} />}
-          subtitle={step === "name" ? t("nameBody") : undefined}
-          title={
-            <motion.span
-              key={typed ? "named" : "unnamed"}
-              initial={reduce ? false : { opacity: 0.4 }}
-              animate={{ opacity: 1 }}
-              className="block truncate"
-            >
-              {typed || t("untitled")}
-            </motion.span>
-          }
+          key={step}
+          className="entry-step"
+          title={step === "invite" ? t("inviteTitle") : step === "plan" ? t("planTitle", { office: typed }) : tLobby("nameLabel")}
+          subtitle={step === "invite" ? t("inviteBody", { office: typed }) : step === "name" ? t("nameBody") : undefined}
         />
       }
     >
@@ -198,13 +213,14 @@ export function CreateOfficeFlow() {
         <DoorSteps
           step={step}
           back={wentBack}
-          onBack={step === "invite" || step === "plan" ? () => go("name", true) : undefined}
           action={
             <ActionButton
               type="submit"
-              disabled={(step === "name" && !typed) || (step === "plan" && !picked) || busy === "free"}
+              className={doorButtonClass}
+              disabled={(step === "plan" && !picked) || busy === "free"}
               busy={busy === "name" || busy === "pay"}
               busyLabel={step === "plan" ? t("openingCheckout") : t("creating")}
+              shine={step !== "name"}
             >
               {step === "plan" && picked ? t("choose", { plan: NAMES[picked.id] }) : step === "invite" ? t("walkIn") : tEntry("continue")}
             </ActionButton>
@@ -212,8 +228,6 @@ export function CreateOfficeFlow() {
           secondary={
             step === "plan" && free ? (
               <QuietChoice onClick={stayFree}>{t("freeInstead", { count: free.seats })}</QuietChoice>
-            ) : step === "name" ? (
-              <span className="text-[12.5px] text-faint">{t("renameLater")}</span>
             ) : null
           }
         >
@@ -231,18 +245,18 @@ export function CreateOfficeFlow() {
                 maxLength={48}
                 autoFocus
                 autoComplete="organization"
-                className={inputClass}
+                className={cn(inputClass, "font-medium placeholder:font-normal")}
               />
+              <p className="mt-2 text-[12.5px] text-muted-foreground">{t("renameLater")}</p>
             </>
           )}
 
           {step === "invite" && (
             <>
-              <StepTitle title={t("inviteTitle")} body={t("inviteBody", { office: typed })} />
               {/* The same ways to send it as the invite dialog: one place decides how inviting works. */}
               {office && <InviteActions officeId={office.id} officeName={typed} compact />}
               {selling && !!catalog?.trialDays ? (
-                <p className="mt-3 flex items-start gap-2.5 rounded-2xl bg-muted p-3 text-[12.5px] leading-relaxed text-foreground">
+                <p className="squircle mt-4 flex items-start gap-2.5 rounded-[18px] bg-foreground/[0.04] p-3.5 text-[12.5px] leading-relaxed text-foreground">
                   <Zap className="mt-0.5 size-4 shrink-0 text-brand" />
                   {t("trialNote", { plan: NAMES[catalog.trialPlan ?? "pro"], days: catalog.trialDays })}
                 </p>
@@ -254,7 +268,6 @@ export function CreateOfficeFlow() {
 
           {step === "plan" && picked && (
             <>
-              <StepTitle title={t("planTitle", { office: typed })} />
               {/*
                 The price once, big, framed the way it's paid; three lines of
                 what changes; the promise that makes yes safe. It fits the

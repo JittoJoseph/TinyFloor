@@ -7,10 +7,10 @@ import { useAuth } from "@/contexts/AuthContext";
 import { anyCharacter, character as cleanCharacter, saveIdentity } from "@/lib/identity";
 import { useErrorMessage } from "@/lib/useErrorMessage";
 import { ActionButton } from "@/components/ui/Action";
-import { Logo } from "web-shared/components/app/Logo";
-import { EntryHeader, EntryShell } from "./EntryShell";
+import { EntryHeader, EntryShell, doorButtonClass } from "./EntryShell";
 import { StepError } from "./DoorSteps";
-import { NameField, PersonaStage } from "./PersonaStage";
+import { NameField } from "./NameField";
+import { DoorScene, LookPicker, StageCharacter } from "./DoorScene";
 import { warmFloor } from "@/lib/floorWarmup";
 
 /**
@@ -18,7 +18,7 @@ import { warmFloor } from "@/lib/floorWarmup";
  * the name people will see, together. Someone who signed up with Google finds
  * their Google name filled in and presses the button (or changes it); someone
  * who used an email types it. A character is already picked, at random, with
- * arrows for another.
+ * the rest in a row under it.
  */
 export function Introduce({ backHref = "/" }: { backHref?: string }) {
   const t = useTranslations("entry");
@@ -64,7 +64,12 @@ export function Introduce({ backHref = "/" }: { backHref?: string }) {
   return (
     <EntryShell
       backHref={backHref}
-      header={<EntryHeader mark={<Logo size={56} className="block" />} title={t("introTitle")} subtitle={t("introBody")} />}
+      header={<EntryHeader title={t("introTitle")} subtitle={t("introBody")} />}
+      scene={
+        <DoorScene below={<LookPicker value={picked} onChange={setCharacter} />}>
+          <StageCharacter character={picked} />
+        </DoorScene>
+      }
     >
       <form
         onSubmit={(event) => {
@@ -74,10 +79,9 @@ export function Introduce({ backHref = "/" }: { backHref?: string }) {
           void finish();
         }}
       >
-        <PersonaStage character={picked} onCharacter={setCharacter} />
-        <NameField className="mt-4" value={name ?? suggested} onChange={setName} autoFocus={!suggested} />
+        <NameField value={name ?? suggested} onChange={setName} autoFocus={!suggested} character={picked} />
         {error && <StepError>{error}</StepError>}
-        <ActionButton type="submit" disabled={!typed} busy={busy} busyLabel={t("openingDoor")} className="mt-5" shine>
+        <ActionButton type="submit" disabled={!typed} busy={busy} busyLabel={t("openingDoor")} className={`mt-4 ${doorButtonClass}`} shine>
           {t("thatsMe")}
         </ActionButton>
       </form>

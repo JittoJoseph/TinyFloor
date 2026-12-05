@@ -61,7 +61,9 @@
     "anotherName": "换一个人",
     "previousCharacter": "上一个角色",
     "nextCharacter": "下一个角色",
-    "introBody": "选择一个角色和名字。"
+    "introBody": "选择一个角色和名字。",
+    "sceneTitle": "你的团队，聚在一处",
+    "sceneLine": "为远程团队打造的虚拟办公室。"
   },
   "room": {
     "connecting": "连接中…",
@@ -661,6 +663,8 @@
     "continue": "继续",
     "untitled": "你的办公室",
     "nameBody": "这是大家进来时看到的名字。",
+    "sceneLine": "你的团队每天一起工作的地方。",
+    "sceneInvite": "随时等你的团队到来。",
     "namePlaceholder": "Acme 工作室",
     "renameLater": "随时可以改名。",
     "planTitle": "为 {office} 开通 Pro",

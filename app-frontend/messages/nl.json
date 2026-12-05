@@ -61,7 +61,9 @@
     "anotherName": "Iemand anders",
     "previousCharacter": "Vorig personage",
     "nextCharacter": "Volgend personage",
-    "introBody": "Kies een personage en een naam."
+    "introBody": "Kies een personage en een naam.",
+    "sceneTitle": "Je team, op één plek",
+    "sceneLine": "Het virtuele kantoor voor remote teams."
   },
   "room": {
     "connecting": "Verbinden…",
@@ -661,6 +663,8 @@
     "continue": "Verder",
     "untitled": "Je kantoor",
     "nameBody": "Deze naam ziet iedereen die binnenkomt.",
+    "sceneLine": "Waar je team elke dag samenwerkt.",
+    "sceneInvite": "Klaar wanneer je team dat is.",
     "namePlaceholder": "Acme Studio",
     "renameLater": "Je kunt de naam altijd wijzigen.",
     "planTitle": "Pro voor {office}",

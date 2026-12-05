@@ -7,7 +7,7 @@
       "id": "what",
       "title": "Ce qu'est TinyFloor",
       "paragraphs": [
-        "TinyFloor est un bureau virtuel pour les équipes à distance. Chacun dispose d'un personnage sur un étage partagé dans le navigateur, ce qui permet de voir qui est là et ce que chacun fait, d'aller voir un collègue pour lui parler et de se réunir dans une salle de réunion, sans planifier d'appel.",
+        "TinyFloor est un bureau virtuel pour des équipes à distance concentrées. Chacun dispose d'un personnage sur un étage partagé dans le navigateur, ce qui permet de voir qui est là et ce que chacun fait, d'aller voir un collègue pour lui parler et de se réunir dans une salle de réunion, sans planifier d'appel.",
         "Il est conçu pour une équipe qui travaille ensemble au quotidien : équipes de développement, agences, studios et startups, souvent celles qui gardent un salon vocal Discord ouvert toute la journée ou alternent entre huddles Slack et liens de réunion."
       ]
     },
@@ -21,7 +21,8 @@
         "Où il fonctionne : dans le navigateur sur ordinateur et smartphone, sans rien à installer. Il peut être installé comme une application depuis le navigateur.",
         "Langues : 18.",
         "Code source : open source sous licence AGPL-3.0, sur [GitHub](https://github.com/JittoJoseph/TinyFloor).",
-        "Contact : support@tinyfloor.com."
+        "Contact : support@tinyfloor.com.",
+        "État du service : [status.tinyfloor.com](https://status.tinyfloor.com)."
       ]
     },
     {
@@ -92,7 +93,7 @@
       "faq": [
         {
           "q": "Qu'est-ce que TinyFloor ?",
-          "a": "Un bureau virtuel pour les équipes à distance, dans le navigateur : chacun a un personnage sur un étage partagé, pour voir qui est là, aller voir quelqu'un pour lui parler et se réunir sans planifier d'appel."
+          "a": "Un bureau virtuel pour des équipes à distance concentrées, dans le navigateur : chacun a un personnage sur un étage partagé, pour voir qui est là, aller voir quelqu'un pour lui parler et se réunir sans planifier d'appel."
         },
         {
           "q": "Combien coûte TinyFloor ?",

@@ -85,10 +85,12 @@ function keyFacts(): string[] {
   return [
     "## Key facts",
     "",
+    "- **Best for focused teams:** a remote team that wants quick answers and fewer meetings without giving up focus time. Talk asks first, a Heads down status shows who is focusing, nobody is marked away for working in another tab, and calls are never recorded.",
     `- **For a remote team that works together every day** and wants to see who's around and talk without scheduling a meeting: software teams, agencies, studios and startups, often ones that keep a Discord voice channel open all day or juggle Slack huddles and meeting links.`,
     `- **One price for the whole team, not per person:** Pro is $${pro.price} a month for the office${
       foundingOpen() ? ` (a founding price kept for as long as you stay subscribed, for subscriptions started before ${new Date(FOUNDING.until).toLocaleDateString("en", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })}; $${FOUNDING.laterPrice} after that)` : ""
-    }. Monthly, cancel any time. Every new office starts with 14 days of Pro for the whole team, no card needed.`,
+    }. Monthly, cancel any time. Every new office starts with 14 days of Pro for the whole team.`,
+    "- **Quick conversations instead of meetings:** see who's free, talk in one click instead of booking a meeting, and meet in the meeting room without links.",
     "- **Not for** a company that needs call recordings, AI meeting notes or single sign-on, or for events with hundreds of people. A bigger company gives each team an office of its own.",
     "- **Runs in the browser** on desktop and phones, nothing to install. Calls go through Cloudflare's relay and meetings through Cloudflare's media servers; screen sharing is up to 1080p at 15 frames a second, tuned for sharp text.",
     `- **Ships to production almost every day:** ${earlier.map((one) => `${one.count} releases in ${one.month}`).join(", ")}; the [changelog](${url(CHANGELOG_PATH)}) lists what changed by date.`,

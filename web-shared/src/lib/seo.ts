@@ -97,6 +97,13 @@ interface PageMetadataInput {
   image?: string;
 }
 
+/** How wide a title sets in a search result, in Latin characters: CJK and Hangul count double. */
+function titleWidth(title: string): number {
+  let width = 0;
+  for (const char of title) width += /[ᄀ-ᇿ⺀-鿿가-힯＀-￯]/.test(char) ? 2 : 1;
+  return width;
+}
+
 /**
  * Per-page metadata: a locale-specific canonical, hreflang alternates and full
  * OG/Twitter blocks. Next merges metadata shallowly, so setting `openGraph`
@@ -114,13 +121,14 @@ export function pageMetadata({
   image: own,
 }: PageMetadataInput): Metadata {
   const canonical = localePath(locale, path);
-  // A title that already names us (an invite's "Join Northwind on TinyFloor") isn't suffixed again.
-  const branded = title?.includes(SITE_NAME);
-  const fullTitle = title ? (branded ? title : `${title} | ${SITE_NAME}`) : socialTitle;
+  // A title that already names us (an invite's "Join Northwind on TinyFloor") isn't suffixed again,
+  // nor one too long to take " | TinyFloor" and still fit a search result.
+  const bare = !!title && (title.includes(SITE_NAME) || titleWidth(title) + SITE_NAME.length + 3 > 60);
+  const fullTitle = title ? (bare ? title : `${title} | ${SITE_NAME}`) : socialTitle;
   const image = { url: own ? `${SITE_URL}${own}` : socialImage(locale, path), width: 1200, height: 630, type: "image/jpeg", ...(imageAlt ? { alt: imageAlt } : {}) };
 
   return {
-    ...(title ? { title: branded ? { absolute: title } : title } : {}),
+    ...(title ? { title: bare ? { absolute: title } : title } : {}),
     ...(description ? { description } : {}),
     ...(noindex ? { robots: { index: false, follow: false } } : {}),
     alternates: { canonical, languages: languageAlternates(path, locales) },

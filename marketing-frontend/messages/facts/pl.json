@@ -7,7 +7,7 @@
       "id": "what",
       "title": "Czym jest TinyFloor",
       "paragraphs": [
-        "TinyFloor to wirtualne biuro dla zespołów zdalnych. Każdy ma postać na wspólnym piętrze w przeglądarce, więc widzisz, kto jest na miejscu i co robi, możesz podejść do współpracownika i porozmawiać, a także spotkać się w sali spotkań bez planowania rozmowy.",
+        "TinyFloor to wirtualne biuro dla skupionych zespołów zdalnych. Każdy ma postać na wspólnym piętrze w przeglądarce, więc widzisz, kto jest na miejscu i co robi, możesz podejść do współpracownika i porozmawiać, a także spotkać się w sali spotkań bez planowania rozmowy.",
         "Stworzone dla pojedynczego zespołu, który pracuje ze sobą na co dzień: zespołów programistycznych, agencji, studiów i startupów — często takich, które trzymają otwarty kanał głosowy na Discordzie przez cały dzień lub przeskakują między huddle'ami na Slacku a linkami do spotkań."
       ]
     },
@@ -21,7 +21,8 @@
         "Gdzie działa: w przeglądarce na komputerach i telefonach, bez instalowania czegokolwiek. Można je zainstalować jako aplikację z poziomu przeglądarki.",
         "Języki: 18.",
         "Kod źródłowy: open source na licencji AGPL-3.0, na [GitHubie](https://github.com/JittoJoseph/TinyFloor).",
-        "Kontakt: support@tinyfloor.com."
+        "Kontakt: support@tinyfloor.com.",
+        "Status usługi: [status.tinyfloor.com](https://status.tinyfloor.com)."
       ]
     },
     {
@@ -92,7 +93,7 @@
       "faq": [
         {
           "q": "Czym jest TinyFloor?",
-          "a": "Wirtualnym biurem dla zespołów zdalnych w przeglądarce: każdy ma postać na wspólnym piętrze, więc widzisz, kto jest na miejscu, podchodzisz do kogoś i rozmawiasz, a także spotykasz się bez planowania rozmowy."
+          "a": "Wirtualnym biurem dla skupionych zespołów zdalnych w przeglądarce: każdy ma postać na wspólnym piętrze, więc widzisz, kto jest na miejscu, podchodzisz do kogoś i rozmawiasz, a także spotykasz się bez planowania rozmowy."
         },
         {
           "q": "Ile kosztuje TinyFloor?",

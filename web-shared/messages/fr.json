@@ -1,7 +1,7 @@
 {
   "metadata": {
-    "title": "TinyFloor : bureau virtuel pour équipes à distance",
-    "description": "TinyFloor est un bureau virtuel dans le navigateur pour équipes à distance. Voyez qui est là, approchez-vous pour parler. Un seul prix pour toute l'équipe.",
+    "title": "TinyFloor : bureau virtuel pour équipes à distance concentrées",
+    "description": "Un bureau virtuel pour les équipes à distance concentrées : voyez qui est libre, parlez en un clic plutôt qu'en réunion et protégez votre concentration.",
     "ogAlt": "Une salle TinyFloor : un étage de bureau 16 bits avec des bureaux et des coéquipiers",
     "keywords": "bureau virtuel, logiciel de bureau virtuel, espace de travail virtuel, équipes à distance, télétravail, présence de l'équipe, salle de réunion virtuelle, chat d'équipe, bureau virtuel open source",
     "joinTitle": "Rejoindre la salle",
@@ -246,7 +246,7 @@
       "newLine": "nouvelle ligne"
     },
     "footer": {
-      "tagline": "Un bureau virtuel où l'on se déplace.",
+      "tagline": "Un bureau virtuel pour des équipes concentrées.",
       "product": "Produit",
       "useCases": "Cas d'usage",
       "compare": "Comparer",
@@ -270,6 +270,7 @@
       "facts": "Faits",
       "help": "Aide",
       "changelog": "Nouveautés",
+      "status": "Statut",
       "contact": "Contact",
       "privacy": "Confidentialité",
       "terms": "Conditions",

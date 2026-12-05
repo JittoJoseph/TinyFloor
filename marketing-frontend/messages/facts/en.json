@@ -7,7 +7,7 @@
       "id": "what",
       "title": "What TinyFloor is",
       "paragraphs": [
-        "TinyFloor is a virtual office for remote teams. Everyone has a character on a shared floor in the browser, so you can see who's around and what they're doing, walk up to a teammate and talk, and meet in a meeting room, without scheduling a call.",
+        "TinyFloor is a virtual office for focused remote teams. Everyone has a character on a shared floor in the browser, so you can see who's around and what they're doing, walk up to a teammate and talk, and meet in a meeting room, without scheduling a call.",
         "It's made for one team that works together every day: software teams, agencies, studios and startups, often ones that keep a Discord voice channel open all day or move between Slack huddles and meeting links."
       ]
     },
@@ -21,7 +21,8 @@
         "Where it runs: in the browser on desktop and phones, with nothing to install. It can be installed as an app from the browser.",
         "Languages: 18.",
         "Source code: open source under AGPL-3.0, on [GitHub](https://github.com/JittoJoseph/TinyFloor).",
-        "Contact: support@tinyfloor.com."
+        "Contact: support@tinyfloor.com.",
+        "Service status: [status.tinyfloor.com](https://status.tinyfloor.com)."
       ]
     },
     {
@@ -92,7 +93,7 @@
       "faq": [
         {
           "q": "What is TinyFloor?",
-          "a": "A virtual office for remote teams, in the browser: everyone has a character on a shared floor, so you can see who's around, walk up to someone and talk, and meet without scheduling a call."
+          "a": "A virtual office for focused remote teams, in the browser: everyone has a character on a shared floor, so you can see who's around, walk up to someone and talk, and meet without scheduling a call."
         },
         {
           "q": "How much does TinyFloor cost?",

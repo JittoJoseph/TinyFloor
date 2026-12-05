@@ -7,7 +7,7 @@
       "id": "what",
       "title": "Hva TinyFloor er",
       "paragraphs": [
-        "TinyFloor er et virtuelt kontor for team som jobber eksternt. Alle har en figur på en felles etasje i nettleseren, så du kan se hvem som er her og hva de gjør, gå bort til en kollega og prate, og møtes i et møterom, uten å planlegge en samtale.",
+        "TinyFloor er et virtuelt kontor for fokuserte team som jobber eksternt. Alle har en figur på en felles etasje i nettleseren, så du kan se hvem som er her og hva de gjør, gå bort til en kollega og prate, og møtes i et møterom, uten å planlegge en samtale.",
         "Det er laget for ett team som jobber sammen hver dag: programvareteam, byråer, studioer og oppstartsbedrifter, ofte de som har en Discord-talekanal åpen hele dagen eller veksler mellom Slack-huddles og møtelenker."
       ]
     },
@@ -21,7 +21,8 @@
         "Hvor det kjører: i nettleseren på datamaskin og mobil, uten noe å installere. Det kan installeres som en app fra nettleseren.",
         "Språk: 18.",
         "Kildekode: åpen kildekode under AGPL-3.0, på [GitHub](https://github.com/JittoJoseph/TinyFloor).",
-        "Kontakt: support@tinyfloor.com."
+        "Kontakt: support@tinyfloor.com.",
+        "Driftsstatus: [status.tinyfloor.com](https://status.tinyfloor.com)."
       ]
     },
     {
@@ -92,7 +93,7 @@
       "faq": [
         {
           "q": "Hva er TinyFloor?",
-          "a": "Et virtuelt kontor for team som jobber eksternt, i nettleseren: alle har en figur på en felles etasje, så du kan se hvem som er her, gå bort til noen og prate, og møtes uten å planlegge en samtale."
+          "a": "Et virtuelt kontor for fokuserte team som jobber eksternt, i nettleseren: alle har en figur på en felles etasje, så du kan se hvem som er her, gå bort til noen og prate, og møtes uten å planlegge en samtale."
         },
         {
           "q": "Hva koster TinyFloor?",

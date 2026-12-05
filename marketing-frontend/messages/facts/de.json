@@ -7,7 +7,7 @@
       "id": "what",
       "title": "Was TinyFloor ist",
       "paragraphs": [
-        "TinyFloor ist ein virtuelles Büro für Remote-Teams. Alle haben eine Figur auf einer gemeinsamen Etage im Browser. Du siehst, wer da ist und was die anderen machen, gehst für ein Gespräch zu jemandem und triffst dich im Meetingraum, ohne einen Anruf zu planen.",
+        "TinyFloor ist ein virtuelles Büro für fokussierte Remote-Teams. Alle haben eine Figur auf einer gemeinsamen Etage im Browser. Du siehst, wer da ist und was die anderen machen, gehst für ein Gespräch zu jemandem und triffst dich im Meetingraum, ohne einen Anruf zu planen.",
         "Es ist für ein Team gemacht, das jeden Tag zusammenarbeitet: Softwareteams, Agenturen, Studios und Startups, die oft schon den ganzen Tag einen Discord-Sprachkanal offen halten oder zwischen Slack Huddles und Meeting-Links wechseln."
       ]
     },
@@ -21,7 +21,8 @@
         "Läuft im Browser auf Computern und Handys, ohne Installation. Lässt sich über den Browser als App installieren.",
         "Sprachen: 18.",
         "Quellcode: Open Source unter AGPL-3.0, auf [GitHub](https://github.com/JittoJoseph/TinyFloor).",
-        "Kontakt: support@tinyfloor.com."
+        "Kontakt: support@tinyfloor.com.",
+        "Dienststatus: [status.tinyfloor.com](https://status.tinyfloor.com)."
       ]
     },
     {
@@ -92,7 +93,7 @@
       "faq": [
         {
           "q": "Was ist TinyFloor?",
-          "a": "Ein virtuelles Büro für Remote-Teams im Browser: Alle haben eine Figur auf einer gemeinsamen Etage. Du siehst, wer da ist, gehst zum Reden zu jemandem und triffst dich ohne geplanten Anruf."
+          "a": "Ein virtuelles Büro für fokussierte Remote-Teams im Browser: Alle haben eine Figur auf einer gemeinsamen Etage. Du siehst, wer da ist, gehst zum Reden zu jemandem und triffst dich ohne geplanten Anruf."
         },
         {
           "q": "Was kostet TinyFloor?",

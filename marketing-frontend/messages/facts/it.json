@@ -7,7 +7,7 @@
       "id": "what",
       "title": "Cos'è TinyFloor",
       "paragraphs": [
-        "TinyFloor è un ufficio virtuale per team da remoto. Tutti hanno un personaggio su un piano condiviso nel browser, così puoi vedere chi c'è e cosa sta facendo, raggiungere un collega per parlare ed entrare in una sala riunioni, senza dover programmare una chiamata.",
+        "TinyFloor è un ufficio virtuale per team da remoto concentrati. Tutti hanno un personaggio su un piano condiviso nel browser, così puoi vedere chi c'è e cosa sta facendo, raggiungere un collega per parlare ed entrare in una sala riunioni, senza dover programmare una chiamata.",
         "È pensato per un team che lavora insieme ogni giorno: team di sviluppo software, agenzie, studi e startup, spesso realtà che tengono aperto un canale vocale Discord tutto il giorno o passano continuamente tra huddle di Slack e link di riunione."
       ]
     },
@@ -21,7 +21,8 @@
         "Dove funziona: nel browser su computer e smartphone, senza nulla da installare. Può essere installato come app dal browser.",
         "Lingue: 18.",
         "Codice sorgente: open source con licenza AGPL-3.0, su [GitHub](https://github.com/JittoJoseph/TinyFloor).",
-        "Contatto: support@tinyfloor.com."
+        "Contatto: support@tinyfloor.com.",
+        "Stato del servizio: [status.tinyfloor.com](https://status.tinyfloor.com)."
       ]
     },
     {
@@ -92,7 +93,7 @@
       "faq": [
         {
           "q": "Cos'è TinyFloor?",
-          "a": "Un ufficio virtuale per team da remoto, nel browser: tutti hanno un personaggio su un piano condiviso, così puoi vedere chi c'è, raggiungere qualcuno per parlare e fare riunioni senza dover programmare una chiamata."
+          "a": "Un ufficio virtuale per team da remoto concentrati, nel browser: tutti hanno un personaggio su un piano condiviso, così puoi vedere chi c'è, raggiungere qualcuno per parlare e fare riunioni senza dover programmare una chiamata."
         },
         {
           "q": "Quanto costa TinyFloor?",

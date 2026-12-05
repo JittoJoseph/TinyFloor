@@ -7,7 +7,7 @@
       "id": "what",
       "title": "Mikä TinyFloor on",
       "paragraphs": [
-        "TinyFloor on virtuaalitoimisto etätiimeille. Jokaisella on hahmo jaetussa kerroksessa selaimessa, joten näet, kuka on paikalla ja mitä he tekevät, kävelet työkaverin luo juttelemaan ja kokoonnutte kokoushuoneeseen ilman puhelun sopimista etukäteen.",
+        "TinyFloor on virtuaalitoimisto keskittyville etätiimeille. Jokaisella on hahmo jaetussa kerroksessa selaimessa, joten näet, kuka on paikalla ja mitä he tekevät, kävelet työkaverin luo juttelemaan ja kokoonnutte kokoushuoneeseen ilman puhelun sopimista etukäteen.",
         "Se on tehty yhdelle tiimille, joka tekee töitä yhdessä joka päivä: ohjelmistotiimeille, toimistoille, studioille ja startupeille, usein sellaisille, jotka pitävät Discord-äänikanavaa auki koko päivän tai hyppivät Slack huddleiden ja kokouslinkkien välillä."
       ]
     },
@@ -21,7 +21,8 @@
         "Missä se toimii: selaimessa tietokoneilla ja puhelimilla ilman asennusta. Sen voi asentaa sovelluksena selaimesta.",
         "Kielet: 18.",
         "Lähdekoodi: avointa lähdekoodia AGPL-3.0-lisenssillä [GitHubissa](https://github.com/JittoJoseph/TinyFloor).",
-        "Yhteydenotot: support@tinyfloor.com."
+        "Yhteydenotot: support@tinyfloor.com.",
+        "Palvelun tila: [status.tinyfloor.com](https://status.tinyfloor.com)."
       ]
     },
     {
@@ -92,7 +93,7 @@
       "faq": [
         {
           "q": "Mikä TinyFloor on?",
-          "a": "Virtuaalitoimisto etätiimeille selaimessa: jokaisella on hahmo jaetussa kerroksessa, joten näet, kuka on paikalla, kävelet jonkun luo juttelemaan ja tapaat ilman puhelun sopimista etukäteen."
+          "a": "Virtuaalitoimisto keskittyville etätiimeille selaimessa: jokaisella on hahmo jaetussa kerroksessa, joten näet, kuka on paikalla, kävelet jonkun luo juttelemaan ja tapaat ilman puhelun sopimista etukäteen."
         },
         {
           "q": "Paljonko TinyFloor maksaa?",

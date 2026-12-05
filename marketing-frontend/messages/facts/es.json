@@ -7,7 +7,7 @@
       "id": "what",
       "title": "Qué es TinyFloor",
       "paragraphs": [
-        "TinyFloor es una oficina virtual para equipos remotos. Todos tienen un personaje en una planta compartida en el navegador, para que puedas ver quién está y qué está haciendo, acercarte a un compañero y hablar, y reuniros en una sala de reuniones, sin necesidad de programar una llamada.",
+        "TinyFloor es una oficina virtual para equipos remotos enfocados. Todos tienen un personaje en una planta compartida en el navegador, para que puedas ver quién está y qué está haciendo, acercarte a un compañero y hablar, y reuniros en una sala de reuniones, sin necesidad de programar una llamada.",
         "Está pensado para un equipo que trabaja junto a diario: equipos de software, agencias, estudios y startups, a menudo los que mantienen un canal de voz de Discord abierto todo el día o pasan de llamadas rápidas de Slack a enlaces de reuniones."
       ]
     },
@@ -21,7 +21,8 @@
         "Dónde funciona: en el navegador en ordenadores y móviles, sin nada que instalar. Se puede instalar como aplicación desde el navegador.",
         "Idiomas: 18.",
         "Código fuente: código abierto bajo AGPL-3.0, en [GitHub](https://github.com/JittoJoseph/TinyFloor).",
-        "Contacto: support@tinyfloor.com."
+        "Contacto: support@tinyfloor.com.",
+        "Estado del servicio: [status.tinyfloor.com](https://status.tinyfloor.com)."
       ]
     },
     {
@@ -92,7 +93,7 @@
       "faq": [
         {
           "q": "¿Qué es TinyFloor?",
-          "a": "Una oficina virtual para equipos remotos en el navegador: todos tienen un personaje en una planta compartida, para que puedas ver quién está, acercarte a alguien y hablar, y reuniros sin necesidad de programar una llamada."
+          "a": "Una oficina virtual para equipos remotos enfocados en el navegador: todos tienen un personaje en una planta compartida, para que puedas ver quién está, acercarte a alguien y hablar, y reuniros sin necesidad de programar una llamada."
         },
         {
           "q": "¿Cuánto cuesta TinyFloor?",

@@ -6,7 +6,7 @@ export type Schema = Record<string, unknown>;
 
 const NAME = "TinyFloor";
 /** What TinyFloor is, in one line, for the company node. */
-const DESCRIPTION = "TinyFloor makes a virtual office for remote teams: an office floor in the browser where people see who's in, walk over to talk, and meet without scheduling.";
+const DESCRIPTION = "TinyFloor makes a virtual office for focused remote teams: one shared floor where people see who's free, talk in one click instead of booking a meeting, and keep focus time quiet.";
 /** The product's pictures from the app (marketing-frontend/public/screens), for the app node. */
 const SCREENSHOTS = ["campus", "calls", "chat-search", "dressing-room", "whiteboard"];
 export const ORG_ID = `${SITE_URL}/#organization`;

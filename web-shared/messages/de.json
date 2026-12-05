@@ -1,7 +1,7 @@
 {
   "metadata": {
-    "title": "TinyFloor: Ein virtuelles Büro für Remote-Teams",
-    "description": "TinyFloor ist ein virtuelles Büro für Remote-Teams im Browser. Sieh, wer da ist, geh rüber zum Reden und triff dich im Meetingraum. Ein Preis für das ganze Team.",
+    "title": "TinyFloor: Virtuelles Büro für fokussierte Remote-Teams",
+    "description": "Ein virtuelles Büro für fokussierte Remote-Teams: Sieh, wer frei ist, sprich mit einem Klick statt ein Meeting zu buchen, und halte Fokuszeit ruhig.",
     "ogAlt": "Ein TinyFloor-Raum: eine 16-Bit-Büroetage mit Schreibtischen und Teammitgliedern",
     "keywords": "virtuelles Büro, virtuelle Büro-Software, virtueller Arbeitsplatz, Remote-Teams, Remote-Arbeit, Team-Präsenz, virtueller Meetingraum, Team-Chat, virtuelles Open-Source-Büro",
     "joinTitle": "Raum betreten",
@@ -246,7 +246,7 @@
       "newLine": "neue Zeile"
     },
     "footer": {
-      "tagline": "Ein virtuelles Büro, in dem du herumläufst.",
+      "tagline": "Ein virtuelles Büro für fokussierte Teams.",
       "product": "Produkt",
       "useCases": "Anwendungsfälle",
       "compare": "Vergleiche",
@@ -270,6 +270,7 @@
       "facts": "Fakten",
       "help": "Hilfe",
       "changelog": "Neuerungen",
+      "status": "Status",
       "contact": "Kontakt",
       "privacy": "Datenschutz",
       "terms": "AGB",

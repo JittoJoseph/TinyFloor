@@ -7,7 +7,7 @@
       "id": "what",
       "title": "Wat TinyFloor is",
       "paragraphs": [
-        "TinyFloor is een virtueel kantoor voor remote teams. Iedereen heeft een karakter op een gedeelde vloer in de browser, zodat je ziet wie er is en wat diegene doet, naar een collega toe kunt lopen om te praten, en samenkomt in een vergaderruimte, zonder een gesprek in te plannen.",
+        "TinyFloor is een virtueel kantoor voor gefocuste remote teams. Iedereen heeft een karakter op een gedeelde vloer in de browser, zodat je ziet wie er is en wat diegene doet, naar een collega toe kunt lopen om te praten, en samenkomt in een vergaderruimte, zonder een gesprek in te plannen.",
         "Het is gemaakt voor één team dat elke dag samenwerkt: softwareteams, bureaus, studio's en startups, vaak teams die de hele dag een spraakkanaal op Discord openhouden of schakelen tussen Slack huddles en meetinglinks."
       ]
     },
@@ -21,7 +21,8 @@
         "Waar het draait: in de browser op desktop en telefoons, zonder iets te installeren. Het kan vanuit de browser als app worden geïnstalleerd.",
         "Talen: 18.",
         "Broncode: open source onder AGPL-3.0, op [GitHub](https://github.com/JittoJoseph/TinyFloor).",
-        "Contact: support@tinyfloor.com."
+        "Contact: support@tinyfloor.com.",
+        "Status van de dienst: [status.tinyfloor.com](https://status.tinyfloor.com)."
       ]
     },
     {
@@ -92,7 +93,7 @@
       "faq": [
         {
           "q": "Wat is TinyFloor?",
-          "a": "Een virtueel kantoor voor remote teams, in de browser: iedereen heeft een karakter op een gedeelde vloer, zodat je ziet wie er is, naar iemand toe kunt lopen om te praten, en kunt overleggen zonder een gesprek in te plannen."
+          "a": "Een virtueel kantoor voor gefocuste remote teams, in de browser: iedereen heeft een karakter op een gedeelde vloer, zodat je ziet wie er is, naar iemand toe kunt lopen om te praten, en kunt overleggen zonder een gesprek in te plannen."
         },
         {
           "q": "Wat kost TinyFloor?",

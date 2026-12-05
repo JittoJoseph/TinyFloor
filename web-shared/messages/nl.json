@@ -1,7 +1,7 @@
 {
   "metadata": {
-    "title": "TinyFloor: Virtueel kantoor voor remote teams",
-    "description": "TinyFloor is een virtueel kantoor in de browser voor remote teams. Zie wie er is, loop langs om te praten en ontmoet elkaar op de gang. Eén prijs voor het hele team.",
+    "title": "TinyFloor: Virtueel kantoor voor gefocuste remote teams",
+    "description": "Een virtueel kantoor voor gefocuste remote teams: zie wie vrij is, praat met één klik in plaats van een vergadering te plannen, en houd focustijd rustig.",
     "ogAlt": "Een TinyFloor-ruimte: een 16-bit kantoorverdieping met bureaus en teamgenoten",
     "keywords": "virtueel kantoor, virtuele kantoorsoftware, virtuele werkplek, remote teams, werken op afstand, teamaanwezigheid, virtuele vergaderruimte, teamchat, open source virtueel kantoor",
     "joinTitle": "Ruimte binnengaan",
@@ -246,7 +246,7 @@
       "newLine": "nieuwe regel"
     },
     "footer": {
-      "tagline": "Een virtueel kantoor waar je rondloopt.",
+      "tagline": "Een virtueel kantoor voor gefocuste teams.",
       "product": "Product",
       "useCases": "Toepassingen",
       "compare": "Vergelijken",
@@ -270,6 +270,7 @@
       "facts": "Feiten",
       "help": "Hulp",
       "changelog": "Wat is er nieuw",
+      "status": "Status",
       "contact": "Contact",
       "privacy": "Privacy",
       "terms": "Voorwaarden",

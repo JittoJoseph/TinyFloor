@@ -1,14 +1,17 @@
 "use client";
 
-import { memo, type ReactNode } from "react";
+import { memo, useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
-import { Desk, Music2, Shirt } from "web-shared/components/ui/icons";
+import { Desk, Shirt } from "web-shared/components/ui/icons";
 import { Avatar } from "@/components/character/Avatar";
 import { openCharacterCreator, warmCharacterCreator } from "@/components/character/creatorOpen";
 import { useAuth } from "@/contexts/AuthContext";
 import { useMyNote, useMyStatus } from "@/lib/floor";
 import { PresenceControls } from "@/components/app/Presence";
 import { useMusic } from "@/lib/music";
+import { MusicOptions, MusicRow } from "@/components/app/Music";
+import { MenuExpand } from "@/components/ui/MenuViews";
+import { track } from "web-shared/lib/analytics";
 import { deskOf, useDesks } from "@/lib/desks";
 import { decorateMyDesk, findDeskToDecorate } from "@/lib/decorate";
 import { NoteGlyph } from "@/lib/noteIcons";
@@ -24,11 +27,13 @@ export function YouKey({ open, onToggle }: { open: boolean; onToggle: () => void
   const tShell = useTranslations("shell");
   const { user } = useAuth();
   const status = useMyStatus();
+  const music = useMusic();
+  const playing = !!music.item && music.playing;
   if (!user) return null;
   return (
     <button
       type="button"
-      aria-label={tShell("you")}
+      aria-label={playing && music.item?.title ? `${tShell("you")} · ${music.item.title}` : tShell("you")}
       title={user.displayName}
       aria-expanded={open}
       onClick={onToggle}
@@ -40,39 +45,15 @@ export function YouKey({ open, onToggle }: { open: boolean; onToggle: () => void
       )}
     >
       <Avatar id={user.id} character={user.character} presence={status === "offline" ? "away" : status} size={30} />
-    </button>
-  );
-}
-
-/**
- * Music, as a key of its own in the dock: a note, or the name tag's bars
- * while something plays. Pressed, the dock opens into MusicPanel.
- */
-export function MusicKey({ open, onToggle }: { open: boolean; onToggle: () => void }) {
-  const t = useTranslations("music");
-  const { item, playing } = useMusic();
-  const on = !!item && playing;
-  return (
-    <button
-      type="button"
-      aria-label={t("title")}
-      title={item?.title ?? t("title")}
-      aria-expanded={open}
-      onClick={onToggle}
-      className={cn(
-        "flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-[10px] text-muted-foreground outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring/60 [&_svg]:size-[18px]",
-        open ? "bg-foreground/[0.08] text-foreground" : "hover:bg-foreground/[0.06] hover:text-foreground",
-        on && "text-foreground",
-      )}
-    >
-      {on ? (
-        <span aria-hidden className="plate-music !m-0 !h-3">
-          <i />
-          <i />
-          <i />
+      {/* Playing: the name tag's bars on the corner, as on the rail's avatar; the music is in the panel this opens. */}
+      {playing && (
+        <span aria-hidden className="absolute -end-0.5 -top-0.5 flex size-4 items-center justify-center rounded-full bg-card ring-2 ring-card">
+          <span className="plate-music !m-0 !h-2">
+            <i />
+            <i />
+            <i />
+          </span>
         </span>
-      ) : (
-        <Music2 />
       )}
     </button>
   );
@@ -92,6 +73,7 @@ function YouPanelBody({ onDone }: { onDone: () => void }) {
   const status = useMyStatus();
   const note = useMyNote();
   const { desks, seat, canClaim, ready } = useDesks();
+  const [musicOpen, setMusicOpen] = useState(false);
   if (!user) return null;
   const presence = status === "offline" ? "away" : status;
   const mine = deskOf(desks, user.id);
@@ -122,9 +104,19 @@ function YouPanelBody({ onDone }: { onDone: () => void }) {
         </span>
       </div>
 
-      {/* How your team sees you: status and note. */}
+      {/* How your team sees you: status and note; then music, which shows on your name tag too. */}
       <div className="px-1.5">
         <PresenceControls />
+        <MusicRow
+          open={musicOpen}
+          onToggle={() => {
+            if (!musicOpen) track("music_opened", { from: "dock" });
+            setMusicOpen((now) => !now);
+          }}
+        />
+        <MenuExpand open={musicOpen}>
+          <MusicOptions onDone={() => setMusicOpen(false)} />
+        </MenuExpand>
       </div>
 
       {/* Your desk and how you look, side by side. */}

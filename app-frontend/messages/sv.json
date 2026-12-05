@@ -61,7 +61,9 @@
     "anotherName": "Någon annan",
     "previousCharacter": "Föregående figur",
     "nextCharacter": "Nästa figur",
-    "introBody": "Välj en figur och ett namn."
+    "introBody": "Välj en figur och ett namn.",
+    "sceneTitle": "Ditt team, samlat på ett ställe",
+    "sceneLine": "Det virtuella kontoret för distansteam."
   },
   "room": {
     "connecting": "Ansluter…",
@@ -661,6 +663,8 @@
     "continue": "Vidare",
     "untitled": "Ditt kontor",
     "nameBody": "Det här namnet ser alla som kommer in.",
+    "sceneLine": "Där ditt team arbetar tillsammans, varje dag.",
+    "sceneInvite": "Redo när ditt team är det.",
     "namePlaceholder": "Acme Studio",
     "renameLater": "Du kan byta namn när som helst.",
     "planTitle": "Pro för {office}",

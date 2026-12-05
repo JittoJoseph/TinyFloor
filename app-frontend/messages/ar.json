@@ -61,7 +61,9 @@
     "anotherName": "شخص آخر",
     "previousCharacter": "الشخصية السابقة",
     "nextCharacter": "الشخصية التالية",
-    "introBody": "اختر شخصية واسمًا."
+    "introBody": "اختر شخصية واسمًا.",
+    "sceneTitle": "فريقك، في مكان واحد",
+    "sceneLine": "المكتب الافتراضي للفرق التي تعمل عن بُعد."
   },
   "room": {
     "connecting": "جارٍ الاتصال…",
@@ -661,6 +663,8 @@
     "continue": "متابعة",
     "untitled": "مكتبك",
     "nameBody": "هذا الاسم الذي يراه الجميع عند الدخول.",
+    "sceneLine": "المكان الذي يعمل فيه فريقك معًا، كل يوم.",
+    "sceneInvite": "جاهز متى ما كان فريقك جاهزًا.",
     "namePlaceholder": "استوديو أكمي",
     "renameLater": "يمكنك تغيير الاسم في أي وقت.",
     "planTitle": "‏Pro لـ{office}",

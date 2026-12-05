@@ -61,7 +61,9 @@
     "anotherName": "En anden",
     "previousCharacter": "Forrige figur",
     "nextCharacter": "Næste figur",
-    "introBody": "Vælg en figur og et navn."
+    "introBody": "Vælg en figur og et navn.",
+    "sceneTitle": "Dit team, samlet ét sted",
+    "sceneLine": "Det virtuelle kontor for fjernteams."
   },
   "room": {
     "connecting": "Forbinder…",
@@ -661,6 +663,8 @@
     "continue": "Videre",
     "untitled": "Dit kontor",
     "nameBody": "Det er navnet, alle ser, når de går ind.",
+    "sceneLine": "Hvor dit team arbejder sammen, hver dag.",
+    "sceneInvite": "Klar, når dit team er.",
     "namePlaceholder": "Acme Studio",
     "renameLater": "Du kan omdøbe det når som helst.",
     "planTitle": "Pro til {office}",

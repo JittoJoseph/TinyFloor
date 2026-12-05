@@ -6,8 +6,10 @@ import { Link, useRouter } from "@/lib/i18n/navigation";
 import { useAuth } from "@/contexts/AuthContext";
 import { api, ApiError } from "web-shared/lib/api";
 import { track } from "web-shared/lib/analytics";
-import { homePath } from "@/lib/links";
-import { EntryHeader, Field, inputClass } from "@/components/entry/EntryShell";
+import { homePath, lobbyPath } from "@/lib/links";
+import { EntryHeader, Field, doorButtonClass, inputClass } from "@/components/entry/EntryShell";
+import { OfficeTitle } from "@/components/entry/DoorScene";
+import { pendingOffice } from "@/lib/pendingOffice";
 import { ActionButton } from "@/components/ui/Action";
 import { CenteredAuthLayout } from "./AuthLayout";
 import { ErrorNote } from "@/components/entry/ErrorNote";
@@ -15,7 +17,6 @@ import { Turnstile, useTurnstileToken } from "./Turnstile";
 import { GoogleButton, googleAvailable } from "web-shared/components/auth/GoogleButton";
 import { CodeField, CODE_LENGTH } from "./CodeField";
 import { Agree } from "@/components/legal/Agree";
-import { Logo } from "web-shared/components/app/Logo";
 
 export type AuthMode = "signin" | "signup";
 
@@ -34,6 +35,8 @@ export function safeRedirect(value: string | null): string {
  */
 export function AuthScreen({ initialMode, redirect }: { initialMode: AuthMode; redirect: string }) {
   const t = useTranslations("auth");
+  const tCreate = useTranslations("create");
+  const tPrompt = useTranslations("lobby.officePrompt");
   const router = useRouter();
   const { user, isLoading, hasAccount, signInWithCode, signInWithGoogle } = useAuth();
   const ids = useId();
@@ -59,6 +62,12 @@ export function AuthScreen({ initialMode, redirect }: { initialMode: AuthMode; r
 
   const signingUp = mode === "signup";
   const onCode = step === "code";
+  // On the way to making an office with a name already given (in the demo office): that office, waiting on the blue half.
+  const [office, setOffice] = useState("");
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (redirect.startsWith("/create")) setOffice(pendingOffice());
+  }, [redirect]);
 
   // The sign-in page seen by someone without an account yet: the top of its funnel.
   const viewed = useRef(false);
@@ -256,7 +265,6 @@ export function AuthScreen({ initialMode, redirect }: { initialMode: AuthMode; r
     <CenteredAuthLayout
       header={
         <EntryHeader
-          mark={<Logo size={56} className="block" />}
           title={onCode ? t("codeTitle") : signingUp ? t("signUpTitle") : t("signInTitle")}
           subtitle={
             // "Google is quickest, or use your email" says nothing true while email is off.
@@ -264,40 +272,48 @@ export function AuthScreen({ initialMode, redirect }: { initialMode: AuthMode; r
               ? undefined
               : onCode
                 ? t.rich("codeSubtitle", { email: email.trim(), strong: (chunks) => <span className="font-medium text-foreground">{chunks}</span> })
-                : signingUp
+                : signingUp && office
+                  ? tPrompt("accountBody")
+                  : signingUp
                   ? t("signUpSubtitle")
                   : t("signInSubtitle")
           }
         />
       }
-      below={
+      // The code step goes back to the address it was sent to; otherwise Back leaves, to the demo office if that's where this started.
+      onBack={onCode ? changeEmail : undefined}
+      backHref={redirect.includes("from=demo") ? lobbyPath : undefined}
+      scene={
+        office ? (
+          <OfficeTitle name={office} unnamed={tCreate("untitled")} />
+        ) : undefined
+      }
+      below={!onCode && <Agree className="mt-5 text-start text-[12.5px]" />}
+      footer={
         !onCode && (
-          <>
-            <Agree className="mt-5 px-4" />
-            <div className="mt-6 flex flex-col items-center gap-2 text-[13px]">
-              <p className="text-foreground">
-                <span className="text-muted-foreground">{signingUp ? t("haveAccount") : t("noAccount")}</span>{" "}
-                <button
-                  type="button"
-                  onClick={() => switchMode(signingUp ? "signin" : "signup")}
-                  className="cursor-pointer font-medium underline-offset-2 hover:underline"
-                >
-                  {signingUp ? t("signInInstead") : t("createOne")}
-                </button>
-              </p>
-              {!user && (
-                <Link href="/lobby" className="text-muted-foreground underline-offset-2 transition-colors hover:text-foreground hover:underline">
-                  {t("continueGuest")}
-                </Link>
-              )}
-            </div>
-          </>
+          <div className="space-y-1.5 text-[12.5px] leading-relaxed">
+            <p className="text-muted-foreground">
+              {signingUp ? t("haveAccount") : t("noAccount")}{" "}
+              <button
+                type="button"
+                onClick={() => switchMode(signingUp ? "signin" : "signup")}
+                className="cursor-pointer font-medium text-foreground underline-offset-2 hover:underline"
+              >
+                {signingUp ? t("signInInstead") : t("createOne")}
+              </button>
+            </p>
+            {!user && (
+              <Link href="/lobby" className="block text-muted-foreground underline-offset-2 transition-colors hover:text-foreground hover:underline">
+                {t("continueGuest")}
+              </Link>
+            )}
+          </div>
         )
       }
     >
       <div>
         {emailOff && !onCode && (
-          <p role="status" className="squircle mb-4 rounded-[16px] bg-foreground/[0.04] px-4 py-3 text-center text-[13px] leading-relaxed text-muted-foreground">
+          <p role="status" className="squircle mb-4 rounded-[17px] bg-foreground/[0.04] px-4 py-3 text-start text-[13px] leading-relaxed text-muted-foreground">
             {t("emailUnavailable")}
           </p>
         )}
@@ -305,6 +321,7 @@ export function AuthScreen({ initialMode, redirect }: { initialMode: AuthMode; r
           <>
             <GoogleButton
               label={t("continueWithGoogle")}
+              className={doorButtonClass}
               busy={googling}
               onCode={withGoogle}
               onError={() => {
@@ -321,7 +338,7 @@ export function AuthScreen({ initialMode, redirect }: { initialMode: AuthMode; r
               <ActionButton tone="secondary" icon={null} onClick={() => {
                 track("sign_in_email_opened", { mode });
                 setWithEmail(true);
-              }} className="mt-3">
+              }} className={`mt-3 ${doorButtonClass}`}>
                 {t("continueWithEmail")}
               </ActionButton>
             )}
@@ -364,7 +381,7 @@ export function AuthScreen({ initialMode, redirect }: { initialMode: AuthMode; r
 
             {formError && <ErrorNote>{formError}</ErrorNote>}
 
-            <ActionButton type="submit" busy={submitting} busyLabel={t("sendingCode")} className="!mt-6">
+            <ActionButton type="submit" busy={submitting} busyLabel={t("sendingCode")} className={`!mt-5 ${doorButtonClass}`}>
               {t("continue")}
             </ActionButton>
           </form>
@@ -401,11 +418,11 @@ export function AuthScreen({ initialMode, redirect }: { initialMode: AuthMode; r
               </p>
             )}
 
-            <ActionButton type="submit" busy={submitting} busyLabel={t("signingIn")} className="!mt-6">
+            <ActionButton type="submit" busy={submitting} busyLabel={t("signingIn")} className={`!mt-5 ${doorButtonClass}`}>
               {t("continue")}
             </ActionButton>
 
-            <div className="flex flex-col items-center gap-2 pt-2 text-[13px]">
+            <div className="flex flex-col items-start gap-1.5 pt-1 text-[13px]">
               <button
                 type="button"
                 onClick={resend}

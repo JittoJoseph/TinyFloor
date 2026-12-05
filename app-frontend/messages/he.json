@@ -61,7 +61,9 @@
     "anotherName": "מישהו אחר",
     "previousCharacter": "הדמות הקודמת",
     "nextCharacter": "הדמות הבאה",
-    "introBody": "בחרו דמות ושם."
+    "introBody": "בחרו דמות ושם.",
+    "sceneTitle": "הצוות שלך, במקום אחד",
+    "sceneLine": "המשרד הווירטואלי לצוותים מרוחקים."
   },
   "room": {
     "connecting": "מתחבר…",
@@ -661,6 +663,8 @@
     "continue": "המשך",
     "untitled": "המשרד שלך",
     "nameBody": "זה השם שכולם רואים כשהם נכנסים.",
+    "sceneLine": "המקום שבו הצוות שלך עובד יחד, כל יום.",
+    "sceneInvite": "מוכן כשהצוות שלך מוכן.",
     "namePlaceholder": "סטודיו אקמה",
     "renameLater": "אפשר לשנות את השם בכל עת.",
     "planTitle": "‏Pro ל{office}",

@@ -408,3 +408,13 @@ body {
     transform: scaleY(1);
   }
 }
+
+/* The coloured half of a door (app-frontend DoorScene): TinyFloor's blue, one
+   hue from top to bottom, a little deeper in the dark. */
+.door-scene {
+  background: linear-gradient(180deg, #2b5cf2 0%, #1a3fd6 48%, #1534c2 100%);
+}
+.dark .door-scene {
+  background: linear-gradient(180deg, #1f43c8 0%, #1634a8 52%, #122c92 100%);
+}
+

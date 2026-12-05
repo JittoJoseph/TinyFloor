@@ -7,67 +7,87 @@ import { Link } from "@/lib/i18n/navigation";
 import { Logo } from "web-shared/components/app/Logo";
 import { cn } from "web-shared/lib/utils";
 import { useSitePage } from "@/lib/links";
+import { DoorWords } from "./DoorScene";
 
 /**
- * Every door, and signing in: the same plain page, with TinyFloor at the top
- * and a way back, and in the middle one card: the place (an EntryHeader) at
- * its top, what the door asks under a hairline. Small print goes under it.
+ * Every door, and signing in: two halves. The place, as a bit of floor in
+ * TinyFloor's blue (a DoorScene, or words: DoorWords), with the logo; and, on the plain half, what
+ * the door asks: its header (an EntryHeader), the form, and small print under
+ * it. On a phone the floor is a band across the top. `inset` fills the view
+ * it's in instead of the page (the demo office's Your office), without the
+ * logo, since the app's rail is beside it.
  */
 export const EntryShell: React.FC<{
   backHref?: string;
   backLabel?: string;
-  /** The place: its mark, name and a line about it (an EntryHeader). With one, the door is a card. */
+  /** Back a step inside the door, in place of leaving it by backHref. */
+  onBack?: () => void;
+  /** The place: its mark, name and a line about it (an EntryHeader). */
   header?: React.ReactNode;
-  /** Under the card: the terms, another way in. */
+  /** The coloured half: a DoorScene or DoorWords. Without one, what TinyFloor is, in a line. */
+  scene?: React.ReactNode;
+  /** Under the form: the terms, another way in. */
   below?: React.ReactNode;
+  /** At the foot of the plain half: small print. */
+  footer?: React.ReactNode;
+  inset?: boolean;
   children?: React.ReactNode;
-}> = ({ backHref, backLabel, header, below, children }) => {
+}> = ({ backHref, backLabel, onBack, header, scene, below, footer, inset = false, children }) => {
   const t = useTranslations("common");
+  const tEntry = useTranslations("entry");
   const home = useSitePage();
+  // The way back sits over the step's title, with what it leaves: a step back inside the door (onBack), or out of it.
+  const backClass =
+    "-ms-2 mb-5 inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[10px] px-2 text-[13px] font-medium text-muted-foreground outline-none transition-colors hover:bg-foreground/[0.05] hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/60 squircle lg:mb-6";
+  const backLabelNode = (
+    <>
+      <ArrowLeft className="size-4 rtl:rotate-180" />
+      {backLabel ?? t("back")}
+    </>
+  );
+  const back = inset ? null : onBack ? (
+    <button type="button" onClick={onBack} className={backClass}>
+      {backLabelNode}
+    </button>
+  ) : (
+    <Link href={backHref ?? home} className={backClass}>
+      {backLabelNode}
+    </Link>
+  );
 
   return (
-    <div className="flex min-h-dvh w-full flex-col bg-background text-foreground">
-      <header className="flex h-16 shrink-0 items-center justify-between px-5 sm:px-8">
-        <Link href={home} className="inline-flex items-center gap-2 text-[15px] font-semibold tracking-tight text-foreground">
-          <Logo size={26} />
-          TinyFloor
-        </Link>
-        <Link
-          href={backHref ?? home}
-          className="-me-3 inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-[13px] font-medium text-muted-foreground transition-colors hover:bg-foreground/[0.05] hover:text-foreground"
-        >
-          <ArrowLeft className="size-4 rtl:rotate-180" />
-          {backLabel ?? t("back")}
-        </Link>
-      </header>
-      <main className="flex flex-1 justify-center px-5 pb-12 pt-4 sm:items-center sm:px-6 sm:pb-20 sm:pt-0">
-        <div className="entry-rise w-full max-w-[400px]">
-          {header ? <EntryCard header={header}>{children}</EntryCard> : children}
-          {below}
+    <div className={cn("flex w-full flex-col bg-card p-2.5 text-foreground sm:p-3 lg:flex-row lg:p-4 dark:bg-background", inset ? "absolute inset-0 z-[60] overflow-y-auto" : "min-h-dvh")}>
+      {/* The blue half: a squircle of its own, held off the page's edges. */}
+      <aside className={cn("shrink-0 lg:sticky lg:w-[min(50%,760px)]", inset ? "lg:top-0 lg:h-full" : "lg:top-4 lg:h-[calc(100dvh-2rem)]")}>
+        <div className="door-scene squircle flex h-full flex-col overflow-hidden rounded-[30px] lg:rounded-[44px]">
+          {!inset && (
+            <header className="flex h-14 shrink-0 items-center px-5 text-white lg:h-16 lg:px-7">
+              <Link href={home} className="inline-flex items-center gap-2 text-[15px] font-semibold tracking-tight">
+                <Logo size={26} />
+                TinyFloor
+              </Link>
+            </header>
+          )}
+          <div className={cn("flex flex-1 items-center justify-center px-5 pb-7 lg:px-10 lg:pb-16 lg:pt-0", inset ? "pt-5" : "pt-1")}>
+            {scene ?? <DoorWords title={tEntry("sceneTitle")} line={tEntry("sceneLine")} />}
+          </div>
         </div>
+      </aside>
+      {/* The plain half: one column, the way back over its title, and the small print at its foot. */}
+      <main className="flex flex-1 flex-col px-3.5 sm:px-8 lg:px-16">
+        <div className="flex flex-1 justify-center pb-10 pt-6 lg:items-center lg:py-16">
+          <div className="entry-rise w-full max-w-[400px]">
+            {back}
+            {header}
+            {children && <div className={header ? "mt-8" : undefined}>{children}</div>}
+            {below}
+          </div>
+        </div>
+        {footer && <div className="mx-auto w-full max-w-[400px] shrink-0 pb-4 lg:pb-6">{footer}</div>}
       </main>
     </div>
   );
 };
-
-/** A door's card: one soft-cornered surface, everything in it on the same inset. */
-export const entryCard =
-  "squircle rounded-[36px] border border-border bg-card p-6 shadow-[0_1px_2px_rgb(0_0_0/0.04),0_24px_48px_-28px_rgb(0_0_0/0.22)] sm:p-7";
-
-/** The card itself: the place on top, then, under a hairline edge to edge, what it asks. */
-export function EntryCard({ header, children, className }: { header: React.ReactNode; children?: React.ReactNode; className?: string }) {
-  return (
-    <div className={cn(entryCard, className)}>
-      {header}
-      {children && (
-        <>
-          <div aria-hidden className="-mx-6 my-6 h-px bg-border sm:-mx-7" />
-          {children}
-        </>
-      )}
-    </div>
-  );
-}
 
 /** A door's mark when it isn't a logo or an office: an icon on a soft tile. */
 export function EntryIconMark({ children, tone = "quiet" }: { children: React.ReactNode; tone?: "quiet" | "warn" }) {
@@ -93,6 +113,7 @@ export function EntryHeader({
   subtitle,
   detail,
   action,
+  align = "start",
   className,
 }: {
   mark?: React.ReactNode;
@@ -102,26 +123,19 @@ export function EntryHeader({
   subtitle?: React.ReactNode;
   detail?: React.ReactNode;
   action?: React.ReactNode;
+  /** Beside the floor it reads from the start; alone in a dialog, centred. */
+  align?: "start" | "center";
   className?: string;
 }) {
+  const centred = align === "center";
   return (
-    <div className={cn("flex flex-col items-center text-center", className)}>
+    <div className={cn("flex flex-col", centred ? "items-center text-center" : "items-start text-start", className)}>
       {action && <div className="mb-5">{action}</div>}
       {mark && <div className="mb-5">{mark}</div>}
-      <h1 className="max-w-full break-words text-[24px] font-semibold leading-tight tracking-[-0.02em] text-foreground">{title}</h1>
-      {subtitle && <p className="mt-1.5 text-[14px] leading-relaxed text-muted-foreground">{subtitle}</p>}
+      <h1 className={cn("max-w-full text-balance break-words font-semibold text-foreground", centred ? "text-[24px]/[1.2] tracking-[-0.025em]" : "text-[30px]/[1.15] tracking-[-0.03em]")}>{title}</h1>
+      {subtitle && <p className={cn("text-pretty leading-relaxed text-muted-foreground", centred ? "mt-1.5 text-[14px]" : "mt-2 text-[15px]")}>{subtitle}</p>}
       {detail && <div className="mt-5">{detail}</div>}
     </div>
-  );
-}
-
-/** A small rounded chip under the place: who is in, how many are on the team. */
-export function EntryDetail({ lead, children }: { lead: React.ReactNode; children: React.ReactNode }) {
-  return (
-    <span className="inline-flex h-8 items-center gap-2 rounded-full border border-border bg-card pe-3 ps-1 [--face-ring:var(--ui-card)]">
-      {lead}
-      <span className="text-[12.5px] text-muted-foreground">{children}</span>
-    </span>
   );
 }
 
@@ -154,5 +168,8 @@ export const Field: React.FC<{
   );
 };
 
+/** A door's one big button: the same squircle as its fields. */
+export const doorButtonClass = "squircle h-[52px] rounded-[17px] text-[15px]";
+
 export const inputClass =
-  "squircle w-full h-11 px-3.5 rounded-[14px] bg-background border border-border text-[16px] sm:text-[15px] text-foreground placeholder:text-faint outline-none transition-[border-color,box-shadow] duration-200 focus:border-foreground/35 focus:ring-4 focus:ring-foreground/[0.06]";
+  "squircle w-full h-12 px-4 rounded-[17px] bg-card border border-border text-[16px] sm:text-[15px] text-foreground placeholder:text-faint outline-none shadow-[0_1px_2px_rgb(0_0_0/0.04)] transition-[border-color,box-shadow] duration-200 hover:border-border-strong focus:border-foreground/40 focus:ring-4 focus:ring-foreground/[0.06] dark:bg-foreground/[0.03]";

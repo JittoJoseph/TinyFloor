@@ -61,7 +61,9 @@
     "anotherName": "Quelqu’un d’autre",
     "previousCharacter": "Personnage précédent",
     "nextCharacter": "Personnage suivant",
-    "introBody": "Choisissez un personnage et un nom."
+    "introBody": "Choisissez un personnage et un nom.",
+    "sceneTitle": "Votre équipe, au même endroit",
+    "sceneLine": "Le bureau virtuel des équipes à distance."
   },
   "room": {
     "connecting": "Connexion…",
@@ -661,6 +663,8 @@
     "continue": "Continuer",
     "untitled": "Ton bureau",
     "nameBody": "C'est le nom que tout le monde voit en entrant.",
+    "sceneLine": "Là où votre équipe travaille ensemble, chaque jour.",
+    "sceneInvite": "Prêt dès que votre équipe l'est.",
     "namePlaceholder": "Studio Acme",
     "renameLater": "Tu peux le renommer à tout moment.",
     "planTitle": "Pro pour {office}",

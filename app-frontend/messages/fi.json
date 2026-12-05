@@ -61,7 +61,9 @@
     "anotherName": "Joku muu",
     "previousCharacter": "Edellinen hahmo",
     "nextCharacter": "Seuraava hahmo",
-    "introBody": "Valitse hahmo ja nimi."
+    "introBody": "Valitse hahmo ja nimi.",
+    "sceneTitle": "Tiimisi, yhdessä paikassa",
+    "sceneLine": "Virtuaalitoimisto etätiimeille."
   },
   "room": {
     "connecting": "Yhdistetään…",
@@ -661,6 +663,8 @@
     "continue": "Jatka",
     "untitled": "Toimistosi",
     "nameBody": "Tämän nimen kaikki näkevät tullessaan sisään.",
+    "sceneLine": "Paikka, jossa tiimisi tekee työtä yhdessä joka päivä.",
+    "sceneInvite": "Valmiina, kun tiimisi on.",
     "namePlaceholder": "Acme Studio",
     "renameLater": "Voit nimetä sen uudelleen milloin vain.",
     "planTitle": "Pro: {office}",

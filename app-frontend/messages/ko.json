@@ -61,7 +61,9 @@
     "anotherName": "다른 사람",
     "previousCharacter": "이전 캐릭터",
     "nextCharacter": "다음 캐릭터",
-    "introBody": "캐릭터와 이름을 고르세요."
+    "introBody": "캐릭터와 이름을 고르세요.",
+    "sceneTitle": "팀이 한곳에 모이는 곳",
+    "sceneLine": "원격 팀을 위한 가상 오피스."
   },
   "room": {
     "connecting": "연결 중…",
@@ -661,6 +663,8 @@
     "continue": "계속",
     "untitled": "내 오피스",
     "nameBody": "들어오는 모든 사람이 보게 될 이름이에요.",
+    "sceneLine": "팀이 매일 함께 일하는 곳.",
+    "sceneInvite": "팀이 준비되면 언제든지.",
     "namePlaceholder": "Acme 스튜디오",
     "renameLater": "이름은 언제든 바꿀 수 있어요.",
     "planTitle": "{office}에 Pro",

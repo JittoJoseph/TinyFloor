@@ -9,12 +9,13 @@ import { anyCharacter, character as cleanCharacter, saveIdentity } from "@/lib/i
 import { homePath, invitePath, officePath } from "@/lib/links";
 import { openOfficeAhead } from "@/lib/officeAhead";
 import { warmFloor } from "@/lib/floorWarmup";
-import { EntryHeader, EntryShell, entryCard } from "@/components/entry/EntryShell";
+import { EntryHeader, EntryShell } from "@/components/entry/EntryShell";
+import { DoorScene, LookPicker, OfficeTitle, StageCharacter } from "@/components/entry/DoorScene";
 import { OfficeMark } from "@/components/app/OfficeMark";
 import { Avatar, AvatarRow } from "web-shared/components/Avatar";
 import { EntryProblem } from "@/components/entry/EntryProblem";
 import { ActionButton, ActionLink } from "@/components/ui/Action";
-import { NameField, PersonaStage } from "@/components/entry/PersonaStage";
+import { NameField } from "@/components/entry/NameField";
 import { QuietChoice, StepError } from "@/components/entry/DoorSteps";
 import { GoogleButton, googleAvailable } from "web-shared/components/auth/GoogleButton";
 import { Agree } from "@/components/legal/Agree";
@@ -165,13 +166,23 @@ export function InviteEntry({ token, initialPreview }: { token: string; initialP
       header={
         // The invitation: whose office, and the people already in it.
         <EntryHeader
-          mark={<OfficeMark name={invite.officeName} size={56} />}
+          mark={<OfficeMark name={invite.officeName} size={48} />}
           title={invite.officeName}
           subtitle={step === "you" ? tEntry("introBody") : t("invited")}
           detail={step !== "you" && team.length > 0 ? <AvatarRow people={team} size={32} max={5} ring="var(--ui-card)" /> : undefined}
         />
       }
-      below={step === "account" ? <Agree className="mt-5 px-4" /> : undefined}
+      scene={
+        // The office's name until you've signed in; then you, choosing your look on the way in.
+        step === "account" ? (
+          <OfficeTitle name={invite.officeName} unnamed="" />
+        ) : (
+          <DoorScene below={step === "you" ? <LookPicker value={character} onChange={setPickedCharacter} /> : undefined}>
+            <StageCharacter character={character} />
+          </DoorScene>
+        )
+      }
+      below={step === "account" ? <Agree className="mt-6 text-start" /> : undefined}
     >
       <form
         onSubmit={(event) => {
@@ -209,8 +220,7 @@ export function InviteEntry({ token, initialPreview }: { token: string; initialP
 
           {step === "you" && (
             <>
-              <PersonaStage character={character} onCharacter={setPickedCharacter} />
-              <NameField className="mt-4" value={typedName ?? suggested} onChange={setTypedName} autoFocus={!suggested} />
+              <NameField value={typedName ?? suggested} onChange={setTypedName} autoFocus={!suggested} />
             </>
           )}
 
@@ -253,25 +263,22 @@ export function InviteEntry({ token, initialPreview }: { token: string; initialP
 /** The invitation's shape while it looks itself up. */
 function InviteSkeleton() {
   return (
-    <div aria-hidden className={entryCard}>
-      <div className="flex flex-col items-center">
-        <span className="squircle size-14 animate-pulse rounded-[18px] bg-foreground/[0.07]" />
-        <span className="mt-5 block h-6 w-44 animate-pulse rounded-full bg-foreground/[0.07]" />
-        <span className="mt-3 block h-3.5 w-56 animate-pulse rounded-full bg-foreground/[0.06]" />
+    <>
+      <DoorHeaderSkeleton />
+      <div className="mt-8">
+        <DoorSkeleton />
       </div>
-      <div className="-mx-6 my-6 h-px bg-border sm:-mx-7" />
-      <span className="block h-11 w-full animate-pulse rounded-full bg-foreground/[0.06]" />
-    </div>
+    </>
   );
 }
 
-/** The door's own shape while it looks itself up: the place, on the bezel. */
+/** The door's own shape while it looks itself up: the place. */
 export function DoorHeaderSkeleton() {
   return (
-    <div aria-hidden className="flex flex-col items-center">
-      <span className="squircle size-14 animate-pulse rounded-[18px] bg-foreground/[0.08]" />
-      <span className="mt-5 block h-6 w-40 animate-pulse rounded-full bg-foreground/[0.08]" />
-      <span className="mt-3 block h-3.5 w-56 animate-pulse rounded-full bg-foreground/[0.07]" />
+    <div aria-hidden className="flex flex-col items-start">
+      <span className="squircle size-12 animate-pulse rounded-[15px] bg-foreground/[0.08]" />
+      <span className="mt-5 block h-7 w-48 animate-pulse rounded-full bg-foreground/[0.08]" />
+      <span className="mt-3 block h-4 w-64 animate-pulse rounded-full bg-foreground/[0.07]" />
     </div>
   );
 }

@@ -206,6 +206,7 @@ function OfficePrompt({ open, onClose }: { open: boolean; onClose: () => void })
           }
           title={step === "account" ? tp("accountTitle") : typed || t("title")}
           subtitle={step === "account" ? tp("accountBody") : t("body")}
+          align="center"
         />
         <div aria-hidden className="-mx-6 my-6 h-px bg-border sm:-mx-7" />
         <div>

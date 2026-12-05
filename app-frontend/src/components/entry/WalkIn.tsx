@@ -8,8 +8,9 @@ import { ApiError } from "web-shared/lib/api";
 import { character as cleanCharacter, readIdentity, saveIdentity } from "@/lib/identity";
 import { randomPersona } from "@/lib/names";
 import { track } from "web-shared/lib/analytics";
-import { EntryHeader, EntryShell } from "./EntryShell";
-import { NameField, PersonaStage } from "./PersonaStage";
+import { EntryHeader, EntryShell, doorButtonClass } from "./EntryShell";
+import { NameField } from "./NameField";
+import { DoorScene, LookPicker, StageCharacter } from "./DoorScene";
 import { ActionButton } from "@/components/ui/Action";
 import { ErrorNote } from "./ErrorNote";
 import { Turnstile, useTurnstileToken } from "@/components/auth/Turnstile";
@@ -19,23 +20,20 @@ import { Agree } from "@/components/legal/Agree";
  * The demo office's door: one press and they're on the floor, as a guest
  * (docs/analytics.md). Who they'll be is filled in, a character and a name
  * that suits it (or the name they used last time), with a die for someone
- * else; the character stands above it, arrows either side for another. Anyone
+ * else; the character stands on the blue half, the looks in a row under it. Anyone
  * with a session walks straight in as the character on their account.
  */
 export function WalkIn({
-  mark,
   title,
   subtitle,
   backHref = "/",
   onReady,
-  detail,
+  presence,
 }: {
-  /** The place's mark, beside its name. */
-  mark?: React.ReactNode;
   title: string;
   subtitle?: string;
-  /** Something about the place behind the door: who is in there, say. */
-  detail?: React.ReactNode;
+  /** Under the button: who is in there now. */
+  presence?: React.ReactNode;
   backHref?: string;
   onReady: () => void;
 }) {
@@ -51,7 +49,7 @@ export function WalkIn({
   const [error, setError] = useState("");
   const turnstile = useTurnstileToken();
   // Who the door offers. Random, so it's only shown once the session is known:
-  // the server's page, and the first render, show neither (PersonaStage waits for ready).
+  // the server's page, and the first render, show neither (the floor waits for ready).
   const [persona, setPersona] = useState(randomPersona);
   // How many times the die was rolled.
   const [rolls, setRolls] = useState(0);
@@ -125,12 +123,18 @@ export function WalkIn({
     <EntryShell
       backHref={backHref}
       backLabel={tc("back")}
-      header={<EntryHeader mark={mark} title={title} subtitle={subtitle} detail={detail} />}
-      below={
-        <>
-          <Agree className="mt-5 px-4" />
+      header={<EntryHeader title={title} subtitle={subtitle} />}
+      scene={
+        // Who you'll be, big and turning on its tile, and the looks to choose from under it.
+        <DoorScene below={ready ? <LookPicker value={character} onChange={setPickedCharacter} /> : <div className="h-[60px]" />}>
+          {ready ? <StageCharacter character={character} /> : <div className="size-[200px] lg:size-[300px]" />}
+        </DoorScene>
+      }
+      below={presence && <div className="mt-6">{presence}</div>}
+      footer={
+        <div className="space-y-1.5 text-[12.5px] leading-relaxed text-muted-foreground">
           {!isLoading && (
-            <p className="mt-3 text-center text-[13px] text-muted-foreground">
+            <p>
               {t.rich("guestNote", {
                 link: (chunks) => (
                   <Link
@@ -143,7 +147,8 @@ export function WalkIn({
               })}
             </p>
           )}
-        </>
+          <Agree className="text-start text-[12.5px]" />
+        </div>
       }
     >
       <form
@@ -152,8 +157,7 @@ export function WalkIn({
           void walkIn();
         }}
       >
-        <PersonaStage character={character} onCharacter={setPickedCharacter} ready={ready} />
-        <NameField className="mt-4" value={name} onChange={setTypedName} onRoll={roll} rolls={rolls} />
+        <NameField value={name} onChange={setTypedName} onRoll={roll} rolls={rolls} character={ready ? character : undefined} />
 
         {/* Invisible unless it needs a click; it runs while the name is typed. */}
         {!isLoading && <Turnstile controller={turnstile} action="guest" className="flex justify-center" />}
@@ -164,7 +168,7 @@ export function WalkIn({
           </div>
         )}
 
-        <ActionButton type="submit" disabled={!trimmed || isLoading} busy={busy} busyLabel={t("openingDoor")} className="mt-5" shine>
+        <ActionButton type="submit" disabled={!trimmed || isLoading} busy={busy} busyLabel={t("openingDoor")} className={`mt-4 ${doorButtonClass}`} shine>
           {t("walkIn")}
         </ActionButton>
       </form>

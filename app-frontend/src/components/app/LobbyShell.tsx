@@ -7,8 +7,6 @@ import { useAuth } from "@/contexts/AuthContext";
 import { api } from "web-shared/lib/api";
 import { useSitePage } from "@/lib/links";
 import { WalkIn } from "@/components/entry/WalkIn";
-import { EntryDetail } from "@/components/entry/EntryShell";
-import { LobbyMark as LobbyDoorMark } from "@/components/entry/DoorParts";
 import { Introduce } from "@/components/entry/Introduce";
 import { Entering } from "./Entering";
 import { withPostHog } from "web-shared/lib/analytics";
@@ -80,27 +78,14 @@ export function LobbyShell({ children }: { children: React.ReactNode }) {
         title={t("title")}
         subtitle={t("subtitle")}
         onReady={() => {}}
-        mark={<LobbyDoorMark />}
-        detail={
-          // Who's inside arrives a moment after the door: until then an empty chip
-          // holds its place, so the door doesn't grow under someone reading it.
-          !door ? (
-            <span aria-hidden className="block h-8 w-44 rounded-full border border-border bg-background" />
-          ) : (
-            <EntryDetail
-              lead={
-                door.faces.length > 0 ? (
-                  <AvatarStack people={door.faces} size={22} max={3} />
-                ) : (
-                  <span className="flex size-[22px] items-center justify-center rounded-full bg-muted">
-                    <span className="size-1.5 rounded-full bg-ok" />
-                  </span>
-                )
-              }
-            >
+        presence={
+          // Who's inside, once that's known, and only when someone is.
+          door && door.here > 0 ? (
+            <span className="inline-flex items-center gap-2.5 text-[13px] text-muted-foreground [--face-ring:var(--ui-card)] dark:[--face-ring:var(--ui-background)]">
+              {door.faces.length > 0 && <AvatarStack people={door.faces} size={24} max={3} />}
               {t("door", { here: door.here })}
-            </EntryDetail>
-          )
+            </span>
+          ) : null
         }
       />
     );

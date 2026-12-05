@@ -867,7 +867,10 @@
       "payment": "결제 수단",
       "date": "날짜",
       "amount": "금액",
-      "status": "상태"
+      "status": "상태",
+      "addBilling": "결제 수단 추가",
+      "keepTitle": "체험 후에도 Pro 유지하기",
+      "keepBody": "오피스 전체에 월 {price}. 언제든지 해지할 수 있습니다."
     }
   },
   "planBar": {

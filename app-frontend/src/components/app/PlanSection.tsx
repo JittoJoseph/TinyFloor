@@ -95,7 +95,6 @@ export function PlanSection() {
   const plans = catalog.plans;
   const pro = paidPlan(plans);
   const freeSeats = plans.find((plan) => plan.price === null)?.seats ?? 3;
-  const freeHistory = plans.find((plan) => plan.price === null)?.historyDays;
   const members = billing?.members ?? office.members;
   const sub = billing?.subscription ?? null;
   // Members don't read billing: the office says whether a trial runs or has ended.
@@ -103,7 +102,12 @@ export function PlanSection() {
   const trialEndedAt = billing ? billing.trialEndedAt : (office.trialEndedAt ?? null);
   const manage = on && admin;
   const busy = change.busy;
-  const date = (at: number) => format.dateTime(new Date(at), { day: "numeric", month: "long", year: "numeric" });
+  const date = (at: number) =>
+    format.dateTime(new Date(at), {
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+    });
   const shortDate = (at: number) => format.dateTime(new Date(at), { day: "numeric", month: "short" });
   const money = (amount: number, currency: string) => format.number(amount / 100, { style: "currency", currency });
 
@@ -127,7 +131,12 @@ export function PlanSection() {
   };
 
   // Only what needs doing gets a notice.
-  const notice = ((): { tone: "brand" | "alert"; title: string; body: string; action: ReactNode } | null => {
+  const notice = ((): {
+    tone: "brand" | "alert";
+    title: string;
+    body: string;
+    action: ReactNode;
+  } | null => {
     if (!manage) return null;
     if (sub?.status === "past_due") {
       return {
@@ -167,17 +176,32 @@ export function PlanSection() {
 
   // The plan's facts, one a row: who's in it, then the date that matters or what the floor holds.
   const facts: { label: string; value: string }[] = [
-    { label: tp("members"), value: onPro || members > office.seats ? String(members) : tp("membersOf", { members, seats: office.seats }) },
+    {
+      label: tp("members"),
+      value: onPro || members > office.seats ? String(members) : tp("membersOf", { members, seats: office.seats }),
+    },
   ];
   if (trial) facts.push({ label: tp("trialEnds"), value: date(trial.endsAt) });
   else if (sub?.endsAt) facts.push({ label: tp("ends"), value: date(sub.endsAt) });
   else if (sub && details?.nextCharge) {
     facts.push({
       label: tp("nextCharge"),
-      value: tp("chargeOn", { amount: money(details.nextCharge.amount, details.nextCharge.currency), date: shortDate(details.nextCharge.at) }),
+      value: tp("chargeOn", {
+        amount: money(details.nextCharge.amount, details.nextCharge.currency),
+        date: shortDate(details.nextCharge.at),
+      }),
     });
   } else if (sub?.renewsAt) facts.push({ label: tp("renews"), value: date(sub.renewsAt) });
-  else if (!sub && (unpaid || office.plan === "free")) facts.push({ label: tp("floor"), value: grace ? tp("floorEveryone", { date: shortDate(grace) }) : tp("floorAtOnce", { seats: office.seats }) });
+  else if (!sub && (unpaid || office.plan === "free"))
+    facts.push({
+      label: tp("floor"),
+      value: grace ? tp("floorEveryone", { date: shortDate(grace) }) : tp("floorAtOnce", { seats: office.seats }),
+    });
+
+  // What an admin can do about an office that hasn't subscribed: keep Pro (in a trial, or after one), or take it (on Free).
+  const offer = manage && !!pro?.price && !sub;
+  const offerTitle = trial ? tp("keepTitle") : onPro ? tp("keep") : PLAN_NAMES.pro;
+  const offerAction = onPro ? tp("addBilling") : tp("upgrade");
 
   return (
     <div>
@@ -187,38 +211,45 @@ export function PlanSection() {
         </div>
       )}
 
-      {/* The plan the office is on: its mark, name and where it stands, then its facts as rows. */}
+      {/*
+        The plan, in one card: its name and where it stands, the trial as days,
+        its facts side by side, then, for an admin of an office that hasn't
+        subscribed, the one thing to do about it. No plans side by side: this
+        is the office's own plan, not a price list.
+      */}
       <Group>
-        <div className="flex items-center gap-3.5 px-4 py-3.5">
-          <Logo size={40} />
-          <div className="min-w-0 flex-1">
-            <h2 className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[17px] font-semibold leading-tight tracking-tight text-foreground">
-              {onPro ? PLAN_NAMES.pro : PLAN_NAMES.free}
-              {trial && <Pill tone="brand">{tp("pillTrial")}</Pill>}
-              {unpaid && <Pill tone="brand">{tp("pillBilling")}</Pill>}
-              {sub?.status === "past_due" && <Pill tone="alert">{tp("pillPastDue")}</Pill>}
-              {sub?.endsAt && <Pill>{tp("pillEnding")}</Pill>}
-            </h2>
-            <p className="mt-0.5 text-[12.5px] text-muted-foreground">{status}</p>
-          </div>
-        </div>
-        {!on && <PlansSoon className="mx-4 mb-3" />}
-        {trial && (
-          // The trial as days, so how long is left reads at a glance.
-          <div className="px-4 pb-3 pt-1" aria-hidden>
-            <div className="h-1.5 overflow-hidden rounded-full bg-muted">
-              <div
-                className="h-full rounded-full bg-brand"
-                style={{ width: `${Math.min(100, Math.max(4, ((trialDays - daysLeft) / trialDays) * 100))}%` }}
-              />
+        <div className="px-4 py-3.5">
+          <div className="flex items-center gap-3.5">
+            <Logo size={36} />
+            <div className="min-w-0 flex-1">
+              <h2 className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[16px] font-semibold leading-tight tracking-tight text-foreground">
+                {onPro ? PLAN_NAMES.pro : PLAN_NAMES.free}
+                {trial && <Pill tone="brand">{tp("pillTrial")}</Pill>}
+                {unpaid && <Pill tone="brand">{tp("pillBilling")}</Pill>}
+                {sub?.status === "past_due" && <Pill tone="alert">{tp("pillPastDue")}</Pill>}
+                {sub?.endsAt && <Pill>{tp("pillEnding")}</Pill>}
+              </h2>
+              <p className="mt-0.5 text-[12.5px] text-muted-foreground">{status}</p>
             </div>
           </div>
-        )}
-        <dl className="flex flex-col divide-y divide-border">
+          {trial && (
+            // The trial as days, so how long is left reads at a glance.
+            <div className="mt-3.5 h-1 overflow-hidden rounded-full bg-muted" aria-hidden>
+              <div
+                className="h-full rounded-full bg-brand"
+                style={{
+                  width: `${Math.min(100, Math.max(4, ((trialDays - daysLeft) / trialDays) * 100))}%`,
+                }}
+              />
+            </div>
+          )}
+        </div>
+        {!on && <PlansSoon className="mx-4 mb-3" />}
+        <dl className={cn("grid divide-x divide-border rtl:divide-x-reverse", facts.length > 1 ? "grid-cols-2" : "grid-cols-1")}>
           {facts.map((fact) => (
-            <div key={fact.label} className="flex items-baseline justify-between gap-4 px-4 py-3 text-[13.5px]">
-              <dt className="shrink-0 font-medium text-foreground">{fact.label}</dt>
-              <dd className="min-w-0 text-end tabular-nums text-muted-foreground">{fact.value}</dd>
+            <div key={fact.label} className="min-w-0 px-4 py-3">
+              <dt className="text-[12px] text-muted-foreground">{fact.label}</dt>
+              <dd className="mt-0.5 truncate text-[13.5px] font-medium tabular-nums text-foreground">{fact.value}</dd>
             </div>
           ))}
         </dl>
@@ -228,68 +259,55 @@ export function PlanSection() {
             {change.waiting === "now" ? t("settingUp") : t("settingUpSlow")}
           </p>
         )}
-      </Group>
-
-      {/* Pro and Free side by side, for an office that hasn't subscribed. */}
-      {on && pro?.price && !sub && (
-        <section className="mt-7">
-          <div className="grid gap-3 sm:grid-cols-2">
-            {/* Pro first on a phone: it's the one to act on. */}
-            <PlanCard
-              className="sm:order-2"
-              highlight
-              name={PLAN_NAMES.pro}
-              pill={onPro ? tp("pillCurrent") : foundingOpen() ? tp("pillFounding") : undefined}
-              price={dollars(pro.price)}
-              per={tp("proPer")}
-              footer={
-                manage && (
-                  <SolidButton busy={busy === "pro"} disabled={!!busy || !!change.waiting} onClick={() => change.buy("pro")}>
-                    {onPro ? tp("updateBilling") : tp("upgrade")}
-                  </SolidButton>
-                )
-              }
-            >
-              <PlanIncludes plans={plans} />
-            </PlanCard>
-            <PlanCard
-              className="sm:order-1"
-              name={PLAN_NAMES.free}
-              pill={!onPro ? tp("pillCurrent") : undefined}
-              price={dollars(0)}
-              per={tp("freePer")}
-              footer={
-                manage && onPro ? (
+        {offer && pro?.price && (
+          <div className="bg-foreground/[0.025] px-4 py-4">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
+              <div className="min-w-[13rem] flex-1">
+                <p className="flex flex-wrap items-center gap-2 text-[13.5px] font-semibold text-foreground">
+                  {offerTitle}
+                  {foundingOpen() && <Pill>{tp("pillFounding")}</Pill>}
+                </p>
+                <p className="mt-0.5 text-[12.5px] text-muted-foreground">{tp("keepBody", { price: dollars(pro.price) })}</p>
+              </div>
+              <div className="flex shrink-0 items-center gap-1">
+                {onPro && (
                   <button
                     type="button"
+                    disabled={!!busy}
                     onClick={() => setAsking("downgrade")}
-                    className="flex h-11 w-full cursor-pointer items-center justify-center rounded-full border border-border-strong px-4 text-[13.5px] font-medium text-foreground transition-colors hover:bg-muted"
+                    className="h-9 cursor-pointer rounded-full px-3 text-[13px] font-medium text-muted-foreground transition-colors hover:bg-foreground/[0.06] hover:text-foreground disabled:opacity-50"
                   >
                     {tp("downgrade")}
                   </button>
-                ) : null
-              }
-            >
-              <ul className="space-y-2.5 text-[13.5px] text-foreground">
-                {[tp("freeSeats", { seats: freeSeats }), tp("freeEverything"), ...(freeHistory ? [tp("freeHistory", { days: freeHistory })] : [])].map((item) => (
-                  <li key={item} className="flex items-start gap-2.5">
-                    <span className="mt-0.5 flex size-[18px] shrink-0 items-center justify-center rounded-full bg-muted text-foreground">
-                      <Check className="size-3" strokeWidth={3} />
-                    </span>
-                    {item}
-                  </li>
-                ))}
-              </ul>
-            </PlanCard>
+                )}
+                <SolidButton small busy={busy === "pro"} disabled={!!busy || !!change.waiting} onClick={() => change.buy("pro")}>
+                  {offerAction}
+                </SolidButton>
+              </div>
+            </div>
+            <PlanIncludes plans={plans} compact className="mt-3.5 border-t border-border pt-3.5" />
+            {foundingOpen() && (
+              <p className="mt-3 text-[11.5px] leading-relaxed text-muted-foreground">
+                {tp("founding", {
+                  date: format.dateTime(new Date(FOUNDING.until), {
+                    day: "numeric",
+                    month: "long",
+                    year: "numeric",
+                    timeZone: "UTC",
+                  }),
+                })}
+              </p>
+            )}
+            {change.error && !asking && <p className="mt-3 text-[12.5px] text-destructive">{change.error}</p>}
           </div>
-          {foundingOpen() && (
-            <p className="mt-3 text-[12px] text-muted-foreground">
-              {tp("founding", { date: format.dateTime(new Date(FOUNDING.until), { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }) })}
-            </p>
-          )}
-          {change.error && !asking && <p className="mt-3 text-[12.5px] text-destructive">{change.error}</p>}
-        </section>
-      )}
+        )}
+        {on && !admin && (
+          <p className="flex items-center gap-2 px-4 py-3 text-[12.5px] text-muted-foreground">
+            <Info className="size-4 shrink-0" />
+            {t("adminsOnly")}
+          </p>
+        )}
+      </Group>
 
       {/* How the office pays: the card is kept by Creem, and changed there. */}
       {manage && sub && sub.status !== "canceled" && (
@@ -358,10 +376,8 @@ export function PlanSection() {
         </Group>
       )}
 
-      {on && !admin && <p className="mt-5 text-[12.5px] text-muted-foreground">{t("adminsOnly")}</p>}
-
-      {/* The small print (cancelling any time, the refund), and cancelling itself, last and quietly. */}
-      {manage && (
+      {/* For a paying office: the small print (cancelling any time, the refund), and cancelling itself, last and quietly. */}
+      {manage && sub && (
         <div className="mt-5 flex flex-col gap-3 px-1 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-[12px] text-muted-foreground">
             {t("offer.assurance")}{" "}
@@ -463,7 +479,19 @@ function Notice({ tone, title, body, action }: { tone: "brand" | "alert"; title:
   );
 }
 
-function SolidButton({ small, busy, disabled, onClick, children }: { small?: boolean; busy: boolean; disabled: boolean; onClick: () => void; children: ReactNode }) {
+function SolidButton({
+  small,
+  busy,
+  disabled,
+  onClick,
+  children,
+}: {
+  small?: boolean;
+  busy: boolean;
+  disabled: boolean;
+  onClick: () => void;
+  children: ReactNode;
+}) {
   return (
     <button
       type="button"
@@ -494,75 +522,22 @@ function QuietButton({ busy, disabled, onClick, children }: { busy: boolean; dis
   );
 }
 
-/** A plan to choose: its name and price, what it gives, and its button at the foot. */
-function PlanCard({
-  name,
-  pill,
-  price,
-  per,
-  highlight,
-  footer,
-  className,
-  children,
-}: {
-  name: string;
-  pill?: string;
-  price: string;
-  per: string;
-  highlight?: boolean;
-  footer?: ReactNode;
-  className?: string;
-  children: ReactNode;
-}) {
-  return (
-    <div
-      className={cn(
-        "squircle flex flex-col rounded-[20px] border bg-background p-5",
-        highlight ? "border-foreground/80 shadow-[0_1px_2px_rgb(0_0_0/0.06),0_8px_24px_-12px_rgb(0_0_0/0.2)]" : "border-border",
-        className,
-      )}
-    >
-      <p className="flex items-center gap-2 text-[14px] font-semibold text-foreground">
-        {name}
-        {pill && <Pill tone={highlight ? "brand" : undefined}>{pill}</Pill>}
-      </p>
-      <p className="mt-3 flex flex-wrap items-baseline gap-x-1.5">
-        <span className="text-[30px] font-semibold leading-none tabular-nums tracking-[-0.03em] text-foreground">{price}</span>
-        <span className="text-[12.5px] text-muted-foreground">{per}</span>
-      </p>
-      <div className="mt-4 flex-1">{children}</div>
-      {footer && <div className="mt-5">{footer}</div>}
-    </div>
-  );
-}
-
-/** The page's shape while the plan is read: the plan with its facts, then the two plans side by side. */
+/** The page's shape while the plan is read: the plan's card, its facts side by side. */
 function PlanSkeleton() {
-  const card = "rounded-2xl border border-border bg-background";
   return (
-    <div className="space-y-6" aria-busy>
-      <div>
-        <div className="flex items-center gap-3.5 py-3.5">
-          <Bone className="size-11 rounded-[13px]" />
-          <div>
-            <Bone className="h-4 w-16" />
-            <Bone className="mt-2 h-3 w-28" />
-          </div>
+    <div className="overflow-hidden rounded-[14px] border border-border bg-card" aria-busy>
+      <div className="flex items-center gap-3.5 px-4 py-3.5">
+        <Bone className="size-9 rounded-[11px]" />
+        <div>
+          <Bone className="h-4 w-16" />
+          <Bone className="mt-2 h-3 w-28" />
         </div>
-        {[0, 1].map((row) => (
-          <div key={row} className="flex h-[45px] items-center justify-between">
-            <Bone className="h-3 w-20" />
-            <Bone className="h-3 w-24" />
-          </div>
-        ))}
       </div>
-      <div className="grid gap-3 sm:grid-cols-2">
-        {[0, 1].map((one) => (
-          <div key={one} className={cn(card, "h-[16.5rem] p-5")}>
-            <Bone className="h-3.5 w-12" />
-            <Bone className="mt-3 h-7 w-16" />
-            <Bone className="mt-6 h-3 w-3/4" />
-            <Bone className="mt-3 h-3 w-2/3" />
+      <div className="grid grid-cols-2 border-t border-border">
+        {[0, 1].map((cell) => (
+          <div key={cell} className="px-4 py-3">
+            <Bone className="h-2.5 w-14" />
+            <Bone className="mt-2 h-3 w-24" />
           </div>
         ))}
       </div>

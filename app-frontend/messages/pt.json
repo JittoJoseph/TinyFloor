@@ -867,7 +867,10 @@
       "payment": "Forma de pagamento",
       "date": "Data",
       "amount": "Valor",
-      "status": "Status"
+      "status": "Status",
+      "addBilling": "Adicionar pagamento",
+      "keepTitle": "Mantenha o Pro depois do teste",
+      "keepBody": "{price} por mês para o escritório inteiro. Cancele quando quiser."
     }
   },
   "planBar": {

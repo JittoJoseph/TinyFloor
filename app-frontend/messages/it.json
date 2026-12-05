@@ -867,7 +867,10 @@
       "payment": "Metodo di pagamento",
       "date": "Data",
       "amount": "Importo",
-      "status": "Stato"
+      "status": "Stato",
+      "addBilling": "Aggiungi pagamento",
+      "keepTitle": "Mantieni Pro dopo la prova",
+      "keepBody": "{price} al mese per tutto l'ufficio. Disdici quando vuoi."
     }
   },
   "planBar": {

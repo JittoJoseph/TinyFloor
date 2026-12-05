@@ -867,7 +867,10 @@
       "payment": "Maksutapa",
       "date": "Päivä",
       "amount": "Summa",
-      "status": "Tila"
+      "status": "Tila",
+      "addBilling": "Lisää maksutapa",
+      "keepTitle": "Pidä Pro kokeilun jälkeen",
+      "keepBody": "{price} kuukaudessa koko toimistolle. Peru milloin tahansa."
     }
   },
   "planBar": {

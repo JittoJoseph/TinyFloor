@@ -867,7 +867,10 @@
       "payment": "Betaalmethode",
       "date": "Datum",
       "amount": "Bedrag",
-      "status": "Status"
+      "status": "Status",
+      "addBilling": "Betaling toevoegen",
+      "keepTitle": "Houd Pro na je proefperiode",
+      "keepBody": "{price} per maand voor het hele kantoor. Altijd opzegbaar."
     }
   },
   "planBar": {

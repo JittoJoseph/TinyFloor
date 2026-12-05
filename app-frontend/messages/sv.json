@@ -867,7 +867,10 @@
       "payment": "Betalningsmetod",
       "date": "Datum",
       "amount": "Belopp",
-      "status": "Status"
+      "status": "Status",
+      "addBilling": "Lägg till betalning",
+      "keepTitle": "Behåll Pro efter provperioden",
+      "keepBody": "{price} i månaden för hela kontoret. Avsluta när du vill."
     }
   },
   "planBar": {

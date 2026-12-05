@@ -867,7 +867,10 @@
       "payment": "付款方式",
       "date": "日期",
       "amount": "金额",
-      "status": "状态"
+      "status": "状态",
+      "addBilling": "添加付款方式",
+      "keepTitle": "试用结束后继续使用 Pro",
+      "keepBody": "整个办公室每月 {price}，可随时取消。"
     }
   },
   "planBar": {

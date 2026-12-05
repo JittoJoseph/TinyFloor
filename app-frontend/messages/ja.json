@@ -867,7 +867,10 @@
       "payment": "支払い方法",
       "date": "日付",
       "amount": "金額",
-      "status": "状態"
+      "status": "状態",
+      "addBilling": "支払い方法を追加",
+      "keepTitle": "トライアル後もProを続ける",
+      "keepBody": "オフィス全体で月額{price}。いつでも解約できます。"
     }
   },
   "planBar": {

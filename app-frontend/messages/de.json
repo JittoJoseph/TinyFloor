@@ -867,7 +867,10 @@
       "payment": "Zahlungsmethode",
       "date": "Datum",
       "amount": "Betrag",
-      "status": "Status"
+      "status": "Status",
+      "addBilling": "Zahlung hinzufügen",
+      "keepTitle": "Pro nach der Testphase behalten",
+      "keepBody": "{price} im Monat fürs ganze Büro. Jederzeit kündbar."
     }
   },
   "planBar": {

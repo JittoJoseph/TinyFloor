@@ -867,7 +867,10 @@
       "payment": "Payment method",
       "date": "Date",
       "amount": "Amount",
-      "status": "Status"
+      "status": "Status",
+      "addBilling": "Add billing",
+      "keepTitle": "Keep Pro after your trial",
+      "keepBody": "{price} a month for the whole office. Cancel any time."
     }
   },
   "planBar": {

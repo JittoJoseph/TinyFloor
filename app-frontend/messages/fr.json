@@ -867,7 +867,10 @@
       "payment": "Moyen de paiement",
       "date": "Date",
       "amount": "Montant",
-      "status": "Statut"
+      "status": "Statut",
+      "addBilling": "Ajouter un paiement",
+      "keepTitle": "Garder Pro après l'essai",
+      "keepBody": "{price} par mois pour tout le bureau. Résiliable à tout moment."
     }
   },
   "planBar": {

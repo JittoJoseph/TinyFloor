@@ -867,7 +867,10 @@
       "payment": "Metoda płatności",
       "date": "Data",
       "amount": "Kwota",
-      "status": "Status"
+      "status": "Status",
+      "addBilling": "Dodaj płatność",
+      "keepTitle": "Zachowaj Pro po okresie próbnym",
+      "keepBody": "{price} miesięcznie za całe biuro. Możesz zrezygnować w każdej chwili."
     }
   },
   "planBar": {

@@ -16,6 +16,12 @@ import { useOfficeMaybe } from "./OfficeShell";
 import { Group } from "./SettingsView";
 import { Logo } from "web-shared/components/app/Logo";
 import { SUPPORT_EMAIL } from "web-shared/lib/site";
+import { dmChannelId } from "shared-protocol/chat";
+import { useAuthIfAny } from "@/contexts/AuthContext";
+import { useRouter } from "@/lib/i18n/navigation";
+import { officeChatPath } from "@/lib/links";
+import { Avatar } from "@/components/character/Avatar";
+import type { Member } from "web-shared/lib/api";
 import { track } from "web-shared/lib/analytics";
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -33,6 +39,10 @@ export function PlanSection() {
   const t = useTranslations("billing");
   const tp = useTranslations("billing.page");
   const tc = useTranslations("common");
+  const tpeople = useTranslations("office.people");
+  const troles = useTranslations("office.roles");
+  const router = useRouter();
+  const me = useAuthIfAny()?.user?.id;
   const format = useFormatter();
   const context = useOfficeMaybe();
   const catalog = usePlans();
@@ -118,6 +128,12 @@ export function PlanSection() {
   const trialDays = catalog?.trialDays || 14;
   const daysLeft = trial ? Math.max(0, Math.ceil((trial.endsAt - now) / DAY)) : 0;
 
+  const people = context.overview.members;
+  const message = (id: string) => me && router.push(officeChatPath(office.id, dmChannelId(me, id)));
+  // Only the account that pays can open Creem's portal (the card, the invoices): another admin is pointed to them.
+  const youPay = !sub?.payer || sub.payer === me;
+  const payer = youPay ? null : (people.find((one) => one.id === sub?.payer) ?? null);
+
   const downgrade = async () => {
     setDowngrading(true);
     try {
@@ -142,11 +158,23 @@ export function PlanSection() {
       return {
         tone: "alert",
         title: tp("notice.pastDueTitle"),
-        body: tp("notice.pastDueBody"),
-        action: (
+        body: youPay ? tp("notice.pastDueBody") : payer ? tp("notice.pastDueOther", { name: payer.displayName }) : tp("notice.pastDueGone"),
+        action: youPay ? (
           <SolidButton small busy={busy === "card"} disabled={!!busy} onClick={() => change.portal("card")}>
             {tp("updateCard")}
           </SolidButton>
+        ) : payer ? (
+          <SolidButton small busy={false} disabled={false} onClick={() => message(payer.id)}>
+            {tp("messageName", { name: firstName(payer.displayName) })}
+          </SolidButton>
+        ) : (
+          <a
+            href={`mailto:${SUPPORT_EMAIL}`}
+            dir="ltr"
+            className="inline-flex h-8 items-center rounded-full bg-foreground px-3.5 text-[12.5px] font-medium text-background hover:bg-foreground/85"
+          >
+            {SUPPORT_EMAIL}
+          </a>
         ),
       };
     }
@@ -302,25 +330,63 @@ export function PlanSection() {
           </div>
         )}
         {on && !admin && (
-          <p className="flex items-center gap-2 px-4 py-3 text-[12.5px] text-muted-foreground">
-            <Info className="size-4 shrink-0" />
-            {t("adminsOnly")}
-          </p>
+          <MemberAsk
+            title={trial ? tp("askTrial") : unpaid ? tp("askBilling") : onPro ? tp("askPro") : tp("askUpgrade")}
+            body={trial ? tp("askTrialBody", { free: freeSeats }) : unpaid ? tp("askBillingBody") : onPro ? tp("askProBody") : tp("askUpgradeBody")}
+            admins={people.filter((one) => one.role === "admin" && one.id !== me)}
+            onMessage={message}
+            labels={{ admin: troles("admin"), message: tpeople("message"), more: (count) => tp("moreAdmins", { count }) }}
+          >
+            <p className="mb-2.5 text-[12px] font-medium text-foreground">{onPro ? tp("includedPro") : tp("proAdds")}</p>
+            <PlanIncludes plans={plans} compact />
+          </MemberAsk>
         )}
       </Group>
 
       {/* How the office pays: the card is kept by Creem, and changed there. */}
       {manage && sub && sub.status !== "canceled" && (
         <Group title={tp("payment")}>
-          <div className="flex items-center gap-3 px-4 py-3">
-            <span className="squircle flex size-9 shrink-0 items-center justify-center rounded-[10px] border border-border bg-background text-muted-foreground">
-              <CreditCard className="size-[17px]" />
-            </span>
-            <p className="min-w-0 flex-1 truncate text-[13.5px] font-medium text-foreground">{tp("card")}</p>
-            <QuietButton busy={busy === "card"} disabled={!!busy} onClick={() => change.portal("card")}>
-              {tp("update")}
-            </QuietButton>
-          </div>
+          {youPay ? (
+            <div className="flex items-center gap-3 px-4 py-3">
+              <span className="squircle flex size-9 shrink-0 items-center justify-center rounded-[10px] border border-border bg-background text-muted-foreground">
+                <CreditCard className="size-[17px]" />
+              </span>
+              <p className="min-w-0 flex-1 truncate text-[13.5px] font-medium text-foreground">{tp("card")}</p>
+              <QuietButton busy={busy === "card"} disabled={!!busy} onClick={() => change.portal("card")}>
+                {tp("update")}
+              </QuietButton>
+            </div>
+          ) : (
+            <div className="flex items-center gap-3 px-4 py-3">
+              {payer ? (
+                <Avatar id={payer.id} character={payer.character} size={36} />
+              ) : (
+                <span className="squircle flex size-9 shrink-0 items-center justify-center rounded-[10px] border border-border bg-background text-muted-foreground">
+                  <CreditCard className="size-[17px]" />
+                </span>
+              )}
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-[13.5px] font-medium text-foreground">{payer ? tp("paidBy", { name: payer.displayName }) : tp("paidByGone")}</p>
+                <p className="mt-0.5 text-[12.5px] text-muted-foreground">
+                  {payer ? (
+                    tp("paidByBody")
+                  ) : (
+                    <>
+                      {tp("paidByGoneBody")}{" "}
+                      <a href={`mailto:${SUPPORT_EMAIL}`} dir="ltr" className="font-medium text-foreground underline-offset-2 hover:underline">
+                        {SUPPORT_EMAIL}
+                      </a>
+                    </>
+                  )}
+                </p>
+              </div>
+              {payer && (
+                <QuietButton busy={false} disabled={false} onClick={() => message(payer.id)}>
+                  {tpeople("message")}
+                </QuietButton>
+              )}
+            </div>
+          )}
         </Group>
       )}
 
@@ -355,7 +421,7 @@ export function PlanSection() {
                       <PaymentStatus status={payment.status} />
                     </td>
                     <td className="py-1.5 text-end">
-                      {payment.invoice && (
+                      {payment.invoice && youPay && (
                         <button
                           type="button"
                           aria-label={tp("download")}
@@ -448,6 +514,60 @@ export function PlanSection() {
         )}
         {change.error && <p className="mt-2 text-[12.5px] text-destructive">{change.error}</p>}
       </Dialog>
+    </div>
+  );
+}
+
+/** A first name, for a button: "Message Sam", not "Message Sam Okafor". */
+function firstName(name: string) {
+  return name.trim().split(/\s+/)[0] || name;
+}
+
+const ADMINS_SHOWN = 4;
+
+/**
+ * For a member: the plan is the admins' to change, so the page says what to
+ * ask for and puts the admins right there, a message away. What Pro brings
+ * follows, so they know what they're asking for (or what they have).
+ */
+function MemberAsk({
+  title,
+  body,
+  admins,
+  onMessage,
+  labels,
+  children,
+}: {
+  title: string;
+  body: string;
+  admins: Member[];
+  onMessage: (id: string) => void;
+  labels: { admin: string; message: string; more: (count: number) => string };
+  children: ReactNode;
+}) {
+  const shown = admins.slice(0, ADMINS_SHOWN);
+  return (
+    <div className="bg-foreground/[0.025] px-4 py-4">
+      <p className="text-[13.5px] font-semibold text-foreground">{title}</p>
+      <p className="mt-0.5 text-[12.5px] leading-relaxed text-muted-foreground">{body}</p>
+      {shown.length > 0 && (
+        <ul className="mt-3 space-y-1">
+          {shown.map((one) => (
+            <li key={one.id} className="flex items-center gap-2.5 py-1">
+              <Avatar id={one.id} character={one.character} size={28} />
+              <p className="min-w-0 flex-1 truncate text-[13px] font-medium text-foreground">
+                {one.displayName}
+                <span className="ms-1.5 font-normal text-muted-foreground">{labels.admin}</span>
+              </p>
+              <QuietButton busy={false} disabled={false} onClick={() => onMessage(one.id)}>
+                {labels.message}
+              </QuietButton>
+            </li>
+          ))}
+          {admins.length > shown.length && <li className="ps-[38px] pt-0.5 text-[12px] text-muted-foreground">{labels.more(admins.length - shown.length)}</li>}
+        </ul>
+      )}
+      <div className="mt-4 border-t border-border pt-3.5">{children}</div>
     </div>
   );
 }

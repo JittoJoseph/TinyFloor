@@ -412,6 +412,8 @@ export interface OfficeBilling {
     renewsAt: number | null;
     /** Set once it's cancelled: the plan runs until then. */
     endsAt: number | null;
+    /** The account that pays: the only one Creem's portal (card, invoices) opens for. */
+    payer?: string | null;
   } | null;
 }
 

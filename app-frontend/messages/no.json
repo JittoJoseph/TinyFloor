@@ -821,7 +821,9 @@
         "pastDueTitle": "Den siste betalingen gikk ikke gjennom",
         "pastDueBody": "Creem prøver kortet igjen. Oppdater det for å beholde Pro.",
         "endingTitle": "Pro slutter {date}",
-        "endingBody": "Deretter går kontoret over til Free, med plass til {free} om gangen."
+        "endingBody": "Deretter går kontoret over til Free, med plass til {free} om gangen.",
+        "pastDueOther": "Creem prøver kortet igjen. Bare {name} kan oppdatere det.",
+        "pastDueGone": "Kontoen som betaler har forlatt kontoret. Skriv til oss, så flytter vi betalingen over til deg."
       },
       "trialEnds": "Prøveperioden slutter",
       "ends": "Slutter",
@@ -870,7 +872,23 @@
       "status": "Status",
       "addBilling": "Legg til betaling",
       "keepTitle": "Behold Pro etter prøveperioden",
-      "keepBody": "{price} i måneden for hele kontoret. Avslutt når du vil."
+      "keepBody": "{price} i måneden for hele kontoret. Avslutt når du vil.",
+      "askTrial": "En admin kan beholde Pro etter prøveperioden",
+      "askTrialBody": "Ellers går kontoret over til Free når den er over, med plass til {free} om gangen.",
+      "askBilling": "Be en admin legge til betaling",
+      "askBillingBody": "Prøveperioden er over. En admin kan beholde Pro ved å legge til betaling.",
+      "askUpgrade": "Be en admin oppgradere til Pro",
+      "askUpgradeBody": "Bare admins kan endre kontorets abonnement.",
+      "askPro": "Admins tar seg av abonnementet",
+      "askProBody": "Betaling og fakturaer ligger hos kontorets admins.",
+      "includedPro": "Inkludert i Pro",
+      "proAdds": "Dette gir Pro",
+      "moreAdmins": "{count, plural, one {og # admin til} other {og # admins til}}",
+      "paidBy": "Betales av {name}",
+      "paidByBody": "Bare den personen kan bytte kort eller laste ned fakturaer.",
+      "paidByGone": "Betales av en konto som har forlatt kontoret",
+      "paidByGoneBody": "Skriv til oss, så flytter vi betalingen over til deg.",
+      "messageName": "Skriv til {name}"
     }
   },
   "planBar": {

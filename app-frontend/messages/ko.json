@@ -821,7 +821,9 @@
         "pastDueTitle": "지난 결제가 처리되지 않았어요",
         "pastDueBody": "Creem이 카드로 다시 시도해요. Pro를 유지하려면 카드를 업데이트하세요.",
         "endingTitle": "Pro가 {date}에 끝나요",
-        "endingBody": "그 후 오피스는 동시에 {free}명까지인 Free로 바뀌어요."
+        "endingBody": "그 후 오피스는 동시에 {free}명까지인 Free로 바뀌어요.",
+        "pastDueOther": "Creem이 카드로 다시 결제를 시도해요. 카드는 {name} 님만 업데이트할 수 있어요.",
+        "pastDueGone": "결제하던 계정이 오피스를 떠났어요. 연락 주시면 결제를 회원님께 옮겨 드릴게요."
       },
       "trialEnds": "체험 종료",
       "ends": "종료",
@@ -870,7 +872,23 @@
       "status": "상태",
       "addBilling": "결제 수단 추가",
       "keepTitle": "체험 후에도 Pro 유지하기",
-      "keepBody": "오피스 전체에 월 {price}. 언제든지 해지할 수 있습니다."
+      "keepBody": "오피스 전체에 월 {price}. 언제든지 해지할 수 있습니다.",
+      "askTrial": "관리자가 체험 후에도 Pro를 유지할 수 있어요",
+      "askTrialBody": "그렇지 않으면 체험이 끝난 뒤 오피스는 Free로 바뀌고, 한 번에 {free}명까지 들어올 수 있어요.",
+      "askBilling": "관리자에게 결제 수단 추가를 요청하세요",
+      "askBillingBody": "체험이 끝났어요. 관리자가 결제 수단을 추가하면 Pro를 유지할 수 있어요.",
+      "askUpgrade": "관리자에게 Pro 업그레이드를 요청하세요",
+      "askUpgradeBody": "오피스의 요금제는 관리자만 바꿀 수 있어요.",
+      "askPro": "요금제는 관리자가 관리해요",
+      "askProBody": "결제와 인보이스는 오피스 관리자가 관리해요.",
+      "includedPro": "Pro에 포함",
+      "proAdds": "Pro로 더해지는 것",
+      "moreAdmins": "{count, plural, other {외 관리자 #명}}",
+      "paidBy": "{name} 님이 결제 중",
+      "paidByBody": "카드 변경이나 인보이스 다운로드는 이 분만 할 수 있어요.",
+      "paidByGone": "오피스를 떠난 계정이 결제 중",
+      "paidByGoneBody": "연락 주시면 결제를 회원님께 옮겨 드릴게요.",
+      "messageName": "{name} 님에게 메시지"
     }
   },
   "planBar": {

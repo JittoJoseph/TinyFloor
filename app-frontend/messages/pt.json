@@ -821,7 +821,9 @@
         "pastDueTitle": "Seu último pagamento não foi aprovado",
         "pastDueBody": "A Creem vai tentar o cartão de novo. Atualize-o para manter o Pro.",
         "endingTitle": "O Pro termina em {date}",
-        "endingBody": "Depois, o escritório passa para o Free, com espaço para {free} por vez."
+        "endingBody": "Depois, o escritório passa para o Free, com espaço para {free} por vez.",
+        "pastDueOther": "A Creem vai tentar o cartão de novo. Só {name} pode atualizá-lo.",
+        "pastDueGone": "A conta que paga saiu do escritório. Escreva para nós e passamos a cobrança para você."
       },
       "trialEnds": "Fim do teste",
       "ends": "Termina",
@@ -870,7 +872,23 @@
       "status": "Status",
       "addBilling": "Adicionar pagamento",
       "keepTitle": "Mantenha o Pro depois do teste",
-      "keepBody": "{price} por mês para o escritório inteiro. Cancele quando quiser."
+      "keepBody": "{price} por mês para o escritório inteiro. Cancele quando quiser.",
+      "askTrial": "Um admin pode manter o Pro depois do teste",
+      "askTrialBody": "Caso contrário, quando ele terminar o escritório passa para o Free, com espaço para {free} de cada vez.",
+      "askBilling": "Peça a um admin para adicionar a cobrança",
+      "askBillingBody": "O teste terminou. Um admin pode manter o Pro adicionando a cobrança.",
+      "askUpgrade": "Peça a um admin para mudar para o Pro",
+      "askUpgradeBody": "Só os admins podem mudar o plano do escritório.",
+      "askPro": "Os admins cuidam do plano",
+      "askProBody": "A cobrança e as faturas ficam com os admins do escritório.",
+      "includedPro": "Incluído no Pro",
+      "proAdds": "O que o Pro acrescenta",
+      "moreAdmins": "{count, plural, one {e mais # admin} other {e mais # admins}}",
+      "paidBy": "Pago por {name}",
+      "paidByBody": "Só essa pessoa pode mudar o cartão ou baixar as faturas.",
+      "paidByGone": "Pago por uma conta que saiu do escritório",
+      "paidByGoneBody": "Escreva para nós e passamos a cobrança para você.",
+      "messageName": "Mensagem para {name}"
     }
   },
   "planBar": {

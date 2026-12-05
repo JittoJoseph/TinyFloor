@@ -821,7 +821,9 @@
         "pastDueTitle": "Twoja ostatnia płatność nie przeszła",
         "pastDueBody": "Creem spróbuje ponownie obciążyć kartę. Zaktualizuj ją, żeby zachować Pro.",
         "endingTitle": "Pro kończy się {date}",
-        "endingBody": "Potem biuro przejdzie na Free, z miejscem dla {free} osób naraz."
+        "endingBody": "Potem biuro przejdzie na Free, z miejscem dla {free} osób naraz.",
+        "pastDueOther": "Creem spróbuje obciążyć kartę ponownie. Tylko {name} może ją zaktualizować.",
+        "pastDueGone": "Konto, które płaci, opuściło biuro. Napisz do nas, a przeniesiemy płatności na ciebie."
       },
       "trialEnds": "Koniec okresu próbnego",
       "ends": "Kończy się",
@@ -870,7 +872,23 @@
       "status": "Status",
       "addBilling": "Dodaj płatność",
       "keepTitle": "Zachowaj Pro po okresie próbnym",
-      "keepBody": "{price} miesięcznie za całe biuro. Możesz zrezygnować w każdej chwili."
+      "keepBody": "{price} miesięcznie za całe biuro. Możesz zrezygnować w każdej chwili.",
+      "askTrial": "Admin może zachować Pro po okresie próbnym",
+      "askTrialBody": "W przeciwnym razie po jego końcu biuro przejdzie na Free, z miejscem dla {free} osób naraz.",
+      "askBilling": "Poproś admina o dodanie płatności",
+      "askBillingBody": "Okres próbny się skończył. Admin może zachować Pro, dodając płatność.",
+      "askUpgrade": "Poproś admina o przejście na Pro",
+      "askUpgradeBody": "Tylko admini mogą zmienić plan biura.",
+      "askPro": "Planem zajmują się admini",
+      "askProBody": "Płatności i faktury są u adminów biura.",
+      "includedPro": "W ramach Pro",
+      "proAdds": "Co daje Pro",
+      "moreAdmins": "{count, plural, one {i jeszcze # admin} few {i jeszcze # adminów} many {i jeszcze # adminów} other {i jeszcze # admina}}",
+      "paidBy": "Płaci {name}",
+      "paidByBody": "Tylko ta osoba może zmienić kartę lub pobrać faktury.",
+      "paidByGone": "Płaci konto, które opuściło biuro",
+      "paidByGoneBody": "Napisz do nas, a przeniesiemy płatności na ciebie.",
+      "messageName": "Napisz do {name}"
     }
   },
   "planBar": {

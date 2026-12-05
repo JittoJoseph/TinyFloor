@@ -821,7 +821,9 @@
         "pastDueTitle": "Viimeisin maksusi ei mennyt läpi",
         "pastDueBody": "Creem yrittää korttia uudelleen. Päivitä se, niin Pro jatkuu.",
         "endingTitle": "Pro päättyy {date}",
-        "endingBody": "Sen jälkeen toimisto siirtyy Freehen, johon mahtuu {free} kerrallaan."
+        "endingBody": "Sen jälkeen toimisto siirtyy Freehen, johon mahtuu {free} kerrallaan.",
+        "pastDueOther": "Creem yrittää korttia uudelleen. Vain {name} voi päivittää sen.",
+        "pastDueGone": "Maksava tili on lähtenyt toimistosta. Kirjoita meille, niin siirrämme laskutuksen sinulle."
       },
       "trialEnds": "Kokeilu päättyy",
       "ends": "Päättyy",
@@ -870,7 +872,23 @@
       "status": "Tila",
       "addBilling": "Lisää maksutapa",
       "keepTitle": "Pidä Pro kokeilun jälkeen",
-      "keepBody": "{price} kuukaudessa koko toimistolle. Peru milloin tahansa."
+      "keepBody": "{price} kuukaudessa koko toimistolle. Peru milloin tahansa.",
+      "askTrial": "Ylläpitäjä voi pitää Pron kokeilun jälkeen",
+      "askTrialBody": "Muuten toimisto siirtyy sen päätyttyä Free-tasolle, jossa on tilaa {free} kerrallaan.",
+      "askBilling": "Pyydä ylläpitäjää lisäämään laskutus",
+      "askBillingBody": "Kokeilu on päättynyt. Ylläpitäjä voi pitää Pron lisäämällä laskutuksen.",
+      "askUpgrade": "Pyydä ylläpitäjää vaihtamaan Prohon",
+      "askUpgradeBody": "Vain ylläpitäjät voivat vaihtaa toimiston tilauksen.",
+      "askPro": "Ylläpitäjät hoitavat tilauksen",
+      "askProBody": "Laskutus ja laskut ovat toimiston ylläpitäjillä.",
+      "includedPro": "Pro sisältää",
+      "proAdds": "Mitä Pro tuo",
+      "moreAdmins": "{count, plural, one {ja # muu ylläpitäjä} other {ja # muuta ylläpitäjää}}",
+      "paidBy": "Maksaja: {name}",
+      "paidByBody": "Vain hän voi vaihtaa kortin tai ladata laskut.",
+      "paidByGone": "Maksaja on tili, joka on lähtenyt toimistosta",
+      "paidByGoneBody": "Kirjoita meille, niin siirrämme laskutuksen sinulle.",
+      "messageName": "Viesti: {name}"
     }
   },
   "planBar": {

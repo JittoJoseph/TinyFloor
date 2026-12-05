@@ -821,7 +821,9 @@
         "pastDueTitle": "前回のお支払いが完了しませんでした",
         "pastDueBody": "Creemがカードで再度お支払いを試みます。Proを続けるにはカードを更新してください。",
         "endingTitle": "Proは{date}に終了します",
-        "endingBody": "その後、オフィスはFree(同時に{free}人まで)に移ります。"
+        "endingBody": "その後、オフィスはFree(同時に{free}人まで)に移ります。",
+        "pastDueOther": "Creemがカードで再度お支払いを試みます。カードを更新できるのは{name}さんだけです。",
+        "pastDueGone": "支払っているアカウントがオフィスを退出しました。ご連絡いただければ、支払いをあなたに移します。"
       },
       "trialEnds": "トライアル終了日",
       "ends": "終了日",
@@ -870,7 +872,23 @@
       "status": "状態",
       "addBilling": "支払い方法を追加",
       "keepTitle": "トライアル後もProを続ける",
-      "keepBody": "オフィス全体で月額{price}。いつでも解約できます。"
+      "keepBody": "オフィス全体で月額{price}。いつでも解約できます。",
+      "askTrial": "トライアル後もProを続けられるのは管理者です",
+      "askTrialBody": "追加されない場合、トライアル終了後にオフィスはFreeに移行し、同時に{free}人まで入れます。",
+      "askBilling": "管理者に支払い情報の追加を頼みましょう",
+      "askBillingBody": "トライアルは終了しました。管理者が支払い情報を追加するとProを続けられます。",
+      "askUpgrade": "管理者にProへのアップグレードを頼みましょう",
+      "askUpgradeBody": "オフィスのプランを変更できるのは管理者だけです。",
+      "askPro": "プランは管理者が管理しています",
+      "askProBody": "支払いと請求書はオフィスの管理者が管理しています。",
+      "includedPro": "Proに含まれるもの",
+      "proAdds": "Proで増えること",
+      "moreAdmins": "{count, plural, other {ほか#人の管理者}}",
+      "paidBy": "{name}さんが支払っています",
+      "paidByBody": "カードの変更や請求書のダウンロードは、この方だけができます。",
+      "paidByGone": "オフィスを退出したアカウントが支払っています",
+      "paidByGoneBody": "ご連絡いただければ、支払いをあなたに移します。",
+      "messageName": "{name}さんにメッセージ"
     }
   },
   "planBar": {

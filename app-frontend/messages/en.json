@@ -821,7 +821,9 @@
         "pastDueTitle": "Your last payment didn't go through",
         "pastDueBody": "Creem will try the card again. Update it to keep Pro.",
         "endingTitle": "Pro ends on {date}",
-        "endingBody": "After that, the office moves to Free, with room for {free} at a time."
+        "endingBody": "After that, the office moves to Free, with room for {free} at a time.",
+        "pastDueOther": "Creem will try the card again. Only {name} can update it.",
+        "pastDueGone": "The account that pays has left the office. Write to us and we'll move billing to you."
       },
       "trialEnds": "Trial ends",
       "ends": "Ends",
@@ -870,7 +872,23 @@
       "status": "Status",
       "addBilling": "Add billing",
       "keepTitle": "Keep Pro after your trial",
-      "keepBody": "{price} a month for the whole office. Cancel any time."
+      "keepBody": "{price} a month for the whole office. Cancel any time.",
+      "askTrial": "An admin can keep Pro after the trial",
+      "askTrialBody": "Otherwise the office moves to Free when it ends, with room for {free} at a time.",
+      "askBilling": "Ask an admin to add billing",
+      "askBillingBody": "The trial has ended. An admin can keep Pro by adding billing.",
+      "askUpgrade": "Ask an admin to upgrade to Pro",
+      "askUpgradeBody": "Only admins can change the office's plan.",
+      "askPro": "Admins look after the plan",
+      "askProBody": "Billing and invoices are kept by the office's admins.",
+      "includedPro": "Included with Pro",
+      "proAdds": "What Pro adds",
+      "moreAdmins": "{count, plural, one {and # more admin} other {and # more admins}}",
+      "paidBy": "Paid by {name}",
+      "paidByBody": "Only they can change the card or download invoices.",
+      "paidByGone": "Paid by an account that's left the office",
+      "paidByGoneBody": "Write to us and we'll move billing to you.",
+      "messageName": "Message {name}"
     }
   },
   "planBar": {

@@ -821,7 +821,9 @@
         "pastDueTitle": "Je laatste betaling is niet gelukt",
         "pastDueBody": "Creem probeert de kaart opnieuw. Werk hem bij om Pro te houden.",
         "endingTitle": "Pro eindigt op {date}",
-        "endingBody": "Daarna gaat het kantoor naar Free, met plek voor {free} tegelijk."
+        "endingBody": "Daarna gaat het kantoor naar Free, met plek voor {free} tegelijk.",
+        "pastDueOther": "Creem probeert de kaart opnieuw. Alleen {name} kan hem bijwerken.",
+        "pastDueGone": "Het account dat betaalt heeft het kantoor verlaten. Stuur ons een bericht, dan zetten we de betaling op jouw naam."
       },
       "trialEnds": "Proefperiode eindigt",
       "ends": "Eindigt",
@@ -870,7 +872,23 @@
       "status": "Status",
       "addBilling": "Betaling toevoegen",
       "keepTitle": "Houd Pro na je proefperiode",
-      "keepBody": "{price} per maand voor het hele kantoor. Altijd opzegbaar."
+      "keepBody": "{price} per maand voor het hele kantoor. Altijd opzegbaar.",
+      "askTrial": "Een admin kan Pro na de proefperiode houden",
+      "askTrialBody": "Anders gaat het kantoor daarna naar Free, met plek voor {free} tegelijk.",
+      "askBilling": "Vraag een admin om betaalgegevens toe te voegen",
+      "askBillingBody": "De proefperiode is voorbij. Een admin kan Pro houden door betaalgegevens toe te voegen.",
+      "askUpgrade": "Vraag een admin om naar Pro te gaan",
+      "askUpgradeBody": "Alleen admins kunnen het abonnement van het kantoor wijzigen.",
+      "askPro": "Admins regelen het abonnement",
+      "askProBody": "Betaling en facturen liggen bij de admins van het kantoor.",
+      "includedPro": "Inbegrepen bij Pro",
+      "proAdds": "Wat Pro toevoegt",
+      "moreAdmins": "{count, plural, one {en nog # admin} other {en nog # admins}}",
+      "paidBy": "Betaald door {name}",
+      "paidByBody": "Alleen die persoon kan de kaart wijzigen of facturen downloaden.",
+      "paidByGone": "Betaald door een account dat het kantoor heeft verlaten",
+      "paidByGoneBody": "Stuur ons een bericht, dan zetten we de betaling op jouw naam.",
+      "messageName": "{name} een bericht sturen"
     }
   },
   "planBar": {

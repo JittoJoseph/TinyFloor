@@ -7,7 +7,7 @@ import { measure, plateLayer } from "./plates";
 const LONGEST_TAG = 16;
 
 /** The tag's type, in the floor's units (globals.css .plate). */
-const FONT = "500 10.5px Geist, ui-sans-serif, system-ui, sans-serif";
+const FONT = "500 11px Geist, ui-sans-serif, system-ui, sans-serif";
 
 /** "Maximilian Schwarzenegger-Hoffmann" as "Maximilian S.": a tag's job is telling people apart. */
 export function tagName(name: string): string {
@@ -24,7 +24,7 @@ export function tagName(name: string): string {
  * middle of its bottom edge, so it grows upward, away from the head, when it's
  * scaled. A person's tag steps out of the way where the floor is crowded,
  * shortens a long name while keeping the whole one for anyone asking, and can
- * carry their note's icon and a mark for music.
+ * carry their note's icon (in a chip where the dot was) and a mark for music.
  *
  * It's HTML laid over the canvas (plates.ts), in the app's own type, sharp at
  * any screen density; the canvas draws at one pixel per CSS pixel, so text
@@ -67,22 +67,24 @@ export class SceneLabel {
 
   /** How wide it is, in the floor's units before scaling. */
   get width(): number {
-    const icon = this.icon ? 15 : 0;
+    // Padding and the dot, or the note's chip in its place (globals.css .plate-tag), then the music's bars.
+    const lead = this.icon ? 30 : 28;
     const music = this.musicEl && !this.musicEl.hidden ? 13 : 0;
-    return measure(this.name.textContent ?? "", FONT) + 22 + icon + music;
+    return measure(this.name.textContent ?? "", FONT) + lead + music;
   }
 
-  /** The note's icon at the tag's end, or none. */
+  /** The note's icon, in a chip in the status colour where the dot was, or none. */
   setIcon(icon: NoteIcon | null): this {
     if (icon === this.icon) return this;
     this.icon = icon;
     if (!this.iconEl) {
       this.iconEl = document.createElement("span");
       this.iconEl.className = "plate-icon";
-      this.root.appendChild(this.iconEl);
+      this.root.insertBefore(this.iconEl, this.name);
     }
     this.iconEl.innerHTML = icon ? noteIconSvg(icon) : "";
     this.iconEl.hidden = !icon;
+    this.root.toggleAttribute("data-chip", !!icon);
     return this;
   }
 
@@ -122,8 +124,17 @@ export class SceneLabel {
     return this;
   }
 
+  /** Hanging under whoever it names (sitting with their back to us): its tail points up at them. */
+  setBelow(below: boolean): this {
+    if (below !== this.root.hasAttribute("data-below")) this.root.toggleAttribute("data-below", below);
+    return this;
+  }
+
   setDot(color: number): this {
-    this.dotEl.style.background = `#${color.toString(16).padStart(6, "0")}`;
+    const hex = `#${color.toString(16).padStart(6, "0")}`;
+    this.dotEl.style.background = hex;
+    // The status colour for the whole tag too: a note's chip is drawn in it.
+    this.root.style.setProperty("--dot", hex);
     return this;
   }
 }

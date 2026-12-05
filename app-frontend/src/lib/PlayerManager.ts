@@ -60,8 +60,8 @@ const MAX_CATCHUP = 1.8;
 const TAG_OFFSET_Y = -52;
 /** Under the chair instead, for someone sitting with their back to us: its top edge just below the seat. */
 const BEHIND_TAG_OFFSET_Y = 58;
-/** A tag's height, before scaling (the taller of the canvas and HTML tags). */
-const TAG_HEIGHT = 18;
+/** A tag's height with its tail, before scaling (globals.css .plate-tag). */
+const TAG_HEIGHT = 23;
 const TAG_DEPTH = 100000;
 /** The typing bubble's height and how far its tail reaches under it, in floor pixels (globals.css .plate-typing). */
 const BUBBLE_HEIGHT = 16;
@@ -240,9 +240,9 @@ export class PlayerManager {
     pixelY: number,
     seated?: CardinalDirection,
   ) {
-    this.nameTags
-      .get(this.playerId)
-      ?.container.setPosition(pixelX, pixelY + nameTagOffset(seated));
+    const tag = this.nameTags.get(this.playerId);
+    tag?.container.setPosition(pixelX, pixelY + nameTagOffset(seated));
+    tag?.setBelow(seated === "up");
     // Every frame, while anyone writes: yours moves with you, and anyone's lifts over the actions as they come.
     if (this.typing.size) this.placeTyping();
   }
@@ -692,7 +692,7 @@ export class PlayerManager {
     state.heading = null;
     state.onArrive = undefined;
     state.path = [];
-    this.nameTags.get(id)?.container.setY(TAG_OFFSET_Y);
+    this.nameTags.get(id)?.setBelow(false).container.setY(TAG_OFFSET_Y);
 
     const gap = Phaser.Math.Distance.Between(container.x, container.y, pose.standX, pose.standY);
     if (gap <= HOP_REACH) {
@@ -746,7 +746,7 @@ export class PlayerManager {
     const container = this.players.get(id);
     if (!container) return;
     this.animationManager.sit(this.spriteOf(container), pose.direction);
-    this.nameTags.get(id)?.container.setY(nameTagOffset(pose.direction));
+    this.nameTags.get(id)?.setBelow(pose.direction === "up").container.setY(nameTagOffset(pose.direction));
   }
 
   update(delta: number) {

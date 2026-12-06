@@ -104,6 +104,61 @@ const SHOTS = {
     tone: "coral",
     radius: 0,
   },
+  // A call between two people: you walk up to the other person and press Talk, they answer, and the call is one card on the floor.
+  "call-card": {
+    url: `/office/${OFFICE}`,
+    other: true,
+    steps: [["key", "Escape"], ["eval", near(process.env.OTHER_NAME ?? "Ryan")], ["wait", 12000], ["button", "Talk"], ["wait", 2500], ["otherAccept"], ["wait", 6000], ["move", 5, 5]],
+    crop: [800, 60, 1440, 900],
+    tone: "mint",
+    radius: 0,
+  },
+  // A board opened in that call: a few strokes, a box, an arrow and a note on it, and the two of you beside it.
+  board: {
+    url: `/office/${OFFICE}`,
+    other: true,
+    steps: [
+      ["key", "Escape"],
+      ["eval", near(process.env.OTHER_NAME ?? "Ryan")],
+      ["wait", 12000],
+      ["button", "Talk"],
+      ["wait", 2500],
+      ["otherAccept"],
+      ["wait", 5000],
+      ["button", "Open a board"],
+      ["wait", 4000],
+      // A call's board keeps what was drawn on it: start from a clear one.
+      ["key", "v"],
+      ["key", "Control+a"],
+      ["key", "Delete"],
+      ["key", "r"],
+      ["drag", [260, 260, 520, 420]],
+      ["key", "a"],
+      ["drag", [540, 340, 700, 340]],
+      ["key", "o"],
+      ["drag", [720, 270, 920, 410]],
+      ["key", "p"],
+      ["drag", [300, 560, 340, 530, 390, 575, 440, 535, 490, 570, 540, 540, 590, 565]],
+      ["key", "n"],
+      ["click", 760, 560],
+      ["type", "Ship Friday?"],
+      ["key", "Escape"],
+      ["key", "v"],
+      ["click", 1000, 160],
+      ["move", 5, 5],
+    ],
+    tone: "blurple",
+    radius: 0,
+  },
+  // A conversation in the small window over the floor, opened with Message from beside the other person.
+  "floor-chat": {
+    url: `/office/${OFFICE}`,
+    other: true,
+    steps: [["key", "Escape"], ["eval", near(process.env.OTHER_NAME ?? "Ryan")], ["wait", 12000], ["button", "Message"], ["wait", 2500], ["type", "Got five minutes for the checkout bug?"], ["key", "Enter"], ["wait", 2000], ["move", 5, 5]],
+    crop: [1100, 560, 1760, 1220],
+    tone: "coral",
+    radius: 0,
+  },
   meetings: { file: "home/meeting-room.webp", tone: "blurple", radius: 0 },
   campus: { file: "home/floor-still.webp", tone: "mint", radius: 0 },
 };
@@ -163,6 +218,15 @@ async function photograph(shot) {
     if (kind === "dm") await page.locator("a[href*='/chat/dm']").first().click();
     if (kind === "otherEval") await other.page.evaluate(a);
     if (kind === "otherButton") await other.page.getByRole("button", { name: a, exact: true }).first().click();
+    // The other person answers an ask to talk: Talk on the card that says you want to talk.
+    if (kind === "otherAccept") await other.page.getByText("wants to talk").first().locator("xpath=ancestor::*[.//button][1]").getByRole("button", { name: "Talk", exact: true }).click();
+    // A press, a path through the points (x, y pairs) and a release, as a pen or a drag draws.
+    if (kind === "drag") {
+      await page.mouse.move(a[0], a[1]);
+      await page.mouse.down();
+      for (let i = 2; i < a.length; i += 2) await page.mouse.move(a[i], a[i + 1], { steps: 8 });
+      await page.mouse.up();
+    }
     await page.waitForTimeout(1200);
   }
   await page.waitForTimeout(1500);

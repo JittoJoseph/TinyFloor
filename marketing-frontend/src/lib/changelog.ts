@@ -19,7 +19,8 @@ export const CHANGELOG_FEED = "/changelog.xml";
 
 /** Releases to production a month, counted from the merges that deploy it (the code is on GitHub). */
 export const RELEASES = [
-  { month: "November 2026", count: 40, partial: true },
+  { month: "December 2026", count: 18, partial: true },
+  { month: "November 2026", count: 44 },
   { month: "October 2026", count: 84 },
   { month: "September 2026", count: 41 },
 ] as const;
@@ -81,6 +82,167 @@ export const CHANGELOG_PAGES = () => CHANGELOG.filter((entry) => entry.body);
  */
 const ENTRIES: ChangelogEntry[] = [
   {
+    slug: "plan-in-one-card",
+    date: "2026-12-05",
+    kind: "improved",
+    title: "Your plan in one card",
+    summary:
+      "The Plan page shows the office's plan, its price, the trial and billing in one card. Members see which admin to ask about upgrading or keeping Pro, other admins see who pays, and billing history lists each payment's method, date, amount and status.",
+    more: { href: "/pricing", label: "Pricing" },
+    also: ["Only the admin who pays can change the card or download invoices; the others get a button to message them."],
+  },
+  {
+    slug: "name-tags-point",
+    date: "2026-12-05",
+    kind: "improved",
+    title: "Name tags point at who they name",
+    summary:
+      "Name tags on the floor have a small tail pointing at their character, and hang below anyone sitting with their back to you. A note's icon sits in a chip in the person's status colour, where the dot was.",
+  },
+  {
+    slug: "music-in-the-you-panel",
+    date: "2026-12-05",
+    kind: "improved",
+    title: "Music moves into the You panel",
+    summary:
+      "Music is in the You panel now, under your face at the left end of the dock, instead of a key of its own. Help opens as a conversation with the TinyFloor team: we read every message and reply there.",
+    also: ["Settings panels are shorter, each option with one line saying what it does."],
+  },
+  {
+    slug: "calmer-office-setup",
+    date: "2026-12-05",
+    kind: "improved",
+    title: "A calmer way into a new office",
+    summary:
+      "Making an office is quieter: its name appears on the blue half of the screen as you type it, the character picker loops round, and every step has a way back above it.",
+  },
+  {
+    slug: "desk-cards",
+    date: "2026-12-04",
+    kind: "new",
+    title: "Press a desk to reach whoever sits there",
+    summary:
+      "Pressing a teammate's desk opens their card from wherever you are: wave, message or ask to talk if they're in the office, or leave a message that waits for them if they're not. Moving to a free desk now asks \"Move to this desk?\", and your things come with you.",
+    also: ["The floor opens a little further out, so you see more of the office at first."],
+  },
+  {
+    slug: "shared-boards",
+    date: "2026-12-03",
+    kind: "new",
+    title: "Whiteboards, rebuilt as shared boards",
+    summary:
+      "Whiteboards are shared boards now: one for the office, opened from the boards on the floor, one in every meeting, and one for any call between two people. Draw, write, add shapes and sticky notes together, with the call beside the board.",
+    image: { name: "board", alt: "A board open in a call on TinyFloor: a box, an arrow, an ellipse, a pen line and a yellow note reading Ship Friday?, with Ryan and you beside it" },
+    more: { href: "/online-whiteboard", label: "Online whiteboard" },
+    body: [
+      {
+        title: "Three kinds of board",
+        paragraphs: [
+          "The office board belongs to the office: walk up to a board on the floor and open it, and what's on it stays for as long as the office does. A meeting has its own board, and so does a call between two people: press Open a board in the call's keys. A meeting's board goes when the meeting ends; a call's stays for the next call between the same two, until nobody has opened it for 90 days.",
+          "When someone is on a board you're not, a card says \"Ryan is on the board\" with Join and Not now, so you can go straight to what they're drawing.",
+        ],
+      },
+      {
+        title: "What you can do on it",
+        paragraphs: [
+          "Pen, highlighter and eraser; rectangles, ellipses, arrows and lines; text and sticky notes. Eight colours, four sizes and a fill. Select things to move them, duplicate them, bring them to the front or send them to the back. Undo and Redo, zoom, and Show everything to fit the whole board on screen. A stylus draws thinner or thicker as you press.",
+          "Everyone sees each stroke as it's drawn, and everyone's board stays the same, even after a dropped connection.",
+        ],
+      },
+      {
+        title: "The call stays beside it",
+        paragraphs: [
+          "Open a board during a call or a meeting and the people stay in a column beside it, each their camera or their colour with their face, ringed while they talk, with the call's keys under them. The floor waits underneath, just where you left it.",
+        ],
+      },
+    ],
+  },
+  {
+    slug: "office-pop-out",
+    date: "2026-12-03",
+    kind: "new",
+    title: "Pop out the office",
+    summary:
+      "Pop out the office opens a small window that stays on top of your other tabs and apps: a map of the floor around you, everyone a dot, and along its foot whoever wants you. Answer an ask to talk or a wave from it without going back to the tab.",
+    more: { href: "/team-presence", label: "Team presence" },
+    body: [
+      {
+        title: "Where to find it",
+        paragraphs: [
+          "A small key in the floor's corner opens it, and pressing it again closes it. It works where the browser can keep a window on top, which today means Chrome on a computer.",
+        ],
+      },
+      {
+        title: "What it shows",
+        paragraphs: [
+          "The office from above, following you: its rooms and walls, everyone as a dot in their own colour, and the distance you can talk across drawn round you. Someone outside the view is a dot at the edge, in the direction they are. Someone walking over to you is seen coming.",
+          "Along the foot, one thing at a time: someone asking to talk, with the answer; your own ask and how it went; \"Waved at you\", \"Poked you\" or \"Just came in\"; whoever has just come over. Nothing else, and nothing when nothing wants you.",
+        ],
+      },
+      {
+        title: "Opening by itself",
+        paragraphs: [
+          "Pop out during calls, in Settings, opens it when you switch tabs in a call, so the call and the office stay in sight while you work elsewhere.",
+        ],
+      },
+    ],
+  },
+  {
+    slug: "calls-and-meetings-faces",
+    date: "2026-12-03",
+    kind: "improved",
+    title: "Calls and meetings show everyone",
+    summary:
+      "A meeting shows everyone in an even grid, each their camera or their character on their colour. A call between two people is one card in two halves, with whoever is talking ringed, and rows under it for a board or a shared screen you can join.",
+    image: { name: "call-card", alt: "A call between two people on TinyFloor: one card over the floor in two halves, Ryan on pink and you on peach, with the call's time in the corner" },
+    more: { href: "/virtual-meeting-room", label: "Meeting room" },
+    body: [
+      {
+        title: "Meetings",
+        paragraphs: [
+          "While there are only a few people, every card is the same size, as big as the screen allows. Past that, or when someone shares a screen or you pin someone, one card goes big with a column beside it. Pin and Unpin are on each card.",
+          "With the camera off, a card shows the person's own colour, faintly, with their character in the middle. Nothing glows.",
+        ],
+      },
+      {
+        title: "A call between two people",
+        paragraphs: [
+          "Instead of a pill for each of you, one card on the floor: them on one half, you on the other, each a camera or a colour and a face, and how long the call has been on. If one of you opens a board or shares a screen, a row under the card offers to join it, and the card can open large.",
+        ],
+      },
+    ],
+    also: ["People show as the same face in the dock, in calls and in meetings."],
+  },
+  {
+    slug: "floor-chat",
+    date: "2026-12-03",
+    kind: "new",
+    title: "Chat without leaving the floor",
+    summary:
+      "Message someone from beside them and the conversation opens in a small window over the floor, with everything Chat has: replies, reactions, emoji, files and voice messages. Open in Chat takes it full size; Minimize to the floor brings it back.",
+    image: { name: "floor-chat", alt: "Chat over the floor on TinyFloor: Nathan's name tag with Message, and a small window with a message to him about the checkout bug" },
+    more: { href: "/team-chat", label: "Team chat" },
+    also: [
+      "Someone writing to you shows a bubble of dots over their character; click it to open the conversation.",
+      "New places for people to appear when they arrive, and a meeting room on an island of its own.",
+    ],
+  },
+  {
+    slug: "chat-formatting",
+    date: "2026-12-03",
+    kind: "new",
+    title: "Formatting in chat",
+    summary:
+      "Messages can be bold, italic or struck through, with links, numbered and bulleted lists, quotes, code and code blocks. Show formatting opens the keys over the message box, and Hide formatting puts them away.",
+  },
+  {
+    slug: "new-logo",
+    date: "2026-12-01",
+    kind: "improved",
+    title: "A new logo",
+    summary: "TinyFloor has a new mark, two diamonds with a fold on the mint one, on the site, in the app and as its icon.",
+  },
+  {
     slug: "christmas",
     date: "2026-12-01",
     kind: "new",
@@ -138,7 +300,7 @@ const ENTRIES: ChangelogEntry[] = [
       {
         title: "Where to find it",
         paragraphs: [
-          "Select your face at the left end of the dock, then Customize your desk. If you're somewhere else on the floor, your character walks to your desk and sits down first, then the floor softens around the desk and the panel opens beside it.",
+          "Select your face at the left end of the dock, then Your desk. If you're somewhere else on the floor, your character walks to your desk and sits down first, then the floor softens around the desk and the panel opens beside it.",
         ],
       },
       {

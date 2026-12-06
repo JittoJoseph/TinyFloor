@@ -31,6 +31,24 @@ export interface BlogPost {
 /** Newest first. */
 export const POSTS: BlogPost[] = [
   {
+    slug: "ad-hoc-meetings",
+    category: "remoteWork",
+    published: "2026-12-06",
+    updated: "2026-12-06",
+    locales: ["en"],
+    pages: ["proximityChat", "meetingRoom", "virtualOffice"],
+    guides: ["remoteCommunication", "teamMeetingAgenda", "async"],
+  },
+  {
+    slug: "context-switching",
+    category: "remoteWork",
+    published: "2026-12-06",
+    updated: "2026-12-06",
+    locales: ["en"],
+    pages: ["presence", "teamChat", "virtualOffice"],
+    guides: ["async", "remoteCommunication", "bodyDoubling"],
+  },
+  {
     slug: "is-gather-worth-it",
     category: "comparisons",
     published: "2026-11-28",

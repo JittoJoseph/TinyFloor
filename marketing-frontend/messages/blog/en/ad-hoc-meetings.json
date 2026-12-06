@@ -1,0 +1,168 @@
+{
+  "label": "Ad hoc meetings",
+  "meta": {
+    "title": "What Is an Ad Hoc Meeting? How Remote Teams Run Them",
+    "description": "An ad hoc meeting is one called when a question comes up, not booked ahead. How common they are, when to call one, and how remote teams keep them short."
+  },
+  "coverAlt": "A cream desk clock with yellow hands, a cream speech bubble and a yellow mug, on a mint background.",
+  "title": "What is an <em>ad hoc meeting,</em> and how do remote teams run them?",
+  "intro": "An ad hoc meeting is a meeting nobody booked: two or three people talking something through because it came up now. Most teams have more of them than they think. Microsoft's own data says most meetings now start without a calendar invite. Here is what counts as one, when to call one rather than book a meeting, and how remote teams keep them quick without interrupting everyone. We make TinyFloor, a virtual office, so we're not neutral; we've kept to what the sources say.",
+  "takeaways": [
+    "An ad hoc meeting is called for one purpose, when the need comes up, instead of being booked ahead or held on a recurring slot.",
+    "In Microsoft 365 data from early 2025, 57% of meetings were ad hoc calls without a calendar invite.",
+    "When Shopify cancelled every recurring meeting with more than two people in 2023, it removed 10,000 events, or more than 76,500 hours of meetings.",
+    "In an experiment, interrupted people finished their work faster but reported more stress, frustration, time pressure and effort.",
+    "Only 10% of 10,000 recorded programming sessions started coding again within a minute after a break."
+  ],
+  "sections": [
+    {
+      "title": "What does ad hoc meeting mean?",
+      "body": [
+        "Ad hoc is Latin for \"for this\". An ad hoc meeting is called for one purpose at the moment it's needed: a bug that's blocking a release, a customer who needs an answer today, a decision two people can't make alone, a question that would take ten messages to write and two minutes to say. It isn't on anyone's calendar beforehand, and it ends when the question is settled.",
+        "People also call them impromptu meetings, quick calls or huddles. A recurring meeting is the opposite: a standup, a weekly planning session or a one-on-one that happens whether or not anything came up."
+      ]
+    },
+    {
+      "title": "How common are ad hoc meetings?",
+      "body": [
+        "More common than scheduled ones. In [Microsoft's analysis of Microsoft 365 activity](https://www.microsoft.com/en-us/worklab/work-trend-index/breaking-down-infinite-workday), up to February 2025, 57% of meetings were ad hoc calls without a calendar invite, and one in ten scheduled meetings was booked at the last minute. The same report found that people using Microsoft 365 are interrupted by a meeting, an email or a chat every two minutes of their core hours on average; the most-pinged fifth get 275 a day.",
+        "So the question for most teams isn't whether to have ad hoc meetings. It's whether they replace longer meetings and long threads, or simply add more interruptions on top."
+      ]
+    },
+    {
+      "title": "Are ad hoc meetings good or bad?",
+      "body": [
+        "Both, depending on who pays. For the person asking, a two-minute call is the cheapest way to get unblocked. Companies that cut scheduled meetings often lean on them: when [Shopify cancelled every recurring meeting with more than two people](https://fortune.com/2023/01/03/shopify-cutting-meetings-worker-productivity/) in January 2023 and kept Wednesdays free of meetings, it removed 10,000 events, more than 76,500 hours. In [a survey of 76 large companies that introduced meeting-free days](https://sloanreview.mit.edu/article/the-surprising-impact-of-meeting-free-days/), employees rated their own productivity higher, and replaced meetings with one-to-one conversations at a pace that suited them.",
+        "For the person asked, it's an interruption. In [an experiment by Gloria Mark and colleagues](https://www.ics.uci.edu/~gmark/chi08-mark.pdf), people who were interrupted finished their task faster and just as well, but reported more stress, frustration, time pressure and effort. Getting back into deep work takes time: in [10,000 recorded programming sessions](https://sites.cc.gatech.edu/reverse/repository/resumptionstrategies.pdf), programmers started editing code within a minute in only 10% of them.",
+        "That's the trade. An ad hoc meeting is worth calling when it saves more time than it costs the person you're pulling in, and when they can say not now."
+      ]
+    },
+    {
+      "title": "Ad hoc or scheduled?",
+      "table": {
+        "head": [
+          "Situation",
+          "Better as",
+          "Why"
+        ],
+        "rows": [
+          [
+            "Someone is blocked and one person can unblock them",
+            "Ad hoc",
+            "Waiting a day costs more than a two-minute call"
+          ],
+          [
+            "A question that needs back-and-forth, not one answer",
+            "Ad hoc",
+            "Faster to say than to write in ten messages"
+          ],
+          [
+            "A decision that needs five or more people",
+            "Scheduled",
+            "People need time to prepare, and to be there"
+          ],
+          [
+            "A brainstorm or design review",
+            "Scheduled",
+            "Better with a draft to react to"
+          ],
+          [
+            "A status update",
+            "Neither",
+            "Write it where people can read it when they're free"
+          ]
+        ],
+        "note": "If you're not sure, ask in chat first. If the answer needs talking through, it'll be obvious within two messages."
+      }
+    },
+    {
+      "title": "How to run an ad hoc meeting",
+      "items": [
+        {
+          "title": "Ask, don't ring",
+          "body": "Ask if someone has a minute instead of calling straight away, and make it easy to say no. A request that can be declined or answered later keeps interruptions polite; a call that rings until someone picks up doesn't."
+        },
+        {
+          "title": "Say what it's about in one line",
+          "body": "\"Can we look at the checkout bug for five minutes?\" lets the other person judge whether it's worth stopping for, and come prepared if it is."
+        },
+        {
+          "title": "Pull in only who's needed",
+          "body": "Two or three people. If it grows past that, it's probably a meeting worth booking, with an agenda."
+        },
+        {
+          "title": "Show it while you say it",
+          "body": "Share a screen or sketch on a board in the same call, so nobody has to describe a layout or a diagram in words."
+        },
+        {
+          "title": "End on a decision, then write it down",
+          "body": "Before you hang up, say what was decided and who does what next. Post it in the team channel or the ticket, so the people who weren't there don't need their own ad hoc meeting to find out."
+        },
+        {
+          "title": "Respect busy",
+          "body": "If someone has said they're busy or heads down, send a message instead, unless it really can't wait."
+        }
+      ]
+    },
+    {
+      "title": "Ad hoc meetings on a remote team",
+      "body": [
+        "In an office, you can see whether someone looks free before you walk over, and the conversation starts in seconds. Remotely you can't see either, so teams make one of two mistakes: they book a 30-minute slot for a two-minute question, or they ring people with no idea whether they're in the middle of something.",
+        "What helps is making availability visible and starting cheap. Keep statuses honest, so busy means busy. Use voice for quick questions; video is for when it helps. Have one place where the team is reachable while they work, whether that's an open call, a chat channel for quick questions or a [virtual office](/virtual-office), so asking doesn't mean sending a link. Our guide to [remote team communication](/guides/remote-team-communication) covers which kind of conversation belongs where."
+      ]
+    }
+  ],
+  "fit": {
+    "title": "Where TinyFloor fits",
+    "body": "TinyFloor is a virtual office for focused remote teams. Everyone is on one floor while they work, so you can see who's free, busy or in a call. Walk up to a teammate and press Talk: they get a card with Talk and Not now, and an ask nobody answered stays in your direct messages with a button to ask back. Any call can open a shared board or a shared screen, and calls are never recorded. Pro is $29 a month for the whole team, and every new office starts with 14 days of Pro free."
+  },
+  "faq": [
+    {
+      "q": "What does ad hoc meeting mean?",
+      "a": "An ad hoc meeting is one called for a single purpose when the need comes up, rather than booked in advance or held on a recurring schedule. Ad hoc is Latin for \"for this\". Examples are a call to fix a blocking bug or to settle a decision two people can't make alone."
+    },
+    {
+      "q": "Is an ad hoc meeting the same as an impromptu meeting?",
+      "a": "Mostly, yes. Both are unplanned meetings. Impromptu stresses that it wasn't prepared; ad hoc stresses that it was called for one specific purpose. Quick calls and huddles are other names for the same thing."
+    },
+    {
+      "q": "How common are ad hoc meetings?",
+      "a": "Very. In Microsoft 365 data up to February 2025, 57% of meetings were ad hoc calls without a calendar invite, and one in ten scheduled meetings was booked at the last minute."
+    },
+    {
+      "q": "Do ad hoc meetings need an agenda?",
+      "a": "Not a written one. A one-line reason when you ask (\"five minutes on the checkout bug?\") does the same job. If it needs a real agenda, or more than three people, it's usually better scheduled."
+    },
+    {
+      "q": "How do you stop ad hoc meetings from interrupting focus?",
+      "a": "Ask instead of ringing, so people can decline or answer later; keep statuses honest so busy means busy; send a message when it can wait; and write down what was decided, so others don't need a meeting of their own to catch up."
+    }
+  ],
+  "sources": [
+    {
+      "title": "Microsoft WorkLab, Breaking down the infinite workday (Work Trend Index, June 2025)",
+      "url": "https://www.microsoft.com/en-us/worklab/work-trend-index/breaking-down-infinite-workday",
+      "note": "Microsoft 365 activity up to February 15, 2025: 57% of meetings are ad hoc calls without an invite; an interruption every two minutes of core hours."
+    },
+    {
+      "title": "Fortune, Shopify is axing all meetings involving more than two people (January 2023)",
+      "url": "https://fortune.com/2023/01/03/shopify-cutting-meetings-worker-productivity/",
+      "note": "10,000 events, more than 76,500 hours of meetings removed; no meetings on Wednesdays."
+    },
+    {
+      "title": "Laker, Pereira, Budhwar and Malik, The Surprising Impact of Meeting-Free Days, MIT Sloan Management Review (2022)",
+      "url": "https://sloanreview.mit.edu/article/the-surprising-impact-of-meeting-free-days/",
+      "note": "Survey of 76 companies with more than 1,000 employees each that introduced one to five meeting-free days a week."
+    },
+    {
+      "title": "Mark, Gudith and Klocke, The Cost of Interrupted Work: More Speed and Stress, CHI 2008",
+      "url": "https://www.ics.uci.edu/~gmark/chi08-mark.pdf",
+      "note": "Interrupted people finished faster with no loss of quality, and reported more stress, frustration, time pressure and effort."
+    },
+    {
+      "title": "Parnin and Rugaber, Resumption Strategies for Interrupted Programming Tasks (2009)",
+      "url": "https://sites.cc.gatech.edu/reverse/repository/resumptionstrategies.pdf",
+      "note": "10,000 recorded sessions of 85 programmers: coding restarted within a minute in only 10%."
+    }
+  ]
+}

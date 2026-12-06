@@ -3029,10 +3029,42 @@
   ],
   "whiteboard": [
     {
-      "title": "Tablica na ścianie, a nie w kolejnej karcie",
+      "title": "Tablica tam, gdzie już rozmawiacie",
       "body": [
-        "Większość tablic online to osobna aplikacja: utwórz tablicę, udostępnij link, czekaj, aż ludzie ją otworzą. W TinyFloor tablica wisi na ścianie [biura](/virtual-office). Podejdź i rysuj, a każdy, kto patrzy, widzi twoje linie, gdy je kreślisz."
+        "Większość tablic online to osobna aplikacja: utwórz tablicę, udostępnij link, czekaj, aż ludzie ją otworzą. W TinyFloor tablica jest już tam, gdzie toczy się rozmowa. Podejdź do tablicy na ścianie [biura](/virtual-office) albo naciśnij Otwórz tablicę podczas [spotkania](/virtual-meeting-room) lub rozmowy, a każdy obecny może rysować razem z tobą. Ludzie pozostają w kolumnie obok tablicy, mając pod sobą przyciski rozmowy."
       ]
+    },
+    {
+      "title": "Trzy rodzaje tablic",
+      "table": {
+        "head": [
+          "",
+          "Gdzie ją otwierasz",
+          "Jak długo zostaje"
+        ],
+        "rows": [
+          [
+            "Tablica biura",
+            "Dowolna tablica na ścianach biura: wszystkie otwierają tę samą",
+            "Tak długo, jak istnieje biuro"
+          ],
+          [
+            "Tablica spotkania",
+            "Otwórz tablicę na spotkaniu",
+            "Do końca spotkania"
+          ],
+          [
+            "Tablica rozmowy",
+            "Otwórz tablicę podczas rozmowy dwóch osób",
+            "Na kolejną rozmowę z tą samą osobą, dopóki nikt jej nie otworzy przez 90 dni"
+          ]
+        ],
+        "note": "Gdy ktoś w twojej rozmowie lub na spotkaniu otworzy tablicę, dostaniesz kartę z informacją, że na niej jest, z przyciskami Dołącz i Nie teraz."
+      },
+      "image": {
+        "src": "/screens/board.webp",
+        "alt": "Tablica otwarta podczas rozmowy w TinyFloor: prostokąt, strzałka, elipsa, linia narysowana piórem i żółta notatka z napisem „Ship Friday?”, a obok Ryan i ty w kolumnie"
+      }
     },
     {
       "title": "Co na niej jest",
@@ -3043,54 +3075,58 @@
         ],
         "rows": [
           [
-            "Pisaki",
-            "Cztery kolory: czarny, pomarańczowy, zielony i niebieski, w cienkiej i grubej kresce."
+            "Rysowanie",
+            "Pióro, zakreślacz i gumka. Rysik rysuje cieńszą lub grubszą kreskę w zależności od siły nacisku."
           ],
           [
-            "Gumka",
-            "Zetrzyj część rysunku bez zaczynania od nowa."
+            "Kształty",
+            "Prostokąty, elipsy, strzałki i linie, z wypełnieniem lub bez."
           ],
           [
-            "Wyczyść",
-            "Wyczyść całą tablicę, gdy skończycie."
+            "Tekst i notatki",
+            "Pisz w dowolnym miejscu na tablicy lub dodaj notatkę."
+          ],
+          [
+            "Kolory",
+            "Osiem kolorów i cztery rozmiary."
+          ],
+          [
+            "Układanie",
+            "Zaznaczaj elementy, aby je przesuwać, duplikować lub usuwać, a także przenosić na wierzch lub pod spód. Cofaj i ponawiaj."
+          ],
+          [
+            "Miejsce do pracy",
+            "Zmieniaj powiększenie od 10% do 800% lub pokaż wszystko naraz."
           ],
           [
             "Na żywo",
-            "Każdy przy tablicy widzi każdą linię, gdy jest rysowana."
-          ],
-          [
-            "Zostaje",
-            "To, co narysowane, zostaje na następny raz. Gdy tablica jest bardzo zapełniona, najstarsze linie robią miejsce nowym."
-          ],
-          [
-            "Jedna tablica",
-            "Jedna tablica na biuro, wspólna dla wszystkich."
+            "Każdy widzi każdą linię w trakcie jej rysowania oraz wskaźniki innych osób z ich imionami. Na jednej tablicy może być do 50 osób."
           ]
         ]
-      },
-      "image": {
-        "src": "/screens/whiteboard.webp",
-        "alt": "Tablica TinyFloor w sali spotkań: trzy naszkicowane kroki ze strzałkami, dwa odhaczone, notatki i rosnący wykres"
       }
     },
     {
       "title": "Do czego się przydaje",
       "items": [
         {
-          "title": "Tłumaczenie w trakcie rozmowy",
-          "body": "Prostokąt, dwie strzałki i baza danych często wystarczą, żeby podczas rozmowy wyjaśnić projekt."
+          "title": "Wyjaśnianie w trakcie rozmowy",
+          "body": "Prostokąt, dwie strzałki i baza danych często wystarczą, żeby wyjaśnić projekt. Otwórz tablicę spotkania i rysuj, gdy tłumaczysz."
         },
         {
           "title": "Planowanie na ścianie",
-          "body": "Priorytety tygodnia, lista przed wydaniem albo kto ma dyżur wsparcia, na widoku dla wszystkich."
+          "body": "Priorytety tygodnia, lista przed wydaniem albo kto ma dyżur wsparcia, zostawione na tablicy biura na widoku dla wszystkich."
         },
         {
           "title": "Szkic interfejsu",
           "body": "Zgrubny układ, zanim ktoś otworzy narzędzie do projektowania, żeby dyskutować o pomyśle, a nie o pikselach."
         },
         {
+          "title": "Szybkie retro",
+          "body": "Notatki z tym, co poszło dobrze, a co nie, układane w grupy podczas rozmowy. Nasze [pomysły na retrospektywę](/guides/retrospective-ideas) zawierają formaty, które warto wypróbować."
+        },
+        {
           "title": "Notatka na rano",
-          "body": "Pytanie, rysunek albo ankieta dla tego, kto przyjdzie pierwszy."
+          "body": "Pytanie, rysunek albo ankieta zostawione na tablicy biura dla tego, kto przyjdzie pierwszy."
         }
       ]
     },
@@ -3099,26 +3135,26 @@
       "items": [
         {
           "title": "Mów, gdy rysujesz",
-          "body": "Najpierw zacznij rozmowę albo [spotkanie](/virtual-meeting-room). Szkic z wyjaśnieniem wygrywa z idealnym diagramem w ciszy."
+          "body": "Użyj opcji Otwórz tablicę podczas rozmowy lub spotkania, żeby ludzie pozostali tuż obok niej. Szkic z wyjaśnieniem wygrywa z idealnym diagramem w ciszy."
         },
         {
           "title": "Każdy swój kolor",
-          "body": "Przy czterech kolorach w małej grupie każdy może mieć swój, więc widać, kto co zaproponował."
+          "body": "Przy ośmiu kolorach każdy na spotkaniu może mieć swój, więc widać, kto co zaproponował."
         },
         {
-          "title": "Zrób zrzut tego, co ważne",
-          "body": "Zanim wyczyścisz tablicę, zapisz to, czego będziesz potrzebować, i wpisz decyzję na [czat zespołu](/team-chat)."
+          "title": "Zapisz to, co ważne",
+          "body": "Tablica spotkania znika, gdy spotkanie się kończy. Zanim wyjdziecie, zróbcie zrzut ekranu tego, czego będziecie potrzebować, i wpiszcie decyzję na [czat zespołu](/team-chat)."
         },
         {
           "title": "Duże diagramy gdzie indziej",
-          "body": "Architektura, ścieżki użytkownika i roadmapy, które żyją miesiącami, należą do narzędzia do projektowania albo diagramów."
+          "body": "Architektura, ścieżki użytkownika i roadmapy, które żyją miesiącami, należą do narzędzia do projektowania lub diagramów."
         }
       ]
     },
     {
       "title": "Czego nie robi",
       "body": [
-        "To tablica z pisakiem i gumką. Nie ma narzędzia tekstu, kształtów ani karteczek, obrazów, cofania, szablonów ani eksportu, a biuro ma jedną tablicę. Na warsztaty, [retrospektywy](/guides/retrospective-ideas) z karteczkami albo szczegółowe diagramy Miro, FigJam czy Excalidraw dają dużo więcej. Tablica w TinyFloor służy do szybkiego szkicu podczas rozmowy."
+        "Nie ma tu obrazów, szablonów, komentarzy ani eksportu, a rozmowa grupowa dla trzech lub więcej osób nie ma własnej tablicy – żeby z niej skorzystać, załóżcie spotkanie. Na warsztaty z szablonami lub diagramy, które żyją miesiącami, Miro, FigJam czy Excalidraw dają dużo więcej. Tablice w TinyFloor służą do wypracowania czegoś podczas rozmowy."
       ]
     }
   ],

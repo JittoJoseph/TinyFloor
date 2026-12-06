@@ -889,25 +889,25 @@
       },
       "whiteboard": {
         "label": "Pizarra online",
-        "line": "Una pizarra compartida en la pared",
+        "line": "Pizarras para la oficina, reuniones y llamadas",
         "meta": {
           "title": "Pizarra online en la oficina virtual de tu equipo",
-          "description": "Una pizarra compartida en la pared de tu oficina virtual, para el boceto que lo explica todo. Sigue ahí cuando la gente vuelve."
+          "description": "Pizarras online compartidas en tu oficina virtual: una en la pared, otra en cada reunión y otra en cualquier llamada, con la llamada al lado de la pizarra."
         },
-        "title": "Una <em>pizarra online</em> en la pared de la oficina.",
-        "subtitle": "Acércate a la pizarra y dibuja. Toda la oficina ve la misma pizarra, y lo que hay en ella se queda para la próxima vez.",
+        "title": "Una <em>pizarra online</em> allí donde estéis hablando.",
+        "subtitle": "Acércate a la pizarra en la pared de la oficina, o abre una en una reunión o llamada. Dibujad, escribid y añadid notas juntos, con las personas con las que hablas al lado de la pizarra.",
         "faq": [
           {
             "q": "¿La pizarra se comparte con toda la oficina?",
-            "a": "Sí. Toda la oficina ve la misma pizarra."
+            "a": "La pizarra de la oficina sí: todas las pizarras de las paredes de la oficina abren la misma, y lo que hay en ella se queda mientras exista la oficina. Una reunión tiene su propia pizarra, y una llamada entre dos personas también."
           },
           {
-            "q": "¿Podemos borrar cosas?",
-            "a": "Sí. Usa la goma, o borra toda la pizarra cuando terminéis."
+            "q": "¿Qué podemos dibujar en ella?",
+            "a": "Lápiz y rotulador, rectángulos, elipses, flechas, líneas, texto y notas, en ocho colores y cuatro tamaños. También hay borrador, deshacer y rehacer."
           },
           {
             "q": "¿Sustituye a Miro o FigJam?",
-            "a": "No. Es para bocetos rápidos mientras habláis. Mantén tus herramientas de diseño para el trabajo más grande."
+            "a": "No. Es para aclarar ideas mientras habláis. Mantén tus herramientas de diseño para talleres con plantillas y diagramas que duran meses."
           },
           {
             "q": "¿Está en todos los planes?",

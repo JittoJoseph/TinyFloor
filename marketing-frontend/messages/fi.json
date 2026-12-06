@@ -889,25 +889,25 @@
       },
       "whiteboard": {
         "label": "Verkkotaulu",
-        "line": "Jaettu taulu seinällä",
+        "line": "Taulut toimistoon, kokouksiin ja puheluihin",
         "meta": {
           "title": "Verkkotaulu tiimisi virtuaalitoimistossa",
-          "description": "Jaettu taulu virtuaalitoimistosi seinällä, sitä luonnosta varten, joka selittää asian. Se on yhä siellä, kun ihmiset palaavat."
+          "description": "Jaetut verkkotaulut virtuaalitoimistossasi: yksi toimiston seinällä, yksi jokaisessa kokouksessa ja yksi puheluissa, joissa puhelu näkyy taulun vieressä."
         },
-        "title": "<em>Verkkotaulu</em> toimiston seinällä.",
-        "subtitle": "Kävele taulun luo ja piirrä. Kaikki toimistossa näkevät saman taulun, ja sen sisältö säilyy seuraavaan kertaan.",
+        "title": "<em>Verkkotaulu</em> aina siellä, missä puhutte.",
+        "subtitle": "Kävele taulun luo toimiston seinällä tai avaa taulu kokouksessa tai puhelussa. Piirtäkää, kirjoittakaa ja lisätkää lappuja yhdessä niin, että keskustelukumppanit näkyvät taulun vieressä.",
         "faq": [
           {
             "q": "Onko taulu jaettu koko toimiston kanssa?",
-            "a": "Kyllä. Kaikki toimistossa näkevät saman taulun."
+            "a": "Toimiston taulu on: jokainen taulu toimiston seinillä avaa saman taulun, ja sen sisältö säilyy niin kauan kuin toimistokin. Kokouksella on oma taulunsa, ja samoin kahdenkeskisellä puhelulla."
           },
           {
-            "q": "Voimmeko pyyhkiä asioita pois?",
-            "a": "Kyllä. Käytä pyyhekumia, tai tyhjennä koko taulu, kun olette valmiita."
+            "q": "Mitä siihen voi piirtää?",
+            "a": "Kynä, korostuskynä, suorakulmio, ellipsi, nuoli, viiva, teksti ja lappu kahdeksassa eri värissä ja neljässä koossa. Käytettävissä ovat myös pyyhekumi, kumoa ja tee uudelleen."
           },
           {
             "q": "Korvaako se Miron tai FigJamin?",
-            "a": "Ei. Se on nopeisiin luonnoksiin puhuessa. Pidä suunnittelutyökalusi isompaa työtä varten."
+            "a": "Ei. Se on tarkoitettu asioiden hahmotteluun puhuessa. Säästä suunnittelutyökalusi työpajoihin, joissa tarvitaan valmiita malleja ja kuukausia säilyviä kaavioita."
           },
           {
             "q": "Onko se jokaisessa paketissa?",

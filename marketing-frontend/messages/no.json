@@ -889,25 +889,25 @@
       },
       "whiteboard": {
         "label": "Nettbasert tavle",
-        "line": "En delt tavle på veggen",
+        "line": "Tavler for kontoret, møter og samtaler",
         "meta": {
           "title": "Nettbasert tavle i teamets virtuelle kontor",
-          "description": "En delt tavle på veggen i det virtuelle kontoret, for skissen som forklarer det. Den blir hengende når folk kommer tilbake."
+          "description": "Delte nettbaserte tavler i det virtuelle kontoret: på kontorveggen, i hvert møte og i alle samtaler, med samtalen rett ved siden av tavlen."
         },
-        "title": "En <em>nettbasert tavle</em> på kontorveggen.",
-        "subtitle": "Gå bort til tavlen og tegn. Alle på kontoret ser den samme tavlen, og det som står på den blir værende til neste gang.",
+        "title": "En <em>nettbasert tavle</em> uansett hvor dere snakker.",
+        "subtitle": "Gå bort til tavlen på kontorveggen, eller åpne en i et møte eller en samtale. Tegn, skriv og legg til lapper sammen, med personene du snakker med rett ved siden av tavlen.",
         "faq": [
           {
             "q": "Deles tavlen med hele kontoret?",
-            "a": "Ja. Alle på kontoret ser den samme tavlen."
+            "a": "Kontortavlen gjør det: alle tavler på kontorveggene åpner den samme, og det som står på den blir værende så lenge kontoret eksisterer. Et møte har sin egen møtetavle, og det samme har en samtale mellom to personer."
           },
           {
-            "q": "Kan vi viske ut ting?",
-            "a": "Ja. Bruk viskelæret, eller tøm hele tavlen når dere er ferdige."
+            "q": "Hva kan vi tegne på den?",
+            "a": "Penn og merkepenn, rektangler, ellipser, piler, linjer, tekst og lapper, i åtte farger og fire størrelser. Det finnes også viskelær, angre og gjør om."
           },
           {
             "q": "Erstatter den Miro eller FigJam?",
-            "a": "Nei. Den er for raske skisser mens dere snakker. Behold designverktøyene for større arbeid."
+            "a": "Nei. Den er for å finne ut av ting mens dere snakker. Behold designverktøyene til workshops med maler og diagrammer som lever i måneder."
           },
           {
             "q": "Finnes den i hver plan?",

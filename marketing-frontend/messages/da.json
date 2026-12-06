@@ -889,29 +889,29 @@
       },
       "whiteboard": {
         "label": "Online whiteboard",
-        "line": "En delt tavle på væggen",
+        "line": "Tavler til kontoret, møder og opkald",
         "meta": {
           "title": "Online whiteboard i teamets virtuelle kontor",
-          "description": "En delt whiteboard på væggen i dit virtuelle kontor, til skitsen, der forklarer det. Den bliver hængende, når folk kommer tilbage."
+          "description": "Delte online whiteboards i dit virtuelle kontor: ét på kontorvæggen, ét i hvert møde og ét i ethvert opkald, med opkaldet ved siden af tavlen."
         },
-        "title": "En <em>online whiteboard</em> på kontorvæggen.",
-        "subtitle": "Gå hen til whiteboardet og tegn. Alle på kontoret ser den samme tavle, og det, der står på den, bliver til næste gang.",
+        "title": "En <em>online whiteboard</em>, uanset hvor I taler.",
+        "subtitle": "Gå hen til tavlen på kontorvæggen, eller åbn en i et møde eller et opkald. Tegn, skriv og tilføj noter sammen, med dem, du taler med, lige ved siden af tavlen.",
         "faq": [
           {
             "q": "Deles whiteboardet med hele kontoret?",
-            "a": "Ja. Alle på kontoret ser den samme tavle."
+            "a": "Kontorets tavle gør: alle tavler på kontorets vægge åbner den samme, og det, der er på den, bliver hængende, så længe kontoret eksisterer. Et møde har sin egen tavle, og det samme har et opkald mellem to personer."
           },
           {
-            "q": "Kan vi viske ting ud?",
-            "a": "Ja. Brug viskelæderet, eller ryd hele tavlen, når I er færdige."
+            "q": "Hvad kan vi tegne på det?",
+            "a": "Pen og overstregningspen, rektangler, ellipser, pile, linjer, tekst og noter, i otte farver og fire størrelser. Der er også et viskelæder, fortryd og gentag."
           },
           {
             "q": "Erstatter den Miro eller FigJam?",
-            "a": "Nej. Den er til hurtige skitser, mens I snakker. Behold jeres designværktøjer til større arbejde."
+            "a": "Nej. Den er til at finde ud af ting, mens I taler. Behold jeres designværktøjer til workshops med skabeloner og diagrammer, der lever i månedsvis."
           },
           {
-            "q": "Er den i hver plan?",
-            "a": "Ja. Hver plan har alle funktioner, også den gratis."
+            "q": "Er den med i alle planer?",
+            "a": "Ja. Alle planer har alle funktioner, også den gratis."
           }
         ]
       },

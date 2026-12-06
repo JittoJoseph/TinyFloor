@@ -3029,10 +3029,42 @@
   ],
   "whiteboard": [
     {
-      "title": "A whiteboard on the wall, not in another tab",
+      "title": "A whiteboard where you're already talking",
       "body": [
-        "Most online whiteboards are a separate app: make a board, share a link, wait for people to open it. On TinyFloor the board hangs on the [office](/virtual-office) wall. Walk up to it and draw, and everyone looking sees the same strokes as you make them."
+        "Most online whiteboards are a separate app: make a board, share a link, wait for people to open it. On TinyFloor the board is already where the conversation is. Walk up to a board on the [office](/virtual-office) wall, or press Open a board in a [meeting](/virtual-meeting-room) or a call, and everyone there can draw on it with you. The people stay in a column beside the board, with the call's keys under them."
       ]
+    },
+    {
+      "title": "Three kinds of board",
+      "table": {
+        "head": [
+          "",
+          "Where you open it",
+          "How long it stays"
+        ],
+        "rows": [
+          [
+            "Office board",
+            "Any board on the office walls: they all open the same one",
+            "As long as the office does"
+          ],
+          [
+            "Meeting board",
+            "Open a board, in the meeting",
+            "Until the meeting ends"
+          ],
+          [
+            "Call board",
+            "Open a board, in a call between two people",
+            "For your next call with the same person, until nobody has opened it for 90 days"
+          ]
+        ],
+        "note": "When someone in your call or meeting opens its board, you get a card saying they're on it, with Join and Not now."
+      },
+      "image": {
+        "src": "/screens/board.webp",
+        "alt": "A board open in a call on TinyFloor: a box, an arrow, an ellipse, a pen line and a yellow note reading Ship Friday?, with Ryan and you in a column beside it"
+      }
     },
     {
       "title": "What's on it",
@@ -3043,34 +3075,34 @@
         ],
         "rows": [
           [
-            "Pens",
-            "Four colours: black, orange, green and blue, in a fine and a thick size."
+            "Drawing",
+            "A pen and a highlighter, and an eraser. A stylus draws thinner or thicker as you press."
           ],
           [
-            "Eraser",
-            "Rub out part of a drawing without starting again."
+            "Shapes",
+            "Rectangles, ellipses, arrows and lines, with or without a fill."
           ],
           [
-            "Clear",
-            "Wipe the whole board when you're done."
+            "Text and notes",
+            "Type anywhere on the board, or add a sticky note."
+          ],
+          [
+            "Colours",
+            "Eight colours and four sizes."
+          ],
+          [
+            "Arranging",
+            "Select things to move, duplicate or delete them, and bring them to the front or send them to the back. Undo and redo."
+          ],
+          [
+            "Room to work",
+            "Zoom from 10% to 800%, or show everything at once."
           ],
           [
             "Live",
-            "Everyone at the board sees each stroke as it's drawn."
-          ],
-          [
-            "Kept",
-            "What's drawn stays for next time. When the board is very full, the oldest strokes make way for new ones."
-          ],
-          [
-            "One board",
-            "One board per office, shared by everyone in it."
+            "Everyone sees each stroke as it's drawn, and each other's pointers with their names. Up to 50 people can be on one board."
           ]
         ]
-      },
-      "image": {
-        "src": "/screens/whiteboard.webp",
-        "alt": "TinyFloor's whiteboard open in the meeting room: three steps sketched with arrows, two ticked off and the last circled, notes, and a chart that climbs"
       }
     },
     {
@@ -3078,19 +3110,23 @@
       "items": [
         {
           "title": "Explaining while you talk",
-          "body": "A box, two arrows and a database is often all it takes to make a design clear in a call."
+          "body": "A box, two arrows and a database is often all it takes to make a design clear. Open the call's board and draw it as you explain."
         },
         {
           "title": "Planning on the wall",
-          "body": "This week's priorities, a release checklist or who's on support, left up for everyone to see."
+          "body": "This week's priorities, a release checklist or who's on support, left on the office board for everyone to see."
         },
         {
           "title": "Sketching an interface",
           "body": "A rough layout before anyone opens a design tool, so people argue about the idea, not the pixels."
         },
         {
+          "title": "A quick retro",
+          "body": "Sticky notes for what went well and what didn't, moved into groups as you talk. Our [retrospective ideas](/guides/retrospective-ideas) have formats to try."
+        },
+        {
           "title": "A note for the morning",
-          "body": "A question, a drawing or a poll left on the board for whoever comes in first."
+          "body": "A question, a drawing or a poll left on the office board for whoever comes in first."
         }
       ]
     },
@@ -3099,15 +3135,15 @@
       "items": [
         {
           "title": "Talk while you draw",
-          "body": "Start a call or a [meeting](/virtual-meeting-room) first. A sketch with someone explaining it beats a perfect diagram in silence."
+          "body": "Open the board from a call or a meeting, so the people stay beside it. A sketch with someone explaining it beats a perfect diagram in silence."
         },
         {
           "title": "Pick a colour each",
-          "body": "With four colours, each person in a small group can have their own, so it's clear who suggested what."
+          "body": "With eight colours, everyone in a meeting can have their own, so it's clear who suggested what."
         },
         {
-          "title": "Take a screenshot of what matters",
-          "body": "Before you clear the board, capture anything you'll need and post the decision in the [team chat](/team-chat)."
+          "title": "Keep what matters",
+          "body": "A meeting's board goes when the meeting ends. Before you leave, take a screenshot of anything you'll need and post the decision in the [team chat](/team-chat)."
         },
         {
           "title": "Keep the big diagrams elsewhere",
@@ -3118,7 +3154,7 @@
     {
       "title": "What it doesn't do",
       "body": [
-        "It's a pen-and-eraser board. There's no text tool, no shapes or sticky notes, no images, no undo, no templates and no export, and an office has one board rather than many. For workshops, [retrospectives](/guides/retrospective-ideas) with sticky notes or detailed diagrams, Miro, FigJam or Excalidraw do far more. The TinyFloor board is for the quick sketch while you talk."
+        "There are no images, templates, comments or export, and a group call of three or more has no board of its own: start a meeting for that. For workshops with templates, or diagrams that live for months, Miro, FigJam or Excalidraw do far more. TinyFloor's boards are for working something out while you talk."
       ]
     }
   ],

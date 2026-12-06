@@ -889,25 +889,25 @@
       },
       "whiteboard": {
         "label": "Tablica online",
-        "line": "Wspólna tablica na ścianie",
+        "line": "Tablice do biura, na spotkania i rozmowy",
         "meta": {
           "title": "Tablica online w wirtualnym biurze zespołu",
-          "description": "Wspólna tablica na ścianie wirtualnego biura, na szkic, który wszystko wyjaśnia. Zostaje, gdy ludzie wracają."
+          "description": "Wspólne tablice online w wirtualnym biurze: na ścianie biura, na każdym spotkaniu i podczas każdej rozmowy, z widokiem rozmówców tuż obok tablicy."
         },
-        "title": "<em>Tablica online</em> na ścianie biura.",
-        "subtitle": "Podejdź do tablicy i rysuj. Całe biuro widzi tę samą tablicę, a to, co na niej jest, zostaje na następny raz.",
+        "title": "<em>Tablica online</em> wszędzie tam, gdzie rozmawiacie.",
+        "subtitle": "Podejdź do tablicy na ścianie biura albo otwórz ją podczas spotkania lub rozmowy. Rysujcie, piszcie i dodawajcie notatki razem, mając rozmówców tuż obok tablicy.",
         "faq": [
           {
             "q": "Czy tablica jest wspólna dla całego biura?",
-            "a": "Tak. Wszyscy w biurze widzą tę samą tablicę."
+            "a": "Tablica biura tak: każda tablica na ścianach biura otwiera tę samą, a to, co na niej jest, zostaje tak długo, jak istnieje biuro. Spotkanie ma swoją własną tablicę, tak samo jak rozmowa między dwiema osobami."
           },
           {
-            "q": "Czy możemy coś zmazać?",
-            "a": "Tak. Użyj gumki albo wyczyść całą tablicę, gdy skończycie."
+            "q": "Co możemy na niej narysować?",
+            "a": "Pióro i zakreślacz, prostokąty, elipsy, strzałki, linie, tekst i notatki w ośmiu kolorach i czterech rozmiarach. Jest też gumka oraz cofnij i ponów."
           },
           {
             "q": "Czy zastępuje Miro lub FigJam?",
-            "a": "Nie. Służy do szybkich szkiców podczas rozmowy. Do większej pracy zostańcie przy narzędziach do projektowania."
+            "a": "Nie. Służy do wspólnego ustalania rzeczy podczas rozmowy. Narzędzia do projektowania zostawcie na warsztaty z szablonami i diagramy, które żyją miesiącami."
           },
           {
             "q": "Czy jest w każdym planie?",

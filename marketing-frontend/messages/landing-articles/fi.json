@@ -3029,10 +3029,42 @@
   ],
   "whiteboard": [
     {
-      "title": "Taulu seinällä, ei toisessa välilehdessä",
+      "title": "Verkkotaulu siellä, missä jo puhutte",
       "body": [
-        "Useimmat verkkotaulut ovat oma sovelluksensa: luo taulu, jaa linkki, odota, että ihmiset avaavat sen. TinyFloorissa taulu roikkuu [toimiston](/virtual-office) seinällä. Kävele sen luo ja piirrä, niin kaikki katsojat näkevät vetosi sitä mukaa kuin piirrät."
+        "Useimmat verkkotaulut ovat erillisiä sovelluksia: luo taulu, jaa linkki ja odota, että ihmiset avaavat sen. TinyFloorissa taulu on jo valmiiksi siellä, missä keskustelukin käydään. Kävele taulun luo [toimiston](/virtual-office) seinällä tai paina Avaa taulu [kokouksessa](/virtual-meeting-room) tai puhelussa, niin kaikki voivat piirtää kanssasi. Ihmiset näkyvät sarakkeessa taulun vieressä, ja puhelun painikkeet ovat heidän alapuolellaan."
       ]
+    },
+    {
+      "title": "Kolme erilaista taulua",
+      "table": {
+        "head": [
+          "",
+          "Missä se avataan",
+          "Miten pitkään se säilyy"
+        ],
+        "rows": [
+          [
+            "Toimiston taulu",
+            "Mikä tahansa taulu toimiston seinillä: ne kaikki avaavat saman",
+            "Niin kauan kuin toimistokin on olemassa"
+          ],
+          [
+            "Kokouksen taulu",
+            "Avaa taulu kokouksessa",
+            "Kunnes kokous päättyy"
+          ],
+          [
+            "Puhelun taulu",
+            "Avaa taulu kahdenkeskisessä puhelussa",
+            "Seuraavaan puheluun saman henkilön kanssa, kunnes kukaan ei ole avannut sitä 90 päivään"
+          ]
+        ],
+        "note": "Kun joku puhelussasi tai kokouksessasi avaa taulun, saat kortin, joka kertoo hänen olevan siellä, sekä painikkeet Liity ja Ei nyt."
+      },
+      "image": {
+        "src": "/screens/board.webp",
+        "alt": "Taulu auki puhelussa TinyFloorissa: laatikko, nuoli, ellipsi, kynän viiva ja keltainen lappu, jossa lukee ”Ship Friday?”, sekä Ryan ja sinä sarakkeessa sen vieressä"
+      }
     },
     {
       "title": "Mitä siinä on",
@@ -3043,34 +3075,34 @@
         ],
         "rows": [
           [
-            "Kynät",
-            "Neljä väriä: musta, oranssi, vihreä ja sininen, ohuena ja paksuna viivana."
+            "Piirtäminen",
+            "Kynä, korostuskynä ja pyyhekumi. Piirtokynä tekee ohuempaa tai paksumpaa jälkeä sen mukaan, miten kovaa painat."
           ],
           [
-            "Pyyhekumi",
-            "Pyyhi osa piirroksesta aloittamatta alusta."
+            "Muodot",
+            "Suorakulmiot, ellipsit, nuolet ja viivat, täytöllä tai ilman."
           ],
           [
-            "Tyhjennä",
-            "Pyyhi koko taulu, kun olette valmiita."
+            "Teksti ja laput",
+            "Kirjoita mihin tahansa taululla tai lisää lappu."
+          ],
+          [
+            "Värit",
+            "Kahdeksan väriä ja neljä kokoa."
+          ],
+          [
+            "Järjestäminen",
+            "Valitse kohteita siirtääksesi, monistaaksesi tai poistaaksesi ne, ja tuo ne eteen tai vie taakse. Kumoa ja tee uudelleen."
+          ],
+          [
+            "Tilaa työskennellä",
+            "Lähennä tai loitonna 10 %:sta 800 %:iin, tai näytä kaikki kerralla."
           ],
           [
             "Livenä",
-            "Kaikki taulun äärellä näkevät jokaisen vedon sitä piirrettäessä."
-          ],
-          [
-            "Säilyy",
-            "Piirretty jää seuraavaan kertaan. Kun taulu on hyvin täynnä, vanhimmat vedot väistyvät uusien tieltä."
-          ],
-          [
-            "Yksi taulu",
-            "Yksi taulu toimistoa kohden, kaikille yhteinen."
+            "Kaikki näkevät jokaisen vedon sitä piirrettäessä sekä muiden osoittimet ja nimet. Samalla taululla voi olla jopa 50 ihmistä."
           ]
         ]
-      },
-      "image": {
-        "src": "/screens/whiteboard.webp",
-        "alt": "TinyFloorin valkotaulu neuvotteluhuoneessa: kolme nuolin yhdistettyä vaihetta, kaksi kuitattu, muistiinpanoja ja nouseva kaavio"
       }
     },
     {
@@ -3078,19 +3110,23 @@
       "items": [
         {
           "title": "Selittämiseen puhuessa",
-          "body": "Laatikko, kaksi nuolta ja tietokanta riittävät usein tekemään suunnitelman selväksi puhelun aikana."
+          "body": "Laatikko, kaksi nuolta ja tietokanta riittävät usein tekemään suunnitelmasta selkeän. Avaa kokouksen taulu ja piirrä samalla kun selität."
         },
         {
           "title": "Suunnitteluun seinällä",
-          "body": "Viikon prioriteetit, julkaisun tarkistuslista tai tukivuorot kaikkien nähtävillä."
+          "body": "Viikon prioriteetit, julkaisun tarkistuslista tai tukivuorot toimiston taululla kaikkien nähtävillä."
         },
         {
-          "title": "Käyttöliittymän luonnosteluun",
+          "title": "Käyttöliittymän luonnostelu",
           "body": "Karkea asettelu ennen kuin kukaan avaa suunnittelutyökalua, jotta keskustellaan ideasta eikä pikseleistä."
         },
         {
-          "title": "Viestiin aamuksi",
-          "body": "Kysymys, piirros tai äänestys sille, joka tulee ensimmäisenä."
+          "title": "Nopea retro",
+          "body": "Lappuja sille, mikä meni hyvin ja mikä ei, siirrettynä ryhmiin puhuessanne. [Retrospektiivi-ideoistamme](/guides/retrospective-ideas) löydät kokeiltavia malleja."
+        },
+        {
+          "title": "Lappu aamuksi",
+          "body": "Kysymys, piirros tai äänestys jätettynä toimiston taululle sille, joka tulee ensimmäisenä."
         }
       ]
     },
@@ -3099,18 +3135,18 @@
       "items": [
         {
           "title": "Puhu piirtäessäsi",
-          "body": "Aloita ensin puhelu tai [kokous](/virtual-meeting-room). Selitetty luonnos voittaa täydellisen kaavion hiljaisuudessa."
+          "body": "Avaa taulu puhelusta tai kokouksesta, jotta ihmiset pysyvät sen vieressä. Selitetty luonnos voittaa täydellisen kaavion hiljaisuudessa."
         },
         {
           "title": "Jokaiselle oma väri",
-          "body": "Neljällä värillä pienessä ryhmässä jokaisella voi olla omansa, jolloin näkyy, kuka ehdotti mitä."
+          "body": "Kahdeksalla värillä jokaisella kokouksessa voi olla omansa, jolloin näkyy selvästi, kuka ehdotti mitä."
         },
         {
-          "title": "Ota kuvakaappaus tärkeästä",
-          "body": "Ennen tyhjentämistä tallenna se, mitä tarvitset, ja kirjaa päätös [tiimin chattiin](/team-chat)."
+          "title": "Ota talteen tärkeä",
+          "body": "Kokouksen taulu katoaa, kun kokous päättyy. Ennen kuin lähdet, ota kuvakaappaus kaikesta tarvitsemastasi ja kirjaa päätös [tiimin chattiin](/team-chat)."
         },
         {
-          "title": "Isot kaaviot muualle",
+          "title": "Pidä isot kaaviot muualla",
           "body": "Arkkitehtuurit, käyttäjäpolut ja kuukausia elävät tiekartat kuuluvat suunnittelu- tai kaaviotyökaluunne."
         }
       ]
@@ -3118,7 +3154,7 @@
     {
       "title": "Mitä se ei tee",
       "body": [
-        "Se on taulu kynällä ja pyyhekumilla. Siinä ei ole tekstityökalua, muotoja tai lappuja, kuvia, kumoamista, malleja eikä vientiä, ja toimistossa on yksi taulu. Työpajoihin, [lappuretrospektiiveihin](/guides/retrospective-ideas) tai yksityiskohtaisiin kaavioihin Miro, FigJam tai Excalidraw tekevät paljon enemmän. TinyFloorin taulu on nopeaa luonnosta varten puhuessa."
+        "Siinä ei ole kuvia, malleja, kommentteja eikä vientiä, eikä vähintään kolmen hengen ryhmäpuhelulla ole omaa tauluaan: aloita sitä varten kokous. Työpajoihin, joissa käytetään malleja, tai kuukausia eläviin kaavioihin Miro, FigJam tai Excalidraw tekevät paljon enemmän. TinyFloorin taulut on tarkoitettu asioiden selvittämiseen puhuessa."
       ]
     }
   ],

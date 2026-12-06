@@ -890,25 +890,25 @@
       },
       "whiteboard": {
         "label": "Online whiteboard",
-        "line": "A shared board on the wall",
+        "line": "Boards for the office, meetings and calls",
         "meta": {
           "title": "Online Whiteboard in Your Team's Virtual Office",
-          "description": "A shared whiteboard on the wall of your virtual office, for the sketch that explains it. It stays there when people come back."
+          "description": "Shared online whiteboards in your virtual office: one on the office wall, one in every meeting and one in any call, with the call beside the board."
         },
-        "title": "An <em>online whiteboard</em> on the office wall.",
-        "subtitle": "Walk up to the whiteboard and draw. Everyone in the office sees the same board, and what's on it stays for next time.",
+        "title": "An <em>online whiteboard</em> wherever you're talking.",
+        "subtitle": "Walk up to the board on the office wall, or open one in a meeting or a call. Draw, write and add notes together, with the people you're talking to beside the board.",
         "faq": [
           {
             "q": "Is the whiteboard shared with the whole office?",
-            "a": "Yes. Everyone in the office sees the same board."
+            "a": "The office board is: every board on the office walls opens the same one, and what's on it stays as long as the office does. A meeting has its own board, and so does a call between two people."
           },
           {
-            "q": "Can we rub things out?",
-            "a": "Yes. Use the eraser, or clear the whole board when you are done."
+            "q": "What can we draw on it?",
+            "a": "Pen and highlighter, rectangles, ellipses, arrows, lines, text and sticky notes, in eight colours and four sizes. There's an eraser, and undo and redo."
           },
           {
             "q": "Does it replace Miro or FigJam?",
-            "a": "No. It's for quick sketches while you talk. Keep your design tools for bigger work."
+            "a": "No. It's for working something out while you talk. Keep your design tools for workshops with templates and diagrams that live for months."
           },
           {
             "q": "Is it on every plan?",

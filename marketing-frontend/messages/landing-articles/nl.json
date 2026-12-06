@@ -3029,10 +3029,42 @@
   ],
   "whiteboard": [
     {
-      "title": "Een whiteboard aan de muur, niet in een ander tabblad",
+      "title": "Een whiteboard waar je al praat",
       "body": [
-        "De meeste online whiteboards zijn een aparte app: bord aanmaken, link delen, wachten tot mensen het openen. In TinyFloor hangt het bord aan de [kantoor](/virtual-office)muur. Loop erheen en teken, en iedereen die kijkt, ziet je lijnen terwijl je ze zet."
+        "De meeste online whiteboards zijn een aparte app: bord aanmaken, link delen, wachten tot mensen het openen. In TinyFloor is het bord al waar het gesprek is. Loop naar een bord aan de [kantoor](/virtual-office)muur, of druk op Bord openen in een [meeting](/virtual-meeting-room) of gesprek, en iedereen die er is kan met je meetekenen. De mensen blijven in een kolom naast het bord staan, met de knoppen van het gesprek eronder."
       ]
+    },
+    {
+      "title": "Drie soorten borden",
+      "table": {
+        "head": [
+          "",
+          "Waar je het opent",
+          "Hoe lang het blijft staan"
+        ],
+        "rows": [
+          [
+            "Kantoorbord",
+            "Elk bord aan de kantoormuren: ze openen allemaal hetzelfde",
+            "Zolang het kantoor bestaat"
+          ],
+          [
+            "Meetingbord",
+            "Bord openen, in de meeting",
+            "Tot de meeting eindigt"
+          ],
+          [
+            "Gespreksbord",
+            "Bord openen, in een gesprek tussen twee personen",
+            "Voor je volgende gesprek met dezelfde persoon, totdat niemand het 90 dagen heeft geopend"
+          ]
+        ],
+        "note": "Wanneer iemand in je gesprek of meeting het bord opent, krijg je een kaart waarop staat dat diegene erop zit, met Meedoen en Niet nu."
+      },
+      "image": {
+        "src": "/screens/board.webp",
+        "alt": "Een geopend bord in een gesprek op TinyFloor: een rechthoek, een pijl, een ellips, een penlijn en een gele notitie met de tekst 'Ship Friday?', met Ryan en jou in een kolom ernaast"
+      }
     },
     {
       "title": "Wat erop zit",
@@ -3043,34 +3075,34 @@
         ],
         "rows": [
           [
-            "Stiften",
-            "Vier kleuren: zwart, oranje, groen en blauw, in een dunne en een dikke lijn."
+            "Tekenen",
+            "Een pen, een markeerstift en een gum. Een stylus tekent dunner of dikker naarmate je harder drukt."
           ],
           [
-            "Gum",
-            "Gum een deel van een tekening weg zonder opnieuw te beginnen."
+            "Vormen",
+            "Rechthoeken, ellipsen, pijlen en lijnen, met of zonder vulling."
           ],
           [
-            "Wissen",
-            "Veeg het hele bord schoon als je klaar bent."
+            "Tekst en notities",
+            "Typ overal op het bord, of voeg een notitie toe."
+          ],
+          [
+            "Kleuren",
+            "Acht kleuren en vier groottes."
+          ],
+          [
+            "Ordenen",
+            "Selecteer objecten om ze te verplaatsen, dupliceren of verwijderen, en breng ze naar de voorgrond of stuur ze naar de achtergrond. Met ongedaan maken en opnieuw."
+          ],
+          [
+            "Ruimte om te werken",
+            "Zoom van 10% tot 800%, of bekijk alles in één keer."
           ],
           [
             "Live",
-            "Iedereen bij het bord ziet elke lijn terwijl die getekend wordt."
-          ],
-          [
-            "Blijft staan",
-            "Wat getekend is, blijft voor de volgende keer. Als het bord heel vol is, maken de oudste lijnen plaats voor nieuwe."
-          ],
-          [
-            "Eén bord",
-            "Eén bord per kantoor, gedeeld door iedereen."
+            "Iedereen ziet elke lijn terwijl die getekend wordt, en elkaars aanwijzers met hun naam erbij. Er kunnen tot 50 mensen tegelijk op één bord."
           ]
         ]
-      },
-      "image": {
-        "src": "/screens/whiteboard.webp",
-        "alt": "Het whiteboard van TinyFloor in de vergaderruimte: drie geschetste stappen met pijlen, twee afgevinkt, notities en een stijgende grafiek"
       }
     },
     {
@@ -3078,19 +3110,23 @@
       "items": [
         {
           "title": "Uitleggen terwijl je praat",
-          "body": "Een blok, twee pijlen en een database zijn vaak genoeg om in een gesprek een ontwerp duidelijk te maken."
+          "body": "Een blok, twee pijlen en een database zijn vaak genoeg om een ontwerp duidelijk te maken. Open het bord van het gesprek en teken terwijl je het uitlegt."
         },
         {
           "title": "Plannen aan de muur",
-          "body": "De prioriteiten van de week, een releasechecklist of wie support heeft, zichtbaar voor iedereen."
+          "body": "De prioriteiten van de week, een releasechecklist of wie support heeft, achtergelaten op het kantoorbord zodat iedereen het ziet."
         },
         {
           "title": "Een interface schetsen",
           "body": "Een ruwe opzet voordat iemand een designtool opent, zodat mensen over het idee praten en niet over pixels."
         },
         {
+          "title": "Een snelle retro",
+          "body": "Notities voor wat er goed ging en wat niet, die je tijdens het praten in groepen sleept. Onze [retro-ideeën](/guides/retrospective-ideas) bieden formats om te proberen."
+        },
+        {
           "title": "Een briefje voor de ochtend",
-          "body": "Een vraag, een tekening of een poll voor wie als eerste binnenkomt."
+          "body": "Een vraag, een tekening of een poll, achtergelaten op het kantoorbord voor wie als eerste binnenkomt."
         }
       ]
     },
@@ -3099,15 +3135,15 @@
       "items": [
         {
           "title": "Praat terwijl je tekent",
-          "body": "Start eerst een gesprek of [meeting](/virtual-meeting-room). Een schets met uitleg wint van een perfect diagram in stilte."
+          "body": "Open het bord vanuit een gesprek of meeting, zodat de mensen er direct naast blijven staan. Een schets met uitleg wint van een perfect diagram in stilte."
         },
         {
-          "title": "Ieder een kleur",
-          "body": "Met vier kleuren kan in een kleine groep iedereen een eigen kleur hebben, zodat duidelijk is wie wat voorstelde."
+          "title": "Ieder een eigen kleur",
+          "body": "Met acht kleuren kan iedereen in een meeting een eigen kleur hebben, zodat duidelijk is wie wat voorstelde."
         },
         {
-          "title": "Maak een screenshot van wat telt",
-          "body": "Leg vast wat je nodig hebt voordat je het bord wist, en zet het besluit in de [teamchat](/team-chat)."
+          "title": "Bewaar wat telt",
+          "body": "Het bord van een meeting verdwijnt als de meeting eindigt. Maak voor je weggaat een screenshot van wat je nodig hebt en zet het besluit in de [teamchat](/team-chat)."
         },
         {
           "title": "Grote diagrammen elders",
@@ -3118,7 +3154,7 @@
     {
       "title": "Wat het niet doet",
       "body": [
-        "Het is een bord met stift en gum. Er is geen teksttool, geen vormen of plakbriefjes, geen afbeeldingen, geen ongedaan maken, geen sjablonen en geen export, en een kantoor heeft één bord. Voor workshops, [retro's](/guides/retrospective-ideas) met plakbriefjes of gedetailleerde diagrammen kunnen Miro, FigJam of Excalidraw veel meer. Het bord van TinyFloor is voor de snelle schets terwijl je praat."
+        "Er zijn geen afbeeldingen, sjablonen, opmerkingen of export, en een groepsgesprek met drie of meer personen heeft geen eigen bord: start daarvoor een meeting. Voor workshops met sjablonen, of diagrammen die maanden meegaan, kunnen Miro, FigJam of Excalidraw veel meer. De borden van TinyFloor zijn om iets uit te werken terwijl je praat."
       ]
     }
   ],

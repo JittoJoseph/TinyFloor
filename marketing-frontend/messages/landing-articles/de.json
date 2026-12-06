@@ -3029,10 +3029,42 @@
   ],
   "whiteboard": [
     {
-      "title": "Ein Whiteboard an der Wand, nicht in einem anderen Tab",
+      "title": "Ein Whiteboard direkt dort, wo ihr redet",
       "body": [
-        "Die meisten Online-Whiteboards sind eine eigene App: Board anlegen, Link teilen, warten, bis die Leute es öffnen. In TinyFloor hängt das Board an der [Bürowand](/virtual-office). Geh hin und zeichne, und alle, die hinschauen, sehen deine Striche, während du sie ziehst."
+        "Die meisten Online-Whiteboards sind eine eigene App: Board anlegen, Link teilen, warten, bis die Leute es öffnen. In TinyFloor ist das Board schon da, wo das Gespräch stattfindet. Geh zu einem Board an der Wand im [Büro](/virtual-office), oder drücke in einem [Meeting](/virtual-meeting-room) oder Call auf „Board öffnen“, und alle dort können direkt mitzeichnen. Die Leute bleiben in einer Spalte neben dem Board, mit den Tasten des Calls darunter."
       ]
+    },
+    {
+      "title": "Drei Arten von Boards",
+      "table": {
+        "head": [
+          "",
+          "Wo man es öffnet",
+          "Wie lange es bleibt"
+        ],
+        "rows": [
+          [
+            "Büro-Board",
+            "Jedes Board an den Bürowänden: Sie öffnen alle dasselbe",
+            "Solange es das Büro gibt"
+          ],
+          [
+            "Meeting-Board",
+            "Board öffnen, im Meeting",
+            "Bis das Meeting endet"
+          ],
+          [
+            "Call-Board",
+            "Board öffnen, in einem Call zwischen zwei Personen",
+            "Für deinen nächsten Call mit derselben Person, bis es 90 Tage lang niemand geöffnet hat"
+          ]
+        ],
+        "note": "Wenn jemand in deinem Call oder Meeting das Board öffnet, bekommst du eine Karte, dass sie darauf sind, mit „Beitreten“ und „Nicht jetzt“."
+      },
+      "image": {
+        "src": "/screens/board.webp",
+        "alt": "Ein geöffnetes Board in einem Call auf TinyFloor: ein Kasten, ein Pfeil, eine Ellipse, ein Strich mit dem Stift und eine gelbe Notiz mit „Ship Friday?“, daneben Ryan und du in einer Spalte"
+      }
     },
     {
       "title": "Was drauf ist",
@@ -3043,34 +3075,34 @@
         ],
         "rows": [
           [
-            "Stifte",
-            "Vier Farben: Schwarz, Orange, Grün und Blau, in einer feinen und einer dicken Stärke."
+            "Zeichnen",
+            "Ein Stift, ein Textmarker und ein Radierer. Ein Eingabestift zeichnet dünner oder dicker, je nachdem wie fest du aufdrückst."
           ],
           [
-            "Radierer",
-            "Radiere einen Teil der Zeichnung weg, ohne neu anzufangen."
+            "Formen",
+            "Rechtecke, Ellipsen, Pfeile und Linien, mit oder ohne Füllung."
           ],
           [
-            "Löschen",
-            "Wisch das ganze Board, wenn ihr fertig seid."
+            "Text und Notizen",
+            "Schreibe überall auf dem Board oder füge eine Notiz hinzu."
+          ],
+          [
+            "Farben",
+            "Acht Farben und vier Stärken."
+          ],
+          [
+            "Anordnen",
+            "Wähle Elemente aus, um sie zu verschieben, zu duplizieren oder zu löschen, und bring sie nach vorne oder nach hinten. Rückgängig und Wiederholen."
+          ],
+          [
+            "Platz zum Arbeiten",
+            "Zoome von 10 % bis 800 % oder lass dir alles auf einmal anzeigen."
           ],
           [
             "Live",
-            "Alle am Board sehen jeden Strich, während er gezeichnet wird."
-          ],
-          [
-            "Bleibt",
-            "Was gezeichnet ist, bleibt fürs nächste Mal. Wenn das Board sehr voll ist, machen die ältesten Striche Platz für neue."
-          ],
-          [
-            "Ein Board",
-            "Ein Board pro Büro, für alle darin."
+            "Alle sehen jeden Strich, während er gezeichnet wird, und die Zeiger der anderen mit ihren Namen. Bis zu 50 Personen können auf einem Board sein."
           ]
         ]
-      },
-      "image": {
-        "src": "/screens/whiteboard.webp",
-        "alt": "Das Whiteboard von TinyFloor im Besprechungsraum: drei skizzierte Schritte mit Pfeilen, zwei abgehakt, dazu Notizen und ein steigendes Diagramm"
       }
     },
     {
@@ -3078,19 +3110,23 @@
       "items": [
         {
           "title": "Erklären, während man redet",
-          "body": "Ein Kasten, zwei Pfeile und eine Datenbank reichen oft, um in einem Call einen Entwurf klarzumachen."
+          "body": "Ein Kasten, zwei Pfeile und eine Datenbank reichen oft, um einen Entwurf klarzumachen. Öffne das Board des Calls und zeichne, während du erklärst."
         },
         {
           "title": "Planen an der Wand",
-          "body": "Die Prioritäten der Woche, eine Release-Checkliste oder wer Support hat, für alle sichtbar."
+          "body": "Die Prioritäten der Woche, eine Release-Checkliste oder wer Support hat, auf dem Büro-Board für alle sichtbar hinterlassen."
         },
         {
           "title": "Eine Oberfläche skizzieren",
           "body": "Ein grobes Layout, bevor jemand ein Designtool öffnet, damit über die Idee diskutiert wird, nicht über Pixel."
         },
         {
+          "title": "Eine schnelle Retro",
+          "body": "Notizen für das, was gut lief und was nicht, beim Reden in Gruppen verschoben. Unsere [Ideen für Retrospektiven](/guides/retrospective-ideas) bieten Formate zum Ausprobieren."
+        },
+        {
           "title": "Eine Notiz für den Morgen",
-          "body": "Eine Frage, eine Zeichnung oder eine Umfrage für die Person, die zuerst kommt."
+          "body": "Eine Frage, eine Zeichnung oder eine Umfrage auf dem Büro-Board hinterlassen, für die Person, die zuerst kommt."
         }
       ]
     },
@@ -3099,18 +3135,18 @@
       "items": [
         {
           "title": "Beim Zeichnen reden",
-          "body": "Starte zuerst einen Call oder ein [Meeting](/virtual-meeting-room). Eine Skizze mit Erklärung schlägt ein perfektes Diagramm in Stille."
+          "body": "Öffne das Board aus einem Call oder Meeting heraus, damit die Leute daneben bleiben. Eine Skizze mit Erklärung schlägt ein perfektes Diagramm in Stille."
         },
         {
           "title": "Jede Person eine Farbe",
-          "body": "Mit vier Farben kann in einer kleinen Gruppe jede Person ihre eigene haben, so ist klar, wer was vorgeschlagen hat."
+          "body": "Mit acht Farben kann im Meeting jede Person ihre eigene haben, so ist klar, wer was vorgeschlagen hat."
         },
         {
-          "title": "Wichtiges per Screenshot sichern",
-          "body": "Bevor ihr das Board löscht, haltet fest, was ihr braucht, und schreibt die Entscheidung in den [Team-Chat](/team-chat)."
+          "title": "Wichtiges festhalten",
+          "body": "Das Board eines Meetings verschwindet, wenn das Meeting endet. Macht einen Screenshot von allem, was ihr noch braucht, bevor ihr geht, und schreibt die Entscheidung in den [Team-Chat](/team-chat)."
         },
         {
-          "title": "Große Diagramme woanders",
+          "title": "Große Diagramme gehören woandershin",
           "body": "Architektur, User Flows und Roadmaps, die monatelang leben, gehören in euer Design- oder Diagrammtool."
         }
       ]
@@ -3118,7 +3154,7 @@
     {
       "title": "Was es nicht kann",
       "body": [
-        "Es ist ein Board mit Stift und Radierer. Es gibt kein Textwerkzeug, keine Formen oder Haftnotizen, keine Bilder, kein Rückgängig, keine Vorlagen und keinen Export, und ein Büro hat ein Board statt vieler. Für Workshops, [Retros](/guides/retrospective-ideas) mit Haftnotizen oder detaillierte Diagramme können Miro, FigJam oder Excalidraw viel mehr. Das Board in TinyFloor ist für die schnelle Skizze beim Reden."
+        "Es gibt keine Bilder, Vorlagen, Kommentare oder Exporte, und ein Gruppen-Call ab drei Personen hat kein eigenes Board: Startet dafür ein Meeting. Für Workshops mit Vorlagen oder Diagramme, die monatelang überdauern, können Miro, FigJam oder Excalidraw viel mehr. Die Boards in TinyFloor sind dafür da, beim Reden schnell etwas auszuarbeiten."
       ]
     }
   ],

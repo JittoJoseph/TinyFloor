@@ -3029,10 +3029,42 @@
   ],
   "whiteboard": [
     {
-      "title": "Et whiteboard på væggen, ikke i en anden fane",
+      "title": "Et whiteboard der, hvor I allerede taler",
       "body": [
-        "De fleste online-whiteboards er en app for sig: opret et board, del et link, vent på, at folk åbner det. I TinyFloor hænger tavlen på [kontorets](/virtual-office) væg. Gå hen og tegn, og alle, der kigger, ser dine streger, mens du tegner dem."
+        "De fleste online-whiteboards er en app for sig: opret en tavle, del et link, vent på, at folk åbner det. I TinyFloor er tavlen allerede der, hvor samtalen er. Gå hen til en tavle på [kontorets](/virtual-office) væg, eller tryk på Åbn en tavle i et [møde](/virtual-meeting-room) eller et opkald, og alle kan tegne på den sammen med dig. Personerne bliver stående i en kolonne ved siden af tavlen med opkaldets knapper under sig."
       ]
+    },
+    {
+      "title": "Tre slags tavler",
+      "table": {
+        "head": [
+          "",
+          "Hvor du åbner den",
+          "Hvor længe den bliver"
+        ],
+        "rows": [
+          [
+            "Kontorets tavle",
+            "Enhver tavle på kontorets vægge: de åbner alle den samme",
+            "Så længe kontoret gør"
+          ],
+          [
+            "Mødets tavle",
+            "Åbn en tavle i mødet",
+            "Indtil mødet slutter"
+          ],
+          [
+            "Opkaldets tavle",
+            "Åbn en tavle i et opkald mellem to personer",
+            "Til dit næste opkald med den samme person, indtil ingen har åbnet den i 90 dage"
+          ]
+        ],
+        "note": "Når en i dit opkald eller møde åbner dets tavle, får du et kort, der fortæller, at de er på den, med Deltag og Ikke nu."
+      },
+      "image": {
+        "src": "/screens/board.webp",
+        "alt": "En åben tavle i et opkald på TinyFloor: en kasse, en pil, en ellipse, en pen-streg og en gul note, hvor der står Ship Friday?, med Ryan og dig i en kolonne ved siden af"
+      }
     },
     {
       "title": "Hvad der er på den",
@@ -3043,54 +3075,58 @@
         ],
         "rows": [
           [
-            "Penne",
-            "Fire farver: sort, orange, grøn og blå, i en tynd og en tyk streg."
+            "Tegning",
+            "En pen, en overstregningspen og et viskelæder. En stylus tegner tyndere eller tykkere, alt efter hvor hårdt du trykker."
           ],
           [
-            "Viskelæder",
-            "Visk en del af en tegning ud uden at starte forfra."
+            "Figurer",
+            "Rektangler, ellipser, pile og linjer, med eller uden fyld."
           ],
           [
-            "Ryd",
-            "Tør hele tavlen af, når I er færdige."
+            "Tekst og noter",
+            "Skriv hvor som helst på tavlen, eller tilføj en note."
+          ],
+          [
+            "Farver",
+            "Otte farver og fire størrelser."
+          ],
+          [
+            "Arrangering",
+            "Vælg ting for at flytte, duplikere eller slette dem, og placer dem forrest eller bagerst. Fortryd og gentag."
+          ],
+          [
+            "Plads til at arbejde",
+            "Zoom fra 10% til 800%, eller vis det hele på én gang."
           ],
           [
             "Live",
-            "Alle ved tavlen ser hver streg, mens den tegnes."
-          ],
-          [
-            "Bliver",
-            "Det tegnede bliver til næste gang. Når tavlen er meget fuld, giver de ældste streger plads til nye."
-          ],
-          [
-            "Én tavle",
-            "Én tavle pr. kontor, delt af alle."
+            "Alle ser hver streg, mens den tegnes, og hinandens markører med navne. Op til 50 personer kan være på én tavle."
           ]
         ]
-      },
-      "image": {
-        "src": "/screens/whiteboard.webp",
-        "alt": "TinyFloors whiteboard i mødelokalet: tre skitserede trin med pile, to krydset af, noter og en stigende graf"
       }
     },
     {
       "title": "Hvad den er god til",
       "items": [
         {
-          "title": "Forklare, mens man taler",
-          "body": "En kasse, to pile og en database er ofte nok til at gøre et design tydeligt i et opkald."
+          "title": "Forklare, mens du taler",
+          "body": "En kasse, to pile og en database er ofte nok til at gøre et design tydeligt. Åbn mødets tavle, og tegn det, mens du forklarer."
         },
         {
           "title": "Planlægge på væggen",
-          "body": "Ugens prioriteter, en release-tjekliste eller hvem der har support, synligt for alle."
+          "body": "Ugens prioriteter, en release-tjekliste eller hvem der har support, efterladt på kontorets tavle, så alle kan se det."
         },
         {
           "title": "Skitsere en brugerflade",
           "body": "Et groft layout, før nogen åbner et designværktøj, så folk diskuterer idéen og ikke pixels."
         },
         {
+          "title": "En hurtig retro",
+          "body": "Noter til hvad der gik godt, og hvad der ikke gjorde, flyttet i grupper, mens I taler. Vores [idéer til retrospektiver](/guides/retrospective-ideas) har formater, I kan prøve."
+        },
+        {
           "title": "En note til morgenen",
-          "body": "Et spørgsmål, en tegning eller en afstemning til den, der kommer først."
+          "body": "Et spørgsmål, en tegning eller en afstemning efterladt på kontorets tavle til den, der kommer først."
         }
       ]
     },
@@ -3099,18 +3135,18 @@
       "items": [
         {
           "title": "Tal, mens du tegner",
-          "body": "Start et opkald eller et [møde](/virtual-meeting-room) først. En skitse med forklaring slår et perfekt diagram i stilhed."
+          "body": "Åbn tavlen fra et opkald eller et møde, så folk bliver stående ved siden af den. En skitse med en forklaring slår et perfekt diagram i stilhed."
         },
         {
-          "title": "Én farve hver",
-          "body": "Med fire farver kan alle i en lille gruppe have deres egen, så det er tydeligt, hvem der foreslog hvad."
+          "title": "Vælg en farve hver",
+          "body": "Med otte farver kan alle i et møde have deres egen, så det er tydeligt, hvem der foreslog hvad."
         },
         {
-          "title": "Tag et skærmbillede af det vigtige",
-          "body": "Før I rydder tavlen, så gem det, I får brug for, og skriv beslutningen i [teamchatten](/team-chat)."
+          "title": "Gem det vigtige",
+          "body": "Mødets tavle forsvinder, når mødet slutter. Før du går, så tag et skærmbillede af det, du får brug for, og skriv beslutningen i [teamchatten](/team-chat)."
         },
         {
-          "title": "Store diagrammer et andet sted",
+          "title": "Behold de store diagrammer et andet sted",
           "body": "Arkitektur, brugerflows og roadmaps, der lever i måneder, hører hjemme i jeres design- eller diagramværktøj."
         }
       ]
@@ -3118,7 +3154,7 @@
     {
       "title": "Hvad den ikke gør",
       "body": [
-        "Det er en tavle med pen og viskelæder. Der er intet tekstværktøj, ingen figurer eller sedler, ingen billeder, ingen fortryd, ingen skabeloner og ingen eksport, og et kontor har én tavle. Til workshops, [retrospektiver](/guides/retrospective-ideas) med sedler eller detaljerede diagrammer kan Miro, FigJam eller Excalidraw langt mere. Tavlen i TinyFloor er til den hurtige skitse, mens I taler."
+        "Der er ingen billeder, skabeloner, kommentarer eller eksport, og et gruppeopkald med tre eller flere har ikke sin egen tavle: Start et møde til det. Til workshops med skabeloner eller diagrammer, der lever i måneder, kan Miro, FigJam eller Excalidraw langt mere. TinyFloors tavler er til at finde ud af noget, mens I taler."
       ]
     }
   ],

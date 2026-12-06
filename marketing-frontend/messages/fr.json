@@ -889,25 +889,25 @@
       },
       "whiteboard": {
         "label": "Tableau blanc en ligne",
-        "line": "Un tableau partagé au mur",
+        "line": "Des tableaux pour le bureau, les réunions et les appels",
         "meta": {
-          "title": "Tableau blanc en ligne dans le bureau virtuel de votre équipe",
-          "description": "Un tableau blanc partagé au mur de votre bureau virtuel, pour le croquis qui explique tout. Il reste là quand les gens reviennent."
+          "title": "Tableau blanc en ligne de votre bureau virtuel",
+          "description": "Tableaux blancs en ligne partagés dans votre bureau virtuel : au mur, en réunion ou en appel, avec vos interlocuteurs juste à côté du tableau."
         },
-        "title": "Un <em>tableau blanc en ligne</em> au mur du bureau.",
-        "subtitle": "Approchez-vous du tableau et dessinez. Tout le bureau voit le même tableau, et ce qui est dessus reste pour la prochaine fois.",
+        "title": "Un <em>tableau blanc en ligne</em> partout où vous parlez.",
+        "subtitle": "Approchez-vous du tableau au mur du bureau, ou ouvrez-en un en réunion ou en appel. Dessinez, écrivez et ajoutez des notes ensemble, avec vos interlocuteurs juste à côté du tableau.",
         "faq": [
           {
             "q": "Le tableau blanc est-il partagé avec tout le bureau ?",
-            "a": "Oui. Tout le bureau voit le même tableau."
+            "a": "Le tableau du bureau l'est : chaque tableau sur les murs du bureau ouvre le même, et ce qui s'y trouve reste tant que le bureau existe. Une réunion a son propre tableau, tout comme un appel entre deux personnes."
           },
           {
-            "q": "Peut-on effacer ?",
-            "a": "Oui. Utilisez la gomme, ou effacez tout le tableau quand vous avez fini."
+            "q": "Que peut-on y dessiner ?",
+            "a": "Stylo et surligneur, rectangles, ellipses, flèches, lignes, texte et notes, en huit couleurs et quatre tailles. Il y a une gomme, ainsi que les fonctions Annuler et Rétablir."
           },
           {
             "q": "Remplace-t-il Miro ou FigJam ?",
-            "a": "Non. Il sert aux croquis rapides pendant qu'on parle. Gardez vos outils de design pour le travail plus important."
+            "a": "Non. Il sert à réfléchir ensemble pendant qu'on parle. Gardez vos outils de design pour les ateliers avec modèles et les diagrammes qui durent des mois."
           },
           {
             "q": "Est-il dans chaque formule ?",

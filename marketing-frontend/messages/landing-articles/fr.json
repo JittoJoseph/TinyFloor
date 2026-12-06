@@ -3029,13 +3029,45 @@
   ],
   "whiteboard": [
     {
-      "title": "Un tableau blanc au mur, pas dans un autre onglet",
+      "title": "Un tableau blanc là où vous parlez déjà",
       "body": [
-        "La plupart des tableaux blancs en ligne sont une appli à part : créer un tableau, partager un lien, attendre que les gens l'ouvrent. Sur TinyFloor, le tableau est accroché au mur du [bureau](/virtual-office). Approchez-vous et dessinez : tous ceux qui regardent voient vos traits au moment où vous les tracez."
+        "La plupart des tableaux blancs en ligne sont une appli à part : créer un tableau, partager un lien, attendre que les gens l'ouvrent. Sur TinyFloor, le tableau est déjà là où se passe la conversation. Approchez-vous d'un tableau au mur du [bureau](/virtual-office), ou appuyez sur Ouvrir un tableau dans une [réunion](/virtual-meeting-room) ou un appel, et tout le monde peut dessiner avec vous. Les participants restent dans une colonne à côté du tableau, avec les touches de l'appel en dessous."
       ]
     },
     {
-      "title": "Ce qu'il propose",
+      "title": "Trois types de tableaux",
+      "table": {
+        "head": [
+          "",
+          "Où on l'ouvre",
+          "Combien de temps il reste"
+        ],
+        "rows": [
+          [
+            "Tableau du bureau",
+            "N'importe quel tableau sur les murs du bureau : ils ouvrent tous le même",
+            "Tant que le bureau existe"
+          ],
+          [
+            "Tableau de la réunion",
+            "Ouvrir un tableau, dans la réunion",
+            "Jusqu'à la fin de la réunion"
+          ],
+          [
+            "Tableau de l'appel",
+            "Ouvrir un tableau, dans un appel entre deux personnes",
+            "Pour votre prochain appel avec la même personne, tant que personne ne l'a ouvert depuis 90 jours"
+          ]
+        ],
+        "note": "Quand quelqu'un dans votre appel ou votre réunion ouvre son tableau, vous recevez une carte indiquant qu'il y est, avec Rejoindre et Pas maintenant."
+      },
+      "image": {
+        "src": "/screens/board.webp",
+        "alt": "Un tableau ouvert dans un appel sur TinyFloor : une boîte, une flèche, une ellipse, un trait de stylo et une note jaune indiquant « Ship Friday? », avec Ryan et vous dans une colonne à côté"
+      }
+    },
+    {
+      "title": "Ce qu'on y trouve",
       "table": {
         "head": [
           "",
@@ -3043,34 +3075,34 @@
         ],
         "rows": [
           [
-            "Feutres",
-            "Quatre couleurs : noir, orange, vert et bleu, en trait fin ou épais."
+            "Dessin",
+            "Un stylo, un surligneur et une gomme. Un stylet dessine plus ou moins épais selon la pression."
           ],
           [
-            "Gomme",
-            "Effacez une partie du dessin sans tout recommencer."
+            "Formes",
+            "Rectangles, ellipses, flèches et lignes, avec ou sans remplissage."
           ],
           [
-            "Effacer tout",
-            "Videz le tableau quand vous avez fini."
+            "Texte et notes",
+            "Écrivez n'importe où sur le tableau, ou ajoutez une note."
+          ],
+          [
+            "Couleurs",
+            "Huit couleurs et quatre tailles."
+          ],
+          [
+            "Organiser",
+            "Sélectionnez des éléments pour les déplacer, les dupliquer ou les supprimer, et mettez-les au premier plan ou à l'arrière-plan. Annuler et rétablir."
+          ],
+          [
+            "De la place pour travailler",
+            "Zoomez de 10 % à 800 %, ou affichez tout d'un coup."
           ],
           [
             "En direct",
-            "Tout le monde devant le tableau voit chaque trait au moment où il est tracé."
-          ],
-          [
-            "Conservé",
-            "Ce qui est dessiné reste pour la prochaine fois. Quand le tableau est très rempli, les traits les plus anciens laissent la place aux nouveaux."
-          ],
-          [
-            "Un seul tableau",
-            "Un tableau par bureau, partagé par tous."
+            "Tout le monde voit chaque trait au moment où il est tracé, et le curseur de chacun avec son nom. Jusqu'à 50 personnes peuvent être sur un même tableau."
           ]
         ]
-      },
-      "image": {
-        "src": "/screens/whiteboard.webp",
-        "alt": "Le tableau blanc de TinyFloor dans la salle de réunion : trois étapes dessinées avec des flèches, deux cochées, des notes et une courbe qui monte"
       }
     },
     {
@@ -3078,19 +3110,23 @@
       "items": [
         {
           "title": "Expliquer en parlant",
-          "body": "Une boîte, deux flèches et une base de données suffisent souvent à rendre une conception claire pendant un appel."
+          "body": "Une boîte, deux flèches et une base de données suffisent souvent à rendre une conception claire. Ouvrez le tableau de l'appel et dessinez tout en expliquant."
         },
         {
           "title": "Planifier au mur",
-          "body": "Les priorités de la semaine, une checklist de mise en production ou qui est au support, affichés pour tous."
+          "body": "Les priorités de la semaine, une checklist de mise en production ou qui est au support, laissés sur le tableau du bureau pour que tout le monde les voie."
         },
         {
           "title": "Esquisser une interface",
           "body": "Une maquette grossière avant que quiconque ouvre un outil de design, pour débattre de l'idée, pas des pixels."
         },
         {
+          "title": "Une rétro rapide",
+          "body": "Des notes pour ce qui s'est bien passé et ce qui ne s'est pas bien passé, à regrouper au fil de la discussion. Nos [idées de rétrospective](/guides/retrospective-ideas) proposent des formats à essayer."
+        },
+        {
           "title": "Un mot pour le matin",
-          "body": "Une question, un dessin ou un sondage laissé pour la première personne qui arrive."
+          "body": "Une question, un dessin ou un sondage laissé sur le tableau du bureau pour la première personne qui arrive."
         }
       ]
     },
@@ -3099,15 +3135,15 @@
       "items": [
         {
           "title": "Parler en dessinant",
-          "body": "Lancez d'abord un appel ou une [réunion](/virtual-meeting-room). Un croquis commenté vaut mieux qu'un schéma parfait en silence."
+          "body": "Ouvrez le tableau depuis un appel ou une réunion pour que les participants restent juste à côté. Un croquis commenté vaut mieux qu'un schéma parfait en silence."
         },
         {
           "title": "Une couleur chacun",
-          "body": "Avec quatre couleurs, chacun peut avoir la sienne dans un petit groupe : on voit qui a proposé quoi."
+          "body": "Avec huit couleurs, chacun peut avoir la sienne pendant la réunion : on voit clairement qui a proposé quoi."
         },
         {
-          "title": "Capturer ce qui compte",
-          "body": "Avant d'effacer, faites une capture de ce dont vous aurez besoin et notez la décision dans le [chat de l'équipe](/team-chat)."
+          "title": "Conserver ce qui compte",
+          "body": "Le tableau de la réunion disparaît quand la réunion prend fin. Avant de partir, faites une capture d'écran de ce dont vous aurez besoin et postez la décision dans le [chat de l'équipe](/team-chat)."
         },
         {
           "title": "Garder les grands schémas ailleurs",
@@ -3118,7 +3154,7 @@
     {
       "title": "Ce qu'il ne fait pas",
       "body": [
-        "C'est un tableau avec feutre et gomme. Il n'y a ni outil texte, ni formes ou post-it, ni images, ni annulation, ni modèles, ni export, et un bureau a un seul tableau. Pour les ateliers, les [rétros](/guides/retrospective-ideas) avec post-it ou les schémas détaillés, Miro, FigJam ou Excalidraw font bien plus. Le tableau de TinyFloor sert au croquis rapide pendant qu'on parle."
+        "Il n'y a ni images, ni modèles, ni commentaires, ni export, et un appel de groupe à trois personnes ou plus n'a pas de tableau propre : lancez une réunion pour cela. Pour les ateliers avec des modèles, ou les schémas qui vivent des mois, Miro, FigJam ou Excalidraw font bien plus. Les tableaux de TinyFloor servent à réfléchir ensemble pendant qu'on parle."
       ]
     }
   ],

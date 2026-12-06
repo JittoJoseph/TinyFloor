@@ -3029,10 +3029,42 @@
   ],
   "whiteboard": [
     {
-      "title": "En tavle på veggen, ikke i en annen fane",
+      "title": "En tavle der dere allerede snakker",
       "body": [
-        "De fleste nettbaserte tavler er en egen app: opprett en tavle, del en lenke, vent til folk åpner den. I TinyFloor henger tavla på [kontorveggen](/virtual-office). Gå bort og tegn, så ser alle som ser på strekene dine mens du tegner dem."
+        "De fleste nettbaserte tavler er en egen app: opprett en tavle, del en lenke, vent til folk åpner den. I TinyFloor er tavla allerede der samtalen er. Gå bort til en tavle på veggen på [kontoret](/virtual-office), eller trykk Åpne en tavle i et [møte](/virtual-meeting-room) eller en samtale, så kan alle som er der tegne på den sammen med deg. Folkene blir stående i en kolonne ved siden av tavla, med knappene for samtalen under seg."
       ]
+    },
+    {
+      "title": "Tre typer tavler",
+      "table": {
+        "head": [
+          "",
+          "Hvor du åpner den",
+          "Hvor lenge den blir stående"
+        ],
+        "rows": [
+          [
+            "Kontortavle",
+            "Hvilken som helst tavle på kontorveggene: alle åpner den samme",
+            "Så lenge kontoret finnes"
+          ],
+          [
+            "Møtetavle",
+            "Åpne en tavle, i møtet",
+            "Til møtet avsluttes"
+          ],
+          [
+            "Samtaletavle",
+            "Åpne en tavle, i en samtale mellom to personer",
+            "Til neste samtale med samme person, helt til ingen har åpnet den på 90 dager"
+          ]
+        ],
+        "note": "Når noen i samtalen eller møtet ditt åpner en tavle, får du et kort som sier at de er på den, med Bli med og Ikke nå."
+      },
+      "image": {
+        "src": "/screens/board.webp",
+        "alt": "En tavle åpen i en samtale på TinyFloor: en boks, en pil, en ellipse, en pennestrek og en gul lapp der det står «Ship Friday?», med Ryan og deg i en kolonne ved siden av"
+      }
     },
     {
       "title": "Hva som er der",
@@ -3043,34 +3075,34 @@
         ],
         "rows": [
           [
-            "Penner",
-            "Fire farger: svart, oransje, grønn og blå, i en tynn og en tykk strek."
+            "Tegning",
+            "En penn, en merkepenn og et viskelær. En digital penn tegner tynnere eller tykkere ettersom du trykker."
           ],
           [
-            "Viskelær",
-            "Visk ut en del av en tegning uten å starte på nytt."
+            "Figurer",
+            "Rektangler, ellipser, piler og linjer, med eller uten fyll."
           ],
           [
-            "Tøm",
-            "Tørk av hele tavla når dere er ferdige."
+            "Tekst og lapper",
+            "Skriv hvor som helst på tavlen, eller legg til en lapp."
+          ],
+          [
+            "Farger",
+            "Åtte farger og fire størrelser."
+          ],
+          [
+            "Ordne",
+            "Velg ting for å flytte, duplisere eller slette dem, og flytt dem helt frem eller helt bak. Angre og gjør om."
+          ],
+          [
+            "Plass til å jobbe",
+            "Zoom fra 10 % til 800 %, eller vis alt på én gang."
           ],
           [
             "Live",
-            "Alle ved tavla ser hver strek mens den tegnes."
-          ],
-          [
-            "Blir stående",
-            "Det som er tegnet, blir stående til neste gang. Når tavla er veldig full, gir de eldste strekene plass til nye."
-          ],
-          [
-            "Én tavle",
-            "Én tavle per kontor, delt av alle."
+            "Alle ser hver strek mens den tegnes, og hverandres pekere med navn. Opptil 50 personer kan være på én tavle."
           ]
         ]
-      },
-      "image": {
-        "src": "/screens/whiteboard.webp",
-        "alt": "TinyFloors whiteboard i møterommet: tre skisserte steg med piler, to krysset av, notater og en stigende graf"
       }
     },
     {
@@ -3078,19 +3110,23 @@
       "items": [
         {
           "title": "Forklare mens man snakker",
-          "body": "En boks, to piler og en database er ofte nok til å gjøre et design tydelig i en samtale."
+          "body": "En boks, to piler og en database er ofte alt som skal til for å gjøre et design tydelig. Åpne møtetavlen og tegn mens du forklarer."
         },
         {
           "title": "Planlegge på veggen",
-          "body": "Ukas prioriteringer, en sjekkliste før lansering eller hvem som har support, synlig for alle."
+          "body": "Ukas prioriteringer, en sjekkliste før lansering eller hvem som har support, stående på kontortavlen så alle kan se det."
         },
         {
           "title": "Skissere et grensesnitt",
           "body": "Et grovt oppsett før noen åpner et designverktøy, så folk diskuterer idéen og ikke pikslene."
         },
         {
+          "title": "En rask retro",
+          "body": "Lapper for hva som gikk bra og hva som ikke gjorde det, flyttet inn i grupper mens dere snakker. Våre [idéer til retrospektiver](/guides/retrospective-ideas) har formater dere kan prøve."
+        },
+        {
           "title": "En lapp til morgenen",
-          "body": "Et spørsmål, en tegning eller en avstemning til den som kommer først."
+          "body": "Et spørsmål, en tegning eller en avstemning stående på kontortavlen til den som kommer først."
         }
       ]
     },
@@ -3099,18 +3135,18 @@
       "items": [
         {
           "title": "Snakk mens du tegner",
-          "body": "Start en samtale eller et [møte](/virtual-meeting-room) først. En skisse med forklaring slår et perfekt diagram i stillhet."
+          "body": "Åpne tavlen fra en samtale eller et møte, så folk blir stående ved siden av den. En skisse med forklaring slår et perfekt diagram i stillhet."
         },
         {
-          "title": "Én farge hver",
-          "body": "Med fire farger kan alle i en liten gruppe ha sin egen, så det er tydelig hvem som foreslo hva."
+          "title": "Velg en farge hver",
+          "body": "Med åtte farger kan alle i et møte ha sin egen, så det er tydelig hvem som foreslo hva."
         },
         {
-          "title": "Ta skjermbilde av det viktige",
-          "body": "Før dere tømmer tavla, ta vare på det dere trenger, og skriv beslutningen i [teamchatten](/team-chat)."
+          "title": "Ta vare på det som er viktig",
+          "body": "Møtetavlen forsvinner når møtet avsluttes. Før du går, ta et skjermbilde av det du trenger, og skriv beslutningen i [teamchatten](/team-chat)."
         },
         {
-          "title": "Store diagrammer et annet sted",
+          "title": "Hold store diagrammer et annet sted",
           "body": "Arkitektur, brukerflyter og veikart som lever i måneder, hører hjemme i design- eller diagramverktøyet deres."
         }
       ]
@@ -3118,7 +3154,7 @@
     {
       "title": "Hva den ikke gjør",
       "body": [
-        "Det er en tavle med penn og viskelær. Det finnes ikke tekstverktøy, figurer eller lapper, bilder, angre, maler eller eksport, og et kontor har én tavle. Til workshops, [retrospektiver](/guides/retrospective-ideas) med lapper eller detaljerte diagrammer gjør Miro, FigJam eller Excalidraw mye mer. Tavla i TinyFloor er for den raske skissen mens dere snakker."
+        "Det finnes ikke bilder, maler, kommentarer eller eksport, og en gruppesamtale med tre eller flere har ingen egen tavle: start et møte for det. Til workshops med maler, eller diagrammer som lever i måneder, gjør Miro, FigJam eller Excalidraw mye mer. Tavlene i TinyFloor er til for å finne ut av ting mens dere snakker."
       ]
     }
   ],

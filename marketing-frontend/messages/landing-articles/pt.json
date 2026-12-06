@@ -3029,10 +3029,42 @@
   ],
   "whiteboard": [
     {
-      "title": "Um quadro branco na parede, não em outra aba",
+      "title": "Um quadro branco onde você já está conversando",
       "body": [
-        "A maioria dos quadros brancos online é um app separado: criar um quadro, compartilhar um link, esperar as pessoas abrirem. No TinyFloor o quadro fica pendurado na parede do [escritório](/virtual-office). Vá até ele e desenhe, e todo mundo que estiver olhando vê seus traços enquanto você desenha."
+        "A maioria dos quadros brancos online é um app separado: criar um quadro, compartilhar um link, esperar as pessoas abrirem. No TinyFloor, o quadro já está onde a conversa acontece. Vá até um quadro na parede do [escritório](/virtual-office), ou aperte Abrir um quadro em uma [reunião](/virtual-meeting-room) ou chamada, e todo mundo ali pode desenhar junto com você. As pessoas ficam em uma coluna ao lado do quadro, com os botões da chamada logo abaixo."
       ]
+    },
+    {
+      "title": "Três tipos de quadro",
+      "table": {
+        "head": [
+          "",
+          "Onde você abre",
+          "Quanto tempo ele fica"
+        ],
+        "rows": [
+          [
+            "Quadro do escritório",
+            "Qualquer quadro nas paredes do escritório: todos abrem o mesmo",
+            "Enquanto o escritório existir"
+          ],
+          [
+            "Quadro da reunião",
+            "Abrir um quadro, na reunião",
+            "Até a reunião terminar"
+          ],
+          [
+            "Quadro da chamada",
+            "Abrir um quadro, em uma chamada entre duas pessoas",
+            "Para a sua próxima chamada com a mesma pessoa, até que fique 90 dias sem ninguém abrir"
+          ]
+        ],
+        "note": "Quando alguém na sua chamada ou reunião abre o quadro, você recebe um card dizendo que a pessoa está nele, com Entrar e Agora não."
+      },
+      "image": {
+        "src": "/screens/board.webp",
+        "alt": "Um quadro aberto em uma chamada no TinyFloor: uma caixa, uma seta, uma elipse, um traço de caneta e uma nota amarela escrito 'Ship Friday?', com Ryan e você em uma coluna ao lado"
+      }
     },
     {
       "title": "O que tem",
@@ -3043,34 +3075,34 @@
         ],
         "rows": [
           [
-            "Canetas",
-            "Quatro cores: preto, laranja, verde e azul, em traço fino ou grosso."
+            "Desenho",
+            "Uma caneta, um marca-texto e uma borracha. A caneta stylus desenha mais fino ou mais grosso conforme você pressiona."
           ],
           [
-            "Borracha",
-            "Apague parte do desenho sem começar de novo."
+            "Formas",
+            "Retângulos, elipses, setas e linhas, com ou sem preenchimento."
           ],
           [
-            "Limpar",
-            "Limpe o quadro inteiro quando terminar."
+            "Texto e notas",
+            "Digite em qualquer lugar do quadro ou adicione uma nota."
+          ],
+          [
+            "Cores",
+            "Oito cores e quatro tamanhos."
+          ],
+          [
+            "Organizar",
+            "Selecione elementos para mover, duplicar ou apagar, e traga-os para a frente ou envie-os para trás. Desfazer e refazer."
+          ],
+          [
+            "Espaço para trabalhar",
+            "Zoom de 10% a 800%, ou mostre tudo de uma vez."
           ],
           [
             "Ao vivo",
-            "Todos diante do quadro veem cada traço enquanto ele é desenhado."
-          ],
-          [
-            "Fica guardado",
-            "O que foi desenhado fica para a próxima vez. Quando o quadro está muito cheio, os traços mais antigos dão lugar aos novos."
-          ],
-          [
-            "Um quadro",
-            "Um quadro por escritório, compartilhado por todos."
+            "Todos veem cada traço enquanto ele é desenhado, além dos cursores de cada um com seus nomes. Até 50 pessoas podem estar em um mesmo quadro."
           ]
         ]
-      },
-      "image": {
-        "src": "/screens/whiteboard.webp",
-        "alt": "O quadro branco do TinyFloor na sala de reuniões: três etapas desenhadas com setas, duas marcadas, anotações e um gráfico em alta"
       }
     },
     {
@@ -3078,19 +3110,23 @@
       "items": [
         {
           "title": "Explicar enquanto fala",
-          "body": "Uma caixa, duas setas e um banco de dados muitas vezes bastam para deixar um desenho de sistema claro numa chamada."
+          "body": "Uma caixa, duas setas e um banco de dados muitas vezes bastam para deixar um desenho claro. Abra o quadro da chamada e desenhe enquanto explica."
         },
         {
           "title": "Planejar na parede",
-          "body": "As prioridades da semana, um checklist de lançamento ou quem está no suporte, à vista de todos."
+          "body": "As prioridades da semana, um checklist de lançamento ou quem está no suporte, deixados no quadro do escritório à vista de todos."
         },
         {
           "title": "Rascunhar uma interface",
           "body": "Um layout rápido antes de alguém abrir uma ferramenta de design, para discutir a ideia, não os pixels."
         },
         {
+          "title": "Uma retro rápida",
+          "body": "Notas com o que deu certo e o que não deu, movidas em grupos enquanto vocês conversam. Nossas [ideias para retrospectivas](/guides/retrospective-ideas) trazem formatos para testar."
+        },
+        {
           "title": "Um recado para a manhã",
-          "body": "Uma pergunta, um desenho ou uma enquete para quem chegar primeiro."
+          "body": "Uma pergunta, um desenho ou uma enquete deixados no quadro do escritório para quem chegar primeiro."
         }
       ]
     },
@@ -3099,26 +3135,26 @@
       "items": [
         {
           "title": "Fale enquanto desenha",
-          "body": "Comece antes uma chamada ou uma [reunião](/virtual-meeting-room). Um rascunho explicado ganha de um diagrama perfeito em silêncio."
+          "body": "Abra o quadro a partir de uma chamada ou reunião, para que as pessoas fiquem ao lado dele. Um rascunho explicado ganha de um diagrama perfeito em silêncio."
         },
         {
           "title": "Uma cor para cada um",
-          "body": "Com quatro cores, num grupo pequeno cada pessoa pode ter a sua, e fica claro quem sugeriu o quê."
+          "body": "Com oito cores, cada pessoa na reunião pode ter a sua, e fica claro quem sugeriu o quê."
         },
         {
-          "title": "Faça captura do que importa",
-          "body": "Antes de limpar, capture o que vai precisar e registre a decisão no [chat da equipe](/team-chat)."
+          "title": "Guarde o que importa",
+          "body": "O quadro da reunião some quando ela termina. Antes de sair, tire um print do que vai precisar e registre a decisão no [chat da equipe](/team-chat)."
         },
         {
           "title": "Diagramas grandes ficam em outro lugar",
-          "body": "Arquitetura, fluxos de usuário e roadmaps que vivem por meses pertencem à sua ferramenta de design ou de diagramas."
+          "body": "Arquitetura, fluxos de usuário e roadmaps que duram meses pertencem à sua ferramenta de design ou de diagramas."
         }
       ]
     },
     {
       "title": "O que ele não faz",
       "body": [
-        "É um quadro de caneta e borracha. Não há ferramenta de texto, formas ou post-its, imagens, desfazer, modelos nem exportação, e um escritório tem um quadro só. Para workshops, [retrospectivas](/guides/retrospective-ideas) com post-its ou diagramas detalhados, Miro, FigJam ou Excalidraw fazem muito mais. O quadro do TinyFloor é para o rascunho rápido enquanto vocês conversam."
+        "Não há imagens, modelos, comentários nem exportação, e uma chamada em grupo de três ou mais pessoas não tem um quadro próprio: comece uma reunião para isso. Para workshops com modelos ou diagramas que duram meses, Miro, FigJam ou Excalidraw fazem muito mais. Os quadros do TinyFloor são para rascunhar algo enquanto vocês conversam."
       ]
     }
   ],

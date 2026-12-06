@@ -889,25 +889,25 @@
       },
       "whiteboard": {
         "label": "Quadro branco online",
-        "line": "Um quadro compartilhado na parede",
+        "line": "Quadros para o escritório, reuniões e chamadas",
         "meta": {
           "title": "Quadro branco online no escritório virtual da sua equipe",
-          "description": "Um quadro branco compartilhado na parede do seu escritório virtual, para o esboço que explica tudo. Ele continua lá quando as pessoas voltam."
+          "description": "Quadros brancos compartilhados no seu escritório virtual: um na parede, um nas reuniões e um nas chamadas, com a chamada ao lado do quadro."
         },
-        "title": "Um <em>quadro branco online</em> na parede do escritório.",
-        "subtitle": "Chegue perto do quadro e desenhe. Todo o escritório vê o mesmo quadro, e o que está nele fica para a próxima vez.",
+        "title": "Um <em>quadro branco online</em> onde quer que você esteja conversando.",
+        "subtitle": "Vá até o quadro na parede do escritório ou abra um em uma reunião ou chamada. Desenhem, escrevam e adicionem notas juntos, com as pessoas da conversa bem ao lado do quadro.",
         "faq": [
           {
             "q": "O quadro branco é compartilhado com o escritório todo?",
-            "a": "Sim. Todo o escritório vê o mesmo quadro."
+            "a": "O quadro do escritório sim: todos os quadros nas paredes do escritório abrem o mesmo, e o que está nele fica lá enquanto o escritório existir. Uma reunião tem seu próprio quadro, assim como uma chamada entre duas pessoas."
           },
           {
-            "q": "Dá para apagar?",
-            "a": "Sim. Use a borracha, ou limpe o quadro inteiro quando terminarem."
+            "q": "O que dá para desenhar nele?",
+            "a": "Caneta e marca-texto, retângulos, elipses, setas, linhas, texto e notas, em oito cores e quatro tamanhos. Tem borracha, desfazer e refazer."
           },
           {
             "q": "Ele substitui o Miro ou o FigJam?",
-            "a": "Não. É para esboços rápidos enquanto vocês conversam. Mantenha suas ferramentas de design para trabalhos maiores."
+            "a": "Não. É para rascunhar algo enquanto vocês conversam. Deixe as ferramentas de design para workshops com modelos e diagramas que duram meses."
           },
           {
             "q": "Está em todos os planos?",

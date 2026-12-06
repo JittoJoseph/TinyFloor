@@ -1,0 +1,168 @@
+{
+  "label": "Context switching",
+  "meta": {
+    "title": "Context Switching at Work: What It Costs a Remote Team",
+    "description": "What context switching costs, from studies of interrupted work and 10,000 programming sessions, where switches come from, and how remote teams cut them."
+  },
+  "coverAlt": "Three cream cards fanned out, the front one with a yellow dot, beside a yellow pencil, on a blurple background.",
+  "title": "What does <em>context switching</em> cost a remote team?",
+  "intro": "Context switching is moving your attention from one task to another before the first is done: from code to a chat message, from a document to a call, and back again. Each switch looks free. Research says it isn't, and that much of the cost lands after the switch, while you find your place again. Here is what the studies measured, where the switches come from on a remote team, and what teams do to have fewer of them without going silent. We make TinyFloor, a virtual office, so we're not neutral; we've kept to what the sources say.",
+  "takeaways": [
+    "People who were interrupted finished their work faster and just as well, but reported more stress, frustration, time pressure and effort.",
+    "In 10,000 recorded programming sessions, coding started again within a minute in only 10% of them.",
+    "Gloria Mark measured attention on one screen at two and a half minutes in her first studies, more than 20 years ago, and 47 seconds by 2020; she says about half of interruptions are self-interruptions.",
+    "Microsoft 365 data from 2025 shows an interruption every two minutes of core hours, and half of all meetings in the morning and afternoon hours many people focus best in.",
+    "What helps most is fewer, batched switches: set times for messages, meetings grouped together, focus time others can see, and asks people can answer later."
+  ],
+  "sections": [
+    {
+      "title": "What is context switching?",
+      "body": [
+        "The term comes from computing, where a processor saves the state of one task so it can run another and come back later. People do the same thing, but we save our state badly. When you leave a task half done, you leave behind what you were holding in your head: the variable you were tracing, the sentence you were about to write, the three things you'd already ruled out.",
+        "At work, a switch can be a different task, a different app or a different conversation. Answering a quick question is a switch. So is checking a notification and deciding it can wait."
+      ]
+    },
+    {
+      "title": "What does context switching cost?",
+      "body": [
+        "The cost isn't the interruption itself; it's what comes after. In [an experiment by Gloria Mark, Daniela Gudith and Ulrich Klocke](https://www.ics.uci.edu/~gmark/chi08-mark.pdf), people answering email were interrupted by questions from a supervisor. They finished faster, with no drop in quality, but reported more stress, higher frustration, time pressure and effort. People make up for interruptions by working harder, and it wears them down.",
+        "Getting back in takes time. [Chris Parnin and Spencer Rugaber analysed 10,000 recorded programming sessions of 85 programmers](https://sites.cc.gatech.edu/reverse/repository/resumptionstrategies.pdf): coding started within a minute of returning in only 10% of them, and in only 7% did programmers go straight to editing without first looking around the code to remember where they were. Many opened their task list or the list of compile errors along the way, as reminders of what they'd been doing.",
+        "And switching has become a habit. Gloria Mark, who has studied attention at work for two decades, [measured how long people stay on one screen before switching](https://www.universityofcalifornia.edu/news/how-sharpen-your-attention-and-meet-your-goals-2024): about two and a half minutes in her first studies, 47 seconds by 2020. She says recovering from an interruption can take almost half an hour."
+      ]
+    },
+    {
+      "title": "Where do the switches come from?",
+      "body": [
+        "Mostly from other people's messages and meetings. In [Microsoft's analysis of Microsoft 365 activity](https://www.microsoft.com/en-us/worklab/work-trend-index/breaking-down-infinite-workday) up to February 2025, the average worker received 153 Teams messages a weekday and 117 emails a day, and was interrupted by a meeting, an email or a chat every two minutes of core hours. Half of all meetings fell between 9 and 11 am and 1 and 3 pm, the hours when many people focus best.",
+        "But not only. Gloria Mark found that about half the time, we interrupt ourselves: to check email, look something up or deal with something we remembered. Turning off notifications helps with the first half; it does nothing for the second."
+      ]
+    },
+    {
+      "title": "Is it worse on a remote team?",
+      "body": [
+        "It can be. When [Microsoft studied the collaboration of 61,182 of its US employees](https://www.nature.com/articles/s41562-021-01196-4) in the first half of 2020, as the company went remote, communication shifted from live conversation to email and chat. Written threads don't arrive in one go; they trickle in all day, and each reply is a small invitation to switch.",
+        "The fix isn't to go dark. The same study found remote collaboration became more siloed, with fewer links between groups, and a team that never interrupts each other also stops asking questions. The goal is fewer, better-timed switches: talking when it's quicker than writing, and leaving people alone when they've said they're busy."
+      ]
+    },
+    {
+      "title": "Kinds of switches, and what helps",
+      "table": {
+        "head": [
+          "Switch",
+          "Example",
+          "What helps"
+        ],
+        "rows": [
+          [
+            "Messages",
+            "A chat ping every few minutes",
+            "Checking at set times; notifications only for mentions and direct messages"
+          ],
+          [
+            "Meetings",
+            "A call at 10:30 that splits the morning",
+            "Grouping meetings together; a day or half-day without them"
+          ],
+          [
+            "Being asked",
+            "\"Got a minute?\" mid-task",
+            "Statuses people trust; asks that can be answered later"
+          ],
+          [
+            "Yourself",
+            "Checking email while waiting for a build",
+            "Writing down where you are before switching; one tab for the task"
+          ]
+        ],
+        "note": "Most teams get furthest by agreeing on two things: when messages get answered, and what busy means."
+      }
+    },
+    {
+      "title": "How remote teams reduce context switching",
+      "items": [
+        {
+          "title": "Agree when messages get answered",
+          "body": "If the team expects answers within a couple of hours rather than minutes, people can check messages a few times a day instead of all the time. Urgent things get a call or a mention. Our guide to [async communication](/guides/async-communication) covers how teams set this up."
+        },
+        {
+          "title": "Group meetings together",
+          "body": "Two meetings back to back cost less focus than two meetings with an hour between them, because an hour between meetings is rarely enough to start something deep. Some companies go further: [Shopify keeps Wednesdays free of meetings](https://fortune.com/2023/01/03/shopify-cutting-meetings-worker-productivity/)."
+        },
+        {
+          "title": "Make focus time visible",
+          "body": "A busy status, or a note like \"Heads down until 3\", tells people before they ask. It only works if people set it themselves and the team respects it."
+        },
+        {
+          "title": "Ask instead of ringing",
+          "body": "A request to talk that can be declined or answered later lets the other person finish their thought first. Most quick questions can wait ten minutes. Our post on [ad hoc meetings](/blog/ad-hoc-meetings) covers when to call one and how to keep it short."
+        },
+        {
+          "title": "Leave yourself a note",
+          "body": "Before you switch, write one line about where you were and what's next. The programmers in the study spent their first minutes back rebuilding exactly that, from the code, the task list and the error list; a note gets you there faster."
+        },
+        {
+          "title": "Don't measure activity",
+          "body": "Online timers and green dots that turn yellow after five minutes push people to switch just to look busy. Judge the work, not the presence."
+        }
+      ]
+    }
+  ],
+  "fit": {
+    "title": "Where TinyFloor fits",
+    "body": "TinyFloor is a virtual office for focused remote teams. Everyone is on one floor while they work, and your name tag shows when you're busy, in a call or have left a note like \"Heads down until 3\", so people can see it before they walk over. Asking to talk sends a card with Talk and Not now; an ask nobody answered waits in your direct messages instead of ringing on. TinyFloor never marks you away because its tab is in the background. Pro is $29 a month for the whole team, and every new office starts with 14 days of Pro free."
+  },
+  "faq": [
+    {
+      "q": "What is context switching at work?",
+      "a": "Moving your attention from one task, app or conversation to another before finishing the first. Answering a chat message in the middle of writing code, or joining a call halfway through a document, are both context switches."
+    },
+    {
+      "q": "What is the cost of context switching?",
+      "a": "Time and strain. In an experiment, interrupted people finished as fast and as well but reported more stress, frustration, time pressure and effort. In 10,000 recorded programming sessions, coding resumed within a minute in only 10% of them."
+    },
+    {
+      "q": "Is context switching the same as multitasking?",
+      "a": "Close. Multitasking usually means trying to do two things at once; in practice, people switch rapidly between them, so most multitasking is context switching."
+    },
+    {
+      "q": "How long does it take to refocus after an interruption?",
+      "a": "It varies with the task. Researcher Gloria Mark says recovering from an interruption can take almost half an hour. Programmers in a study of 10,000 sessions started coding again within a minute only 10% of the time."
+    },
+    {
+      "q": "How do you reduce context switching on a remote team?",
+      "a": "Agree when messages need answering, check them at set times, group meetings together, make focus time visible with a status, ask to talk instead of ringing, and write a line about where you were before you switch."
+    }
+  ],
+  "sources": [
+    {
+      "title": "Mark, Gudith and Klocke, The Cost of Interrupted Work: More Speed and Stress, CHI 2008",
+      "url": "https://www.ics.uci.edu/~gmark/chi08-mark.pdf",
+      "note": "Interrupted people finished faster with no loss of quality, and reported more stress, frustration, time pressure and effort."
+    },
+    {
+      "title": "Parnin and Rugaber, Resumption Strategies for Interrupted Programming Tasks (2009)",
+      "url": "https://sites.cc.gatech.edu/reverse/repository/resumptionstrategies.pdf",
+      "note": "10,000 recorded sessions of 85 programmers: coding restarted within a minute in only 10%, and without first navigating the code in only 7%."
+    },
+    {
+      "title": "UC Newsroom, How to sharpen your attention and meet your goals in 2024 (interview with Gloria Mark)",
+      "url": "https://www.universityofcalifornia.edu/news/how-sharpen-your-attention-and-meet-your-goals-2024",
+      "note": "Attention on one screen: two and a half minutes in early studies, 47 seconds by 2020; half of interruptions are self-interruptions."
+    },
+    {
+      "title": "Microsoft WorkLab, Breaking down the infinite workday (Work Trend Index, June 2025)",
+      "url": "https://www.microsoft.com/en-us/worklab/work-trend-index/breaking-down-infinite-workday",
+      "note": "Microsoft 365 activity up to February 15, 2025: 153 Teams messages and 117 emails a day; an interruption every two minutes of core hours."
+    },
+    {
+      "title": "Yang et al., The effects of remote work on collaboration among information workers, Nature Human Behaviour (2021)",
+      "url": "https://www.nature.com/articles/s41562-021-01196-4",
+      "note": "61,182 US Microsoft employees, first half of 2020: more siloed collaboration and a shift from live to written communication."
+    },
+    {
+      "title": "Fortune, Shopify is axing all meetings involving more than two people (January 2023)",
+      "url": "https://fortune.com/2023/01/03/shopify-cutting-meetings-worker-productivity/",
+      "note": "Recurring meetings with more than two people cancelled; no meetings on Wednesdays."
+    }
+  ]
+}

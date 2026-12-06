@@ -3029,10 +3029,42 @@
   ],
   "whiteboard": [
     {
-      "title": "Una pizarra en la pared, no en otra pestaña",
+      "title": "Una pizarra donde ya estáis hablando",
       "body": [
-        "La mayoría de las pizarras online son una app aparte: crear un tablero, compartir un enlace, esperar a que la gente lo abra. En TinyFloor la pizarra cuelga de la pared de la [oficina](/virtual-office). Acércate y dibuja, y todos los que miran ven tus trazos mientras los haces."
+        "La mayoría de las pizarras online son una app aparte: crear un tablero, compartir un enlace, esperar a que la gente lo abra. En TinyFloor la pizarra ya está donde está la conversación. Acércate a una pizarra en la pared de la [oficina](/virtual-office), o pulsa Abrir una pizarra en una [reunión](/virtual-meeting-room) o una llamada, y todos los que estén allí podrán dibujar contigo. Las personas se quedan en una columna al lado de la pizarra, con los botones de la llamada debajo."
       ]
+    },
+    {
+      "title": "Tres tipos de pizarra",
+      "table": {
+        "head": [
+          "",
+          "Dónde se abre",
+          "Cuánto tiempo se queda"
+        ],
+        "rows": [
+          [
+            "Pizarra de la oficina",
+            "Cualquier pizarra en las paredes de la oficina: todas abren la misma",
+            "Mientras exista la oficina"
+          ],
+          [
+            "Pizarra de la reunión",
+            "Abrir una pizarra, en la reunión",
+            "Hasta que termine la reunión"
+          ],
+          [
+            "Pizarra de la llamada",
+            "Abrir una pizarra, en una llamada entre dos personas",
+            "Para tu próxima llamada con la misma persona, hasta que nadie la haya abierto en 90 días"
+          ]
+        ],
+        "note": "Cuando alguien en tu llamada o reunión abre su pizarra, te aparece una tarjeta que dice que está en ella, con Unirse y Ahora no."
+      },
+      "image": {
+        "src": "/screens/board.webp",
+        "alt": "Una pizarra abierta en una llamada en TinyFloor: una caja, una flecha, una elipse, un trazo de lápiz y una nota amarilla que dice «¿Lanzamos el viernes?», con Ryan y tú en una columna al lado"
+      }
     },
     {
       "title": "Qué tiene",
@@ -3043,34 +3075,34 @@
         ],
         "rows": [
           [
-            "Rotuladores",
-            "Cuatro colores: negro, naranja, verde y azul, en trazo fino o grueso."
+            "Dibujo",
+            "Un lápiz, un rotulador y un borrador. El lápiz digital dibuja más fino o más grueso según la presión."
           ],
           [
-            "Borrador",
-            "Borra parte del dibujo sin empezar de nuevo."
+            "Formas",
+            "Rectángulos, elipses, flechas y líneas, con o sin relleno."
           ],
           [
-            "Borrar todo",
-            "Limpia la pizarra entera cuando terminéis."
+            "Texto y notas",
+            "Escribe en cualquier parte de la pizarra o añade una nota."
+          ],
+          [
+            "Colores",
+            "Ocho colores y cuatro tamaños."
+          ],
+          [
+            "Organizar",
+            "Selecciona elementos para moverlos, duplicarlos o borrarlos, y traerlos al frente o enviarlos al fondo. Deshacer y rehacer."
+          ],
+          [
+            "Espacio para trabajar",
+            "Haz zoom del 10% al 800%, o muestra todo a la vez."
           ],
           [
             "En directo",
-            "Todos frente a la pizarra ven cada trazo mientras se dibuja."
-          ],
-          [
-            "Se guarda",
-            "Lo dibujado se queda para la próxima vez. Cuando la pizarra está muy llena, los trazos más antiguos dejan sitio a los nuevos."
-          ],
-          [
-            "Una pizarra",
-            "Una pizarra por oficina, compartida por todos."
+            "Todos ven cada trazo mientras se dibuja, y los punteros de los demás con sus nombres. Hasta 50 personas pueden estar en una pizarra."
           ]
         ]
-      },
-      "image": {
-        "src": "/screens/whiteboard.webp",
-        "alt": "La pizarra de TinyFloor en la sala de reuniones: tres pasos dibujados con flechas, dos marcados, notas y una gráfica que sube"
       }
     },
     {
@@ -3078,19 +3110,23 @@
       "items": [
         {
           "title": "Explicar mientras hablas",
-          "body": "Una caja, dos flechas y una base de datos suelen bastar para aclarar un diseño en una llamada."
+          "body": "Una caja, dos flechas y una base de datos suelen bastar para aclarar un diseño. Abre la pizarra de la reunión y dibuja mientras lo explicas."
         },
         {
           "title": "Planificar en la pared",
-          "body": "Las prioridades de la semana, una lista para el lanzamiento o quién está de soporte, a la vista de todos."
+          "body": "Las prioridades de la semana, una lista para el lanzamiento o quién está de soporte, en la pizarra de la oficina a la vista de todos."
         },
         {
           "title": "Bocetar una interfaz",
           "body": "Una maqueta rápida antes de que nadie abra una herramienta de diseño, para discutir la idea y no los píxeles."
         },
         {
+          "title": "Una retro rápida",
+          "body": "Notas para lo que ha ido bien y lo que no, agrupadas mientras habláis. Nuestras [ideas para retrospectivas](/guides/retrospective-ideas) tienen formatos que puedes probar."
+        },
+        {
           "title": "Una nota para la mañana",
-          "body": "Una pregunta, un dibujo o una encuesta para quien llegue primero."
+          "body": "Una pregunta, un dibujo o una encuesta en la pizarra de la oficina para quien llegue primero."
         }
       ]
     },
@@ -3099,26 +3135,26 @@
       "items": [
         {
           "title": "Habla mientras dibujas",
-          "body": "Empieza antes una llamada o una [reunión](/virtual-meeting-room). Un boceto explicado gana a un diagrama perfecto en silencio."
+          "body": "Abre la pizarra desde una llamada o una reunión para que la gente se quede al lado. Un boceto explicado gana a un diagrama perfecto en silencio."
         },
         {
           "title": "Un color para cada uno",
-          "body": "Con cuatro colores, en un grupo pequeño cada persona puede tener el suyo y se ve quién propuso qué."
+          "body": "Con ocho colores, en una reunión cada persona puede tener el suyo, así queda claro quién propuso qué."
         },
         {
-          "title": "Haz captura de lo importante",
-          "body": "Antes de borrar, captura lo que vayas a necesitar y apunta la decisión en el [chat del equipo](/team-chat)."
+          "title": "Guarda lo importante",
+          "body": "La pizarra de la reunión desaparece cuando esta termina. Antes de salir, haz una captura de lo que vayas a necesitar y apunta la decisión en el [chat del equipo](/team-chat)."
         },
         {
           "title": "Los diagramas grandes, en otro sitio",
-          "body": "Arquitectura, flujos de usuario y hojas de ruta que viven meses van en tu herramienta de diseño o de diagramas."
+          "body": "La arquitectura, los flujos de usuario y las hojas de ruta que duran meses van en tu herramienta de diseño o de diagramas."
         }
       ]
     },
     {
       "title": "Lo que no hace",
       "body": [
-        "Es una pizarra de rotulador y borrador. No hay herramienta de texto, ni formas o notas adhesivas, ni imágenes, ni deshacer, ni plantillas, ni exportación, y una oficina tiene una sola pizarra. Para talleres, [retrospectivas](/guides/retrospective-ideas) con notas adhesivas o diagramas detallados, Miro, FigJam o Excalidraw hacen mucho más. La pizarra de TinyFloor es para el boceto rápido mientras habláis."
+        "No hay imágenes, plantillas, comentarios ni exportación, y una llamada grupal de tres o más personas no tiene pizarra propia: empieza una reunión para eso. Para talleres con plantillas o diagramas que duran meses, Miro, FigJam o Excalidraw hacen mucho más. Las pizarras de TinyFloor son para resolver algo rápido mientras habláis."
       ]
     }
   ],

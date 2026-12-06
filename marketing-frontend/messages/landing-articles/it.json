@@ -3029,10 +3029,42 @@
   ],
   "whiteboard": [
     {
-      "title": "Una lavagna sul muro, non in un'altra scheda",
+      "title": "Una lavagna dove state già parlando",
       "body": [
-        "La maggior parte delle lavagne online è un'app a parte: crea una lavagna, condividi un link, aspetta che le persone la aprano. Su TinyFloor la lavagna è appesa al muro dell'[ufficio](/virtual-office). Avvicinati e disegna, e chi guarda vede i tuoi tratti mentre li fai."
+        "La maggior parte delle lavagne online è un'app a parte: crea una lavagna, condividi un link, aspetta che le persone la aprano. Su TinyFloor la lavagna è già dove si svolge la conversazione. Avvicinati a una lavagna sulla parete dell'[ufficio](/virtual-office), oppure premi Apri una lavagna in una [riunione](/virtual-meeting-room) o in una chiamata, e chiunque sia lì potrà disegnare con te. Le persone rimangono in una colonna accanto alla lavagna, con i tasti della chiamata sotto di loro."
       ]
+    },
+    {
+      "title": "Tre tipi di lavagna",
+      "table": {
+        "head": [
+          "",
+          "Dove la apri",
+          "Quanto tempo resta"
+        ],
+        "rows": [
+          [
+            "Lavagna dell’ufficio",
+            "Qualsiasi lavagna sulle pareti dell'ufficio: aprono tutte la stessa",
+            "Finché esiste l'ufficio"
+          ],
+          [
+            "Lavagna della riunione",
+            "Apri una lavagna, nella riunione",
+            "Fino alla fine della riunione"
+          ],
+          [
+            "Lavagna della chiamata",
+            "Apri una lavagna, in una chiamata tra due persone",
+            "Per la tua prossima chiamata con la stessa persona, finché nessuno la apre per 90 giorni"
+          ]
+        ],
+        "note": "Quando qualcuno nella tua chiamata o riunione apre la lavagna, ricevi una scheda che dice che è lì, con Partecipa e Non ora."
+      },
+      "image": {
+        "src": "/screens/board.webp",
+        "alt": "Una lavagna aperta in una chiamata su TinyFloor: un riquadro, una freccia, un'ellisse, un tratto di penna e una nota gialla con scritto \"Rilasciare venerdì?\", con Ryan e te in una colonna a fianco"
+      }
     },
     {
       "title": "Cosa c'è",
@@ -3043,34 +3075,34 @@
         ],
         "rows": [
           [
-            "Pennarelli",
-            "Quattro colori: nero, arancione, verde e blu, in tratto sottile o spesso."
+            "Disegno",
+            "Una penna, un evidenziatore e una gomma. Una penna digitale disegna con un tratto più sottile o spesso a seconda della pressione."
           ],
           [
-            "Gomma",
-            "Cancella una parte del disegno senza ricominciare."
+            "Forme",
+            "Rettangoli, ellissi, frecce e linee, con o senza riempimento."
           ],
           [
-            "Pulisci",
-            "Cancella tutta la lavagna quando avete finito."
+            "Testo e note",
+            "Scrivi in qualsiasi punto della lavagna o aggiungi una nota."
+          ],
+          [
+            "Colori",
+            "Otto colori e quattro dimensioni."
+          ],
+          [
+            "Disporre",
+            "Seleziona gli elementi per spostarli, duplicarli o eliminarli, e portali in primo piano o in secondo piano. Annulla e Ripeti."
+          ],
+          [
+            "Spazio per lavorare",
+            "Fai zoom dal 10% all'800%, o mostra tutto in una volta."
           ],
           [
             "In diretta",
-            "Chiunque sia alla lavagna vede ogni tratto mentre viene disegnato."
-          ],
-          [
-            "Resta",
-            "Ciò che è disegnato resta per la volta dopo. Quando la lavagna è molto piena, i tratti più vecchi lasciano spazio ai nuovi."
-          ],
-          [
-            "Una lavagna",
-            "Una lavagna per ufficio, condivisa da tutti."
+            "Tutti vedono ogni tratto mentre viene disegnato e i puntatori degli altri con i loro nomi. Fino a 50 persone possono stare sulla stessa lavagna."
           ]
         ]
-      },
-      "image": {
-        "src": "/screens/whiteboard.webp",
-        "alt": "La lavagna di TinyFloor nella sala riunioni: tre passaggi disegnati con frecce, due spuntati, appunti e un grafico in salita"
       }
     },
     {
@@ -3078,19 +3110,23 @@
       "items": [
         {
           "title": "Spiegare mentre parli",
-          "body": "Un riquadro, due frecce e un database spesso bastano a chiarire un progetto durante una chiamata."
+          "body": "Un riquadro, due frecce e un database spesso bastano a chiarire un progetto. Apri la lavagna della riunione e disegna mentre spieghi."
         },
         {
           "title": "Pianificare sul muro",
-          "body": "Le priorità della settimana, una checklist di rilascio o chi è di supporto, sotto gli occhi di tutti."
+          "body": "Le priorità della settimana, una checklist di rilascio o chi è di supporto, lasciati sulla lavagna dell’ufficio sotto gli occhi di tutti."
         },
         {
           "title": "Abbozzare un'interfaccia",
-          "body": "Un layout grezzo prima che qualcuno apra uno strumento di design, per discutere l'idea e non i pixel."
+          "body": "Un layout grezzo prima che qualcuno apra uno strumento di design, per discutere dell'idea e non dei pixel."
+        },
+        {
+          "title": "Una retro veloce",
+          "body": "Note adesive per cosa è andato bene e cosa no, da spostare in gruppi mentre parlate. Le nostre [idee per retrospettive](/guides/retrospective-ideas) offrono vari formati da provare."
         },
         {
           "title": "Una nota per il mattino",
-          "body": "Una domanda, un disegno o un sondaggio per chi arriva per primo."
+          "body": "Una domanda, un disegno o un sondaggio lasciati sulla lavagna dell’ufficio per chi arriva per primo."
         }
       ]
     },
@@ -3099,15 +3135,15 @@
       "items": [
         {
           "title": "Parla mentre disegni",
-          "body": "Avvia prima una chiamata o una [riunione](/virtual-meeting-room). Uno schizzo spiegato batte un diagramma perfetto in silenzio."
+          "body": "Apri la lavagna da una chiamata o da una riunione, così le persone restano lì accanto. Uno schizzo spiegato a voce batte un diagramma perfetto in silenzio."
         },
         {
           "title": "Un colore a testa",
-          "body": "Con quattro colori, in un piccolo gruppo ognuno può avere il suo, così si vede chi ha proposto cosa."
+          "body": "Con otto colori, in una riunione ognuno può avere il suo, così è chiaro chi ha proposto cosa."
         },
         {
-          "title": "Fai uno screenshot di ciò che conta",
-          "body": "Prima di pulire, cattura quello che ti servirà e scrivi la decisione nella [chat del team](/team-chat)."
+          "title": "Salva ciò che conta",
+          "body": "La lavagna della riunione scompare quando la riunione finisce. Prima di uscire, fai uno screenshot di ciò che ti servirà e scrivi la decisione nella [chat del team](/team-chat)."
         },
         {
           "title": "I diagrammi grandi altrove",
@@ -3118,7 +3154,7 @@
     {
       "title": "Cosa non fa",
       "body": [
-        "È una lavagna con pennarello e gomma. Non c'è uno strumento testo, né forme o post-it, né immagini, né annulla, né modelli, né esportazione, e un ufficio ha una sola lavagna. Per workshop, [retrospettive](/guides/retrospective-ideas) con post-it o diagrammi dettagliati, Miro, FigJam o Excalidraw fanno molto di più. La lavagna di TinyFloor è per lo schizzo veloce mentre parlate."
+        "Non ci sono immagini, modelli, commenti né esportazione, e una chiamata di gruppo con tre o più persone non ha una sua lavagna: avvia una riunione per questo. Per workshop con modelli, o diagrammi che durano mesi, Miro, FigJam o Excalidraw fanno molto di più. Le lavagne di TinyFloor servono a chiarire qualcosa mentre parlate."
       ]
     }
   ],

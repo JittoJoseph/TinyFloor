@@ -3029,10 +3029,42 @@
   ],
   "whiteboard": [
     {
-      "title": "En whiteboard på väggen, inte i en annan flik",
+      "title": "En whiteboard där ni redan pratar",
       "body": [
-        "De flesta whiteboards på nätet är en egen app: skapa en tavla, dela en länk, vänta tills folk öppnar den. I TinyFloor hänger tavlan på [kontorets](/virtual-office) vägg. Gå fram och rita, så ser alla som tittar dina streck medan du drar dem."
+        "De flesta whiteboards på nätet är en egen app: skapa en tavla, dela en länk, vänta tills folk öppnar den. I TinyFloor finns tavlan redan där samtalet är. Gå fram till en tavla på [kontorets](/virtual-office) vägg, eller tryck på Öppna en tavla i ett [möte](/virtual-meeting-room) eller samtal, så kan alla där rita tillsammans med dig. Personerna stannar i en kolumn bredvid tavlan, med samtalets knappar under sig."
       ]
+    },
+    {
+      "title": "Tre sorters tavlor",
+      "table": {
+        "head": [
+          "",
+          "Var du öppnar den",
+          "Hur länge den finns kvar"
+        ],
+        "rows": [
+          [
+            "Kontorets tavla",
+            "Vilken tavla som helst på kontorets väggar: alla öppnar samma",
+            "Så länge kontoret finns kvar"
+          ],
+          [
+            "Mötets tavla",
+            "Öppna en tavla, i mötet",
+            "Tills mötet är slut"
+          ],
+          [
+            "Samtalets tavla",
+            "Öppna en tavla, i ett samtal mellan två personer",
+            "Till nästa samtal med samma person, tills ingen har öppnat den på 90 dagar"
+          ]
+        ],
+        "note": "När någon i ditt samtal eller möte öppnar tavlan får du ett kort som visar att de är på den, med Gå med och Inte nu."
+      },
+      "image": {
+        "src": "/screens/board.webp",
+        "alt": "En öppen tavla i ett samtal på TinyFloor: en låda, en pil, en ellips, ett pennstreck och en gul lapp där det står ”Ship Friday?”, med Ryan och dig i en kolumn bredvid"
+      }
     },
     {
       "title": "Vad som finns",
@@ -3043,54 +3075,58 @@
         ],
         "rows": [
           [
-            "Pennor",
-            "Fyra färger: svart, orange, grönt och blått, i en tunn och en tjock storlek."
+            "Rita",
+            "En penna, en överstrykningspenna och ett suddgummi. En ritpenna ritar tunnare eller tjockare beroende på hur hårt du trycker."
           ],
           [
-            "Suddgummi",
-            "Sudda ut en del av en teckning utan att börja om."
+            "Former",
+            "Rektanglar, ellipser, pilar och linjer, med eller utan fyllning."
           ],
           [
-            "Rensa",
-            "Torka hela tavlan när ni är klara."
+            "Text och lappar",
+            "Skriv var som helst på tavlan, eller lägg till en lapp."
+          ],
+          [
+            "Färger",
+            "Åtta färger och fyra storlekar."
+          ],
+          [
+            "Ordna",
+            "Markera saker för att flytta, duplicera eller ta bort dem, och lägg dem längst fram eller placera dem längst bak. Ångra och gör om."
+          ],
+          [
+            "Plats att arbeta",
+            "Zooma från 10 % till 800 %, eller visa allt på en gång."
           ],
           [
             "Live",
-            "Alla vid tavlan ser varje streck medan det ritas."
-          ],
-          [
-            "Sparas",
-            "Det som ritats finns kvar till nästa gång. När tavlan är väldigt full gör de äldsta strecken plats för nya."
-          ],
-          [
-            "En tavla",
-            "En tavla per kontor, delad av alla."
+            "Alla ser varje streck medan det ritas, och varandras pekare med namn. Upp till 50 personer kan vara på samma tavla."
           ]
         ]
-      },
-      "image": {
-        "src": "/screens/whiteboard.webp",
-        "alt": "TinyFloors whiteboard i mötesrummet: tre skissade steg med pilar, två avbockade, anteckningar och ett stigande diagram"
       }
     },
     {
       "title": "Vad den är bra för",
       "items": [
         {
-          "title": "Förklara medan man pratar",
-          "body": "En låda, två pilar och en databas räcker ofta för att göra en design tydlig i ett samtal."
+          "title": "Förklara medan du pratar",
+          "body": "En låda, två pilar och en databas räcker ofta för att göra en design tydlig. Öppna samtalets tavla och rita medan du förklarar."
         },
         {
           "title": "Planera på väggen",
-          "body": "Veckans prioriteringar, en releasechecklista eller vem som har support, synligt för alla."
+          "body": "Veckans prioriteringar, en releasechecklista eller vem som har support, kvar på kontorets tavla så att alla kan se."
         },
         {
           "title": "Skissa ett gränssnitt",
           "body": "En grov layout innan någon öppnar ett designverktyg, så att folk diskuterar idén och inte pixlarna."
         },
         {
+          "title": "En snabb retro",
+          "body": "Lappar för vad som gick bra och vad som inte gjorde det, flyttade till grupper medan ni pratar. Våra [idéer för retrospektiv](/guides/retrospective-ideas) har format ni kan prova."
+        },
+        {
           "title": "En lapp till morgonen",
-          "body": "En fråga, en teckning eller en omröstning till den som kommer först."
+          "body": "En fråga, en teckning eller en omröstning kvar på kontorets tavla till den som kommer först."
         }
       ]
     },
@@ -3099,18 +3135,18 @@
       "items": [
         {
           "title": "Prata medan du ritar",
-          "body": "Starta ett samtal eller ett [möte](/virtual-meeting-room) först. En skiss med förklaring slår ett perfekt diagram i tystnad."
+          "body": "Öppna tavlan från ett samtal eller ett möte, så att personerna är kvar bredvid den. En skiss med förklaring slår ett perfekt diagram i tystnad."
         },
         {
-          "title": "En färg var",
-          "body": "Med fyra färger kan alla i en liten grupp ha sin egen, så det syns vem som föreslog vad."
+          "title": "Välj en färg var",
+          "body": "Med åtta färger kan alla i ett möte ha sin egen, så det syns vem som föreslog vad."
         },
         {
-          "title": "Ta en skärmdump av det viktiga",
-          "body": "Innan ni rensar, spara det ni behöver och skriv beslutet i [teamchatten](/team-chat)."
+          "title": "Spara det som är viktigt",
+          "body": "Mötets tavla försvinner när mötet avslutas. Innan du lämnar, ta en skärmdump av det du behöver och skriv beslutet i [teamchatten](/team-chat)."
         },
         {
-          "title": "Stora diagram någon annanstans",
+          "title": "Ha stora diagram någon annanstans",
           "body": "Arkitektur, användarflöden och färdplaner som lever i månader hör hemma i ert design- eller diagramverktyg."
         }
       ]
@@ -3118,7 +3154,7 @@
     {
       "title": "Vad den inte gör",
       "body": [
-        "Det är en tavla med penna och suddgummi. Det finns inget textverktyg, inga former eller lappar, inga bilder, inget ångra, inga mallar och ingen export, och ett kontor har en tavla. För workshops, [retrospektiver](/guides/retrospective-ideas) med lappar eller detaljerade diagram gör Miro, FigJam eller Excalidraw mycket mer. TinyFloors tavla är till för den snabba skissen medan ni pratar."
+        "Det finns inga bilder, mallar, kommentarer eller export, och ett gruppsamtal med tre eller fler har ingen egen tavla: starta ett möte för det. För workshops med mallar, eller diagram som lever i månader, gör Miro, FigJam eller Excalidraw mycket mer. TinyFloors tavlor är till för att reda ut saker medan ni pratar."
       ]
     }
   ],

@@ -81,7 +81,7 @@ export const LANDINGS: Landing[] = [
   { slug: "virtual-meeting-room", key: "meetingRoom", group: "features", updated: "2026-11-16" },
   { slug: "team-chat", key: "teamChat", group: "features", updated: "2026-11-16" },
   { slug: "team-presence", key: "presence", group: "features", updated: "2026-11-28" },
-  { slug: "online-whiteboard", key: "whiteboard", group: "features", updated: "2026-11-16" },
+  { slug: "online-whiteboard", key: "whiteboard", group: "features", updated: "2026-12-06" },
   { slug: "engineering-teams", key: "engineering", group: "teams" },
   { slug: "design-teams", key: "design", group: "teams" },
   { slug: "startups", key: "startups", group: "teams" },

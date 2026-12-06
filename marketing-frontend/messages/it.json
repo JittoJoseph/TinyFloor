@@ -889,25 +889,25 @@
       },
       "whiteboard": {
         "label": "Lavagna online",
-        "line": "Una lavagna condivisa sulla parete",
+        "line": "Lavagne per l'ufficio, le riunioni e le chiamate",
         "meta": {
           "title": "Lavagna online nell'ufficio virtuale del tuo team",
-          "description": "Una lavagna condivisa sulla parete del tuo ufficio virtuale, per lo schizzo che spiega tutto. Resta lì quando le persone tornano."
+          "description": "Lavagne online condivise nel tuo ufficio virtuale: una sulla parete, una in ogni riunione e una in ogni chiamata, con la chiamata accanto alla lavagna."
         },
-        "title": "Una <em>lavagna online</em> sulla parete dell'ufficio.",
-        "subtitle": "Avvicinati alla lavagna e disegna. Tutto l'ufficio vede la stessa lavagna, e quello che c'è sopra resta per la prossima volta.",
+        "title": "Una <em>lavagna online</em> ovunque stiate parlando.",
+        "subtitle": "Avvicinati alla lavagna sulla parete dell'ufficio, oppure aprine una in una riunione o in una chiamata. Disegnate, scrivete e aggiungete note insieme, con le persone con cui parlate accanto alla lavagna.",
         "faq": [
           {
             "q": "La lavagna è condivisa con tutto l'ufficio?",
-            "a": "Sì. Tutto l'ufficio vede la stessa lavagna."
+            "a": "La lavagna dell'ufficio sì: ogni lavagna sulle pareti dell'ufficio apre la stessa, e quello che c'è sopra resta finché esiste l'ufficio. Una riunione ha la sua lavagna, e così anche una chiamata tra due persone."
           },
           {
-            "q": "Possiamo cancellare?",
-            "a": "Sì. Usa la gomma, oppure cancella tutta la lavagna quando avete finito."
+            "q": "Cosa possiamo disegnare?",
+            "a": "Penna ed evidenziatore, rettangoli, ellissi, frecce, linee, testo e note, in otto colori e quattro dimensioni. Ci sono anche la gomma, l'annulla e il ripeti."
           },
           {
             "q": "Sostituisce Miro o FigJam?",
-            "a": "No. Serve per schizzi veloci mentre parlate. Tieni i tuoi strumenti di design per il lavoro più grande."
+            "a": "No. Serve per chiarire le idee mentre parlate. Tieni i tuoi strumenti di design per i workshop con modelli e diagrammi che durano mesi."
           },
           {
             "q": "È in ogni piano?",

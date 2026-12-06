@@ -889,25 +889,25 @@
       },
       "whiteboard": {
         "label": "Online whiteboard",
-        "line": "Een gedeeld bord aan de muur",
+        "line": "Borden voor het kantoor, meetings en gesprekken",
         "meta": {
           "title": "Online whiteboard in het virtuele kantoor van je team",
-          "description": "Een gedeeld whiteboard aan de muur van je virtuele kantoor, voor de schets die het uitlegt. Het blijft hangen als mensen terugkomen."
+          "description": "Gedeelde online whiteboards in je virtuele kantoor: aan de kantoormuur, in elke meeting en in elk gesprek, met de sprekers direct naast het bord."
         },
-        "title": "Een <em>online whiteboard</em> aan de kantoormuur.",
-        "subtitle": "Loop naar het whiteboard en teken. Iedereen in het kantoor ziet hetzelfde bord, en wat erop staat blijft voor de volgende keer.",
+        "title": "Een <em>online whiteboard</em> overal waar je praat.",
+        "subtitle": "Loop naar het bord aan de kantoormuur, of open er een in een meeting of gesprek. Teken, schrijf en plak samen notities, met de mensen met wie je praat direct naast het bord.",
         "faq": [
           {
             "q": "Wordt het whiteboard met het hele kantoor gedeeld?",
-            "a": "Ja. Iedereen in het kantoor ziet hetzelfde bord."
+            "a": "Het kantoorbord wel: elk bord aan de kantoormuren opent hetzelfde bord, en wat erop staat blijft bewaard zolang het kantoor bestaat. Een meeting heeft een eigen bord, net als een gesprek tussen twee mensen."
           },
           {
-            "q": "Kunnen we dingen uitgummen?",
-            "a": "Ja. Gebruik de gum, of wis het hele bord als je klaar bent."
+            "q": "Wat kunnen we erop tekenen?",
+            "a": "Pen en markeerstift, rechthoeken, ellipsen, pijlen, lijnen, tekst en notities, in acht kleuren en vier formaten. Er is een gum, en ongedaan maken en opnieuw."
           },
           {
             "q": "Vervangt het Miro of FigJam?",
-            "a": "Nee. Het is voor snelle schetsen tijdens het praten. Houd je designtools voor groter werk."
+            "a": "Nee. Het is om iets uit te werken terwijl je praat. Houd je designtools voor workshops met sjablonen en diagrammen die maanden meegaan."
           },
           {
             "q": "Zit het in elk abonnement?",

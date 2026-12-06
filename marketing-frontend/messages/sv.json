@@ -889,25 +889,25 @@
       },
       "whiteboard": {
         "label": "Online-whiteboard",
-        "line": "En delad tavla på väggen",
+        "line": "Tavlor för kontoret, möten och samtal",
         "meta": {
           "title": "Online-whiteboard i teamets virtuella kontor",
-          "description": "En delad whiteboard på väggen i ditt virtuella kontor, för skissen som förklarar det. Den finns kvar när folk kommer tillbaka."
+          "description": "Delade online-whiteboards i ditt virtuella kontor: en på kontorsväggen, en i varje möte och en i varje samtal, med samtalet bredvid tavlan."
         },
-        "title": "En <em>online-whiteboard</em> på kontorsväggen.",
-        "subtitle": "Gå fram till whiteboarden och rita. Alla på kontoret ser samma tavla, och det som står på den finns kvar till nästa gång.",
+        "title": "En <em>online-whiteboard</em> var du än pratar.",
+        "subtitle": "Gå fram till tavlan på kontorsväggen, eller öppna en i ett möte eller samtal. Rita, skriv och lägg till lappar tillsammans, med personerna du pratar med bredvid tavlan.",
         "faq": [
           {
             "q": "Delas whiteboarden med hela kontoret?",
-            "a": "Ja. Alla på kontoret ser samma tavla."
+            "a": "Kontorets tavla gör det: alla tavlor på kontorets väggar öppnar samma, och det som står på den finns kvar så länge kontoret finns. Ett möte har sin egen tavla, och likaså ett samtal mellan två personer."
           },
           {
-            "q": "Kan vi sudda ut saker?",
-            "a": "Ja. Använd suddet, eller rensa hela tavlan när ni är klara."
+            "q": "Vad kan vi rita på den?",
+            "a": "Penna och överstrykningspenna, rektanglar, ellipser, pilar, linjer, text och lappar, i åtta färger och fyra storlekar. Det finns suddgummi, samt ångra och gör om."
           },
           {
             "q": "Ersätter den Miro eller FigJam?",
-            "a": "Nej. Den är för snabba skisser medan ni pratar. Behåll era designverktyg för större arbete."
+            "a": "Nej. Den är till för att reda ut saker medan ni pratar. Behåll era designverktyg för workshops med mallar och diagram som lever i månader."
           },
           {
             "q": "Finns den i varje plan?",

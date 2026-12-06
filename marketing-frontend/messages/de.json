@@ -889,25 +889,25 @@
       },
       "whiteboard": {
         "label": "Online-Whiteboard",
-        "line": "Ein gemeinsames Board an der Wand",
+        "line": "Boards für Büro, Meetings und Calls",
         "meta": {
           "title": "Online-Whiteboard im virtuellen Büro deines Teams",
-          "description": "Ein gemeinsames Whiteboard an der Wand deines virtuellen Büros, für die Skizze, die alles erklärt. Es bleibt, wenn die Leute zurückkommen."
+          "description": "Gemeinsame Online-Whiteboards im virtuellen Büro: an der Bürowand, in jedem Meeting und in jedem Call – mit dem Call direkt neben dem Board."
         },
-        "title": "Ein <em>Online-Whiteboard</em> an der Bürowand.",
-        "subtitle": "Geh zum Whiteboard und zeichne. Alle im Büro sehen dasselbe Board, und was darauf ist, bleibt fürs nächste Mal.",
+        "title": "Ein <em>Online-Whiteboard</em>, wo immer ihr redet.",
+        "subtitle": "Geh zum Board an der Bürowand oder öffne eins im Meeting oder Call. Zeichnet, schreibt und nutzt Notizen zusammen, mit den Leuten, mit denen ihr redet, direkt neben dem Board.",
         "faq": [
           {
             "q": "Ist das Whiteboard mit dem ganzen Büro geteilt?",
-            "a": "Ja. Alle im Büro sehen dasselbe Board."
+            "a": "Das Büro-Board schon: Jedes Board an den Bürowänden öffnet dasselbe, und was darauf ist, bleibt, solange das Büro existiert. Ein Meeting hat sein eigenes Board, genau wie ein Call zwischen zwei Leuten."
           },
           {
-            "q": "Können wir etwas wegradieren?",
-            "a": "Ja. Nutze den Radierer, oder lösche das ganze Board, wenn ihr fertig seid."
+            "q": "Was können wir darauf zeichnen?",
+            "a": "Stift und Textmarker, Rechtecke, Ellipsen, Pfeile, Linien, Text und Notizen, in acht Farben und vier Größen. Dazu gibt es einen Radierer, Rückgängig und Wiederholen."
           },
           {
             "q": "Ersetzt es Miro oder FigJam?",
-            "a": "Nein. Es ist für schnelle Skizzen beim Reden. Für größere Arbeit bleibt ihr bei euren Design-Tools."
+            "a": "Nein. Es ist dafür da, beim Reden etwas auszuarbeiten. Behaltet eure Design-Tools für Workshops mit Vorlagen und Diagrammen, die monatelang leben."
           },
           {
             "q": "Gibt es das in jedem Plan?",

@@ -7,7 +7,7 @@ import { measure, plateLayer } from "./plates";
 const LONGEST_TAG = 16;
 
 /** The tag's type, in the floor's units (globals.css .plate). */
-const FONT = "500 11px Geist, ui-sans-serif, system-ui, sans-serif";
+const FONT = "500 10.5px Geist, ui-sans-serif, system-ui, sans-serif";
 
 /** "Maximilian Schwarzenegger-Hoffmann" as "Maximilian S.": a tag's job is telling people apart. */
 export function tagName(name: string): string {
@@ -19,8 +19,9 @@ export function tagName(name: string): string {
 }
 
 /**
- * The dark pill with a dot that labels things in the room: the tag over each
- * person's head, the meeting table's, the whiteboard's. It hangs from the
+ * The tag over each person's head: a dim rounded rectangle with a status dot
+ * and a short tail at whoever it names (the meeting table has its own sign,
+ * TableSign). It hangs from the
  * middle of its bottom edge, so it grows upward, away from the head, when it's
  * scaled. A person's tag steps out of the way where the floor is crowded,
  * shortens a long name while keeping the whole one for anyone asking, and can
@@ -68,7 +69,7 @@ export class SceneLabel {
   /** How wide it is, in the floor's units before scaling. */
   get width(): number {
     // Padding and the dot, or the note's chip in its place (globals.css .plate-tag), then the music's bars.
-    const lead = this.icon ? 30 : 28;
+    const lead = this.icon ? 27 : 25;
     const music = this.musicEl && !this.musicEl.hidden ? 13 : 0;
     return measure(this.name.textContent ?? "", FONT) + lead + music;
   }

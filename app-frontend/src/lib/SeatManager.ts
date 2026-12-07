@@ -7,7 +7,7 @@ import type { RoomSocket } from "./RoomSocket";
 import type { GoTo } from "./MovementManager";
 import type { ActionAt } from "./actions";
 import { meetingsState, peopleInMeetings, subscribeMeetings } from "./meetings";
-import { SceneLabel } from "./SceneLabel";
+import { TableSign } from "./TableSign";
 import { sceneText } from "./sceneText";
 import { pixelToTile } from "web-shared/lib/types";
 import { FLOOR, isDesk } from "shared-protocol/map";
@@ -33,8 +33,6 @@ const SEAT: Record<ChairSpec["direction"], { dx: number; dy: number; depth: numb
 const REACH = 56;
 /** How close a desk's plate shows: about the desk you're at or walking past. */
 const PLATE_REACH = 96;
-const HIGHLIGHT = 0xff4e00;
-const IDLE = 0x9ca3af;
 const SELF = "self";
 
 /** The meeting room's zone: its table carries a tag saying whether a meeting is on. */
@@ -65,7 +63,7 @@ export class SeatManager {
   private ring: Phaser.GameObjects.Graphics;
   private hoverRing: Phaser.GameObjects.Graphics;
   private hovered?: Seat;
-  private tag?: SceneLabel;
+  private tag?: TableSign;
   private hitAreas: Phaser.GameObjects.Zone[] = [];
   private nearest?: { seat: Seat; distance: number };
   private seated?: Seat;
@@ -105,7 +103,7 @@ export class SeatManager {
     // a tag in the middle of the meeting table, so anyone walking past can see
     // whether a meeting is on, and how many are in it
     if (table && this.seats.some((seat) => seat.zone === MEETING_ZONE)) {
-      this.tag = new SceneLabel(scene, table.x + table.width / 2, table.y + table.height / 2, "");
+      this.tag = new TableSign(scene, table.x + table.width / 2, table.y + table.height / 2);
       this.tag.container.setDepth(table.y + table.height + 1);
       this.showMeetings();
       this.unsubscribe = subscribeMeetings(() => this.showMeetings());
@@ -380,7 +378,7 @@ export class SeatManager {
     if (people === this.inMeetings) return;
     this.inMeetings = people;
     const label = sceneText().meeting;
-    this.tag?.setText(people ? `${label} · ${people}` : label).setDot(people ? HIGHLIGHT : IDLE);
+    this.tag?.set(people ? `${label} · ${people}` : label, people > 0);
   }
 
   /** Sits down here, and tells the room; `byYou` unless the floor sat you (arriving at your desk, a reconnect). */

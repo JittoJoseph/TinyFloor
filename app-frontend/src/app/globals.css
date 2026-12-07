@@ -47,22 +47,23 @@
 }
 
 /*
- * A name tag (SceneLabel): a dark rounded rectangle on the 4px grid, even
+ * A name tag (SceneLabel): a dim charcoal rounded rectangle, even
  * padding, with a short tail at whoever or whatever it names. It's lifted by
  * the tail's height, so the tail's tip sits where the tag hangs from. The
  * status dot leads; a note's icon takes the dot's place as a chip in the
  * status colour (data-chip), its corners the tag's less the padding round it.
  */
 .plate-tag {
-  height: 20px;
-  gap: 6px;
-  padding: 0 8px;
-  border-radius: 6px;
-  background: #1d1d20;
+  height: 18px;
+  gap: 5px;
+  padding: 0 7px;
+  border-radius: 5px;
+  background: #313137;
+  color: #e6e6ea;
   box-shadow:
-    0 1px 2px rgb(0 0 0 / 0.28),
-    0 2px 6px rgb(0 0 0 / 0.12);
-  font: 500 11px/1 Geist, ui-sans-serif, system-ui, sans-serif;
+    0 1px 2px rgb(0 0 0 / 0.22),
+    0 2px 5px rgb(0 0 0 / 0.08);
+  font: 500 10.5px/1 Geist, ui-sans-serif, system-ui, sans-serif;
   letter-spacing: 0;
   translate: 0 -3px;
 }
@@ -72,9 +73,9 @@
   position: absolute;
   left: 50%;
   bottom: -3px;
-  width: 7px;
-  height: 7px;
-  border-radius: 0 0 2px 0;
+  width: 6px;
+  height: 6px;
+  border-radius: 0 0 1.5px 0;
   background: inherit;
   transform: translateX(-50%) rotate(45deg);
 }
@@ -87,7 +88,7 @@
 .plate-tag[data-below]::after {
   top: -3px;
   bottom: auto;
-  border-radius: 2px 0 0 0;
+  border-radius: 1.5px 0 0 0;
 }
 
 .plate-tag[data-chip] {
@@ -97,6 +98,38 @@
 
 .plate-tag[data-chip] .plate-dot {
   display: none;
+}
+
+/*
+ * The meeting table's sign (TableSign): a light placard lying flat in the
+ * middle of the table, not a tag, so no tail and no status dot until a
+ * meeting is on, when a green dot leads and the count follows the word.
+ */
+.plate-sign {
+  height: 16px;
+  gap: 4px;
+  padding: 0 6px;
+  border-radius: 4px;
+  background: rgb(250 249 246 / 0.94);
+  color: #3b3a40;
+  box-shadow:
+    inset 0 0 0 0.5px rgb(0 0 0 / 0.1),
+    0 1px 0 rgb(0 0 0 / 0.16);
+  font: 500 9.5px/1 Geist, ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: 0;
+}
+
+.plate-sign-dot {
+  display: none;
+  width: 5px;
+  height: 5px;
+  flex: none;
+  border-radius: 50%;
+  background: #16a34a;
+}
+
+.plate-sign[data-live] .plate-sign-dot {
+  display: block;
 }
 
 .plate-dot {
@@ -111,9 +144,9 @@
   flex: none;
   align-items: center;
   justify-content: center;
-  width: 14px;
-  height: 14px;
-  border-radius: 3px;
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
   background: var(--dot, #10b981);
 }
 
@@ -122,8 +155,8 @@
 }
 
 .plate-icon svg {
-  width: 10px;
-  height: 10px;
+  width: 9px;
+  height: 9px;
 }
 
 /* The note's own colour is the chip's ground here, so its lines are white. */

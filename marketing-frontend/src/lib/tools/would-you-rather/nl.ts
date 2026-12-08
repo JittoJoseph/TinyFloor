@@ -124,7 +124,7 @@ const nl: IcebreakersContent = {
   meta: {
     title: "Zou je liever vragen voor op het werk: 85 leuke voor meetings",
     description:
-      "85 \"zou je liever\"-vragen voor op het werk, plus snelle \"dit of dat\"-vragen, geschikt voor elk team. Kies er willekeurig één voor je volgende meeting of standup.",
+      "85 \"zou je liever\"-vragen voor op het werk, plus snelle \"dit of dat\"-vragen, geschikt voor elk team. Kies er één voor je volgende meeting of standup.",
   },
   eyebrow: "Gratis tool",
   updated: "Bijgewerkt op",

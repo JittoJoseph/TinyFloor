@@ -4,7 +4,7 @@ const no: TimeZonesContent = {
   meta: {
     title: "Møteplanlegger på tvers av tidssoner: finn de felles timene til teamet",
     description:
-      "Legg til by og arbeidstid for hver person i teamet, og se når alle jobber samtidig, eller tidspunktet som passer flest når ingen tid passer alle. Tar hensyn til sommertid og halvtimer, som i India.",
+      "Legg til by og arbeidstid for hver person i teamet, og se når alle jobber samtidig, eller tidspunktet som passer flest. Tar hensyn til sommertid og halvtimer.",
   },
   eyebrow: "Gratis verktøy",
   updated: "Oppdatert",

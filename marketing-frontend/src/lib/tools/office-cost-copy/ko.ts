@@ -4,7 +4,7 @@ const ko: OfficeCostsContent = {
   meta: {
     title: "가상 오피스 비용 계산기: 10가지 도구가 우리 팀에 드는 비용",
     description:
-      "팀 인원을 입력하면 Gather, SoWork, Spot, Kumospace, WorkAdventure, SpatialChat, Roam, oVice, Sococo, TinyFloor의 월 비용을 연간 결제와 월간 결제로 보여 드려요. 가격은 각 제품의 요금 페이지 기준이에요.",
+      "팀 인원을 입력하면 Gather, SoWork, Kumospace, Roam, TinyFloor 등 가상 오피스의 월 비용을 연간·월간 결제로 보여 드려요.",
   },
   eyebrow: "무료 도구",
   updated: "가격 확인일",

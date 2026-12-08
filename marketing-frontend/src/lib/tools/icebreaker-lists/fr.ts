@@ -170,7 +170,7 @@ const fr: IcebreakersContent = {
   groups,
   meta: {
     title: `${count} questions brise-glace pour le travail (points quotidiens, réunions, nouvelles recrues)`,
-    description: `${count} questions brise-glace pour le travail, classées selon le temps dont vous disposez : rapides pour le point quotidien, pour faire connaissance avec une nouvelle recrue, sur le télétravail et pour les rétros. Tirez-en une au hasard ou parcourez-les toutes.`,
+    description: `${count} questions brise-glace pour le travail, classées selon votre temps : rapides, pour faire connaissance, sur le télétravail et pour les rétros.`,
   },
   eyebrow: "Outils gratuits",
   updated: "Mis à jour le",

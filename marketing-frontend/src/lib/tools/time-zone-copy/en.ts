@@ -4,7 +4,7 @@ const en: TimeZonesContent = {
   meta: {
     title: "Time Zone Meeting Planner for Remote Teams: Find Your Overlap",
     description:
-      "Add each teammate's city and working hours to see when everyone's working at once, or the time that suits the most people when no time suits everyone. Counts summer time, in half hours for zones like India's.",
+      "Add each teammate's city and working hours to see when everyone's working at once, or the time that suits the most. Counts summer time and half-hour zones.",
   },
   eyebrow: "Free tools",
   updated: "Updated",

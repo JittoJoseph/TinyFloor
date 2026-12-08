@@ -4,7 +4,7 @@ const sv: TimeZonesContent = {
   meta: {
     title: "Mötesplanerare för tidszoner: hitta distansteamets gemensamma timmar",
     description:
-      "Lägg till stad och arbetstid för varje person i teamet och se när alla arbetar samtidigt, eller tiden som passar flest när ingen tid passar alla. Räknar med sommartid och halvtimmar, som i Indien.",
+      "Lägg till stad och arbetstid för varje person i teamet och se när alla arbetar samtidigt, eller tiden som passar flest. Räknar med sommartid och halvtimmar.",
   },
   eyebrow: "Gratis verktyg",
   updated: "Uppdaterad",

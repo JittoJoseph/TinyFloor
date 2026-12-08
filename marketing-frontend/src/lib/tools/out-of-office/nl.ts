@@ -5,7 +5,7 @@ const nl: OooContent = {
   meta: {
     title: "Afwezigheidsbericht maken: gratis generator en voorbeelden",
     description:
-      "Schrijf je afwezigheidsbericht in seconden: een automatisch antwoord en een status voor Slack of Teams, voor vakantie, ziekte of een werkreis. Met voorbeelden.",
+      "Schrijf je afwezigheidsbericht in seconden: een automatisch antwoord en een status voor Slack of Teams, voor vakantie, ziekte of werkreis. Met voorbeelden.",
   },
   eyebrow: "Gratis tool",
   updated: "Bijgewerkt op",

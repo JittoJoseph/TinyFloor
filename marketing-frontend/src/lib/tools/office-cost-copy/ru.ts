@@ -4,7 +4,7 @@ const ru: OfficeCostsContent = {
   meta: {
     title: "Калькулятор стоимости виртуального офиса: сколько 10 сервисов стоят вашей команде",
     description:
-      "Укажите размер команды и узнайте, сколько в месяц стоят Gather, SoWork, Spot, Kumospace, WorkAdventure, SpatialChat, Roam, oVice, Sococo и TinyFloor при оплате за год или помесячно, по странице цен каждого сервиса.",
+      "Укажите размер команды и узнайте, сколько в месяц стоят Gather, SoWork, Kumospace, Roam, TinyFloor и другие виртуальные офисы при оплате за год или помесячно.",
   },
   eyebrow: "Бесплатные инструменты",
   updated: "Цены проверены",

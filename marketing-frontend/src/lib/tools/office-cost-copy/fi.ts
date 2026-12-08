@@ -4,7 +4,7 @@ const fi: OfficeCostsContent = {
   meta: {
     title: "Virtuaalitoimiston hintalaskuri: mitä 10 työkalua maksaa tiimillesi",
     description:
-      "Syötä tiimisi koko ja näe, mitä Gather, SoWork, Spot, Kumospace, WorkAdventure, SpatialChat, Roam, oVice, Sococo ja TinyFloor maksavat kuukaudessa vuosi- tai kuukausilaskutuksella, kunkin oman hintasivun mukaan.",
+      "Syötä tiimisi koko ja näe, mitä Gather, SoWork, Kumospace, Roam, TinyFloor ja muut virtuaalitoimistot maksavat kuukaudessa vuosi- tai kuukausilaskutuksella.",
   },
   eyebrow: "Ilmaiset työkalut",
   updated: "Hinnat tarkistettu",

@@ -5,7 +5,7 @@ const en: OooContent = {
   meta: {
     title: "Out of Office Message: Free Generator, Examples and Outlook Setup",
     description:
-      "Write an out of office message in seconds, with examples for holidays, Christmas, sick days and maternity leave, and how to set automatic replies in Outlook, Gmail and Teams.",
+      "Write an out of office message in seconds, with examples for holidays, Christmas, sick days and maternity leave, and how to set it in Outlook and Gmail.",
   },
   eyebrow: "Free tool",
   updated: "Updated",

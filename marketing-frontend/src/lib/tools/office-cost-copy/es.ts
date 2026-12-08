@@ -4,7 +4,7 @@ const es: OfficeCostsContent = {
   meta: {
     title: "Calculadora de coste de oficina virtual: lo que 10 herramientas cuestan a tu equipo",
     description:
-      "Indica el tamaño de tu equipo y mira cuánto cuestan al mes Gather, SoWork, Spot, Kumospace, WorkAdventure, SpatialChat, Roam, oVice, Sococo y TinyFloor, con pago anual o mensual, según la página de precios de cada uno.",
+      "Indica el tamaño de tu equipo y mira cuánto cuestan al mes Gather, SoWork, Kumospace, Roam, TinyFloor y otras oficinas virtuales, con pago anual o mensual.",
   },
   eyebrow: "Herramientas gratis",
   updated: "Precios revisados el",

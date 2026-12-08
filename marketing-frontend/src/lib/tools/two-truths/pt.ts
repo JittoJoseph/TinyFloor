@@ -107,7 +107,7 @@ const pt: IcebreakersContent = {
   meta: {
     title: "Duas Verdades e uma Mentira: 68 Ideias para o Trabalho e Equipes Remotas",
     description:
-      "68 ideias de duas verdades e uma mentira para o trabalho, sobre habilidades, experiências, empregos e hábitos, e como jogar numa chamada de vídeo ou no chat. Sorteie uma.",
+      "68 ideias de duas verdades e uma mentira para o trabalho, sobre habilidades, experiências, empregos e hábitos, e como jogar numa chamada ou no chat.",
   },
   eyebrow: "Ferramenta grátis",
   updated: "Atualizado em",

@@ -23,7 +23,7 @@
     },
     "how-does-the-free-trial-work": {
       "q": "Jak działa darmowy okres próbny TinyFloor?",
-      "answer": "Każde nowe biuro zaczyna na Pro przez 14 dni, z miejscem dla całego zespołu i bez konieczności podawania karty. Gdy okres się kończy, wybierasz Pro albo zostajesz na Free.",
+      "answer": "Każde nowe biuro zaczyna na Pro przez 14 dni, z miejscem dla całego zespołu i bez podawania karty. Gdy okres się kończy, wybierasz Pro albo zostajesz na Free.",
       "items": [
         "Nie trzeba niczego anulować: jeśli nie wykupisz subskrypcji, biuro przechodzi na Free.",
         "Po zakończeniu okresu próbnego nikt nie jest usuwany i nic nie znika. Jeśli członków jest więcej niż 3, wszyscy mogą jeszcze wchodzić przez kolejne 14 dni, ale nikt nowy nie może dołączyć; potem na piętrze mogą być jednocześnie 3 osoby, a wszyscy zachowują dostęp do czatu.",
@@ -39,7 +39,7 @@
     },
     "how-do-i-cancel": {
       "q": "Jak zrezygnować z TinyFloor i czy mogę otrzymać zwrot?",
-      "answer": "Administrator biura może w każdej chwili zrezygnować z Pro na stronie rozliczeń biura. Plan działa do końca opłaconego okresu, potem biuro przechodzi na Free i nic nie jest usuwane.",
+      "answer": "Administrator biura może w każdej chwili zrezygnować z Pro na stronie rozliczeń. Plan działa do końca opłaconego okresu i nic nie jest usuwane.",
       "items": [
         "Poproś o zwrot w ciągu 14 dni od dowolnej płatności, a zwrócimy całą kwotę: napisz na support@tinyfloor.com.",
         "Rozliczenie jest wyłącznie miesięczne, więc nigdy nie pozostaje do opłacenia cały rok.",
@@ -95,7 +95,7 @@
     },
     "does-tinyfloor-work-behind-a-firewall-or-vpn": {
       "q": "Czy TinyFloor działa za firmowym firewallem lub VPN?",
-      "answer": "Tak, w większości przypadków. Każde połączenie przechodzi przez węzeł pośredniczący Cloudflare i w razie potrzeby przełącza się z UDP na TCP i TLS, więc do działania wystarczy zwykły protokół HTTPS.",
+      "answer": "Tak, w większości przypadków. Każde połączenie przechodzi przez przekaźnik Cloudflare i w razie potrzeby przełącza się z UDP na TCP i TLS, więc wystarczy HTTPS.",
       "paragraphs": [
         "Połączenia nie próbują łączyć przeglądarek bezpośrednio ze sobą, co często zawodzi w sieciach biurowych i komórkowych. Więcej szczegółów i liczb znajdziesz na stronie [jak działa TinyFloor](/how-it-works)."
       ]

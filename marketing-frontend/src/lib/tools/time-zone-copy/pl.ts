@@ -4,7 +4,7 @@ const pl: TimeZonesContent = {
   meta: {
     title: "Planer spotkań w strefach czasowych: wspólne godziny zespołu zdalnego",
     description:
-      "Dodaj miasto i godziny pracy każdej osoby w zespole, żeby zobaczyć, kiedy wszyscy pracują jednocześnie, albo godzinę, która pasuje największej liczbie osób, gdy żadna nie pasuje wszystkim. Uwzględnia czas letni i półgodzinne strefy, jak w Indiach.",
+      "Dodaj miasto i godziny pracy każdej osoby w zespole, żeby zobaczyć, kiedy wszyscy pracują jednocześnie, albo godzinę dla większości. Uwzględnia czas letni.",
   },
   eyebrow: "Darmowe narzędzia",
   updated: "Zaktualizowano",

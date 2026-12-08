@@ -13,7 +13,7 @@ export const HOW_IT_WORKS_UPDATED = "2026-11-28";
 
 export const HOW_IT_WORKS_TITLE = "How TinyFloor works";
 export const HOW_IT_WORKS_DESCRIPTION =
-  "How TinyFloor carries calls, meetings and screen sharing, what happens when a connection drops, where it runs, how often it changes and what it doesn't do yet.";
+  "How TinyFloor carries calls, meetings and screen sharing, what happens when a connection drops, where it runs and what it doesn't do yet.";
 export const HOW_IT_WORKS_INTRO =
   "TinyFloor is a virtual office in the browser: your team's characters on one floor, a call when you walk up to someone, a meeting room for the rest. This page is for the team deciding whether to rely on it every day: how it's built, with the numbers, and what it doesn't do.";
 

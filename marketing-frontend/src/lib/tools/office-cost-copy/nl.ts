@@ -4,7 +4,7 @@ const nl: OfficeCostsContent = {
   meta: {
     title: "Kostencalculator virtueel kantoor: wat 10 tools je team kosten",
     description:
-      "Vul in hoe groot je team is en zie wat Gather, SoWork, Spot, Kumospace, WorkAdventure, SpatialChat, Roam, oVice, Sococo en TinyFloor per maand kosten, bij jaarlijkse of maandelijkse betaling, volgens de prijspagina van elk.",
+      "Vul in hoe groot je team is en zie wat Gather, SoWork, Kumospace, Roam, TinyFloor en andere virtuele kantoren per maand kosten, jaarlijks of maandelijks.",
   },
   eyebrow: "Gratis tools",
   updated: "Prijzen gecontroleerd op",

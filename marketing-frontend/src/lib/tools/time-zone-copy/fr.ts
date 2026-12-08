@@ -4,7 +4,7 @@ const fr: TimeZonesContent = {
   meta: {
     title: "Planificateur de réunions par fuseau horaire pour équipes à distance",
     description:
-      "Ajoutez la ville et les horaires de chaque membre de l’équipe pour voir quand tout le monde travaille en même temps, ou l’heure qui convient au plus grand nombre quand aucune ne convient à tous. Tient compte de l’heure d’été et des demi-heures, comme en Inde.",
+      "Ajoutez la ville et les horaires de chaque membre de l’équipe pour voir quand tout le monde travaille en même temps, ou l’heure qui convient au plus grand nombre.",
   },
   eyebrow: "Outils gratuits",
   updated: "Mis à jour le",

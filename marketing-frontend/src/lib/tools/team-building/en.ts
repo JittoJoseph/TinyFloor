@@ -119,7 +119,7 @@ const en: IcebreakersContent = {
   meta: {
     title: "Team Building Questions for Work: 80 to Get Your Team Talking",
     description:
-      "80 team building questions for work: fun ones, questions about how people like to work, about the team itself, and deeper ones for an offsite. Pick one at random.",
+      "80 team building questions for work: fun ones, questions about how people like to work, about the team itself, and deeper ones for an offsite.",
   },
   eyebrow: "Free tool",
   updated: "Updated",

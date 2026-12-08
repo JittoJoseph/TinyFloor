@@ -170,7 +170,7 @@ const nl: IcebreakersContent = {
   groups,
   meta: {
     title: `${count} icebreakervragen voor op het werk (standups, meetings, nieuwe collega's)`,
-    description: `${count} icebreakervragen voor op het werk, gesorteerd op hoeveel tijd je hebt: korte voor de standup, om een nieuwe collega te leren kennen, over remote werken en voor retro's. Laat er één willekeurig kiezen of bekijk ze allemaal.`,
+    description: `${count} icebreakervragen voor op het werk, gesorteerd op hoeveel tijd je hebt: kort voor de standup, voor nieuwe collega's, over remote werken en voor retro's.`,
   },
   eyebrow: "Gratis tools",
   updated: "Bijgewerkt op",

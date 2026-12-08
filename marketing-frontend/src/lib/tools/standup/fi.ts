@@ -5,7 +5,7 @@ const fi: StandupContent = {
   meta: {
     title: "Daily-palaverin pohja: ilmainen asialista ja kirjallinen daily",
     description:
-      "Tee daily-palaverille asialista, joka on mitoitettu tiimisi koolle, tai pohja kirjalliseen dailyyn Slackiin tai Teamsiin. Ilmainen, kolme kysymyssarjaa ja ohjeet.",
+      "Tee daily-palaverille asialista tiimisi koon mukaan tai pohja kirjalliseen dailyyn Slackiin tai Teamsiin. Ilmainen, kolme kysymyssarjaa ja ohjeet.",
   },
   eyebrow: "Ilmainen työkalu",
   updated: "Päivitetty",

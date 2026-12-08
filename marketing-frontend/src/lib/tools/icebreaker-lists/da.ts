@@ -170,7 +170,7 @@ const da: IcebreakersContent = {
   groups,
   meta: {
     title: `${count} isbryderspørgsmål til arbejdet (standups, møder, nye kolleger)`,
-    description: `${count} isbryderspørgsmål til arbejdet, sorteret efter hvor meget tid du har: hurtige til standuppen, til at lære en ny kollega at kende, om fjernarbejde og til retros. Træk et tilfældigt eller se dem alle.`,
+    description: `${count} isbryderspørgsmål til arbejdet, sorteret efter hvor meget tid du har: hurtige til standuppen, til nye kolleger, om fjernarbejde og til retros.`,
   },
   eyebrow: "Gratis værktøjer",
   updated: "Opdateret",

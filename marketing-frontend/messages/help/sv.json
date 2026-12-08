@@ -39,7 +39,7 @@
     },
     "how-do-i-cancel": {
       "q": "Hur avslutar jag TinyFloor, och kan jag få en återbetalning?",
-      "answer": "Kontorets administratör kan avsluta Pro när som helst från kontorets faktureringssida. Planen gäller till slutet av perioden du betalat för, sedan går kontoret över till Free och inget raderas.",
+      "answer": "Kontorets administratör kan avsluta Pro när som helst från faktureringssidan. Planen gäller till slutet av perioden du betalat för, och inget raderas.",
       "items": [
         "Hör av dig inom 14 dagar efter en betalning så får du tillbaka allt: skriv till support@tinyfloor.com.",
         "Fakturering sker endast månadsvis, så det finns aldrig ett helt år kvar att betala för.",
@@ -102,7 +102,7 @@
     },
     "does-tinyfloor-keep-working-in-a-background-tab": {
       "q": "Fortsätter TinyFloor att fungera i en bakgrundsflik?",
-      "answer": "Ja. Du stannar kvar på våningen och i dina samtal medan du jobbar i andra flikar, och TinyFloor markerar dig aldrig som borta bara för att fliken ligger i bakgrunden.",
+      "answer": "Ja. Du stannar kvar på våningen och i dina samtal medan du jobbar i andra flikar, och TinyFloor markerar dig aldrig som borta för att fliken ligger i bakgrunden.",
       "items": [
         "Kollegor kan fortfarande se dig på våningen och be om att få prata.",
         "Musik från Spotify fortsätter att spelas.",

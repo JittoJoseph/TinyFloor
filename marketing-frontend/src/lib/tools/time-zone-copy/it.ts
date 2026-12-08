@@ -4,7 +4,7 @@ const it: TimeZonesContent = {
   meta: {
     title: "Pianificatore di riunioni tra fusi orari per team da remoto",
     description:
-      "Aggiungi città e orario di lavoro di ogni persona del team per vedere quando lavorano tutti insieme, o l’ora che va bene a più persone quando nessuna va bene a tutti. Tiene conto dell’ora legale e delle mezz’ore, come in India.",
+      "Aggiungi città e orario di ogni persona del team per vedere quando lavorano tutti insieme, o l’ora che va bene a più persone. Tiene conto dell’ora legale.",
   },
   eyebrow: "Strumenti gratuiti",
   updated: "Aggiornato il",

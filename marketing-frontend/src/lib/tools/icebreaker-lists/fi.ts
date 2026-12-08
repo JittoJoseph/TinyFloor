@@ -170,7 +170,7 @@ const fi: IcebreakersContent = {
   groups,
   meta: {
     title: `${count} jäänmurtajakysymystä töihin (palaverit, kokoukset, uudet työkaverit)`,
-    description: `${count} jäänmurtajakysymystä töihin, järjestetty sen mukaan, paljonko aikaa on: nopeat aamupalaveriin, uuteen työkaveriin tutustumiseen, etätyöstä ja retroihin. Arvo yksi tai selaa kaikkia.`,
+    description: `${count} jäänmurtajakysymystä töihin sen mukaan, paljonko aikaa on: nopeat aamupalaveriin, uuteen työkaveriin tutustumiseen, etätyöstä ja retroihin.`,
   },
   eyebrow: "Ilmaiset työkalut",
   updated: "Päivitetty",

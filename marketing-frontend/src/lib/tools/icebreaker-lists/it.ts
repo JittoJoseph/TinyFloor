@@ -170,7 +170,7 @@ const it: IcebreakersContent = {
   groups,
   meta: {
     title: `${count} domande rompighiaccio per il lavoro (standup, riunioni e nuovi colleghi)`,
-    description: `${count} domande rompighiaccio per il lavoro, divise in base al tempo che hai: veloci per lo standup, per conoscere chi è appena arrivato, sul lavoro da remoto e per le retrospettive. Estraine una a caso o sfoglia la lista.`,
+    description: `${count} domande rompighiaccio per il lavoro, divise in base al tempo che hai: veloci per lo standup, per chi è appena arrivato, sul lavoro da remoto e per le retro.`,
   },
   eyebrow: "Strumenti gratuiti",
   updated: "Aggiornato il",

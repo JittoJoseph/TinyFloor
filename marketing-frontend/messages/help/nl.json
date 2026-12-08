@@ -1,6 +1,6 @@
 {
   "title": "Hulp bij TinyFloor",
-  "description": "Antwoorden op veelgestelde vragen over TinyFloor: wat het kost, hoe de proefperiode werkt, je team uitnodigen, gesprekken, privacy en wat er gebeurt als je opzegt.",
+  "description": "Antwoorden op veelgestelde vragen over TinyFloor: wat het kost, hoe de proefperiode werkt, je team uitnodigen, gesprekken, privacy en opzeggen.",
   "intro": "Korte antwoorden op vragen die teams stellen over TinyFloor, elk op een eigen pagina. Staat je vraag er niet bij? Schrijf naar support@tinyfloor.com.",
   "topics": {
     "plans": "Abonnementen en betaling",
@@ -23,7 +23,7 @@
     },
     "how-does-the-free-trial-work": {
       "q": "Hoe werkt de gratis proefperiode van TinyFloor?",
-      "answer": "Elk nieuw kantoor begint 14 dagen op Pro, met ruimte voor het hele team en zonder dat een betaalkaart nodig is. Als het afloopt, kies je voor Pro of blijf je op Free.",
+      "answer": "Elk nieuw kantoor begint 14 dagen op Pro, met ruimte voor het hele team en zonder betaalkaart. Als het afloopt, kies je voor Pro of blijf je op Free.",
       "items": [
         "Je hoeft niets op te zeggen: neem je geen abonnement, dan gaat het kantoor naar Free.",
         "Er wordt niemand verwijderd en er verdwijnt niets wanneer de proefperiode afloopt. Zijn er meer dan 3 leden, dan kunnen zij er allemaal nog 14 dagen in terwijl er niemand nieuws bij kan komen; daarna kunnen er 3 tegelijk op de verdieping zijn en behoudt iedereen de chat.",
@@ -39,7 +39,7 @@
     },
     "how-do-i-cancel": {
       "q": "Hoe zeg ik TinyFloor op, en kan ik geld terugkrijgen?",
-      "answer": "Een beheerder van het kantoor kan Pro op elk moment opzeggen via de facturatiepagina van het kantoor. Het abonnement loopt door tot het einde van de betaalde periode, daarna gaat het kantoor naar Free en er wordt niets verwijderd.",
+      "answer": "Een beheerder kan Pro op elk moment opzeggen via de facturatiepagina. Pro loopt door tot het einde van de betaalde periode en er gaat niets verloren.",
       "items": [
         "Vraag het binnen 14 dagen na een betaling en je krijgt alles terug: schrijf naar support@tinyfloor.com.",
         "Facturatie is uitsluitend maandelijks, dus je zit nooit vast aan een heel jaar.",
@@ -88,21 +88,21 @@
     },
     "does-tinyfloor-have-single-sign-on": {
       "q": "Heeft TinyFloor single sign-on?",
-      "answer": "Nee. TinyFloor heeft geen SAML- of SCIM-single sign-on. Mensen loggen in met Google of met een eenmalige code naar hun e-mailadres, en er zijn geen wachtwoorden.",
+      "answer": "Nee. TinyFloor heeft geen SAML- of SCIM-single sign-on. Je logt in met Google of met een eenmalige code per e-mail, en er zijn geen wachtwoorden.",
       "paragraphs": [
         "Als je bedrijf single sign-on via een eigen identity provider vereist, past TinyFloor op dit moment nog niet."
       ]
     },
     "does-tinyfloor-work-behind-a-firewall-or-vpn": {
       "q": "Werkt TinyFloor achter een firewall of vpn van een bedrijf?",
-      "answer": "Ja, in de meeste gevallen. Elk gesprek loopt via de relay van Cloudflare en schakelt zo nodig terug van UDP naar TCP en TLS, zodat alleen gewone HTTPS nodig is om erdoor te komen.",
+      "answer": "Ja, in de meeste gevallen. Elk gesprek loopt via de relay van Cloudflare en valt zo nodig terug van UDP naar TCP en TLS, dus gewone HTTPS is genoeg.",
       "paragraphs": [
         "Gesprekken proberen browsers niet rechtstreeks met elkaar te verbinden, wat op kantoor- en mobiele netwerken vaak mislukt. Meer informatie, inclusief de cijfers, vind je in [hoe TinyFloor werkt](/how-it-works)."
       ]
     },
     "does-tinyfloor-keep-working-in-a-background-tab": {
       "q": "Blijft TinyFloor werken in een achtergrondtabblad?",
-      "answer": "Ja. Je blijft op de verdieping en in je gesprekken terwijl je in andere tabbladen werkt, en TinyFloor zet je status nooit op afwezig omdat het tabblad op de achtergrond staat.",
+      "answer": "Ja. Je blijft op de verdieping en in je gesprekken terwijl je in andere tabbladen werkt, en TinyFloor zet je nooit op afwezig door een tabblad.",
       "items": [
         "Collega's kunnen je nog steeds op de verdieping zien en vragen om te praten.",
         "Muziek van Spotify blijft doorspelen.",

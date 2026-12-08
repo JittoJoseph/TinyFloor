@@ -628,7 +628,7 @@
     "label": "Vad är närhetschatt?",
     "meta": {
       "title": "Vad är närhetschatt? Spel som har det och hur det funkar på jobbet",
-      "description": "Med närhetschatt pratar du bara med dem som är nära dig. Så funkar det, spelen som har det (Lethal Company, Among Us, Minecraft, R.E.P.O.) och hur virtuella kontor använder det på jobbet."
+      "description": "Med närhetschatt pratar du bara med dem som är nära dig. Så funkar det, vilka spel som har det och hur virtuella kontor använder det på jobbet."
     },
     "title": "Vad är <em>närhetschatt?</em>",
     "intro": "Med närhetschatt pratar du med dem som är nära dig i ett virtuellt rum, och inte med alla andra. Det började i spel, där det gör världar levande, och är nu hur virtuella kontor låter team prata utan möteslänkar.",
@@ -761,7 +761,7 @@
     "label": "Bästa programvaran för virtuellt kontor",
     "meta": {
       "title": "Bästa programvaran för virtuellt kontor 2026: 10 jämförda, med priser",
-      "description": "Tio virtuella kontor för team på distans jämförda utifrån pris, gratisplaner, appar, inspelning och enkel inloggning, samt vad ett team på 10 personer betalar varje månad och vilket som passar vem."
+      "description": "Tio virtuella kontor för distansteam jämförda utifrån pris, gratisplaner, appar, inspelning och enkel inloggning, och vad ett team på 10 betalar i månaden."
     },
     "title": "Bästa programvaran för virtuellt kontor <em>2026, ärligt jämförd.</em>",
     "intro": "Ett virtuellt kontor ger ett distansteam en plats att vara på hela dagen: du ser vem som är på plats och pratar genom att gå fram till dem, inte genom att skicka en länk. Här är de tio som är värda att titta på, vad de kostar och vem de är till för. Vi gör TinyFloor, så vi är inte neutrala; vi berättar var varje produkt är starkare än vår, och alla priser kommer från deras egna prissidor, kontrollerade i oktober 2026.",
@@ -1193,7 +1193,7 @@
     "label": "Gathers pris",
     "meta": {
       "title": "Gathers pris 2026: 12 $ per medlem, ingen gratisplan, vad team betalar",
-      "description": "Gather kostar 12 $ per medlem i månaden vid årsbetalning eller 15 $ i månaden, utan gratisplan sedan september 2025. Vad det blir för team på 4 till 50, vad gäster och inspelningar omfattar, och vad samma team betalar på andra håll."
+      "description": "Gather kostar 12 $ per medlem i månaden vid årsbetalning eller 15 $ i månaden, utan gratisplan sedan september 2025. Vad det blir för team på 4 till 50."
     },
     "title": "Vad kostar <em>Gather?</em>",
     "intro": "Sedan den 15 september 2025 tar Gather betalt för varje teammedlem och har ingen gratisplan längre. Den här guiden räknar ut vad det blir för ditt team, vad planen innehåller och inte, vad som ändrades för team som redan använde Gather, och vad samma team betalar på andra virtuella kontor. Alla siffror om Gather kommer från Gathers egen prissida och hjälpcenter, kontrollerade i oktober 2026; priser i amerikanska dollar, exklusive skatt.",
@@ -1479,7 +1479,7 @@
     "label": "Verktyg för distansarbete",
     "meta": {
       "title": "Verktyg för distansarbete: vad ett litet team verkligen behöver 2026",
-      "description": "Verktygen för distansarbete som ett litet team behöver, uppgift för uppgift: chatt, möten, närvaro, dokument, uppgifter och tidszoner. En kort lista, startpaket och hur du väljer."
+      "description": "Verktygen för distansarbete som ett litet team behöver, uppgift för uppgift: chatt, möten, närvaro, dokument, uppgifter och tidszoner. Och hur du väljer."
     },
     "title": "Verktyg för distansarbete: <em>vad ett litet team verkligen behöver.</em>",
     "intro": "Ett litet distansteam behöver inte tjugo appar. Det behöver ett bra verktyg för var och en av sex uppgifter: prata senare, prata på bestämd tid, prata direkt, skriva ner saker, följa arbetet och jobba över tidszoner. Här är vad varje uppgift kräver, verktygen som är värda en titt och tre startpaket för ett team på 3 till 15 personer.",
@@ -1749,7 +1749,7 @@
     "label": "Leda ett distansteam",
     "meta": {
       "title": "Leda ett distansteam: 9 arbetssätt som fungerar",
-      "description": "Hur du leder ett distansteam väl: nedskrivna arbetssätt, gemensamma timmar, en enkel mötesrytm, synligt arbete, motivation utan övervakning och misstagen att undvika."
+      "description": "Hur du leder ett distansteam väl: nedskrivna arbetssätt, gemensamma timmar, en enkel mötesrytm, synligt arbete och motivation utan övervakning."
     },
     "title": "Leda ett distansteam <em>utan att detaljstyra.</em>",
     "intro": "Att leda ett distansteam handlar mest om att leda det du inte längre ser: vem som har kört fast, vem som är överbelastad och vem som känner sig utanför. Svaret är inte fler möten eller övervakningsprogram. Det är tydligt skrivande, en stadig rytm och att göra både arbete och människor synliga. Det här fungerar för små team.",
@@ -1940,7 +1940,7 @@
     "label": "Idéer för digital afterwork",
     "meta": {
       "title": "20 idéer för en digital afterwork som ditt distansteam faktiskt vill gå på",
-      "description": "20 idéer för digital afterwork med distansteamet: utan förberedelser, spel, aktiviteter som kräver lite planering och för stora eller utspridda team, plus hur du leder en."
+      "description": "20 idéer för digital afterwork med distansteamet: utan förberedelser, spel, aktiviteter som kräver lite planering och för stora eller utspridda team."
     },
     "title": "Idéer för digital afterwork <em>som folk faktiskt dyker upp på.</em>",
     "intro": "De flesta digitala afterworks misslyckas på samma sätt: tjugo personer i ett videosamtal, två som pratar och resten som väntar på att det ska ta slut. De som fungerar är korta, frivilliga och ger folk något att göra, i grupper små nog att prata i. Här är 20 idéer, sorterade efter hur mycket förberedelse de kräver, och hur du leder en.",
@@ -2465,7 +2465,7 @@
     "label": "Asynkron kommunikation",
     "meta": {
       "title": "Asynkron kommunikation: vad det är och hur distansteam gör det bra",
-      "description": "Vad asynkron kommunikation är, hur den skiljer sig från synkron, när du använder vilken, hur du skriver meddelanden som fungerar utan omedelbart svar, rutiner, verktyg och problem att se upp med."
+      "description": "Vad asynkron kommunikation är, hur den skiljer sig från synkron, när du använder vilken och hur du skriver meddelanden som fungerar utan omedelbart svar."
     },
     "title": "Asynkron kommunikation, <em>och när det är bättre att prata.</em>",
     "intro": "Asynkron kommunikation betyder att skicka ett meddelande utan att vänta på svar direkt: mottagaren svarar när det passar. Det låter distansteam jobba över tidszoner och skydda sin fokustid. Men används det till allt blir enkla saker långsamma. Så använder du det väl, och så vet du när ett samtal är bättre.",
@@ -2688,7 +2688,7 @@
     "label": "Idéer för retrospektiv",
     "meta": {
       "title": "15 idéer för retrospektiv och en mall för distansteam",
-      "description": "15 idéer för retrospektiv i distansteam: snabba, visuella och djupare format samt format som lyfter stämningen, plus hur du leder en retro online och ser till att åtgärderna blir av."
+      "description": "15 idéer för retrospektiv i distansteam: snabba, visuella och djupare format samt format som lyfter stämningen, plus hur du leder en retro online."
     },
     "title": "Idéer för retrospektiv <em>för team som är trötta på samma tre frågor.</em>",
     "intro": "En retrospektiv är ett kort möte där ett team ser tillbaka på en arbetsperiod och kommer överens om vad som ska ändras. Det är en av ett teams mest användbara vanor, och en av de lättaste att låta gå på rutin. Här är 15 format som håller retron levande, hur du leder en online och hur du ser till att något faktiskt ändras efteråt.",
@@ -2919,7 +2919,7 @@
     "label": "Checklista för distansonboarding",
     "meta": {
       "title": "Checklista för distansonboarding: från före första dagen till dag 90",
-      "description": "En checklista för distansonboarding för chefer: vad du gör före första dagen, på första dagen, första veckan och de första 90 dagarna, vem som äger varje steg och misstagen att undvika."
+      "description": "En checklista för distansonboarding för chefer: vad du gör före första dagen, på första dagen, första veckan och de första 90 dagarna."
     },
     "title": "En checklista för distansonboarding, <em>från före första dagen till dag 90.</em>",
     "intro": "Att börja ett nytt jobb på distans är ensamt på ett sätt som ett kontor inte är: ingen bredvid, ingen känsla för vem som är där, och varje fråga känns som att störa. En bra checklista löser det mesta. Här är vad du gör före första dagen, på första dagen och under de tre första månaderna, och vem som ska äga varje steg.",
@@ -3320,7 +3320,7 @@
     "label": "Agenda för teammöten",
     "meta": {
       "title": "Mall för teammötesagenda: Ett veckomöte som fungerar",
-      "description": "En mall för veckomötets agenda som du kan kopiera, vad som hör hemma där och inte, idéer för att hålla det levande, och hur du håller det på 30 minuter med ett distansteam."
+      "description": "En mall för veckomötets agenda som du kan kopiera, vad som hör hemma där och inte, och hur du håller mötet på 30 minuter med ett distansteam."
     },
     "title": "En teammötesagenda <em>som är värd sin halvtimme.</em>",
     "intro": "Veckomötet är den enda gången alla är i samma rum, så det borde göra det som skriftliga uppdateringar inte kan: fatta beslut, hjälpa folk förbi hinder och få teamet att känna sig som ett team. Här är en 30-minuters agendamall du kan kopiera, vad du ska ta med, vad du ska plocka bort och hur du håller mötet när teamet jobbar på distans.",
@@ -3868,7 +3868,7 @@
     "label": "Discord vs Slack",
     "meta": {
       "title": "Discord vs Slack i jobbet: Vad ska ett litet team välja?",
-      "description": "Discord vs Slack för ett arbetsteam: vad de kostar, röst och samtal, meddelandehistorik, integrationer och integritet, vilket som passar ett litet team, och ett tredje alternativ byggt som ett kontor."
+      "description": "Discord vs Slack för ett arbetsteam: vad de kostar, röst och samtal, meddelandehistorik, integrationer och integritet, och vilket som passar ett litet team."
     },
     "title": "Discord vs Slack <em>för ett arbetsteam.</em>",
     "intro": "Många små team tillbringar sin dag i Discord: det är gratis, röstkanalerna känns som ett delat rum och många har det redan öppet. Andra använder Slack eftersom det är det som jobbverktygen ansluter till. Så här står de sig mot varandra för ett arbetsteam, vad respektive verktyg gör bäst och när inget av dem riktigt passar.",
@@ -4526,7 +4526,7 @@
     "label": "Mall för mötesanteckningar",
     "meta": {
       "title": "Mall för mötesanteckningar: Så skriver du anteckningar som folk faktiskt läser",
-      "description": "En mall för mötesanteckningar som du kan kopiera, vad du ska ta med och vad du kan hoppa över, ett exempel, samt hur du för och delar anteckningar under ett distansmöte."
+      "description": "En mall för mötesanteckningar som du kan kopiera, vad du ska ta med och hoppa över, ett exempel och hur du för och delar anteckningar på distans."
     },
     "title": "En mall för mötesanteckningar <em>som folk faktiskt läser.</em>",
     "intro": "Mötesanteckningar är en kort skriftlig sammanställning av vad som beslutades under ett möte och vem som gör vad härnäst. Bra anteckningar läser man på en minut, och de slipper göra att nästa möte blir en upprepning av detta. Här är en mall du kan kopiera, vad som ska ingå, ett exempel, och hur du för anteckningar när mötet sker på distans.",
@@ -5289,7 +5289,7 @@
     "label": "Roams pris",
     "meta": {
       "title": "Roams pris 2026: 19,50 $ per aktiv medlem, vad team betalar",
-      "description": "Roam kostar 19,50 $ per aktiv medlem i månaden 2026 vid månadsbetalning, och 20,88 $ från 2027, utan gratisplan. Vad det blir för team på 4 till 50, vem som räknas som aktiv, och vad samma team betalar på andra håll."
+      "description": "Roam kostar 19,50 $ per aktiv medlem i månaden 2026 och 20,88 $ från 2027, utan gratisplan. Vem som räknas som aktiv och vad team på 4 till 50 betalar."
     },
     "title": "Vad kostar <em>Roam?</em>",
     "intro": "Roam säljer en enda plan: allt de utvecklar, för ett pris per aktiv medlem, med månadsbetalning. Den här guiden räknar ut vad det blir för ditt team, vem som räknas in på fakturan, vad som ändras 2027, och vad samma team betalar på andra virtuella kontor. Alla siffror om Roam kommer från Roams egen prissida, kontrollerade i november 2026; priser i amerikanska dollar, exklusive skatt.",
@@ -5545,7 +5545,7 @@
     "label": "Kumospaces pris",
     "meta": {
       "title": "Kumospaces pris 2026: Gratis för 5, sedan 16 $ per medlem",
-      "description": "Kumospace är gratis för upp till 5 medlemmar, därefter 16 $ per medlem i månaden vid årsbetalning eller 20 $ i månaden (minst 5). Vad det blir för team på 5 till 50 och på andra håll."
+      "description": "Kumospace är gratis för upp till 5 medlemmar, därefter 16 $ per medlem i månaden vid årsbetalning eller 20 $ i månaden (minst 5). Vad team på 5 till 50 betalar."
     },
     "title": "Vad kostar <em>Kumospace?</em>",
     "intro": "Kumospace har en gratisplan för små team och en betalplan, Business, som debiteras per medlem. Den här guiden räknar ut vad Business blir för ditt team, vad gratisplanen innehåller, hur debiteringen fungerar när personer läggs till eller tas bort, och vad samma team betalar på andra virtuella kontor. Alla siffror om Kumospace kommer från Kumospaces egen prissida, lästa i november 2026; priser i amerikanska dollar, exklusive skatt.",
@@ -5820,7 +5820,7 @@
     "label": "SoWorks pris",
     "meta": {
       "title": "SoWorks pris 2026: Gratis för 10, Basic 5,40 $, vad team betalar",
-      "description": "SoWork är gratis för upp till 10 medlemmar med 30-minuters ljudmöten, sedan 5,40 $ eller 12 $ per medlem i månaden vid årsbetalning (6 $ eller 15 $ i månaden). Vad varje plan innehåller, vad team betalar och vad samma team betalar på andra håll."
+      "description": "SoWork är gratis för upp till 10 medlemmar med 30-minuters ljudmöten, sedan 5,40 $ eller 12 $ per medlem i månaden vid årsbetalning. Vad varje plan innehåller."
     },
     "title": "Vad kostar <em>SoWork?</em>",
     "intro": "SoWork har en gratisplan och två betalda planer, Basic och Premium, som båda tas betalt för per plats. Den här guiden går igenom vad varje plan innehåller, vad det blir för ditt team, vad gratisplanen saknar och vad samma team betalar på andra virtuella kontor. Alla siffror om SoWork kommer från SoWorks prissida och faktasida, kontrollerade i november 2026; priser i amerikanska dollar, exklusive skatt.",

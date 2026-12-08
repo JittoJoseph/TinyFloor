@@ -39,7 +39,7 @@
     },
     "how-do-i-cancel": {
       "q": "Como cancelo o TinyFloor? Posso pedir reembolso?",
-      "answer": "Um administrador pode cancelar o Pro a qualquer momento na página de cobrança do escritório. O plano vale até o fim do período pago, depois o escritório passa para o Free e nada é apagado.",
+      "answer": "Um administrador pode cancelar o Pro a qualquer momento na página de cobrança. O plano vale até o fim do período pago, e nada é apagado.",
       "items": [
         "Peça em até 14 dias após qualquer pagamento e receba tudo de volta: escreva para support@tinyfloor.com.",
         "A cobrança é só mensal, então nunca fica um ano de pagamentos pela frente.",
@@ -95,7 +95,7 @@
     },
     "does-tinyfloor-work-behind-a-firewall-or-vpn": {
       "q": "O TinyFloor funciona com o firewall ou a VPN da empresa?",
-      "answer": "Sim, na maioria dos casos. Toda chamada passa pelo retransmissor da Cloudflare e, se necessário, troca UDP por TCP e TLS, então só precisa de HTTPS comum para se conectar.",
+      "answer": "Sim, na maioria dos casos. Toda chamada passa pelo retransmissor da Cloudflare e, se necessário, troca UDP por TCP e TLS, então basta HTTPS comum.",
       "paragraphs": [
         "As chamadas não tentam conectar os navegadores diretamente entre si, o que costuma falhar em redes de escritório e celular. Veja mais detalhes e os números em [como o TinyFloor funciona](/how-it-works)."
       ]

@@ -5,7 +5,7 @@ const fr: OooContent = {
   meta: {
     title: "Générateur de message d'absence : modèles et exemples gratuits",
     description:
-      "Rédigez votre message d'absence en quelques secondes : réponse automatique par e-mail et statut Slack ou Teams, pour congés, maladie ou déplacement. Avec exemples.",
+      "Rédigez votre message d'absence en quelques secondes : réponse automatique et statut Slack ou Teams, pour congés, maladie ou déplacement. Avec exemples.",
   },
   eyebrow: "Outil gratuit",
   updated: "Mis à jour le",

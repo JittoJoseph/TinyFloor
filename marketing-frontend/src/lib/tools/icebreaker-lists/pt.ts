@@ -170,7 +170,7 @@ const pt: IcebreakersContent = {
   groups,
   meta: {
     title: `${count} perguntas quebra-gelo para o trabalho (dailies, reuniões e quem acabou de chegar)`,
-    description: `${count} perguntas para quebrar o gelo no trabalho, separadas pelo tempo que você tem: rápidas para a daily, para conhecer quem acabou de chegar, sobre trabalho remoto e para retrospectivas. Sorteie uma ou veja todas.`,
+    description: `${count} perguntas para quebrar o gelo no trabalho, separadas pelo tempo que você tem: rápidas para a daily, para quem acabou de chegar, sobre remoto e para retros.`,
   },
   eyebrow: "Ferramentas grátis",
   updated: "Atualizado em",

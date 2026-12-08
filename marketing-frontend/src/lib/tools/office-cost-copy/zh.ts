@@ -4,7 +4,7 @@ const zh: OfficeCostsContent = {
   meta: {
     title: "虚拟办公室费用计算器：10 款工具让你的团队花多少钱",
     description:
-      "输入团队人数，查看 Gather、SoWork、Spot、Kumospace、WorkAdventure、SpatialChat、Roam、oVice、Sococo 和 TinyFloor 按年付或按月付每月要花多少钱，价格来自各自的定价页。",
+      "输入团队人数，查看 Gather、SoWork、Kumospace、Roam、TinyFloor 等虚拟办公室按年付或按月付每月要花多少钱。",
   },
   eyebrow: "免费工具",
   updated: "价格核对于",

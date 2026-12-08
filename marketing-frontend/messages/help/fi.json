@@ -14,7 +14,7 @@
   "articles": {
     "is-tinyfloor-free": {
       "q": "Onko TinyFloor ilmainen?",
-      "answer": "Kyllä, enintään 3 hengelle, ja kaikki ominaisuudet ovat mukana. Pro maksaa $29 kuukaudessa koko tiimille, ja jokainen uusi toimisto alkaa 14 päivän ilmaisella Prolla.",
+      "answer": "Kyllä, enintään 3 hengelle, kaikki ominaisuudet mukana. Pro maksaa $29 kuukaudessa koko tiimille, ja jokainen uusi toimisto alkaa 14 päivän ilmaisella Prolla.",
       "items": [
         "Free sisältää kerroksen, Puhu-painikkeen, kokoukset, chatin, näytön jakamisen ja HD-videon enintään 3 hengelle kerrallaan kerroksessa ja säilyttää chatin viimeiset 90 päivää.",
         "Pro on yksi hinta koko toimistolle, ei henkilökohtainen hinta, ja siinä on tilaa koko tiimillesi, koko keskusteluhistoria ja ensisijainen apu.",
@@ -39,7 +39,7 @@
     },
     "how-do-i-cancel": {
       "q": "Miten perun TinyFloorin, ja saanko rahani takaisin?",
-      "answer": "Toimiston ylläpitäjä voi perua Pron milloin vain toimiston laskutussivulta. Paketti on voimassa maksetun jakson loppuun, minkä jälkeen toimisto siirtyy Freehen, eikä mitään poisteta.",
+      "answer": "Toimiston ylläpitäjä voi perua Pron milloin vain laskutussivulta. Paketti on voimassa maksetun jakson loppuun, eikä mitään poisteta.",
       "items": [
         "Pyydä 14 päivän kuluessa mistä tahansa maksusta, niin saat kaiken takaisin: kirjoita osoitteeseen support@tinyfloor.com.",
         "Laskutus on vain kuukausittaista, joten maksettavaa vuotta ei koskaan jää jäljelle.",
@@ -88,21 +88,21 @@
     },
     "does-tinyfloor-have-single-sign-on": {
       "q": "Onko TinyFloorissa kertakirjautumista?",
-      "answer": "Ei. TinyFloorissa ei ole SAML- tai SCIM-kertakirjautumista. Käyttäjät kirjautuvat sisään Googlella tai sähköpostiin lähetettävällä kertakoodilla, eikä salasanoja ole.",
+      "answer": "Ei. TinyFloorissa ei ole SAML- tai SCIM-kertakirjautumista. Sisään kirjaudutaan Googlella tai sähköpostiin lähetettävällä kertakoodilla, ilman salasanoja.",
       "paragraphs": [
         "Jos yrityksesi vaatii kertakirjautumista identiteetintarjoajansa kautta, TinyFloor ei vielä sovi teille."
       ]
     },
     "does-tinyfloor-work-behind-a-firewall-or-vpn": {
       "q": "Toimiiko TinyFloor yrityksen palomuurin tai VPN:n takana?",
-      "answer": "Kyllä, useimmissa tapauksissa. Jokainen puhelu kulkee Cloudflaren välityspalvelimen kautta ja siirtyy tarvittaessa UDP:stä TCP:hen ja TLS:ään, joten läpimenoon tarvitaan vain tavallinen HTTPS.",
+      "answer": "Kyllä, useimmissa tapauksissa. Jokainen puhelu kulkee Cloudflaren välityspalvelimen kautta ja siirtyy tarvittaessa UDP:stä TCP:hen ja TLS:ään, joten HTTPS riittää.",
       "paragraphs": [
         "Puhelut eivät yritä yhdistää selaimia suoraan toisiinsa, mikä usein epäonnistuu toimisto- ja mobiiliverkoissa. Lisää tietoa ja luvut löytyvät sivulta [miten TinyFloor toimii](/how-it-works)."
       ]
     },
     "does-tinyfloor-keep-working-in-a-background-tab": {
       "q": "Toimiiko TinyFloor edelleen taustavälilehdellä?",
-      "answer": "Kyllä. Pysyt kerroksessa ja puheluissasi työskennellessäsi muilla välilehdillä, eikä TinyFloor koskaan merkitse sinua poissaolevaksi siksi, että sen välilehti on taustalla.",
+      "answer": "Kyllä. Pysyt kerroksessa ja puheluissasi työskennellessäsi muilla välilehdillä, eikä TinyFloor merkitse sinua poissaolevaksi taustalla olevan välilehden takia.",
       "items": [
         "Tiimikaverit näkevät sinut yhä kerroksessa ja voivat pyytää juttusille.",
         "Musiikki Spotifysta soi edelleen.",

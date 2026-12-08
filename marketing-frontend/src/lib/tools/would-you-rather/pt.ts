@@ -124,7 +124,7 @@ const pt: IcebreakersContent = {
   meta: {
     title: "Perguntas \"Você Prefere\" para o Trabalho: 85 Divertidas para Reuniões",
     description:
-      "85 perguntas \"você prefere\" para o trabalho, mais perguntas rápidas de \"isso ou aquilo\", tranquilas para qualquer equipe. Sorteie uma para a próxima reunião ou daily.",
+      "85 perguntas \"você prefere\" para o trabalho, mais perguntas rápidas de \"isso ou aquilo\", tranquilas para qualquer equipe. Sorteie uma para a próxima reunião.",
   },
   eyebrow: "Ferramenta grátis",
   updated: "Atualizado em",

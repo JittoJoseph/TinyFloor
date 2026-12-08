@@ -4,7 +4,7 @@ const es: TimeZonesContent = {
   meta: {
     title: "Planificador de reuniones por zona horaria para equipos remotos",
     description:
-      "Añade la ciudad y el horario de cada persona del equipo para ver cuándo trabajan todos a la vez, o la hora que conviene a más gente cuando ninguna conviene a todos. Tiene en cuenta el horario de verano y las medias horas, como en la India.",
+      "Añade la ciudad y el horario de cada persona del equipo para ver cuándo coinciden todos, o la hora que conviene a más gente. Con horario de verano y medias horas.",
   },
   eyebrow: "Herramientas gratis",
   updated: "Actualizado el",

@@ -170,7 +170,7 @@ const pl: IcebreakersContent = {
   groups,
   meta: {
     title: `${count} pytań na przełamanie lodów w pracy (stand-upy, spotkania, nowe osoby)`,
-    description: `${count} pytań na przełamanie lodów w pracy, uporządkowanych według tego, ile masz czasu: szybkie na stand-up, na poznanie nowej osoby, o pracy zdalnej i na retrospektywy. Wylosuj jedno albo przejrzyj wszystkie.`,
+    description: `${count} pytań na przełamanie lodów w pracy według tego, ile masz czasu: szybkie na stand-up, na poznanie nowej osoby, o pracy zdalnej i na retrospektywy.`,
   },
   eyebrow: "Darmowe narzędzia",
   updated: "Zaktualizowano",

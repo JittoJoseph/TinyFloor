@@ -628,7 +628,7 @@
     "label": "Mikä on lähichat?",
     "meta": {
       "title": "Mikä on lähichat? Pelit, joissa se on, ja miten se toimii töissä",
-      "description": "Lähichatissa puhut vain lähelläsi olevien kanssa. Näin se toimii, pelit, joissa se on (Lethal Company, Among Us, Minecraft, R.E.P.O.) ja miten virtuaalitoimistot käyttävät sitä töissä."
+      "description": "Lähichatissa puhut vain lähelläsi olevien kanssa. Näin se toimii, missä peleissä se on ja miten virtuaalitoimistot käyttävät sitä töissä."
     },
     "title": "Mikä on <em>lähichat?</em>",
     "intro": "Lähichatissa puhut lähelläsi olevien kanssa virtuaalisessa tilassa etkä kaikkien muiden. Se syntyi peleissä, joissa se herättää maailmat eloon, ja nyt virtuaalitoimistot antavat sen avulla tiimien puhua ilman palaverilinkkejä.",
@@ -761,7 +761,7 @@
     "label": "Paras virtuaalitoimisto-ohjelmisto",
     "meta": {
       "title": "Parhaat virtuaalitoimisto-ohjelmistot 2026: 10 vertailussa hintoineen",
-      "description": "Kymmenen etätiimien virtuaalitoimistoa vertailussa hinnan, ilmaispakettien, sovellusten, tallennuksen ja kertakirjautumisen osalta. Katso, mitä 10 hengen tiimi maksaa kuukaudessa ja mikä sopii kenellekin."
+      "description": "Kymmenen etätiimien virtuaalitoimistoa vertailussa: hinta, ilmaispaketit, sovellukset, tallennus ja kertakirjautuminen sekä mitä 10 hengen tiimi maksaa."
     },
     "title": "Paras virtuaalitoimisto-ohjelmisto <em>vuonna 2026, rehellisesti vertailtuna.</em>",
     "intro": "Virtuaalitoimisto antaa etätiimille yhteisen paikan koko päiväksi: näet kuka on paikalla ja voit puhua heille kävelemällä heidän luokseen linkkien lähettelyn sijaan. Tässä on kymmenen tutustumisen arvoista vaihtoehtoa, niiden hinnat ja kenelle ne sopivat. Me teemme TinyFlooria, joten emme ole puolueettomia; kerromme, missä kukin tuote on meitä vahvempi. Kaikki hinnat on otettu palveluiden omilta hinnoittelusivuilta lokakuussa 2026.",
@@ -1193,7 +1193,7 @@
     "label": "Gatherin hinta",
     "meta": {
       "title": "Gatherin hinta 2026: 12 $ jäseneltä, ei ilmaista pakettia",
-      "description": "Gather maksaa 12 $ jäseneltä kuukaudessa vuosilaskutuksella tai 15 $ kuukausilaskutuksella, eikä ilmaista pakettia ole ollut syyskuun 2025 jälkeen. Mitä se tekee 4–50 hengen tiimeille, mitä vieraat ja tallenteet kattavat ja mitä sama tiimi maksaa muualla."
+      "description": "Gather maksaa 12 $ jäseneltä kuukaudessa vuosilaskutuksella tai 15 $ kuukausittain, eikä ilmaista pakettia ole ollut syyskuun 2025 jälkeen. Mitä tiimit maksavat."
     },
     "title": "Paljonko <em>Gather maksaa?</em>",
     "intro": "Gather on 15. syyskuuta 2025 lähtien laskuttanut jokaisesta tiimin jäsenestä, eikä ilmaista pakettia enää ole. Tämä opas laskee, mitä se tekee sinun tiimisi koolla, mitä paketti sisältää ja mitä ei, mikä muuttui Gatheria jo käyttäneille tiimeille ja mitä sama tiimi maksaa muissa virtuaalitoimistoissa. Kaikki Gatherin luvut ovat Gatherin omalta hintasivulta ja ohjekeskuksesta, tarkistettu lokakuussa 2026; hinnat Yhdysvaltain dollareina ilman veroja.",
@@ -1479,7 +1479,7 @@
     "label": "Etätyön työkalut",
     "meta": {
       "title": "Etätyön työkalut: mitä pieni tiimi oikeasti tarvitsee vuonna 2026",
-      "description": "Etätyön työkalut, joita pieni tiimi tarvitsee, tehtävä kerrallaan: chat, palaverit, läsnäolo, dokumentit, tehtävät ja aikavyöhykkeet. Lyhyt lista, aloituspaketit ja ohjeet valintaan."
+      "description": "Etätyön työkalut, joita pieni tiimi tarvitsee, tehtävä kerrallaan: chat, palaverit, läsnäolo, dokumentit, tehtävät ja aikavyöhykkeet sekä ohjeet valintaan."
     },
     "title": "Etätyön työkalut: <em>mitä pieni tiimi oikeasti tarvitsee.</em>",
     "intro": "Pieni etätiimi ei tarvitse kahtakymmentä sovellusta. Se tarvitsee yhden hyvän työkalun kuhunkin kuudesta tehtävästä: puhumiseen myöhemmin, puhumiseen sovittuna aikana, puhumiseen heti, asioiden kirjaamiseen, työn seuraamiseen ja työskentelyyn aikavyöhykkeiden yli. Tässä on, mitä kukin tehtävä vaatii, mihin työkaluihin kannattaa tutustua ja kolme aloituspakettia 3–15 hengen tiimille.",
@@ -1940,7 +1940,7 @@
     "label": "Ideoita etä-afterworkiin",
     "meta": {
       "title": "20 ideaa etä-afterworkiin, johon etätiimisi oikeasti haluaa tulla",
-      "description": "20 ideaa etä-afterworkiin ja virtuaaliseen yhteiseen hetkeen: ilman valmistelua, pelejä, vähän suunnittelua vaativia aktiviteetteja ja ideoita isoille tai hajautuneille tiimeille, sekä miten sen vetää."
+      "description": "20 ideaa etä-afterworkiin: ilman valmistelua, pelejä, vähän suunnittelua vaativia aktiviteetteja ja ideoita isoille tai hajautuneille tiimeille."
     },
     "title": "Ideoita etä-afterworkiin, <em>johon ihmiset oikeasti tulevat.</em>",
     "intro": "Useimmat etä-afterworkit epäonnistuvat samalla tavalla: kaksikymmentä ihmistä yhdessä videopuhelussa, kaksi puhuu ja muut odottavat loppua. Toimivat ovat lyhyitä, vapaaehtoisia ja antavat ihmisille tekemistä, ryhmissä, jotka ovat tarpeeksi pieniä juttelemiseen. Tässä 20 ideaa valmistelun määrän mukaan järjestettyinä ja ohjeet sen vetämiseen.",
@@ -2159,7 +2159,7 @@
     "label": "Kysymyksiä kahdenkeskisiin keskusteluihin",
     "meta": {
       "title": "Kahdenkeskisen keskustelun malli ja 40 kysymystä esihenkilöille",
-      "description": "40 kysymystä kahdenkeskisiin keskusteluihin aiheittain: kuulumiset, työkuorma, esteet, palaute, kehittyminen, tiimi ja etätyö, sekä kysymyksiä omalle esihenkilölle ja yksinkertainen asialista."
+      "description": "40 kysymystä kahdenkeskisiin keskusteluihin aiheittain: kuulumiset, työkuorma, esteet, palaute, kehittyminen ja tiimi sekä kysymyksiä omalle esihenkilölle."
     },
     "title": "Kysymyksiä kahdenkeskisiin keskusteluihin, <em>joihin saa oikeita vastauksia.</em>",
     "intro": "Kahdenkeskinen keskustelu (one-on-one tai 1:1) on ainoa palaveri, joka kuuluu toiselle. Siellä esihenkilö kuulee ongelmista ajoissa, ja etätiimissä usein vain siellä. Tässä on 40 kysymystä aiheittain, yksinkertainen asialista ja keino estää keskustelua muuttumasta tilannekatsaukseksi.",
@@ -2465,7 +2465,7 @@
     "label": "Asynkroninen viestintä",
     "meta": {
       "title": "Asynkroninen viestintä: mitä se on ja miten etätiimit tekevät sen hyvin",
-      "description": "Mitä asynkroninen viestintä on, miten se eroaa synkronisesta, milloin käyttää kumpaakin, miten kirjoittaa viestejä, jotka toimivat ilman heti tulevaa vastausta, rutiinit, työkalut ja ongelmat, joita vahtia."
+      "description": "Mitä asynkroninen viestintä on, miten se eroaa synkronisesta, milloin käyttää kumpaakin ja miten kirjoittaa viestejä, jotka toimivat ilman heti tulevaa vastausta."
     },
     "title": "Asynkroninen viestintä, <em>ja milloin kannattaa puhua.</em>",
     "intro": "Asynkroninen viestintä tarkoittaa viestin lähettämistä odottamatta vastausta heti: vastaanottaja vastaa, kun hänelle sopii. Sen avulla etätiimit tekevät töitä aikavyöhykkeiden yli ja suojaavat keskittymisaikansa. Kaikkeen käytettynä se kuitenkin hidastaa yksinkertaisiakin asioita. Näin käytät sitä hyvin ja tiedät, milloin keskustelu on parempi.",
@@ -2688,7 +2688,7 @@
     "label": "Ideoita retrospektiiveihin",
     "meta": {
       "title": "15 ideaa retrospektiiveihin ja mallipohja etätiimeille",
-      "description": "15 ideaa etätiimin retrospektiiviin: nopeat, visuaaliset ja syvemmät formaatit sekä tunnelmaa nostavat, lisäksi miten retro vedetään verkossa ja miten toimenpiteet viedään loppuun."
+      "description": "15 ideaa etätiimin retrospektiiviin: nopeat, visuaaliset ja syvemmät formaatit sekä tunnelmaa nostavat, ja miten retro vedetään verkossa."
     },
     "title": "Ideoita retrospektiiveihin <em>tiimeille, jotka ovat kyllästyneet samoihin kolmeen kysymykseen.</em>",
     "intro": "Retrospektiivi on lyhyt palaveri, jossa tiimi katsoo taaksepäin työjaksoon ja sopii, mitä muuttaa. Se on yksi tiimin hyödyllisimmistä tavoista ja yksi niistä, jotka helpoimmin urautuvat. Tässä 15 formaattia, jotka pitävät retron raikkaana, miten sen vetää verkossa ja miten varmistat, että jotain oikeasti muuttuu.",
@@ -2919,7 +2919,7 @@
     "label": "Etäperehdytyksen tarkistuslista",
     "meta": {
       "title": "Etäperehdytyksen tarkistuslista: ennen ensimmäistä päivää päivään 90",
-      "description": "Etäperehdytyksen tarkistuslista esihenkilöille: mitä tehdä ennen ensimmäistä päivää, ensimmäisenä päivänä, ensimmäisellä viikolla ja ensimmäisten 90 päivän aikana, kuka vastaa mistäkin ja vältettävät virheet."
+      "description": "Etäperehdytyksen tarkistuslista esihenkilöille: mitä tehdä ennen ensimmäistä päivää, ensimmäisenä päivänä, ensimmäisellä viikolla ja 90 päivän aikana."
     },
     "title": "Etäperehdytyksen tarkistuslista, <em>ennen ensimmäistä päivää päivään 90.</em>",
     "intro": "Uuden työn aloittaminen etänä on yksinäistä tavalla, jolla toimisto ei ole: kukaan ei istu vieressä, ei ole tuntumaa siitä, kuka on paikalla, ja jokainen kysymys tuntuu häiritsemiseltä. Hyvä tarkistuslista korjaa suurimman osan tästä. Tässä on, mitä tehdä ennen ensimmäistä päivää, ensimmäisenä päivänä ja kolmen ensimmäisen kuukauden aikana, ja kuka vastaa mistäkin.",
@@ -3539,7 +3539,7 @@
     "label": "Kysymyksiä aloitukseen",
     "meta": {
       "title": "50 aloituskysymystä palavereihin: nopeita, syvällisiä ja hauskoja",
-      "description": "50 aloituskysymystä tiimipalaverin, standupin tai kahdenkeskisen avaamiseen: nopeita yhden sanan kierroksia, työkysymyksiä, syvällisempiä aiheita, hauskoja kysymyksiä ja kysymyksiä etätiimeille."
+      "description": "50 aloituskysymystä tiimipalaverin, standupin tai kahdenkeskisen avaamiseen: yhden sanan kierroksia, työkysymyksiä, syvällisiä ja hauskoja kysymyksiä."
     },
     "title": "Aloituskysymyksiä <em>minkä tahansa palaverin avaamiseen.</em>",
     "intro": "Aloituskysymys on yksi kysymys, johon kaikki vastaavat palaverin alussa yhdellä lauseella tai sanalla. Se tuo jokaisen äänen kuuluviin heti alussa, kertoo miten ihmiset oikeasti voivat ja vie vain kaksi tai kolme minuuttia. Tässä on 50 kysymystä, joista valita, ryhmiteltynä käytettävissä olevan ajan ja tavoitteen mukaan.",
@@ -3868,7 +3868,7 @@
     "label": "Discord vs Slack",
     "meta": {
       "title": "Discord vs Slack työkäytössä: kumpi sopii pienelle tiimille?",
-      "description": "Discord vs Slack työkäytössä: hinnat, puhe ja puhelut, viestihistoria, integraatiot ja tietosuoja, kumpi sopii pienelle tiimille sekä toimistoksi luotu kolmas vaihtoehto."
+      "description": "Discord vs Slack työkäytössä: hinnat, puhe ja puhelut, viestihistoria, integraatiot ja tietosuoja sekä kumpi sopii pienelle tiimille."
     },
     "title": "Discord vs Slack <em>työtiimille.</em>",
     "intro": "Monet pienet tiimit pyörittävät arkeaan Discordissa: se on ilmainen, äänikanavat tuntuvat yhteiseltä huoneelta ja monella se on jo valmiiksi auki. Toiset käyttävät Slackia, koska työkaluilla on tapana integroitua siihen. Näin ne vertautuvat työtiimin käytössä, missä kumpikin on vahvoilla ja milloin kumpikaan ei oikein sovi tarkoitukseen.",
@@ -4002,7 +4002,7 @@
     "label": "Kumpi vai kampi -kysymykset",
     "meta": {
       "title": "100 kumpi vai kampi -kysymystä työhön, tiimeille ja jäänmurtajiksi",
-      "description": "100 kumpi vai kampi -kysymystä työhön ja tiimipalavereihin: nopeita, ruoka, matkustus, arki, teknologia, etätyö ja toimisto sekä vinkkejä niiden käyttämiseen jäänmurtajana."
+      "description": "100 kumpi vai kampi -kysymystä työhön ja tiimipalavereihin: nopeita, ruoka, matkustus, arki, teknologia, etätyö ja toimisto, jäänmurtajaksi."
     },
     "title": "Kumpi vai kampi -kysymyksiä <em>työhön ja tiimeille.</em>",
     "intro": "Kumpi vai kampi -kysymys antaa kaksi vaihtoehtoa ja pyytää valitsemaan niistä toisen. Vastaaminen vie vain sekunteja, väärää vastausta ei ole, ja ihmisten perustelut ovat usein parasta antia. Ne toimivat helppona jäänmurtajana tiimipalaverissa, uudessa ryhmässä tai hiljaisessa videopuhelussa. Tässä on 100 kysymystä ryhmiteltynä aiheittain sekä muutamia tapoja käyttää niitä.",
@@ -5289,7 +5289,7 @@
     "label": "Roamin hinta",
     "meta": {
       "title": "Roamin hinta 2026: 19,50 $ aktiiviselta jäseneltä, tiimien hinnat",
-      "description": "Roam maksaa 19,50 $ aktiiviselta jäseneltä kuukaudessa vuonna 2026 kuukausilaskutuksella ja 20,88 $ vuodesta 2027 ilman ilmaispakettia. Mitä se tekee 4–50 hengen tiimeille ja mitä sama tiimi maksaa muualla."
+      "description": "Roam maksaa 19,50 $ aktiiviselta jäseneltä kuukaudessa vuonna 2026 ja 20,88 $ vuodesta 2027 ilman ilmaispakettia. Mitä 4–50 hengen tiimi maksaa."
     },
     "title": "Paljonko <em>Roam maksaa?</em>",
     "intro": "Roam myy yhtä pakettia: kaikki ominaisuudet yhteen hintaan aktiiviselta jäseneltä kuukausilaskutuksella. Tämä opas laskee, mitä se tekee sinun tiimisi koolla, ketkä lasketaan mukaan laskuun, mikä muuttuu vuonna 2027 ja mitä sama tiimi maksaa muissa virtuaalitoimistoissa. Kaikki Roamin luvut ovat Roamin omalta hintasivulta marraskuulta 2026; hinnat Yhdysvaltain dollareina ilman veroja.",
@@ -5545,7 +5545,7 @@
     "label": "Kumospacen hinta",
     "meta": {
       "title": "Kumospacen hinta 2026: Ilmainen 5:lle, sitten 16 $ jäseneltä",
-      "description": "Kumospace on ilmainen enintään 5 jäsenelle, sen jälkeen 16 $ jäseneltä kuukaudessa vuosilaskutuksella tai 20 $ kuukausilaskutuksella (vähintään 5 jäsentä). Mitä se maksaa 5–50 hengen tiimeille ja muualla."
+      "description": "Kumospace on ilmainen enintään 5 jäsenelle, sen jälkeen 16 $ jäseneltä kuukaudessa vuosilaskutuksella tai 20 $ kuukausittain. Mitä 5–50 hengen tiimi maksaa."
     },
     "title": "Paljonko <em>Kumospace maksaa?</em>",
     "intro": "Kumospacella on ilmainen paketti pienille tiimeille ja yksi maksullinen paketti, Business, joka laskutetaan jokaisesta jäsenestä. Tämä opas laskee, mitä Business tekee tiimisi koolla, mitä ilmaispaketti sisältää, miten henkilöiden lisääminen ja poistaminen laskutetaan ja mitä sama tiimi maksaa muissa virtuaalitoimistoissa. Kaikki Kumospacen luvut ovat Kumospacen omalta hintasivulta marraskuulta 2026; hinnat Yhdysvaltain dollareina ilman veroja.",
@@ -5820,7 +5820,7 @@
     "label": "SoWorkin hinta",
     "meta": {
       "title": "SoWorkin hinta 2026: ilmainen 10:lle, Basic 5,40 $, Premium 12 $",
-      "description": "SoWork on ilmainen enintään 10 jäsenelle 30 minuutin äänikokouksilla, sitten 5,40 $ tai 12 $ jäseneltä kuukaudessa vuosilaskutuksella (6 $ tai 15 $ kuukausittain). Mitä paketit sisältävät ja mitä sama tiimi maksaa muualla."
+      "description": "SoWork on ilmainen enintään 10 jäsenelle 30 minuutin äänikokouksilla, sitten 5,40 $ tai 12 $ jäseneltä kuukaudessa vuosilaskutuksella. Mitä paketit sisältävät."
     },
     "title": "Paljonko <em>SoWork maksaa?</em>",
     "intro": "SoWorkilla on ilmainen paketti ja kaksi maksullista pakettia, Basic ja Premium, joita kumpaakin laskutetaan käyttäjäpaikoittain. Tämä opas käy läpi, mitä kukin paketti sisältää, mitä se tekee sinun tiimillesi, mitä ilmaisesta paketista puuttuu ja mitä sama tiimi maksaa muissa virtuaalitoimistoissa. Kaikki SoWorkin luvut ovat SoWorkin hintasivulta ja faktasivulta marraskuulta 2026; hinnat Yhdysvaltain dollareina ilman veroja.",

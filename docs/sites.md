@@ -107,6 +107,30 @@ Measured from Workers Builds' own records, the last ten builds of each:
   app took `next-intl`, `posthog-js` and others from the site's copies,
   which is why the workspace came first.
 
+## The site's pages are files (8 December)
+
+- **Every built page is a file at its own address** (`pricing.html`,
+  `de/pricing.html`, the English home `index.html`), written by
+  `static-pages.mjs --as-files`, with `robots.txt`, the sitemaps, the icon
+  and the manifest. Cloudflare serves them from its cache without running
+  the worker, so they're edge cache hits, cost nothing against the Workers
+  Free plan's 100,000 requests a day, and never wait for the worker to start.
+- **Why:** the worker is ~58 MB (11.5 MB gzipped), 23.6 MB of it
+  translations for rendering pages that are all built ahead of time. Where
+  it had to start fresh, the first byte of a page took 1 to 2 seconds
+  against 0.25 warm.
+- **The worker only sees what has no file:** `/en/...`, retired and app
+  addresses (redirects), the 404 page, a blog post in a language it isn't
+  written in, and the PostHog relay. A trailing slash or `.html` is redirected
+  by Cloudflare (307) to the plain address.
+- **The site's links are plain links** (`lib/i18n/navigation`, `PageAnchor`):
+  a click loads the next page whole. Next's in-page navigation would ask the
+  page's address for its data, and the file answers with HTML. Nothing is
+  prefetched, and only the HTML goes up on a deploy, not the payload and its
+  segments (about 8,000 changed files a deploy before, ~2,000 after).
+- **The bare domain** is redirected to www by a Cloudflare redirect rule,
+  not the worker: a file would otherwise answer on tinyfloor.com too.
+
 ## Getting onto the floor fast
 
 Measured on 15 October 2026 from India, opening an office on app.tinyfloor.com:

@@ -8,7 +8,7 @@
     "build": "node ../web-shared/scripts/fetch-assets.mjs --only=characters/presets/ && next build",
     "start": "next start",
     "lint": "eslint",
-    "build:worker": "opennextjs-cloudflare build && node ../web-shared/scripts/static-pages.mjs",
+    "build:worker": "opennextjs-cloudflare build && node ../web-shared/scripts/static-pages.mjs --as-files",
     "preview": "pnpm run build:worker && opennextjs-cloudflare preview",
     "deploy:worker": "node ../tools/deploy.mjs worker:production worker:preview",
     "deploy:preview": "node ../tools/deploy.mjs worker:production worker:preview --preview",

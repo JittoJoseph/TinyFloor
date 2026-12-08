@@ -5,7 +5,7 @@ const es: StandupContent = {
   meta: {
     title: "Plantilla de Daily (Reunión Diaria): Agenda y Versión Asíncrona Gratis",
     description:
-      "Arma la agenda de la daily con el tiempo justo para tu equipo, o una plantilla de daily asíncrona para publicar en Slack o Teams. Gratis, con tres juegos de preguntas y una guía.",
+      "Arma la agenda de la daily con el tiempo justo para tu equipo, o una plantilla de daily asíncrona para publicar en Slack o Teams. Gratis, con tres juegos de preguntas.",
   },
   eyebrow: "Herramienta gratis",
   updated: "Actualizado el",

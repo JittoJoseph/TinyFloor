@@ -8,7 +8,7 @@ import { absoluteUrl, articleNode, pageGraph } from "web-shared/lib/structured-d
 import { cn } from "web-shared/lib/utils";
 import { SiteLink as Link } from "@/lib/i18n/SiteLink";
 import { englishOnlyMetadata } from "@/lib/englishOnlyMetadata";
-import { CHANGELOG, CHANGELOG_PAGES, CHANGELOG_PATH, changelogCard, changelogImage, changelogPath } from "@/lib/changelog";
+import { CHANGELOG, CHANGELOG_PAGES, CHANGELOG_PATH, changelogCard, changelogImage, changelogPath, snippet } from "@/lib/changelog";
 import { COLUMN, Closing, INK, LEAD, MarketingShell } from "@/components/home/Blocks";
 import { READ, linked } from "@/components/guides/ArticleSections";
 import { ChangeImage, KIND_LABEL, changeDate } from "@/components/changelog/ChangeImage";
@@ -31,8 +31,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!entry) return {};
   return englishOnlyMetadata({
     path: changelogPath(entry),
-    title: `${entry.title} · TinyFloor Changelog`,
-    description: unlinked(entry.summary),
+    // The full label only where it fits a search result's title.
+    title: entry.title.length + 22 <= 60 ? `${entry.title} · TinyFloor Changelog` : entry.title,
+    description: snippet(unlinked(entry.summary)),
     image: changelogCard(entry) ?? undefined,
     imageAlt: entry.image?.alt,
   });

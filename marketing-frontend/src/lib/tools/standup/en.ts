@@ -5,7 +5,7 @@ const en: StandupContent = {
   meta: {
     title: "Daily Standup Template: Free Agenda and Async Builder",
     description:
-      "Build a daily standup agenda timed for your team, or an async standup template to post in Slack or Teams. Free, with three question sets and a guide to running it.",
+      "Build a daily standup agenda timed for your team, or an async standup template to post in Slack or Teams. Free, with three question sets.",
   },
   eyebrow: "Free tool",
   updated: "Updated",

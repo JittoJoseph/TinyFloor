@@ -29,7 +29,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return englishOnlyMetadata({
     path: changelogListPath(page),
     title: `Changelog, Page ${page}: What's New in TinyFloor`,
-    description: CHANGELOG_DESCRIPTION,
+    description: `Page ${page} of the TinyFloor changelog: older changes to the virtual office, by the day each went live, with pictures from the app.`,
   });
 }
 

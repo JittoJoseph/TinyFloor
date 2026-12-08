@@ -35,7 +35,7 @@ const PAGE = new RegExp(`^(?:/(${routing.locales.join("|")}))?(?:/(?:${PAGES.joi
 
 // What `next dev` routes by. The deployed site has no Next server: its pages
 // are files, and ../worker.ts does the same as this for every other address.
-export async function middleware(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const relayed = await relay(request);
   if (relayed) return relayed;
   const screened = screen(request, SITE);

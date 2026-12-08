@@ -2,7 +2,7 @@
 // and deployed as a file at its own address (scripts/site-files.mjs), which
 // Cloudflare serves without running this at all. What reaches it is every
 // address with no file: the analytics relay, the redirects (old app links,
-// retired pages, `/en/...`), and the 404 page. src/middleware.ts does the same
+// retired pages, `/en/...`), and the 404 page. src/proxy.ts does the same
 // for `next dev`; keep the two in step.
 import { defaultLocale, localeCodes } from "../web-shared/src/lib/i18n/routing";
 import { PROBE } from "../web-shared/src/lib/probe";

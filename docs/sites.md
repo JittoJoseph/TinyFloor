@@ -120,7 +120,7 @@ Measured from Workers Builds' own records, the last ten builds of each:
   addresses with no file: the PostHog relay, `/en/...`, app and retired
   addresses (redirects), and the 404 page in the address's language, read from
   `/cdn-cgi/_pages/<locale>/missing.html`, where only the worker can reach it.
-  `src/middleware.ts` does the same for `next dev`; keep the two in step. A
+  `src/proxy.ts` does the same for `next dev`; keep the two in step. A
   trailing slash or `.html` on a page is redirected by Cloudflare (307).
 - **Why:** OpenNext's worker was ~58 MB (11.5 MB gzipped), most of it Next and
   translations for rendering pages that are all built ahead of time. Started

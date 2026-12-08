@@ -3539,7 +3539,7 @@
     "label": "Spørgsmål at starte med",
     "meta": {
       "title": "50 check-in-spørgsmål til møder: Hurtige, dybe og sjove",
-      "description": "50 check-in-spørgsmål til at åbne et teammøde, standup eller én-til-én-samtale: hurtige runder med ét ord, arbejds-check-ins, dybere spørgsmål, sjove spørgsmål og spørgsmål til remote teams."
+      "description": "50 check-in-spørgsmål til teammøder, standups og én-til-én-samtaler: hurtige runder med ét ord, arbejds-check-ins, dybere spørgsmål og sjove spørgsmål."
     },
     "title": "Check-in-spørgsmål <em>til at åbne ethvert møde.</em>",
     "intro": "Et check-in er ét spørgsmål, som alle svarer på i starten af et møde, med en enkelt sætning eller et enkelt ord. Det bringer alles stemmer i spil tidligt, fortæller dig, hvordan folk reelt har det, og tager to eller tre minutter. Her er 50 at vælge imellem, opdelt efter hvor meget tid du har, og hvad du gerne vil vide.",
@@ -4689,7 +4689,7 @@
     "label": "Dagens spørgsmål til arbejdet",
     "meta": {
       "title": "120 idéer til dagens spørgsmål på arbejdet: sjove og nemme",
-      "description": "120 idéer til dagens spørgsmål på arbejdet: sjove og underholdende spørgsmål, ville du hellere, enten-eller, arbejdsspørgsmål, lær-hinanden-at-kende og sæsonbestemte, med tips til at køre et dagligt spørgsmål i jeres teamchat eller standup."
+      "description": "120 idéer til dagens spørgsmål på arbejdet: sjove spørgsmål, ville du hellere, enten-eller, arbejdsspørgsmål og lær-hinanden-at-kende, med tips til teamchatten."
     },
     "title": "Dagens spørgsmål <em>til arbejdet.</em>",
     "intro": "Dagens spørgsmål er et enkelt spørgsmål, som dit team svarer på hver morgen: i teamchatten, i starten af jeres standup eller som en afstemning. Det tager et minut, ingen behøver at forberede sig, og i løbet af få uger lærer I mere om hinanden end på et helt år med statusmøder. Her er 120 at vælge imellem, opdelt efter humør, samt et par tips til at holde gang i det.",
@@ -5195,10 +5195,50 @@
         ]
       },
       {
-        "title": "Sæsonspørgsmål (efterår og halloween)",
+        "title": "Sæsonspørgsmål (hele året)",
         "numbered": true,
         "list": true,
         "items": [
+          {
+            "title": "Hvilken højtidstradition ser du mest frem til hvert år?",
+            "body": ""
+          },
+          {
+            "title": "Hvad er du stolt af i år?",
+            "body": ""
+          },
+          {
+            "title": "Varm kakao, kaffe eller te: hvad får dig gennem vinteren?",
+            "body": ""
+          },
+          {
+            "title": "Hvilket mål vil du gerne starte det nye år med?",
+            "body": ""
+          },
+          {
+            "title": "Hvad er det første forårstegn der, hvor du bor?",
+            "body": ""
+          },
+          {
+            "title": "Hvad kunne du tænke dig at lære i foråret?",
+            "body": ""
+          },
+          {
+            "title": "Forårsrengøring: hvad ville du rydde op i først, derhjemme eller på arbejdet?",
+            "body": ""
+          },
+          {
+            "title": "Hvordan ser din perfekte fridag om sommeren ud?",
+            "body": ""
+          },
+          {
+            "title": "Strand, bjerge eller by til en sommerrejse?",
+            "body": ""
+          },
+          {
+            "title": "Hvad er det bedste sommerjob, du har haft?",
+            "body": ""
+          },
           {
             "title": "Hvad er din yndlingsmad eller -drik om efteråret?",
             "body": ""
@@ -5208,51 +5248,11 @@
             "body": ""
           },
           {
-            "title": "Hvilken film giver dig altid efterårsstemning?",
-            "body": ""
-          },
-          {
-            "title": "Pumpkin spice: elsk det eller spring det over?",
-            "body": ""
-          },
-          {
-            "title": "Hvad er den mest uhyggelige film, du rent faktisk har set til ende?",
-            "body": ""
-          },
-          {
-            "title": "Hvilket slik håber du på at få, og hvilket giver du væk?",
-            "body": ""
-          },
-          {
-            "title": "Hvilken højtidstradition ser du mest frem til hvert år?",
-            "body": ""
-          },
-          {
-            "title": "Hvis du skulle klæde dig ud som en kollegas job, hvad ville kostumet så være?",
-            "body": ""
-          },
-          {
-            "title": "Hyggelig aften derhjemme eller i byen med vennerne?",
-            "body": ""
-          },
-          {
-            "title": "Hvad står på din liste for resten af året?",
-            "body": ""
-          },
-          {
             "title": "Hvad er det bedste ved denne tid på året, der hvor du bor?",
             "body": ""
           },
           {
             "title": "Hvilken duft betyder for dig, at årstiden har skiftet?",
-            "body": ""
-          },
-          {
-            "title": "Hvad er noget, du gerne vil prøve inden vinteren?",
-            "body": ""
-          },
-          {
-            "title": "Hvilken uhyggelig historie fra din barndom husker du stadig?",
             "body": ""
           },
           {

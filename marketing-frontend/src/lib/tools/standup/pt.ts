@@ -5,7 +5,7 @@ const pt: StandupContent = {
   meta: {
     title: "Modelo de Daily (Reunião Diária): Pauta e Versão Assíncrona Grátis",
     description:
-      "Monte a pauta da daily no tempo certo para a sua equipe, ou um modelo de daily assíncrona para postar no Slack ou no Teams. Grátis, com três conjuntos de perguntas e um guia.",
+      "Monte a pauta da daily no tempo certo para a sua equipe, ou um modelo de daily assíncrona para postar no Slack ou no Teams. Grátis, com três conjuntos de perguntas.",
   },
   eyebrow: "Ferramenta grátis",
   updated: "Atualizado em",

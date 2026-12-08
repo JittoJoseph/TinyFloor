@@ -5195,10 +5195,50 @@
         ]
       },
       {
-        "title": "Perguntas sazonais (outono e Halloween)",
+        "title": "Perguntas sazonais (o ano todo)",
         "numbered": true,
         "list": true,
         "items": [
+          {
+            "title": "Qual tradição de fim de ano você mais espera todos os anos?",
+            "body": ""
+          },
+          {
+            "title": "Do que você se orgulha neste ano?",
+            "body": ""
+          },
+          {
+            "title": "Chocolate quente, café ou chá: o que te ajuda a atravessar o inverno?",
+            "body": ""
+          },
+          {
+            "title": "Com qual meta você gostaria de começar o ano novo?",
+            "body": ""
+          },
+          {
+            "title": "Qual é o primeiro sinal da primavera onde você mora?",
+            "body": ""
+          },
+          {
+            "title": "O que você gostaria de aprender nesta primavera?",
+            "body": ""
+          },
+          {
+            "title": "Faxina de primavera: o que você arrumaria primeiro, em casa ou no trabalho?",
+            "body": ""
+          },
+          {
+            "title": "Como seria o seu dia de folga perfeito no verão?",
+            "body": ""
+          },
+          {
+            "title": "Praia, montanha ou cidade para uma viagem de verão?",
+            "body": ""
+          },
+          {
+            "title": "Qual foi o melhor trabalho de verão que você já teve?",
+            "body": ""
+          },
           {
             "title": "Qual é a sua comida ou bebida de outono favorita?",
             "body": ""
@@ -5208,51 +5248,11 @@
             "body": ""
           },
           {
-            "title": "Qual filme sempre lembra o outono para você?",
-            "body": ""
-          },
-          {
-            "title": "Pumpkin spice: adora ou dispensa?",
-            "body": ""
-          },
-          {
-            "title": "Qual é o filme mais assustador que você realmente assistiu até o fim?",
-            "body": ""
-          },
-          {
-            "title": "Qual doce você espera ganhar e qual você passa adiante?",
-            "body": ""
-          },
-          {
-            "title": "Qual tradição de fim de ano você mais espera todos os anos?",
-            "body": ""
-          },
-          {
-            "title": "Se você se fantasiasse com a profissão de um colega de trabalho, como seria a fantasia?",
-            "body": ""
-          },
-          {
-            "title": "Noite aconchegante em casa ou sair com os amigos?",
-            "body": ""
-          },
-          {
-            "title": "O que está na sua lista para o resto do ano?",
-            "body": ""
-          },
-          {
             "title": "Qual é a melhor coisa nesta época do ano onde você mora?",
             "body": ""
           },
           {
             "title": "Qual cheiro indica que as estações mudaram?",
-            "body": ""
-          },
-          {
-            "title": "O que você gostaria de experimentar antes do inverno?",
-            "body": ""
-          },
-          {
-            "title": "De qual história assustadora de infância você ainda se lembra?",
             "body": ""
           },
           {

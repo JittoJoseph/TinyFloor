@@ -4689,7 +4689,7 @@
     "label": "Pregunta del día para el trabajo",
     "meta": {
       "title": "120 preguntas del día para el trabajo: divertidas y fáciles",
-      "description": "120 ideas de preguntas del día para el trabajo: divertidas, graciosas, de «¿Qué prefieres?», «¿Esto o aquello?», de trabajo, para conocerse y de temporada, con consejos para hacerlas en el chat de equipo o standup."
+      "description": "120 preguntas del día para el trabajo: divertidas, de «¿Qué prefieres?», «¿Esto o aquello?», de trabajo y para conocerse, con consejos para el chat del equipo."
     },
     "title": "Pregunta del día <em>para el trabajo.</em>",
     "intro": "La pregunta del día es una pregunta sencilla que tu equipo responde cada mañana: en el chat de equipo, al principio del standup o como una encuesta. Lleva un minuto, nadie tiene que prepararse y, en unas semanas, os conoceréis mejor que en un año de reuniones de seguimiento. Aquí tienes 120 para elegir, agrupadas por categorías, con algunos consejos para mantener la rutina.",
@@ -5195,10 +5195,50 @@
         ]
       },
       {
-        "title": "Preguntas de temporada (otoño y Halloween)",
+        "title": "Preguntas de temporada (todo el año)",
         "numbered": true,
         "list": true,
         "items": [
+          {
+            "title": "¿Qué tradición festiva esperas con más ganas cada año?",
+            "body": ""
+          },
+          {
+            "title": "¿De qué te sientes orgulloso u orgullosa este año?",
+            "body": ""
+          },
+          {
+            "title": "Chocolate caliente, café o té: ¿qué te ayuda a pasar el invierno?",
+            "body": ""
+          },
+          {
+            "title": "¿Con qué objetivo te gustaría empezar el año nuevo?",
+            "body": ""
+          },
+          {
+            "title": "¿Cuál es la primera señal de la primavera donde vives?",
+            "body": ""
+          },
+          {
+            "title": "¿Qué te gustaría aprender esta primavera?",
+            "body": ""
+          },
+          {
+            "title": "Limpieza de primavera: ¿qué despejarías primero, en casa o en el trabajo?",
+            "body": ""
+          },
+          {
+            "title": "¿Cómo sería tu día libre de verano perfecto?",
+            "body": ""
+          },
+          {
+            "title": "¿Playa, montaña o ciudad para un viaje de verano?",
+            "body": ""
+          },
+          {
+            "title": "¿Cuál es el mejor trabajo de verano que has tenido?",
+            "body": ""
+          },
           {
             "title": "¿Cuál es tu comida o bebida favorita de otoño?",
             "body": ""
@@ -5208,51 +5248,11 @@
             "body": ""
           },
           {
-            "title": "¿Qué película te recuerda siempre al otoño?",
-            "body": ""
-          },
-          {
-            "title": "¿El «pumpkin spice»: te encanta o pasas?",
-            "body": ""
-          },
-          {
-            "title": "¿Cuál es la película más terrorífica que has visto entera?",
-            "body": ""
-          },
-          {
-            "title": "¿Qué dulce esperas recibir y cuál regalarías?",
-            "body": ""
-          },
-          {
-            "title": "¿Qué tradición festiva esperas con más ganas cada año?",
-            "body": ""
-          },
-          {
-            "title": "Si te disfrazaras del puesto de un compañero, ¿cómo sería el disfraz?",
-            "body": ""
-          },
-          {
-            "title": "¿Noche tranquila en casa o salir con amigos?",
-            "body": ""
-          },
-          {
-            "title": "¿Qué hay en tu lista para lo que queda de año?",
-            "body": ""
-          },
-          {
             "title": "¿Qué es lo mejor de esta época del año en el lugar donde vives?",
             "body": ""
           },
           {
             "title": "¿Qué olor te indica que ha cambiado la estación?",
-            "body": ""
-          },
-          {
-            "title": "¿Qué te gustaría probar antes de que llegue el invierno?",
-            "body": ""
-          },
-          {
-            "title": "¿Qué historia de miedo de tu infancia recuerdas todavía?",
             "body": ""
           },
           {

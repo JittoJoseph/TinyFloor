@@ -3539,7 +3539,7 @@
     "label": "Spørsmål å starte med",
     "meta": {
       "title": "50 spørsmål til innsjekk i møter: Raske, dype og morsomme",
-      "description": "50 spørsmål til innsjekk for å åpne et teammøte, en standup eller en-til-en-samtale: raske runder med ett ord, jobbrelaterte spørsmål, dypere spørsmål, morsomme spørsmål og spørsmål for team som jobber eksternt."
+      "description": "50 spørsmål til innsjekk i teammøter, standups og en-til-en-samtaler: raske ettordsrunder, jobbspørsmål, dypere og morsomme spørsmål og spørsmål for fjernteam."
     },
     "title": "Spørsmål til innsjekk <em>for å åpne ethvert møte.</em>",
     "intro": "En innsjekk er ett spørsmål alle svarer på i starten av et møte, med en setning eller ett ord. Det slipper alle til tidlig, forteller hvordan folk faktisk har det, og tar to eller tre minutter. Her er 50 spørsmål å velge mellom, sortert etter hvor mye tid dere har og hva du vil finne ut.",
@@ -4002,7 +4002,7 @@
     "label": "Enten-eller-spørsmål",
     "meta": {
       "title": "100 enten-eller-spørsmål til jobb, team og isbrytere",
-      "description": "100 enten-eller-spørsmål til jobb og teammøter: kjappe runder, mat, reise, hverdagsliv, teknologi, eksternt arbeid og kontoret, med tips til hvordan du bruker dem som isbryter."
+      "description": "100 enten-eller-spørsmål til jobb og teammøter: kjappe runder, mat, reise, hverdagsliv, teknologi og eksternt arbeid, med tips til bruk som isbryter."
     },
     "title": "Enten-eller-spørsmål <em>til jobb og team.</em>",
     "intro": "Et enten-eller-spørsmål gir to alternativer og ber deg velge ett. Det tar bare sekunder å svare, det finnes ingen feil svar, og begrunnelsene folk gir er ofte den beste delen. De fungerer som en enkel isbryter i et teammøte, for en ny gruppe eller i en stille videosamtale. Her er 100 spørsmål, sortert etter tema, med noen forslag til hvordan du kan bruke dem.",
@@ -4689,7 +4689,7 @@
     "label": "Dagens spørsmål på jobb",
     "meta": {
       "title": "120 ideer til dagens spørsmål på jobb: gøyale, morsomme og enkle å svare på",
-      "description": "120 ideer til dagens spørsmål på jobb: gøyale og morsomme spørsmål, vil du heller, enten-eller, jobbspørsmål, bli-kjent-spørsmål og sesongbaserte spørsmål, med tips til å kjøre et daglig spørsmål i teamchatten eller standup-møtet."
+      "description": "120 ideer til dagens spørsmål på jobb: morsomme spørsmål, vil du heller, enten-eller, jobbspørsmål og bli-kjent-spørsmål, med tips til teamchatten eller standupen."
     },
     "title": "Dagens spørsmål <em>på jobb.</em>",
     "intro": "Dagens spørsmål er et enkelt spørsmål som teamet ditt svarer på hver morgen: i teamchatten, i starten av standup-møtet, eller som en avstemning. Det tar et minutt, ingen trenger å forberede seg, og i løpet av noen uker lærer folk mer om hverandre enn gjennom et helt år med statusmøter. Her er 120 spørsmål å velge mellom, sortert etter stemning, med noen tips for å holde det i gang.",
@@ -5195,10 +5195,50 @@
         ]
       },
       {
-        "title": "Sesongspørsmål (høst og halloween)",
+        "title": "Sesongspørsmål (hele året)",
         "numbered": true,
         "list": true,
         "items": [
+          {
+            "title": "Hvilken høytidstradisjon ser du mest frem til hvert år?",
+            "body": ""
+          },
+          {
+            "title": "Hva er du stolt av i år?",
+            "body": ""
+          },
+          {
+            "title": "Varm sjokolade, kaffe eller te: hva får deg gjennom vinteren?",
+            "body": ""
+          },
+          {
+            "title": "Hvilket mål vil du starte det nye året med?",
+            "body": ""
+          },
+          {
+            "title": "Hva er det første vårtegnet der du bor?",
+            "body": ""
+          },
+          {
+            "title": "Hva har du lyst til å lære i vår?",
+            "body": ""
+          },
+          {
+            "title": "Vårrengjøring: hva ville du ryddet først, hjemme eller på jobben?",
+            "body": ""
+          },
+          {
+            "title": "Hvordan ser din perfekte fridag om sommeren ut?",
+            "body": ""
+          },
+          {
+            "title": "Strand, fjell eller by på en sommerferie?",
+            "body": ""
+          },
+          {
+            "title": "Hva er den beste sommerjobben du har hatt?",
+            "body": ""
+          },
           {
             "title": "Hva er din favorittmat eller -drikke om høsten?",
             "body": ""
@@ -5208,51 +5248,11 @@
             "body": ""
           },
           {
-            "title": "Hvilken film gir deg alltid høstfølelse?",
-            "body": ""
-          },
-          {
-            "title": "Pumpkin spice: elsk eller dropp?",
-            "body": ""
-          },
-          {
-            "title": "Hva er den skumleste filmen du faktisk har sett helt ferdig?",
-            "body": ""
-          },
-          {
-            "title": "Hvilket godteri håper du å få, og hvilket gir du bort?",
-            "body": ""
-          },
-          {
-            "title": "Hvilken høytidstradisjon ser du mest frem til hvert år?",
-            "body": ""
-          },
-          {
-            "title": "Hvis du skulle kledd deg ut som jobben til en kollega, hva ville kostymet vært?",
-            "body": ""
-          },
-          {
-            "title": "Koselig kveld inne eller ut med venner?",
-            "body": ""
-          },
-          {
-            "title": "Hva står på listen din for resten av året?",
-            "body": ""
-          },
-          {
             "title": "Hva er det beste med denne årstiden der du bor?",
             "body": ""
           },
           {
             "title": "Hvilken lukt betyr at årstiden har skiftet?",
-            "body": ""
-          },
-          {
-            "title": "Hva er noe du har lyst til å prøve før vinteren?",
-            "body": ""
-          },
-          {
-            "title": "Hvilken skummel historie fra barndommen husker du fortsatt?",
             "body": ""
           },
           {

@@ -57,7 +57,19 @@ export const changelogPath = (entry: ChangelogEntry) => `${CHANGELOG_PATH}/${ent
 
 /** What the changelog is, for its pages' descriptions. */
 export const CHANGELOG_DESCRIPTION =
-  "What's new in TinyFloor, the virtual office for remote teams: every change people using an office would notice, by the day it went live, with pictures from the app.";
+  "What's new in TinyFloor, the virtual office for remote teams: every change you'd notice in an office, by the day it went live, with pictures from the app.";
+
+/** A search result's description from a longer text: whole sentences up to 155 characters, else cut at a word. */
+export function snippet(text: string, max = 155): string {
+  if (text.length <= max) return text;
+  let out = "";
+  for (const sentence of text.match(/[^.!?]+[.!?]+(\s|$)/g) ?? []) {
+    if ((out + sentence).trim().length > max) break;
+    out += sentence;
+  }
+  if (out.trim()) return out.trim();
+  return `${text.slice(0, max - 1).replace(/\s+\S*$/, "")}…`;
+}
 
 /** Changes on each page of the changelog; older ones go on /changelog/page/2 and on. */
 export const CHANGELOG_PAGE_SIZE = 12;

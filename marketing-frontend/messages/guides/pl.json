@@ -5195,10 +5195,50 @@
         ]
       },
       {
-        "title": "Pytania sezonowe (jesień i Halloween)",
+        "title": "Pytania sezonowe (przez cały rok)",
         "numbered": true,
         "list": true,
         "items": [
+          {
+            "title": "Na jaką świąteczną tradycję czekasz co roku z niecierpliwością?",
+            "body": ""
+          },
+          {
+            "title": "Z czego jesteś dumny lub dumna w tym roku?",
+            "body": ""
+          },
+          {
+            "title": "Gorąca czekolada, kawa czy herbata: co pomaga Ci przetrwać zimę?",
+            "body": ""
+          },
+          {
+            "title": "Z jakim celem chcesz zacząć nowy rok?",
+            "body": ""
+          },
+          {
+            "title": "Jaki jest pierwszy znak wiosny tam, gdzie mieszkasz?",
+            "body": ""
+          },
+          {
+            "title": "Czego chcesz się nauczyć tej wiosny?",
+            "body": ""
+          },
+          {
+            "title": "Wiosenne porządki: od czego zaczynasz, od domu czy od pracy?",
+            "body": ""
+          },
+          {
+            "title": "Jak wygląda Twój idealny wolny dzień latem?",
+            "body": ""
+          },
+          {
+            "title": "Plaża, góry czy miasto na letni wyjazd?",
+            "body": ""
+          },
+          {
+            "title": "Jaka była Twoja najlepsza praca wakacyjna?",
+            "body": ""
+          },
           {
             "title": "Jakie jest Twoje ulubione jesienne jedzenie lub napój?",
             "body": ""
@@ -5208,51 +5248,11 @@
             "body": ""
           },
           {
-            "title": "Który film najbardziej kojarzy Ci się z jesienią?",
-            "body": ""
-          },
-          {
-            "title": "Pumpkin spice: uwielbiasz czy unikasz?",
-            "body": ""
-          },
-          {
-            "title": "Jaki jest najstraszniejszy film, który udało Ci się obejrzeć do końca?",
-            "body": ""
-          },
-          {
-            "title": "Które słodycze najbardziej chcesz dostać, a które oddajesz?",
-            "body": ""
-          },
-          {
-            "title": "Na jaką świąteczną tradycję czekasz co roku z niecierpliwością?",
-            "body": ""
-          },
-          {
-            "title": "Gdyby trzeba było przebrać się za zawód kogoś z zespołu, jaki to byłby kostium?",
-            "body": ""
-          },
-          {
-            "title": "Przytulny wieczór w domu czy wyjście ze znajomymi?",
-            "body": ""
-          },
-          {
-            "title": "Co masz na swojej liście planów na resztę roku?",
-            "body": ""
-          },
-          {
             "title": "Co jest najlepsze w tej porze roku w miejscu, w którym mieszkasz?",
             "body": ""
           },
           {
             "title": "Jaki zapach oznacza dla Ciebie zmianę pory roku?",
-            "body": ""
-          },
-          {
-            "title": "Czego chcesz spróbować przed zimą?",
-            "body": ""
-          },
-          {
-            "title": "Którą straszną historię z dzieciństwa pamiętasz do dziś?",
             "body": ""
           },
           {

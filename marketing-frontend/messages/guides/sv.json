@@ -2159,7 +2159,7 @@
     "label": "Frågor för enskilda samtal",
     "meta": {
       "title": "Mall för enskilda samtal och 40 frågor för chefer",
-      "description": "40 frågor för enskilda samtal sorterade efter tema: hur det går, arbetsbelastning, hinder, feedback, utveckling, teamet och distansarbete, plus frågor till din egen chef och en enkel agenda."
+      "description": "40 frågor för enskilda samtal efter tema: hur det går, arbetsbelastning, hinder, feedback, utveckling och distansarbete, plus frågor till din chef och en agenda."
     },
     "title": "Frågor för enskilda samtal <em>som ger riktiga svar.</em>",
     "intro": "Det enskilda samtalet (one-on-one eller 1:1) är det enda mötet som tillhör den andra personen. Där hör en chef om problem tidigt, och i ett distansteam ofta bara där. Här är 40 frågor sorterade efter tema, en enkel agenda och hur du hindrar samtalet från att bli en lägesrapport.",
@@ -3539,7 +3539,7 @@
     "label": "Incheckningsfrågor",
     "meta": {
       "title": "50 incheckningsfrågor för möten: Snabba, djupa och roliga",
-      "description": "50 incheckningsfrågor för att öppna ett teammöte, en standup eller ett enskilt samtal: snabba enordsrundor, incheckningar med arbetsfokus, djupare frågor, roliga frågor och frågor för distansteam."
+      "description": "50 incheckningsfrågor för möten, standups och enskilda samtal: roliga frågor, snabba enordsrundor, frågor om jobbet, djupare frågor och frågor för distansteam."
     },
     "title": "Incheckningsfrågor <em>för att öppna vilket möte som helst.</em>",
     "intro": "En incheckning är en fråga som alla svarar på i början av ett möte, med en mening eller ett ord. Det gör att allas röster hörs tidigt, visar hur folk faktiskt mår och tar bara två eller tre minuter. Här är 50 frågor att välja mellan, sorterade efter hur mycket tid ni har och vad du vill veta.",
@@ -4689,7 +4689,7 @@
     "label": "Dagens fråga på jobbet",
     "meta": {
       "title": "120 idéer för dagens fråga på jobbet: roliga och enkla att svara på",
-      "description": "120 idéer för dagens fråga på jobbet: roliga och underhållande frågor, pest eller kolera, antingen eller, jobbfrågor, lära känna-frågor och säsongsfrågor, med tips på hur du kör en daglig fråga i teamchatten eller på ert standup-möte."
+      "description": "120 idéer för dagens fråga på jobbet: roliga frågor, pest eller kolera, antingen eller, jobbfrågor och lära känna-frågor, med tips för teamchatten eller standupen."
     },
     "title": "Dagens fråga <em>på jobbet.</em>",
     "intro": "Dagens fråga är en enkel fråga som ditt team svarar på varje morgon: i teamchatten, i början av ert standup-möte eller som en omröstning. Det tar en minut, ingen behöver förbereda sig, och på några veckor lär sig folk mer om varandra än under ett helt år av statusmöten. Här är 120 frågor att välja mellan, uppdelade efter stämning, och några tips på hur du håller igång det.",
@@ -5195,10 +5195,50 @@
         ]
       },
       {
-        "title": "Säsongsfrågor (höst och halloween)",
+        "title": "Säsongsfrågor (året runt)",
         "numbered": true,
         "list": true,
         "items": [
+          {
+            "title": "Vilken högtidstradition ser du mest fram emot varje år?",
+            "body": ""
+          },
+          {
+            "title": "Vad är du stolt över i år?",
+            "body": ""
+          },
+          {
+            "title": "Varm choklad, kaffe eller te: vad tar dig genom vintern?",
+            "body": ""
+          },
+          {
+            "title": "Vilket mål vill du börja det nya året med?",
+            "body": ""
+          },
+          {
+            "title": "Vad är det första vårtecknet där du bor?",
+            "body": ""
+          },
+          {
+            "title": "Vad skulle du vilja lära dig i vår?",
+            "body": ""
+          },
+          {
+            "title": "Vårstädning: vad rensar du först, hemma eller på jobbet?",
+            "body": ""
+          },
+          {
+            "title": "Hur ser din perfekta lediga sommardag ut?",
+            "body": ""
+          },
+          {
+            "title": "Strand, fjäll eller stad för en sommarresa?",
+            "body": ""
+          },
+          {
+            "title": "Vilket är det bästa sommarjobb du har haft?",
+            "body": ""
+          },
           {
             "title": "Vad är din favoritmat eller favoritdryck på hösten?",
             "body": ""
@@ -5208,51 +5248,11 @@
             "body": ""
           },
           {
-            "title": "Vilken film känns alltid som höst för dig?",
-            "body": ""
-          },
-          {
-            "title": "Pumpkin spice: älskar du det eller hoppar du över det?",
-            "body": ""
-          },
-          {
-            "title": "Vilken är den läskigaste film du faktiskt har sett klart?",
-            "body": ""
-          },
-          {
-            "title": "Vilket godis hoppas du få, och vilket ger du bort?",
-            "body": ""
-          },
-          {
-            "title": "Vilken högtidstradition ser du mest fram emot varje år?",
-            "body": ""
-          },
-          {
-            "title": "Om du skulle klä ut dig till en kollegas jobb, hur skulle dräkten se ut?",
-            "body": ""
-          },
-          {
-            "title": "Mysig hemmakväll eller utgång med kompisar?",
-            "body": ""
-          },
-          {
-            "title": "Vad står på din lista för resten av året?",
-            "body": ""
-          },
-          {
             "title": "Vad är det bästa med den här tiden på året där du bor?",
             "body": ""
           },
           {
             "title": "Vilken doft betyder att årstiden har växlat?",
-            "body": ""
-          },
-          {
-            "title": "Vad vill du hinna testa innan vintern?",
-            "body": ""
-          },
-          {
-            "title": "Vilken spökhistoria från barndomen minns du fortfarande?",
             "body": ""
           },
           {

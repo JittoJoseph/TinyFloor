@@ -11,8 +11,9 @@ type Props = { params: Promise<{ locale: string; slug: string }> };
 
 export const dynamicParams = false;
 
-export function generateStaticParams() {
-  return POSTS.map(({ slug }) => ({ slug }));
+/** Each post in the languages it's written in, the only ones built. */
+export async function generateStaticParams({ params }: { params: { locale: string } }) {
+  return POSTS.filter((post) => post.locales.includes(params.locale as Locale)).map(({ slug }) => ({ slug }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {

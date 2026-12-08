@@ -9,6 +9,14 @@
 // Only pages Next answers with a 200 are copied; a built redirect or 404 keeps
 // going through Next. The files go under /cdn-cgi, which only the worker can
 // read, so they are never served at a second address.
+//
+// With `--as-files` (the site) each page's HTML goes at its own address
+// instead (`/de/pricing` is de/pricing.html, `/pricing` pricing.html), with
+// the files Next builds once (robots.txt, the sitemaps, the icon): Cloudflare
+// hands those out from its cache without running the worker at all, which
+// then only sees what has no file (redirects, 404s, the analytics relay). The
+// site's links are plain links (lib/i18n/navigation), so neither the payload
+// nor its segments are ever asked for, and only the HTML goes up.
 import { createHash } from "node:crypto";
 import { mkdir, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
@@ -17,7 +25,9 @@ import { dirname, join } from "node:path";
 // with `--app` for the app (its pages are served at NEXT_PUBLIC_APP_URL).
 const root = process.cwd();
 const app = join(root, ".next/server/app");
-const out = join(root, ".open-next/assets/cdn-cgi/_pages");
+const assets = join(root, ".open-next/assets");
+const asFiles = process.argv.includes("--as-files");
+const out = asFiles ? assets : join(assets, "cdn-cgi/_pages");
 
 /** Pages reached only through the middleware, never at their own address. */
 const SKIP = new Set(["missing"]);
@@ -48,6 +58,11 @@ for (const [route, entry] of Object.entries(routes)) {
   if (meta.status === 404) unreached.push(route);
   if (meta.status && meta.status !== 200) continue;
 
+  if (asFiles) {
+    await copy(`${route}.html`, `${addressOf(route)}.html`);
+    pages[route] = {};
+    continue;
+  }
   const html = await copy(`${route}.html`, `${route}.html`);
   await copy(`${route}.rsc`, `${route}.rsc`);
   const segments = [];
@@ -63,13 +78,40 @@ for (const [route, entry] of Object.entries(routes)) {
   };
 }
 
+/** Where a page's file goes: English unprefixed (`/en/pricing` is pricing.html), its home index.html. */
+function addressOf(route) {
+  return route === "/en" ? "/index" : route.replace(/^\/en\//, "/");
+}
+
+/** The files Next builds once, outside any locale (robots.txt, the sitemaps, the icon), copied with --as-files. */
+const files = [];
+if (asFiles) {
+  const rules = [];
+  for (const route of Object.keys(routes)) {
+    if (!/^\/[^/]+\.[a-z0-9]+$/i.test(route)) continue;
+    const meta = JSON.parse(await readFile(join(app, `${route}.meta`), "utf8").catch(() => "{}"));
+    if (meta.status && meta.status !== 200) continue;
+    if (!(await stat(join(app, `${route}.body`)).catch(() => null))) continue;
+    await copy(`${route}.body`, route);
+    files.push(route);
+    // Its type and how long it's kept, as Next would send them.
+    const headers = Object.entries(meta.headers ?? {}).filter(([name]) => name === "content-type" || name === "cache-control");
+    if (headers.length) rules.push([route, ...headers.map(([name, value]) => `  ${name}: ${value}`)].join("\n"));
+  }
+  // What every answer of the site says; the worker adds the same to its own (SECURITY_HEADERS).
+  rules.push(["/*", "  Strict-Transport-Security: max-age=31536000", "  X-Content-Type-Options: nosniff", "  Referrer-Policy: strict-origin-when-cross-origin"].join("\n"));
+  const existing = await readFile(join(assets, "_headers"), "utf8").catch(() => "");
+  await writeFile(join(assets, "_headers"), `${existing.trimEnd()}\n\n# Written by static-pages.mjs --as-files.\n${rules.join("\n\n")}\n`);
+  console.log(`static pages: ${files.length} files at their own addresses (${files.join(", ")})`);
+}
+
 const site = process.argv.includes("--app")
   ? new URL(process.env.NEXT_PUBLIC_APP_URL ?? "https://app.tinyfloor.com")
   : new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.tinyfloor.com");
 const paths = Object.keys(pages).sort();
 const locales = [...new Set(paths.map((path) => path.split("/")[1]))];
 await writeFile(join(root, ".open-next/static-pages.json"), `${JSON.stringify({ host: site.hostname, locales, pages })}\n`);
-console.log(`static pages: ${paths.length} built pages served as files, for ${site.hostname}`);
+console.log(`static pages: ${paths.length} built pages served as files${asFiles ? " at their own addresses" : ""}, for ${site.hostname}`);
 
 // OpenNext also keeps every built page as a cache entry (the HTML, payload and
 // segments again, in one file under a folder named for the build), so each
@@ -81,7 +123,7 @@ const buildId = (await readFile(join(root, ".next/BUILD_ID"), "utf8")).trim();
 // Still in .open-next/cache here: the deploy copies it into the assets (populate-cache).
 const cache = join(root, ".open-next/cache", buildId);
 let dropped = 0;
-for (const route of [...paths, ...unreached]) {
+for (const route of [...paths, ...unreached, ...files]) {
   const entry = join(cache, `${route}.cache`);
   if (!(await stat(entry).catch(() => null))) continue;
   await rm(entry);

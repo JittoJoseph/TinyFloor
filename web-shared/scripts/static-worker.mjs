@@ -108,7 +108,7 @@ export function withStaticPages(next, manifest, { sharedPages = [], noindex = ()
 }
 
 /** The response with `headers` added where it doesn't say otherwise already. */
-function withHeaders(response, headers) {
+export function withHeaders(response, headers) {
   const missing = Object.entries(headers).filter(([name]) => !response.headers.has(name));
   if (!missing.length || response.status === 101) return response;
   const copy = new Response(response.body, response);

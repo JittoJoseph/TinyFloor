@@ -9,6 +9,7 @@ import { TOOLS, hasPage } from "@/lib/tools/catalog";
 import { APP_PATH, APP_URL, SITE_URL } from "web-shared/lib/site";
 import { readerLocale, relay, screen, unprefixed, withCountry } from "web-shared/lib/edge";
 import { HELP_PAGES } from "@/lib/help-pages";
+import { RETIRED } from "@/lib/retired";
 
 const handleI18nRouting = createMiddleware(routing);
 const SITE = new URL(SITE_URL);
@@ -32,14 +33,8 @@ const PAGES = [
 ];
 const PAGE = new RegExp(`^(?:/(${routing.locales.join("|")}))?(?:/(?:${PAGES.join("|")}))?/?$`);
 
-/** Pages taken down, and where their old links go now. TinyFloor is sold to teams, not classes. */
-const RETIRED: Record<string, string> = {
-  "/online-study-room": "/virtual-office",
-  "/virtual-classroom": "/virtual-office",
-};
-
-// Kept as `middleware.ts` rather than Next 16's `proxy.ts`: OpenNext on
-// Cloudflare Workers does not run the Node.js proxy yet.
+// What `next dev` routes by. The deployed site has no Next server: its pages
+// are files, and ../worker.ts does the same as this for every other address.
 export async function middleware(request: NextRequest) {
   const relayed = await relay(request);
   if (relayed) return relayed;

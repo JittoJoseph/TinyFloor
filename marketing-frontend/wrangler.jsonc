@@ -3,25 +3,25 @@
   "name": "tinyfloor",
   // The marketing site (www.tinyfloor.com): the home page, pricing, guides, the
   // legal pages. The app is ../app-frontend, a Worker of its own (docs/sites.md).
-  // OpenNext's worker behind a front door that serves built pages as files (cf-worker.mjs).
-  "main": "cf-worker.mjs",
+  // Every page is a file in .site (scripts/site-files.mjs), served without
+  // running the worker; worker.ts answers only addresses with no file.
+  "main": "worker.ts",
   "compatibility_date": "2026-09-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "assets": {
-    "directory": ".open-next/assets",
+    "directory": ".site",
     "binding": "ASSETS"
   },
-  "services": [
-    {
-      "binding": "WORKER_SELF_REFERENCE",
-      "service": "tinyfloor"
-    }
-  ],
+  "vars": { "APP_URL": "https://app.tinyfloor.com" },
   "routes": [
     { "pattern": "www.tinyfloor.com", "custom_domain": true },
+    // Both redirected to www by the zones' redirect rules, before the worker or its files.
     { "pattern": "tinyfloor.com", "custom_domain": true },
     { "pattern": "spatialmeet.jittojoseph.xyz", "custom_domain": true }
   ],
+  // Only at its own address: a workers.dev copy of every page would be a second site.
+  "workers_dev": false,
+  "preview_urls": false,
   "observability": {
     "enabled": true
   },
@@ -29,8 +29,10 @@
   "env": {
     "preview": {
       "name": "tinyfloor-preview",
-      "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "tinyfloor-preview" }],
+      "vars": { "APP_URL": "https://app-preview.tinyfloor.com" },
       "routes": [{ "pattern": "preview.tinyfloor.com", "custom_domain": true }],
+      "workers_dev": false,
+      "preview_urls": false,
       "observability": { "enabled": true }
     }
   }

@@ -8,13 +8,12 @@
     "build": "node ../web-shared/scripts/fetch-assets.mjs --only=characters/presets/ && next build",
     "start": "next start",
     "lint": "eslint",
-    "build:worker": "opennextjs-cloudflare build && node ../web-shared/scripts/static-pages.mjs --as-files",
-    "preview": "pnpm run build:worker && opennextjs-cloudflare preview",
+    "build:worker": "pnpm run build && node scripts/site-files.mjs",
+    "preview": "pnpm run build:worker && wrangler dev",
     "deploy:worker": "node ../tools/deploy.mjs worker:production worker:preview",
     "deploy:preview": "node ../tools/deploy.mjs worker:production worker:preview --preview",
-    "worker:production": "opennextjs-cloudflare deploy",
-    "worker:preview": "opennextjs-cloudflare deploy --env preview",
-    "upload:worker": "opennextjs-cloudflare upload",
+    "worker:production": "wrangler deploy",
+    "worker:preview": "wrangler deploy --env preview",
     "indexnow": "node scripts/indexnow.mjs",
     "assets": "node ../web-shared/scripts/fetch-assets.mjs --only=characters/presets/"
   },
@@ -27,7 +26,6 @@
     "web-shared": "workspace:*"
   },
   "devDependencies": {
-    "@opennextjs/cloudflare": "catalog:",
     "@tailwindcss/postcss": "catalog:",
     "@types/node": "catalog:",
     "@types/react": "catalog:",

@@ -1,16 +1,11 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { routing } from "./i18n/routing";
+import { PROBE } from "./probe";
 import { RELAY_PATH } from "./relay";
 
 /** What both sites' middleware does before routing a request to a page. */
 
-/**
- * What bots scan every site for: server-side scripts and configs (`.php`,
- * `.env`, `.git`), WordPress, CGI and admin tools, and paths we don't serve
- * at all (`/api`, the filesystem). None of it exists here.
- */
-export const PROBE =
-  /(^|\/)\.(?!well-known\/)[^/]|\.(php\d?|phtml|asp|aspx|jsp|cgi|pl|env|ini|cfg|conf|bak|old|swp|sql|sqlite|db|log|ya?ml|toml|sh|py|rb)(\/|$)|^\/(wp-[^/]*|wordpress|cgi-bin|vendor|phpmyadmin|pma|api|var|etc|proc|boaform|actuator|autodiscover|owa|ecp|remote|solr|console|_ignition|telescope)(\/|$)/i;
+export { PROBE };
 
 /** A file under a locale prefix: `/sv/credits.txt`. */
 const LOCALE_FILE = new RegExp(`^/(?:${routing.locales.join("|")})/([^/]+\\.[a-z0-9]+)$`, "i");

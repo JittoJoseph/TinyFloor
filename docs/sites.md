@@ -44,8 +44,8 @@ and a landing-page change doesn't rebuild the app.
   `web-shared/empty.cjs`: CommonJS, because Turbopack rejects a named import
   that an empty ES module provably lacks.
 - **Don't map bare imports through tsconfig `paths`.** OpenNext's bundler
-  reads them too, picks up the full `next` package and its native image
-  library, and the worker fails to build.
+  (the app's) reads them too, picks up the full `next` package and its native
+  image library, and the worker fails to build.
 - `web-shared` and `shared-protocol` are packages, imported by name
   (`web-shared/lib/utils`, `shared-protocol/messages`); their `exports` say
   which files are entry points. `@/` is only ever the app's own `src`. A new
@@ -107,29 +107,34 @@ Measured from Workers Builds' own records, the last ten builds of each:
   app took `next-intl`, `posthog-js` and others from the site's copies,
   which is why the workspace came first.
 
-## The site's pages are files (8 December)
+## The site has no Next server (8 December)
 
 - **Every built page is a file at its own address** (`pricing.html`,
-  `de/pricing.html`, the English home `index.html`), written by
-  `static-pages.mjs --as-files`, with `robots.txt`, the sitemaps, the icon
-  and the manifest. Cloudflare serves them from its cache without running
-  the worker, so they're edge cache hits, cost nothing against the Workers
-  Free plan's 100,000 requests a day, and never wait for the worker to start.
-- **Why:** the worker is ~58 MB (11.5 MB gzipped), 23.6 MB of it
-  translations for rendering pages that are all built ahead of time. Where
-  it had to start fresh, the first byte of a page took 1 to 2 seconds
-  against 0.25 warm.
-- **The worker only sees what has no file:** `/en/...`, retired and app
-  addresses (redirects), the 404 page, a blog post in a language it isn't
-  written in, and the PostHog relay. A trailing slash or `.html` is redirected
-  by Cloudflare (307) to the plain address.
+  `de/pricing.html`, the English home `index.html`), laid out in `.site` by
+  `marketing-frontend/scripts/site-files.mjs` after `next build`, with
+  `robots.txt`, the sitemaps, the icons and Next's scripts and styles.
+  Cloudflare serves them from its cache without running the worker, so they
+  are edge cache hits, cost nothing against the Workers Free plan's 100,000
+  requests a day, and never wait for a worker to start.
+- **The worker is `marketing-frontend/worker.ts`, about 7 KB.** It only sees
+  addresses with no file: the PostHog relay, `/en/...`, app and retired
+  addresses (redirects), and the 404 page in the address's language, read from
+  `/cdn-cgi/_pages/<locale>/missing.html`, where only the worker can reach it.
+  `src/middleware.ts` does the same for `next dev`; keep the two in step. A
+  trailing slash or `.html` on a page is redirected by Cloudflare (307).
+- **Why:** OpenNext's worker was ~58 MB (11.5 MB gzipped), most of it Next and
+  translations for rendering pages that are all built ahead of time. Started
+  fresh, it took 1 to 2 seconds to answer a redirect or a 404, and each deploy
+  uploaded a cache entry for every page next to the page itself. The site
+  never renders per request (no server actions, no `next/image`), so nothing
+  needed it. The app still runs on OpenNext.
 - **The site's links are plain links** (`lib/i18n/navigation`, `PageAnchor`):
   a click loads the next page whole. Next's in-page navigation would ask the
   page's address for its data, and the file answers with HTML. Nothing is
-  prefetched, and only the HTML goes up on a deploy, not the payload and its
-  segments (about 8,000 changed files a deploy before, ~2,000 after).
-- **The bare domain** is redirected to www by a Cloudflare redirect rule,
-  not the worker: a file would otherwise answer on tinyfloor.com too.
+  prefetched, and only the HTML goes up on a deploy.
+- **Only at its own address:** `workers_dev` and preview URLs are off, and the
+  bare domain and the old spatialmeet address are redirected to www by
+  Cloudflare redirect rules before the files or the worker.
 
 ## Getting onto the floor fast
 

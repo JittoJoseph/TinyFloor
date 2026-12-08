@@ -170,7 +170,7 @@ const es: IcebreakersContent = {
   groups,
   meta: {
     title: `${count} preguntas para romper el hielo en el trabajo (reuniones diarias, equipos y nuevas incorporaciones)`,
-    description: `${count} preguntas para romper el hielo en el trabajo, ordenadas según el tiempo que tengas: rápidas para la reunión diaria, para conocer a quien acaba de llegar, sobre trabajo en remoto y para retrospectivas. Saca una al azar o míralas todas.`,
+    description: `${count} preguntas para romper el hielo en el trabajo según el tiempo que tengas: rápidas para la daily, para conocer a quien llega, sobre remoto y para retros.`,
   },
   eyebrow: "Herramientas gratis",
   updated: "Actualizado el",

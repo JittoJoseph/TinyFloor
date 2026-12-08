@@ -88,7 +88,7 @@
     },
     "does-tinyfloor-have-single-sign-on": {
       "q": "TinyFloorはシングルサインオン（SSO）に対応していますか？",
-      "answer": "いいえ。TinyFloorはSAMLやSCIMによるシングルサインオンには対応していません。Googleまたはメールに送信されるワンタイムコードでログインし、パスワードはありません。",
+      "answer": "いいえ。TinyFloorはSAMLやSCIMによるシングルサインオンには対応していません。Googleまたはメールのワンタイムコードでログインします。",
       "paragraphs": [
         "アイデンティティプロバイダー（IdP）経由のシングルサインオンが社内で必須とされている場合、TinyFloorは現時点では適していません。"
       ]

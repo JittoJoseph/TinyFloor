@@ -39,7 +39,7 @@
     },
     "how-do-i-cancel": {
       "q": "¿Cómo cancelo TinyFloor y puedo pedir un reembolso?",
-      "answer": "Cualquier administrador de la oficina puede cancelar Pro en cualquier momento desde la página de facturación. El plan se mantiene hasta el final del periodo pagado, luego la oficina pasa a Free y no se borra nada.",
+      "answer": "Cualquier administrador puede cancelar Pro cuando quiera desde la página de facturación. El plan sigue hasta el final del periodo pagado y no se borra nada.",
       "items": [
         "Pídelo en los 14 días posteriores a cualquier pago y te devolvemos el importe íntegro: escribe a support@tinyfloor.com.",
         "La facturación es solo mensual, por lo que nunca queda un año pendiente por pagar.",
@@ -62,7 +62,7 @@
     },
     "how-do-i-invite-my-team": {
       "q": "¿Cómo invito a mi equipo a TinyFloor?",
-      "answer": "Copia el enlace de invitación de la oficina y envíaselo a tu equipo. Solo tienen que abrirlo, iniciar sesión con Google o un código por correo y sentarse en un escritorio.",
+      "answer": "Copia el enlace de invitación de la oficina y envíaselo a tu equipo. Lo abren, inician sesión con Google o un código por correo y se sientan en un escritorio.",
       "items": [
         "Un solo enlace sirve para todos, y un administrador puede restablecerlo.",
         "En los ajustes de la oficina, un administrador elige si cualquiera puede compartir el enlace o solo los administradores.",
@@ -88,14 +88,14 @@
     },
     "does-tinyfloor-have-single-sign-on": {
       "q": "¿TinyFloor tiene inicio de sesión único?",
-      "answer": "No. TinyFloor no tiene inicio de sesión único mediante SAML o SCIM. Los usuarios inician sesión con Google o con un código de un solo uso enviado a su correo, sin contraseñas.",
+      "answer": "No. TinyFloor no tiene inicio de sesión único por SAML ni SCIM. Se entra con Google o con un código de un solo uso enviado al correo, sin contraseñas.",
       "paragraphs": [
         "Si tu empresa requiere inicio de sesión único a través de su proveedor de identidad, TinyFloor aún no es la opción adecuada."
       ]
     },
     "does-tinyfloor-work-behind-a-firewall-or-vpn": {
       "q": "¿TinyFloor funciona detrás de un cortafuegos o una VPN de empresa?",
-      "answer": "Sí, en la mayoría de los casos. Cada llamada pasa por el repetidor de Cloudflare y conmuta de UDP a TCP y TLS si es necesario, por lo que solo requiere HTTPS estándar para funcionar.",
+      "answer": "Sí, en la mayoría de los casos. Cada llamada pasa por el repetidor de Cloudflare y cambia de UDP a TCP y TLS si hace falta, así que basta con HTTPS estándar.",
       "paragraphs": [
         "Las llamadas no intentan conectar navegadores directamente entre sí, lo que suele fallar en redes de oficina y móviles. Tienes más información, con datos técnicos, en [cómo funciona TinyFloor](/how-it-works)."
       ]

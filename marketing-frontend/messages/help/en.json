@@ -39,7 +39,7 @@
     },
     "how-do-i-cancel": {
       "q": "How do I cancel TinyFloor, and can I get a refund?",
-      "answer": "An office's admin can cancel Pro any time from the office's billing page. The plan runs to the end of what you paid for, then the office moves to Free, and nothing is deleted.",
+      "answer": "An office's admin can cancel Pro any time from the billing page. The plan runs to the end of what you paid for, then moves to Free. Nothing is deleted.",
       "items": [
         "Ask within 14 days of any payment and you get all of it back: write to support@tinyfloor.com.",
         "Billing is monthly only, so there's never a year left to pay for.",

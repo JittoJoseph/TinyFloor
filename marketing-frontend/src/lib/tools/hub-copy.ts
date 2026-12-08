@@ -48,7 +48,7 @@ export const TOOLS_HUB: Record<Locale, ToolsHubCopy> = {
     label: "Strumenti gratuiti",
     title: "Strumenti gratuiti per <em>team da remoto.</em>",
     body: "Piccoli strumenti che semplificano la giornata di un team da remoto: l'agenda dello standup, domande per iniziare una riunione, un orario che va bene in fusi diversi. Gratuiti, senza registrazione, nel tuo browser.",
-    meta: { title: "Strumenti gratuiti per team da remoto", description: "Strumenti gratuiti per chi guida team da remoto: template per il daily standup, domande rompighiaccio e \"Preferiresti\", pianificatore di fusi orari e altro." },
+    meta: { title: "Strumenti gratuiti per team da remoto", description: "Strumenti gratuiti per chi guida team da remoto: template per il daily standup, domande rompighiaccio e \"Preferiresti\", fusi orari e altro." },
   },
   nl: {
     label: "Gratis tools",
@@ -90,7 +90,7 @@ export const TOOLS_HUB: Record<Locale, ToolsHubCopy> = {
     label: "Бесплатные инструменты",
     title: "Бесплатные инструменты для <em>удалённых команд.</em>",
     body: "Небольшие инструменты, которые упрощают день удалённой команды: повестка стендапа, вопросы для начала встречи, время, удобное в разных часовых поясах. Бесплатно, без регистрации, прямо в браузере.",
-    meta: { title: "Бесплатные инструменты для удалённых команд", description: "Бесплатные инструменты для руководителей удалённых команд: шаблон стендапа, вопросы для знакомства и «Что бы вы выбрали», планировщик встреч по часовым поясам и другое." },
+    meta: { title: "Бесплатные инструменты для удалённых команд", description: "Бесплатные инструменты для руководителей удалённых команд: шаблон стендапа, вопросы для знакомства, «Что бы вы выбрали», часовые пояса и другое." },
   },
   ja: {
     label: "無料ツール",

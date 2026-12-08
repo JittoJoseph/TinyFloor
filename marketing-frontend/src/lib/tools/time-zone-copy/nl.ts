@@ -4,7 +4,7 @@ const nl: TimeZonesContent = {
   meta: {
     title: "Vergaderplanner voor tijdzones: vind de gedeelde uren van je remote team",
     description:
-      "Vul van iedereen in het team de stad en werktijden in en zie wanneer iedereen tegelijk werkt, of het tijdstip dat de meeste mensen uitkomt als geen enkel tijdstip iedereen uitkomt. Houdt rekening met zomertijd en halve uren, zoals in India.",
+      "Vul van iedereen in het team de stad en werktijden in en zie wanneer iedereen tegelijk werkt, of welk tijdstip de meesten uitkomt. Met zomertijd.",
   },
   eyebrow: "Gratis tools",
   updated: "Bijgewerkt op",

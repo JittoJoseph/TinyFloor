@@ -124,7 +124,7 @@ const es: IcebreakersContent = {
   meta: {
     title: "Preguntas de \"¿Qué Prefieres?\" para el Trabajo: 85 Divertidas",
     description:
-      "85 preguntas de \"¿qué prefieres?\" para el trabajo, más preguntas rápidas de \"esto o aquello\", aptas para cualquier equipo. Saca una al azar para tu próxima reunión o daily.",
+      "85 preguntas de \"¿qué prefieres?\" para el trabajo, más preguntas rápidas de \"esto o aquello\", aptas para cualquier equipo. Saca una al azar.",
   },
   eyebrow: "Herramienta gratis",
   updated: "Actualizado el",

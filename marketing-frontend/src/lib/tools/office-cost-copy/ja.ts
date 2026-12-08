@@ -4,7 +4,7 @@ const ja: OfficeCostsContent = {
   meta: {
     title: "バーチャルオフィス料金計算：10のツールがチームにいくらかかるか",
     description:
-      "チームの人数を入れると、Gather、SoWork、Spot、Kumospace、WorkAdventure、SpatialChat、Roam、oVice、Sococo、TinyFloor の月額が、年払いと月払いでわかります。料金は各社の料金ページから。",
+      "チームの人数を入れると、Gather、SoWork、Kumospace、Roam、TinyFloor などバーチャルオフィスの月額が、年払いと月払いでわかります。",
   },
   eyebrow: "無料ツール",
   updated: "料金の確認日",

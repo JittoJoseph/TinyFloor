@@ -4,7 +4,7 @@ const pt: TimeZonesContent = {
   meta: {
     title: "Planejador de reuniões por fuso horário para equipes remotas",
     description:
-      "Adicione a cidade e o horário de trabalho de cada pessoa da equipe para ver quando todos estão trabalhando ao mesmo tempo, ou o horário que serve para mais gente quando nenhum serve para todos. Considera o horário de verão e meias horas, como na Índia.",
+      "Adicione a cidade e o horário de cada pessoa da equipe para ver quando todos trabalham ao mesmo tempo, ou o horário que serve para mais gente. Com horário de verão.",
   },
   eyebrow: "Ferramentas grátis",
   updated: "Atualizado em",

@@ -4,7 +4,7 @@ const ar: OfficeCostsContent = {
   meta: {
     title: "حاسبة تكلفة المكتب الافتراضي: كم تكلف 10 أدوات فريقك",
     description:
-      "أدخل حجم فريقك واعرف كم تكلف شهريًا Gather وSoWork وSpot وKumospace وWorkAdventure وSpatialChat وRoam وoVice وSococo وTinyFloor، بالدفع السنوي أو الشهري، من صفحة أسعار كل منها.",
+      "أدخل حجم فريقك واعرف كم تكلف شهريًا Gather وSoWork وKumospace وRoam وTinyFloor ومكاتب افتراضية أخرى، بالدفع السنوي أو الشهري.",
   },
   eyebrow: "أدوات مجانية",
   updated: "تم التحقق من الأسعار في",

@@ -39,7 +39,7 @@
     },
     "how-do-i-cancel": {
       "q": "Hvordan sier jeg opp TinyFloor, og kan jeg få refusjon?",
-      "answer": "En kontoradministrator kan si opp Pro når som helst fra kontorets faktureringsside. Planen løper ut perioden du har betalt for, deretter går kontoret over til Free, og ingenting slettes.",
+      "answer": "En kontoradministrator kan si opp Pro når som helst fra faktureringssiden. Planen løper ut perioden du har betalt for, og ingenting slettes.",
       "items": [
         "Spør innen 14 dager etter en betaling, så får du alt tilbake: skriv til support@tinyfloor.com.",
         "Fakturering skjer kun månedlig, så det gjenstår aldri et helt år å betale for.",

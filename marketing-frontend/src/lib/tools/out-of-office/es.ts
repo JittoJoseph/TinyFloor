@@ -5,7 +5,7 @@ const es: OooContent = {
   meta: {
     title: "Generador de Mensaje de Fuera de la Oficina: Ejemplos y Plantillas",
     description:
-      "Escribe un mensaje de fuera de la oficina en segundos: respuesta automática de correo y estado para Slack o Teams, para vacaciones, bajas, viajes de trabajo y más. Ejemplos y cómo activarlo en Outlook y Gmail.",
+      "Escribe un mensaje de fuera de la oficina en segundos: respuesta automática de correo y estado para Slack o Teams, con ejemplos para Outlook y Gmail.",
   },
   eyebrow: "Herramienta gratis",
   updated: "Actualizado el",

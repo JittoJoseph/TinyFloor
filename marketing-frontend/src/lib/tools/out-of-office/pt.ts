@@ -5,7 +5,7 @@ const pt: OooContent = {
   meta: {
     title: "Gerador de Mensagem de Ausência: Exemplos e Modelos Grátis",
     description:
-      "Escreva uma mensagem de ausência em segundos: resposta automática de e-mail e status para Slack ou Teams, para férias, licença médica, viagem a trabalho e mais. Exemplos e como ativar no Outlook e Gmail.",
+      "Escreva uma mensagem de ausência em segundos: resposta automática de e-mail e status para Slack ou Teams, com exemplos e como ativar no Outlook e Gmail.",
   },
   eyebrow: "Ferramenta grátis",
   updated: "Atualizado em",

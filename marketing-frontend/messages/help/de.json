@@ -39,7 +39,7 @@
     },
     "how-do-i-cancel": {
       "q": "Wie kündige ich TinyFloor, und bekomme ich mein Geld zurück?",
-      "answer": "Ein Admin kann Pro jederzeit auf der Abrechnungsseite des Büros kündigen. Der Tarif läuft bis zum Ende des bezahlten Zeitraums. Danach wechselt das Büro zu Free, und nichts wird gelöscht.",
+      "answer": "Ein Admin kann Pro jederzeit auf der Abrechnungsseite kündigen. Pro läuft bis zum Ende des bezahlten Zeitraums, dann wechselt das Büro zu Free. Nichts wird gelöscht.",
       "items": [
         "Melde dich innerhalb von 14 Tagen nach einer Zahlung, und du bekommst den vollen Betrag zurück: Schreib an support@tinyfloor.com.",
         "Die Abrechnung erfolgt nur monatlich. Es bleibt also nie ein ganzes Jahr zu bezahlen.",
@@ -55,7 +55,7 @@
     },
     "does-tinyfloor-work-on-phones": {
       "q": "Funktioniert TinyFloor auf dem Handy?",
-      "answer": "Ja, im Browser deines Handys: Du kannst über die Etage laufen, sprechen, an Meetings teilnehmen und chatten. Um deinen Bildschirm zu teilen, brauchst du einen Computer.",
+      "answer": "Ja, im Browser deines Handys: über die Etage laufen, sprechen, an Meetings teilnehmen und chatten. Zum Teilen des Bildschirms brauchst du einen Computer.",
       "paragraphs": [
         "Auf dem Handy kannst du die Bildschirmfreigabe anderer ansehen, aber deinen eigenen Bildschirm nicht teilen. Es gibt keine App zum Herunterladen aus einem App Store."
       ]
@@ -95,7 +95,7 @@
     },
     "does-tinyfloor-work-behind-a-firewall-or-vpn": {
       "q": "Funktioniert TinyFloor hinter einer Firmen-Firewall oder einem VPN?",
-      "answer": "Ja, in den meisten Fällen. Jeder Anruf läuft über Cloudflares Relay und wechselt bei Bedarf von UDP zu TCP und TLS. Dadurch reicht gewöhnlicher HTTPS-Verkehr aus, um die Verbindung herzustellen.",
+      "answer": "Ja, in den meisten Fällen. Jeder Anruf läuft über Cloudflares Relay und wechselt bei Bedarf von UDP zu TCP und TLS, sodass normaler HTTPS-Verkehr reicht.",
       "paragraphs": [
         "Anrufe versuchen nicht, Browser direkt miteinander zu verbinden, was in Firmen- und Mobilfunknetzen oft scheitert. Mehr dazu, mit Zahlen, steht unter [So funktioniert TinyFloor](/how-it-works)."
       ]

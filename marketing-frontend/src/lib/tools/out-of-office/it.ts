@@ -5,7 +5,7 @@ const it: OooContent = {
   meta: {
     title: "Generatore di messaggi fuori sede: esempi e modelli gratuiti",
     description:
-      "Scrivi in pochi secondi la risposta automatica per l'email e uno stato per Slack o Teams, per ferie, malattia, trasferte e altro. Esempi e guida per Outlook e Gmail.",
+      "Scrivi in pochi secondi la risposta automatica per l'email e uno stato per Slack o Teams, per ferie, malattia e trasferte. Con esempi per Outlook e Gmail.",
   },
   eyebrow: "Strumento gratuito",
   updated: "Aggiornato il",

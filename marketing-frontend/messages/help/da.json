@@ -1,6 +1,6 @@
 {
   "title": "TinyFloor-hjælp",
-  "description": "Svar på almindelige spørgsmål om TinyFloor: hvad det koster, hvordan prøveperioden fungerer, invitation af teamet, opkald, privatliv og hvad der sker, når du opsiger.",
+  "description": "Svar på almindelige spørgsmål om TinyFloor: hvad det koster, hvordan prøveperioden fungerer, invitation af teamet, opkald, privatliv og opsigelse.",
   "intro": "Korte svar på de spørgsmål, teams stiller om TinyFloor, hvert på sin egen side. Finder du ikke dit? Skriv til support@tinyfloor.com.",
   "topics": {
     "plans": "Planer og betaling",
@@ -39,7 +39,7 @@
     },
     "how-do-i-cancel": {
       "q": "Hvordan opsiger jeg TinyFloor, og kan jeg få en refusion?",
-      "answer": "En administrator for kontoret kan opsige Pro når som helst fra kontorets betalingsside. Planen kører til udgangen af den periode, du har betalt for, og så overgår kontoret til Free, og intet slettes.",
+      "answer": "En administrator kan opsige Pro når som helst fra kontorets betalingsside. Planen kører til udgangen af den betalte periode, og intet slettes.",
       "items": [
         "Spørg inden for 14 dage efter en betaling, og du får det hele tilbage: skriv til support@tinyfloor.com.",
         "Betaling sker kun månedsvis, så der er aldrig et helt år tilbage at betale for.",
@@ -88,14 +88,14 @@
     },
     "does-tinyfloor-have-single-sign-on": {
       "q": "Har TinyFloor single sign-on?",
-      "answer": "Nej. TinyFloor har ikke SAML- eller SCIM-single sign-on. Folk logger ind med Google eller med en engangskode sendt til deres e-mail, og der er ingen adgangskoder.",
+      "answer": "Nej. TinyFloor har ikke SAML- eller SCIM-single sign-on. Du logger ind med Google eller med en engangskode på e-mail, og der er ingen adgangskoder.",
       "paragraphs": [
         "Hvis din virksomhed kræver single sign-on gennem sin identitetsudbyder, passer TinyFloor ikke til jer endnu."
       ]
     },
     "does-tinyfloor-work-behind-a-firewall-or-vpn": {
       "q": "Virker TinyFloor bag en virksomhedsfirewall eller VPN?",
-      "answer": "Ja, i de fleste tilfælde. Hvert opkald går gennem Cloudflares relay og falder tilbage fra UDP til TCP og TLS, så det behøver kun almindelig HTTPS for at komme igennem.",
+      "answer": "Ja, i de fleste tilfælde. Hvert opkald går gennem Cloudflares relay og falder tilbage fra UDP til TCP og TLS, så almindelig HTTPS er nok.",
       "paragraphs": [
         "Opkald forsøger ikke at forbinde browsere direkte til hinanden, hvilket ofte fejler på kontor- og mobilnetværk. Flere oplysninger, herunder tallene, findes i [hvordan TinyFloor virker](/how-it-works)."
       ]

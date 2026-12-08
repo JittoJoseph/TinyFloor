@@ -628,7 +628,7 @@
     "label": "Czym jest czat zbliżeniowy?",
     "meta": {
       "title": "Czym jest czat zbliżeniowy? Gry, które go mają, i jak działa w pracy",
-      "description": "Czat zbliżeniowy pozwala rozmawiać tylko z osobami w pobliżu. Jak działa, które gry go mają (Lethal Company, Among Us, Minecraft, R.E.P.O.) i jak wirtualne biura używają go w pracy."
+      "description": "Czat zbliżeniowy pozwala rozmawiać tylko z osobami w pobliżu. Jak działa, które gry go mają i jak wirtualne biura używają go w pracy."
     },
     "title": "Czym jest <em>czat zbliżeniowy?</em>",
     "intro": "Czat zbliżeniowy pozwala rozmawiać z osobami w pobliżu w wirtualnej przestrzeni, a nie ze wszystkimi naraz. Narodził się w grach, gdzie ożywia światy, a dziś dzięki niemu wirtualne biura pozwalają zespołom rozmawiać bez linków do spotkań.",
@@ -761,7 +761,7 @@
     "label": "Najlepsze oprogramowanie do wirtualnego biura",
     "meta": {
       "title": "Najlepsze wirtualne biura 2026: porównanie 10 platform i ceny",
-      "description": "Dziesięć wirtualnych biur dla zespołów zdalnych porównanych pod kątem cen, darmowych planów, aplikacji, nagrywania i logowania jednokrotnego, wraz z informacją, ile co miesiąc płaci 10-osobowy zespół i które rozwiązanie komu odpowiada."
+      "description": "Dziesięć wirtualnych biur dla zespołów zdalnych porównanych pod kątem cen, darmowych planów, aplikacji, nagrywania i SSO, z kosztem dla 10-osobowego zespołu."
     },
     "title": "Najlepsze oprogramowanie do wirtualnego biura <em>w 2026, uczciwie porównane.</em>",
     "intro": "Wirtualne biuro daje zespołowi zdalnemu jedno miejsce na cały dzień: widzisz, kto jest obecny, i rozmawiasz, podchodząc do niego, a nie wysyłając link. Oto dziesięć rozwiązań wartych uwagi, ich ceny i przeznaczenie. Tworzymy TinyFloor, więc nie jesteśmy neutralni; wskazujemy, w czym każdy produkt jest lepszy od naszego, a wszystkie ceny pochodzą z ich własnych cenników i zostały sprawdzone w październiku 2026 roku.",
@@ -1193,7 +1193,7 @@
     "label": "Cena Gather",
     "meta": {
       "title": "Cennik Gather 2026: 12 $ za członka, bez darmowego planu, ile płacą zespoły",
-      "description": "Gather kosztuje 12 $ za członka miesięcznie przy płatności rocznej albo 15 $ miesięcznie, bez darmowego planu od września 2025. Ile to wychodzi dla zespołów od 4 do 50 osób, co obejmują goście i nagrania i ile ten sam zespół płaci gdzie indziej."
+      "description": "Gather kosztuje 12 $ za członka miesięcznie przy płatności rocznej albo 15 $ miesięcznie, bez darmowego planu od września 2025. Ile płaci zespół od 4 do 50 osób."
     },
     "title": "Ile kosztuje <em>Gather?</em>",
     "intro": "Od 15 września 2025 Gather pobiera opłatę za każdego członka zespołu i nie ma już darmowego planu. Ten przewodnik wylicza, ile to wychodzi dla twojego zespołu, co plan obejmuje, a czego nie, co zmieniło się dla zespołów, które już korzystały z Gather, i ile ten sam zespół płaci w innych wirtualnych biurach. Wszystkie liczby Gather pochodzą z jego własnej strony z cenami i centrum pomocy, sprawdzonych w październiku 2026; ceny w dolarach amerykańskich, bez podatku.",
@@ -1479,7 +1479,7 @@
     "label": "Narzędzia do pracy zdalnej",
     "meta": {
       "title": "Narzędzia do pracy zdalnej: czego mały zespół naprawdę potrzebuje w 2026",
-      "description": "Narzędzia do pracy zdalnej, których potrzebuje mały zespół, zadanie po zadaniu: czat, spotkania, obecność, dokumenty, zadania i strefy czasowe. Krótka lista, zestawy na start i jak wybrać."
+      "description": "Narzędzia do pracy zdalnej, których potrzebuje mały zespół, zadanie po zadaniu: czat, spotkania, obecność, dokumenty, zadania i strefy czasowe. I jak wybrać."
     },
     "title": "Narzędzia do pracy zdalnej: <em>czego mały zespół naprawdę potrzebuje.</em>",
     "intro": "Mały zespół zdalny nie potrzebuje dwudziestu aplikacji. Potrzebuje jednego dobrego narzędzia do każdego z sześciu zadań: rozmowy później, rozmowy o ustalonej porze, rozmowy od razu, zapisywania, śledzenia pracy i pracy w różnych strefach czasowych. Oto czego wymaga każde zadanie, które narzędzia warto znać i trzy zestawy na start dla zespołu od 3 do 15 osób.",
@@ -1749,7 +1749,7 @@
     "label": "Jak zarządzać zespołem zdalnym",
     "meta": {
       "title": "Jak zarządzać zespołem zdalnym: 9 praktyk, które działają",
-      "description": "Jak dobrze zarządzać zespołem zdalnym: spisane zasady pracy, wspólne godziny, prosty rytm spotkań, widoczna praca, motywacja bez inwigilacji i błędy, których warto unikać."
+      "description": "Jak dobrze zarządzać zespołem zdalnym: spisane zasady pracy, wspólne godziny, prosty rytm spotkań, widoczna praca i motywacja bez inwigilacji."
     },
     "title": "Jak zarządzać zespołem zdalnym <em>bez mikrozarządzania.</em>",
     "intro": "Zarządzanie zespołem zdalnym to głównie zarządzanie tym, czego już nie widzisz: kto utknął, kto ma za dużo pracy i kto czuje się pominięty. Odpowiedzią nie są kolejne spotkania ani oprogramowanie do monitorowania. Są nią jasne pisanie, stały rytm i pokazywanie zarówno pracy, jak i ludzi. Oto co działa w małych zespołach.",
@@ -1940,7 +1940,7 @@
     "label": "Pomysły na wirtualny happy hour",
     "meta": {
       "title": "20 pomysłów na wirtualny happy hour, na który zespół zdalny naprawdę przyjdzie",
-      "description": "20 pomysłów na wirtualny happy hour i spotkanie integracyjne online: bez przygotowania, gry, aktywności wymagające trochę planowania i dla dużych lub rozproszonych zespołów, plus jak je poprowadzić."
+      "description": "20 pomysłów na wirtualny happy hour: bez przygotowania, gry, aktywności wymagające trochę planowania i dla dużych lub rozproszonych zespołów."
     },
     "title": "Pomysły na wirtualny happy hour, <em>na który ludzie naprawdę przychodzą.</em>",
     "intro": "Większość wirtualnych happy hourów kończy się tak samo: dwadzieścia osób na jednym wideo, dwie mówią, reszta czeka na koniec. Te udane są krótkie, dobrowolne i dają ludziom coś do zrobienia, w grupach na tyle małych, żeby dało się rozmawiać. Oto 20 pomysłów ułożonych według tego, ile przygotowania wymagają, i jak takie spotkanie poprowadzić.",
@@ -2159,7 +2159,7 @@
     "label": "Pytania na spotkanie one-on-one",
     "meta": {
       "title": "Szablon spotkania one-on-one i 40 pytań dla menedżerów",
-      "description": "40 pytań na spotkania one-on-one według tematów: samopoczucie, obciążenie, przeszkody, feedback, rozwój, zespół i praca zdalna, plus pytania do własnego przełożonego i prosta agenda."
+      "description": "40 pytań na spotkania one-on-one według tematów: samopoczucie, obciążenie, przeszkody, feedback, rozwój i zespół, plus pytania do własnego przełożonego."
     },
     "title": "Pytania na spotkanie one-on-one, <em>które dają prawdziwe odpowiedzi.</em>",
     "intro": "Spotkanie one-on-one (1:1) to jedyne spotkanie, które należy do drugiej osoby. Tu menedżer wcześnie dowiaduje się o problemach, a w zespole zdalnym często tylko tu. Oto 40 pytań według tematów, prosta agenda i sposób, żeby rozmowa nie zamieniła się w raport ze statusu.",
@@ -2465,7 +2465,7 @@
     "label": "Komunikacja asynchroniczna",
     "meta": {
       "title": "Komunikacja asynchroniczna: czym jest i jak zespoły zdalne robią to dobrze",
-      "description": "Czym jest komunikacja asynchroniczna, czym różni się od synchronicznej, kiedy używać której, jak pisać wiadomości działające bez natychmiastowej odpowiedzi, rytuały, narzędzia i problemy, na które warto uważać."
+      "description": "Czym jest komunikacja asynchroniczna, czym różni się od synchronicznej, kiedy używać której i jak pisać wiadomości działające bez natychmiastowej odpowiedzi."
     },
     "title": "Komunikacja asynchroniczna, <em>i kiedy lepiej porozmawiać.</em>",
     "intro": "Komunikacja asynchroniczna to wysyłanie wiadomości bez oczekiwania natychmiastowej odpowiedzi: druga osoba odpisze, kiedy jej pasuje. Dzięki niej zespoły zdalne pracują w różnych strefach czasowych i chronią czas na skupienie. Używana do wszystkiego spowalnia jednak proste sprawy. Oto jak korzystać z niej dobrze i kiedy przejść do rozmowy.",
@@ -2688,7 +2688,7 @@
     "label": "Pomysły na retrospektywę",
     "meta": {
       "title": "15 pomysłów na retrospektywę i szablon dla zespołów zdalnych",
-      "description": "15 pomysłów na retrospektywę w zespole zdalnym: szybkie, wizualne i głębsze formaty oraz takie, które poprawiają nastrój, plus jak prowadzić retro online i dopilnować działań."
+      "description": "15 pomysłów na retrospektywę w zespole zdalnym: szybkie, wizualne i głębsze formaty oraz takie, które poprawiają nastrój, plus jak prowadzić retro online."
     },
     "title": "Pomysły na retrospektywę <em>dla zespołów zmęczonych tymi samymi trzema pytaniami.</em>",
     "intro": "Retrospektywa to krótkie spotkanie, na którym zespół patrzy wstecz na okres pracy i ustala, co zmienić. To jeden z najbardziej przydatnych nawyków zespołu i jeden z tych, które najłatwiej popadają w rutynę. Oto 15 formatów, które utrzymują retro świeże, jak poprowadzić je online i jak sprawić, żeby potem coś naprawdę się zmieniło.",
@@ -2919,7 +2919,7 @@
     "label": "Checklista onboardingu zdalnego",
     "meta": {
       "title": "Checklista onboardingu zdalnego: od przed pierwszym dniem do 90. dnia",
-      "description": "Checklista onboardingu zdalnego dla menedżerów: co zrobić przed pierwszym dniem, pierwszego dnia, w pierwszym tygodniu i w pierwszych 90 dniach, kto odpowiada za każdy krok i jakich błędów unikać."
+      "description": "Checklista onboardingu zdalnego dla menedżerów: co zrobić przed pierwszym dniem, pierwszego dnia, w pierwszym tygodniu i w pierwszych 90 dniach."
     },
     "title": "Checklista onboardingu zdalnego, <em>od przed pierwszym dniem do 90. dnia.</em>",
     "intro": "Rozpoczęcie nowej pracy zdalnie jest samotne w sposób, w jaki biuro nie jest: nikogo obok, żadnego poczucia, kto jest, a każde pytanie wydaje się przeszkadzać. Dobra checklista rozwiązuje większość z tego. Oto co zrobić przed pierwszym dniem, pierwszego dnia i przez pierwsze trzy miesiące, i kto powinien za co odpowiadać.",
@@ -3320,7 +3320,7 @@
     "label": "Agenda spotkania zespołu",
     "meta": {
       "title": "Szablon agendy spotkania zespołu: cotygodniowe spotkanie, które działa",
-      "description": "Szablon agendy cotygodniowego spotkania zespołu, który możesz skopiować, co powinno się w nim znaleźć, a co nie, pomysły na odświeżenie formuły i jak przeprowadzić je z zespołem zdalnym w 30 minut."
+      "description": "Szablon agendy cotygodniowego spotkania zespołu do skopiowania, co powinno się w nim znaleźć, a co nie, i jak przeprowadzić je zdalnie w 30 minut."
     },
     "title": "Agenda spotkania zespołu, <em>która jest warta tych trzydziestu minut.</em>",
     "intro": "Cotygodniowe spotkanie zespołu to jedyny moment, kiedy wszyscy są w jednym pokoju, powinno więc służyć temu, czego nie zastąpią pisemne aktualizacje: podejmowaniu decyzji, odblokowywaniu ludzi i dbaniu o to, by zespół czuł się zespołem. Oto szablon 30-minutowej agendy, który możesz skopiować, wskazówki, co do niej dodać, co z niej usunąć i jak prowadzić takie spotkanie w zespole zdalnym.",
@@ -3539,7 +3539,7 @@
     "label": "Pytania na początek",
     "meta": {
       "title": "50 pytań na check-in przed spotkaniem: szybkie, głębokie i zabawne",
-      "description": "50 pytań na check-in, które rozpoczną spotkanie zespołu, standup lub one-on-one: szybkie rundy jednosłowne, pytania o pracę, głębsze, zabawne oraz dla zespołów zdalnych."
+      "description": "50 pytań na check-in na początek spotkania zespołu, standupu lub one-on-one: szybkie rundy jednosłowne, pytania o pracę, głębsze, zabawne i dla zdalnych."
     },
     "title": "Pytania na check-in, <em>które rozpoczną każde spotkanie.</em>",
     "intro": "Check-in to jedno pytanie, na które każdy odpowiada na początku spotkania jednym zdaniem lub słowem. Pozwala od razu usłyszeć każdego w pokoju, pokazuje, jak ludzie naprawdę się mają, i zajmuje dwie lub trzy minuty. Oto 50 pytań do wyboru, podzielonych według czasu i tego, czego chcesz się dowiedzieć.",
@@ -3868,7 +3868,7 @@
     "label": "Discord vs Slack",
     "meta": {
       "title": "Discord vs Slack do pracy: co powinien wybrać mały zespół?",
-      "description": "Discord vs Slack dla zespołu: koszty, głos i rozmowy, historia wiadomości, integracje i prywatność, co pasuje do małego zespołu oraz trzecia opcja stworzona jako biuro."
+      "description": "Discord vs Slack dla zespołu: koszty, głos i rozmowy, historia wiadomości, integracje i prywatność oraz co lepiej pasuje do małego zespołu."
     },
     "title": "Discord vs Slack <em>dla zespołu w pracy.</em>",
     "intro": "Wiele małych zespołów organizuje swój dzień na Discordzie: jest bezpłatny, kanały głosowe dają poczucie wspólnego pokoju, a wiele osób ma go już otwartego. Inni używają Slacka, bo z nim łączą się narzędzia do pracy. Oto jak wypada ich porównanie dla zespołu, w czym każdy z nich jest lepszy i kiedy żaden nie jest idealnym rozwiązaniem.",
@@ -4002,7 +4002,7 @@
     "label": "Pytania „to czy tamto”",
     "meta": {
       "title": "100 pytań „to czy tamto” do pracy, dla zespołów i jako icebreaker",
-      "description": "100 pytań „to czy tamto” do pracy i na spotkania zespołu: szybkie rundy, jedzenie, podróże, codzienne życie, technologia, praca zdalna i biuro, wraz ze wskazówkami, jak przeprowadzić je jako icebreaker."
+      "description": "100 pytań „to czy tamto” do pracy i na spotkania zespołu: szybkie rundy, jedzenie, podróże, technologia, praca zdalna i biuro, na przełamanie lodów."
     },
     "title": "Pytania „to czy tamto” <em>do pracy i dla zespołów.</em>",
     "intro": "Pytanie „to czy tamto” daje dwie opcje i wymaga wyboru jednej z nich. Odpowiedź zajmuje sekundy, nie ma złych odpowiedzi, a powody podawane przez ludzi są często najciekawszą częścią. To prosty icebreaker na spotkanie zespołu, dla nowej grupy lub na ciche połączenie wideo. Oto 100 pytań podzielonych tematycznie wraz z kilkoma sposobami na ich wykorzystanie.",
@@ -4526,7 +4526,7 @@
     "label": "Szablon protokołu ze spotkania",
     "meta": {
       "title": "Szablon protokołu ze spotkania: jak sporządzać notatki, które ludzie naprawdę czytają",
-      "description": "Szablon protokołu ze spotkania, który możesz skopiować, co w nim uwzględnić, a co pominąć, przykład oraz sposób sporządzania i udostępniania protokołu podczas spotkania zdalnego."
+      "description": "Szablon protokołu ze spotkania do skopiowania, co w nim uwzględnić, a co pominąć, przykład oraz jak sporządzać i udostępniać protokół na spotkaniu zdalnym."
     },
     "title": "Szablon protokołu ze spotkania, <em>który ludzie naprawdę czytają.</em>",
     "intro": "Protokół ze spotkania to krótki pisemny zapis podjętych decyzji oraz kolejnych kroków przypisanych do poszczególnych osób. Dobry protokół można przeczytać w minutę, co zapobiega powtarzaniu tych samych tematów na kolejnym spotkaniu. Oto szablon, który możesz skopiować, opis tego, co powinno się w nim znaleźć, przykład oraz wskazówki, jak sporządzać protokół, gdy spotkanie odbywa się zdalnie.",
@@ -4689,7 +4689,7 @@
     "label": "Pytanie dnia do pracy",
     "meta": {
       "title": "120 pomysłów na pytanie dnia do pracy: ciekawe, zabawne i proste",
-      "description": "120 pomysłów na pytanie dnia do pracy: ciekawe i zabawne pytania, „co wolisz”, „to czy tamto”, pytania o pracę, integracyjne i sezonowe, wraz ze wskazówkami, jak zadawać codzienne pytania na czacie zespołu lub standupie."
+      "description": "120 pomysłów na pytanie dnia do pracy: zabawne pytania, „co wolisz”, „to czy tamto”, pytania o pracę, integracyjne i sezonowe, na czat zespołu lub standup."
     },
     "title": "Pytanie dnia <em>do pracy.</em>",
     "intro": "Pytanie dnia to jedno proste pytanie, na które Twój zespół odpowiada każdego ranka: na czacie zespołu, na początku standupu lub w ankiecie. Zajmuje to minutę, nikt nie musi się przygotowywać, a w ciągu kilku tygodni ludzie dowiadują się o sobie więcej niż przez rok spotkań statusowych. Oto 120 propozycji do wyboru, podzielonych według nastroju, wraz z kilkoma wskazówkami, jak utrzymać ten zwyczaj.",
@@ -5289,7 +5289,7 @@
     "label": "Cena Roam",
     "meta": {
       "title": "Cennik Roam 2026: 19,50 $ za aktywnego członka, ile płacą zespoły",
-      "description": "Roam kosztuje 19,50 $ za aktywnego członka miesięcznie w 2026 i 20,88 $ od 2027, bez darmowego planu. Ile to wychodzi dla zespołów od 4 do 50 osób i ile płacą gdzie indziej."
+      "description": "Roam kosztuje 19,50 $ za aktywnego członka miesięcznie w 2026 i 20,88 $ od 2027, bez darmowego planu. Ile to wychodzi dla zespołów od 4 do 50 osób."
     },
     "title": "Ile kosztuje <em>Roam?</em>",
     "intro": "Roam sprzedaje jeden plan: wszystkie swoje produkty w jednej cenie za aktywnego członka, z płatnością miesięczną. Ten przewodnik wylicza, ile to wychodzi dla twojego zespołu, kto wlicza się do rachunku, co zmieni się w 2027 roku i ile ten sam zespół płaci w innych wirtualnych biurach. Wszystkie liczby Roam pochodzą z jego własnej strony z cenami, sprawdzonych w listopadzie 2026; ceny w dolarach amerykańskich, bez podatku.",
@@ -5545,7 +5545,7 @@
     "label": "Cena Kumospace",
     "meta": {
       "title": "Cennik Kumospace 2026: darmowy do 5 osób, potem 16 $ za członka",
-      "description": "Kumospace jest darmowy dla maksymalnie 5 członków, a potem kosztuje 16 $ za członka miesięcznie przy płatności rocznej albo 20 $ miesięcznie, z minimum 5 członków. Ile to wychodzi dla zespołów od 5 do 50 osób, czego brakuje w darmowym planie i ile ten sam zespół płaci gdzie indziej."
+      "description": "Kumospace jest darmowy dla maksymalnie 5 członków, potem 16 $ za członka miesięcznie przy płatności rocznej albo 20 $ miesięcznie. Ile płacą zespoły od 5 do 50."
     },
     "title": "Ile kosztuje <em>Kumospace?</em>",
     "intro": "Kumospace ma darmowy plan dla małych zespołów i jeden płatny plan, Business, rozliczany za każdego członka. Ten przewodnik wylicza, ile Business wychodzi dla twojego zespołu, co obejmuje darmowy plan, jak rozliczane jest dodawanie i usuwanie osób i ile ten sam zespół płaci w innych wirtualnych biurach. Wszystkie liczby Kumospace pochodzą z jego własnej strony z cenami, sprawdzonej w listopadzie 2026; ceny w dolarach amerykańskich, bez podatku.",
@@ -5820,7 +5820,7 @@
     "label": "Cena SoWork",
     "meta": {
       "title": "Cennik SoWork 2026: darmowy do 10 osób, Basic 5,40 $, Premium 12 $",
-      "description": "SoWork jest darmowy dla maksymalnie 10 członków ze spotkaniami audio do 30 minut, a potem kosztuje 5,40 $ lub 12 $ za członka miesięcznie przy płatności rocznej (6 $ lub 15 $ miesięcznie). Co obejmuje każdy plan i ile płacą zespoły."
+      "description": "SoWork jest darmowy dla maksymalnie 10 członków ze spotkaniami audio do 30 minut, potem 5,40 $ lub 12 $ za członka miesięcznie przy płatności rocznej."
     },
     "title": "Ile kosztuje <em>SoWork?</em>",
     "intro": "SoWork ma darmowy plan i dwa plany płatne, Basic oraz Premium, oba rozliczane za miejsce. Ten przewodnik przedstawia, co obejmuje każdy plan, ile to wychodzi dla twojego zespołu, czego brakuje w darmowym planie i ile ten sam zespół płaci w innych wirtualnych biurach. Wszystkie liczby SoWork pochodzą z jego strony z cenami i strony z faktami, sprawdzonych w listopadzie 2026; ceny w dolarach amerykańskich, bez podatku.",

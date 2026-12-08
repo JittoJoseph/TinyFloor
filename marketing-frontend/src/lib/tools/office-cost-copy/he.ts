@@ -4,7 +4,7 @@ const he: OfficeCostsContent = {
   meta: {
     title: "מחשבון עלות משרד וירטואלי: כמה 10 כלים עולים לצוות שלכם",
     description:
-      "הזינו את גודל הצוות וראו כמה Gather,‏ SoWork,‏ Spot,‏ Kumospace,‏ WorkAdventure,‏ SpatialChat,‏ Roam,‏ oVice,‏ Sococo ו־TinyFloor עולים בחודש, בחיוב שנתי או חודשי, לפי עמוד המחירים של כל אחד.",
+      "הזינו את גודל הצוות וראו כמה Gather,‏ SoWork,‏ Kumospace,‏ Roam,‏ TinyFloor ומשרדים וירטואליים אחרים עולים בחודש, בחיוב שנתי או חודשי.",
   },
   eyebrow: "כלים חינמיים",
   updated: "המחירים נבדקו:",

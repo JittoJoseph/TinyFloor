@@ -699,7 +699,7 @@
         "label": "Utviklingsteam",
         "meta": {
           "title": "Virtuelt kontor for utviklingsteam som jobber eksternt",
-          "description": "Et virtuelt kontor for utviklingsteam som jobber eksternt: hjelp hverandre raskt videre, parprogrammer med skjermdeling, hold standups og beskytt fokustiden."
+          "description": "Et virtuelt kontor for utviklingsteam som jobber eksternt: hjelp hverandre raskt videre, parprogrammer med skjermdeling og beskytt fokustiden."
         },
         "title": "Et virtuelt kontor for <em>utviklingsteam som jobber eksternt.</em>",
         "subtitle": "Utviklere trenger lange perioder med fokus og raske svar når de står fast. TinyFloor gir begge deler: stille som standard, og en kollega noen skritt unna.",

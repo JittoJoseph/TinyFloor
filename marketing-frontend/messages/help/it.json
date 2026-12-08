@@ -23,7 +23,7 @@
     },
     "how-does-the-free-trial-work": {
       "q": "Come funziona la prova gratuita di TinyFloor?",
-      "answer": "Ogni nuovo ufficio inizia su Pro per 14 giorni, con posto per tutto il team e senza bisogno di carta di credito. Al termine, scegli se passare a Pro o restare su Free.",
+      "answer": "Ogni nuovo ufficio inizia su Pro per 14 giorni, con posto per tutto il team e senza carta di credito. Al termine scegli se passare a Pro o restare su Free.",
       "items": [
         "Non c'è nulla da disdire: se non ti abboni, l'ufficio passa a Free.",
         "Nessuno viene rimosso e nulla viene cancellato al termine della prova. Se i membri sono più di 3, possono comunque entrare tutti per altri 14 giorni, mentre nessun nuovo membro può aggiungersi; dopodiché, possono esserci 3 persone contemporaneamente sul piano e tutti mantengono la chat.",
@@ -39,7 +39,7 @@
     },
     "how-do-i-cancel": {
       "q": "Come posso disdire TinyFloor ed è possibile avere un rimborso?",
-      "answer": "Un amministratore dell'ufficio può disdire Pro in qualsiasi momento dalla pagina di fatturazione dell'ufficio. Il piano resta attivo fino alla fine del periodo pagato, poi l'ufficio passa a Free e non viene cancellato nulla.",
+      "answer": "Un amministratore può disdire Pro in qualsiasi momento dalla pagina di fatturazione. Il piano resta attivo fino alla fine del periodo pagato e non si perde nulla.",
       "items": [
         "Chiedi entro 14 giorni da qualsiasi pagamento e ti restituiamo tutto: scrivi a support@tinyfloor.com.",
         "La fatturazione è solo mensile, quindi non c'è mai un anno intero ancora da pagare.",
@@ -95,7 +95,7 @@
     },
     "does-tinyfloor-work-behind-a-firewall-or-vpn": {
       "q": "TinyFloor funziona dietro un firewall aziendale o una VPN?",
-      "answer": "Sì, nella maggior parte dei casi. Ogni chiamata passa attraverso il relay di Cloudflare con fallback da UDP a TCP e TLS, quindi ha solo bisogno di una normale connessione HTTPS per funzionare.",
+      "answer": "Sì, nella maggior parte dei casi. Ogni chiamata passa dal relay di Cloudflare con fallback da UDP a TCP e TLS, quindi basta una normale connessione HTTPS.",
       "paragraphs": [
         "Le chiamate non cercano di connettere direttamente i browser tra loro, cosa che spesso non riesce sulle reti aziendali o mobili. Maggiori dettagli, con tutti i numeri, sono descritti in [come funziona TinyFloor](/how-it-works)."
       ]

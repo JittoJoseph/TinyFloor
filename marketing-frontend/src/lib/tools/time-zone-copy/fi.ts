@@ -4,7 +4,7 @@ const fi: TimeZonesContent = {
   meta: {
     title: "Aikavyöhykkeiden palaverisuunnittelija: etätiimin yhteiset tunnit",
     description:
-      "Lisää jokaisen tiimiläisen kaupunki ja työaika, niin näet, milloin kaikki työskentelevät yhtä aikaa, tai ajan, joka sopii useimmille, kun mikään aika ei sovi kaikille. Huomioi kesäajan ja puolen tunnin aikaerot, kuten Intiassa.",
+      "Lisää jokaisen tiimiläisen kaupunki ja työaika, niin näet, milloin kaikki työskentelevät yhtä aikaa, tai ajan, joka sopii useimmille. Huomioi kesäajan.",
   },
   eyebrow: "Ilmaiset työkalut",
   updated: "Päivitetty",

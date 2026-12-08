@@ -4,7 +4,7 @@ const de: TimeZonesContent = {
   meta: {
     title: "Meetingplaner für Zeitzonen: gemeinsame Arbeitszeit im Remote-Team finden",
     description:
-      "Trag für jede Person im Team Stadt und Arbeitszeit ein und sieh, wann alle gleichzeitig arbeiten, oder die Zeit, die den meisten passt, wenn keine allen passt. Berücksichtigt Sommerzeit und halbe Stunden wie in Indien.",
+      "Trag Stadt und Arbeitszeit jeder Person im Team ein und sieh, wann alle gleichzeitig arbeiten oder welche Zeit den meisten passt. Mit Sommerzeit.",
   },
   eyebrow: "Kostenlose Tools",
   updated: "Aktualisiert am",

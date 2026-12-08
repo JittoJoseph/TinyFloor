@@ -13,14 +13,16 @@
 //
 // Everything is built ahead of time (no page renders per request), so this is
 // the whole site; the worker only answers addresses with no file here.
-import { cp, mkdir, readFile, rm, stat, writeFile } from "node:fs/promises";
+import { cp, mkdir, readFile, readdir, rm, stat, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 
 const root = process.cwd();
 const built = join(root, ".next/server/app");
 const out = join(root, ".site");
 
-await rm(out, { recursive: true, force: true });
+// Emptied rather than removed: Windows refuses to remove a folder a process is in.
+await mkdir(out, { recursive: true });
+for (const entry of await readdir(out)) await rm(join(out, entry), { recursive: true, force: true });
 await cp(join(root, "public"), out, { recursive: true });
 await cp(join(root, ".next/static"), join(out, "_next/static"), { recursive: true });
 

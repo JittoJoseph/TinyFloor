@@ -628,7 +628,7 @@
     "label": "What is proximity chat?",
     "meta": {
       "title": "What Is Proximity Chat? Games That Have It and How It Works at Work",
-      "description": "Proximity chat lets you talk only to the people near you. How it works, the games that have it (Lethal Company, Among Us, Minecraft, R.E.P.O.) and how virtual offices use it at work."
+      "description": "Proximity chat lets you hear only the people near you. How it works, games that have it (Among Us, Lethal Company, R.E.P.O.) and how teams use it at work."
     },
     "title": "What is <em>proximity chat?</em>",
     "intro": "Proximity chat lets you talk to the people near you in a virtual space, and not to everyone else. It started in games, where it makes worlds feel alive, and is now how virtual offices let teams talk without meeting links.",
@@ -1193,7 +1193,7 @@
     "label": "Gather pricing",
     "meta": {
       "title": "Gather Pricing 2026: $12 a Member, No Free Plan, What Teams Pay",
-      "description": "Gather costs $12 a member a month billed yearly or $15 monthly, with no free plan since September 2025. What that comes to for teams of 4 to 50, what guests and recordings include, and what the same team pays elsewhere."
+      "description": "Gather costs $12 a member a month billed yearly or $15 monthly, with no free plan since September 2025. What teams of 4 to 50 pay, there and elsewhere."
     },
     "title": "What does <em>Gather cost?</em>",
     "intro": "Since September 15, 2025, Gather charges for every member of your team and has no free plan. This guide works out what that comes to for your team size, what the plan includes and what it leaves out, what changed for teams that used Gather before, and what the same team pays on other virtual offices. Every Gather figure is from Gather's own pricing page and help center, checked in October 2026; prices are in US dollars, before tax.",
@@ -1750,7 +1750,7 @@
     "label": "How to manage a remote team",
     "meta": {
       "title": "How to Manage a Remote Team: 9 Practices That Work",
-      "description": "How to manage a remote team well: written ways of working, overlap hours, a simple meeting rhythm, visible work, motivation without surveillance and the mistakes to avoid."
+      "description": "How to manage a remote team: written ways of working, overlap hours, a simple meeting rhythm, visible work, trust without surveillance, and the pitfalls."
     },
     "title": "How to manage a remote team <em>without micromanaging.</em>",
     "intro": "Managing a remote team is mostly managing what you can no longer see: who's stuck, who's overloaded and who feels left out. The answer isn't more meetings or tracking software. It's clear writing, a steady rhythm, and making both work and people visible. Here's what works for small teams.",
@@ -1941,7 +1941,7 @@
     "label": "Virtual happy hour ideas",
     "meta": {
       "title": "20 Virtual Happy Hour Ideas Your Remote Team Will Actually Join",
-      "description": "20 virtual happy hour ideas for remote teams: no-prep ideas, games, activities worth a little planning and ideas for big or spread-out teams, plus how to host one people enjoy."
+      "description": "20 virtual happy hour ideas for remote teams: no-prep ideas, games, planned activities and ideas for big or spread-out teams, plus how to host one well."
     },
     "title": "Virtual happy hour ideas <em>people actually show up for.</em>",
     "intro": "Most virtual happy hours fail the same way: twenty people in one video call, two talking, everyone else waiting for it to end. The ones that work are short, optional and give people something to do, in groups small enough to talk. Here are 20 ideas, sorted by how much preparation they need, and how to host one.",
@@ -2160,7 +2160,7 @@
     "label": "One-on-one meeting questions",
     "meta": {
       "title": "One-on-One Meeting Template and 40 Questions for Managers",
-      "description": "40 one-on-one meeting questions sorted by topic: check-ins, workload, blockers, feedback, growth, the team and remote work, plus questions to ask your manager and a simple 1:1 agenda."
+      "description": "40 one-on-one meeting questions by topic: check-ins, workload, blockers, feedback, growth and remote work, plus questions for your manager and an agenda."
     },
     "title": "One-on-one meeting questions <em>that get real answers.</em>",
     "intro": "A one-on-one is the one meeting that belongs to the other person. It's where a manager hears about problems early, and on a remote team, often the only place they will. Here are 40 questions, sorted by topic, a simple agenda, and how to keep the meeting from turning into a status update.",
@@ -2466,7 +2466,7 @@
     "label": "Async communication",
     "meta": {
       "title": "Async Communication: What It Is and How Remote Teams Do It Well",
-      "description": "What async communication is, how it differs from sync, when to use each, how to write messages that work without a reply, rituals and tools, and the problems to watch for."
+      "description": "What async communication is, when to use it instead of a meeting, how to write messages that need no reply, the rituals and tools, and what to watch for."
     },
     "title": "Async communication, <em>and when to stop and talk.</em>",
     "intro": "Async communication means sending a message without expecting an answer right away: the other person replies when it suits them. It lets remote teams work across time zones and protect focus time. It also makes simple things slow when it's used for everything. Here's how to use it well, and when to switch to a conversation instead.",
@@ -2689,7 +2689,7 @@
     "label": "Retrospective ideas",
     "meta": {
       "title": "15 Retrospective Ideas and a Template for Remote Teams",
-      "description": "15 retrospective ideas for remote teams: quick formats, visual formats, deeper formats and ones that lift the mood, with how to run a retro online and keep the actions moving."
+      "description": "15 retrospective ideas for remote teams: quick, visual and deeper formats and ones that lift the mood, plus how to run a retro online and follow through."
     },
     "title": "Retrospective ideas <em>for teams that are tired of the same three questions.</em>",
     "intro": "A retrospective is a short meeting where a team looks back on a stretch of work and agrees what to change. It's one of the most useful habits a team can have, and one of the easiest to let go stale. Here are 15 formats to keep retros fresh, how to run one online, and how to make sure something actually changes afterwards.",
@@ -2920,7 +2920,7 @@
     "label": "Remote onboarding checklist",
     "meta": {
       "title": "Remote Onboarding Checklist: From Before Day One to Day 90",
-      "description": "A remote onboarding checklist for managers: what to do before day one, on the first day, in the first week and the first 90 days, who owns each step, and the mistakes to avoid."
+      "description": "A remote onboarding checklist for managers: before day one, the first day, the first week and the first 90 days, who owns each step, and mistakes to avoid."
     },
     "title": "A remote onboarding checklist, <em>from before day one to day 90.</em>",
     "intro": "Starting a new job remotely is lonely in a way an office isn't: no one to sit next to, no sense of who's around, and every question feels like an interruption. A good checklist fixes most of that. Here's what to do before day one, on the first day, and through the first three months, and who should own each step.",
@@ -3120,7 +3120,7 @@
     "label": "Body doubling",
     "meta": {
       "title": "Body Doubling: What It Is, the Apps, and How to Do It Online",
-      "description": "What body doubling is, why working next to someone makes it easier to start and keep going, the ways to do it online, how to run a session and how to body double with your own team."
+      "description": "What body doubling is, why working next to someone helps you start and keep going, how to do it online, and how to body double with your own team."
     },
     "title": "Body doubling: <em>work next to someone, get more done.</em>",
     "intro": "Body doubling means working with another person nearby, in the same room or on a screen, so it's easier to start a task and stay on it. The other person isn't helping with the work; they're just there. Many people with ADHD describe it as one of the few things that reliably works, and plenty of remote workers use it to replace the quiet company of an office. Here's what it is, the ways to do it online and how to run a session that works.",
@@ -3321,7 +3321,7 @@
     "label": "Team meeting agenda",
     "meta": {
       "title": "Team Meeting Agenda Template: A Weekly Meeting That Works",
-      "description": "A weekly team meeting agenda template you can copy, what belongs in it and what doesn't, ideas to keep it fresh, and how to run it with a remote team in 30 minutes."
+      "description": "A weekly team meeting agenda template to copy, what belongs in it and what doesn't, ideas to keep it fresh, and how to run it remotely in 30 minutes."
     },
     "title": "A team meeting agenda <em>that's worth the half hour.</em>",
     "intro": "A weekly team meeting is the one time everyone is in the same room, so it should do what written updates can't: decide things, unblock people and keep the team feeling like a team. Here's a 30-minute agenda template you can copy, what to put in it, what to take out, and how to run it when the team is remote.",
@@ -3540,7 +3540,7 @@
     "label": "Discord vs Slack",
     "meta": {
       "title": "Discord vs Slack for Work: Which Should a Small Team Use?",
-      "description": "Discord vs Slack for a work team: what each costs, voice and calls, message history, integrations and privacy, which suits a small team, and a third option built as an office."
+      "description": "Discord vs Slack for work: cost, voice and calls, message history, integrations and privacy, which suits your team, and an option built as an office."
     },
     "title": "Discord vs Slack <em>for a work team.</em>",
     "intro": "Plenty of small teams run their day in Discord: it's free, voice channels feel like a shared room, and many people already have it open. Others use Slack because it's what work tools connect to. Here's how they compare for a working team, what each does better, and when neither is quite the right shape.",
@@ -3674,7 +3674,7 @@
     "label": "Check-in questions",
     "meta": {
       "title": "50 Check-In Questions for Meetings: Quick, Deep and Fun",
-      "description": "50 check-in questions to open a team meeting, standup or one-on-one: quick one-word rounds, work check-ins, deeper questions, fun ones and questions for remote teams."
+      "description": "50 check-in questions to open a team meeting, standup or one-on-one: quick one-word rounds, work check-ins, deeper questions, fun ones and remote ones."
     },
     "title": "Check-in questions <em>to open any meeting.</em>",
     "intro": "A check-in is one question everyone answers at the start of a meeting, in a sentence or a word. It gets every voice into the room early, tells you how people are actually doing, and takes two or three minutes. Here are 50 to choose from, grouped by how much time you have and what you want to learn.",
@@ -4003,7 +4003,7 @@
     "label": "This or that questions",
     "meta": {
       "title": "100 This or That Questions for Work, Teams and Icebreakers",
-      "description": "100 this or that questions for work and team meetings: quick-fire, food, travel, everyday life, tech, remote work and the office, with tips for running them as an icebreaker."
+      "description": "100 this or that questions for work and team meetings: quick-fire, food, travel, everyday life, tech and remote work, with tips for running them well."
     },
     "title": "This or that questions <em>for work and teams.</em>",
     "intro": "A this or that question gives two options and asks you to pick one. It takes seconds to answer, there's no wrong answer, and the reasons people give are often the best part. They make an easy icebreaker for a team meeting, a new group or a quiet video call. Here are 100, grouped by topic, with a few ways to use them.",
@@ -4690,7 +4690,7 @@
     "label": "Question of the day for work",
     "meta": {
       "title": "120 Question of the Day Ideas for Work: Fun, Funny and Easy to Answer",
-      "description": "120 question of the day ideas for work: fun and funny questions, would you rather, this or that, work questions, get-to-know-you and seasonal ones, with tips for running a daily question in your team chat or standup."
+      "description": "120 question of the day ideas for work: fun and funny ones, would you rather, this or that, get-to-know-you and seasonal ones, with tips for asking them."
     },
     "title": "Question of the day <em>for work.</em>",
     "intro": "A question of the day is one easy question your team answers every morning: in the team chat, at the start of the standup, or as a poll. It takes a minute, nobody has to prepare, and over a few weeks people learn more about each other than in a year of status meetings. Here are 120 to pick from, grouped by mood, with a few tips for keeping it going.",
@@ -5290,7 +5290,7 @@
     "label": "Roam pricing",
     "meta": {
       "title": "Roam Pricing 2026: $19.50 per Active Member, What Teams Pay",
-      "description": "Roam costs $19.50 per active member a month in 2026, billed monthly, and $20.88 from 2027, with no free plan. What that comes to for teams of 4 to 50, who counts as active, and what the same team pays elsewhere."
+      "description": "Roam costs $19.50 per active member a month in 2026 and $20.88 from 2027, with no free plan. What teams of 4 to 50 pay and who counts as active."
     },
     "title": "What does <em>Roam cost?</em>",
     "intro": "Roam sells one plan: everything it makes, for one price per active member, billed monthly. This guide works out what that comes to for your team, who counts toward the bill, what changes in 2027, and what the same team pays on other virtual offices. Every Roam figure is from Roam's own pricing page, read in November 2026; prices are in US dollars, before tax.",
@@ -5546,7 +5546,7 @@
     "label": "Kumospace pricing",
     "meta": {
       "title": "Kumospace Pricing 2026: Free for 5, Then $16 a Member, What Teams Pay",
-      "description": "Kumospace is free for up to 5 members, then $16 a member a month billed yearly or $20 monthly, with a 5-member minimum. What that comes to for teams of 5 to 50, what the free plan leaves out, and what the same team pays elsewhere."
+      "description": "Kumospace is free for up to 5, then $16 a member a month billed yearly or $20 monthly, 5 members minimum. What teams of 5 to 50 pay and what free omits."
     },
     "title": "What does <em>Kumospace cost?</em>",
     "intro": "Kumospace has a free plan for small teams and one paid plan, Business, billed for every member. This guide works out what Business comes to for your team, what the free plan includes, how adding and removing people is billed, and what the same team pays on other virtual offices. Every Kumospace figure is from Kumospace's own pricing page, read in November 2026; prices are in US dollars, before tax.",
@@ -5821,7 +5821,7 @@
     "label": "SoWork pricing",
     "meta": {
       "title": "SoWork Pricing 2026: Free for 10, Basic $5.40, Premium $12, What Teams Pay",
-      "description": "SoWork is free for up to 10 members with 30-minute audio meetings, then $5.40 or $12 a member a month billed yearly ($6 or $15 monthly). What each plan includes, what teams pay, and what the same team pays elsewhere."
+      "description": "SoWork is free for up to 10 members with 30-minute audio meetings, then $5.40 or $12 a member a month billed yearly. What each plan includes and costs."
     },
     "title": "What does <em>SoWork cost?</em>",
     "intro": "SoWork has a free plan and two paid plans, Basic and Premium, each billed per seat. This guide sets out what each plan includes, what it comes to for your team, what the free plan leaves out, and what the same team pays on other virtual offices. Every SoWork figure is from SoWork's pricing page and its facts page, read in November 2026; prices are in US dollars, before tax.",

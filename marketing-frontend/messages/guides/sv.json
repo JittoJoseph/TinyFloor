@@ -2159,7 +2159,7 @@
     "label": "Frågor för enskilda samtal",
     "meta": {
       "title": "Mall för enskilda samtal och 40 frågor för chefer",
-      "description": "40 frågor för enskilda samtal sorterade efter tema: hur det går, arbetsbelastning, hinder, feedback, utveckling, teamet och distansarbete, plus frågor till din egen chef och en enkel agenda."
+      "description": "40 frågor för enskilda samtal efter tema: hur det går, arbetsbelastning, hinder, feedback, utveckling och distansarbete, plus frågor till din chef och en agenda."
     },
     "title": "Frågor för enskilda samtal <em>som ger riktiga svar.</em>",
     "intro": "Det enskilda samtalet (one-on-one eller 1:1) är det enda mötet som tillhör den andra personen. Där hör en chef om problem tidigt, och i ett distansteam ofta bara där. Här är 40 frågor sorterade efter tema, en enkel agenda och hur du hindrar samtalet från att bli en lägesrapport.",
@@ -3539,7 +3539,7 @@
     "label": "Incheckningsfrågor",
     "meta": {
       "title": "50 incheckningsfrågor för möten: Snabba, djupa och roliga",
-      "description": "50 incheckningsfrågor för att öppna ett teammöte, en standup eller ett enskilt samtal: snabba enordsrundor, incheckningar med arbetsfokus, djupare frågor, roliga frågor och frågor för distansteam."
+      "description": "50 incheckningsfrågor för möten, standups och enskilda samtal: roliga frågor, snabba enordsrundor, frågor om jobbet, djupare frågor och frågor för distansteam."
     },
     "title": "Incheckningsfrågor <em>för att öppna vilket möte som helst.</em>",
     "intro": "En incheckning är en fråga som alla svarar på i början av ett möte, med en mening eller ett ord. Det gör att allas röster hörs tidigt, visar hur folk faktiskt mår och tar bara två eller tre minuter. Här är 50 frågor att välja mellan, sorterade efter hur mycket tid ni har och vad du vill veta.",
@@ -4689,7 +4689,7 @@
     "label": "Dagens fråga på jobbet",
     "meta": {
       "title": "120 idéer för dagens fråga på jobbet: roliga och enkla att svara på",
-      "description": "120 idéer för dagens fråga på jobbet: roliga och underhållande frågor, pest eller kolera, antingen eller, jobbfrågor, lära känna-frågor och säsongsfrågor, med tips på hur du kör en daglig fråga i teamchatten eller på ert standup-möte."
+      "description": "120 idéer för dagens fråga på jobbet: roliga frågor, pest eller kolera, antingen eller, jobbfrågor och lära känna-frågor, med tips för teamchatten eller standupen."
     },
     "title": "Dagens fråga <em>på jobbet.</em>",
     "intro": "Dagens fråga är en enkel fråga som ditt team svarar på varje morgon: i teamchatten, i början av ert standup-möte eller som en omröstning. Det tar en minut, ingen behöver förbereda sig, och på några veckor lär sig folk mer om varandra än under ett helt år av statusmöten. Här är 120 frågor att välja mellan, uppdelade efter stämning, och några tips på hur du håller igång det.",

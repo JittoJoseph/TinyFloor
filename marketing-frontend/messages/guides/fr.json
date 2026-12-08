@@ -5195,10 +5195,50 @@
         ]
       },
       {
-        "title": "Questions de saison (automne et Halloween)",
+        "title": "Questions de saison (toute l'année)",
         "numbered": true,
         "list": true,
         "items": [
+          {
+            "title": "Quelle est la tradition de fin d'année que tu attends avec impatience chaque année ?",
+            "body": ""
+          },
+          {
+            "title": "De quoi es-tu fier ou fière cette année ?",
+            "body": ""
+          },
+          {
+            "title": "Chocolat chaud, café ou thé : qu'est-ce qui t'aide à passer l'hiver ?",
+            "body": ""
+          },
+          {
+            "title": "Avec quel objectif aimerais-tu commencer la nouvelle année ?",
+            "body": ""
+          },
+          {
+            "title": "Quel est le premier signe du printemps là où tu vis ?",
+            "body": ""
+          },
+          {
+            "title": "Qu'aimerais-tu apprendre ce printemps ?",
+            "body": ""
+          },
+          {
+            "title": "Grand ménage de printemps : que rangerais-tu en premier, chez toi ou au travail ?",
+            "body": ""
+          },
+          {
+            "title": "À quoi ressemble ta journée de congé idéale en été ?",
+            "body": ""
+          },
+          {
+            "title": "Plage, montagne ou ville pour un voyage d'été ?",
+            "body": ""
+          },
+          {
+            "title": "Quel est le meilleur job d'été que tu aies eu ?",
+            "body": ""
+          },
           {
             "title": "Quel est ton plat ou ta boisson d'automne préféré ?",
             "body": ""
@@ -5208,51 +5248,11 @@
             "body": ""
           },
           {
-            "title": "Quel film te fait toujours penser à l'automne ?",
-            "body": ""
-          },
-          {
-            "title": "Pumpkin spice : tu adores ou tu passes ton tour ?",
-            "body": ""
-          },
-          {
-            "title": "Quel est le film le plus effrayant que tu aies regardé jusqu'au bout ?",
-            "body": ""
-          },
-          {
-            "title": "Quel bonbon espères-tu recevoir, et lequel donnes-tu aux autres ?",
-            "body": ""
-          },
-          {
-            "title": "Quelle est la tradition de fin d'année que tu attends avec impatience chaque année ?",
-            "body": ""
-          },
-          {
-            "title": "Si tu devais te déguiser en représentant le métier d'un collègue, quel serait ton costume ?",
-            "body": ""
-          },
-          {
-            "title": "Soirée tranquille à la maison ou sortie entre amis ?",
-            "body": ""
-          },
-          {
-            "title": "Qu'as-tu de prévu sur ta liste pour le reste de l'année ?",
-            "body": ""
-          },
-          {
             "title": "Qu'est-ce qu'il y a de mieux à cette période de l'année là où tu vis ?",
             "body": ""
           },
           {
             "title": "Quelle odeur annonce pour toi le changement de saison ?",
-            "body": ""
-          },
-          {
-            "title": "Qu'aimerais-tu essayer de faire avant l'hiver ?",
-            "body": ""
-          },
-          {
-            "title": "De quelle histoire qui fait peur de ton enfance te souviens-tu encore ?",
             "body": ""
           },
           {

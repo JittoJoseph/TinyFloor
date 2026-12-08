@@ -5195,10 +5195,50 @@
         ]
       },
       {
-        "title": "Kausikysymykset (syksy ja halloween)",
+        "title": "Kausikysymykset (läpi vuoden)",
         "numbered": true,
         "list": true,
         "items": [
+          {
+            "title": "Mitä juhlaperinnettä odotat innolla joka vuosi?",
+            "body": ""
+          },
+          {
+            "title": "Mistä olet ylpeä tänä vuonna?",
+            "body": ""
+          },
+          {
+            "title": "Kaakao, kahvi vai tee: mikä auttaa sinua talven yli?",
+            "body": ""
+          },
+          {
+            "title": "Millä tavoitteella haluaisit aloittaa uuden vuoden?",
+            "body": ""
+          },
+          {
+            "title": "Mikä on ensimmäinen kevään merkki siellä, missä asut?",
+            "body": ""
+          },
+          {
+            "title": "Mitä haluaisit oppia tänä keväänä?",
+            "body": ""
+          },
+          {
+            "title": "Kevätsiivous: mistä aloittaisit raivaamisen, kotona vai töissä?",
+            "body": ""
+          },
+          {
+            "title": "Millainen on täydellinen kesäinen vapaapäiväsi?",
+            "body": ""
+          },
+          {
+            "title": "Ranta, tunturi vai kaupunki kesämatkalle?",
+            "body": ""
+          },
+          {
+            "title": "Mikä on paras kesätyö, joka sinulla on ollut?",
+            "body": ""
+          },
           {
             "title": "Mikä on suosikkisyysruokasi tai -juomasi?",
             "body": ""
@@ -5208,51 +5248,11 @@
             "body": ""
           },
           {
-            "title": "Mikä elokuva tuntuu sinusta aina syksyltä?",
-            "body": ""
-          },
-          {
-            "title": "Pumpkin spice: tykkäätkö vai jätätkö väliin?",
-            "body": ""
-          },
-          {
-            "title": "Mikä on pelottavin elokuva, jonka olet katsonut loppuun asti?",
-            "body": ""
-          },
-          {
-            "title": "Mitä karkkia toivot saavasi ja mitä annat mieluiten pois?",
-            "body": ""
-          },
-          {
-            "title": "Mitä juhlaperinnettä odotat innolla joka vuosi?",
-            "body": ""
-          },
-          {
-            "title": "Jos pukeutuisit jonkun työkaverisi ammattiin, millainen asusi olisi?",
-            "body": ""
-          },
-          {
-            "title": "Kotoisa ilta sisällä vai ilta ulkona ystävien kanssa?",
-            "body": ""
-          },
-          {
-            "title": "Mitä on listallasi loppuvuodeksi?",
-            "body": ""
-          },
-          {
             "title": "Mikä on parasta tässä vuodenajassa siellä, missä asut?",
             "body": ""
           },
           {
             "title": "Mikä tuoksu kertoo sinulle vuodenaikojen vaihtumisesta?",
-            "body": ""
-          },
-          {
-            "title": "Mitä haluaisit kokeilla ennen talvea?",
-            "body": ""
-          },
-          {
-            "title": "Minkä lapsuuden pelottavan tarinan muistat edelleen?",
             "body": ""
           },
           {

@@ -5195,10 +5195,50 @@
         ]
       },
       {
-        "title": "Seizoensvragen (herfst en Halloween)",
+        "title": "Seizoensvragen (het hele jaar)",
         "numbered": true,
         "list": true,
         "items": [
+          {
+            "title": "Naar welke feestdagtraditie kijk je elk jaar weer uit?",
+            "body": ""
+          },
+          {
+            "title": "Waar ben je dit jaar trots op?",
+            "body": ""
+          },
+          {
+            "title": "Warme chocolademelk, koffie of thee: wat helpt jou de winter door?",
+            "body": ""
+          },
+          {
+            "title": "Met welk doel wil je het nieuwe jaar beginnen?",
+            "body": ""
+          },
+          {
+            "title": "Wat is bij jou het eerste teken van de lente?",
+            "body": ""
+          },
+          {
+            "title": "Wat zou je deze lente graag willen leren?",
+            "body": ""
+          },
+          {
+            "title": "Voorjaarsschoonmaak: wat ruim je als eerste op, thuis of op het werk?",
+            "body": ""
+          },
+          {
+            "title": "Hoe ziet jouw perfecte vrije zomerdag eruit?",
+            "body": ""
+          },
+          {
+            "title": "Strand, bergen of stad voor een zomerreis?",
+            "body": ""
+          },
+          {
+            "title": "Wat is de leukste vakantiebaan die je ooit hebt gehad?",
+            "body": ""
+          },
           {
             "title": "Wat is je favoriete herfstgerecht of -drankje?",
             "body": ""
@@ -5208,51 +5248,11 @@
             "body": ""
           },
           {
-            "title": "Welke film voelt voor jou altijd als herfst?",
-            "body": ""
-          },
-          {
-            "title": "Pumpkin spice: heerlijk of overslaan?",
-            "body": ""
-          },
-          {
-            "title": "Wat is de engste film die je helemaal hebt afgekeken?",
-            "body": ""
-          },
-          {
-            "title": "Welk snoepje hoop je te krijgen en welk snoepje geef je weg?",
-            "body": ""
-          },
-          {
-            "title": "Naar welke feestdagtraditie kijk je elk jaar weer uit?",
-            "body": ""
-          },
-          {
-            "title": "Als je je zou verkleden als het beroep van een collega, hoe zou je kostuum er dan uitzien?",
-            "body": ""
-          },
-          {
-            "title": "Gezellig avondje thuis of op pad met vrienden?",
-            "body": ""
-          },
-          {
-            "title": "Wat staat er nog op je lijstje voor de rest van het jaar?",
-            "body": ""
-          },
-          {
             "title": "Wat is het leukste aan deze tijd van het jaar in jouw woonplaats?",
             "body": ""
           },
           {
             "title": "Welke geur betekent voor jou dat de seizoenen zijn veranderd?",
-            "body": ""
-          },
-          {
-            "title": "Wat zou je nog willen proberen voor de winter begint?",
-            "body": ""
-          },
-          {
-            "title": "Welk griezelverhaal uit je jeugd herinner je je nog steeds?",
             "body": ""
           },
           {

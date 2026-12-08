@@ -5195,10 +5195,50 @@
         ]
       },
       {
-        "title": "Sæsonspørgsmål (efterår og halloween)",
+        "title": "Sæsonspørgsmål (hele året)",
         "numbered": true,
         "list": true,
         "items": [
+          {
+            "title": "Hvilken højtidstradition ser du mest frem til hvert år?",
+            "body": ""
+          },
+          {
+            "title": "Hvad er du stolt af i år?",
+            "body": ""
+          },
+          {
+            "title": "Varm kakao, kaffe eller te: hvad får dig gennem vinteren?",
+            "body": ""
+          },
+          {
+            "title": "Hvilket mål vil du gerne starte det nye år med?",
+            "body": ""
+          },
+          {
+            "title": "Hvad er det første forårstegn der, hvor du bor?",
+            "body": ""
+          },
+          {
+            "title": "Hvad kunne du tænke dig at lære i foråret?",
+            "body": ""
+          },
+          {
+            "title": "Forårsrengøring: hvad ville du rydde op i først, derhjemme eller på arbejdet?",
+            "body": ""
+          },
+          {
+            "title": "Hvordan ser din perfekte fridag om sommeren ud?",
+            "body": ""
+          },
+          {
+            "title": "Strand, bjerge eller by til en sommerrejse?",
+            "body": ""
+          },
+          {
+            "title": "Hvad er det bedste sommerjob, du har haft?",
+            "body": ""
+          },
           {
             "title": "Hvad er din yndlingsmad eller -drik om efteråret?",
             "body": ""
@@ -5208,51 +5248,11 @@
             "body": ""
           },
           {
-            "title": "Hvilken film giver dig altid efterårsstemning?",
-            "body": ""
-          },
-          {
-            "title": "Pumpkin spice: elsk det eller spring det over?",
-            "body": ""
-          },
-          {
-            "title": "Hvad er den mest uhyggelige film, du rent faktisk har set til ende?",
-            "body": ""
-          },
-          {
-            "title": "Hvilket slik håber du på at få, og hvilket giver du væk?",
-            "body": ""
-          },
-          {
-            "title": "Hvilken højtidstradition ser du mest frem til hvert år?",
-            "body": ""
-          },
-          {
-            "title": "Hvis du skulle klæde dig ud som en kollegas job, hvad ville kostumet så være?",
-            "body": ""
-          },
-          {
-            "title": "Hyggelig aften derhjemme eller i byen med vennerne?",
-            "body": ""
-          },
-          {
-            "title": "Hvad står på din liste for resten af året?",
-            "body": ""
-          },
-          {
             "title": "Hvad er det bedste ved denne tid på året, der hvor du bor?",
             "body": ""
           },
           {
             "title": "Hvilken duft betyder for dig, at årstiden har skiftet?",
-            "body": ""
-          },
-          {
-            "title": "Hvad er noget, du gerne vil prøve inden vinteren?",
-            "body": ""
-          },
-          {
-            "title": "Hvilken uhyggelig historie fra din barndom husker du stadig?",
             "body": ""
           },
           {

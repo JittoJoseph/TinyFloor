@@ -5195,10 +5195,50 @@
         ]
       },
       {
-        "title": "Domande stagionali (autunno e Halloween)",
+        "title": "Domande stagionali (tutto l'anno)",
         "numbered": true,
         "list": true,
         "items": [
+          {
+            "title": "Qual è una tradizione festiva che non vedi l'ora di celebrare ogni anno?",
+            "body": ""
+          },
+          {
+            "title": "Di cosa sei orgoglioso o orgogliosa quest'anno?",
+            "body": ""
+          },
+          {
+            "title": "Cioccolata calda, caffè o tè: cosa ti aiuta a superare l'inverno?",
+            "body": ""
+          },
+          {
+            "title": "Con quale obiettivo vorresti iniziare il nuovo anno?",
+            "body": ""
+          },
+          {
+            "title": "Qual è il primo segno della primavera nel posto in cui vivi?",
+            "body": ""
+          },
+          {
+            "title": "Cosa ti piacerebbe imparare questa primavera?",
+            "body": ""
+          },
+          {
+            "title": "Pulizie di primavera: cosa sistemeresti per primo, a casa o al lavoro?",
+            "body": ""
+          },
+          {
+            "title": "Com'è la tua giornata libera estiva perfetta?",
+            "body": ""
+          },
+          {
+            "title": "Mare, montagna o città per un viaggio d'estate?",
+            "body": ""
+          },
+          {
+            "title": "Qual è il miglior lavoro estivo che hai mai fatto?",
+            "body": ""
+          },
           {
             "title": "Qual è il tuo cibo o la tua bevanda preferita dell'autunno?",
             "body": ""
@@ -5208,51 +5248,11 @@
             "body": ""
           },
           {
-            "title": "Quale film ti fa sempre pensare all'autunno?",
-            "body": ""
-          },
-          {
-            "title": "Pumpkin spice: lo ami o lo eviti?",
-            "body": ""
-          },
-          {
-            "title": "Qual è il film più spaventoso che sei riuscito a guardare fino alla fine?",
-            "body": ""
-          },
-          {
-            "title": "Quale dolcetto speri di ricevere e quale invece regali?",
-            "body": ""
-          },
-          {
-            "title": "Qual è una tradizione festiva che non vedi l'ora di celebrare ogni anno?",
-            "body": ""
-          },
-          {
-            "title": "Se ti travestissi da un collega in base al suo lavoro, quale sarebbe il costume?",
-            "body": ""
-          },
-          {
-            "title": "Serata accogliente in casa o uscita con gli amici?",
-            "body": ""
-          },
-          {
-            "title": "Cosa c'è nella tua lista per il resto dell'anno?",
-            "body": ""
-          },
-          {
             "title": "Qual è la cosa migliore di questo periodo dell'anno nel posto in cui vivi?",
             "body": ""
           },
           {
             "title": "Qual è un profumo che indica il cambio di stagione?",
-            "body": ""
-          },
-          {
-            "title": "Qual è una cosa che vorresti provare prima dell'inverno?",
-            "body": ""
-          },
-          {
-            "title": "Quale storia di paura della tua infanzia ricordi ancora?",
             "body": ""
           },
           {

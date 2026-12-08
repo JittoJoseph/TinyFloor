@@ -5195,10 +5195,50 @@
         ]
       },
       {
-        "title": "Preguntas de temporada (otoño y Halloween)",
+        "title": "Preguntas de temporada (todo el año)",
         "numbered": true,
         "list": true,
         "items": [
+          {
+            "title": "¿Qué tradición festiva esperas con más ganas cada año?",
+            "body": ""
+          },
+          {
+            "title": "¿De qué te sientes orgulloso u orgullosa este año?",
+            "body": ""
+          },
+          {
+            "title": "Chocolate caliente, café o té: ¿qué te ayuda a pasar el invierno?",
+            "body": ""
+          },
+          {
+            "title": "¿Con qué objetivo te gustaría empezar el año nuevo?",
+            "body": ""
+          },
+          {
+            "title": "¿Cuál es la primera señal de la primavera donde vives?",
+            "body": ""
+          },
+          {
+            "title": "¿Qué te gustaría aprender esta primavera?",
+            "body": ""
+          },
+          {
+            "title": "Limpieza de primavera: ¿qué despejarías primero, en casa o en el trabajo?",
+            "body": ""
+          },
+          {
+            "title": "¿Cómo sería tu día libre de verano perfecto?",
+            "body": ""
+          },
+          {
+            "title": "¿Playa, montaña o ciudad para un viaje de verano?",
+            "body": ""
+          },
+          {
+            "title": "¿Cuál es el mejor trabajo de verano que has tenido?",
+            "body": ""
+          },
           {
             "title": "¿Cuál es tu comida o bebida favorita de otoño?",
             "body": ""
@@ -5208,51 +5248,11 @@
             "body": ""
           },
           {
-            "title": "¿Qué película te recuerda siempre al otoño?",
-            "body": ""
-          },
-          {
-            "title": "¿El «pumpkin spice»: te encanta o pasas?",
-            "body": ""
-          },
-          {
-            "title": "¿Cuál es la película más terrorífica que has visto entera?",
-            "body": ""
-          },
-          {
-            "title": "¿Qué dulce esperas recibir y cuál regalarías?",
-            "body": ""
-          },
-          {
-            "title": "¿Qué tradición festiva esperas con más ganas cada año?",
-            "body": ""
-          },
-          {
-            "title": "Si te disfrazaras del puesto de un compañero, ¿cómo sería el disfraz?",
-            "body": ""
-          },
-          {
-            "title": "¿Noche tranquila en casa o salir con amigos?",
-            "body": ""
-          },
-          {
-            "title": "¿Qué hay en tu lista para lo que queda de año?",
-            "body": ""
-          },
-          {
             "title": "¿Qué es lo mejor de esta época del año en el lugar donde vives?",
             "body": ""
           },
           {
             "title": "¿Qué olor te indica que ha cambiado la estación?",
-            "body": ""
-          },
-          {
-            "title": "¿Qué te gustaría probar antes de que llegue el invierno?",
-            "body": ""
-          },
-          {
-            "title": "¿Qué historia de miedo de tu infancia recuerdas todavía?",
             "body": ""
           },
           {

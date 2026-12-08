@@ -5195,10 +5195,50 @@
         ]
       },
       {
-        "title": "Sesongspørsmål (høst og halloween)",
+        "title": "Sesongspørsmål (hele året)",
         "numbered": true,
         "list": true,
         "items": [
+          {
+            "title": "Hvilken høytidstradisjon ser du mest frem til hvert år?",
+            "body": ""
+          },
+          {
+            "title": "Hva er du stolt av i år?",
+            "body": ""
+          },
+          {
+            "title": "Varm sjokolade, kaffe eller te: hva får deg gjennom vinteren?",
+            "body": ""
+          },
+          {
+            "title": "Hvilket mål vil du starte det nye året med?",
+            "body": ""
+          },
+          {
+            "title": "Hva er det første vårtegnet der du bor?",
+            "body": ""
+          },
+          {
+            "title": "Hva har du lyst til å lære i vår?",
+            "body": ""
+          },
+          {
+            "title": "Vårrengjøring: hva ville du ryddet først, hjemme eller på jobben?",
+            "body": ""
+          },
+          {
+            "title": "Hvordan ser din perfekte fridag om sommeren ut?",
+            "body": ""
+          },
+          {
+            "title": "Strand, fjell eller by på en sommerferie?",
+            "body": ""
+          },
+          {
+            "title": "Hva er den beste sommerjobben du har hatt?",
+            "body": ""
+          },
           {
             "title": "Hva er din favorittmat eller -drikke om høsten?",
             "body": ""
@@ -5208,51 +5248,11 @@
             "body": ""
           },
           {
-            "title": "Hvilken film gir deg alltid høstfølelse?",
-            "body": ""
-          },
-          {
-            "title": "Pumpkin spice: elsk eller dropp?",
-            "body": ""
-          },
-          {
-            "title": "Hva er den skumleste filmen du faktisk har sett helt ferdig?",
-            "body": ""
-          },
-          {
-            "title": "Hvilket godteri håper du å få, og hvilket gir du bort?",
-            "body": ""
-          },
-          {
-            "title": "Hvilken høytidstradisjon ser du mest frem til hvert år?",
-            "body": ""
-          },
-          {
-            "title": "Hvis du skulle kledd deg ut som jobben til en kollega, hva ville kostymet vært?",
-            "body": ""
-          },
-          {
-            "title": "Koselig kveld inne eller ut med venner?",
-            "body": ""
-          },
-          {
-            "title": "Hva står på listen din for resten av året?",
-            "body": ""
-          },
-          {
             "title": "Hva er det beste med denne årstiden der du bor?",
             "body": ""
           },
           {
             "title": "Hvilken lukt betyr at årstiden har skiftet?",
-            "body": ""
-          },
-          {
-            "title": "Hva er noe du har lyst til å prøve før vinteren?",
-            "body": ""
-          },
-          {
-            "title": "Hvilken skummel historie fra barndommen husker du fortsatt?",
             "body": ""
           },
           {

@@ -51,12 +51,24 @@ fn on_permission_request<R: Runtime>(
 
 /// Tells the page it's in the app (`window.tinyfloorDesktop`), so it can sign
 /// in through the browser. Only on the app's own pages.
-fn marker_script() -> String {
+fn marker_script(analytics: bool) -> String {
     format!(
-        r#"if (location.protocol === "https:" && {hosts:?}.includes(location.hostname)) Object.defineProperty(window, "tinyfloorDesktop", {{ value: Object.freeze({{ version: "{version}" }}) }});"#,
+        r#"if (location.protocol === "https:" && {hosts:?}.includes(location.hostname)) Object.defineProperty(window, "tinyfloorDesktop", {{ value: Object.freeze({{ version: "{version}", analytics: {analytics} }}) }});"#,
         hosts = APP_HOSTS,
         version = env!("CARGO_PKG_VERSION"),
     )
+}
+
+/// Files the installer leaves in the app's config folder for the choices on
+/// its last page (desktop/src-tauri/installer.nsh): usage data off, and start
+/// at login already decided.
+const NO_ANALYTICS: &str = "no-analytics";
+const START_AT_LOGIN_SET: &str = "start-at-login-set";
+
+fn chose<R: Runtime>(app: &AppHandle<R>, file: &str) -> bool {
+    app.path()
+        .app_config_dir()
+        .is_ok_and(|dir| dir.join(file).exists())
 }
 
 /// Links to anywhere but the app open in the person's browser, so the window
@@ -90,7 +102,7 @@ fn build_window<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<WebviewWindow<R
     let navigating = app.clone();
     let opening = app.clone();
     WebviewWindowBuilder::from_config(app, &config)?
-        .initialization_script(marker_script())
+        .initialization_script(marker_script(!chose(app, NO_ANALYTICS)))
         .on_navigation(move |url| {
             let leaving = matches!(url.scheme(), "http" | "https" | "mailto") && !is_app(url);
             if leaving {
@@ -150,7 +162,7 @@ fn start_at_login_once<R: Runtime>(app: &AppHandle<R>) {
     let Ok(dir) = app.path().app_config_dir() else {
         return;
     };
-    let marker = dir.join("start-at-login-set");
+    let marker = dir.join(START_AT_LOGIN_SET);
     if marker.exists() || app.autolaunch().enable().is_err() {
         return;
     }

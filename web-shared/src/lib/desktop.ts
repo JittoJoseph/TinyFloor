@@ -10,7 +10,8 @@
 
 declare global {
   interface Window {
-    tinyfloorDesktop?: { version: string };
+    /** `analytics` is false when the installer was told not to send usage data. */
+    tinyfloorDesktop?: { version: string; analytics: boolean };
   }
 }
 

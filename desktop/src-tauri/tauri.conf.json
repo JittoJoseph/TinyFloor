@@ -42,7 +42,8 @@
     "shortDescription": "Virtual office for remote teams",
     "windows": {
       "nsis": {
-        "installMode": "currentUser"
+        "installMode": "currentUser",
+        "installerHooks": "installer.nsh"
       }
     },
     "createUpdaterArtifacts": true

@@ -2,24 +2,28 @@
 # and releases only a version that has no release yet: bump "version" in
 # desktop/src-tauri/tauri.conf.json to ship one. The release is built as a
 # draft and published at the end, so installed apps (which read the latest
-# release's latest.json) never see a half-uploaded one.
+# release's latest.json) never see a half-uploaded one. On dev (or run by
+# hand on any other branch) it only builds: the installer is attached to the
+# run as an artifact to try, and nothing is released.
 name: Desktop release
 
 on:
   push:
-    branches: [master]
+    branches: [master, dev]
     paths: ["desktop/**", ".github/workflows/desktop.yml"]
   workflow_dispatch:
 
 concurrency:
-  group: desktop-release
-  cancel-in-progress: false
+  group: desktop-${{ github.ref }}
+  # A newer push to dev replaces a build still running; a release always finishes.
+  cancel-in-progress: ${{ github.ref != 'refs/heads/master' }}
 
 permissions:
   contents: write
 
 jobs:
   draft:
+    if: github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
     outputs:
       release_id: ${{ steps.draft.outputs.release_id }}
@@ -34,7 +38,7 @@ jobs:
           release=$(gh api "repos/$GITHUB_REPOSITORY/releases" --paginate --jq ".[] | select(.tag_name == \"$tag\") | [.id, .draft] | @tsv")
           if [ -z "$release" ]; then
             gh release create "$tag" --draft --target "$GITHUB_SHA" \
-              --title "TinyFloor desktop $version" --notes "TinyFloor for Windows and macOS."
+              --title "TinyFloor desktop $version" --notes "TinyFloor for Windows. Download it from https://www.tinyfloor.com/download"
             release=$(gh api "repos/$GITHUB_REPOSITORY/releases" --paginate --jq ".[] | select(.tag_name == \"$tag\") | [.id, .draft] | @tsv")
           fi
           read -r id draft <<< "$release"
@@ -47,21 +51,15 @@ jobs:
 
   build:
     needs: draft
-    if: needs.draft.outputs.release_id != ''
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - platform: windows-latest
-            args: ""
-          - platform: macos-latest
-            args: "--target universal-apple-darwin"
-    runs-on: ${{ matrix.platform }}
+    # On master, a version with no release yet; anywhere else, a build to try.
+    if: ${{ !cancelled() && (needs.draft.outputs.release_id != '' || github.ref != 'refs/heads/master') }}
+    # Windows only for now: the Mac app comes later (docs/desktop.md). It goes
+    # back as a matrix row: macos-latest, args "--target universal-apple-darwin",
+    # and the rust targets aarch64-apple-darwin,x86_64-apple-darwin.
+    runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
-        with:
-          targets: ${{ matrix.platform == 'macos-latest' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
       - uses: swatinem/rust-cache@v2
         with:
           workspaces: desktop/src-tauri -> target
@@ -74,12 +72,13 @@ jobs:
         with:
           projectPath: desktop
           releaseId: ${{ needs.draft.outputs.release_id }}
-          tagName: desktop-v__VERSION__
+          tagName: ${{ needs.draft.outputs.release_id && 'desktop-v__VERSION__' || '' }}
           releaseDraft: true
-          args: ${{ matrix.args }}
+          uploadWorkflowArtifacts: ${{ !needs.draft.outputs.release_id }}
 
   publish:
     needs: [draft, build]
+    if: needs.draft.outputs.release_id != ''
     runs-on: ubuntu-latest
     steps:
       - env:

@@ -7,6 +7,7 @@
 //! Windows shows the toasts under the Start menu shortcut that carries the app's
 //! id (the identifier in tauri.conf.json), which the installer makes. A dev build
 //! has none: its toasts only reach the notification centre (docs/desktop.md).
+//! The Store's copy goes by its package instead (package.rs).
 
 use std::cell::RefCell;
 use std::collections::hash_map::DefaultHasher;
@@ -181,7 +182,12 @@ unsafe fn show<R: Runtime>(
         &mut token,
     )?;
 
-    ToastNotificationManager::CreateToastNotifierWithId(&HSTRING::from(app_id))?.Show(&toast)?;
+    let notifier = if crate::package::packaged() {
+        ToastNotificationManager::CreateToastNotifier()?
+    } else {
+        ToastNotificationManager::CreateToastNotifierWithId(&HSTRING::from(app_id))?
+    };
+    notifier.Show(&toast)?;
 
     // One with the same tag replaces the last: Windows swaps the toast, and the page
     // treats them as one, so the old one is only forgotten (reporting it closed would
@@ -225,10 +231,11 @@ fn closed(id: u64) {
 fn withdraw(app_id: &str, toast_tag: &str) {
     SHOWN.with(|shown| shown.borrow_mut().retain(|_, s| s.toast_tag != toast_tag));
     if let Ok(history) = ToastNotificationManager::History() {
-        let _ = history.RemoveGroupedTagWithId(
-            &HSTRING::from(toast_tag),
-            &HSTRING::from(GROUP),
-            &HSTRING::from(app_id),
-        );
+        let (tag, group) = (HSTRING::from(toast_tag), HSTRING::from(GROUP));
+        let _ = if crate::package::packaged() {
+            history.RemoveGroupedTag(&tag, &group)
+        } else {
+            history.RemoveGroupedTagWithId(&tag, &group, &HSTRING::from(app_id))
+        };
     }
 }

@@ -77,6 +77,23 @@ jobs:
           tagName: ${{ needs.draft.outputs.release_id && 'desktop-v__VERSION__' || '' }}
           releaseDraft: true
           uploadWorkflowArtifacts: ${{ !needs.draft.outputs.release_id }}
+      # The same program packed for the Microsoft Store (desktop/store), attached
+      # to the run for uploading in Partner Center; the Store signs it. The
+      # identity is Partner Center's (Product identity), kept in repository
+      # variables; without them it's a package to try locally.
+      - name: Pack for the Microsoft Store
+        shell: pwsh
+        run: |
+          $version = (Get-Content desktop/src-tauri/tauri.conf.json -Raw | ConvertFrom-Json).version
+          ./desktop/store/pack.ps1 -Exe desktop/src-tauri/target/release/tinyfloor-desktop.exe `
+            -Out "TinyFloor_${version}_x64.msix" `
+            -IdentityName "${{ vars.STORE_IDENTITY_NAME || 'TinyFloor.Test' }}" `
+            -Publisher "${{ vars.STORE_PUBLISHER || 'CN=TinyFloorTest' }}" `
+            -PublisherDisplayName "${{ vars.STORE_PUBLISHER_NAME || 'TinyFloor' }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: microsoft-store
+          path: TinyFloor_*_x64.msix
 
   publish:
     needs: [draft, build]

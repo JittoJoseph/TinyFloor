@@ -150,17 +150,13 @@ keeps you in your office.
   back with the Mac app.
 - **Signing (free only):** Azure Artifact Signing takes individuals only in
   the US and Canada, and paid certificates are out. The free routes:
-  - **Microsoft Store (MSIX):** the Store signs the package itself; the
-    individual account is free. Tauri doesn't make MSIX, so it's packed from
-    the built app (`makeappx`). The Store version updates through the Store
-    (our updater off) and starts at login through a startup task, not the
-    registry.
-  - **SignPath Foundation:** free signing for open-source projects (the repo
-    is AGPL), with a code signing policy page and a manual approval for each
-    release; the publisher shown is "SignPath Foundation". Their terms rule
-    out proprietary parts, so whether a paid service qualifies is theirs to
-    say.
-  - Until then the direct download is unsigned: Windows shows "Windows
+  - **Microsoft Store (MSIX)**, the route taken: the Store signs the
+    package itself, and the individual account is free (see Microsoft Store
+    below).
+  - **SignPath Foundation:** applied 2026-12-09 and turned down the same
+    day for too little public visibility yet (stars, articles, discussion).
+    They take new applications once a project is better known.
+  - The direct download stays unsigned: Windows shows "Windows
     protected your PC", and people choose More info, then Run anyway. Updates
     through the app's updater don't ask again.
   - MSI instead of the `.exe` changes nothing for trust, and Tauri's MSI
@@ -178,6 +174,41 @@ keeps you in your office.
   attaches the installer to the run as an artifact. A failed run leaves the draft, and the next
   run builds it again. Keep other releases out of this repo: the updater
   reads the latest one.
+
+## Microsoft Store
+
+The Store's copy is the same program as the direct download, packed as an
+MSIX (`desktop/store`): `AppxManifest.xml` (filled in by `pack.ps1`), the
+icons in `Assets` (from `icons/icon.png`, at the sizes and scales Windows
+picks from), and `pack.ps1`, which stages them with the exe, indexes the
+icons (`makepri`) and packs them (`makeappx`), unsigned. The Store signs it
+after certification.
+
+- **Knowing it's packaged** (`package.rs`): the program asks Windows at
+  start. Packaged, it leaves updates to the Store (no update checks, no tray
+  item, no arrow in the title bar), starts at login by the package's
+  startup task `TinyFloorAtLogin` (on from the first run, like the
+  installer's; the tray switch and Settings, Startup apps turn it off),
+  starts in the tray when that task started it, and shows toasts under the
+  package's identity.
+- **Links:** the package declares `tinyfloor://`, and Windows starts the app
+  with the link as its argument, as the installer's registry entry does.
+- **Mic and camera:** declared, so Windows lists TinyFloor under its own name
+  in Settings, Privacy.
+- **Its own data:** a package keeps its own copy of the app's data, so the
+  Store's copy starts signed out even beside the direct download.
+- **Identity:** Partner Center's Product identity (package name, publisher
+  `CN=…`, publisher display name) goes in the repository variables
+  `STORE_IDENTITY_NAME`, `STORE_PUBLISHER` and `STORE_PUBLISHER_NAME`. CI
+  packs the MSIX on every desktop build and attaches it to the run
+  (`microsoft-store`); upload that file to the submission. Versions are
+  `x.y.z.0`, and each submission needs a higher one.
+- **Trying it locally:** with Developer Mode on, `pack.ps1 -Register`
+  installs it from the staged folder. Use a test build
+  (`TAURI_CONFIG={"identifier":"com.tinyfloor.desktop.test"}`) and
+  `-Scheme tinyfloor-test`, so it doesn't take the installed app's links;
+  remove it after (`Get-AppxPackage TinyFloor.Test | Remove-AppxPackage`),
+  or its startup task starts it at login.
 
 ## macOS
 

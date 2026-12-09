@@ -31,7 +31,7 @@ tokio = { version = "1", features = ["time"] }
 # Native notifications on Windows: the page's notifications become toasts (src/toast.rs).
 [target.'cfg(windows)'.dependencies]
 webview2-com = "0.39"
-windows = { version = "0.62", features = ["Data_Xml_Dom", "Foundation", "UI_Notifications"] }
+windows = { version = "0.62", features = ["ApplicationModel", "ApplicationModel_Activation", "Data_Xml_Dom", "Foundation", "UI_Notifications", "Win32_Storage_Packaging_Appx"] }
 windows-core = "0.62"
 
 [profile.release]

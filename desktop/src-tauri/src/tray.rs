@@ -6,7 +6,7 @@ use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent}
 use tauri::{AppHandle, Manager, Runtime};
 use tauri_plugin_autostart::ManagerExt;
 
-use crate::updates;
+use crate::{package, updates};
 
 struct Items<R: Runtime> {
     update: MenuItem<R>,
@@ -15,7 +15,7 @@ struct Items<R: Runtime> {
 
 pub fn build<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<()> {
     let open = MenuItem::with_id(app, "open", "Open TinyFloor", true, None::<&str>)?;
-    let starts = app.autolaunch().is_enabled().unwrap_or(false);
+    let starts = starts_at_login(app);
     let autostart = CheckMenuItem::with_id(
         app,
         "autostart",
@@ -32,11 +32,14 @@ pub fn build<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<()> {
             &open,
             &PredefinedMenuItem::separator(app)?,
             &autostart,
-            &update,
             &PredefinedMenuItem::separator(app)?,
             &quit,
         ],
     )?;
+    // The Store brings the Store's copy its updates.
+    if !package::packaged() {
+        menu.insert(&update, 3)?;
+    }
 
     let mut tray = TrayIconBuilder::with_id("main")
         .tooltip(app.package_info().name.as_str())
@@ -77,16 +80,27 @@ fn open_window<R: Runtime>(app: &AppHandle<R>) {
 fn toggle_autostart<R: Runtime>(app: &AppHandle<R>) {
     let items = app.state::<Items<R>>();
     let wanted = items.autostart.is_checked().unwrap_or(false);
-    let launcher = app.autolaunch();
-    let done = if wanted {
-        launcher.enable()
+    let done = if package::packaged() {
+        package::set_start_at_login(wanted)
     } else {
-        launcher.disable()
+        let launcher = app.autolaunch();
+        if wanted {
+            launcher.enable().is_ok()
+        } else {
+            launcher.disable().is_ok()
+        }
     };
-    if done.is_err() {
-        let _ = items
-            .autostart
-            .set_checked(launcher.is_enabled().unwrap_or(false));
+    if !done {
+        let _ = items.autostart.set_checked(starts_at_login(app));
+    }
+}
+
+/// The Store's copy starts at login by its package's startup task; the installer's by the registry.
+fn starts_at_login<R: Runtime>(app: &AppHandle<R>) -> bool {
+    if package::packaged() {
+        package::starts_at_login()
+    } else {
+        app.autolaunch().is_enabled().unwrap_or(false)
     }
 }
 

@@ -40,6 +40,10 @@ pub fn start<R: Runtime>(app: &AppHandle<R>) {
     if cfg!(debug_assertions) && std::env::var_os("TINYFLOOR_UPDATE_URL").is_none() {
         return;
     }
+    // The Store brings the Store's copy its updates.
+    if crate::package::packaged() {
+        return;
+    }
     let app = app.clone();
     tauri::async_runtime::spawn(async move {
         loop {

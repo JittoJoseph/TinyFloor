@@ -17,6 +17,7 @@ use tauri_plugin_autostart::{MacosLauncher, ManagerExt};
 use tauri_plugin_deep_link::DeepLinkExt;
 use tauri_plugin_opener::OpenerExt;
 
+mod package;
 #[cfg(windows)]
 mod toast;
 mod tray;
@@ -221,7 +222,8 @@ fn open_link<R: Runtime>(app: &AppHandle<R>, link: &Url) {
 /// An installed app starts at login from its first run, as Slack and Discord
 /// do; turned off in the tray, it stays off. Dev builds never add themselves.
 fn start_at_login_once<R: Runtime>(app: &AppHandle<R>) {
-    if cfg!(debug_assertions) {
+    // The Store's copy: its startup task is on from the start (desktop/store).
+    if cfg!(debug_assertions) || package::packaged() {
         return;
     }
     let Ok(dir) = app.path().app_config_dir() else {
@@ -264,7 +266,7 @@ pub fn run() {
                     let _ = hide.hide();
                 }
             });
-            if !std::env::args().any(|arg| arg == HIDDEN) {
+            if !std::env::args().any(|arg| arg == HIDDEN) && !package::started_at_login() {
                 SHOW_ON_LOAD.store(true, Ordering::SeqCst);
                 let late = window.clone();
                 tauri::async_runtime::spawn(async move {

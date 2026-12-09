@@ -48,7 +48,7 @@ export function Dialog({
 
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-[80] flex items-end sm:items-center justify-center p-3 sm:p-6">
+    <div className="fixed inset-x-0 bottom-0 top-(--titlebar) z-[80] flex items-end sm:items-center justify-center p-3 sm:p-6">
       <div className="absolute inset-0 bg-black/35 backdrop-blur-[2px]" onClick={onClose} />
       <div
         ref={panel}

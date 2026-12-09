@@ -13,6 +13,11 @@ import { begin, end, note } from "./usage";
  * (components/radar), opened from the floor's corner (radar/PopOutKey):
  * that stays till you close it, coming back to the tab or not, and holds a
  * call while there is one. Elsewhere (Firefox, Safari) there is none.
+ *
+ * The desktop app has no picture-in-picture: there the page opens a popup,
+ * which the app makes a small window that stays on top (desktop/src-tauri,
+ * `pop_out`), and draws into it the same way. Leaving during a call there is
+ * hiding or minimising the app (components/calls/PipHost).
  */
 
 interface DocumentPip {
@@ -29,6 +34,11 @@ declare global {
 /** The window's size when it first opens: a small card, about a phone's width. */
 const SIZE = { width: 320, height: 264 };
 
+/** In the desktop app, from 0.1.3: a popup is the window that stays on top. */
+export function desktopPopOut(): boolean {
+  return typeof window !== "undefined" && !!window.tinyfloorDesktop?.popOut;
+}
+
 type Listener = () => void;
 
 class Pip {
@@ -43,7 +53,10 @@ class Pip {
   private themeWatch: MutationObserver | null = null;
 
   get supported(): boolean {
-    return typeof window !== "undefined" && !!window.documentPictureInPicture && window.isSecureContext;
+    if (typeof window === "undefined") return false;
+    // An app before 0.1.3 has the API but no window for it.
+    if (window.tinyfloorDesktop) return desktopPopOut();
+    return !!window.documentPictureInPicture && window.isSecureContext;
   }
 
   /** Where the call is drawn while the window is open. */
@@ -78,7 +91,7 @@ class Pip {
     if (this.win) return true;
     let win: Window;
     try {
-      win = await window.documentPictureInPicture!.requestWindow(SIZE);
+      win = desktopPopOut() ? openPopup() : await window.documentPictureInPicture!.requestWindow(SIZE);
     } catch {
       return false;
     }
@@ -95,6 +108,14 @@ class Pip {
     win.document.body.append(host);
     this.host = host;
     win.addEventListener("pagehide", () => this.forget(win), { once: true });
+    // The app's window, closed from its own frame, may go without a pagehide.
+    if (desktopPopOut()) {
+      const watch = setInterval(() => {
+        if (!win.closed) return;
+        clearInterval(watch);
+        this.forget(win);
+      }, 500);
+    }
     this.emit();
     return true;
   }
@@ -128,6 +149,13 @@ class Pip {
   }
 }
 
+/** The desktop app's window that stays on top: a popup the app opens on top of everything. */
+function openPopup(): Window {
+  const win = window.open("about:blank", "tinyfloor-pop-out", `popup,width=${SIZE.width},height=${SIZE.height}`);
+  if (!win) throw new Error("no window");
+  return win;
+}
+
 /**
  * The page's styles, theme and fonts, into the window's document, so what's
  * drawn there looks as it does in the page. Stylesheets are linked again by
@@ -159,7 +187,8 @@ function copyLook(target: Document) {
 function copyTheme(target: Document) {
   target.documentElement.className = document.documentElement.className;
   for (const { name, value } of Array.from(document.documentElement.attributes)) {
-    if (name !== "class" && name !== "style") target.documentElement.setAttribute(name, value);
+    // Not the desktop app's title bar: the small window has its own frame.
+    if (name !== "class" && name !== "style" && name !== "data-titlebar") target.documentElement.setAttribute(name, value);
   }
   target.documentElement.style.cssText = document.documentElement.style.cssText;
   target.body.className = document.body.className;

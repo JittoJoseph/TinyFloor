@@ -14,8 +14,10 @@ declare global {
      * `analytics` is false when the installer was told not to send usage data.
      * `titlebar`: the window has no frame of its own, so the page draws the
      * title bar (shell/TitleBar.tsx). Apps from before 0.1.2 have a frame.
+     * `popOut`: a popup becomes the small window that stays on top, in place
+     * of Chrome's picture-in-picture (app-frontend lib/pip.ts). From 0.1.3.
      */
-    tinyfloorDesktop?: { version: string; analytics: boolean; titlebar?: boolean };
+    tinyfloorDesktop?: { version: string; analytics: boolean; titlebar?: boolean; popOut?: boolean };
     /** The shell's bridge. Only the window, update and nothing else are open to the page (desktop/src-tauri/capabilities). */
     __TAURI_INTERNALS__?: { invoke: (command: string, args?: Record<string, unknown>) => Promise<unknown> };
   }

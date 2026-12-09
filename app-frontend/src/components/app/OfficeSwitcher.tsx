@@ -2,10 +2,10 @@
 
 import { useRef, useState } from "react";
 import { useTranslations } from "next-intl";
-import { Building2, ChevronDown, CreditCard, HelpCircle, LogOut, MonitorDown, Plus, Settings2, UserPlus, UserRound } from "web-shared/components/ui/icons";
+import { Building2, ChevronDown, CreditCard, HelpCircle, MonitorDown, Plus, Settings2, UserPlus, UserRound } from "web-shared/components/ui/icons";
 import { useRouter } from "@/lib/i18n/navigation";
 import { api, type Office, type OfficeSummary } from "web-shared/lib/api";
-import { officePath, openSettings, useSitePage } from "@/lib/links";
+import { officePath, openSettings } from "@/lib/links";
 import { Logo } from "web-shared/components/app/Logo";
 import { useAuth } from "@/contexts/AuthContext";
 import { help } from "@/lib/help";
@@ -95,8 +95,7 @@ export function OfficeMenu({ office, others, header = false }: { office: Office;
   const invite = useInvite();
   const close = useCloseMenu();
   const canInstall = useCanInstall();
-  const { signOut, isGuest } = useAuth();
-  const home = useSitePage();
+  const { isGuest } = useAuth();
   const admin = office.role === "admin";
 
   return (
@@ -178,29 +177,18 @@ export function OfficeMenu({ office, others, header = false }: { office: Office;
       >
         {t("newOffice")}
       </MenuItem>
-      {header && (
+      {/* Signing out is in Settings (Sign-in), not a click away here. */}
+      {header && isGuest && (
         <>
           <MenuSeparator />
-          {isGuest && (
-            <MenuItem
-              icon={<UserRound />}
-              onSelect={() => {
-                track("menu_item_picked", { item: "make_account" });
-                router.push("/auth?mode=signup");
-              }}
-            >
-              {t("makeAccount")}
-            </MenuItem>
-          )}
           <MenuItem
-            icon={<LogOut className="rtl:rotate-180" />}
-            onSelect={async () => {
-              track("signed_out", { from: "menu" });
-              await signOut();
-              window.location.assign(home);
+            icon={<UserRound />}
+            onSelect={() => {
+              track("menu_item_picked", { item: "make_account" });
+              router.push("/auth?mode=signup");
             }}
           >
-            {t("signOut")}
+            {t("makeAccount")}
           </MenuItem>
         </>
       )}

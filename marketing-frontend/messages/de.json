@@ -1515,6 +1515,7 @@
     "faqTitle": "Fragen zur App",
     "signing": {
       "title": "Richtlinie zur Codesignierung",
+      "signpath": "Kostenlose Codesignierung durch <io>SignPath.io</io>, Zertifikat von der <foundation>SignPath Foundation</foundation>.",
       "build": "Jede Version der Windows-App wird von <actions>GitHub Actions</actions> aus dem <repo>öffentlichen Quellcode</repo> von TinyFloor gebaut. Nichts wird von Hand zu einem Installer hinzugefügt.",
       "team": "<person>Jitto Joseph</person> betreut TinyFloor: schreibt und prüft jede Änderung und gibt jede Version frei, bevor sie veröffentlicht wird.",
       "privacy": "Die App verbindet sich mit TinyFloor, um dein Büro zu betreiben. Außerdem sendet sie Nutzungsdaten, die du bei der Installation abschalten kannst. Was erfasst wird und warum, steht in der <privacy>Datenschutzerklärung</privacy>."

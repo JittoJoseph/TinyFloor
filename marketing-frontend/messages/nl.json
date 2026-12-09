@@ -1515,6 +1515,7 @@
     "faqTitle": "Vragen over de app",
     "signing": {
       "title": "Beleid voor codeondertekening",
+      "signpath": "Gratis codeondertekening door <io>SignPath.io</io>, certificaat van de <foundation>SignPath Foundation</foundation>.",
       "build": "Elke versie van de Windows-app wordt door <actions>GitHub Actions</actions> gebouwd uit de <repo>openbare broncode</repo> van TinyFloor. Er wordt niets met de hand aan een installatieprogramma toegevoegd.",
       "team": "<person>Jitto Joseph</person> onderhoudt TinyFloor: schrijft en controleert elke wijziging en keurt elke versie goed voordat die verschijnt.",
       "privacy": "De app maakt verbinding met TinyFloor om je kantoor te laten draaien. Hij stuurt ook gebruiksgegevens, die je bij de installatie kunt uitzetten. Wat er wordt verzameld en waarom staat in het <privacy>privacybeleid</privacy>."

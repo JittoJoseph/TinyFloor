@@ -1515,6 +1515,7 @@
     "faqTitle": "שאלות על האפליקציה",
     "signing": {
       "title": "מדיניות חתימת קוד",
+      "signpath": "חתימת קוד בחינם מ-<io>SignPath.io</io>, תעודה מ-<foundation>SignPath Foundation</foundation>.",
       "build": "כל גרסה של אפליקציית Windows נבנית על ידי <actions>GitHub Actions</actions> מ<repo>קוד המקור הפתוח</repo> של TinyFloor. שום דבר לא מתווסף לקובץ ההתקנה ידנית.",
       "team": "<person>Jitto Joseph</person> מתחזק את TinyFloor: כותב ובודק כל שינוי ומאשר כל גרסה לפני שהיא מתפרסמת.",
       "privacy": "האפליקציה מתחברת ל־TinyFloor כדי להפעיל את המשרד שלכם. היא גם שולחת נתוני שימוש, שאפשר לכבות בזמן ההתקנה. מה נאסף ולמה מפורט ב<privacy>מדיניות הפרטיות</privacy>."

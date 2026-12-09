@@ -1515,6 +1515,7 @@
     "faqTitle": "Spørsmål om appen",
     "signing": {
       "title": "Retningslinjer for kodesignering",
+      "signpath": "Gratis kodesignering fra <io>SignPath.io</io>, sertifikat fra <foundation>SignPath Foundation</foundation>.",
       "build": "Hver versjon av Windows-appen bygges av <actions>GitHub Actions</actions> fra TinyFloors <repo>åpne kildekode</repo>. Ingenting legges til i et installasjonsprogram for hånd.",
       "team": "<person>Jitto Joseph</person> vedlikeholder TinyFloor: skriver og går gjennom hver endring og godkjenner hver versjon før den publiseres.",
       "privacy": "Appen kobler seg til TinyFloor for å drive kontoret ditt. Den sender også bruksdata, som du kan slå av når du installerer den. Hva som samles inn og hvorfor, står i <privacy>personvernerklæringen</privacy>."

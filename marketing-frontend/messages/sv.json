@@ -1515,6 +1515,7 @@
     "faqTitle": "Frågor om appen",
     "signing": {
       "title": "Policy för kodsignering",
+      "signpath": "Kostnadsfri kodsignering från <io>SignPath.io</io>, certifikat från <foundation>SignPath Foundation</foundation>.",
       "build": "Varje version av Windows-appen byggs av <actions>GitHub Actions</actions> från TinyFloors <repo>öppna källkod</repo>. Inget läggs till i ett installationsprogram för hand.",
       "team": "<person>Jitto Joseph</person> förvaltar TinyFloor: skriver och granskar varje ändring och godkänner varje version innan den publiceras.",
       "privacy": "Appen ansluter till TinyFloor för att driva ditt kontor. Den skickar också användningsdata, som du kan stänga av när du installerar den. Vad som samlas in och varför står i <privacy>integritetspolicyn</privacy>."

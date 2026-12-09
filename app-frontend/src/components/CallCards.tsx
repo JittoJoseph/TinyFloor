@@ -438,7 +438,7 @@ function CallCard({
       style={{ viewTransitionName: `tile-${tile.key}` }}
       className={`group cursor-pointer pointer-events-auto relative block shrink-0 aspect-video overflow-hidden ring-2 transition-shadow duration-200 ${
         focused
-          ? "w-[min(100%,calc((100dvh-14rem)*16/9))] sm:w-[min(100%,calc((100dvh-12.5rem)*16/9))] rounded-3xl shadow-2xl"
+          ? "w-[min(100%,calc((var(--app-height)-14rem)*16/9))] sm:w-[min(100%,calc((var(--app-height)-12.5rem)*16/9))] rounded-3xl shadow-2xl"
           : "w-[var(--card)] rounded-2xl shadow-lg hover:shadow-xl"
       } ${
         tile.screen

@@ -22,6 +22,7 @@ import {
   UserPlus,
 } from "web-shared/components/ui/icons";
 import { motion, useReducedMotion } from "motion/react";
+import { useWindowDetail } from "web-shared/lib/window-title";
 import { GENERAL_CHANNEL, cleanChannelName, dmChannelId, dmMembers, isDm, type ChannelSummary } from "shared-protocol/chat";
 import { Link, useRouter } from "@/lib/i18n/navigation";
 import { chat, type Found } from "@/lib/ChatSocket";
@@ -165,6 +166,7 @@ export function ChatView({ channel }: { channel?: string }) {
   const presenceOf = (id: string): Presence => floor.get(id) ?? null;
 
   const title = pair ? (other?.displayName ?? summary?.name ?? "") : (summary?.name ?? open);
+  useWindowDetail(support ? undefined : pair ? title : `#${title}`);
   const go = (id: string) => router.push(place.paths.chat(id));
   const message = (id: string) => go(dmChannelId(me, id));
   const walkTo = useWalkTo();

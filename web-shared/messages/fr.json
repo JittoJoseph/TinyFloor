@@ -281,5 +281,12 @@
   "legal": {
     "englishOnly": "Cette page est en anglais.",
     "agree": "En continuant, vous acceptez les <terms>Conditions</terms> et la <privacy>Politique de confidentialité</privacy>."
+  },
+  "titleBar": {
+    "minimise": "Réduire",
+    "maximise": "Agrandir",
+    "restore": "Restaurer",
+    "close": "Fermer",
+    "update": "Redémarrer pour mettre à jour"
   }
 }

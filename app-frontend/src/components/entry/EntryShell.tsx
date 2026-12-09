@@ -56,9 +56,9 @@ export const EntryShell: React.FC<{
   );
 
   return (
-    <div className={cn("flex w-full flex-col bg-card p-2.5 text-foreground sm:p-3 lg:flex-row lg:p-4 dark:bg-background", inset ? "absolute inset-0 z-[60] overflow-y-auto" : "min-h-dvh")}>
+    <div className={cn("flex w-full flex-col bg-card p-2.5 text-foreground sm:p-3 lg:flex-row lg:p-4 dark:bg-background", inset ? "absolute inset-0 z-[60] overflow-y-auto" : "min-h-(--app-height)")}>
       {/* The blue half: a squircle of its own, held off the page's edges. */}
-      <aside className={cn("shrink-0 lg:sticky lg:w-[min(50%,760px)]", inset ? "lg:top-0 lg:h-full" : "lg:top-4 lg:h-[calc(100dvh-2rem)]")}>
+      <aside className={cn("shrink-0 lg:sticky lg:w-[min(50%,760px)]", inset ? "lg:top-0 lg:h-full" : "lg:top-4 lg:h-[calc(var(--app-height)-2rem)]")}>
         <div className="door-scene squircle flex h-full flex-col overflow-hidden rounded-[30px] lg:rounded-[44px]">
           {!inset && (
             <header className="flex h-14 shrink-0 items-center px-5 text-white lg:h-16 lg:px-7">

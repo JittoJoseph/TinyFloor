@@ -81,5 +81,5 @@ export function Home() {
   }, [straight, signedIn, early, left, router]);
 
   // On the way: the office's own loading, or the sign-in's, takes over from here.
-  return <div className="min-h-dvh bg-background" aria-busy="true" />;
+  return <div className="min-h-(--app-height) bg-background" aria-busy="true" />;
 }

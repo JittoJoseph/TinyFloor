@@ -121,7 +121,7 @@ export function AppShell({
 
           <main
             ref={setFrame}
-            className="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-card [--face-ring:var(--ui-card)] md:my-2 md:me-2 md:rounded-[18px] md:border md:border-border md:shadow-[0_1px_2px_rgb(0_0_0/0.04)]"
+            className="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-card [--face-ring:var(--ui-card)] md:my-2 md:me-2 [:root[data-titlebar]_&]:md:mt-0 md:rounded-[18px] md:border md:border-border md:shadow-[0_1px_2px_rgb(0_0_0/0.04)]"
           >
             {notice}
             <div className="relative min-h-0 flex-1">

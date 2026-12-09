@@ -10,9 +10,21 @@
 
 declare global {
   interface Window {
-    /** `analytics` is false when the installer was told not to send usage data. */
-    tinyfloorDesktop?: { version: string; analytics: boolean };
+    /**
+     * `analytics` is false when the installer was told not to send usage data.
+     * `titlebar`: the window has no frame of its own, so the page draws the
+     * title bar (shell/TitleBar.tsx). Apps from before 0.1.2 have a frame.
+     */
+    tinyfloorDesktop?: { version: string; analytics: boolean; titlebar?: boolean };
+    /** The shell's bridge. Only the window, update and nothing else are open to the page (desktop/src-tauri/capabilities). */
+    __TAURI_INTERNALS__?: { invoke: (command: string, args?: Record<string, unknown>) => Promise<unknown> };
   }
+}
+
+/** Asks the desktop app's shell to do something; a browser has no shell, so nothing happens. */
+export function shell<T = unknown>(command: string, args?: Record<string, unknown>): Promise<T | undefined> {
+  const bridge = typeof window !== "undefined" ? window.__TAURI_INTERNALS__ : undefined;
+  return bridge ? (bridge.invoke(command, args) as Promise<T>).catch(() => undefined) : Promise.resolve(undefined);
 }
 
 const SECRET = "tf_desktop_secret";

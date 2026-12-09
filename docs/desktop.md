@@ -38,7 +38,7 @@ keeps you in your office.
   links the privacy policy (`installer.nsh`, `NSIS_HOOK_PREFINISHPAGE`). It
   leaves `no-analytics` in the config folder; the window's
   `tinyfloorDesktop.analytics` is then false and the page never loads
-  PostHog. Updates install passively and skip the page, so choices stay.
+  PostHog. Updates install quietly and skip the page, so choices stay.
 - **A tray icon** with a menu: Open TinyFloor, Start at login, the update
   item, Quit (`tray.rs`). Clicking the icon opens the window. Closing the
   window hides it to the tray, still in the office; only Quit ends the app.
@@ -61,8 +61,9 @@ keeps you in your office.
 - **Updates show in the bar.** A downloaded update puts a green arrow next to
   the window's buttons; clicking it restarts into the new version
   (`update_version`, `install_update` in `updates.rs`; the shell tells the
-  page with a `tinyfloor:update` event). The tray's "Restart to update"
-  still works, and quitting still installs it.
+  page with a `tinyfloor:update` event). The arrow turns while the update
+  installs; the same event stops it if the install didn't go ahead. The
+  tray's "Restart to update" still works, and quitting still installs it.
 - **One copy only.** Opening the app again focuses the running one.
 - **Native notifications** (`toast.rs`, Windows). The page's notifications
   (`lib/notify.ts`: walk-ups, waves, calls, messages) come to the shell
@@ -134,12 +135,32 @@ keeps you in your office.
 - **Updates** (`updates.rs`): the UI updates with the web, so desktop
   releases are only for shell changes. Tauri's updater reads `latest.json`
   from the latest GitHub release (the repo is public), at start and every
-  six hours. Like Discord, an update found right after launch (within 30 s)
-  installs at once and the app starts again. Later ones download quietly;
-  the tray item turns into "Restart to update to x.y.z", and Quit installs a
-  downloaded update on the way out. A running app never restarts itself, so
-  a call isn't cut. The installer runs in passive mode (a progress bar, no
-  questions) and starts the app again with the same arguments.
+  six hours. Like Discord, the app opens with a small window
+  (`splash.rs`, `desktop/splash`) that looks before the office does: an
+  update found then downloads there with a progress bar, installs out of
+  sight and the app starts again on it; with none (or no answer within 5 s)
+  the office opens and the small window goes once it has drawn. Started at
+  login, the same happens in the tray. Later ones download quietly; the
+  title bar's arrow and the tray's "Restart to update to x.y.z" restart into
+  it, Quit installs it on the way out, and the next start does if neither
+  happened. A running app never restarts itself, so a call isn't cut.
+- **How a restart into an update goes** (Windows, 0.1.4): the app runs the installer
+  itself, quiet (`/S /UPDATE`), and keeps what's on screen meanwhile (the
+  office with its turning arrow, or the small window). The installer moves
+  the running app's file aside to `tinyfloor-desktop.old` (a running program
+  can be renamed, not replaced; `installer.nsh`, `NSIS_HOOK_PREINSTALL`) and
+  puts the new one in its place. The app then starts the new copy with the
+  same arguments plus `--after-update <pid>` and exits; the new copy waits
+  for it to be gone, then removes the `.old` file and the downloaded
+  installer. Measured from the arrow: the office stays about 5 s while it
+  installs, then about 2 s with nothing on screen before the new copy's small
+  window. If the move fails, the installer asks the app to close the way
+  Windows does at sign-out and starts the new copy itself. The app answers
+  that at once through a hidden window titled with its path
+  (`session.rs`): without it, Windows' Restart Manager waited over a
+  minute before ending it by force. That also makes sign-out and shutdown
+  quick. Quit hands the update to Tauri's installer path, without a
+  restart.
 - **Update signing:** updates are signed with the updater key; the app
   checks them against the public key in `tauri.conf.json` before installing.
   The private key and its password are kept outside the repo and in the
@@ -260,7 +281,14 @@ gives it back. To run one beside the installed app, build it with
 `TAURI_CONFIG={"identifier":"com.tinyfloor.desktop.test"}`: its own copy and
 profile, signed out. A dev build checks for updates only from
 the tray, unless `TINYFLOOR_UPDATE_URL` points it at a local `latest.json`;
-then it also checks at start, as a release does.
+then it also checks at start, as a release does. To try updates end to end,
+build two versions of a test copy with `cargo tauri build --config` (the
+test identifier, a version, the local feed as the updater endpoint and
+`dangerousInsecureTransportProtocol`; the CLI ignores `TAURI_CONFIG`), and
+set `TINYFLOOR_UPDATE_EVERY_SECS` at build time so the running app checks
+every few seconds instead of every six hours. Start the test app from a
+plain shell: a process started from Node runs in a job that ends the
+installer along with it.
 
 ## Order
 

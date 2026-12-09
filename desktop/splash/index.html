@@ -1,0 +1,51 @@
+<!doctype html>
+<!-- The small window the app opens with while it looks for an update (src-tauri/src/splash.rs).
+     The app writes each step into it with step(); the office opens in its own window after. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>TinyFloor</title>
+<style>
+  :root { color-scheme: light dark; --bg: #f0f0ec; --fg: #18181b; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #09090a; --fg: #fafafa; } }
+  html, body { height: 100%; margin: 0; }
+  body {
+    display: grid; place-items: center; background: var(--bg); color: var(--fg);
+    font: 13px/1.4 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+    user-select: none; cursor: default; overflow: hidden;
+  }
+  main { pointer-events: none; display: grid; justify-items: center; gap: 20px; margin-top: 8px; }
+  img { width: 64px; height: 64px; }
+  .text { display: grid; justify-items: center; gap: 12px; min-height: 36px; }
+  #words { color: color-mix(in srgb, var(--fg) 62%, transparent); font-variant-numeric: tabular-nums; }
+  .bar { width: 128px; height: 3px; border-radius: 2px; background: color-mix(in srgb, var(--fg) 10%, transparent); overflow: hidden; visibility: hidden; }
+  .bar.on { visibility: visible; }
+  #fill { height: 100%; width: 0; border-radius: 2px; background: color-mix(in srgb, var(--fg) 70%, transparent); transition: width .2s ease-out; }
+  /* Installing has no measure: a short piece slides across. */
+  .bar.busy #fill { width: 32%; animation: slide 1.1s ease-in-out infinite; }
+  @keyframes slide { from { transform: translateX(-100%); } to { transform: translateX(312%); } }
+  @media (prefers-reduced-motion: reduce) { .bar.busy #fill { animation: none; width: 100%; opacity: .5; } }
+</style>
+</head>
+<body data-tauri-drag-region>
+<main>
+  <img src="logo.png" alt="">
+  <div class="text">
+    <div id="words">Checking for updates</div>
+    <div class="bar" id="bar"><div id="fill"></div></div>
+  </div>
+</main>
+<script>
+  // progress: a share from 0 to 1, "busy" for a step with no measure, or nothing for no bar.
+  function step(words, progress) {
+    document.getElementById("words").textContent = words;
+    const bar = document.getElementById("bar");
+    bar.classList.toggle("on", progress !== undefined && progress !== null);
+    bar.classList.toggle("busy", progress === "busy");
+    document.getElementById("fill").style.width = typeof progress === "number" ? Math.round(progress * 100) + "%" : "";
+  }
+  // The window is the app's; nothing to select or right-click here.
+  addEventListener("contextmenu", (event) => event.preventDefault());
+</script>
+</body>
+</html>

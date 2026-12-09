@@ -6,7 +6,54 @@
 ; usage data. The app reads them from files in its config folder (src/lib.rs):
 ;   start-at-login-set  start at login is decided; the app doesn't turn it on itself
 ;   no-analytics        no usage data
-; An update installs without pages (passive), so what was chosen stays.
+; An update installs without pages (quietly), so what was chosen stays.
+
+; An update moves the app's file aside before the new one goes in: a running
+; program can be renamed, not replaced, so the app stays on screen while this
+; installs and then starts the new copy itself (src/updates.rs), which removes
+; the old file. If the move fails, the running app is asked to close the way
+; Windows would ask, but at once (Windows' own search takes up to a minute):
+; its hidden window (src/session.rs) is titled with its path. Then this starts
+; the new copy.
+Var ClosedApp
+!macro NSIS_HOOK_PREINSTALL
+  ${If} $UpdateMode = 1
+    Delete "$INSTDIR\${MAINBINARYNAME}.old"
+    ClearErrors
+    Rename "$INSTDIR\${MAINBINARYNAME}.exe" "$INSTDIR\${MAINBINARYNAME}.old"
+    ${If} ${Errors}
+      FindWindow $0 "TinyFloorSession" "$INSTDIR\${MAINBINARYNAME}.exe"
+      ${If} $0 <> 0
+        ; WM_ENDSESSION: the session is ending
+        SendMessage $0 0x0016 1 0 /TIMEOUT=3000
+        StrCpy $1 0
+        ; Up to 5 s for it to go.
+        ${Do}
+          Sleep 100
+          IntOp $1 $1 + 1
+          FindWindow $0 "TinyFloorSession" "$INSTDIR\${MAINBINARYNAME}.exe"
+          ${If} $0 = 0
+          ${OrIf} $1 >= 50
+            ${ExitDo}
+          ${EndIf}
+        ${Loop}
+        Sleep 300
+        StrCpy $ClosedApp 1
+      ${EndIf}
+    ${EndIf}
+  ${EndIf}
+!macroend
+
+!macro NSIS_HOOK_POSTINSTALL
+  ${If} $ClosedApp = 1
+    Exec '"$INSTDIR\${MAINBINARYNAME}.exe"'
+  ${EndIf}
+!macroend
+
+; The moved-aside copy, if an update's new copy never removed it.
+!macro NSIS_HOOK_PREUNINSTALL
+  Delete "$INSTDIR\${MAINBINARYNAME}.old"
+!macroend
 
 !define PRIVACYURL "https://www.tinyfloor.com/privacy"
 !define RUNKEY "Software\Microsoft\Windows\CurrentVersion\Run"

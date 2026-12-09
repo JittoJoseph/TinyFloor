@@ -1,10 +1,10 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "TinyFloor",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "identifier": "com.tinyfloor.desktop",
   "build": {
-    "frontendDist": "../blank"
+    "frontendDist": "../splash"
   },
   "app": {
     "windows": [
@@ -67,7 +67,7 @@
         "https://github.com/JittoJoseph/TinyFloor/releases/latest/download/latest.json"
       ],
       "windows": {
-        "installMode": "passive"
+        "installMode": "quiet"
       }
     }
   }

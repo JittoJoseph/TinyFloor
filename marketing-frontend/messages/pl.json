@@ -1469,5 +1469,105 @@
       "title": "Poradniki dla <em>zespołów zdalnych.</em>",
       "body": "Praktyczne, krótkie i pisane przez ludzi, którzy sami pracują zdalnie. Bierz to, co pomaga, resztę pomiń."
     }
+  },
+  "downloadPage": {
+    "meta": {
+      "title": "Pobierz TinyFloor dla Windows",
+      "description": "Pobierz aplikację TinyFloor dla Windows. Twoje wirtualne biuro otwiera się z komputerem, zostaje w zasobniku i daje znać, gdy ktoś do ciebie mówi."
+    },
+    "title": "Twoje biuro,",
+    "muted": "na twoim pulpicie.",
+    "body": "Aplikacja TinyFloor otwiera się, gdy zaczynasz dzień, i zostaje w zasobniku systemowym, więc zespół złapie cię nawet przy zamkniętym oknie.",
+    "windows": "Pobierz dla Windows",
+    "browser": "Otwórz w przeglądarce",
+    "requirements": "Dla Windows 10 i 11",
+    "requirementsVersion": "Wersja {version} · Windows 10 i 11",
+    "macSoon": "Aplikacja na Maca jest w drodze. Do tego czasu biuro działa w przeglądarce.",
+    "notes": {
+      "title": "Wszystko z przeglądarki,",
+      "muted": "i kilka rzeczy, których ona nie potrafi.",
+      "startup": {
+        "title": "Otwiera się z komputerem",
+        "body": "Biuro czeka, gdy tylko zalogujesz się do Windows. Wyłączysz to w zasobniku w każdej chwili."
+      },
+      "tray": {
+        "title": "Zostaje w zasobniku",
+        "body": "Zamknięcie okna nie wyprowadza cię z biura. Zamknij aplikację z zasobnika, gdy skończysz dzień."
+      },
+      "notifications": {
+        "title": "Powiadomienia, które docierają",
+        "body": "Wiadomości i rozmowy pojawiają się jako powiadomienia Windows, nawet przy zamkniętym oknie."
+      },
+      "updates": {
+        "title": "Sama się aktualizuje",
+        "body": "Nowe wersje pobierają się w tle i instalują przy następnym uruchomieniu."
+      },
+      "account": {
+        "title": "To samo konto",
+        "body": "Zaloguj się przez Google lub kodem z e-maila, tak jak w przeglądarce."
+      },
+      "browser": {
+        "title": "To samo biuro",
+        "body": "Wszyscy widzą cię na piętrze, czy jesteś w aplikacji, czy w karcie przeglądarki."
+      }
+    },
+    "platforms": {
+      "title": "Otwórz je wszędzie.",
+      "muted": "To jest to samo biuro.",
+      "download": "Pobierz",
+      "soon": "Wkrótce",
+      "open": "Otwórz TinyFloor",
+      "windows": {
+        "name": "Windows",
+        "line": "Windows 10 i 11, na komputerach 64-bitowych."
+      },
+      "mac": {
+        "name": "Mac",
+        "line": "Dla Maców z Apple silicon lub Intel."
+      },
+      "browser": {
+        "name": "Przeglądarka",
+        "line": "Chrome, Edge, Firefox lub Safari, na każdym komputerze."
+      }
+    },
+    "faqTitle": "Pytania o aplikację",
+    "signing": {
+      "title": "Zasady podpisywania kodu",
+      "build": "Każda wersja aplikacji dla Windows jest budowana przez <actions>GitHub Actions</actions> z <repo>publicznego kodu źródłowego</repo> TinyFloor. Nic nie jest dodawane do instalatora ręcznie.",
+      "team": "<person>Jitto Joseph</person> utrzymuje TinyFloor: pisze i sprawdza każdą zmianę oraz zatwierdza każdą wersję przed publikacją.",
+      "privacy": "Aplikacja łączy się z TinyFloor, aby obsługiwać twoje biuro. Wysyła też dane o użyciu, które możesz wyłączyć podczas instalacji. Co jest zbierane i dlaczego, opisuje <privacy>polityka prywatności</privacy>."
+    }
+  },
+  "downloadFaq": {
+    "items": [
+      {
+        "q": "Czy aplikacja na komputer jest darmowa?",
+        "a": "Tak. Aplikacja nic nie kosztuje w żadnym planie. Biuro działa w niej tak jak w przeglądarce, z funkcjami swojego planu."
+      },
+      {
+        "q": "Czy jest aplikacja na Maca?",
+        "a": "Jeszcze nie, jest w drodze. Do tego czasu TinyFloor działa na Macu w Chrome, Edge, Firefox lub Safari."
+      },
+      {
+        "q": "Dlaczego Windows ostrzega przed instalacją?",
+        "a": "Windows ostrzega przed nowymi aplikacjami, których jeszcze niewiele osób zainstalowało. Wybierz „Więcej informacji”, a potem „Uruchom mimo to”. Każdy instalator jest budowany z publicznego kodu TinyFloor na GitHubie, gdzie widać każdą wersję."
+      },
+      {
+        "q": "Jak sprawić, żeby nie otwierała się przy starcie komputera?",
+        "a": "Kliknij prawym przyciskiem TinyFloor w zasobniku i odznacz „Start at login”. Zaznacz ponownie, aby to włączyć."
+      },
+      {
+        "q": "Jak zaktualizować aplikację?",
+        "a": "Nie musisz. Sama szuka nowych wersji, pobiera je w tle i instaluje przy następnym uruchomieniu. Możesz też wybrać „Check for updates” w zasobniku."
+      },
+      {
+        "q": "Czy mogę używać aplikacji i karty przeglądarki jednocześnie?",
+        "a": "Tak. Przełączasz się, kiedy chcesz, a zespół widzi cię w jednym miejscu na piętrze."
+      },
+      {
+        "q": "Jak ją odinstalować?",
+        "a": "Otwórz Ustawienia, potem Aplikacje, znajdź TinyFloor na liście i wybierz Odinstaluj."
+      }
+    ]
   }
 }

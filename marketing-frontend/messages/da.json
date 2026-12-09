@@ -1469,5 +1469,105 @@
       "title": "Guides til <em>fjernteams.</em>",
       "body": "Praktiske, korte og skrevet af folk, der selv arbejder på afstand. Brug det, der hjælper, og spring resten over."
     }
+  },
+  "downloadPage": {
+    "meta": {
+      "title": "Download TinyFloor til Windows",
+      "description": "Hent TinyFloor-appen til Windows. Dit virtuelle kontor åbner med computeren, bliver i meddelelsesområdet og siger til, når nogen taler til dig."
+    },
+    "title": "Dit kontor,",
+    "muted": "på skrivebordet.",
+    "body": "TinyFloor-appen åbner, når din dag begynder, og bliver i meddelelsesområdet, så dit team kan nå dig, selv når vinduet er lukket.",
+    "windows": "Download til Windows",
+    "browser": "Åbn i browseren",
+    "requirements": "Til Windows 10 og 11",
+    "requirementsVersion": "Version {version} · Windows 10 og 11",
+    "macSoon": "Mac-appen er på vej. Indtil da virker dit kontor i browseren.",
+    "notes": {
+      "title": "Alt fra browseren,",
+      "muted": "plus et par ting, den ikke kan.",
+      "startup": {
+        "title": "Åbner med computeren",
+        "body": "Dit kontor er klar, når du logger ind på Windows. Slå det fra i meddelelsesområdet når som helst."
+      },
+      "tray": {
+        "title": "Bliver i meddelelsesområdet",
+        "body": "Lukker du vinduet, er du stadig på kontoret. Afslut fra meddelelsesområdet, når dagen er slut."
+      },
+      "notifications": {
+        "title": "Notifikationer, der når frem",
+        "body": "Beskeder og opkald vises som Windows-notifikationer, også når vinduet er lukket."
+      },
+      "updates": {
+        "title": "Holder sig selv opdateret",
+        "body": "Nye versioner hentes i baggrunden og installeres, næste gang den starter."
+      },
+      "account": {
+        "title": "Den samme konto",
+        "body": "Log ind med Google eller en kode på e-mail, ligesom på nettet."
+      },
+      "browser": {
+        "title": "Det samme kontor",
+        "body": "Alle ser dig på etagen, uanset om du er i appen eller i en browserfane."
+      }
+    },
+    "platforms": {
+      "title": "Åbn det hvor som helst.",
+      "muted": "Det er det samme kontor.",
+      "download": "Download",
+      "soon": "Kommer senere",
+      "open": "Åbn TinyFloor",
+      "windows": {
+        "name": "Windows",
+        "line": "Windows 10 og 11, på 64-bit-computere."
+      },
+      "mac": {
+        "name": "Mac",
+        "line": "Til Mac med Apple silicon eller Intel."
+      },
+      "browser": {
+        "name": "Browser",
+        "line": "Chrome, Edge, Firefox eller Safari, på enhver computer."
+      }
+    },
+    "faqTitle": "Spørgsmål om appen",
+    "signing": {
+      "title": "Politik for kodesignering",
+      "build": "Hver version af Windows-appen bygges af <actions>GitHub Actions</actions> ud fra TinyFloors <repo>offentlige kildekode</repo>. Intet tilføjes til et installationsprogram i hånden.",
+      "team": "<person>Jitto Joseph</person> vedligeholder TinyFloor: skriver og gennemgår hver ændring og godkender hver version, før den udgives.",
+      "privacy": "Appen forbinder til TinyFloor for at køre dit kontor. Den sender også brugsdata, som du kan slå fra, når du installerer den. Hvad der indsamles og hvorfor, står i <privacy>privatlivspolitikken</privacy>."
+    }
+  },
+  "downloadFaq": {
+    "items": [
+      {
+        "q": "Er desktop-appen gratis?",
+        "a": "Ja. Appen koster ikke noget på nogen plan. Dit kontor virker som på nettet, med funktionerne i dets plan."
+      },
+      {
+        "q": "Findes der en Mac-app?",
+        "a": "Ikke endnu, den er på vej. Indtil da virker TinyFloor på Mac i Chrome, Edge, Firefox eller Safari."
+      },
+      {
+        "q": "Hvorfor advarer Windows, før den installeres?",
+        "a": "Windows advarer om nye apps, som endnu ikke mange har installeret. Vælg \"Flere oplysninger\" og derefter \"Kør alligevel\". Hvert installationsprogram bygges ud fra TinyFloors offentlige kode på GitHub, hvor du kan se hver version."
+      },
+      {
+        "q": "Hvordan stopper jeg den i at åbne, når computeren starter?",
+        "a": "Højreklik på TinyFloor i meddelelsesområdet, og fjern fluebenet ved \"Start at login\". Sæt det igen for at slå det til."
+      },
+      {
+        "q": "Hvordan opdaterer jeg appen?",
+        "a": "Det behøver du ikke. Den søger selv efter nye versioner, henter dem i baggrunden og installerer dem, næste gang den starter. Du kan også vælge \"Check for updates\" i meddelelsesområdet."
+      },
+      {
+        "q": "Kan jeg bruge appen og en browserfane på samme tid?",
+        "a": "Ja. Du kan skifte, når du vil, og dit team ser dig ét sted på etagen."
+      },
+      {
+        "q": "Hvordan afinstallerer jeg den?",
+        "a": "Åbn Indstillinger, derefter Apps, find TinyFloor på listen, og vælg Afinstaller."
+      }
+    ]
   }
 }

@@ -32,14 +32,7 @@ export const COLUMN = "mx-auto w-full max-w-[1120px] px-5 sm:px-8";
 /** Where a link to part of a page lands: clear of the fixed nav. */
 export const ANCHOR = "scroll-mt-24";
 
-const PILL =
-  "inline-flex h-11 items-center justify-center gap-2 whitespace-nowrap rounded-[16px] [corner-shape:squircle] px-5 text-[15px] font-medium transition-[background-color,transform] active:scale-[0.98] sm:h-12 sm:px-6";
-
-/** The main ask: ink on the canvas. */
-export const INK = cn(PILL, "bg-foreground text-background hover:bg-foreground/85");
-
-/** The other way in: a quiet fill. */
-export const STONE = cn(PILL, "bg-foreground/[0.06] text-foreground hover:bg-foreground/[0.1]");
+export { INK, STONE } from "./pills";
 
 /** The small label over a heading. */
 

@@ -1469,5 +1469,105 @@
       "title": "Guides pour les <em>équipes à distance.</em>",
       "body": "Pratiques, courts et écrits par des gens qui travaillent à distance. Prenez ce qui vous aide, laissez le reste."
     }
+  },
+  "downloadPage": {
+    "meta": {
+      "title": "Télécharger TinyFloor pour Windows",
+      "description": "L'app TinyFloor pour Windows. Votre bureau virtuel s'ouvre avec votre ordinateur, reste dans la zone de notification et vous prévient quand on vous parle."
+    },
+    "title": "Votre bureau,",
+    "muted": "sur votre ordinateur.",
+    "body": "L'app TinyFloor s'ouvre quand votre journée commence et reste dans la zone de notification : votre équipe vous joint même fenêtre fermée.",
+    "windows": "Télécharger pour Windows",
+    "browser": "Ouvrir dans le navigateur",
+    "requirements": "Pour Windows 10 et 11",
+    "requirementsVersion": "Version {version} · Windows 10 et 11",
+    "macSoon": "L'app Mac arrive. En attendant, votre bureau fonctionne dans le navigateur.",
+    "notes": {
+      "title": "Tout ce que fait le navigateur,",
+      "muted": "et quelques choses qu'il ne sait pas faire.",
+      "startup": {
+        "title": "S'ouvre avec votre ordinateur",
+        "body": "Votre bureau est là dès que vous ouvrez votre session Windows. Désactivable à tout moment depuis la zone de notification."
+      },
+      "tray": {
+        "title": "Reste dans la zone de notification",
+        "body": "Fermer la fenêtre vous laisse au bureau. Quittez depuis la zone de notification en fin de journée."
+      },
+      "notifications": {
+        "title": "Des notifications qui vous trouvent",
+        "body": "Messages et appels s'affichent en notifications Windows, même fenêtre fermée."
+      },
+      "updates": {
+        "title": "Toujours à jour",
+        "body": "Les nouvelles versions se téléchargent en arrière-plan et s'installent au prochain démarrage."
+      },
+      "account": {
+        "title": "Le même compte",
+        "body": "Connectez-vous avec Google ou un code par e-mail, comme sur le web."
+      },
+      "browser": {
+        "title": "Le même bureau",
+        "body": "Tout le monde vous voit sur le plateau, que vous soyez dans l'app ou dans un onglet."
+      }
+    },
+    "platforms": {
+      "title": "Ouvrez-le partout.",
+      "muted": "C'est le même bureau.",
+      "download": "Télécharger",
+      "soon": "Bientôt",
+      "open": "Ouvrir TinyFloor",
+      "windows": {
+        "name": "Windows",
+        "line": "Windows 10 et 11, sur ordinateurs 64 bits."
+      },
+      "mac": {
+        "name": "Mac",
+        "line": "Pour les Mac Apple silicon ou Intel."
+      },
+      "browser": {
+        "name": "Navigateur",
+        "line": "Chrome, Edge, Firefox ou Safari, sur n'importe quel ordinateur."
+      }
+    },
+    "faqTitle": "Questions sur l'app",
+    "signing": {
+      "title": "Politique de signature du code",
+      "build": "Chaque version de l'app Windows est construite par <actions>GitHub Actions</actions> à partir du <repo>code source public</repo> de TinyFloor. Rien n'est ajouté à la main à un programme d'installation.",
+      "team": "<person>Jitto Joseph</person> maintient TinyFloor : écrit et relit chaque changement, et approuve chaque version avant sa publication.",
+      "privacy": "L'app se connecte à TinyFloor pour faire tourner votre bureau. Elle envoie aussi des données d'utilisation, que vous pouvez désactiver à l'installation. Ce qui est collecté et pourquoi figure dans la <privacy>politique de confidentialité</privacy>."
+    }
+  },
+  "downloadFaq": {
+    "items": [
+      {
+        "q": "L'app de bureau est-elle gratuite ?",
+        "a": "Oui. L'app ne coûte rien, quel que soit le forfait. Votre bureau y fonctionne comme sur le web, avec les fonctions de son forfait."
+      },
+      {
+        "q": "Existe-t-il une app Mac ?",
+        "a": "Pas encore, elle arrive. En attendant, TinyFloor fonctionne sur Mac dans Chrome, Edge, Firefox ou Safari."
+      },
+      {
+        "q": "Pourquoi Windows m'avertit-il avant l'installation ?",
+        "a": "Windows affiche un avertissement pour les nouvelles apps que peu de gens ont encore installées. Choisissez « Informations complémentaires », puis « Exécuter quand même ». Chaque programme d'installation est construit à partir du code public de TinyFloor sur GitHub, où vous pouvez voir chaque version."
+      },
+      {
+        "q": "Comment l'empêcher de s'ouvrir au démarrage ?",
+        "a": "Faites un clic droit sur TinyFloor dans la zone de notification et décochez « Start at login ». Recochez-le pour le réactiver."
+      },
+      {
+        "q": "Comment mettre l'app à jour ?",
+        "a": "Vous n'avez rien à faire. Elle cherche les nouvelles versions, les télécharge en arrière-plan et les installe au prochain démarrage. Vous pouvez aussi choisir « Check for updates » dans la zone de notification."
+      },
+      {
+        "q": "Puis-je utiliser l'app et un onglet en même temps ?",
+        "a": "Oui. Passez de l'un à l'autre quand vous voulez : votre équipe vous voit à un seul endroit sur le plateau."
+      },
+      {
+        "q": "Comment la désinstaller ?",
+        "a": "Ouvrez Paramètres, puis Applications, trouvez TinyFloor dans la liste et choisissez Désinstaller."
+      }
+    ]
   }
 }

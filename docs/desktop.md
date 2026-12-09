@@ -29,9 +29,16 @@ keeps you in your office.
 ## What the shell adds
 
 - **Start at login**, hidden in the tray, already in your office
-  (`tauri-plugin-autostart`, started with `--hidden`). An installed app turns
-  it on at its first run; turned off in the tray, it stays off (a marker file
-  in the app's config folder). Dev builds never add themselves.
+  (`tauri-plugin-autostart`, started with `--hidden`). The installer's last
+  page asks (ticked by default); an installed app then turns it on at its
+  first run. Turned off there or in the tray, it stays off (the marker file
+  `start-at-login-set` in the app's config folder). Dev builds never add
+  themselves.
+- **Usage data** can be turned off on the installer's last page, which also
+  links the privacy policy (`installer.nsh`, `NSIS_HOOK_PREFINISHPAGE`). It
+  leaves `no-analytics` in the config folder; the window's
+  `tinyfloorDesktop.analytics` is then false and the page never loads
+  PostHog. Updates install passively and skip the page, so choices stay.
 - **A tray icon** with a menu: Open TinyFloor, Start at login, the update
   item, Quit (`tray.rs`). Clicking the icon opens the window. Closing the
   window hides it to the tray, still in the office; only Quit ends the app.
@@ -64,13 +71,14 @@ keeps you in your office.
 
 - The app registers the `tinyfloor://` scheme, for example
   `tinyfloor://office/<id>`.
-- Office and invite links on the web first try the scheme. If the app opens,
-  you're done. If not, the page offers **Download the desktop app** or
-  **Continue in browser**. A browser can't tell whether the app is installed,
-  so try the scheme and fall back.
-- Remember "Continue in browser" (localStorage) so the choice isn't asked every
-  time.
-- The site gets a download page, linked from that choice and the footer.
+- The web never asks people to get the app on the way into an office or a
+  room (decided 2026-12-09). Links open where they're clicked.
+- **Download page** (`/download` on the site, `components/download`): the
+  button is the newest release's installer, asked from GitHub's API when the
+  page opens (kept for an hour in sessionStorage); until then, or if GitHub
+  doesn't answer, it links the releases page. On a Mac or a phone the
+  browser leads. The page ends with the code signing policy
+  (`#code-signing-policy`). Linked from the footer and the Product menu.
 
 ## Sign-in
 
@@ -111,8 +119,8 @@ keeps you in your office.
   repo's Actions secrets (`TAURI_SIGNING_PRIVATE_KEY`,
   `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`). Losing the key means installed apps
   can't update any more: keep a backup.
-- **Installers:** NSIS `.exe` for Windows, `.dmg` for macOS with a universal
-  build (Intel and Apple Silicon).
+- **Installers:** NSIS `.exe` for Windows. macOS (`.dmg`, universal) comes
+  back with the Mac app.
 - **Signing (free only):** Azure Artifact Signing takes individuals only in
   the US and Canada, and paid certificates are out. The free routes:
   - **Microsoft Store (MSIX):** the Store signs the package itself; the
@@ -137,15 +145,16 @@ keeps you in your office.
 - **CI** (`.github/workflows/desktop.yml`): runs when `desktop/` changes on
   master. It releases only a version that has no release yet, so bumping
   `version` in `tauri.conf.json` is what ships one. It makes a draft release
-  `desktop-v<version>`, builds Windows (NSIS) and macOS (universal) into it
-  with `tauri-action`, and publishes it only when both built, so apps never
-  see a half-uploaded release. A failed run leaves the draft, and the next
+  `desktop-v<version>`, builds the Windows installer into it with
+  `tauri-action`, and publishes it only once that's built, so apps never see
+  a half-uploaded release. On dev (or run by hand on another branch) it only builds and
+  attaches the installer to the run as an artifact. A failed run leaves the draft, and the next
   run builds it again. Keep other releases out of this repo: the updater
   reads the latest one.
 
 ## macOS
 
-- Built by CI (universal) but never run yet: no Mac to test on.
+- Not built yet: CI builds Windows only until the Mac app is tested.
 - **Signing:** the only way past Gatekeeper's warning is the Apple Developer
   Program ($99 a year), so the app is unsigned for now. People open it once
   through System Settings, Privacy & Security, Open Anyway; the app's own
@@ -201,5 +210,6 @@ then it also checks at start, as a release does.
 3. Tray, start at login, notifications (Windows), single instance (built);
    the mute shortcut.
 4. `tinyfloor://` links and the "app or browser" choice on the web.
-5. Updater and CI (built); code signing, the download page.
+5. Updater, CI and the download page (built); code signing through SignPath
+   once the first release is out.
 6. Later: unload the webview when idle, then the mini window.

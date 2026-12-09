@@ -1469,5 +1469,105 @@
       "title": "<em>원격 팀</em>을 위한 가이드.",
       "body": "실용적이고 짧으며, 원격으로 일하는 사람이 썼습니다. 도움이 되는 것만 쓰고 나머지는 넘기세요."
     }
+  },
+  "downloadPage": {
+    "meta": {
+      "title": "Windows용 TinyFloor 다운로드",
+      "description": "Windows용 TinyFloor 앱. 컴퓨터를 켜면 가상 오피스가 열리고, 트레이에 머물며 누가 말을 걸면 알려 줍니다."
+    },
+    "title": "내 오피스를,",
+    "muted": "데스크톱에서.",
+    "body": "TinyFloor 앱은 하루가 시작될 때 열리고 트레이에 머뭅니다. 창을 닫아도 팀이 언제든 연락할 수 있어요.",
+    "windows": "Windows용 다운로드",
+    "browser": "브라우저에서 열기",
+    "requirements": "Windows 10 및 11",
+    "requirementsVersion": "버전 {version} · Windows 10 및 11",
+    "macSoon": "Mac 앱은 준비 중입니다. 그때까지는 브라우저에서 오피스를 이용하세요.",
+    "notes": {
+      "title": "브라우저의 모든 기능에,",
+      "muted": "브라우저가 못 하는 몇 가지까지.",
+      "startup": {
+        "title": "컴퓨터와 함께 시작",
+        "body": "Windows에 로그인하면 오피스가 바로 열립니다. 트레이에서 언제든 끌 수 있어요."
+      },
+      "tray": {
+        "title": "트레이에 머물기",
+        "body": "창을 닫아도 오피스에 그대로 있습니다. 하루를 마치면 트레이에서 종료하세요."
+      },
+      "notifications": {
+        "title": "놓치지 않는 알림",
+        "body": "메시지와 통화가 Windows 알림으로 옵니다. 창을 닫아 둬도요."
+      },
+      "updates": {
+        "title": "알아서 업데이트",
+        "body": "새 버전은 백그라운드에서 받아 두었다가 다음 실행 때 설치됩니다."
+      },
+      "account": {
+        "title": "같은 계정",
+        "body": "웹과 똑같이 Google이나 이메일 코드로 로그인하세요."
+      },
+      "browser": {
+        "title": "같은 오피스",
+        "body": "앱이든 브라우저 탭이든, 모두가 플로어에서 같은 자리에 있는 당신을 봅니다."
+      }
+    },
+    "platforms": {
+      "title": "어디서든 열 수 있어요.",
+      "muted": "같은 오피스입니다.",
+      "download": "다운로드",
+      "soon": "준비 중",
+      "open": "TinyFloor 열기",
+      "windows": {
+        "name": "Windows",
+        "line": "Windows 10 및 11, 64비트 컴퓨터."
+      },
+      "mac": {
+        "name": "Mac",
+        "line": "Apple silicon 또는 Intel Mac용."
+      },
+      "browser": {
+        "name": "브라우저",
+        "line": "Chrome, Edge, Firefox, Safari. 어떤 컴퓨터에서든."
+      }
+    },
+    "faqTitle": "앱에 대한 질문",
+    "signing": {
+      "title": "코드 서명 정책",
+      "build": "Windows 앱의 모든 릴리스는 TinyFloor의 <repo>공개 소스 코드</repo>로 <actions>GitHub Actions</actions>가 빌드합니다. 설치 프로그램에 손으로 추가하는 것은 없습니다.",
+      "team": "TinyFloor는 <person>Jitto Joseph</person>가 관리합니다. 모든 변경을 작성하고 검토하며, 각 릴리스를 공개 전에 승인합니다.",
+      "privacy": "앱은 오피스를 운영하기 위해 TinyFloor에 연결합니다. 사용 데이터도 보내는데, 설치할 때 끌 수 있습니다. 무엇을 왜 수집하는지는 <privacy>개인정보 처리방침</privacy>에 있습니다."
+    }
+  },
+  "downloadFaq": {
+    "items": [
+      {
+        "q": "데스크톱 앱은 무료인가요?",
+        "a": "네. 어떤 요금제에서도 앱은 무료입니다. 오피스는 웹과 똑같이, 요금제의 기능대로 동작합니다."
+      },
+      {
+        "q": "Mac 앱이 있나요?",
+        "a": "아직 없지만 준비 중입니다. 그때까지는 Mac의 Chrome, Edge, Firefox, Safari에서 TinyFloor를 쓰세요."
+      },
+      {
+        "q": "설치 전에 Windows가 경고하는 이유는 뭔가요?",
+        "a": "Windows는 아직 설치한 사람이 많지 않은 새 앱에 경고를 띄웁니다. '추가 정보'를 누른 뒤 '실행'을 선택하세요. 모든 설치 프로그램은 GitHub에 공개된 TinyFloor 코드로 빌드되며, 각 릴리스를 확인할 수 있습니다."
+      },
+      {
+        "q": "컴퓨터를 켤 때 열리지 않게 하려면요?",
+        "a": "트레이의 TinyFloor를 마우스 오른쪽 버튼으로 클릭하고 'Start at login' 체크를 해제하세요. 다시 체크하면 켜집니다."
+      },
+      {
+        "q": "앱은 어떻게 업데이트하나요?",
+        "a": "따로 할 일은 없습니다. 새 버전을 스스로 확인해 백그라운드에서 받고, 다음 실행 때 설치합니다. 트레이에서 'Check for updates'를 눌러도 됩니다."
+      },
+      {
+        "q": "앱과 브라우저 탭을 동시에 쓸 수 있나요?",
+        "a": "네. 언제든 오갈 수 있고, 팀에게는 플로어의 한 자리에 보입니다."
+      },
+      {
+        "q": "앱을 제거하려면요?",
+        "a": "설정에서 앱을 열고, 목록에서 TinyFloor를 찾아 제거를 선택하세요."
+      }
+    ]
   }
 }

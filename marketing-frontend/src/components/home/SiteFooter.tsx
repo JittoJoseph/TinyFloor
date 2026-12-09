@@ -100,6 +100,7 @@ export async function SiteFooter({ path = "/" }: { path?: string }) {
       links: [
         ...pagesOf("features").filter((link) => !link.all),
         { label: tn("pricing"), href: "/pricing" },
+        { label: t("download"), href: "/download" },
         { label: t("lobby"), href: "/lobby" },
         { label: tl("all"), href: `/${HUBS.features}`, all: true },
       ],

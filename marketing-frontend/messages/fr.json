@@ -1515,6 +1515,7 @@
     "faqTitle": "Questions sur l'app",
     "signing": {
       "title": "Politique de signature du code",
+      "signpath": "Signature de code gratuite fournie par <io>SignPath.io</io>, certificat de la <foundation>SignPath Foundation</foundation>.",
       "build": "Chaque version de l'app Windows est construite par <actions>GitHub Actions</actions> à partir du <repo>code source public</repo> de TinyFloor. Rien n'est ajouté à la main à un programme d'installation.",
       "team": "<person>Jitto Joseph</person> maintient TinyFloor : écrit et relit chaque changement, et approuve chaque version avant sa publication.",
       "privacy": "L'app se connecte à TinyFloor pour faire tourner votre bureau. Elle envoie aussi des données d'utilisation, que vous pouvez désactiver à l'installation. Ce qui est collecté et pourquoi figure dans la <privacy>politique de confidentialité</privacy>."

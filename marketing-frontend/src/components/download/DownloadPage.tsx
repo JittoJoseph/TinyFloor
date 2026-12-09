@@ -318,6 +318,7 @@ function SigningPolicy() {
       <div className="mx-auto max-w-[44rem] border-t border-border pt-12">
         <h2 className="text-[22px] font-normal tracking-[-0.03em] sm:text-[26px]">{t("title")}</h2>
         <div className="mt-5 space-y-4 text-[15px] leading-[1.65] text-muted-foreground">
+          <p>{t.rich("signpath", { io: linkTo("https://signpath.io"), foundation: linkTo("https://signpath.org") })}</p>
           <p>{t.rich("build", { repo: linkTo(SOCIALS.github), actions: linkTo(`${SOCIALS.github}/actions/workflows/desktop.yml`) })}</p>
           <p>{t.rich("team", { person: linkTo("https://github.com/JittoJoseph") })}</p>
           <p>{t.rich("privacy", { privacy: linkTo("/privacy") })}</p>

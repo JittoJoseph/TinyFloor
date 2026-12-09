@@ -1515,6 +1515,7 @@
     "faqTitle": "Pytania o aplikację",
     "signing": {
       "title": "Zasady podpisywania kodu",
+      "signpath": "Bezpłatne podpisywanie kodu zapewnia <io>SignPath.io</io>, certyfikat wydaje <foundation>SignPath Foundation</foundation>.",
       "build": "Każda wersja aplikacji dla Windows jest budowana przez <actions>GitHub Actions</actions> z <repo>publicznego kodu źródłowego</repo> TinyFloor. Nic nie jest dodawane do instalatora ręcznie.",
       "team": "<person>Jitto Joseph</person> utrzymuje TinyFloor: pisze i sprawdza każdą zmianę oraz zatwierdza każdą wersję przed publikacją.",
       "privacy": "Aplikacja łączy się z TinyFloor, aby obsługiwać twoje biuro. Wysyła też dane o użyciu, które możesz wyłączyć podczas instalacji. Co jest zbierane i dlaczego, opisuje <privacy>polityka prywatności</privacy>."

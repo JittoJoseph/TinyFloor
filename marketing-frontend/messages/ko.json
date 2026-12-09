@@ -1515,6 +1515,7 @@
     "faqTitle": "앱에 대한 질문",
     "signing": {
       "title": "코드 서명 정책",
+      "signpath": "코드 서명은 <io>SignPath.io</io>가 무료로 제공하며, 인증서는 <foundation>SignPath Foundation</foundation>이 발급합니다.",
       "build": "Windows 앱의 모든 릴리스는 TinyFloor의 <repo>공개 소스 코드</repo>로 <actions>GitHub Actions</actions>가 빌드합니다. 설치 프로그램에 손으로 추가하는 것은 없습니다.",
       "team": "TinyFloor는 <person>Jitto Joseph</person>가 관리합니다. 모든 변경을 작성하고 검토하며, 각 릴리스를 공개 전에 승인합니다.",
       "privacy": "앱은 오피스를 운영하기 위해 TinyFloor에 연결합니다. 사용 데이터도 보내는데, 설치할 때 끌 수 있습니다. 무엇을 왜 수집하는지는 <privacy>개인정보 처리방침</privacy>에 있습니다."

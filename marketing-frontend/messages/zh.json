@@ -1515,6 +1515,7 @@
     "faqTitle": "关于应用的常见问题",
     "signing": {
       "title": "代码签名政策",
+      "signpath": "代码签名由 <io>SignPath.io</io> 免费提供，证书由 <foundation>SignPath Foundation</foundation> 签发。",
       "build": "Windows 应用的每个版本都由 <actions>GitHub Actions</actions> 从 TinyFloor 的<repo>公开源代码</repo>构建，不会手动向安装程序添加任何内容。",
       "team": "TinyFloor 由 <person>Jitto Joseph</person> 维护：编写并审查每一项改动，并在发布前批准每个版本。",
       "privacy": "应用会连接 TinyFloor 来运行你的办公室，同时发送使用数据，你可以在安装时关闭。收集哪些数据及原因，请见<privacy>隐私政策</privacy>。"

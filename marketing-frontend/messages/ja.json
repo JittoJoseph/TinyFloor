@@ -1515,6 +1515,7 @@
     "faqTitle": "アプリについてのよくある質問",
     "signing": {
       "title": "コード署名ポリシー",
+      "signpath": "コード署名は <io>SignPath.io</io> が無償で提供し、証明書は <foundation>SignPath Foundation</foundation> が発行しています。",
       "build": "Windowsアプリのすべてのリリースは、TinyFloorの<repo>公開ソースコード</repo>から<actions>GitHub Actions</actions>でビルドされます。インストーラーに手作業で何かを加えることはありません。",
       "team": "TinyFloorは<person>Jitto Joseph</person>が管理しています。すべての変更を書いてレビューし、各リリースを公開前に承認します。",
       "privacy": "アプリはオフィスを動かすためにTinyFloorに接続します。また利用状況データも送信しますが、インストール時にオフにできます。何をなぜ収集するかは<privacy>プライバシーポリシー</privacy>をご覧ください。"

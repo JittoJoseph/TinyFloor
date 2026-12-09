@@ -1515,6 +1515,7 @@
     "faqTitle": "أسئلة عن التطبيق",
     "signing": {
       "title": "سياسة توقيع الشيفرة",
+      "signpath": "توقيع الشيفرة مجاني بواسطة <io>SignPath.io</io>، والشهادة من <foundation>SignPath Foundation</foundation>.",
       "build": "يُبنى كل إصدار من تطبيق Windows بواسطة <actions>GitHub Actions</actions> من <repo>الشيفرة المصدرية المفتوحة</repo> لـ TinyFloor. لا يُضاف أي شيء إلى برنامج التثبيت يدويًا.",
       "team": "يتولى <person>Jitto Joseph</person> صيانة TinyFloor: يكتب كل تغيير ويراجعه، ويوافق على كل إصدار قبل نشره.",
       "privacy": "يتصل التطبيق بـ TinyFloor لتشغيل مكتبك. ويرسل أيضًا بيانات الاستخدام، ويمكنك إيقافها عند التثبيت. ما يُجمع ولماذا موضّح في <privacy>سياسة الخصوصية</privacy>."

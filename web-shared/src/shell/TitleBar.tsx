@@ -21,7 +21,7 @@ const WINDOW = { label: "main" };
  * Only in an app new enough to have no frame (0.1.2).
  */
 export function TitleBar() {
-  // Its own element beside <body>, not in it: the body is moved down under the bar (ui.css).
+  // Its own element beside <body>, above everything the page draws.
   const [host, setHost] = useState<HTMLElement | null>(null);
   useEffect(() => {
     if (!document.documentElement.hasAttribute("data-titlebar")) return;

@@ -9,6 +9,9 @@ export const THEME_KEY = "tf-theme";
  */
 const APP_SECTIONS = [
   "dashboard",
+  "home",
+  "admin",
+  "desktop",
   "office",
   "lobby",
   "auth",

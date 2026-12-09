@@ -96,7 +96,7 @@ export function AppShell({
   return (
     <>
       <FrameContext.Provider value={frame}>
-        <div className="fixed inset-0 flex flex-col bg-rail text-foreground md:flex-row [--face-ring:var(--ui-rail)]">
+        <div className="fixed inset-x-0 bottom-0 top-(--titlebar) flex flex-col bg-rail text-foreground md:flex-row [--face-ring:var(--ui-rail)]">
           <nav className="relative hidden w-[72px] shrink-0 flex-col items-center py-3 md:flex">
             <div className="mb-2">{mark}</div>
             <span aria-hidden className="mb-2 h-px w-8 bg-border" />

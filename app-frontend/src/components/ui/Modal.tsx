@@ -145,11 +145,11 @@ export function Modal({
                 transition={{ duration: 0.16 }}
                 {...gate}
                 onClick={() => dismissible && onClose()}
-                className="fixed inset-0 z-[100] bg-black/40 dark:bg-black/60"
+                className="fixed inset-x-0 bottom-0 top-(--titlebar) z-[100] bg-black/40 dark:bg-black/60"
               />
               <div
                 inert={!isPresent}
-                className="pointer-events-none fixed inset-0 z-[100] flex items-end justify-center sm:items-center sm:p-6"
+                className="pointer-events-none fixed inset-x-0 bottom-0 top-(--titlebar) z-[100] flex items-end justify-center sm:items-center sm:p-6"
               >
                 <motion.div
                   ref={panel}

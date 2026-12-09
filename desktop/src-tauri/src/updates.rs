@@ -1,8 +1,9 @@
 //! Shell updates (docs/desktop.md). The UI is the website and updates with
 //! it; these are only for the app around it. Like Discord: an update found
 //! as the app starts is installed straight away, before anyone is using the
-//! window. Later ones download quietly; the tray then offers "Restart to
-//! update", and quitting installs it. Updates are signed: the app checks them
+//! window. Later ones download quietly; then a green arrow in the title bar
+//! and "Restart to update" in the tray restart into it, and quitting
+//! installs it. Updates are signed: the app checks them
 //! against the public key in tauri.conf.json before installing.
 
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -86,6 +87,10 @@ async fn check<R: Runtime>(app: &AppHandle<R>) {
                         true,
                     );
                     *updates.ready.lock().unwrap() = Some((update, bytes));
+                    // The title bar asks for the version and shows its arrow.
+                    if let Some(window) = app.get_webview_window("main") {
+                        let _ = window.eval("window.dispatchEvent(new Event('tinyfloor:update'))");
+                    }
                 }
                 Err(error) => {
                     eprintln!("update: download failed: {error}");
@@ -122,6 +127,22 @@ pub fn on_click<R: Runtime>(app: &AppHandle<R>) {
     }
     let app = app.clone();
     tauri::async_runtime::spawn(async move { check(&app).await });
+}
+
+/// The downloaded update's version, if one is waiting: the title bar shows its arrow.
+#[tauri::command]
+pub fn update_version<R: Runtime>(app: AppHandle<R>) -> Option<String> {
+    let updates = app.state::<Updates>();
+    let ready = updates.ready.lock().unwrap();
+    ready.as_ref().map(|(update, _)| update.version.clone())
+}
+
+/// The title bar's arrow: restart into the downloaded update.
+#[tauri::command]
+pub fn install_update<R: Runtime>(app: AppHandle<R>) {
+    if let Some((update, bytes)) = take_ready(&app) {
+        install(&app, update, bytes, true);
+    }
 }
 
 /// Quit: a downloaded update installs on the way out, without starting the app again.

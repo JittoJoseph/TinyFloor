@@ -3,7 +3,13 @@
 //! has no frame: the page draws the title bar, and its capability
 //! (capabilities/app.json) opens only the window's buttons and the update to it.
 
-use tauri::webview::{NewWindowResponse, PermissionKind, PermissionResponse};
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::time::Duration;
+
+use tauri::webview::{
+    NewWindowFeatures, NewWindowResponse, PageLoadEvent, PermissionKind, PermissionResponse,
+};
+use tauri::window::Color;
 use tauri::{
     AppHandle, Manager, Runtime, Url, Webview, WebviewUrl, WebviewWindow, WebviewWindowBuilder,
 };
@@ -54,7 +60,7 @@ fn on_permission_request<R: Runtime>(
 /// in through the browser and draws the title bar. Only on the app's own pages.
 fn marker_script(analytics: bool) -> String {
     format!(
-        r#"if (location.protocol === "https:" && {hosts:?}.includes(location.hostname)) Object.defineProperty(window, "tinyfloorDesktop", {{ value: Object.freeze({{ version: "{version}", analytics: {analytics}, titlebar: true }}) }});"#,
+        r#"if (location.protocol === "https:" && {hosts:?}.includes(location.hostname)) Object.defineProperty(window, "tinyfloorDesktop", {{ value: Object.freeze({{ version: "{version}", analytics: {analytics}, titlebar: true, popOut: true }}) }});"#,
         hosts = APP_HOSTS,
         version = env!("CARGO_PKG_VERSION"),
     )
@@ -111,12 +117,70 @@ fn build_window<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<WebviewWindow<R
             }
             !leaving
         })
-        // Pop-ups and target="_blank" links go to the browser too.
-        .on_new_window(move |url, _features| {
+        // Pop-ups and target="_blank" links go to the browser too; a blank
+        // popup is the page's small window that stays on top.
+        .on_new_window(move |url, features| {
+            if url.as_str() == "about:blank" {
+                return match pop_out(&opening, features) {
+                    Ok(window) => NewWindowResponse::Create { window },
+                    Err(_) => NewWindowResponse::Deny,
+                };
+            }
             open_in_browser(&opening, &url);
             NewWindowResponse::Deny
         })
+        // Shown once the page has drawn, so it never opens on a blank white window.
+        .on_page_load(|window, payload| {
+            if payload.event() == PageLoadEvent::Finished
+                && SHOW_ON_LOAD.swap(false, Ordering::SeqCst)
+            {
+                show(&window);
+            }
+        })
         .build()
+        .inspect(paint_behind)
+}
+
+/// What shows between one page and the next (WebView2 paints white): the
+/// app's rail colour (web-shared ui.css) in the system's light or dark.
+fn paint_behind<R: Runtime>(window: &WebviewWindow<R>) {
+    let dark = matches!(window.theme(), Ok(tauri::Theme::Dark));
+    let color = if dark {
+        Color(0x09, 0x09, 0x0a, 0xff)
+    } else {
+        Color(0xf0, 0xf0, 0xec, 0xff)
+    };
+    let _ = window.set_background_color(Some(color));
+}
+
+/// The window waits for its page before it shows (`--hidden` aside).
+static SHOW_ON_LOAD: AtomicBool = AtomicBool::new(false);
+/// If the page is slow, the window shows anyway after this long.
+const SHOW_AT_MOST_AFTER: Duration = Duration::from_secs(4);
+
+const POP_OUT: &str = "pop-out";
+
+/// The page's small window that stays on top (app-frontend lib/pip.ts), in
+/// place of Chrome's picture-in-picture: its popup becomes a window over
+/// every other, which the page draws into. One at a time.
+fn pop_out<R: Runtime>(
+    app: &AppHandle<R>,
+    features: NewWindowFeatures,
+) -> tauri::Result<WebviewWindow<R>> {
+    if let Some(old) = app.get_webview_window(POP_OUT) {
+        let _ = old.destroy();
+    }
+    WebviewWindowBuilder::new(
+        app,
+        POP_OUT,
+        WebviewUrl::External("about:blank".parse().expect("a valid address")),
+    )
+    .window_features(features)
+    .title("TinyFloor")
+    .always_on_top(true)
+    .skip_taskbar(true)
+    .min_inner_size(240.0, 180.0)
+    .build()
 }
 
 pub(crate) fn show<R: Runtime>(window: &WebviewWindow<R>) {
@@ -201,16 +265,27 @@ pub fn run() {
                 }
             });
             if !std::env::args().any(|arg| arg == HIDDEN) {
-                show(&window);
+                SHOW_ON_LOAD.store(true, Ordering::SeqCst);
+                let late = window.clone();
+                tauri::async_runtime::spawn(async move {
+                    tokio::time::sleep(SHOW_AT_MOST_AFTER).await;
+                    if SHOW_ON_LOAD.swap(false, Ordering::SeqCst) {
+                        show(&late);
+                    }
+                });
             }
             #[cfg(windows)]
             toast::attach(&window);
             start_at_login_once(app.handle());
             tray::build(app.handle())?;
             updates::start(app.handle());
-            // Installers register the scheme; a dev build registers itself.
+            // Installers register the scheme. A dev build takes it only when
+            // asked (TINYFLOOR_DEV_LINKS=1): otherwise it would take sign-in's
+            // way back from the installed app on the same machine.
             #[cfg(all(debug_assertions, any(windows, target_os = "linux")))]
-            app.deep_link().register_all()?;
+            if std::env::var_os("TINYFLOOR_DEV_LINKS").is_some() {
+                app.deep_link().register_all()?;
+            }
             let handle = app.handle().clone();
             app.deep_link().on_open_url(move |event| {
                 for link in event.urls() {

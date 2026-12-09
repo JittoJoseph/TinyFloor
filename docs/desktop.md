@@ -77,8 +77,15 @@ keeps you in your office.
   with that id.
   macOS isn't built yet: it needs its own path from the page to the system.
 - **A mute shortcut** that works from any app.
-- **A small always-on-top window** for calls, in place of Document
-  Picture-in-Picture. WebView2 has the API (not yet tried); WKWebView doesn't.
+- **The pop-out** (0.1.3). WebView2 has no Document Picture-in-Picture
+  window, so in the app the page opens a blank popup instead
+  (`lib/pip.ts`, `tinyfloorDesktop.popOut`) and the shell makes it a small
+  window over every other (`pop_out` in `lib.rs`); the page draws the office
+  or the call into it as it does in Chrome. Hiding or minimising the app
+  during a call opens it, as leaving the tab does in Chrome.
+- **No white flash.** The window shows once its page has loaded (at most
+  4 seconds), not before, and the app's sign-in pages (`/desktop/…`) wear
+  the theme from the first paint.
 - **No background throttling.** `backgroundThrottling: disabled`.
 - **Mic, camera and notifications are allowed without a prompt**, only while
   the page is app.tinyfloor.com (`on_permission_request` in `lib.rs`;
@@ -215,8 +222,12 @@ all of it on macOS.
 
 Build needs Rust (MSVC) and the Visual Studio C++ Build Tools; run
 `cargo tauri dev` or `cargo build` in `desktop/src-tauri`. A debug build opens
-the preview with `TINYFLOOR_APP_URL=https://app-preview.tinyfloor.com`, and
-registers `tinyfloor://` for itself. A dev build checks for updates only from
+the preview with `TINYFLOOR_APP_URL=https://app-preview.tinyfloor.com`. It
+registers `tinyfloor://` for itself only with `TINYFLOOR_DEV_LINKS=1`, as that
+takes sign-in's way back from an installed app; reinstalling (or an update)
+gives it back. To run one beside the installed app, build it with
+`TAURI_CONFIG={"identifier":"com.tinyfloor.desktop.test"}`: its own copy and
+profile, signed out. A dev build checks for updates only from
 the tray, unless `TINYFLOOR_UPDATE_URL` points it at a local `latest.json`;
 then it also checks at start, as a release does.
 

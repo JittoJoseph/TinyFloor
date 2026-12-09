@@ -28,6 +28,8 @@ import LANDING_ARTICLES from "../../messages/landing-articles/en.json";
  * Bump it when their words or what they list change.
  */
 const PAGES_UPDATED = "2026-10-25";
+/** The day the download page last changed. */
+const DOWNLOAD_UPDATED = "2026-12-09";
 
 /** Each tool's own date, the one its page shows. */
 const TOOL_UPDATED: Record<string, string> = {
@@ -69,6 +71,7 @@ export const SITEMAPS = {
     ...[
       { path: "/", updated: PAGES_UPDATED },
       { path: "/pricing", updated: PAGES_UPDATED },
+      { path: "/download", updated: DOWNLOAD_UPDATED },
       ...Object.values(HUBS).map((slug) => ({ path: `/${slug}`, updated: PAGES_UPDATED })),
       { path: "/about", updated: PAGES_UPDATED },
       ...LANDINGS.map(({ key, slug, updated }) => ({ path: `/${slug}`, updated: updated ?? LANDINGS_UPDATED, images: landingImages(key) })),

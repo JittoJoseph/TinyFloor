@@ -1469,5 +1469,87 @@
       "title": "Oppaat <em>etätiimeille.</em>",
       "body": "Käytännöllisiä, lyhyitä ja itse etätöitä tekevien kirjoittamia. Ota mikä auttaa, ohita loput."
     }
+  },
+  "downloadPage": {
+    "meta": {
+      "title": "Lataa TinyFloor Windowsille",
+      "description": "Lataa TinyFloor-sovellus Windowsille. Virtuaalitoimistosi aukeaa koneen mukana, pysyy ilmaisinalueella ja kertoo, kun joku puhuu sinulle."
+    },
+    "title": "Toimistosi,",
+    "muted": "työpöydälläsi.",
+    "body": "TinyFloor-sovellus aukeaa, kun päiväsi alkaa, ja pysyy ilmaisinalueella, joten tiimi tavoittaa sinut, vaikka ikkuna olisi kiinni.",
+    "windows": "Lataa Windowsille",
+    "browser": "Avaa selaimessa",
+    "requirements": "Windows 10 ja 11",
+    "requirementsVersion": "Versio {version} · Windows 10 ja 11",
+    "macSoon": "Mac-sovellus on tulossa. Siihen asti toimistosi toimii selaimessa.",
+    "tray": {
+      "title": "Sulje ikkuna. Pysy toimistolla.",
+      "body": "TinyFloor odottaa ilmaisinalueella ja avautuu, kun kirjaudut Windowsiin, joten tiimisi löytää sinut koko päivän. Sulje se sieltä, kun päiväsi on ohi."
+    },
+    "alerts": {
+      "title": "Tiimisi tavoittaa sinut, vaikka se on kiinni.",
+      "body": "Viestit ja puhelut tulevat Windowsin ilmoituksina. Kirjaudut Googlella tai sähköpostikoodilla, ja uudet versiot asentuvat itsestään.",
+      "emma": "Onko hetki aikaa? Tule neuvotteluhuoneeseen",
+      "sam": "Lähetin sinulle aamun muistiinpanot"
+    },
+    "platforms": {
+      "title": "Avaa missä vain.",
+      "muted": "Toimisto on sama.",
+      "download": "Lataa",
+      "soon": "Tulossa myöhemmin",
+      "open": "Avaa TinyFloor",
+      "windows": {
+        "name": "Windows",
+        "line": "Windows 10 ja 11, 64-bittisillä koneilla."
+      },
+      "mac": {
+        "name": "Mac",
+        "line": "Mac-koneille, joissa on Apple silicon tai Intel."
+      },
+      "browser": {
+        "name": "Selain",
+        "line": "Chrome, Edge, Firefox tai Safari, millä tahansa koneella."
+      }
+    },
+    "faqTitle": "Kysymyksiä sovelluksesta",
+    "signing": {
+      "title": "Koodin allekirjoituskäytäntö",
+      "build": "Jokaisen Windows-sovelluksen version rakentaa <actions>GitHub Actions</actions> TinyFloorin <repo>avoimesta lähdekoodista</repo>. Asennusohjelmaan ei lisätä mitään käsin.",
+      "team": "<person>Jitto Joseph</person> ylläpitää TinyFlooria: kirjoittaa ja tarkistaa jokaisen muutoksen ja hyväksyy jokaisen version ennen julkaisua.",
+      "privacy": "Sovellus muodostaa yhteyden TinyFlooriin pyörittääkseen toimistoasi. Se lähettää myös käyttötietoja, jotka voit kytkeä pois asennuksen aikana. Mitä kerätään ja miksi, kerrotaan <privacy>tietosuojakäytännössä</privacy>."
+    }
+  },
+  "downloadFaq": {
+    "items": [
+      {
+        "q": "Onko työpöytäsovellus ilmainen?",
+        "a": "Kyllä. Sovellus on maksuton kaikissa tilauksissa. Toimistosi toimii siinä kuten verkossa, tilauksensa ominaisuuksilla."
+      },
+      {
+        "q": "Onko Mac-sovellusta?",
+        "a": "Ei vielä, mutta se on tulossa. Siihen asti TinyFloor toimii Macilla Chromessa, Edgessä, Firefoxissa tai Safarissa."
+      },
+      {
+        "q": "Miksi Windows varoittaa ennen asennusta?",
+        "a": "Windows varoittaa uusista sovelluksista, joita vielä harva on asentanut. Valitse ”Lisätietoja” ja sitten ”Suorita silti”. Jokainen asennusohjelma rakennetaan TinyFloorin avoimesta koodista GitHubissa, jossa näet jokaisen version."
+      },
+      {
+        "q": "Miten estän sitä aukeamasta koneen käynnistyessä?",
+        "a": "Napsauta TinyFlooria hiiren kakkospainikkeella ilmaisinalueella ja poista valinta kohdasta ”Start at login”. Valitse se uudelleen ottaaksesi sen käyttöön."
+      },
+      {
+        "q": "Miten päivitän sovelluksen?",
+        "a": "Sinun ei tarvitse. Se etsii itse uusia versioita, lataa ne taustalla ja asentaa ne seuraavalla käynnistyksellä. Voit myös valita ilmaisinalueelta ”Check for updates”."
+      },
+      {
+        "q": "Voinko käyttää sovellusta ja selaimen välilehteä yhtä aikaa?",
+        "a": "Kyllä. Voit vaihtaa milloin haluat, ja tiimi näkee sinut yhdessä paikassa kerroksessa."
+      },
+      {
+        "q": "Miten poistan sen?",
+        "a": "Avaa Asetukset, sitten Sovellukset, etsi TinyFloor luettelosta ja valitse Poista asennus."
+      }
+    ]
   }
 }

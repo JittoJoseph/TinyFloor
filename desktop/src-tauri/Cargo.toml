@@ -1,0 +1,42 @@
+[package]
+name = "tinyfloor-desktop"
+version = "0.1.0"
+description = "TinyFloor for desktop"
+authors = ["TinyFloor"]
+edition = "2021"
+rust-version = "1.85"
+publish = false
+
+[lib]
+# The _lib suffix keeps the library's name apart from the binary's (a Cargo quirk on Windows).
+name = "tinyfloor_desktop_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+# 2.11.1 or later: earlier 2.x let a remote page pass for a local one on Windows (CVE-2026-42184).
+tauri = { version = "2.11.1", features = ["tray-icon"] }
+tauri-plugin-deep-link = "2"
+tauri-plugin-opener = "2"
+tauri-plugin-single-instance = { version = "2", features = ["deep-link"] }
+tauri-plugin-autostart = "2"
+tauri-plugin-updater = "2"
+# The plugins' settings in tauri.conf.json are compiled in as JSON.
+serde_json = "1"
+# Tauri's async runtime; for waiting between update checks.
+tokio = { version = "1", features = ["time"] }
+
+# Native notifications on Windows: the page's notifications become toasts (src/toast.rs).
+[target.'cfg(windows)'.dependencies]
+webview2-com = "0.39"
+windows = { version = "0.62", features = ["Data_Xml_Dom", "Foundation", "UI_Notifications"] }
+windows-core = "0.62"
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = "s"
+panic = "abort"
+strip = true

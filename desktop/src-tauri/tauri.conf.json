@@ -1,0 +1,69 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "TinyFloor",
+  "version": "0.1.0",
+  "identifier": "com.tinyfloor.desktop",
+  "build": {
+    "frontendDist": "../blank"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "TinyFloor",
+        "url": "https://app.tinyfloor.com",
+        "width": 1280,
+        "height": 800,
+        "minWidth": 800,
+        "minHeight": 560,
+        "center": true,
+        "backgroundThrottling": "disabled",
+        "create": false,
+        "visible": false
+      }
+    ],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": [
+      "nsis"
+    ],
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "category": "Productivity",
+    "shortDescription": "Virtual office for remote teams",
+    "windows": {
+      "nsis": {
+        "installMode": "currentUser",
+        "installerHooks": "installer.nsh"
+      }
+    },
+    "createUpdaterArtifacts": true
+  },
+  "plugins": {
+    "deep-link": {
+      "desktop": {
+        "schemes": [
+          "tinyfloor"
+        ]
+      }
+    },
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDUyMjc3N0VGRjJCQTg5NDgKUldSSWlicnk3M2NuVXBENHFHbGJWTEc1VWhrcEFhZ1BKMEw0NmFvZGNINkp2cDVhOXg5aXpZYVIK",
+      "endpoints": [
+        "https://github.com/JittoJoseph/TinyFloor/releases/latest/download/latest.json"
+      ],
+      "windows": {
+        "installMode": "passive"
+      }
+    }
+  }
+}

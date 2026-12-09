@@ -1,0 +1,215 @@
+# Desktop app
+
+The plan for a TinyFloor desktop app, decided 9 December 2026, and what is
+built so far.
+
+## What it is for
+
+Presence, not speed. TinyFloor only works if people are in the office all day,
+and a tab gets lost or closed. The app starts at login, sits in the tray and
+keeps you in your office.
+
+## Shape
+
+- **Tauri 2.** A small Rust shell around the system webview: WebView2 on
+  Windows, WKWebView on macOS. No Electron.
+- **The window loads `https://app.tinyfloor.com`.** It is the same UI as the
+  browser and updates with every web deploy: the window is only hidden, never
+  closed, so it reloads to any new web build at a quiet moment (no call,
+  nothing typed, no dialog; hidden or untouched for a minute), checking every
+  half hour (`lib/updates.ts`). Browsers reload only when the floor or the
+  room's messages change. The session cookie on
+  `.tinyfloor.com` works as it does in a browser. Don't bundle the app files:
+  the app is server-rendered through OpenNext, and the API would no longer get
+  the cookie.
+- **Windows and macOS first.** Linux only if WebKitGTK calls are good enough
+  (they weren't when this was written).
+- The code lives in `desktop/` (`src-tauri`).
+
+## What the shell adds
+
+- **Start at login**, hidden in the tray, already in your office
+  (`tauri-plugin-autostart`, started with `--hidden`). The installer's last
+  page asks (ticked by default); an installed app then turns it on at its
+  first run. Turned off there or in the tray, it stays off (the marker file
+  `start-at-login-set` in the app's config folder). Dev builds never add
+  themselves.
+- **Usage data** can be turned off on the installer's last page, which also
+  links the privacy policy (`installer.nsh`, `NSIS_HOOK_PREFINISHPAGE`). It
+  leaves `no-analytics` in the config folder; the window's
+  `tinyfloorDesktop.analytics` is then false and the page never loads
+  PostHog. Updates install passively and skip the page, so choices stay.
+- **A tray icon** with a menu: Open TinyFloor, Start at login, the update
+  item, Quit (`tray.rs`). Clicking the icon opens the window. Closing the
+  window hides it to the tray, still in the office; only Quit ends the app.
+  Still to come: status and mute in the menu, a monochrome icon with status.
+- **One copy only.** Opening the app again focuses the running one.
+- **Native notifications** (`toast.rs`, Windows). The page's notifications
+  (`lib/notify.ts`: walk-ups, waves, calls, messages) come to the shell
+  through WebView2's `NotificationReceived` and show as Windows toasts under
+  TinyFloor's name and icon, in the notification centre. Clicking one brings
+  the window back and tells the page; a call answered elsewhere takes its
+  toast back; one with the same tag replaces the last. They're silent, as the
+  app plays its own sounds. Windows shows them under the Start menu shortcut
+  that carries the app id (`com.tinyfloor.desktop`), which the installer
+  makes: without it (a dev build) they only reach the notification centre. To
+  test banners from a dev build, make a Start menu shortcut to the dev exe
+  with that id.
+  macOS isn't built yet: it needs its own path from the page to the system.
+- **A mute shortcut** that works from any app.
+- **A small always-on-top window** for calls, in place of Document
+  Picture-in-Picture. WebView2 has the API (not yet tried); WKWebView doesn't.
+- **No background throttling.** `backgroundThrottling: disabled`.
+- **Mic, camera and notifications are allowed without a prompt**, only while
+  the page is app.tinyfloor.com (`on_permission_request` in `lib.rs`;
+  notifications are also set to allowed for the app's origin, so
+  `Notification.permission` is `granted` from the first launch). The OS
+  mic, camera and notification switches still apply, and so does the app's
+  own notification setting.
+
+## Opening an office: app or browser
+
+- The app registers the `tinyfloor://` scheme, for example
+  `tinyfloor://office/<id>`.
+- The web never asks people to get the app on the way into an office or a
+  room (decided 2026-12-09). Links open where they're clicked.
+- **Download page** (`/download` on the site, `components/download`): the
+  button is the newest release's installer, asked from GitHub's API when the
+  page opens (kept for an hour in sessionStorage); until then, or if GitHub
+  doesn't answer, it links the releases page. On a Mac or a phone the
+  browser leads. The page ends with the code signing policy
+  (`#code-signing-policy`). Linked from the footer and the Product menu.
+
+## Sign-in
+
+- **Email code** works inside the window as it is.
+- **Google won't sign in inside a webview** (Google blocks it as
+  `disallowed_useragent`), so in the app the Google button opens the browser
+  (`web-shared/lib/desktop.ts`):
+  1. The window keeps a random secret in sessionStorage and opens
+     `/desktop/sign-in?challenge=<sha256 of it>` in the browser.
+  2. The browser signs in as usual, then asks worker-api for a one-time code
+     bound to the challenge (`POST /v1/auth/desktop/codes`, two minutes, one
+     use) and opens `tinyfloor://auth?code=…`.
+  3. The app loads `/desktop/signed-in?code=…`, which trades the code and the
+     secret for its own session (`POST /v1/auth/desktop/exchange`) and goes
+     back to where sign-in started.
+- A caught code is useless without the secret, which never leaves the window.
+- The page knows it's in the app by `window.tinyfloorDesktop`, which the shell
+  sets on app.tinyfloor.com only. One Tap and "connect Google" are off there.
+- Links to other sites and pop-ups open in the browser.
+- Not yet: Google Calendar's connect (a Google pop-up) doesn't work in the app.
+- **Test the Creem checkout** inside the window (it's an overlay iframe). The
+  billing portal opens in the browser.
+
+## Updates, installer, icon
+
+- **Updates** (`updates.rs`): the UI updates with the web, so desktop
+  releases are only for shell changes. Tauri's updater reads `latest.json`
+  from the latest GitHub release (the repo is public), at start and every
+  six hours. Like Discord, an update found right after launch (within 30 s)
+  installs at once and the app starts again. Later ones download quietly;
+  the tray item turns into "Restart to update to x.y.z", and Quit installs a
+  downloaded update on the way out. A running app never restarts itself, so
+  a call isn't cut. The installer runs in passive mode (a progress bar, no
+  questions) and starts the app again with the same arguments.
+- **Update signing:** updates are signed with the updater key; the app
+  checks them against the public key in `tauri.conf.json` before installing.
+  The private key and its password are kept outside the repo and in the
+  repo's Actions secrets (`TAURI_SIGNING_PRIVATE_KEY`,
+  `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`). Losing the key means installed apps
+  can't update any more: keep a backup.
+- **Installers:** NSIS `.exe` for Windows. macOS (`.dmg`, universal) comes
+  back with the Mac app.
+- **Signing (free only):** Azure Artifact Signing takes individuals only in
+  the US and Canada, and paid certificates are out. The free routes:
+  - **Microsoft Store (MSIX):** the Store signs the package itself; the
+    individual account is free. Tauri doesn't make MSIX, so it's packed from
+    the built app (`makeappx`). The Store version updates through the Store
+    (our updater off) and starts at login through a startup task, not the
+    registry.
+  - **SignPath Foundation:** free signing for open-source projects (the repo
+    is AGPL), with a code signing policy page and a manual approval for each
+    release; the publisher shown is "SignPath Foundation". Their terms rule
+    out proprietary parts, so whether a paid service qualifies is theirs to
+    say.
+  - Until then the direct download is unsigned: Windows shows "Windows
+    protected your PC", and people choose More info, then Run anyway. Updates
+    through the app's updater don't ask again.
+  - MSI instead of the `.exe` changes nothing for trust, and Tauri's MSI
+    installs for all users, so every install and update would ask for admin
+    rights.
+- **Icon:** the existing logo mark, exported for each platform with
+  `tauri icon`. The tray icon gets a small monochrome version with status
+  variants.
+- **CI** (`.github/workflows/desktop.yml`): runs when `desktop/` changes on
+  master. It releases only a version that has no release yet, so bumping
+  `version` in `tauri.conf.json` is what ships one. It makes a draft release
+  `desktop-v<version>`, builds the Windows installer into it with
+  `tauri-action`, and publishes it only once that's built, so apps never see
+  a half-uploaded release. On dev (or run by hand on another branch) it only builds and
+  attaches the installer to the run as an artifact. A failed run leaves the draft, and the next
+  run builds it again. Keep other releases out of this repo: the updater
+  reads the latest one.
+
+## macOS
+
+- Not built yet: CI builds Windows only until the Mac app is tested.
+- **Signing:** the only way past Gatekeeper's warning is the Apple Developer
+  Program ($99 a year), so the app is unsigned for now. People open it once
+  through System Settings, Privacy & Security, Open Anyway; the app's own
+  updates don't ask again. Homebrew's main cask list no longer takes apps
+  that fail Gatekeeper (from September 2026); a tap of our own still can.
+- **Works as on Windows:** the window, the tray (menu bar), start at login, one
+  copy, `tinyfloor://`, the updater.
+- **Mic and camera:** `Info.plist` says what they're for; without it macOS
+  refuses them.
+- **Notifications:** WKWebView doesn't show the page's notifications, so they
+  need a path from the page to the shell (one command the app's pages may
+  call), sent as macOS notifications.
+- **Screen share:** WKWebView's `getDisplayMedia` depends on the macOS version
+  and on how the shell answers WebKit's permission requests; it has to be
+  tried on a real Mac. Background throttling and calls need the same test.
+
+## Later: lighter when idle
+
+When the window is closed to the tray, unload the webview completely. Rust
+keeps the office connection (presence, walk-ups, status, unread) over the
+realtime WebSocket, with native notifications. Opening the window or starting
+a call loads the full UI again. This makes the app close to free when idle,
+which no browser tab can be.
+
+After that, small surfaces can become native if they're worth it: the tray
+menu, the mini window, status. **The main UI stays web.** The browser version
+has to exist anyway, and two UIs would double all the work.
+
+## Windows check (2026-12-09)
+
+Tauri 2.13.0, WebView2 131. Works: the sign-in page, the floor (WebGL), walking
+as a guest, mic and camera, WebRTC with STUN candidates, AudioWorklet,
+WebSockets, localStorage, and the screen share picker (window or entire screen;
+audio only with a whole screen). Timers kept a 100 ms rate with the window
+minimized for 70 s, and the page stays `visible` while minimized. Still to do:
+a real call between two people, an hour in the background, email sign-in, and
+all of it on macOS.
+
+Build needs Rust (MSVC) and the Visual Studio C++ Build Tools; run
+`cargo tauri dev` or `cargo build` in `desktop/src-tauri`. A debug build opens
+the preview with `TINYFLOOR_APP_URL=https://app-preview.tinyfloor.com`, and
+registers `tinyfloor://` for itself. A dev build checks for updates only from
+the tray, unless `TINYFLOOR_UPDATE_URL` points it at a local `latest.json`;
+then it also checks at start, as a release does.
+
+## Order
+
+1. **A one-week test on Windows and macOS:** the shell loading the app, a real
+   call, screen share (macOS WKWebView is the risk), the floor, noise
+   suppression, the window left in the background for an hour, and email
+   sign-in. If calls or screen share fail on macOS, stop and rethink.
+2. Google sign-in through the browser (built; see Sign-in).
+3. Tray, start at login, notifications (Windows), single instance (built);
+   the mute shortcut.
+4. `tinyfloor://` links and the "app or browser" choice on the web.
+5. Updater, CI and the download page (built); code signing through SignPath
+   once the first release is out.
+6. Later: unload the webview when idle, then the mini window.

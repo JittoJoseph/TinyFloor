@@ -29,4 +29,11 @@ config.turbopack!.rules = {
   },
 };
 
+// This build, as one short key: the desktop app reloads to any new build at a quiet moment
+// (lib/updates.ts), since its window is never really closed. The server's /compat.json and the
+// pages' own code must carry the same one; the build's workers load this file again, and get it
+// from the environment they inherit instead of making their own.
+process.env.APP_BUILD ??= Date.now().toString(36);
+config.env = { ...config.env, APP_BUILD: process.env.APP_BUILD };
+
 export default config;

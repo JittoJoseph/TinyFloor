@@ -1469,5 +1469,87 @@
       "title": "Guides for <em>remote teams.</em>",
       "body": "Practical, short and written by people who work remotely. Use what helps, skip the rest."
     }
+  },
+  "downloadPage": {
+    "meta": {
+      "title": "Download TinyFloor for Windows",
+      "description": "Get the TinyFloor desktop app for Windows. Your virtual office opens with your computer, stays in the tray and tells you when someone talks to you."
+    },
+    "title": "Your office,",
+    "muted": "on your desktop.",
+    "body": "The TinyFloor app opens when your day starts and stays in the tray, so your team can reach you even with the window closed.",
+    "windows": "Download for Windows",
+    "browser": "Open in your browser",
+    "requirements": "For Windows 10 and 11",
+    "requirementsVersion": "Version {version} · Windows 10 and 11",
+    "macSoon": "The Mac app is on its way. Until then, your office works in the browser.",
+    "tray": {
+      "title": "Close the window. Stay in the office.",
+      "body": "TinyFloor waits in the tray and opens when you sign in to Windows, so your team can find you all day. Quit from the tray when your day is done."
+    },
+    "alerts": {
+      "title": "Hear from your team, even with it closed.",
+      "body": "Messages and calls come in as Windows notifications. You sign in with Google or an email code, and new versions install themselves.",
+      "emma": "Got a minute? Come to the meeting room",
+      "sam": "Sent you the notes from this morning"
+    },
+    "platforms": {
+      "title": "Open it anywhere.",
+      "muted": "It's the same office.",
+      "download": "Download",
+      "soon": "Coming later",
+      "open": "Open TinyFloor",
+      "windows": {
+        "name": "Windows",
+        "line": "Windows 10 and 11, on 64-bit computers."
+      },
+      "mac": {
+        "name": "Mac",
+        "line": "For Macs with Apple silicon or Intel."
+      },
+      "browser": {
+        "name": "Browser",
+        "line": "Chrome, Edge, Firefox or Safari, on any computer."
+      }
+    },
+    "faqTitle": "Questions about the app",
+    "signing": {
+      "title": "Code signing policy",
+      "build": "Every release of the Windows app is built by <actions>GitHub Actions</actions> from TinyFloor's <repo>public source code</repo>. Nothing is added to an installer by hand.",
+      "team": "<person>Jitto Joseph</person> maintains TinyFloor: writes and reviews every change, and approves each release before it's published.",
+      "privacy": "The app connects to TinyFloor to run your office. It also sends usage analytics, which you can turn off when you install it. What's collected and why is in the <privacy>privacy policy</privacy>."
+    }
+  },
+  "downloadFaq": {
+    "items": [
+      {
+        "q": "Is the desktop app free?",
+        "a": "Yes. The app costs nothing on any plan. Your office works the same in it as on the web, with the features of its plan."
+      },
+      {
+        "q": "Is there a Mac app?",
+        "a": "Not yet. It's on its way. Until then, TinyFloor works in Chrome, Edge, Firefox or Safari on a Mac."
+      },
+      {
+        "q": "Why does Windows warn me before it installs?",
+        "a": "Windows shows a warning for new apps that not many people have installed yet. Choose More info, then Run anyway. Every installer is built from TinyFloor's public code on GitHub, where you can see each release."
+      },
+      {
+        "q": "How do I stop it opening when my computer starts?",
+        "a": "Right-click TinyFloor in the tray and untick Start at login. Tick it again to turn it back on."
+      },
+      {
+        "q": "How do I update the app?",
+        "a": "You don't have to. It checks for new versions on its own, downloads them in the background and installs them the next time it starts. You can also choose Check for updates in the tray."
+      },
+      {
+        "q": "Can I use the app and a browser tab at the same time?",
+        "a": "Yes. You can switch between them whenever you like, and your team sees you in one place on the floor."
+      },
+      {
+        "q": "How do I uninstall it?",
+        "a": "Open Settings, then Apps, find TinyFloor in the list and choose Uninstall."
+      }
+    ]
   }
 }

@@ -9,6 +9,7 @@ export interface RetentionReport {
   usage: number;
   help: number;
   emailCodes: number;
+  desktopCodes: number;
 }
 
 /** The daily clean-up. Each job is safe to run again. */
@@ -61,6 +62,13 @@ export async function runRetention(env: Env, now = Date.now()): Promise<Retentio
     .bind(now)
     .run();
 
+  // Desktop sign-in codes nobody traded in their two minutes (desktop.ts).
+  const desktopCodes = await env.DB.prepare(
+    `DELETE FROM desktop_codes WHERE code_hash IN (SELECT code_hash FROM desktop_codes WHERE expires_at < ?1 LIMIT ${BATCH})`,
+  )
+    .bind(now)
+    .run();
+
   return {
     sessions: deleted(sessions),
     guests: deleted(guests),
@@ -68,5 +76,6 @@ export async function runRetention(env: Env, now = Date.now()): Promise<Retentio
     usage: deleted(usage),
     help: deleted(help),
     emailCodes: deleted(emailCodes),
+    desktopCodes: deleted(desktopCodes),
   };
 }

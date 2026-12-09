@@ -1193,5 +1193,18 @@
     "invite": "邀请你的团队",
     "calendar": "在楼层上显示你的会议",
     "notNow": "以后再说"
+  },
+  "desktop": {
+    "openTitle": "打开 TinyFloor",
+    "openSubtitle": "已以 {name} 的身份登录。浏览器会询问是否打开应用。",
+    "openButton": "打开 TinyFloor",
+    "openedSubtitle": "你已登录。可以关闭此标签页，回到应用。",
+    "otherAccount": "不是你？使用其他账号",
+    "badLinkTitle": "请从应用开始",
+    "badLinkSubtitle": "此页面用于登录 TinyFloor 桌面应用。请从应用的登录页面打开。",
+    "signingIn": "正在登录…",
+    "failedTitle": "登录未完成",
+    "failedSubtitle": "浏览器中的链接已过期或已被使用。请从登录页面重试。",
+    "backToSignIn": "返回登录"
   }
 }

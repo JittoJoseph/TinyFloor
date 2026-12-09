@@ -43,7 +43,7 @@ export function HelpPanel() {
             "fixed z-[95] flex flex-col overflow-hidden bg-card text-foreground [--face-ring:var(--ui-card)]",
             wide
               ? // In the frame's bottom corner, by the button that opens it: 8px from both of the frame's edges, its corners following the frame's.
-                "bottom-4 start-20 h-[min(560px,calc(100dvh-32px))] w-[368px] rounded-[10px] border border-border shadow-[0_1px_2px_rgb(0_0_0/0.06),0_16px_40px_-16px_rgb(0_0_0/0.28)]"
+                "bottom-4 start-20 h-[min(560px,calc(var(--app-height)-32px))] w-[368px] rounded-[10px] border border-border shadow-[0_1px_2px_rgb(0_0_0/0.06),0_16px_40px_-16px_rgb(0_0_0/0.28)]"
               : "inset-0 pt-[env(safe-area-inset-top)]",
           )}
           onKeyDown={(event) => {

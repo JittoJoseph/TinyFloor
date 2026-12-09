@@ -234,3 +234,26 @@ html.app {
     cursor: pointer;
   }
 }
+
+/*
+ * The desktop app's own title bar (shell/TitleBar.tsx). The window has no
+ * frame, so the page draws one: the bar sits in the top strip and the page
+ * below it. The body becomes the frame for everything fixed in the page, so
+ * the office, menus and dialogs all start under the bar.
+ */
+:root {
+  /* The window's height for the page: in the desktop app, less the title bar. Use it for 100dvh. */
+  --app-height: 100dvh;
+}
+:root[data-titlebar] {
+  --titlebar: 32px;
+  --app-height: calc(100dvh - var(--titlebar));
+  overflow: hidden;
+  background-color: var(--ui-rail);
+}
+:root[data-titlebar] body {
+  position: fixed;
+  inset: var(--titlebar) 0 0 0;
+  overflow: auto;
+  transform: translateZ(0);
+}

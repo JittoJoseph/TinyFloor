@@ -43,6 +43,26 @@ keeps you in your office.
   item, Quit (`tray.rs`). Clicking the icon opens the window. Closing the
   window hides it to the tray, still in the office; only Quit ends the app.
   Still to come: status and mute in the menu, a monochrome icon with status.
+- **Its own title bar**, as Discord and Slack have (0.1.2). The window has
+  no frame (`decorations: false`); the page draws the bar
+  (`web-shared/src/shell/TitleBar.tsx`), the same on every page and in
+  Windows' measures: 32 tall, no logo (the page's own is just below), the
+  office's name in the middle, and in chat the conversation after it
+  ("Acme · #design", `lib/window-title.ts`), 46-wide buttons,
+  red behind close, the app's light or dark theme, quieter when another
+  window has focus. Dragging it moves the window, a double click maximises
+  (Tauri's `data-tauri-drag-region`). The page knows from
+  `tinyfloorDesktop.titlebar`; older apps keep their frame and get no bar.
+  The body moves under the bar (`ui.css`), and full-height layouts use
+  `--app-height` instead of `100dvh`. `capabilities/app.json` opens only the
+  window's buttons and the two update commands to app.tinyfloor.com;
+  everything else native stays refused. Ship the web side before a shell
+  that has no frame.
+- **Updates show in the bar.** A downloaded update puts a green arrow next to
+  the window's buttons; clicking it restarts into the new version
+  (`update_version`, `install_update` in `updates.rs`; the shell tells the
+  page with a `tinyfloor:update` event). The tray's "Restart to update"
+  still works, and quitting still installs it.
 - **One copy only.** Opening the app again focuses the running one.
 - **Native notifications** (`toast.rs`, Windows). The page's notifications
   (`lib/notify.ts`: walk-ups, waves, calls, messages) come to the shell

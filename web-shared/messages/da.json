@@ -281,5 +281,12 @@
   "legal": {
     "englishOnly": "Denne side er på engelsk.",
     "agree": "Ved at fortsætte accepterer du <terms>vilkårene</terms> og <privacy>privatlivspolitikken</privacy>."
+  },
+  "titleBar": {
+    "minimise": "Minimer",
+    "maximise": "Maksimer",
+    "restore": "Gendan",
+    "close": "Luk",
+    "update": "Genstart for at opdatere"
   }
 }

@@ -1,0 +1,103 @@
+# Desktop app
+
+The plan for a TinyFloor desktop app, decided 9 December 2026. Nothing is built
+yet.
+
+## What it is for
+
+Presence, not speed. TinyFloor only works if people are in the office all day,
+and a tab gets lost or closed. The app starts at login, sits in the tray and
+keeps you in your office.
+
+## Shape
+
+- **Tauri 2.** A small Rust shell around the system webview: WebView2 on
+  Windows, WKWebView on macOS. No Electron.
+- **The window loads `https://app.tinyfloor.com`.** It is the same UI as the
+  browser and updates with every web deploy. The session cookie on
+  `.tinyfloor.com` works as it does in a browser. Don't bundle the app files:
+  the app is server-rendered through OpenNext, and the API would no longer get
+  the cookie.
+- **Windows and macOS first.** Linux only if WebKitGTK calls are good enough
+  (they weren't when this was written).
+- The code lives in `desktop/` (`src-tauri`).
+
+## What the shell adds
+
+- **Start at login**, hidden in the tray, already in your office.
+- **A tray icon** that shows your status, with a menu: open, mute, status,
+  quit.
+- **One copy only.** Opening the app again focuses the running one.
+- **Native notifications** when someone walks up, calls or messages.
+- **A mute shortcut** that works from any app.
+- **A small always-on-top window** for calls, in place of Document
+  Picture-in-Picture (that is Chrome-only and isn't in these webviews).
+- **No background throttling.** Set `backgroundThrottling: disabled`; test
+  that it holds on Windows (Tauri documents it for WebKit).
+
+## Opening an office: app or browser
+
+- The app registers the `tinyfloor://` scheme, for example
+  `tinyfloor://office/<id>`.
+- Office and invite links on the web first try the scheme. If the app opens,
+  you're done. If not, the page offers **Download the desktop app** or
+  **Continue in browser**. A browser can't tell whether the app is installed,
+  so try the scheme and fall back.
+- Remember "Continue in browser" (localStorage) so the choice isn't asked every
+  time.
+- The site gets a download page, linked from that choice and the footer.
+
+## Sign-in
+
+- **Email code** works inside the window as it is.
+- **Google won't sign in inside a webview** (Google blocks it as
+  `disallowed_useragent`). The app opens the system browser at app.tinyfloor.com
+  to sign in. The browser then hands back a short-lived one-time code through
+  `tinyfloor://auth?code=…`. The window loads an app route that trades the code
+  for the normal session cookie.
+- This needs a small API addition in worker-api: issue a one-time code to a
+  signed-in browser, and exchange it once, within about a minute.
+- **Check before building:** that the Google client accepts this flow. The
+  redirect stays on app.tinyfloor.com; only the hand-back uses the scheme.
+- **Test the Creem checkout** inside the window. If it doesn't work, open it
+  in the browser.
+
+## Updates, installer, icon
+
+- **Updates:** the UI updates with the web, so desktop releases are only for
+  shell changes. Use Tauri's updater with a signed manifest on GitHub Releases
+  (or R2). It checks at start and once a day.
+- **Installers:** NSIS `.exe` for Windows, `.dmg` for macOS with a universal
+  build (Intel and Apple Silicon).
+- **Signing:** Windows through Azure Trusted Signing (avoids SmartScreen),
+  macOS through an Apple Developer account with notarization. Unsigned builds
+  are only for testing.
+- **Icon:** the existing logo mark, exported for each platform with
+  `tauri icon`. The tray icon gets a small monochrome version with status
+  variants.
+- **CI:** GitHub Actions with `tauri-action`, run on a `desktop-v*` tag. It
+  never runs on web deploys.
+
+## Later: lighter when idle
+
+When the window is closed to the tray, unload the webview completely. Rust
+keeps the office connection (presence, walk-ups, status, unread) over the
+realtime WebSocket, with native notifications. Opening the window or starting
+a call loads the full UI again. This makes the app close to free when idle,
+which no browser tab can be.
+
+After that, small surfaces can become native if they're worth it: the tray
+menu, the mini window, status. **The main UI stays web.** The browser version
+has to exist anyway, and two UIs would double all the work.
+
+## Order
+
+1. **A one-week test on Windows and macOS:** the shell loading the app, a real
+   call, screen share (macOS WKWebView is the risk), the floor, noise
+   suppression, the window left in the background for an hour, and email
+   sign-in. If calls or screen share fail on macOS, stop and rethink.
+2. Google sign-in through the browser.
+3. Tray, start at login, notifications, the mute shortcut, single instance.
+4. `tinyfloor://` links and the "app or browser" choice on the web.
+5. Signing, updater, CI, the download page.
+6. Later: unload the webview when idle, then the mini window.

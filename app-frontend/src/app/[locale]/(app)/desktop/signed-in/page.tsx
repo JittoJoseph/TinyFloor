@@ -29,8 +29,11 @@ function DesktopSignedIn() {
     started.current = true;
     const kept = takeBrowserSignIn();
     if (!kept || !code) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setFailed(true);
+      // A second link for a sign-in that already finished: nothing to do if this window is signed in.
+      api.session().then(
+        ({ user }) => (user && !user.guest ? window.location.replace("/") : setFailed(true)),
+        () => setFailed(true),
+      );
       return;
     }
     api.signInFromBrowser(code, kept.secret).then(

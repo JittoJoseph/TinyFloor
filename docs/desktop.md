@@ -53,16 +53,23 @@ keeps you in your office.
 
 - **Email code** works inside the window as it is.
 - **Google won't sign in inside a webview** (Google blocks it as
-  `disallowed_useragent`). The app opens the system browser at app.tinyfloor.com
-  to sign in. The browser then hands back a short-lived one-time code through
-  `tinyfloor://auth?code=…`. The window loads an app route that trades the code
-  for the normal session cookie.
-- This needs a small API addition in worker-api: issue a one-time code to a
-  signed-in browser, and exchange it once, within about a minute.
-- **Check before building:** that the Google client accepts this flow. The
-  redirect stays on app.tinyfloor.com; only the hand-back uses the scheme.
-- **Test the Creem checkout** inside the window. If it doesn't work, open it
-  in the browser.
+  `disallowed_useragent`), so in the app the Google button opens the browser
+  (`web-shared/lib/desktop.ts`):
+  1. The window keeps a random secret in sessionStorage and opens
+     `/desktop/sign-in?challenge=<sha256 of it>` in the browser.
+  2. The browser signs in as usual, then asks worker-api for a one-time code
+     bound to the challenge (`POST /v1/auth/desktop/codes`, two minutes, one
+     use) and opens `tinyfloor://auth?code=…`.
+  3. The app loads `/desktop/signed-in?code=…`, which trades the code and the
+     secret for its own session (`POST /v1/auth/desktop/exchange`) and goes
+     back to where sign-in started.
+- A caught code is useless without the secret, which never leaves the window.
+- The page knows it's in the app by `window.tinyfloorDesktop`, which the shell
+  sets on app.tinyfloor.com only. One Tap and "connect Google" are off there.
+- Links to other sites and pop-ups open in the browser.
+- Not yet: Google Calendar's connect (a Google pop-up) doesn't work in the app.
+- **Test the Creem checkout** inside the window (it's an overlay iframe). The
+  billing portal opens in the browser.
 
 ## Updates, installer, icon
 
@@ -103,7 +110,9 @@ a real call between two people, an hour in the background, email sign-in, and
 all of it on macOS.
 
 Build needs Rust (MSVC) and the Visual Studio C++ Build Tools; run
-`cargo tauri dev` or `cargo build` in `desktop/src-tauri`.
+`cargo tauri dev` or `cargo build` in `desktop/src-tauri`. A debug build opens
+the preview with `TINYFLOOR_APP_URL=https://app-preview.tinyfloor.com`, and
+registers `tinyfloor://` for itself.
 
 ## Order
 
@@ -111,7 +120,7 @@ Build needs Rust (MSVC) and the Visual Studio C++ Build Tools; run
    call, screen share (macOS WKWebView is the risk), the floor, noise
    suppression, the window left in the background for an hour, and email
    sign-in. If calls or screen share fail on macOS, stop and rethink.
-2. Google sign-in through the browser.
+2. Google sign-in through the browser (built; see Sign-in).
 3. Tray, start at login, notifications, the mute shortcut, single instance.
 4. `tinyfloor://` links and the "app or browser" choice on the web.
 5. Signing, updater, CI, the download page.

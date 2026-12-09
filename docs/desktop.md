@@ -14,7 +14,11 @@ keeps you in your office.
 - **Tauri 2.** A small Rust shell around the system webview: WebView2 on
   Windows, WKWebView on macOS. No Electron.
 - **The window loads `https://app.tinyfloor.com`.** It is the same UI as the
-  browser and updates with every web deploy. The session cookie on
+  browser and updates with every web deploy: the window is only hidden, never
+  closed, so it reloads to any new web build at a quiet moment (no call,
+  nothing typed, no dialog; hidden or untouched for a minute), checking every
+  half hour (`lib/updates.ts`). Browsers reload only when the floor or the
+  room's messages change. The session cookie on
   `.tinyfloor.com` works as it does in a browser. Don't bundle the app files:
   the app is server-rendered through OpenNext, and the API would no longer get
   the cookie.
@@ -109,9 +113,24 @@ keeps you in your office.
   can't update any more: keep a backup.
 - **Installers:** NSIS `.exe` for Windows, `.dmg` for macOS with a universal
   build (Intel and Apple Silicon).
-- **Signing:** Windows through Azure Trusted Signing (avoids SmartScreen),
-  macOS through an Apple Developer account with notarization. Unsigned builds
-  are only for testing.
+- **Signing (free only):** Azure Artifact Signing takes individuals only in
+  the US and Canada, and paid certificates are out. The free routes:
+  - **Microsoft Store (MSIX):** the Store signs the package itself; the
+    individual account is free. Tauri doesn't make MSIX, so it's packed from
+    the built app (`makeappx`). The Store version updates through the Store
+    (our updater off) and starts at login through a startup task, not the
+    registry.
+  - **SignPath Foundation:** free signing for open-source projects (the repo
+    is AGPL), with a code signing policy page and a manual approval for each
+    release; the publisher shown is "SignPath Foundation". Their terms rule
+    out proprietary parts, so whether a paid service qualifies is theirs to
+    say.
+  - Until then the direct download is unsigned: Windows shows "Windows
+    protected your PC", and people choose More info, then Run anyway. Updates
+    through the app's updater don't ask again.
+  - MSI instead of the `.exe` changes nothing for trust, and Tauri's MSI
+    installs for all users, so every install and update would ask for admin
+    rights.
 - **Icon:** the existing logo mark, exported for each platform with
   `tauri icon`. The tray icon gets a small monochrome version with status
   variants.
@@ -123,6 +142,25 @@ keeps you in your office.
   see a half-uploaded release. A failed run leaves the draft, and the next
   run builds it again. Keep other releases out of this repo: the updater
   reads the latest one.
+
+## macOS
+
+- Built by CI (universal) but never run yet: no Mac to test on.
+- **Signing:** the only way past Gatekeeper's warning is the Apple Developer
+  Program ($99 a year), so the app is unsigned for now. People open it once
+  through System Settings, Privacy & Security, Open Anyway; the app's own
+  updates don't ask again. Homebrew's main cask list no longer takes apps
+  that fail Gatekeeper (from September 2026); a tap of our own still can.
+- **Works as on Windows:** the window, the tray (menu bar), start at login, one
+  copy, `tinyfloor://`, the updater.
+- **Mic and camera:** `Info.plist` says what they're for; without it macOS
+  refuses them.
+- **Notifications:** WKWebView doesn't show the page's notifications, so they
+  need a path from the page to the shell (one command the app's pages may
+  call), sent as macOS notifications.
+- **Screen share:** WKWebView's `getDisplayMedia` depends on the macOS version
+  and on how the shell answers WebKit's permission requests; it has to be
+  tried on a real Mac. Background throttling and calls need the same test.
 
 ## Later: lighter when idle
 

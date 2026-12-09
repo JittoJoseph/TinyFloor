@@ -5,11 +5,16 @@ import { callManager } from "@/lib/CallManager";
 import { decorateState } from "@/lib/decorate";
 import { ROOM_CONNECTION_EVENT } from "@/lib/RoomSocket";
 import { characterCreatorShown } from "@/components/character/creatorOpen";
+import { isDesktopApp } from "web-shared/lib/desktop";
 
 /** A deploy drops the room before the new app is up, which can take a while to build: asked again a few times after it's back. */
 const CHECK_AGAIN_MS = [2, 5, 10, 20].map((minutes) => minutes * 60_000);
 /** Shown and in use, the page waits until it's been left alone this long. */
 const IDLE_MS = 60_000;
+/** The desktop app also looks this often: its window is rarely looked at again, and an update to the UI alone drops nothing. */
+const DESKTOP_CHECK_MS = 30 * 60_000;
+/** This page's build (next.config.ts). */
+const BUILD = process.env.APP_BUILD;
 /** The page reloaded for this key already: a page that comes back as old as it was doesn't try again. */
 const RELOADED_FOR = "tf-reloaded-for";
 
@@ -23,6 +28,10 @@ const RELOADED_FOR = "tf-reloaded-for";
  * a minute. It asks only when the room comes back after a drop (a deploy that
  * matters redeploys the room too) and when the page is looked at again; every
  * other deploy leaves open pages alone.
+ *
+ * The desktop app goes further: its window is hidden to the tray, not closed,
+ * so it would keep an old UI for weeks. It reloads to any new build, at the
+ * same quiet moments, and also asks every half hour.
  */
 export function useAppUpdates() {
   useEffect(() => {
@@ -59,6 +68,7 @@ export function useAppUpdates() {
       again = CHECK_AGAIN_MS.map((ms) => setTimeout(() => void check(), ms));
     };
     const onVisibility = () => (document.visibilityState === "visible" ? void check() : reloadIfQuiet());
+    const desktop = isDesktopApp() ? setInterval(() => void check(), DESKTOP_CHECK_MS) : undefined;
     const onInput = () => (lastInput = Date.now());
     // Once there's a new app to go to, the quiet moment is looked for here; nothing is asked of the network.
     const tick = setInterval(reloadIfQuiet, 5_000);
@@ -68,6 +78,7 @@ export function useAppUpdates() {
     for (const type of ["pointerdown", "pointermove", "keydown", "wheel"]) window.addEventListener(type, onInput, { passive: true });
     return () => {
       clearInterval(tick);
+      clearInterval(desktop);
       again.forEach(clearTimeout);
       window.removeEventListener(ROOM_CONNECTION_EVENT, onConnection);
       document.removeEventListener("visibilitychange", onVisibility);
@@ -76,14 +87,19 @@ export function useAppUpdates() {
   }, []);
 }
 
-/** The deployed app's key, when it isn't this page's (and this page hasn't already reloaded for it); null otherwise. */
+/**
+ * The deployed app's key, when this page should go to it (and hasn't already reloaded for it); null otherwise.
+ * In the desktop app, a new build is enough.
+ */
 async function newer(ours: Promise<string | null>): Promise<string | null> {
   try {
     const [mine, response] = await Promise.all([ours, fetch("/compat.json", { cache: "no-store" })]);
     if (!mine || !response.ok) return null;
-    const { compat } = (await response.json()) as { compat?: unknown };
-    if (typeof compat !== "string" || compat === mine) return null;
-    return reloadedFor() === compat ? null : compat;
+    const { compat, build } = (await response.json()) as { compat?: unknown; build?: unknown };
+    let key: string | null = null;
+    if (typeof compat === "string" && compat !== mine) key = compat;
+    else if (isDesktopApp() && BUILD && typeof build === "string" && build !== BUILD) key = `build:${build}`;
+    return key && reloadedFor() !== key ? key : null;
   } catch {
     return null;
   }

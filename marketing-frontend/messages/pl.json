@@ -1483,33 +1483,15 @@
     "requirements": "Dla Windows 10 i 11",
     "requirementsVersion": "Wersja {version} · Windows 10 i 11",
     "macSoon": "Aplikacja na Maca jest w drodze. Do tego czasu biuro działa w przeglądarce.",
-    "notes": {
-      "title": "Wszystko z przeglądarki,",
-      "muted": "i kilka rzeczy, których ona nie potrafi.",
-      "startup": {
-        "title": "Otwiera się z komputerem",
-        "body": "Biuro czeka, gdy tylko zalogujesz się do Windows. Wyłączysz to w zasobniku w każdej chwili."
-      },
-      "tray": {
-        "title": "Zostaje w zasobniku",
-        "body": "Zamknięcie okna nie wyprowadza cię z biura. Zamknij aplikację z zasobnika, gdy skończysz dzień."
-      },
-      "notifications": {
-        "title": "Powiadomienia, które docierają",
-        "body": "Wiadomości i rozmowy pojawiają się jako powiadomienia Windows, nawet przy zamkniętym oknie."
-      },
-      "updates": {
-        "title": "Sama się aktualizuje",
-        "body": "Nowe wersje pobierają się w tle i instalują przy następnym uruchomieniu."
-      },
-      "account": {
-        "title": "To samo konto",
-        "body": "Zaloguj się przez Google lub kodem z e-maila, tak jak w przeglądarce."
-      },
-      "browser": {
-        "title": "To samo biuro",
-        "body": "Wszyscy widzą cię na piętrze, czy jesteś w aplikacji, czy w karcie przeglądarki."
-      }
+    "tray": {
+      "title": "Zamknij okno. Zostań w biurze.",
+      "body": "TinyFloor czeka w zasobniku i otwiera się po zalogowaniu do Windows, więc zespół znajdzie cię przez cały dzień. Zamknij go stamtąd, gdy skończysz pracę."
+    },
+    "alerts": {
+      "title": "Zespół cię złapie, nawet gdy jest zamknięty.",
+      "body": "Wiadomości i połączenia przychodzą jako powiadomienia Windows. Logujesz się przez Google lub kodem z e-maila, a nowe wersje instalują się same.",
+      "emma": "Masz chwilę? Wpadnij do sali spotkań",
+      "sam": "Wysłałem ci notatki z rana"
     },
     "platforms": {
       "title": "Otwórz je wszędzie.",

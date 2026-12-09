@@ -1483,33 +1483,15 @@
     "requirements": "For Windows 10 og 11",
     "requirementsVersion": "Versjon {version} · Windows 10 og 11",
     "macSoon": "Mac-appen er på vei. Til da fungerer kontoret i nettleseren.",
-    "notes": {
-      "title": "Alt fra nettleseren,",
-      "muted": "pluss noen ting den ikke kan.",
-      "startup": {
-        "title": "Åpner med datamaskinen",
-        "body": "Kontoret er der når du logger på Windows. Slå det av i systemstatusfeltet når du vil."
-      },
-      "tray": {
-        "title": "Blir i systemstatusfeltet",
-        "body": "Lukker du vinduet, er du fortsatt på kontoret. Avslutt fra systemstatusfeltet når dagen er over."
-      },
-      "notifications": {
-        "title": "Varsler som når frem",
-        "body": "Meldinger og samtaler vises som Windows-varsler, også når vinduet er lukket."
-      },
-      "updates": {
-        "title": "Holder seg oppdatert",
-        "body": "Nye versjoner lastes ned i bakgrunnen og installeres neste gang den starter."
-      },
-      "account": {
-        "title": "Samme konto",
-        "body": "Logg på med Google eller en kode på e-post, akkurat som på nettet."
-      },
-      "browser": {
-        "title": "Samme kontor",
-        "body": "Alle ser deg på etasjen, enten du er i appen eller i en nettleserfane."
-      }
+    "tray": {
+      "title": "Lukk vinduet. Bli på kontoret.",
+      "body": "TinyFloor venter i systemstatusfeltet og åpnes når du logger på Windows, så teamet ditt finner deg hele dagen. Avslutt det derfra når dagen er over."
+    },
+    "alerts": {
+      "title": "Teamet ditt når deg, selv når det er lukket.",
+      "body": "Meldinger og samtaler kommer som Windows-varsler. Du logger på med Google eller en kode på e-post, og nye versjoner installerer seg selv.",
+      "emma": "Har du et øyeblikk? Kom til møterommet",
+      "sam": "Sendte deg notatene fra i morges"
     },
     "platforms": {
       "title": "Åpne det hvor som helst.",

@@ -1483,33 +1483,15 @@
     "requirements": "Voor Windows 10 en 11",
     "requirementsVersion": "Versie {version} · Windows 10 en 11",
     "macSoon": "De Mac-app komt eraan. Tot die tijd werkt je kantoor in de browser.",
-    "notes": {
-      "title": "Alles uit de browser,",
-      "muted": "plus een paar dingen die hij niet kan.",
-      "startup": {
-        "title": "Opent met je computer",
-        "body": "Je kantoor staat klaar zodra je bij Windows inlogt. Zet het uit via het systeemvak wanneer je wilt."
-      },
-      "tray": {
-        "title": "Blijft in het systeemvak",
-        "body": "Sluit je het venster, dan blijf je in het kantoor. Sluit af via het systeemvak als je dag erop zit."
-      },
-      "notifications": {
-        "title": "Meldingen die je bereiken",
-        "body": "Berichten en gesprekken verschijnen als Windows-meldingen, ook met het venster dicht."
-      },
-      "updates": {
-        "title": "Houdt zichzelf bij",
-        "body": "Nieuwe versies downloaden op de achtergrond en installeren bij de volgende start."
-      },
-      "account": {
-        "title": "Hetzelfde account",
-        "body": "Log in met Google of een code per e-mail, net als op het web."
-      },
-      "browser": {
-        "title": "Hetzelfde kantoor",
-        "body": "Iedereen ziet je op de vloer, of je nu in de app zit of in een browsertabblad."
-      }
+    "tray": {
+      "title": "Sluit het venster. Blijf op kantoor.",
+      "body": "TinyFloor wacht in het systeemvak en opent als je je aanmeldt bij Windows, zodat je team je de hele dag vindt. Sluit het daar af als je dag erop zit."
+    },
+    "alerts": {
+      "title": "Je team bereikt je, ook als hij dicht is.",
+      "body": "Berichten en gesprekken komen binnen als Windows-meldingen. Je meldt je aan met Google of een code per e-mail, en nieuwe versies installeren zichzelf.",
+      "emma": "Heb je even? Kom naar de vergaderruimte",
+      "sam": "Ik heb je de notities van vanochtend gestuurd"
     },
     "platforms": {
       "title": "Open het overal.",

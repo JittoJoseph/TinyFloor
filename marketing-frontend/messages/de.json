@@ -1483,33 +1483,15 @@
     "requirements": "Für Windows 10 und 11",
     "requirementsVersion": "Version {version} · Windows 10 und 11",
     "macSoon": "Die Mac-App ist in Arbeit. Bis dahin läuft dein Büro im Browser.",
-    "notes": {
-      "title": "Alles aus dem Browser,",
-      "muted": "plus ein paar Dinge, die er nicht kann.",
-      "startup": {
-        "title": "Startet mit deinem Computer",
-        "body": "Dein Büro ist da, sobald du dich bei Windows anmeldest. Im Infobereich jederzeit abschaltbar."
-      },
-      "tray": {
-        "title": "Bleibt im Infobereich",
-        "body": "Wenn du das Fenster schließt, bleibst du im Büro. Beende die App im Infobereich, wenn dein Tag vorbei ist."
-      },
-      "notifications": {
-        "title": "Benachrichtigungen, die ankommen",
-        "body": "Nachrichten und Anrufe erscheinen als Windows-Benachrichtigungen, auch bei geschlossenem Fenster."
-      },
-      "updates": {
-        "title": "Hält sich selbst aktuell",
-        "body": "Neue Versionen laden im Hintergrund und werden beim nächsten Start installiert."
-      },
-      "account": {
-        "title": "Dasselbe Konto",
-        "body": "Melde dich mit Google oder einem Code per E-Mail an, genau wie im Web."
-      },
-      "browser": {
-        "title": "Dasselbe Büro",
-        "body": "Alle sehen dich auf der Fläche, egal ob du in der App oder in einem Browser-Tab bist."
-      }
+    "tray": {
+      "title": "Fenster zu. Im Büro bleiben.",
+      "body": "TinyFloor wartet im Infobereich und startet mit Windows, damit dein Team dich den ganzen Tag erreicht. Beenden kannst du es dort, wenn dein Tag vorbei ist."
+    },
+    "alerts": {
+      "title": "Dein Team erreicht dich, auch wenn es zu ist.",
+      "body": "Nachrichten und Anrufe kommen als Windows-Benachrichtigungen. Du meldest dich mit Google oder einem E-Mail-Code an, und neue Versionen installieren sich selbst.",
+      "emma": "Hast du kurz Zeit? Komm in den Besprechungsraum",
+      "sam": "Hab dir die Notizen von heute Morgen geschickt"
     },
     "platforms": {
       "title": "Überall öffnen.",

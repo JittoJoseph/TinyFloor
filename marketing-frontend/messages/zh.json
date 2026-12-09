@@ -1483,33 +1483,15 @@
     "requirements": "适用于 Windows 10 和 11",
     "requirementsVersion": "版本 {version} · Windows 10 和 11",
     "macSoon": "Mac 版正在准备中。在此之前，办公室可以在浏览器中使用。",
-    "notes": {
-      "title": "浏览器能做的都能做，",
-      "muted": "还多了几件浏览器做不到的事。",
-      "startup": {
-        "title": "随电脑启动",
-        "body": "登录 Windows，办公室就已经在了。随时可以在托盘里关掉。"
-      },
-      "tray": {
-        "title": "常驻托盘",
-        "body": "关掉窗口，你仍在办公室里。一天结束时从托盘退出。"
-      },
-      "notifications": {
-        "title": "提醒必达",
-        "body": "消息和通话以 Windows 通知的形式出现，窗口关着也一样。"
-      },
-      "updates": {
-        "title": "自动更新",
-        "body": "新版本在后台下载，下次启动时安装。"
-      },
-      "account": {
-        "title": "同一个账号",
-        "body": "用 Google 或邮箱验证码登录，和网页版一样。"
-      },
-      "browser": {
-        "title": "同一个办公室",
-        "body": "无论你在应用里还是浏览器标签页里，大家都在同一个位置看到你。"
-      }
+    "tray": {
+      "title": "关上窗口，人还在办公室。",
+      "body": "TinyFloor 留在任务栏托盘中，登录 Windows 时自动打开，团队整天都能找到你。一天结束时，从托盘退出即可。"
+    },
+    "alerts": {
+      "title": "即使关着，也能收到团队的消息。",
+      "body": "消息和通话以 Windows 通知的形式送达。用 Google 或邮箱验证码登录，新版本会自动安装。",
+      "emma": "有空吗？来会议室一下",
+      "sam": "早上的笔记发给你了"
     },
     "platforms": {
       "title": "随处打开。",

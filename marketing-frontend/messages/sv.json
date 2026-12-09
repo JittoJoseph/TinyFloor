@@ -1483,33 +1483,15 @@
     "requirements": "För Windows 10 och 11",
     "requirementsVersion": "Version {version} · Windows 10 och 11",
     "macSoon": "Mac-appen är på väg. Tills dess fungerar kontoret i webbläsaren.",
-    "notes": {
-      "title": "Allt från webbläsaren,",
-      "muted": "plus några saker den inte klarar.",
-      "startup": {
-        "title": "Öppnas med datorn",
-        "body": "Kontoret finns där när du loggar in i Windows. Stäng av det i meddelandefältet när du vill."
-      },
-      "tray": {
-        "title": "Ligger i meddelandefältet",
-        "body": "Stänger du fönstret är du kvar på kontoret. Avsluta i meddelandefältet när dagen är slut."
-      },
-      "notifications": {
-        "title": "Aviseringar som når fram",
-        "body": "Meddelanden och samtal visas som Windows-aviseringar, även när fönstret är stängt."
-      },
-      "updates": {
-        "title": "Håller sig uppdaterad",
-        "body": "Nya versioner laddas ner i bakgrunden och installeras nästa gång appen startar."
-      },
-      "account": {
-        "title": "Samma konto",
-        "body": "Logga in med Google eller en kod via e-post, precis som på webben."
-      },
-      "browser": {
-        "title": "Samma kontor",
-        "body": "Alla ser dig på våningen, oavsett om du är i appen eller i en flik i webbläsaren."
-      }
+    "tray": {
+      "title": "Stäng fönstret. Stanna på kontoret.",
+      "body": "TinyFloor väntar i aktivitetsfältet och öppnas när du loggar in i Windows, så att ditt team hittar dig hela dagen. Avsluta det där när dagen är slut."
+    },
+    "alerts": {
+      "title": "Ditt team når dig, även när det är stängt.",
+      "body": "Meddelanden och samtal kommer som Windows-aviseringar. Du loggar in med Google eller en kod via e-post, och nya versioner installerar sig själva.",
+      "emma": "Har du en minut? Kom till mötesrummet",
+      "sam": "Skickade anteckningarna från i morse"
     },
     "platforms": {
       "title": "Öppna det var som helst.",

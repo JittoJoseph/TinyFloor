@@ -22,6 +22,8 @@ export type ActionWords = {
   macSoon: string;
 };
 
+const LOOK = { lead: cn(INK, "shine"), other: STONE };
+
 export function DownloadActions({ words, className }: { words: ActionWords; className?: string }) {
   const platform = usePlatform();
   const release = useLatestRelease();
@@ -31,14 +33,14 @@ export function DownloadActions({ words, className }: { words: ActionWords; clas
     <a
       href={release?.windows ?? RELEASES_URL}
       onClick={() => track("desktop_download", { platform, version: release?.version ?? null })}
-      className={cn(windowsFirst ? INK : STONE, "shine")}
+      className={windowsFirst ? LOOK.lead : LOOK.other}
     >
       <Download className="size-[18px]" />
       {words.windows}
     </a>
   );
   const browser = (
-    <Link href="/home" data-cta="download" className={windowsFirst ? STONE : INK}>
+    <Link href="/home" data-cta="download" className={windowsFirst ? LOOK.other : LOOK.lead}>
       {words.browser}
     </Link>
   );
@@ -56,14 +58,14 @@ export function DownloadActions({ words, className }: { words: ActionWords; clas
   );
 }
 
-/** A platform card's download: the same installer, as a quiet button. */
-export function WindowsDownload({ label }: { label: string }) {
+/** A platform card's download: the same installer, as the card's white button. */
+export function WindowsDownload({ label, className }: { label: string; className?: string }) {
   const release = useLatestRelease();
   return (
     <a
       href={release?.windows ?? RELEASES_URL}
       onClick={() => track("desktop_download", { platform: "card", version: release?.version ?? null })}
-      className={STONE}
+      className={className ?? STONE}
     >
       <Download className="size-[18px]" />
       {label}

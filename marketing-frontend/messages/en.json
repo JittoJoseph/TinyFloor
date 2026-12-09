@@ -1483,33 +1483,15 @@
     "requirements": "For Windows 10 and 11",
     "requirementsVersion": "Version {version} · Windows 10 and 11",
     "macSoon": "The Mac app is on its way. Until then, your office works in the browser.",
-    "notes": {
-      "title": "Everything from the browser,",
-      "muted": "plus a few things it can't do.",
-      "startup": {
-        "title": "Opens with your computer",
-        "body": "Your office is there when you sign in to Windows. Turn it off from the tray any time."
-      },
-      "tray": {
-        "title": "Stays in the tray",
-        "body": "Closing the window keeps you in the office. Quit from the tray when your day is done."
-      },
-      "notifications": {
-        "title": "Notifications that reach you",
-        "body": "Messages and calls show up as Windows notifications, even with the window closed."
-      },
-      "updates": {
-        "title": "Keeps itself up to date",
-        "body": "New versions download in the background and install the next time it starts."
-      },
-      "account": {
-        "title": "The same account",
-        "body": "Sign in with Google or an email code, the same way you do on the web."
-      },
-      "browser": {
-        "title": "The same office",
-        "body": "Everyone sees you on the floor whether you're in the app or a browser tab."
-      }
+    "tray": {
+      "title": "Close the window. Stay in the office.",
+      "body": "TinyFloor waits in the tray and opens when you sign in to Windows, so your team can find you all day. Quit from the tray when your day is done."
+    },
+    "alerts": {
+      "title": "Hear from your team, even with it closed.",
+      "body": "Messages and calls come in as Windows notifications. You sign in with Google or an email code, and new versions install themselves.",
+      "emma": "Got a minute? Come to the meeting room",
+      "sam": "Sent you the notes from this morning"
     },
     "platforms": {
       "title": "Open it anywhere.",

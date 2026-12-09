@@ -1483,33 +1483,15 @@
     "requirements": "Windows 10 ja 11",
     "requirementsVersion": "Versio {version} · Windows 10 ja 11",
     "macSoon": "Mac-sovellus on tulossa. Siihen asti toimistosi toimii selaimessa.",
-    "notes": {
-      "title": "Kaikki mitä selain tekee,",
-      "muted": "ja muutama asia, joihin se ei pysty.",
-      "startup": {
-        "title": "Aukeaa koneen mukana",
-        "body": "Toimisto on valmiina, kun kirjaudut Windowsiin. Voit poistaa tämän käytöstä ilmaisinalueelta milloin vain."
-      },
-      "tray": {
-        "title": "Pysyy ilmaisinalueella",
-        "body": "Kun suljet ikkunan, pysyt toimistossa. Lopeta ilmaisinalueelta, kun päivä on ohi."
-      },
-      "notifications": {
-        "title": "Ilmoitukset, jotka tavoittavat",
-        "body": "Viestit ja puhelut näkyvät Windows-ilmoituksina, vaikka ikkuna olisi kiinni."
-      },
-      "updates": {
-        "title": "Pitää itsensä ajan tasalla",
-        "body": "Uudet versiot latautuvat taustalla ja asentuvat seuraavalla käynnistyksellä."
-      },
-      "account": {
-        "title": "Sama tili",
-        "body": "Kirjaudu Googlella tai sähköpostikoodilla, samoin kuin verkossa."
-      },
-      "browser": {
-        "title": "Sama toimisto",
-        "body": "Kaikki näkevät sinut kerroksessa, olitpa sovelluksessa tai selaimen välilehdellä."
-      }
+    "tray": {
+      "title": "Sulje ikkuna. Pysy toimistolla.",
+      "body": "TinyFloor odottaa ilmaisinalueella ja avautuu, kun kirjaudut Windowsiin, joten tiimisi löytää sinut koko päivän. Sulje se sieltä, kun päiväsi on ohi."
+    },
+    "alerts": {
+      "title": "Tiimisi tavoittaa sinut, vaikka se on kiinni.",
+      "body": "Viestit ja puhelut tulevat Windowsin ilmoituksina. Kirjaudut Googlella tai sähköpostikoodilla, ja uudet versiot asentuvat itsestään.",
+      "emma": "Onko hetki aikaa? Tule neuvotteluhuoneeseen",
+      "sam": "Lähetin sinulle aamun muistiinpanot"
     },
     "platforms": {
       "title": "Avaa missä vain.",

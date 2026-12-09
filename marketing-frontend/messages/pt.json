@@ -1483,33 +1483,15 @@
     "requirements": "Para Windows 10 e 11",
     "requirementsVersion": "Versão {version} · Windows 10 e 11",
     "macSoon": "O app para Mac está a caminho. Até lá, seu escritório funciona no navegador.",
-    "notes": {
-      "title": "Tudo do navegador,",
-      "muted": "e algumas coisas que ele não faz.",
-      "startup": {
-        "title": "Abre com o computador",
-        "body": "Seu escritório está lá assim que você entra no Windows. Desative pela bandeja quando quiser."
-      },
-      "tray": {
-        "title": "Fica na bandeja",
-        "body": "Fechar a janela mantém você no escritório. Saia pela bandeja quando o dia acabar."
-      },
-      "notifications": {
-        "title": "Notificações que chegam",
-        "body": "Mensagens e chamadas aparecem como notificações do Windows, mesmo com a janela fechada."
-      },
-      "updates": {
-        "title": "Se atualiza sozinho",
-        "body": "Novas versões baixam em segundo plano e são instaladas na próxima vez que ele abrir."
-      },
-      "account": {
-        "title": "A mesma conta",
-        "body": "Entre com o Google ou com um código por e-mail, como na web."
-      },
-      "browser": {
-        "title": "O mesmo escritório",
-        "body": "Todos veem você no andar, seja no app ou numa aba do navegador."
-      }
+    "tray": {
+      "title": "Feche a janela. Continue no escritório.",
+      "body": "O TinyFloor fica na bandeja e abre quando você entra no Windows, para sua equipe te encontrar o dia todo. Saia pela bandeja quando o dia acabar."
+    },
+    "alerts": {
+      "title": "Sua equipe te alcança, mesmo com ele fechado.",
+      "body": "Mensagens e chamadas chegam como notificações do Windows. Você entra com o Google ou um código por e-mail, e as novas versões se instalam sozinhas.",
+      "emma": "Tem um minuto? Vem para a sala de reunião",
+      "sam": "Te mandei as notas de hoje de manhã"
     },
     "platforms": {
       "title": "Abra em qualquer lugar.",

@@ -1483,33 +1483,15 @@
     "requirements": "Para Windows 10 y 11",
     "requirementsVersion": "Versión {version} · Windows 10 y 11",
     "macSoon": "La app para Mac está en camino. Mientras tanto, tu oficina funciona en el navegador.",
-    "notes": {
-      "title": "Todo lo del navegador,",
-      "muted": "y algunas cosas que él no puede hacer.",
-      "startup": {
-        "title": "Se abre con tu ordenador",
-        "body": "Tu oficina está ahí en cuanto inicias sesión en Windows. Desactívalo desde la bandeja cuando quieras."
-      },
-      "tray": {
-        "title": "Se queda en la bandeja",
-        "body": "Cerrar la ventana te mantiene en la oficina. Sal desde la bandeja cuando termines el día."
-      },
-      "notifications": {
-        "title": "Notificaciones que te llegan",
-        "body": "Los mensajes y las llamadas aparecen como notificaciones de Windows, aunque la ventana esté cerrada."
-      },
-      "updates": {
-        "title": "Se actualiza sola",
-        "body": "Las versiones nuevas se descargan en segundo plano y se instalan la próxima vez que se abre."
-      },
-      "account": {
-        "title": "La misma cuenta",
-        "body": "Inicia sesión con Google o con un código por correo, igual que en la web."
-      },
-      "browser": {
-        "title": "La misma oficina",
-        "body": "Todos te ven en la planta, estés en la app o en una pestaña del navegador."
-      }
+    "tray": {
+      "title": "Cierra la ventana. Sigue en la oficina.",
+      "body": "TinyFloor espera en la bandeja y se abre al iniciar sesión en Windows, así tu equipo te encuentra todo el día. Sal desde la bandeja cuando termine tu jornada."
+    },
+    "alerts": {
+      "title": "Tu equipo te llega, aunque esté cerrada.",
+      "body": "Los mensajes y las llamadas llegan como notificaciones de Windows. Inicias sesión con Google o un código por correo, y las nuevas versiones se instalan solas.",
+      "emma": "¿Tienes un minuto? Ven a la sala de reuniones",
+      "sam": "Te mandé las notas de esta mañana"
     },
     "platforms": {
       "title": "Ábrela donde quieras.",

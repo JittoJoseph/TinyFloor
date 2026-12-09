@@ -1483,33 +1483,15 @@
     "requirements": "Til Windows 10 og 11",
     "requirementsVersion": "Version {version} · Windows 10 og 11",
     "macSoon": "Mac-appen er på vej. Indtil da virker dit kontor i browseren.",
-    "notes": {
-      "title": "Alt fra browseren,",
-      "muted": "plus et par ting, den ikke kan.",
-      "startup": {
-        "title": "Åbner med computeren",
-        "body": "Dit kontor er klar, når du logger ind på Windows. Slå det fra i meddelelsesområdet når som helst."
-      },
-      "tray": {
-        "title": "Bliver i meddelelsesområdet",
-        "body": "Lukker du vinduet, er du stadig på kontoret. Afslut fra meddelelsesområdet, når dagen er slut."
-      },
-      "notifications": {
-        "title": "Notifikationer, der når frem",
-        "body": "Beskeder og opkald vises som Windows-notifikationer, også når vinduet er lukket."
-      },
-      "updates": {
-        "title": "Holder sig selv opdateret",
-        "body": "Nye versioner hentes i baggrunden og installeres, næste gang den starter."
-      },
-      "account": {
-        "title": "Den samme konto",
-        "body": "Log ind med Google eller en kode på e-mail, ligesom på nettet."
-      },
-      "browser": {
-        "title": "Det samme kontor",
-        "body": "Alle ser dig på etagen, uanset om du er i appen eller i en browserfane."
-      }
+    "tray": {
+      "title": "Luk vinduet. Bliv på kontoret.",
+      "body": "TinyFloor venter i proceslinjen og åbner, når du logger på Windows, så dit team kan finde dig hele dagen. Afslut det derfra, når din dag er slut."
+    },
+    "alerts": {
+      "title": "Dit team når dig, også når den er lukket.",
+      "body": "Beskeder og opkald kommer som Windows-notifikationer. Du logger ind med Google eller en kode på e-mail, og nye versioner installerer sig selv.",
+      "emma": "Har du et øjeblik? Kom ind i mødelokalet",
+      "sam": "Sendte dig noterne fra i morges"
     },
     "platforms": {
       "title": "Åbn det hvor som helst.",

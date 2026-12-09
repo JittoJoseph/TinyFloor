@@ -1483,33 +1483,15 @@
     "requirements": "Per Windows 10 e 11",
     "requirementsVersion": "Versione {version} · Windows 10 e 11",
     "macSoon": "L'app per Mac è in arrivo. Nel frattempo il tuo ufficio funziona nel browser.",
-    "notes": {
-      "title": "Tutto quello del browser,",
-      "muted": "più qualcosa che lui non sa fare.",
-      "startup": {
-        "title": "Si apre con il computer",
-        "body": "Il tuo ufficio è lì appena accedi a Windows. Puoi disattivarlo dall'area di notifica quando vuoi."
-      },
-      "tray": {
-        "title": "Resta nell'area di notifica",
-        "body": "Chiudere la finestra ti lascia in ufficio. Esci dall'area di notifica quando la giornata è finita."
-      },
-      "notifications": {
-        "title": "Notifiche che ti raggiungono",
-        "body": "Messaggi e chiamate arrivano come notifiche di Windows, anche a finestra chiusa."
-      },
-      "updates": {
-        "title": "Si aggiorna da sola",
-        "body": "Le nuove versioni si scaricano in background e si installano al successivo avvio."
-      },
-      "account": {
-        "title": "Lo stesso account",
-        "body": "Accedi con Google o con un codice via email, come sul web."
-      },
-      "browser": {
-        "title": "Lo stesso ufficio",
-        "body": "Tutti ti vedono sul piano, che tu sia nell'app o in una scheda del browser."
-      }
+    "tray": {
+      "title": "Chiudi la finestra. Resta in ufficio.",
+      "body": "TinyFloor aspetta nell'area di notifica e si apre quando accedi a Windows, così il tuo team ti trova tutto il giorno. Chiudilo da lì quando hai finito."
+    },
+    "alerts": {
+      "title": "Il tuo team ti raggiunge, anche a finestra chiusa.",
+      "body": "Messaggi e chiamate arrivano come notifiche di Windows. Accedi con Google o con un codice via email, e le nuove versioni si installano da sole.",
+      "emma": "Hai un minuto? Vieni nella sala riunioni",
+      "sam": "Ti ho mandato gli appunti di stamattina"
     },
     "platforms": {
       "title": "Aprilo ovunque.",

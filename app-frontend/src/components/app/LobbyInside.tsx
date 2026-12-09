@@ -4,7 +4,7 @@ import { RailIcons } from "@/components/app/railIcons";
 import { useEffect, useMemo, useState } from "react";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { Hash, ImagePlus, LogOut, MessagesSquare, Mic, MonitorDown, Plus, Users } from "web-shared/components/ui/icons";
+import { DoorOpen, Hash, ImagePlus, MessagesSquare, Mic, MonitorDown, Plus, Users } from "web-shared/components/ui/icons";
 import { install, useCanInstall } from "@/lib/install";
 import { useRouter } from "@/lib/i18n/navigation";
 import { api, type RoomTicket, type SessionUser } from "web-shared/lib/api";
@@ -248,7 +248,7 @@ function LobbyMark() {
         </MenuItem>
       )}
       <MenuSeparator />
-      <MenuItem icon={<LogOut className="rtl:rotate-180" />} onSelect={() => goTo(router, home)}>
+      <MenuItem icon={<DoorOpen className="rtl:-scale-x-100" />} onSelect={() => goTo(router, home)}>
         {ts("leaveLobby")}
       </MenuItem>
     </Menu>

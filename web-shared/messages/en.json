@@ -270,6 +270,7 @@
       "facts": "Facts",
       "help": "Help",
       "changelog": "Changelog",
+      "download": "Download",
       "status": "Status",
       "contact": "Contact",
       "privacy": "Privacy",
@@ -280,5 +281,12 @@
   "legal": {
     "englishOnly": "This page is in English.",
     "agree": "By continuing, you agree to the <terms>Terms</terms> and the <privacy>Privacy Policy</privacy>."
+  },
+  "titleBar": {
+    "minimise": "Minimise",
+    "maximise": "Maximise",
+    "restore": "Restore",
+    "close": "Close",
+    "update": "Restart to update"
   }
 }

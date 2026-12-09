@@ -270,6 +270,7 @@
       "facts": "Feiten",
       "help": "Hulp",
       "changelog": "Wat is er nieuw",
+      "download": "Downloaden",
       "status": "Status",
       "contact": "Contact",
       "privacy": "Privacy",
@@ -280,5 +281,12 @@
   "legal": {
     "englishOnly": "Deze pagina is in het Engels.",
     "agree": "Door verder te gaan, ga je akkoord met de <terms>Voorwaarden</terms> en het <privacy>Privacybeleid</privacy>."
+  },
+  "titleBar": {
+    "minimise": "Minimaliseren",
+    "maximise": "Maximaliseren",
+    "restore": "Herstellen",
+    "close": "Sluiten",
+    "update": "Opnieuw starten om bij te werken"
   }
 }

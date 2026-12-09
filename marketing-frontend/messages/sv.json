@@ -1469,5 +1469,88 @@
       "title": "Guider för <em>distansteam.</em>",
       "body": "Praktiska, korta och skrivna av folk som själva jobbar på distans. Ta det som hjälper och hoppa över resten."
     }
+  },
+  "downloadPage": {
+    "meta": {
+      "title": "Ladda ner TinyFloor för Windows",
+      "description": "Hämta TinyFloor-appen för Windows. Ditt virtuella kontor öppnas med datorn, ligger kvar i meddelandefältet och säger till när någon pratar med dig."
+    },
+    "title": "Ditt kontor,",
+    "muted": "på skrivbordet.",
+    "body": "TinyFloor-appen öppnas när din dag börjar och ligger kvar i meddelandefältet, så att teamet når dig även när fönstret är stängt.",
+    "windows": "Ladda ner för Windows",
+    "browser": "Öppna i webbläsaren",
+    "requirements": "För Windows 10 och 11",
+    "requirementsVersion": "Version {version} · Windows 10 och 11",
+    "macSoon": "Mac-appen är på väg. Tills dess fungerar kontoret i webbläsaren.",
+    "tray": {
+      "title": "Stäng fönstret. Stanna på kontoret.",
+      "body": "TinyFloor väntar i aktivitetsfältet och öppnas när du loggar in i Windows, så att ditt team hittar dig hela dagen. Avsluta det där när dagen är slut."
+    },
+    "alerts": {
+      "title": "Ditt team når dig, även när det är stängt.",
+      "body": "Meddelanden och samtal kommer som Windows-aviseringar. Du loggar in med Google eller en kod via e-post, och nya versioner installerar sig själva.",
+      "emma": "Har du en minut? Kom till mötesrummet",
+      "sam": "Skickade anteckningarna från i morse"
+    },
+    "platforms": {
+      "title": "Öppna det var som helst.",
+      "muted": "Det är samma kontor.",
+      "download": "Ladda ner",
+      "soon": "Kommer senare",
+      "open": "Öppna TinyFloor",
+      "windows": {
+        "name": "Windows",
+        "line": "Windows 10 och 11, på 64-bitarsdatorer."
+      },
+      "mac": {
+        "name": "Mac",
+        "line": "För Mac med Apple silicon eller Intel."
+      },
+      "browser": {
+        "name": "Webbläsare",
+        "line": "Chrome, Edge, Firefox eller Safari, på vilken dator som helst."
+      }
+    },
+    "faqTitle": "Frågor om appen",
+    "signing": {
+      "title": "Policy för kodsignering",
+      "signpath": "Kostnadsfri kodsignering från <io>SignPath.io</io>, certifikat från <foundation>SignPath Foundation</foundation>.",
+      "build": "Varje version av Windows-appen byggs av <actions>GitHub Actions</actions> från TinyFloors <repo>öppna källkod</repo>. Inget läggs till i ett installationsprogram för hand.",
+      "team": "<person>Jitto Joseph</person> förvaltar TinyFloor: skriver och granskar varje ändring och godkänner varje version innan den publiceras.",
+      "privacy": "Appen ansluter till TinyFloor för att driva ditt kontor. Den skickar också användningsdata, som du kan stänga av när du installerar den. Vad som samlas in och varför står i <privacy>integritetspolicyn</privacy>."
+    }
+  },
+  "downloadFaq": {
+    "items": [
+      {
+        "q": "Är skrivbordsappen gratis?",
+        "a": "Ja. Appen kostar inget, oavsett abonnemang. Kontoret fungerar som på webben, med funktionerna i dess abonnemang."
+      },
+      {
+        "q": "Finns det en Mac-app?",
+        "a": "Inte än, den är på väg. Tills dess fungerar TinyFloor på Mac i Chrome, Edge, Firefox eller Safari."
+      },
+      {
+        "q": "Varför varnar Windows innan installationen?",
+        "a": "Windows varnar för nya appar som inte många har installerat än. Välj ”Mer information” och sedan ”Kör ändå”. Varje installationsprogram byggs från TinyFloors öppna kod på GitHub, där du kan se varje version."
+      },
+      {
+        "q": "Hur stoppar jag att den öppnas när datorn startar?",
+        "a": "Högerklicka på TinyFloor i meddelandefältet och avmarkera ”Start at login”. Markera igen för att slå på det."
+      },
+      {
+        "q": "Hur uppdaterar jag appen?",
+        "a": "Det behöver du inte. Den letar själv efter nya versioner, laddar ner dem i bakgrunden och installerar dem nästa gång den startar. Du kan också välja ”Check for updates” i meddelandefältet."
+      },
+      {
+        "q": "Kan jag använda appen och en webbläsarflik samtidigt?",
+        "a": "Ja. Du kan byta när du vill, och teamet ser dig på ett ställe på våningen."
+      },
+      {
+        "q": "Hur avinstallerar jag den?",
+        "a": "Öppna Inställningar, sedan Appar, leta upp TinyFloor i listan och välj Avinstallera."
+      }
+    ]
   }
 }

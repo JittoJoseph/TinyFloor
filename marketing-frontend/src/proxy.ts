@@ -25,7 +25,7 @@ const PAGES = [
   `blog(/(${POSTS.map((post) => post.slug).join("|")}))?`,
   // The changelog, its older pages (/changelog/page/2 on) and each change with a page of its own.
   `changelog(/(${CHANGELOG_PAGES().map((entry) => entry.slug).join("|")}|page/[0-9]+))?`,
-  "about|pricing|features|compare|use-cases|teams|people|privacy|terms|refunds|rooms|og-render|how-it-works|facts",
+  "about|pricing|download|features|compare|use-cases|teams|people|privacy|terms|refunds|rooms|og-render|how-it-works|facts",
   // The help center and its questions (lib/help).
   `help(/(${HELP_PAGES.map((page) => page.slug).join("|")}))?`,
   // The free tools and their index (lib/tools/catalog).

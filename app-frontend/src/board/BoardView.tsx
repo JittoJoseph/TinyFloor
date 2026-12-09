@@ -153,7 +153,7 @@ export default function BoardView({ doc, aside }: { doc: BoardDoc; aside?: React
   }, [present, safeToRemove, reduce]);
 
   return (
-    <div className="fixed inset-0 z-[70] flex flex-col gap-2 p-2 sm:flex-row md:start-[72px] md:ps-0" role="dialog" aria-label={t(`title.${kindOf(doc)}`)}>
+    <div className="fixed inset-x-0 bottom-0 top-(--titlebar) z-[70] flex flex-col gap-2 p-2 sm:flex-row md:start-[72px] md:ps-0" role="dialog" aria-label={t(`title.${kindOf(doc)}`)}>
       {/* The theme's own frame round it, solid: the board and what's beside it stand on it, not on the floor showing
           through. From a tablet up the app's rail stays beside it, as round any other page, and the board sits where
           the page does. */}

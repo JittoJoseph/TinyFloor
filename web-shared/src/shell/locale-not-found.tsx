@@ -12,7 +12,7 @@ export default async function LocaleNotFound() {
   const t = await getTranslations("notFound");
 
   return (
-    <main className="flex min-h-dvh w-full items-center justify-center bg-background px-4 py-10">
+    <main className="flex min-h-(--app-height) w-full items-center justify-center bg-background px-4 py-10">
       <SiteTheme />
       <div className="w-full max-w-[27rem] rounded-[1.75rem] border border-border bg-card p-3 shadow-float">
         {/* Someone alone in the empty private office, wondering where everyone went. */}

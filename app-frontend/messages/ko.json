@@ -1193,5 +1193,18 @@
     "invite": "팀 초대하기",
     "calendar": "회의 일정을 층에 표시하기",
     "notNow": "나중에"
+  },
+  "desktop": {
+    "openTitle": "TinyFloor 열기",
+    "openSubtitle": "{name}(으)로 로그인했습니다. 브라우저가 앱을 열지 물어봅니다.",
+    "openButton": "TinyFloor 열기",
+    "openedSubtitle": "로그인했습니다. 이 탭을 닫고 앱으로 돌아가세요.",
+    "otherAccount": "본인이 아닌가요? 다른 계정 사용",
+    "badLinkTitle": "앱에서 시작하세요",
+    "badLinkSubtitle": "이 페이지는 TinyFloor 데스크톱 앱에 로그인하는 페이지입니다. 앱의 로그인 화면에서 열어 주세요.",
+    "signingIn": "로그인하는 중…",
+    "failedTitle": "로그인이 완료되지 않았습니다",
+    "failedSubtitle": "브라우저에서 온 링크가 만료되었거나 이미 사용되었습니다. 로그인 화면에서 다시 시도하세요.",
+    "backToSignIn": "로그인으로 돌아가기"
   }
 }

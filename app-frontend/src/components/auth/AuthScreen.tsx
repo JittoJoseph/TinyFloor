@@ -38,7 +38,7 @@ export function AuthScreen({ initialMode, redirect }: { initialMode: AuthMode; r
   const tCreate = useTranslations("create");
   const tPrompt = useTranslations("lobby.officePrompt");
   const router = useRouter();
-  const { user, isLoading, hasAccount, signInWithCode, signInWithGoogle } = useAuth();
+  const { isLoading, hasAccount, signInWithCode, signInWithGoogle } = useAuth();
   const ids = useId();
 
   const [mode, setMode] = useState<AuthMode>(initialMode);
@@ -302,7 +302,8 @@ export function AuthScreen({ initialMode, redirect }: { initialMode: AuthMode; r
                 {signingUp ? t("signInInstead") : t("createOne")}
               </button>
             </p>
-            {!user && (
+            {/* Anyone without an account, a guest back from the demo office too (the app opens here every time). */}
+            {!hasAccount && (
               <Link href="/lobby" className="block text-muted-foreground underline-offset-2 transition-colors hover:text-foreground hover:underline">
                 {t("continueGuest")}
               </Link>

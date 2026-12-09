@@ -278,7 +278,7 @@ export function SelectContent({ className, children }: SelectContentProps) {
         transformOrigin: placement === "bottom" ? "top" : "bottom",
       }}
       className={cn(
-        "fixed z-[10000] max-h-[min(20rem,calc(100dvh-2rem))] overflow-y-auto overscroll-contain rounded-xl border border-border bg-popover p-1 shadow-[0_12px_32px_-12px_rgb(0_0_0/0.35)]",
+        "fixed z-[10000] max-h-[min(20rem,calc(var(--app-height)-2rem))] overflow-y-auto overscroll-contain rounded-xl border border-border bg-popover p-1 shadow-[0_12px_32px_-12px_rgb(0_0_0/0.35)]",
         "transition-[opacity,transform,visibility] duration-150 ease-out motion-reduce:transition-none",
         ctx.open && layout ? "visible translate-y-0 scale-100 opacity-100" : "invisible pointer-events-none scale-[0.98] opacity-0",
         !(ctx.open && layout) && (placement === "bottom" ? "-translate-y-1" : "translate-y-1"),

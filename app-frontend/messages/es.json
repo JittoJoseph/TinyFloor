@@ -1193,5 +1193,18 @@
     "invite": "Invita a tu equipo",
     "calendar": "Muestra tus reuniones en la planta",
     "notNow": "Ahora no"
+  },
+  "desktop": {
+    "openTitle": "Abrir TinyFloor",
+    "openSubtitle": "Sesión iniciada como {name}. Tu navegador te pedirá permiso para abrir la app.",
+    "openButton": "Abrir TinyFloor",
+    "openedSubtitle": "Ya has iniciado sesión. Puedes cerrar esta pestaña y volver a la app.",
+    "otherAccount": "¿No eres tú? Usa otra cuenta",
+    "badLinkTitle": "Empieza desde la app",
+    "badLinkSubtitle": "Esta página inicia sesión en la app de escritorio de TinyFloor. Ábrela desde la página de inicio de sesión de la app.",
+    "signingIn": "Iniciando sesión…",
+    "failedTitle": "El inicio de sesión no terminó",
+    "failedSubtitle": "El enlace de tu navegador caducó o ya se usó. Vuelve a intentarlo desde la página de inicio de sesión.",
+    "backToSignIn": "Volver a iniciar sesión"
   }
 }

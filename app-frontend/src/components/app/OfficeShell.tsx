@@ -211,7 +211,7 @@ function Office({ officeId, children }: { officeId: string; children: React.Reac
 
   if (gone) {
     return (
-      <div className="flex min-h-dvh items-center justify-center bg-background p-6">
+      <div className="flex min-h-(--app-height) items-center justify-center bg-background p-6">
         <div className="max-w-sm text-center">
           <h1 className="mb-2 text-xl font-semibold tracking-tight text-foreground">{t("goneTitle")}</h1>
           <p className="mb-6 text-[14px] text-muted-foreground">{t("gone")}</p>

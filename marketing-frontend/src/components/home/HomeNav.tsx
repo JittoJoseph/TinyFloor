@@ -7,6 +7,7 @@ import {
   ChevronDown,
   Coffee,
   CreditCard,
+  MonitorDown,
   DoorOpen,
   Eye,
   FileText,
@@ -153,6 +154,7 @@ export async function HomeNav({ fade = true }: { fade?: boolean }) {
               <MenuLink href="/lobby" icon={<DoorOpen className="rtl:-scale-x-100" />} label={t("nav.lobbyTitle")} />
               <MenuLink href="/home?mode=signup" icon={<UserPlus />} label={t("nav.start")} />
               <MenuLink href="/pricing" icon={<CreditCard />} label={t("nav.pricing")} />
+              <MenuLink href="/download" icon={<MonitorDown />} label={t("footer.download")} />
               <MenuLink href="/#faq" icon={<HelpCircle />} label={t("nav.faq")} />
               <MenuLink href="/changelog" icon={<NewReleases />} label={t("footer.changelog")} />
               <MenuLink href="/auth" icon={<KeyRound />} label={t("nav.signIn")} />

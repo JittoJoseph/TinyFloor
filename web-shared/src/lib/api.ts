@@ -480,6 +480,10 @@ export const api = {
   /** Signs in with the one-time code from Google's popup, making an account the first time. */
   /** Google's popup code (the button), or One Tap's signed ID token. */
   signInWithGoogle: (from: { code: string } | { credential: string }) => post<{ user: SessionUser; created: boolean }>("/auth/google", from),
+  /** A browser signed in makes a one-time code for the desktop app that sent the challenge (lib/desktop.ts). */
+  desktopCode: (challenge: string) => post<{ code: string }>("/auth/desktop/codes", { challenge }),
+  /** The desktop app trades that code and its secret for a session. */
+  signInFromBrowser: (code: string, verifier: string) => post<{ user: SessionUser }>("/auth/desktop/exchange", { code, verifier }),
   continueAsGuest: (body: { name: string; character: string; turnstileToken: string }) =>
     post<{ user: SessionUser; lobby?: RoomTicket }>("/auth/guest", body),
   signOut: () => post<{ ok: true }>("/auth/logout"),

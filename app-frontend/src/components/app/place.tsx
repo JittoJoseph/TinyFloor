@@ -1,8 +1,9 @@
 "use client";
 
-import { createContext, useContext } from "react";
+import { createContext, useContext, type ReactNode } from "react";
 import { useRouter } from "@/lib/i18n/navigation";
 import { walkToPerson } from "@/lib/floor";
+import { useWindowPlace } from "web-shared/lib/window-title";
 
 /**
  * Where you are: an office, or the public lobby. Chat, People and Settings are
@@ -50,7 +51,11 @@ export interface Place {
 
 const Context = createContext<Place | null>(null);
 
-export const PlaceProvider = Context.Provider;
+/** The place for everything inside it; its name also goes in the desktop app's title bar. */
+export function PlaceProvider({ value, children }: { value: Place; children?: ReactNode }) {
+  useWindowPlace(value.name);
+  return <Context.Provider value={value}>{children}</Context.Provider>;
+}
 
 /** The place, where there may be none (a page outside an office or the lobby). */
 export function usePlaceIfAny(): Place | null {

@@ -1193,5 +1193,18 @@
     "invite": "Bjud in ditt team",
     "calendar": "Visa dina möten på våningen",
     "notNow": "Inte nu"
+  },
+  "desktop": {
+    "openTitle": "Öppna TinyFloor",
+    "openSubtitle": "Inloggad som {name}. Webbläsaren frågar om den får öppna appen.",
+    "openButton": "Öppna TinyFloor",
+    "openedSubtitle": "Du är inloggad. Du kan stänga den här fliken och gå tillbaka till appen.",
+    "otherAccount": "Inte du? Använd ett annat konto",
+    "badLinkTitle": "Börja i appen",
+    "badLinkSubtitle": "Den här sidan loggar in dig i TinyFloors skrivbordsapp. Öppna den från appens inloggningssida.",
+    "signingIn": "Loggar in…",
+    "failedTitle": "Inloggningen blev inte klar",
+    "failedSubtitle": "Länken från webbläsaren har gått ut eller redan använts. Försök igen från inloggningssidan.",
+    "backToSignIn": "Tillbaka till inloggningen"
   }
 }

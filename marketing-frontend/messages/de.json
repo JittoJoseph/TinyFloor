@@ -1469,5 +1469,88 @@
       "title": "Ratgeber für <em>Remote-Teams.</em>",
       "body": "Praktisch, kurz und von Leuten geschrieben, die selbst remote arbeiten. Nimm, was hilft, und lass den Rest."
     }
+  },
+  "downloadPage": {
+    "meta": {
+      "title": "TinyFloor für Windows herunterladen",
+      "description": "Hol dir die TinyFloor-App für Windows. Dein virtuelles Büro startet mit dem Computer, bleibt im Infobereich und meldet sich, wenn dich jemand anspricht."
+    },
+    "title": "Dein Büro,",
+    "muted": "auf deinem Desktop.",
+    "body": "Die TinyFloor-App öffnet sich, wenn dein Tag beginnt, und bleibt im Infobereich. So erreicht dich dein Team auch bei geschlossenem Fenster.",
+    "windows": "Für Windows herunterladen",
+    "browser": "Im Browser öffnen",
+    "requirements": "Für Windows 10 und 11",
+    "requirementsVersion": "Version {version} · Windows 10 und 11",
+    "macSoon": "Die Mac-App ist in Arbeit. Bis dahin läuft dein Büro im Browser.",
+    "tray": {
+      "title": "Fenster zu. Im Büro bleiben.",
+      "body": "TinyFloor wartet im Infobereich und startet mit Windows, damit dein Team dich den ganzen Tag erreicht. Beenden kannst du es dort, wenn dein Tag vorbei ist."
+    },
+    "alerts": {
+      "title": "Dein Team erreicht dich, auch wenn es zu ist.",
+      "body": "Nachrichten und Anrufe kommen als Windows-Benachrichtigungen. Du meldest dich mit Google oder einem E-Mail-Code an, und neue Versionen installieren sich selbst.",
+      "emma": "Hast du kurz Zeit? Komm in den Besprechungsraum",
+      "sam": "Hab dir die Notizen von heute Morgen geschickt"
+    },
+    "platforms": {
+      "title": "Überall öffnen.",
+      "muted": "Es ist dasselbe Büro.",
+      "download": "Herunterladen",
+      "soon": "Kommt später",
+      "open": "TinyFloor öffnen",
+      "windows": {
+        "name": "Windows",
+        "line": "Windows 10 und 11, auf 64-Bit-Computern."
+      },
+      "mac": {
+        "name": "Mac",
+        "line": "Für Macs mit Apple Silicon oder Intel."
+      },
+      "browser": {
+        "name": "Browser",
+        "line": "Chrome, Edge, Firefox oder Safari, auf jedem Computer."
+      }
+    },
+    "faqTitle": "Fragen zur App",
+    "signing": {
+      "title": "Richtlinie zur Codesignierung",
+      "signpath": "Kostenlose Codesignierung durch <io>SignPath.io</io>, Zertifikat von der <foundation>SignPath Foundation</foundation>.",
+      "build": "Jede Version der Windows-App wird von <actions>GitHub Actions</actions> aus dem <repo>öffentlichen Quellcode</repo> von TinyFloor gebaut. Nichts wird von Hand zu einem Installer hinzugefügt.",
+      "team": "<person>Jitto Joseph</person> betreut TinyFloor: schreibt und prüft jede Änderung und gibt jede Version frei, bevor sie veröffentlicht wird.",
+      "privacy": "Die App verbindet sich mit TinyFloor, um dein Büro zu betreiben. Außerdem sendet sie Nutzungsdaten, die du bei der Installation abschalten kannst. Was erfasst wird und warum, steht in der <privacy>Datenschutzerklärung</privacy>."
+    }
+  },
+  "downloadFaq": {
+    "items": [
+      {
+        "q": "Ist die Desktop-App kostenlos?",
+        "a": "Ja. Die App kostet in keinem Tarif etwas. Dein Büro funktioniert darin genauso wie im Web, mit den Funktionen seines Tarifs."
+      },
+      {
+        "q": "Gibt es eine Mac-App?",
+        "a": "Noch nicht, sie ist in Arbeit. Bis dahin läuft TinyFloor auf dem Mac in Chrome, Edge, Firefox oder Safari."
+      },
+      {
+        "q": "Warum warnt Windows vor der Installation?",
+        "a": "Windows warnt bei neuen Apps, die noch nicht viele Leute installiert haben. Wähle „Weitere Informationen“ und dann „Trotzdem ausführen“. Jeder Installer wird aus dem öffentlichen Code von TinyFloor auf GitHub gebaut, wo du jede Version sehen kannst."
+      },
+      {
+        "q": "Wie verhindere ich, dass sie beim Start des Computers öffnet?",
+        "a": "Klicke mit der rechten Maustaste auf TinyFloor im Infobereich und entferne den Haken bei „Start at login“. Setze ihn wieder, um es einzuschalten."
+      },
+      {
+        "q": "Wie aktualisiere ich die App?",
+        "a": "Gar nicht. Sie sucht selbst nach neuen Versionen, lädt sie im Hintergrund und installiert sie beim nächsten Start. Du kannst auch im Infobereich „Check for updates“ wählen."
+      },
+      {
+        "q": "Kann ich die App und einen Browser-Tab gleichzeitig nutzen?",
+        "a": "Ja. Du kannst jederzeit wechseln, und dein Team sieht dich an einer Stelle auf der Fläche."
+      },
+      {
+        "q": "Wie deinstalliere ich sie?",
+        "a": "Öffne Einstellungen, dann Apps, suche TinyFloor in der Liste und wähle Deinstallieren."
+      }
+    ]
   }
 }

@@ -145,11 +145,11 @@ export function Modal({
                 transition={{ duration: 0.16 }}
                 {...gate}
                 onClick={() => dismissible && onClose()}
-                className="fixed inset-0 z-[100] bg-black/40 dark:bg-black/60"
+                className="fixed inset-x-0 bottom-0 top-(--titlebar) z-[100] bg-black/40 dark:bg-black/60"
               />
               <div
                 inert={!isPresent}
-                className="pointer-events-none fixed inset-0 z-[100] flex items-end justify-center sm:items-center sm:p-6"
+                className="pointer-events-none fixed inset-x-0 bottom-0 top-(--titlebar) z-[100] flex items-end justify-center sm:items-center sm:p-6"
               >
                 <motion.div
                   ref={panel}
@@ -173,7 +173,7 @@ export function Modal({
                     : {})}
                   className={cn(
                     "pointer-events-auto relative max-h-[92dvh] w-full overflow-y-auto overscroll-contain border border-border bg-card shadow-[0_24px_64px_-24px_rgb(0_0_0/0.45)] outline-none",
-                    "rounded-t-[26px] pb-[env(safe-area-inset-bottom)] sm:max-h-[calc(100dvh-3rem)] sm:max-w-[28rem] sm:rounded-[26px] sm:pb-0",
+                    "rounded-t-[26px] pb-[env(safe-area-inset-bottom)] sm:max-h-[calc(var(--app-height)-3rem)] sm:max-w-[28rem] sm:rounded-[26px] sm:pb-0",
                     className,
                   )}
                 >

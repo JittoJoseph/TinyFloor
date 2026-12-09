@@ -1193,5 +1193,18 @@
     "invite": "Invitez votre équipe",
     "calendar": "Affichez vos réunions sur l’étage",
     "notNow": "Pas maintenant"
+  },
+  "desktop": {
+    "openTitle": "Ouvrir TinyFloor",
+    "openSubtitle": "Connecté en tant que {name}. Votre navigateur va demander l'autorisation d'ouvrir l'application.",
+    "openButton": "Ouvrir TinyFloor",
+    "openedSubtitle": "Vous êtes connecté. Vous pouvez fermer cet onglet et revenir à l'application.",
+    "otherAccount": "Ce n'est pas vous ? Utiliser un autre compte",
+    "badLinkTitle": "Commencez depuis l'application",
+    "badLinkSubtitle": "Cette page vous connecte à l'application de bureau TinyFloor. Ouvrez-la depuis la page de connexion de l'application.",
+    "signingIn": "Connexion en cours…",
+    "failedTitle": "La connexion n'a pas abouti",
+    "failedSubtitle": "Le lien de votre navigateur a expiré ou a déjà été utilisé. Réessayez depuis la page de connexion.",
+    "backToSignIn": "Retour à la connexion"
   }
 }

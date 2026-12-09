@@ -1193,5 +1193,18 @@
     "invite": "Invita il tuo team",
     "calendar": "Mostra le tue riunioni sul piano",
     "notNow": "Non ora"
+  },
+  "desktop": {
+    "openTitle": "Apri TinyFloor",
+    "openSubtitle": "Accesso effettuato come {name}. Il browser ti chiederà di aprire l'app.",
+    "openButton": "Apri TinyFloor",
+    "openedSubtitle": "Hai effettuato l'accesso. Puoi chiudere questa scheda e tornare all'app.",
+    "otherAccount": "Non sei tu? Usa un altro account",
+    "badLinkTitle": "Inizia dall'app",
+    "badLinkSubtitle": "Questa pagina ti fa accedere all'app desktop di TinyFloor. Aprila dalla pagina di accesso dell'app.",
+    "signingIn": "Accesso in corso…",
+    "failedTitle": "L'accesso non è stato completato",
+    "failedSubtitle": "Il link del browser è scaduto o è già stato usato. Riprova dalla pagina di accesso.",
+    "backToSignIn": "Torna all'accesso"
   }
 }

@@ -35,7 +35,7 @@ export const loadCharacterCreator = () =>
 export const loadedCharacterCreator = () => loaded;
 
 /** The creator's height, its own and the frame's while it draws, so the dialog never opens at a sliver. */
-export const CREATOR_HEIGHT = "h-[min(88dvh,46rem)] sm:h-[min(40rem,calc(100dvh-3rem))]";
+export const CREATOR_HEIGHT = "h-[min(88dvh,46rem)] sm:h-[min(40rem,calc(var(--app-height)-3rem))]";
 
 /** Starts loading the creator and its characters, for a creator about to open: it then opens without waiting on them. */
 export const warmCharacterCreator = () => {

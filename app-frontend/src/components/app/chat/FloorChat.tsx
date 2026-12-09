@@ -175,7 +175,7 @@ function Window({ id }: { id: string }) {
         initial={false}
         animate={{ height: said && full ? full : "auto" }}
         transition={reduce ? { duration: 0 } : MORPH}
-        className="relative flex max-h-[calc(100dvh-6rem)] flex-col"
+        className="relative flex max-h-[calc(var(--app-height)-6rem)] flex-col"
       >
         {/* Its keys, in the corner, over the card or beside the header: always in the same place. */}
         <div ref={keys} className="absolute end-3 top-3.5 z-10 flex items-center gap-1">

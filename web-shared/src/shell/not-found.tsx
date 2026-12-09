@@ -9,7 +9,7 @@ export default function GlobalNotFound() {
   return (
     <html lang="en">
       <body className="antialiased">
-        <main className="flex min-h-dvh items-center justify-center bg-background px-6 font-(family-name:--font-body) text-foreground">
+        <main className="flex min-h-(--app-height) items-center justify-center bg-background px-6 font-(family-name:--font-body) text-foreground">
           <div className="max-w-sm text-center">
             <p className="text-[13px] font-semibold text-muted-foreground">404</p>
             <h1 className="mt-2 text-[26px] font-bold tracking-tight">This page isn&apos;t here</h1>

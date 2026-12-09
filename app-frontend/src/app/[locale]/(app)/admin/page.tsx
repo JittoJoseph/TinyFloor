@@ -73,7 +73,7 @@ function Admin() {
   if (denied) return <p className="py-24 text-center font-(family-name:--font-app) text-[14px] text-muted-foreground">There&apos;s nothing here.</p>;
   if (!summary) {
     return (
-      <div className="flex min-h-dvh items-center justify-center bg-rail text-muted-foreground">
+      <div className="flex min-h-(--app-height) items-center justify-center bg-rail text-muted-foreground">
         <Loader variant="dots" size={20} />
       </div>
     );

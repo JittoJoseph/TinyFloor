@@ -121,7 +121,7 @@ export function SettingsDialog() {
       label={ts("settings")}
       closeLabel={t("close")}
       closeButton={false}
-      className="squircle flex h-[92dvh] flex-col overflow-hidden p-0 sm:h-[min(680px,calc(100dvh-3rem))] sm:max-w-[920px] sm:flex-row sm:rounded-[24px]"
+      className="squircle flex h-[92dvh] flex-col overflow-hidden p-0 sm:h-[min(680px,calc(var(--app-height)-3rem))] sm:max-w-[920px] sm:flex-row sm:rounded-[24px]"
     >
       <nav className={cn("min-h-0 shrink-0 flex-col overflow-y-auto bg-card px-3 pb-4 sm:w-[232px] sm:border-e sm:border-border", inside ? "hidden md:flex" : "flex flex-1 sm:flex-none")}>
         <div className="flex items-center justify-between gap-2 pb-3 pt-1 sm:pt-5">

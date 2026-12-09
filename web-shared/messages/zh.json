@@ -270,6 +270,7 @@
       "facts": "基本信息",
       "help": "帮助",
       "changelog": "更新日志",
+      "download": "下载",
       "status": "服务状态",
       "contact": "联系我们",
       "privacy": "隐私",
@@ -280,5 +281,12 @@
   "legal": {
     "englishOnly": "此页面为英文。",
     "agree": "继续即表示你同意<terms>条款</terms>和<privacy>隐私政策</privacy>。"
+  },
+  "titleBar": {
+    "minimise": "最小化",
+    "maximise": "最大化",
+    "restore": "还原",
+    "close": "关闭",
+    "update": "重启以更新"
   }
 }

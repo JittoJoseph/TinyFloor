@@ -270,6 +270,7 @@
       "facts": "Datos",
       "help": "Ayuda",
       "changelog": "Novedades",
+      "download": "Descargar",
       "status": "Estado",
       "contact": "Contacto",
       "privacy": "Privacidad",
@@ -280,5 +281,12 @@
   "legal": {
     "englishOnly": "Esta página está en inglés.",
     "agree": "Al continuar, aceptas los <terms>Términos</terms> y la <privacy>Política de privacidad</privacy>."
+  },
+  "titleBar": {
+    "minimise": "Minimizar",
+    "maximise": "Maximizar",
+    "restore": "Restaurar",
+    "close": "Cerrar",
+    "update": "Reiniciar para actualizar"
   }
 }

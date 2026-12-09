@@ -1469,5 +1469,88 @@
       "title": "写给<em>远程团队</em>的指南。",
       "body": "实用、简短，由远程工作的人写成。有用的就拿去，其余的跳过。"
     }
+  },
+  "downloadPage": {
+    "meta": {
+      "title": "下载 Windows 版 TinyFloor",
+      "description": "TinyFloor Windows 桌面应用：开机即打开你的虚拟办公室，常驻系统托盘，有人找你时及时提醒。"
+    },
+    "title": "你的办公室，",
+    "muted": "就在桌面上。",
+    "body": "TinyFloor 应用在一天开始时打开，并常驻系统托盘。即使关掉窗口，团队也能找到你。",
+    "windows": "下载 Windows 版",
+    "browser": "在浏览器中打开",
+    "requirements": "适用于 Windows 10 和 11",
+    "requirementsVersion": "版本 {version} · Windows 10 和 11",
+    "macSoon": "Mac 版正在准备中。在此之前，办公室可以在浏览器中使用。",
+    "tray": {
+      "title": "关上窗口，人还在办公室。",
+      "body": "TinyFloor 留在任务栏托盘中，登录 Windows 时自动打开，团队整天都能找到你。一天结束时，从托盘退出即可。"
+    },
+    "alerts": {
+      "title": "即使关着，也能收到团队的消息。",
+      "body": "消息和通话以 Windows 通知的形式送达。用 Google 或邮箱验证码登录，新版本会自动安装。",
+      "emma": "有空吗？来会议室一下",
+      "sam": "早上的笔记发给你了"
+    },
+    "platforms": {
+      "title": "随处打开。",
+      "muted": "都是同一个办公室。",
+      "download": "下载",
+      "soon": "即将推出",
+      "open": "打开 TinyFloor",
+      "windows": {
+        "name": "Windows",
+        "line": "Windows 10 和 11，64 位电脑。"
+      },
+      "mac": {
+        "name": "Mac",
+        "line": "适用于 Apple 芯片或 Intel 的 Mac。"
+      },
+      "browser": {
+        "name": "浏览器",
+        "line": "Chrome、Edge、Firefox 或 Safari，任何电脑都行。"
+      }
+    },
+    "faqTitle": "关于应用的常见问题",
+    "signing": {
+      "title": "代码签名政策",
+      "signpath": "代码签名由 <io>SignPath.io</io> 免费提供，证书由 <foundation>SignPath Foundation</foundation> 签发。",
+      "build": "Windows 应用的每个版本都由 <actions>GitHub Actions</actions> 从 TinyFloor 的<repo>公开源代码</repo>构建，不会手动向安装程序添加任何内容。",
+      "team": "TinyFloor 由 <person>Jitto Joseph</person> 维护：编写并审查每一项改动，并在发布前批准每个版本。",
+      "privacy": "应用会连接 TinyFloor 来运行你的办公室，同时发送使用数据，你可以在安装时关闭。收集哪些数据及原因，请见<privacy>隐私政策</privacy>。"
+    }
+  },
+  "downloadFaq": {
+    "items": [
+      {
+        "q": "桌面应用免费吗？",
+        "a": "免费。任何套餐下应用都不收费。办公室在应用里和网页上一样，使用其套餐的功能。"
+      },
+      {
+        "q": "有 Mac 版吗？",
+        "a": "还没有，正在准备中。在此之前，可以在 Mac 上用 Chrome、Edge、Firefox 或 Safari 使用 TinyFloor。"
+      },
+      {
+        "q": "为什么安装前 Windows 会弹出警告？",
+        "a": "对于安装的人还不多的新应用，Windows 会显示警告。点击“更多信息”，再选择“仍要运行”。每个安装程序都由 GitHub 上 TinyFloor 的公开代码构建，每个版本都可以查看。"
+      },
+      {
+        "q": "怎样让它不在开机时打开？",
+        "a": "在托盘中右键点击 TinyFloor，取消勾选“Start at login”。再次勾选即可重新开启。"
+      },
+      {
+        "q": "怎样更新应用？",
+        "a": "无需操作。它会自动检查新版本，在后台下载，并在下次启动时安装。也可以在托盘中选择“Check for updates”。"
+      },
+      {
+        "q": "可以同时使用应用和浏览器标签页吗？",
+        "a": "可以。随时切换，团队在楼层上只会看到一个你。"
+      },
+      {
+        "q": "怎样卸载？",
+        "a": "打开“设置”，进入“应用”，在列表中找到 TinyFloor，选择“卸载”。"
+      }
+    ]
   }
 }

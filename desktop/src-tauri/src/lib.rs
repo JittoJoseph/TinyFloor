@@ -4,6 +4,7 @@
 //! (capabilities/app.json) opens only the window's buttons and the update to it.
 
 use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::Mutex;
 use std::time::Duration;
 
 use tauri::webview::{
@@ -18,6 +19,9 @@ use tauri_plugin_deep_link::DeepLinkExt;
 use tauri_plugin_opener::OpenerExt;
 
 mod package;
+#[cfg(windows)]
+mod session;
+mod splash;
 #[cfg(windows)]
 mod toast;
 mod tray;
@@ -136,6 +140,7 @@ fn build_window<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<WebviewWindow<R
                 && SHOW_ON_LOAD.swap(false, Ordering::SeqCst)
             {
                 show(&window);
+                splash::close(window.app_handle());
             }
         })
         .build()
@@ -144,7 +149,7 @@ fn build_window<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<WebviewWindow<R
 
 /// What shows between one page and the next (WebView2 paints white): the
 /// app's rail colour (web-shared ui.css) in the system's light or dark.
-fn paint_behind<R: Runtime>(window: &WebviewWindow<R>) {
+pub(crate) fn paint_behind<R: Runtime>(window: &WebviewWindow<R>) {
     let dark = matches!(window.theme(), Ok(tauri::Theme::Dark));
     let color = if dark {
         Color(0x09, 0x09, 0x0a, 0xff)
@@ -190,13 +195,19 @@ pub(crate) fn show<R: Runtime>(window: &WebviewWindow<R>) {
     let _ = window.set_focus();
 }
 
+/// Links that came before the office's window (an update check runs first).
+static WAITING_LINKS: Mutex<Vec<Url>> = Mutex::new(Vec::new());
+
 /// `tinyfloor://auth?code=…`: the browser finished signing in (docs/desktop.md).
 /// The window loads the page that trades the code for a session; the code is
 /// useless without the secret that page kept.
 fn open_link<R: Runtime>(app: &AppHandle<R>, link: &Url) {
+    let mut waiting = WAITING_LINKS.lock().unwrap();
     let Some(window) = app.get_webview_window("main") else {
+        waiting.push(link.clone());
         return;
     };
+    drop(waiting);
     if link.scheme() == "tinyfloor" && link.host_str() == Some("auth") {
         let code = link
             .query_pairs()
@@ -236,13 +247,55 @@ fn start_at_login_once<R: Runtime>(app: &AppHandle<R>) {
     let _ = std::fs::create_dir_all(&dir).and_then(|_| std::fs::write(&marker, ""));
 }
 
+/// The office's window. Shown, it comes on screen once its page has drawn
+/// (and the small window goes); started at login, it loads out of sight.
+fn open_office<R: Runtime>(app: &AppHandle<R>, shown: bool) -> tauri::Result<()> {
+    let window = build_window(app)?;
+    // Closing the window leaves the app in the tray, still in the office.
+    let hide = window.clone();
+    window.on_window_event(move |event| {
+        if let tauri::WindowEvent::CloseRequested { api, .. } = event {
+            api.prevent_close();
+            let _ = hide.hide();
+        }
+    });
+    if shown {
+        SHOW_ON_LOAD.store(true, Ordering::SeqCst);
+        let late = window.clone();
+        tauri::async_runtime::spawn(async move {
+            tokio::time::sleep(SHOW_AT_MOST_AFTER).await;
+            if SHOW_ON_LOAD.swap(false, Ordering::SeqCst) {
+                show(&late);
+                splash::close(late.app_handle());
+            }
+        });
+    }
+    #[cfg(windows)]
+    toast::attach(&window);
+    let waiting = std::mem::take(&mut *WAITING_LINKS.lock().unwrap());
+    for link in waiting {
+        open_link(app, &link);
+    }
+    Ok(())
+}
+
+/// Brings the app forward: the office, or the small window while it's still up.
+pub(crate) fn bring_forward<R: Runtime>(app: &AppHandle<R>) {
+    match app.get_webview_window("main") {
+        Some(window) => show(&window),
+        None => {
+            splash::show(app);
+        }
+    }
+}
+
 pub fn run() {
+    // Started by the copy it replaces: that one goes first.
+    updates::after_restart();
     tauri::Builder::default()
         // First, so a second launch (or a tinyfloor:// link) goes to the running app.
         .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
-            if let Some(window) = app.get_webview_window("main") {
-                show(&window);
-            }
+            bring_forward(app);
         }))
         .plugin(tauri_plugin_deep_link::init())
         .plugin(tauri_plugin_opener::init())
@@ -257,30 +310,30 @@ pub fn run() {
             updates::install_update
         ])
         .setup(|app| {
-            let window = build_window(app.handle())?;
-            // Closing the window leaves the app in the tray, still in the office.
-            let hide = window.clone();
-            window.on_window_event(move |event| {
-                if let tauri::WindowEvent::CloseRequested { api, .. } = event {
-                    api.prevent_close();
-                    let _ = hide.hide();
-                }
-            });
-            if !std::env::args().any(|arg| arg == HIDDEN) && !package::started_at_login() {
-                SHOW_ON_LOAD.store(true, Ordering::SeqCst);
-                let late = window.clone();
-                tauri::async_runtime::spawn(async move {
-                    tokio::time::sleep(SHOW_AT_MOST_AFTER).await;
-                    if SHOW_ON_LOAD.swap(false, Ordering::SeqCst) {
-                        show(&late);
-                    }
-                });
-            }
-            #[cfg(windows)]
-            toast::attach(&window);
             start_at_login_once(app.handle());
             tray::build(app.handle())?;
-            updates::start(app.handle());
+            #[cfg(windows)]
+            session::watch(app.handle());
+            updates::manage(app.handle());
+            let shown = !std::env::args().any(|arg| arg == HIDDEN) && !package::started_at_login();
+            if updates::automatic() {
+                // The small window first, while it looks for an update; the office after.
+                if shown {
+                    splash::open(app.handle())?;
+                }
+                let handle = app.handle().clone();
+                tauri::async_runtime::spawn(async move {
+                    updates::at_launch(&handle).await;
+                    if let Err(error) = open_office(&handle, shown) {
+                        eprintln!("window: {error}");
+                        handle.exit(1);
+                        return;
+                    }
+                    updates::keep_checking(&handle).await;
+                });
+            } else {
+                open_office(app.handle(), shown)?;
+            }
             // Installers register the scheme. A dev build takes it only when
             // asked (TINYFLOOR_DEV_LINKS=1): otherwise it would take sign-in's
             // way back from the installed app on the same machine.

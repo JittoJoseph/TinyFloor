@@ -71,9 +71,7 @@ pub fn build<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<()> {
 }
 
 fn open_window<R: Runtime>(app: &AppHandle<R>) {
-    if let Some(window) = app.get_webview_window("main") {
-        crate::show(&window);
-    }
+    crate::bring_forward(app);
 }
 
 /// The menu ticks itself; this makes the login item match, and puts the tick back if it couldn't.

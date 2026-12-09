@@ -1,6 +1,6 @@
 [package]
 name = "tinyfloor-desktop"
-version = "0.1.3"
+version = "0.1.4"
 description = "TinyFloor for desktop"
 authors = ["TinyFloor"]
 edition = "2021"
@@ -31,7 +31,7 @@ tokio = { version = "1", features = ["time"] }
 # Native notifications on Windows: the page's notifications become toasts (src/toast.rs).
 [target.'cfg(windows)'.dependencies]
 webview2-com = "0.39"
-windows = { version = "0.62", features = ["ApplicationModel", "ApplicationModel_Activation", "Data_Xml_Dom", "Foundation", "UI_Notifications", "Win32_Storage_Packaging_Appx"] }
+windows = { version = "0.62", features = ["ApplicationModel", "ApplicationModel_Activation", "Data_Xml_Dom", "Foundation", "UI_Notifications", "Win32_Foundation", "Win32_Storage_Packaging_Appx", "Win32_System_LibraryLoader", "Win32_System_Threading", "Win32_UI_WindowsAndMessaging"] }
 windows-core = "0.62"
 
 [profile.release]

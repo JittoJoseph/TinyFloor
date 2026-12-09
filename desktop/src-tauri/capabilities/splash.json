@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "splash",
+  "description": "The small window the app opens with (desktop/splash): it can be dragged by its body, nothing else.",
+  "windows": ["splash"],
+  "permissions": ["core:window:allow-start-dragging"]
+}

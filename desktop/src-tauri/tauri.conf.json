@@ -18,7 +18,8 @@
         "minHeight": 560,
         "center": true,
         "backgroundThrottling": "disabled",
-        "create": false
+        "create": false,
+        "visible": false
       }
     ],
     "security": {
@@ -43,7 +44,8 @@
       "nsis": {
         "installMode": "currentUser"
       }
-    }
+    },
+    "createUpdaterArtifacts": true
   },
   "plugins": {
     "deep-link": {
@@ -51,6 +53,15 @@
         "schemes": [
           "tinyfloor"
         ]
+      }
+    },
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDUyMjc3N0VGRjJCQTg5NDgKUldSSWlicnk3M2NuVXBENHFHbGJWTEc1VWhrcEFhZ1BKMEw0NmFvZGNINkp2cDVhOXg5aXpZYVIK",
+      "endpoints": [
+        "https://github.com/JittoJoseph/TinyFloor/releases/latest/download/latest.json"
+      ],
+      "windows": {
+        "installMode": "passive"
       }
     }
   }

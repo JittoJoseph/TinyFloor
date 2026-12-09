@@ -1193,5 +1193,18 @@
     "invite": "Nodig je team uit",
     "calendar": "Laat je afspraken zien op de verdieping",
     "notNow": "Niet nu"
+  },
+  "desktop": {
+    "openTitle": "TinyFloor openen",
+    "openSubtitle": "Ingelogd als {name}. Je browser vraagt of hij de app mag openen.",
+    "openButton": "TinyFloor openen",
+    "openedSubtitle": "Je bent ingelogd. Je kunt dit tabblad sluiten en teruggaan naar de app.",
+    "otherAccount": "Niet jij? Gebruik een ander account",
+    "badLinkTitle": "Begin in de app",
+    "badLinkSubtitle": "Deze pagina logt je in op de TinyFloor-desktopapp. Open hem via de inlogpagina van de app.",
+    "signingIn": "Bezig met inloggen…",
+    "failedTitle": "Inloggen is niet gelukt",
+    "failedSubtitle": "De link uit je browser is verlopen of al gebruikt. Probeer het opnieuw via de inlogpagina.",
+    "backToSignIn": "Terug naar inloggen"
   }
 }

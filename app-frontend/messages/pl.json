@@ -1193,5 +1193,18 @@
     "invite": "Zaproś zespół",
     "calendar": "Pokaż swoje spotkania na piętrze",
     "notNow": "Nie teraz"
+  },
+  "desktop": {
+    "openTitle": "Otwórz TinyFloor",
+    "openSubtitle": "Zalogowano jako {name}. Przeglądarka zapyta o otwarcie aplikacji.",
+    "openButton": "Otwórz TinyFloor",
+    "openedSubtitle": "Jesteś zalogowany. Możesz zamknąć tę kartę i wrócić do aplikacji.",
+    "otherAccount": "To nie ty? Użyj innego konta",
+    "badLinkTitle": "Zacznij w aplikacji",
+    "badLinkSubtitle": "Ta strona loguje cię do aplikacji TinyFloor na komputer. Otwórz ją ze strony logowania w aplikacji.",
+    "signingIn": "Logowanie…",
+    "failedTitle": "Logowanie nie zostało ukończone",
+    "failedSubtitle": "Link z przeglądarki wygasł lub został już użyty. Spróbuj ponownie ze strony logowania.",
+    "backToSignIn": "Wróć do logowania"
   }
 }

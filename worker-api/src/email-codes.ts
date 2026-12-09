@@ -173,7 +173,7 @@ function sixDigits(): string {
 }
 
 /** The account as a session reads it, for the answer to signing in. */
-async function account(env: Env, id: string, sessionId: string): Promise<User> {
+export async function account(env: Env, id: string, sessionId: string): Promise<User> {
   const row = await env.DB.prepare(
     `SELECT email, display_name, character, google_sub IS NOT NULL AS has_google, link, introduced_at IS NOT NULL AS introduced,
             time_zone, time_zone_auto

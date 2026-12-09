@@ -17,7 +17,8 @@
         "minWidth": 800,
         "minHeight": 560,
         "center": true,
-        "backgroundThrottling": "disabled"
+        "backgroundThrottling": "disabled",
+        "create": false
       }
     ],
     "security": {
@@ -26,13 +27,30 @@
   },
   "bundle": {
     "active": true,
-    "targets": ["nsis"],
-    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.icns", "icons/icon.ico"],
+    "targets": [
+      "nsis"
+    ],
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
     "category": "Productivity",
     "shortDescription": "Virtual office for remote teams",
     "windows": {
       "nsis": {
         "installMode": "currentUser"
+      }
+    }
+  },
+  "plugins": {
+    "deep-link": {
+      "desktop": {
+        "schemes": [
+          "tinyfloor"
+        ]
       }
     }
   }

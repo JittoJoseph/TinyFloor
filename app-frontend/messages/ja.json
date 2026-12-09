@@ -1193,5 +1193,18 @@
     "invite": "チームを招待",
     "calendar": "会議をフロアに表示",
     "notNow": "あとで"
+  },
+  "desktop": {
+    "openTitle": "TinyFloorを開く",
+    "openSubtitle": "{name}としてサインインしています。ブラウザがアプリを開くか確認します。",
+    "openButton": "TinyFloorを開く",
+    "openedSubtitle": "サインインしました。このタブを閉じてアプリに戻れます。",
+    "otherAccount": "別のアカウントを使う",
+    "badLinkTitle": "アプリから始めてください",
+    "badLinkSubtitle": "このページはTinyFloorデスクトップアプリへのサインイン用です。アプリのサインイン画面から開いてください。",
+    "signingIn": "サインインしています…",
+    "failedTitle": "サインインが完了しませんでした",
+    "failedSubtitle": "ブラウザからのリンクの期限が切れたか、すでに使われています。サインイン画面からもう一度お試しください。",
+    "backToSignIn": "サインインに戻る"
   }
 }

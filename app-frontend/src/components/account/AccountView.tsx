@@ -293,6 +293,7 @@ export function SignIn() {
               ) : (
                 <GoogleButton
                   compact
+                  connect
                   label={t("connectGoogle")}
                   busy={busy}
                   onCode={connect}

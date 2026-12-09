@@ -1193,5 +1193,18 @@
     "invite": "Kutsu tiimisi",
     "calendar": "Näytä kokouksesi kerroksessa",
     "notNow": "Ei nyt"
+  },
+  "desktop": {
+    "openTitle": "Avaa TinyFloor",
+    "openSubtitle": "Kirjautuneena käyttäjänä {name}. Selain kysyy, saako se avata sovelluksen.",
+    "openButton": "Avaa TinyFloor",
+    "openedSubtitle": "Olet kirjautunut. Voit sulkea tämän välilehden ja palata sovellukseen.",
+    "otherAccount": "Etkö se ole sinä? Käytä toista tiliä",
+    "badLinkTitle": "Aloita sovelluksesta",
+    "badLinkSubtitle": "Tämä sivu kirjaa sinut TinyFloorin työpöytäsovellukseen. Avaa se sovelluksen kirjautumissivulta.",
+    "signingIn": "Kirjaudutaan…",
+    "failedTitle": "Kirjautuminen ei valmistunut",
+    "failedSubtitle": "Selaimen linkki on vanhentunut tai jo käytetty. Yritä uudelleen kirjautumissivulta.",
+    "backToSignIn": "Takaisin kirjautumiseen"
   }
 }

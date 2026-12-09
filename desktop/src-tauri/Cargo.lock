@@ -4203,7 +4203,7 @@ dependencies = [
 
 [[package]]
 name = "tinyfloor-desktop"
-version = "0.1.0"
+version = "0.1.2"
 dependencies = [
  "serde_json",
  "tauri",

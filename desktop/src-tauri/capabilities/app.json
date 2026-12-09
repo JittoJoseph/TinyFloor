@@ -1,0 +1,19 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "app",
+  "description": "The window draws its own title bar (web-shared/src/shell/TitleBar.tsx): the app's pages may move, minimise, maximise and close it, and restart into a downloaded update. Nothing else native.",
+  "windows": ["main"],
+  "remote": {
+    "urls": ["https://app.tinyfloor.com/*", "https://app-preview.tinyfloor.com/*"]
+  },
+  "permissions": [
+    "core:window:allow-start-dragging",
+    "core:window:allow-internal-toggle-maximize",
+    "core:window:allow-toggle-maximize",
+    "core:window:allow-is-maximized",
+    "core:window:allow-minimize",
+    "core:window:allow-close",
+    "allow-update-version",
+    "allow-install-update"
+  ]
+}

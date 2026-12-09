@@ -1,6 +1,7 @@
 //! The TinyFloor desktop app: a window on https://app.tinyfloor.com, the same
-//! app as the browser, plus what a tab can't do (docs/desktop.md). The page
-//! gets no access to anything native: there is no capability for it.
+//! app as the browser, plus what a tab can't do (docs/desktop.md). The window
+//! has no frame: the page draws the title bar, and its capability
+//! (capabilities/app.json) opens only the window's buttons and the update to it.
 
 use tauri::webview::{NewWindowResponse, PermissionKind, PermissionResponse};
 use tauri::{
@@ -50,10 +51,10 @@ fn on_permission_request<R: Runtime>(
 }
 
 /// Tells the page it's in the app (`window.tinyfloorDesktop`), so it can sign
-/// in through the browser. Only on the app's own pages.
+/// in through the browser and draws the title bar. Only on the app's own pages.
 fn marker_script(analytics: bool) -> String {
     format!(
-        r#"if (location.protocol === "https:" && {hosts:?}.includes(location.hostname)) Object.defineProperty(window, "tinyfloorDesktop", {{ value: Object.freeze({{ version: "{version}", analytics: {analytics} }}) }});"#,
+        r#"if (location.protocol === "https:" && {hosts:?}.includes(location.hostname)) Object.defineProperty(window, "tinyfloorDesktop", {{ value: Object.freeze({{ version: "{version}", analytics: {analytics}, titlebar: true }}) }});"#,
         hosts = APP_HOSTS,
         version = env!("CARGO_PKG_VERSION"),
     )
@@ -185,6 +186,10 @@ pub fn run() {
         ))
         .plugin(tauri_plugin_updater::Builder::new().build())
         .on_permission_request(on_permission_request)
+        .invoke_handler(tauri::generate_handler![
+            updates::update_version,
+            updates::install_update
+        ])
         .setup(|app| {
             let window = build_window(app.handle())?;
             // Closing the window leaves the app in the tray, still in the office.

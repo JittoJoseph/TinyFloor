@@ -31,9 +31,11 @@ keeps you in your office.
 - **Native notifications** when someone walks up, calls or messages.
 - **A mute shortcut** that works from any app.
 - **A small always-on-top window** for calls, in place of Document
-  Picture-in-Picture (that is Chrome-only and isn't in these webviews).
-- **No background throttling.** Set `backgroundThrottling: disabled`; test
-  that it holds on Windows (Tauri documents it for WebKit).
+  Picture-in-Picture. WebView2 has the API (not yet tried); WKWebView doesn't.
+- **No background throttling.** `backgroundThrottling: disabled`.
+- **Mic, camera and notifications are allowed without a prompt**, only while
+  the page is app.tinyfloor.com (`on_permission_request` in `lib.rs`). The OS
+  mic and camera switches still apply.
 
 ## Opening an office: app or browser
 
@@ -89,6 +91,19 @@ which no browser tab can be.
 After that, small surfaces can become native if they're worth it: the tray
 menu, the mini window, status. **The main UI stays web.** The browser version
 has to exist anyway, and two UIs would double all the work.
+
+## Windows check (2026-12-09)
+
+Tauri 2.13.0, WebView2 131. Works: the sign-in page, the floor (WebGL), walking
+as a guest, mic and camera, WebRTC with STUN candidates, AudioWorklet,
+WebSockets, localStorage, and the screen share picker (window or entire screen;
+audio only with a whole screen). Timers kept a 100 ms rate with the window
+minimized for 70 s, and the page stays `visible` while minimized. Still to do:
+a real call between two people, an hour in the background, email sign-in, and
+all of it on macOS.
+
+Build needs Rust (MSVC) and the Visual Studio C++ Build Tools; run
+`cargo tauri dev` or `cargo build` in `desktop/src-tauri`.
 
 ## Order
 

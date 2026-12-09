@@ -1,0 +1,27 @@
+[package]
+name = "tinyfloor-desktop"
+version = "0.1.0"
+description = "TinyFloor for desktop"
+authors = ["TinyFloor"]
+edition = "2021"
+rust-version = "1.85"
+publish = false
+
+[lib]
+# The _lib suffix keeps the library's name apart from the binary's (a Cargo quirk on Windows).
+name = "tinyfloor_desktop_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+# 2.11.1 or later: earlier 2.x let a remote page pass for a local one on Windows (CVE-2026-42184).
+tauri = { version = "2.11.1", features = [] }
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = "s"
+panic = "abort"
+strip = true

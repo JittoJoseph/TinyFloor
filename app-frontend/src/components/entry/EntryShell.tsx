@@ -50,7 +50,8 @@ export const EntryShell: React.FC<{
       {backLabelNode}
     </button>
   ) : (
-    <Link href={backHref ?? home} className={backClass}>
+    // Out to the marketing site: in the desktop app (data-titlebar) that would open the browser mid-door, so there's none.
+    <Link href={backHref ?? home} className={cn(backClass, /^https?:/.test(backHref ?? home) && "[:root[data-titlebar]_&]:hidden")}>
       {backLabelNode}
     </Link>
   );
@@ -62,7 +63,7 @@ export const EntryShell: React.FC<{
         <div className="door-scene squircle flex h-full flex-col overflow-hidden rounded-[30px] lg:rounded-[44px]">
           {!inset && (
             <header className="flex h-14 shrink-0 items-center px-5 text-white lg:h-16 lg:px-7">
-              <Link href={home} className="inline-flex items-center gap-2 text-[15px] font-semibold tracking-tight">
+              <Link href={home} className="inline-flex items-center gap-2 text-[15px] font-semibold tracking-tight [:root[data-titlebar]_&]:pointer-events-none">
                 <Logo size={26} />
                 TinyFloor
               </Link>

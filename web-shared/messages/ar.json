@@ -270,6 +270,7 @@
       "facts": "حقائق",
       "help": "مساعدة",
       "changelog": "سجل التحديثات",
+      "download": "تنزيل",
       "status": "حالة الخدمة",
       "contact": "تواصل معنا",
       "privacy": "الخصوصية",
@@ -280,5 +281,12 @@
   "legal": {
     "englishOnly": "هذه الصفحة باللغة الإنجليزية.",
     "agree": "بالمتابعة، فإنك توافق على <terms>الشروط</terms> و<privacy>سياسة الخصوصية</privacy>."
+  },
+  "titleBar": {
+    "minimise": "تصغير",
+    "maximise": "تكبير",
+    "restore": "استعادة",
+    "close": "إغلاق",
+    "update": "أعد التشغيل للتحديث"
   }
 }

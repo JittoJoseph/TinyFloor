@@ -14,6 +14,7 @@ import { busyNow, whenFree } from "@/lib/attention";
 import { makeOfficeHref } from "@/lib/pendingOffice";
 import { useErrorMessage } from "@/lib/useErrorMessage";
 import { CLIENT_ID, GoogleButton, googleAvailable, loadGoogle } from "web-shared/components/auth/GoogleButton";
+import { isDesktopApp } from "web-shared/lib/desktop";
 import { Modal } from "@/components/ui/Modal";
 import { OfficeMark } from "./OfficeMark";
 import { EntryHeader, inputClass } from "@/components/entry/EntryShell";
@@ -61,11 +62,11 @@ export function DemoPrompts() {
   const { user, signInWithGoogle } = useAuth();
   const guest = !!user?.guest;
 
-  // One Tap, for a guest: Google decides whether to show it, and stays quiet once it's closed.
+  // One Tap, for a guest: Google decides whether to show it, and stays quiet once it's closed. Not in the desktop app, where Google won't sign in.
   const cancel = useRef<(() => void) | null>(null);
   useFloorTime(guest && googleAvailable, ONE_TAP_AFTER_MS, () => {
     const clientId = CLIENT_ID;
-    if (!clientId || busyNow()) return;
+    if (!clientId || busyNow() || isDesktopApp()) return;
     loadGoogle().then(
       (google) => {
         google.id.initialize({

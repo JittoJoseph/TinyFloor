@@ -67,7 +67,7 @@ function More({ href, children, className }: { href: string; children: ReactNode
 }
 
 /** A section's words: the heading, what it means, and where to read more. */
-function Words({ title, body, more, href, className }: { title: string; body: string; more?: string; href?: string; className?: string }) {
+export function Words({ title, body, more, href, className }: { title: string; body: string; more?: string; href?: string; className?: string }) {
   return (
     <div className={className}>
       <h2 data-reveal-words className={cn(TITLE, CJK_HEADLINE, "max-w-[15ch]")}>
@@ -89,7 +89,7 @@ function Words({ title, body, more, href, className }: { title: string; body: st
 const PANEL_WORDS = "px-5 py-10 sm:px-12 sm:py-14";
 
 /** The space around a panel: its own rounding carries the break between sections, so they sit closer than plain ones. */
-const PANEL_SECTION = "py-5 sm:py-8";
+export const PANEL_SECTION = "py-5 sm:py-8";
 
 /**
  * A section as one panel, the way the big product sites set theirs: its
@@ -97,7 +97,7 @@ const PANEL_SECTION = "py-5 sm:py-8";
  * rises out of, standing on the block's foot. A clay object stands by the
  * thing it's about, laid by the caller over the block's wrapper.
  */
-function Stage({
+export function Stage({
   tone,
   words,
   flip = false,

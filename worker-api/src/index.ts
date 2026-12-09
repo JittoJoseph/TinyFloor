@@ -6,6 +6,7 @@ import { calendarRoutes } from "./calendar";
 import { callRoutes } from "./calls";
 import { allowedOrigin, assertSafeWrite, errorResponse, HttpError, json, preflight, withCors } from "./http";
 import { floorRoutes } from "./floor";
+import { desktopRoutes } from "./desktop";
 import { googleRoutes } from "./google";
 import { helpRoutes } from "./help";
 import { officeRoutes } from "./offices";
@@ -26,6 +27,7 @@ const router = new Router().add("GET", "/v1/health", async ({ env }) => {
 authRoutes(router);
 emailCodeRoutes(router);
 googleRoutes(router);
+desktopRoutes(router);
 calendarRoutes(router);
 officeRoutes(router);
 teamRoutes(router);

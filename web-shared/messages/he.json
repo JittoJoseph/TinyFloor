@@ -270,6 +270,7 @@
       "facts": "עובדות",
       "help": "עזרה",
       "changelog": "מה חדש",
+      "download": "הורדה",
       "status": "סטטוס",
       "contact": "צור קשר",
       "privacy": "פרטיות",
@@ -280,5 +281,12 @@
   "legal": {
     "englishOnly": "הדף הזה באנגלית.",
     "agree": "בהמשך, אתם מסכימים ל<terms>תנאים</terms> ול<privacy>מדיניות הפרטיות</privacy>."
+  },
+  "titleBar": {
+    "minimise": "מזער",
+    "maximise": "הגדל",
+    "restore": "שחזר",
+    "close": "סגור",
+    "update": "הפעל מחדש לעדכון"
   }
 }

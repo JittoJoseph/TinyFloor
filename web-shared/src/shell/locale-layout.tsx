@@ -4,7 +4,8 @@ import { NextIntlClientProvider, hasLocale } from "next-intl";
 import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
 import { localeDirection, routing, type Locale } from "../lib/i18n/routing";
 import { X_HANDLE } from "../lib/site";
-import { THEME_SCRIPT } from "../lib/theme-script";
+import { THEME_SCRIPT, TITLEBAR_SCRIPT } from "../lib/theme-script";
+import { TitleBar } from "./TitleBar";
 import { ogLocale, socialImage } from "../lib/seo";
 import { siteGraph } from "../lib/structured-data";
 import { GoogleAnalytics } from "../components/GoogleAnalytics";
@@ -17,7 +18,7 @@ export function generateStaticParams() {
 type Props = { children: React.ReactNode; params: Promise<{ locale: string }> };
 
 /** The messages the browser needs on every page: none of the site's own scripts read any beyond these. */
-const SHARED = ["common", "languageSwitcher"];
+const SHARED = ["common", "languageSwitcher", "titleBar"];
 
 function pick(messages: Record<string, unknown>, keys: string[]) {
   return Object.fromEntries(keys.filter((key) => key in messages).map((key) => [key, messages[key]]));
@@ -104,10 +105,11 @@ export default async function LocaleLayout({ children, params }: Props) {
     // The app routes set their theme on <html> before React loads (lib/theme-script.ts).
     <html lang={locale} dir={localeDirection(locale)} className="scroll-smooth" suppressHydrationWarning>
       <body className="antialiased">
-        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT + TITLEBAR_SCRIPT }} />
         <JsonLd schema={siteGraph()} />
         <NextIntlClientProvider locale={locale} messages={messages}>
           {children}
+          <TitleBar />
         </NextIntlClientProvider>
         <GoogleAnalytics />
       </body>

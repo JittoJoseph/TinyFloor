@@ -140,7 +140,7 @@ export function DuoLarge({
   const glass = chipOn(true);
   return (
     <div
-      className={cn(MATERIAL, squircle, "on-floor pointer-events-auto w-[min(100%,calc((100dvh-14rem)*16/9))] text-foreground [--row-bg:var(--ui-card)] sm:w-[min(100%,calc((100dvh-12.5rem)*16/9))]")}
+      className={cn(MATERIAL, squircle, "on-floor pointer-events-auto w-[min(100%,calc((var(--app-height)-14rem)*16/9))] text-foreground [--row-bg:var(--ui-card)] sm:w-[min(100%,calc((var(--app-height)-12.5rem)*16/9))]")}
       style={{ borderRadius: LARGE_OUTER, padding: DUO_GAP }}
     >
       <div className={cn("relative aspect-video overflow-hidden bg-[#111113]", squircle)} style={{ borderRadius: LARGE_INNER }}>

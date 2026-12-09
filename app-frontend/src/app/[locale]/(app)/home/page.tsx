@@ -14,7 +14,7 @@ export default function HomePage() {
   return (
     <>
       <script dangerouslySetInnerHTML={{ __html: LAST_OFFICE_SCRIPT }} />
-      <Suspense fallback={<div className="min-h-dvh bg-background" aria-busy="true" />}>
+      <Suspense fallback={<div className="min-h-(--app-height) bg-background" aria-busy="true" />}>
         <Home />
       </Suspense>
     </>

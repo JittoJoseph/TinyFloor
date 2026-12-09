@@ -4,7 +4,13 @@ import { RELAY_PATH } from "./relay";
 const token = process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN;
 const host = process.env.NEXT_PUBLIC_POSTHOG_HOST;
 
-export const analyticsConfigured = Boolean(token && host);
+/**
+ * Whether PostHog is used here: it's set up for this build, and this isn't a
+ * desktop app whose installer was told not to send usage data (the window's
+ * `tinyfloorDesktop.analytics`, set before any of the page's scripts run).
+ */
+export const analyticsConfigured =
+  Boolean(token && host) && !(typeof window !== "undefined" && (window as { tinyfloorDesktop?: { analytics?: boolean } }).tinyfloorDesktop?.analytics === false);
 
 /**
  * Where an event comes from, on every event: the live sites, preview, or a

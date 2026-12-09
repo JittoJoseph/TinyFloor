@@ -2,7 +2,7 @@
 
 import { useState, type ReactElement, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
-import { Bell, ChevronRight, DoorOpen, Headphones, HelpCircle, LayoutGrid, LogOut, Monitor, MonitorDown, Moon, Settings2, Sun, UserPlus } from "web-shared/components/ui/icons";
+import { Bell, ChevronRight, DoorOpen, Headphones, HelpCircle, LayoutGrid, Monitor, MonitorDown, Moon, Settings2, Sun, UserPlus } from "web-shared/components/ui/icons";
 import { useRouter } from "@/lib/i18n/navigation";
 import { useAuth } from "@/contexts/AuthContext";
 import { useShellFrame } from "./AppShell";
@@ -14,7 +14,7 @@ import { MenuExpand, MenuFold, MenuRow } from "@/components/ui/MenuViews";
 import { cn } from "web-shared/lib/utils";
 import { useWide } from "@/lib/hooks/use-wide";
 import { help } from "@/lib/help";
-import { goTo, openSettings, useSitePage } from "@/lib/links";
+import { goTo, openSettings } from "@/lib/links";
 import type { SettingsSection } from "@/lib/settingsDialog";
 import { install, useCanInstall } from "@/lib/install";
 import { setTheme, useTheme, type ThemeChoice } from "web-shared/lib/theme";
@@ -41,9 +41,9 @@ const THEMES: Array<{ value: ThemeChoice; icon: ReactNode }> = [
  * of the app, the settings you reach for most (notifications, microphone and
  * camera), installing it. On a phone, which has no rail, the office you're in
  * comes first, with its menu (plan, invite, settings, other offices), then
- * Settings and Help. Signing out is in Settings, so a slip here can't take
- * you off the floor in front of your team; a guest, who has no settings,
- * signs out here.
+ * Settings and Help. Signing out is only in Settings (Account), so a slip
+ * here can't take you off the floor in front of your team; a guest has
+ * nothing to sign out of, and is offered an account instead.
  *
  * Under Chat, where there's no floor and so no dock, the presence strip
  * holds you, and its menu is the whole of you: this, with your status and
@@ -72,8 +72,7 @@ export function YouMenu({
   const tHelp = useTranslations("help");
   const tApps = useTranslations("shell.apps");
   const router = useRouter();
-  const home = useSitePage();
-  const { user, isGuest, signOut } = useAuth();
+  const { user, isGuest } = useAuth();
   const [officeOpen, setOfficeOpen] = useState(false);
   const [musicOpen, setMusicOpen] = useState(false);
   // Opened again, it starts from the top: nothing unfolded, your status first.
@@ -258,21 +257,6 @@ export function YouMenu({
             }}
           >
             {leave.label}
-          </MenuItem>
-        </>
-      )}
-      {isGuest && (
-        <>
-          <MenuSeparator />
-          <MenuItem
-            icon={<LogOut className="rtl:rotate-180" />}
-            onSelect={async () => {
-              track("signed_out", { from: "menu" });
-              await signOut();
-              window.location.assign(home);
-            }}
-          >
-            {t("signOut")}
           </MenuItem>
         </>
       )}

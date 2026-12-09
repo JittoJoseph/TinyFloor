@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { cn } from "../../lib/utils";
+import { isDesktopApp, signInThroughBrowser } from "../../lib/desktop";
 import { Loader2 } from "../ui/icons";
 
 /*
@@ -10,6 +11,9 @@ import { Loader2 } from "../ui/icons";
  * the person's identity with the client secret. A popup code flow always uses
  * the redirect URI "postmessage", so there are no callback pages to register
  * for each language. Shown only when a client ID is configured.
+ *
+ * In the desktop app Google won't sign in, so signing in opens the browser
+ * (lib/desktop.ts), and connecting Google to an account isn't offered there.
  */
 
 export const CLIENT_ID = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
@@ -134,9 +138,12 @@ export function GoogleButton({
   busy,
   scope = SIGN_IN,
   compact = false,
+  connect = false,
   className,
 }: {
   label: string;
+  /** Connects Google to the signed-in account, rather than signing in: not in the desktop app. */
+  connect?: boolean;
   /** Its shape where it stands, for the big one: a door's squircle in place of the pill. */
   className?: string;
   /** A small pill, for a settings row, in place of the full-width button. */
@@ -150,12 +157,16 @@ export function GoogleButton({
   busy: boolean;
 }) {
   const { ready, request } = useGoogleCode({ scope, onCode, onError });
-  if (!CLIENT_ID) return null;
+  // Known only in the browser, after the first render, so the server's HTML and the first render agree.
+  const [desktop, setDesktop] = useState(false);
+  // eslint-disable-next-line react-hooks/set-state-in-effect
+  useEffect(() => setDesktop(isDesktopApp()), []);
+  if (!CLIENT_ID || (desktop && connect)) return null;
   return (
     <button
       type="button"
-      onClick={request}
-      disabled={!ready || busy}
+      onClick={desktop ? () => void signInThroughBrowser().catch(onError) : request}
+      disabled={(!ready && !desktop) || busy}
       className={
         compact
           ? "flex h-8 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full border border-border-strong bg-card px-3.5 text-[13px] font-medium text-foreground transition-[background-color,transform] hover:bg-muted active:scale-[0.99] disabled:cursor-default disabled:opacity-60 [&_svg]:size-4"

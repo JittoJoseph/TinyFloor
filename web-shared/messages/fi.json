@@ -270,6 +270,7 @@
       "facts": "Faktat",
       "help": "Ohjeet",
       "changelog": "Uutta",
+      "download": "Lataa",
       "status": "Tila",
       "contact": "Yhteystiedot",
       "privacy": "Tietosuoja",
@@ -280,5 +281,12 @@
   "legal": {
     "englishOnly": "Tämä sivu on englanniksi.",
     "agree": "Jatkamalla hyväksyt <terms>käyttöehdot</terms> ja <privacy>tietosuojakäytännön</privacy>."
+  },
+  "titleBar": {
+    "minimise": "Pienennä",
+    "maximise": "Suurenna",
+    "restore": "Palauta",
+    "close": "Sulje",
+    "update": "Käynnistä uudelleen ja päivitä"
   }
 }

@@ -34,7 +34,7 @@ export function Viewer({ file, onClose }: { file: ChatFile; onClose: () => void 
   const button =
     "flex size-9 cursor-pointer items-center justify-center rounded-full text-white/80 transition-colors hover:bg-white/10 hover:text-white";
   return createPortal(
-    <div role="dialog" aria-modal="true" aria-label={file.name} className="fixed inset-0 z-[150] flex flex-col bg-black/85" onClick={onClose}>
+    <div role="dialog" aria-modal="true" aria-label={file.name} className="fixed inset-x-0 bottom-0 top-(--titlebar) z-[150] flex flex-col bg-black/85" onClick={onClose}>
       <div className="flex h-14 shrink-0 items-center gap-3 px-4" onClick={(event) => event.stopPropagation()}>
         <p className="min-w-0 flex-1 truncate text-[13.5px] font-medium text-white/90">{file.name}</p>
         <a href={fileUrl(file, true)} download={file.name} aria-label={t("download")} title={t("download")} className={button}>

@@ -2,7 +2,7 @@
 
 import { useEffect, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
-import { pip } from "@/lib/pip";
+import { desktopPopOut, pip } from "@/lib/pip";
 import { useCall } from "@/lib/useCall";
 import { usePrefs } from "@/lib/prefs";
 import { RadarWindow } from "@/components/radar/RadarWindow";
@@ -40,6 +40,16 @@ export function PipHost() {
         // Already gone.
       }
     };
+  }, [onCall, popOutInCalls]);
+
+  // The desktop app: hiding it to the tray or minimising it is leaving.
+  useEffect(() => {
+    if (!onCall || !popOutInCalls || !desktopPopOut()) return;
+    const left = () => {
+      if (document.visibilityState === "hidden") void pip.open(true);
+    };
+    document.addEventListener("visibilitychange", left);
+    return () => document.removeEventListener("visibilitychange", left);
   }, [onCall, popOutInCalls]);
 
   useEffect(() => {

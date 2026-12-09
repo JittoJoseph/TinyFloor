@@ -1193,5 +1193,18 @@
     "invite": "Invite your team",
     "calendar": "Show your meetings on the floor",
     "notNow": "Not now"
+  },
+  "desktop": {
+    "openTitle": "Open TinyFloor",
+    "openSubtitle": "Signed in as {name}. Your browser will ask to open the app.",
+    "openButton": "Open TinyFloor",
+    "openedSubtitle": "You're signed in. You can close this tab and go back to the app.",
+    "otherAccount": "Not you? Use another account",
+    "badLinkTitle": "Start from the app",
+    "badLinkSubtitle": "This page signs you in to the TinyFloor desktop app. Open it from the app's sign-in page.",
+    "signingIn": "Signing you in…",
+    "failedTitle": "Sign-in didn't finish",
+    "failedSubtitle": "The link from your browser expired or was already used. Try again from the sign-in page.",
+    "backToSignIn": "Back to sign in"
   }
 }

@@ -1193,5 +1193,18 @@
     "invite": "Lade dein Team ein",
     "calendar": "Zeig deine Termine auf der Etage",
     "notNow": "Nicht jetzt"
+  },
+  "desktop": {
+    "openTitle": "TinyFloor öffnen",
+    "openSubtitle": "Angemeldet als {name}. Dein Browser fragt, ob er die App öffnen darf.",
+    "openButton": "TinyFloor öffnen",
+    "openedSubtitle": "Du bist angemeldet. Du kannst diesen Tab schließen und zur App zurückkehren.",
+    "otherAccount": "Nicht du? Anderes Konto verwenden",
+    "badLinkTitle": "Starte in der App",
+    "badLinkSubtitle": "Diese Seite meldet dich in der TinyFloor-Desktop-App an. Öffne sie über die Anmeldeseite der App.",
+    "signingIn": "Du wirst angemeldet…",
+    "failedTitle": "Anmeldung nicht abgeschlossen",
+    "failedSubtitle": "Der Link aus deinem Browser ist abgelaufen oder wurde schon benutzt. Versuche es noch einmal über die Anmeldeseite.",
+    "backToSignIn": "Zurück zur Anmeldung"
   }
 }

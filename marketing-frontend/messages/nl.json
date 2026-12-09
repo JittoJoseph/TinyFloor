@@ -1469,5 +1469,88 @@
       "title": "Gidsen voor <em>remote teams.</em>",
       "body": "Praktisch, kort en geschreven door mensen die zelf op afstand werken. Gebruik wat helpt, sla de rest over."
     }
+  },
+  "downloadPage": {
+    "meta": {
+      "title": "TinyFloor downloaden voor Windows",
+      "description": "Download de TinyFloor-app voor Windows. Je virtuele kantoor opent met je computer, blijft in het systeemvak en laat weten wanneer iemand je aanspreekt."
+    },
+    "title": "Je kantoor,",
+    "muted": "op je bureaublad.",
+    "body": "De TinyFloor-app opent als je dag begint en blijft in het systeemvak, zodat je team je bereikt, ook met het venster dicht.",
+    "windows": "Downloaden voor Windows",
+    "browser": "Openen in je browser",
+    "requirements": "Voor Windows 10 en 11",
+    "requirementsVersion": "Versie {version} · Windows 10 en 11",
+    "macSoon": "De Mac-app komt eraan. Tot die tijd werkt je kantoor in de browser.",
+    "tray": {
+      "title": "Sluit het venster. Blijf op kantoor.",
+      "body": "TinyFloor wacht in het systeemvak en opent als je je aanmeldt bij Windows, zodat je team je de hele dag vindt. Sluit het daar af als je dag erop zit."
+    },
+    "alerts": {
+      "title": "Je team bereikt je, ook als hij dicht is.",
+      "body": "Berichten en gesprekken komen binnen als Windows-meldingen. Je meldt je aan met Google of een code per e-mail, en nieuwe versies installeren zichzelf.",
+      "emma": "Heb je even? Kom naar de vergaderruimte",
+      "sam": "Ik heb je de notities van vanochtend gestuurd"
+    },
+    "platforms": {
+      "title": "Open het overal.",
+      "muted": "Het is hetzelfde kantoor.",
+      "download": "Downloaden",
+      "soon": "Komt later",
+      "open": "TinyFloor openen",
+      "windows": {
+        "name": "Windows",
+        "line": "Windows 10 en 11, op 64-bitcomputers."
+      },
+      "mac": {
+        "name": "Mac",
+        "line": "Voor Macs met Apple silicon of Intel."
+      },
+      "browser": {
+        "name": "Browser",
+        "line": "Chrome, Edge, Firefox of Safari, op elke computer."
+      }
+    },
+    "faqTitle": "Vragen over de app",
+    "signing": {
+      "title": "Beleid voor codeondertekening",
+      "signpath": "Gratis codeondertekening door <io>SignPath.io</io>, certificaat van de <foundation>SignPath Foundation</foundation>.",
+      "build": "Elke versie van de Windows-app wordt door <actions>GitHub Actions</actions> gebouwd uit de <repo>openbare broncode</repo> van TinyFloor. Er wordt niets met de hand aan een installatieprogramma toegevoegd.",
+      "team": "<person>Jitto Joseph</person> onderhoudt TinyFloor: schrijft en controleert elke wijziging en keurt elke versie goed voordat die verschijnt.",
+      "privacy": "De app maakt verbinding met TinyFloor om je kantoor te laten draaien. Hij stuurt ook gebruiksgegevens, die je bij de installatie kunt uitzetten. Wat er wordt verzameld en waarom staat in het <privacy>privacybeleid</privacy>."
+    }
+  },
+  "downloadFaq": {
+    "items": [
+      {
+        "q": "Is de desktop-app gratis?",
+        "a": "Ja. De app kost niets, bij elk abonnement. Je kantoor werkt er hetzelfde als op het web, met de functies van zijn abonnement."
+      },
+      {
+        "q": "Is er een Mac-app?",
+        "a": "Nog niet, hij komt eraan. Tot die tijd werkt TinyFloor op een Mac in Chrome, Edge, Firefox of Safari."
+      },
+      {
+        "q": "Waarom waarschuwt Windows voor de installatie?",
+        "a": "Windows waarschuwt bij nieuwe apps die nog niet veel mensen hebben geïnstalleerd. Kies 'Meer informatie' en dan 'Toch uitvoeren'. Elk installatieprogramma wordt gebouwd uit de openbare code van TinyFloor op GitHub, waar je elke versie kunt zien."
+      },
+      {
+        "q": "Hoe voorkom ik dat de app opent als mijn computer start?",
+        "a": "Klik met rechts op TinyFloor in het systeemvak en haal het vinkje weg bij 'Start at login'. Zet het terug om het weer aan te zetten."
+      },
+      {
+        "q": "Hoe werk ik de app bij?",
+        "a": "Dat hoeft niet. De app zoekt zelf naar nieuwe versies, downloadt ze op de achtergrond en installeert ze bij de volgende start. Je kunt ook 'Check for updates' kiezen in het systeemvak."
+      },
+      {
+        "q": "Kan ik de app en een browsertabblad tegelijk gebruiken?",
+        "a": "Ja. Je wisselt wanneer je wilt, en je team ziet je op één plek op de vloer."
+      },
+      {
+        "q": "Hoe verwijder ik de app?",
+        "a": "Open Instellingen, dan Apps, zoek TinyFloor in de lijst en kies Verwijderen."
+      }
+    ]
   }
 }

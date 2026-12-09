@@ -37,9 +37,11 @@ jobs:
           tag="desktop-v$version"
           release=$(gh api "repos/$GITHUB_REPOSITORY/releases" --paginate --jq ".[] | select(.tag_name == \"$tag\") | [.id, .draft] | @tsv")
           if [ -z "$release" ]; then
-            gh release create "$tag" --draft --target "$GITHUB_SHA" \
-              --title "TinyFloor desktop $version" --notes "TinyFloor for Windows. Download it from https://www.tinyfloor.com/download"
-            release=$(gh api "repos/$GITHUB_REPOSITORY/releases" --paginate --jq ".[] | select(.tag_name == \"$tag\") | [.id, .draft] | @tsv")
+            # The new draft's id comes from creating it: the list can lag a few seconds behind.
+            id=$(gh api -X POST "repos/$GITHUB_REPOSITORY/releases" -f tag_name="$tag" -f target_commitish="$GITHUB_SHA" \
+              -f name="TinyFloor desktop $version" -f body="TinyFloor for Windows. Download it from https://www.tinyfloor.com/download" \
+              -F draft=true --jq .id)
+            release="$id	true"
           fi
           read -r id draft <<< "$release"
           if [ "$draft" != "true" ]; then

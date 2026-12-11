@@ -1480,8 +1480,7 @@
     "body": "TinyFloor-appen åpner når dagen din starter og blir i systemstatusfeltet, så teamet når deg selv når vinduet er lukket.",
     "windows": "Last ned for Windows",
     "browser": "Åpne i nettleseren",
-    "requirements": "For Windows 10 og 11",
-    "requirementsVersion": "Versjon {version} · Windows 10 og 11",
+    "requirements": "For Windows 10 og 11, fra Microsoft Store. Eller <direct>hent den uten Store</direct>.",
     "macSoon": "Mac-appen er på vei. Til da fungerer kontoret i nettleseren.",
     "tray": {
       "title": "Lukk vinduet. Bli på kontoret.",
@@ -1514,11 +1513,11 @@
     },
     "faqTitle": "Spørsmål om appen",
     "signing": {
-      "title": "Retningslinjer for kodesignering",
-      "signpath": "Gratis kodesignering fra <io>SignPath.io</io>, sertifikat fra <foundation>SignPath Foundation</foundation>.",
+      "title": "Hvordan appen bygges",
+      "store": "Appen i <store>Microsoft Store</store> blir kontrollert og signert av Microsoft før den når deg.",
       "build": "Hver versjon av Windows-appen bygges av <actions>GitHub Actions</actions> fra TinyFloors <repo>åpne kildekode</repo>. Ingenting legges til i et installasjonsprogram for hånd.",
       "team": "<person>Jitto Joseph</person> vedlikeholder TinyFloor: skriver og går gjennom hver endring og godkjenner hver versjon før den publiseres.",
-      "privacy": "Appen kobler seg til TinyFloor for å drive kontoret ditt. Den sender også bruksdata, som du kan slå av når du installerer den. Hva som samles inn og hvorfor, står i <privacy>personvernerklæringen</privacy>."
+      "privacy": "Appen kobler seg til TinyFloor for å drive kontoret ditt. Den sender også bruksdata. Hva som samles inn og hvorfor, står i <privacy>personvernerklæringen</privacy>."
     }
   },
   "downloadFaq": {
@@ -1532,8 +1531,8 @@
         "a": "Ikke ennå, den er på vei. Til da fungerer TinyFloor på Mac i Chrome, Edge, Firefox eller Safari."
       },
       {
-        "q": "Hvorfor advarer Windows før installeringen?",
-        "a": "Windows advarer om nye apper som ikke mange har installert ennå. Velg «Mer informasjon» og deretter «Kjør likevel». Hvert installasjonsprogram bygges fra TinyFloors åpne kode på GitHub, der du kan se hver versjon."
+        "q": "Hva om datamaskinen min ikke har Microsoft Store?",
+        "a": "Noen arbeidsdatamaskiner har Store slått av. Bruk lenken under nedlastingsknappen for å hente installasjonsprogrammet fra GitHub i stedet. Windows kan advare deg før den kjører, fordi ikke mange har installert den ennå: velg «Mer informasjon» og deretter «Kjør likevel»."
       },
       {
         "q": "Hvordan hindrer jeg at den åpner når datamaskinen starter?",
@@ -1541,7 +1540,7 @@
       },
       {
         "q": "Hvordan oppdaterer jeg appen?",
-        "a": "Det trenger du ikke. Den ser selv etter nye versjoner, laster dem ned i bakgrunnen og installerer dem neste gang den starter. Du kan også velge «Check for updates» i systemstatusfeltet."
+        "a": "Det trenger du ikke. Microsoft Store holder den oppdatert. Hvis du installerte den fra GitHub, laster den ned nye versjoner i bakgrunnen og installerer dem neste gang den starter, og du kan velge «Check for updates» i systemstatusfeltet."
       },
       {
         "q": "Kan jeg bruke appen og en nettleserfane samtidig?",

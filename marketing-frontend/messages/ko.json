@@ -1480,8 +1480,7 @@
     "body": "TinyFloor 앱은 하루가 시작될 때 열리고 트레이에 머뭅니다. 창을 닫아도 팀이 언제든 연락할 수 있어요.",
     "windows": "Windows용 다운로드",
     "browser": "브라우저에서 열기",
-    "requirements": "Windows 10 및 11",
-    "requirementsVersion": "버전 {version} · Windows 10 및 11",
+    "requirements": "Windows 10 및 11, Microsoft Store에서 이용 가능합니다. 또는 <direct>Store 없이 설치</direct>할 수 있습니다.",
     "macSoon": "Mac 앱은 준비 중입니다. 그때까지는 브라우저에서 오피스를 이용하세요.",
     "tray": {
       "title": "창을 닫아도, 사무실에 있어요.",
@@ -1514,8 +1513,8 @@
     },
     "faqTitle": "앱에 대한 질문",
     "signing": {
-      "title": "코드 서명 정책",
-      "signpath": "코드 서명은 <io>SignPath.io</io>가 무료로 제공하며, 인증서는 <foundation>SignPath Foundation</foundation>이 발급합니다.",
+      "title": "앱 빌드 방식",
+      "store": "<store>Microsoft Store</store>의 앱은 Microsoft가 검토하고 서명한 후 제공됩니다.",
       "build": "Windows 앱의 모든 릴리스는 TinyFloor의 <repo>공개 소스 코드</repo>로 <actions>GitHub Actions</actions>가 빌드합니다. 설치 프로그램에 손으로 추가하는 것은 없습니다.",
       "team": "TinyFloor는 <person>Jitto Joseph</person>가 관리합니다. 모든 변경을 작성하고 검토하며, 각 릴리스를 공개 전에 승인합니다.",
       "privacy": "앱은 오피스를 운영하기 위해 TinyFloor에 연결합니다. 사용 데이터도 보내는데, 설치할 때 끌 수 있습니다. 무엇을 왜 수집하는지는 <privacy>개인정보 처리방침</privacy>에 있습니다."
@@ -1532,8 +1531,8 @@
         "a": "아직 없지만 준비 중입니다. 그때까지는 Mac의 Chrome, Edge, Firefox, Safari에서 TinyFloor를 쓰세요."
       },
       {
-        "q": "설치 전에 Windows가 경고하는 이유는 뭔가요?",
-        "a": "Windows는 아직 설치한 사람이 많지 않은 새 앱에 경고를 띄웁니다. '추가 정보'를 누른 뒤 '실행'을 선택하세요. 모든 설치 프로그램은 GitHub에 공개된 TinyFloor 코드로 빌드되며, 각 릴리스를 확인할 수 있습니다."
+        "q": "컴퓨터에 Microsoft Store가 없으면 어떻게 하나요?",
+        "a": "일부 업무용 컴퓨터는 Store가 비활성화되어 있습니다. 다운로드 버튼 아래의 링크를 사용하여 GitHub에서 설치 파일을 받으세요. 설치 시 Windows가 경고를 띄울 수 있는데, 이는 아직 설치한 사람이 많지 않기 때문입니다. '추가 정보'를 누른 뒤 '실행'을 선택하세요."
       },
       {
         "q": "컴퓨터를 켤 때 열리지 않게 하려면요?",
@@ -1541,7 +1540,7 @@
       },
       {
         "q": "앱은 어떻게 업데이트하나요?",
-        "a": "따로 할 일은 없습니다. 새 버전을 스스로 확인해 백그라운드에서 받고, 다음 실행 때 설치합니다. 트레이에서 'Check for updates'를 눌러도 됩니다."
+        "a": "따로 할 일은 없습니다. Microsoft Store가 자동으로 업데이트합니다. GitHub에서 설치했다면 새 버전을 백그라운드에서 받아 다음 실행 시 설치하며, 트레이에서 'Check for updates'를 눌러 확인할 수도 있습니다."
       },
       {
         "q": "앱과 브라우저 탭을 동시에 쓸 수 있나요?",

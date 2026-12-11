@@ -1480,8 +1480,7 @@
     "body": "Aplikacja TinyFloor otwiera się, gdy zaczynasz dzień, i zostaje w zasobniku systemowym, więc zespół złapie cię nawet przy zamkniętym oknie.",
     "windows": "Pobierz dla Windows",
     "browser": "Otwórz w przeglądarce",
-    "requirements": "Dla Windows 10 i 11",
-    "requirementsVersion": "Wersja {version} · Windows 10 i 11",
+    "requirements": "Dla Windows 10 i 11, z Microsoft Store. Lub <direct>pobierz bez użycia Store</direct>.",
     "macSoon": "Aplikacja na Maca jest w drodze. Do tego czasu biuro działa w przeglądarce.",
     "tray": {
       "title": "Zamknij okno. Zostań w biurze.",
@@ -1514,11 +1513,11 @@
     },
     "faqTitle": "Pytania o aplikację",
     "signing": {
-      "title": "Zasady podpisywania kodu",
-      "signpath": "Bezpłatne podpisywanie kodu zapewnia <io>SignPath.io</io>, certyfikat wydaje <foundation>SignPath Foundation</foundation>.",
+      "title": "Jak budowana jest aplikacja",
+      "store": "Aplikacja w <store>Microsoft Store</store> jest sprawdzana i podpisywana przez Microsoft, zanim do ciebie trafi.",
       "build": "Każda wersja aplikacji dla Windows jest budowana przez <actions>GitHub Actions</actions> z <repo>publicznego kodu źródłowego</repo> TinyFloor. Nic nie jest dodawane do instalatora ręcznie.",
       "team": "<person>Jitto Joseph</person> utrzymuje TinyFloor: pisze i sprawdza każdą zmianę oraz zatwierdza każdą wersję przed publikacją.",
-      "privacy": "Aplikacja łączy się z TinyFloor, aby obsługiwać twoje biuro. Wysyła też dane o użyciu, które możesz wyłączyć podczas instalacji. Co jest zbierane i dlaczego, opisuje <privacy>polityka prywatności</privacy>."
+      "privacy": "Aplikacja łączy się z TinyFloor, aby obsługiwać twoje biuro. Wysyła też dane o użyciu. Co jest zbierane i dlaczego, opisuje <privacy>polityka prywatności</privacy>."
     }
   },
   "downloadFaq": {
@@ -1532,8 +1531,8 @@
         "a": "Jeszcze nie, jest w drodze. Do tego czasu TinyFloor działa na Macu w Chrome, Edge, Firefox lub Safari."
       },
       {
-        "q": "Dlaczego Windows ostrzega przed instalacją?",
-        "a": "Windows ostrzega przed nowymi aplikacjami, których jeszcze niewiele osób zainstalowało. Wybierz „Więcej informacji”, a potem „Uruchom mimo to”. Każdy instalator jest budowany z publicznego kodu TinyFloor na GitHubie, gdzie widać każdą wersję."
+        "q": "Co jeśli mój komputer nie ma Microsoft Store?",
+        "a": "Niektóre komputery służbowe mają wyłączony Store. Użyj linku pod przyciskiem pobierania, aby zamiast tego pobrać instalator z GitHub. Windows może wyświetlić ostrzeżenie przed uruchomieniem, ponieważ niewiele osób jeszcze go zainstalowało: wybierz „Więcej informacji”, a potem „Uruchom mimo to”."
       },
       {
         "q": "Jak sprawić, żeby nie otwierała się przy starcie komputera?",
@@ -1541,7 +1540,7 @@
       },
       {
         "q": "Jak zaktualizować aplikację?",
-        "a": "Nie musisz. Sama szuka nowych wersji, pobiera je w tle i instaluje przy następnym uruchomieniu. Możesz też wybrać „Check for updates” w zasobniku."
+        "a": "Nie musisz. Microsoft Store dba o aktualizacje. Jeśli zainstalowałeś aplikację z GitHub, pobiera ona nowe wersje w tle i instaluje przy następnym uruchomieniu; możesz też wybrać „Check for updates” w zasobniku."
       },
       {
         "q": "Czy mogę używać aplikacji i karty przeglądarki jednocześnie?",

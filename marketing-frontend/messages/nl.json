@@ -1480,8 +1480,7 @@
     "body": "De TinyFloor-app opent als je dag begint en blijft in het systeemvak, zodat je team je bereikt, ook met het venster dicht.",
     "windows": "Downloaden voor Windows",
     "browser": "Openen in je browser",
-    "requirements": "Voor Windows 10 en 11",
-    "requirementsVersion": "Versie {version} · Windows 10 en 11",
+    "requirements": "Voor Windows 10 en 11, uit de Microsoft Store. Of <direct>download het zonder de Store</direct>.",
     "macSoon": "De Mac-app komt eraan. Tot die tijd werkt je kantoor in de browser.",
     "tray": {
       "title": "Sluit het venster. Blijf op kantoor.",
@@ -1514,11 +1513,11 @@
     },
     "faqTitle": "Vragen over de app",
     "signing": {
-      "title": "Beleid voor codeondertekening",
-      "signpath": "Gratis codeondertekening door <io>SignPath.io</io>, certificaat van de <foundation>SignPath Foundation</foundation>.",
+      "title": "Hoe de app wordt gebouwd",
+      "store": "De app in de <store>Microsoft Store</store> wordt door Microsoft gecontroleerd en ondertekend voordat deze bij je terechtkomt.",
       "build": "Elke versie van de Windows-app wordt door <actions>GitHub Actions</actions> gebouwd uit de <repo>openbare broncode</repo> van TinyFloor. Er wordt niets met de hand aan een installatieprogramma toegevoegd.",
       "team": "<person>Jitto Joseph</person> onderhoudt TinyFloor: schrijft en controleert elke wijziging en keurt elke versie goed voordat die verschijnt.",
-      "privacy": "De app maakt verbinding met TinyFloor om je kantoor te laten draaien. Hij stuurt ook gebruiksgegevens, die je bij de installatie kunt uitzetten. Wat er wordt verzameld en waarom staat in het <privacy>privacybeleid</privacy>."
+      "privacy": "De app maakt verbinding met TinyFloor om je kantoor te laten draaien. Hij stuurt ook gebruiksgegevens. Wat er wordt verzameld en waarom staat in het <privacy>privacybeleid</privacy>."
     }
   },
   "downloadFaq": {
@@ -1532,8 +1531,8 @@
         "a": "Nog niet, hij komt eraan. Tot die tijd werkt TinyFloor op een Mac in Chrome, Edge, Firefox of Safari."
       },
       {
-        "q": "Waarom waarschuwt Windows voor de installatie?",
-        "a": "Windows waarschuwt bij nieuwe apps die nog niet veel mensen hebben geïnstalleerd. Kies 'Meer informatie' en dan 'Toch uitvoeren'. Elk installatieprogramma wordt gebouwd uit de openbare code van TinyFloor op GitHub, waar je elke versie kunt zien."
+        "q": "Wat als mijn computer de Microsoft Store niet heeft?",
+        "a": "Sommige werkcomputers hebben de Store uitgeschakeld. Gebruik de link onder de downloadknop om het installatieprogramma in plaats daarvan van GitHub te halen. Windows waarschuwt je mogelijk voordat het wordt uitgevoerd, omdat nog niet veel mensen het hebben geïnstalleerd: kies 'Meer informatie' en dan 'Toch uitvoeren'."
       },
       {
         "q": "Hoe voorkom ik dat de app opent als mijn computer start?",
@@ -1541,7 +1540,7 @@
       },
       {
         "q": "Hoe werk ik de app bij?",
-        "a": "Dat hoeft niet. De app zoekt zelf naar nieuwe versies, downloadt ze op de achtergrond en installeert ze bij de volgende start. Je kunt ook 'Check for updates' kiezen in het systeemvak."
+        "a": "Dat hoeft niet. De Microsoft Store houdt de app up-to-date. Als je hem van GitHub hebt geïnstalleerd, downloadt de app zelf nieuwe versies op de achtergrond en installeert deze bij de volgende start. Je kunt ook 'Check for updates' kiezen in het systeemvak."
       },
       {
         "q": "Kan ik de app en een browsertabblad tegelijk gebruiken?",

@@ -43,12 +43,19 @@ export const LISTINGS = [
   "https://alternativeto.net/software/tinyfloor/about/",
   "https://www.saashub.com/tinyfloor",
   "https://www.producthunt.com/products/tinyfloor",
+  "https://apps.microsoft.com/detail/9NK8LG90PR2L",
   "https://www.capterra.com/p/10264617/TinyFloor/",
   "https://www.getapp.com/all-software/a/tinyfloor/",
   "https://www.softwareadvice.com/product/765661-TinyFloor/",
   "https://webcatalog.io/en/apps/tinyfloor",
   "https://tinyfloor.hashnode.dev",
 ] as const;
+
+/** The Windows app in the Microsoft Store: its page, and Microsoft's small installer that installs it from the Store without a warning. */
+export const MICROSOFT_STORE = {
+  page: "https://apps.microsoft.com/detail/9NK8LG90PR2L",
+  installer: "https://get.microsoft.com/installer/download/9NK8LG90PR2L?cid=tinyfloor_download",
+} as const;
 
 /** Who writes the guides; the byline links to LinkedIn. */
 export const AUTHOR = {

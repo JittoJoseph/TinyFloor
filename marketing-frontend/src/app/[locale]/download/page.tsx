@@ -4,6 +4,7 @@ import type { Locale } from "web-shared/lib/i18n/routing";
 import { pageMetadata } from "web-shared/lib/seo";
 import { absoluteUrl, faqNode, pageGraph } from "web-shared/lib/structured-data";
 import { JsonLd } from "web-shared/components/JsonLd";
+import { MICROSOFT_STORE } from "web-shared/lib/site";
 import { DownloadPage } from "@/components/download/DownloadPage";
 
 type Props = { params: Promise<{ locale: string }> };
@@ -27,6 +28,9 @@ export default async function Page({ params }: Props) {
     applicationCategory: "BusinessApplication",
     operatingSystem: "Windows 10, Windows 11",
     url: absoluteUrl(locale, "/download"),
+    downloadUrl: MICROSOFT_STORE.installer,
+    installUrl: MICROSOFT_STORE.page,
+    sameAs: [MICROSOFT_STORE.page],
     offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
   };
   return (

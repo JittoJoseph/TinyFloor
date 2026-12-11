@@ -1480,8 +1480,7 @@
     "body": "TinyFloor 应用在一天开始时打开，并常驻系统托盘。即使关掉窗口，团队也能找到你。",
     "windows": "下载 Windows 版",
     "browser": "在浏览器中打开",
-    "requirements": "适用于 Windows 10 和 11",
-    "requirementsVersion": "版本 {version} · Windows 10 和 11",
+    "requirements": "适用于 Windows 10 和 11，可从 Microsoft Store 获取。或者<direct>直接下载安装程序</direct>。",
     "macSoon": "Mac 版正在准备中。在此之前，办公室可以在浏览器中使用。",
     "tray": {
       "title": "关上窗口，人还在办公室。",
@@ -1514,11 +1513,11 @@
     },
     "faqTitle": "关于应用的常见问题",
     "signing": {
-      "title": "代码签名政策",
-      "signpath": "代码签名由 <io>SignPath.io</io> 免费提供，证书由 <foundation>SignPath Foundation</foundation> 签发。",
+      "title": "应用构建方式",
+      "store": "<store>Microsoft Store</store> 中的应用在发布前均经过 Microsoft 的检查与签名。",
       "build": "Windows 应用的每个版本都由 <actions>GitHub Actions</actions> 从 TinyFloor 的<repo>公开源代码</repo>构建，不会手动向安装程序添加任何内容。",
       "team": "TinyFloor 由 <person>Jitto Joseph</person> 维护：编写并审查每一项改动，并在发布前批准每个版本。",
-      "privacy": "应用会连接 TinyFloor 来运行你的办公室，同时发送使用数据，你可以在安装时关闭。收集哪些数据及原因，请见<privacy>隐私政策</privacy>。"
+      "privacy": "应用会连接 TinyFloor 来运行你的办公室，同时发送使用数据。收集哪些数据及原因，请见<privacy>隐私政策</privacy>。"
     }
   },
   "downloadFaq": {
@@ -1532,8 +1531,8 @@
         "a": "还没有，正在准备中。在此之前，可以在 Mac 上用 Chrome、Edge、Firefox 或 Safari 使用 TinyFloor。"
       },
       {
-        "q": "为什么安装前 Windows 会弹出警告？",
-        "a": "对于安装的人还不多的新应用，Windows 会显示警告。点击“更多信息”，再选择“仍要运行”。每个安装程序都由 GitHub 上 TinyFloor 的公开代码构建，每个版本都可以查看。"
+        "q": "如果我的电脑没有 Microsoft Store 怎么办？",
+        "a": "部分工作电脑禁用了 Microsoft Store。请使用下载按钮下方的链接从 GitHub 获取安装程序。由于安装人数尚不多，Windows 在运行前可能会弹出警告：请点击“更多信息”，然后选择“仍要运行”。"
       },
       {
         "q": "怎样让它不在开机时打开？",
@@ -1541,7 +1540,7 @@
       },
       {
         "q": "怎样更新应用？",
-        "a": "无需操作。它会自动检查新版本，在后台下载，并在下次启动时安装。也可以在托盘中选择“Check for updates”。"
+        "a": "无需操作。Microsoft Store 会自动保持更新。如果你是从 GitHub 安装的，它会在后台下载新版本并在下次启动时安装，你也可以在托盘中选择“Check for updates”。"
       },
       {
         "q": "可以同时使用应用和浏览器标签页吗？",

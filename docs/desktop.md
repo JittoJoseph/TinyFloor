@@ -102,11 +102,16 @@ keeps you in your office.
 - The web never asks people to get the app on the way into an office or a
   room (decided 2026-12-09). Links open where they're clicked.
 - **Download page** (`/download` on the site, `components/download`): the
-  button is the newest release's installer, asked from GitHub's API when the
-  page opens (kept for an hour in sessionStorage); until then, or if GitHub
-  doesn't answer, it links the releases page. On a Mac or a phone the
-  browser leads. The page ends with the code signing policy
-  (`#code-signing-policy`). Linked from the footer and the Product menu.
+  button is Microsoft's Store installer (`get.microsoft.com/installer/download/9NK8LG90PR2L`),
+  a small exe signed by Microsoft that installs the Store copy, so Windows
+  shows no warning (since 2026-12-11; the listing went live 2026-12-10). The
+  line under it links the newest GitHub release's installer, for computers
+  with the Store turned off; it's asked from GitHub's API when the page opens
+  (kept for an hour in sessionStorage) and falls back to the releases page.
+  Both send `desktop_download` with `source` store or github. On a Mac or a
+  phone the browser leads. The page ends with how releases are built and
+  signed (`#code-signing-policy`, the old anchor kept for release notes).
+  Linked from the footer and the Product menu.
 
 ## Sign-in
 

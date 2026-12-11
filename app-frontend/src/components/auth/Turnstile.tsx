@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useEffectEvent, useRef } from "react";
+import { preconnect } from "react-dom";
 
 const SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || "1x00000000000000000000AA";
 const SCRIPT_URL = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
@@ -29,10 +30,13 @@ const TOKEN_WAIT_MS = 30_000;
 export function useTurnstileToken() {
   const resetWidget = useRef<(() => void) | null>(null);
   const token = useRef<string | null>(null);
+  /** When the check started and when its first token came, for how long it took. */
+  const timing = useRef<{ started: number | null; done: number | null }>({ started: null, done: null });
   const waiting = useRef<((token: string | null) => void) | null>(null);
 
   const onToken = useCallback((next: string | null) => {
     token.current = next;
+    if (next && timing.current.done === null) timing.current.done = Date.now();
     if (next && waiting.current) {
       waiting.current(next);
       waiting.current = null;
@@ -65,7 +69,17 @@ export function useTurnstileToken() {
     resetWidget.current = resetFn;
   }, []);
 
-  return { onToken, waitForToken, reset, register };
+  const started = useCallback(() => {
+    timing.current.started ??= Date.now();
+  }, []);
+
+  /** How long the first check took, once it's done. */
+  const checkMs = useCallback(() => {
+    const { started: from, done } = timing.current;
+    return from !== null && done !== null ? done - from : null;
+  }, []);
+
+  return { onToken, waitForToken, reset, register, started, checkMs };
 }
 
 export type TurnstileController = ReturnType<typeof useTurnstileToken>;
@@ -91,20 +105,28 @@ function loadTurnstile(): Promise<TurnstileApi> {
 /**
  * Cloudflare's bot check. In managed mode most people never see it; it only
  * shows a checkbox when Cloudflare isn't sure. The token arrives through onToken.
+ * It takes seconds, so it starts as soon as the page runs; with `waitFor`, a
+ * browser that's been signed in here (`known`, see session-hint) waits for that
+ * to settle, since it usually goes past the form without a check.
  */
 export function Turnstile({
   controller,
   action,
+  waitFor = false,
   className,
 }: {
   controller: TurnstileController;
   action?: string;
+  waitFor?: boolean;
   className?: string;
 }) {
+  preconnect("https://challenges.cloudflare.com");
   const container = useRef<HTMLDivElement>(null);
   const widget = useRef<string | null>(null);
   const emitToken = useEffectEvent((token: string | null) => controller.onToken(token));
-  const { register } = controller;
+  const { register, started } = controller;
+  // Only ever goes from held to not: a widget that started isn't started again.
+  const held = waitFor && typeof document !== "undefined" && document.documentElement.classList.contains("known");
 
   useEffect(() => {
     register(() => {
@@ -114,7 +136,9 @@ export function Turnstile({
   }, [register]);
 
   useEffect(() => {
+    if (held) return;
     let cancelled = false;
+    started();
     loadTurnstile()
       .then((turnstile) => {
         if (cancelled || !container.current) return;
@@ -135,7 +159,7 @@ export function Turnstile({
       if (widget.current && window.turnstile) window.turnstile.remove(widget.current);
       widget.current = null;
     };
-  }, [action]);
+  }, [action, held, started]);
 
   return <div ref={container} className={className} />;
 }

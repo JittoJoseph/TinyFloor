@@ -288,5 +288,9 @@
     "restore": "استعادة",
     "close": "إغلاق",
     "update": "أعد التشغيل للتحديث"
+  },
+  "launch": {
+    "live": "متاح الآن على Product Hunt",
+    "support": "ادعمنا"
   }
 }

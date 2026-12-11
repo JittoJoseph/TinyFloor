@@ -288,5 +288,9 @@
     "restore": "还原",
     "close": "关闭",
     "update": "重启以更新"
+  },
+  "launch": {
+    "live": "已在 Product Hunt 上线",
+    "support": "支持我们"
   }
 }

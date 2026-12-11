@@ -288,5 +288,9 @@
     "restore": "שחזר",
     "close": "סגור",
     "update": "הפעל מחדש לעדכון"
+  },
+  "launch": {
+    "live": "עכשיו ב-Product Hunt",
+    "support": "תמכו בנו"
   }
 }

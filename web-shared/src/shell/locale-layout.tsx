@@ -15,10 +15,10 @@ export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
 }
 
-type Props = { children: React.ReactNode; params: Promise<{ locale: string }> };
+type Props = { children: React.ReactNode; params: Promise<{ locale: string }>; extra?: React.ReactNode };
 
 /** The messages the browser needs on every page: none of the site's own scripts read any beyond these. */
-const SHARED = ["common", "languageSwitcher", "titleBar"];
+const SHARED = ["common", "languageSwitcher", "titleBar", "launch"];
 
 function pick(messages: Record<string, unknown>, keys: string[]) {
   return Object.fromEntries(keys.filter((key) => key in messages).map((key) => [key, messages[key]]));
@@ -87,9 +87,10 @@ export const localeMetadata = (home: string) => async function generateMetadata(
 /**
  * The document for every page: its language from the URL, so each page is
  * rendered once when the site is built and then served as a file (see the
- * root layout for why it lives here).
+ * root layout for why it lives here). `extra` is what one site adds to all of
+ * its pages (the marketing site's launch link).
  */
-export default async function LocaleLayout({ children, params }: Props) {
+export default async function LocaleLayout({ children, params, extra }: Props) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) {
     notFound();
@@ -109,6 +110,7 @@ export default async function LocaleLayout({ children, params }: Props) {
         <JsonLd schema={siteGraph()} />
         <NextIntlClientProvider locale={locale} messages={messages}>
           {children}
+          {extra}
           <TitleBar />
         </NextIntlClientProvider>
         <GoogleAnalytics />

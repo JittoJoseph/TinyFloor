@@ -288,5 +288,9 @@
     "restore": "Palauta",
     "close": "Sulje",
     "update": "Käynnistä uudelleen ja päivitä"
+  },
+  "launch": {
+    "live": "Nyt Product Huntissa",
+    "support": "Tue meitä"
   }
 }

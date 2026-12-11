@@ -288,5 +288,9 @@
     "restore": "Gendan",
     "close": "Luk",
     "update": "Genstart for at opdatere"
+  },
+  "launch": {
+    "live": "Vi er live på Product Hunt",
+    "support": "Støt os"
   }
 }

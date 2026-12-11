@@ -288,5 +288,9 @@
     "restore": "이전 크기로",
     "close": "닫기",
     "update": "다시 시작하여 업데이트"
+  },
+  "launch": {
+    "live": "Product Hunt에서 공개 중",
+    "support": "응원하기"
   }
 }

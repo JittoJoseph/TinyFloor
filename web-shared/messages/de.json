@@ -288,5 +288,9 @@
     "restore": "Wiederherstellen",
     "close": "Schließen",
     "update": "Neu starten zum Aktualisieren"
+  },
+  "launch": {
+    "live": "Live auf Product Hunt",
+    "support": "Unterstützen"
   }
 }

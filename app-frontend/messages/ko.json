@@ -1205,6 +1205,17 @@
     "signingIn": "로그인하는 중…",
     "failedTitle": "로그인이 완료되지 않았습니다",
     "failedSubtitle": "브라우저에서 온 링크가 만료되었거나 이미 사용되었습니다. 로그인 화면에서 다시 시도하세요.",
-    "backToSignIn": "로그인으로 돌아가기"
+    "backToSignIn": "로그인으로 돌아가기",
+    "openIn": {
+      "openingTitle": "TinyFloor 여는 중…",
+      "openingLine": "열리지 않았나요? 아래 버튼을 클릭하여 다시 시도하세요.",
+      "missingTitle": "TinyFloor를 여는 데 문제가 있나요?",
+      "missingLine": "아래 버튼을 클릭하여 다시 시도하세요.",
+      "browser": "<browser>브라우저에서 계속</browser>할 수도 있습니다.",
+      "open": "TinyFloor 열기",
+      "noApp": "앱이 없으신가요?",
+      "download": "Windows용 TinyFloor 다운로드",
+      "dontAsk": "이 컴퓨터에서 다시 묻지 않기"
+    }
   }
 }

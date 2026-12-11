@@ -1205,6 +1205,17 @@
     "signingIn": "Signing you in…",
     "failedTitle": "Sign-in didn't finish",
     "failedSubtitle": "The link from your browser expired or was already used. Try again from the sign-in page.",
-    "backToSignIn": "Back to sign in"
+    "backToSignIn": "Back to sign in",
+    "openIn": {
+      "openingTitle": "Opening TinyFloor…",
+      "openingLine": "Didn't open? Click the button below to try again.",
+      "missingTitle": "Having trouble opening TinyFloor?",
+      "missingLine": "Click the button below to try again.",
+      "browser": "You can also <browser>continue in your browser</browser>.",
+      "open": "Open TinyFloor",
+      "noApp": "Don't have the app yet?",
+      "download": "Download TinyFloor for Windows",
+      "dontAsk": "Don't show this again"
+    }
   }
 }

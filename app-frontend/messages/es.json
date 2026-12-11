@@ -1205,6 +1205,17 @@
     "signingIn": "Iniciando sesión…",
     "failedTitle": "El inicio de sesión no terminó",
     "failedSubtitle": "El enlace de tu navegador caducó o ya se usó. Vuelve a intentarlo desde la página de inicio de sesión.",
-    "backToSignIn": "Volver a iniciar sesión"
+    "backToSignIn": "Volver a iniciar sesión",
+    "openIn": {
+      "openingTitle": "Abriendo TinyFloor…",
+      "openingLine": "¿No se abrió? Haz clic en el botón de abajo para intentarlo de nuevo.",
+      "missingTitle": "¿Tienes problemas para abrir TinyFloor?",
+      "missingLine": "Haz clic en el botón de abajo para intentarlo de nuevo.",
+      "browser": "También puedes <browser>continuar en tu navegador</browser>.",
+      "open": "Abrir TinyFloor",
+      "noApp": "¿Aún no tienes la app?",
+      "download": "Descargar TinyFloor para Windows",
+      "dontAsk": "No volver a mostrar esto"
+    }
   }
 }

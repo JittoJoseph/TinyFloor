@@ -1205,6 +1205,17 @@
     "signingIn": "Kirjaudutaan…",
     "failedTitle": "Kirjautuminen ei valmistunut",
     "failedSubtitle": "Selaimen linkki on vanhentunut tai jo käytetty. Yritä uudelleen kirjautumissivulta.",
-    "backToSignIn": "Takaisin kirjautumiseen"
+    "backToSignIn": "Takaisin kirjautumiseen",
+    "openIn": {
+      "openingTitle": "Avataan TinyFloor…",
+      "openingLine": "Eikö se auennut? Napsauta alla olevaa painiketta yrittääksesi uudelleen.",
+      "missingTitle": "Onko TinyFloorin avaamisessa ongelmia?",
+      "missingLine": "Napsauta alla olevaa painiketta yrittääksesi uudelleen.",
+      "browser": "Voit myös <browser>jatkaa selaimessa</browser>.",
+      "open": "Avaa TinyFloor",
+      "noApp": "Eikö sinulla ole vielä sovellusta?",
+      "download": "Lataa TinyFloor Windowsille",
+      "dontAsk": "Älä kysy uudelleen"
+    }
   }
 }

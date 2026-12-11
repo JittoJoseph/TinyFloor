@@ -1205,6 +1205,17 @@
     "signingIn": "Logowanie…",
     "failedTitle": "Logowanie nie zostało ukończone",
     "failedSubtitle": "Link z przeglądarki wygasł lub został już użyty. Spróbuj ponownie ze strony logowania.",
-    "backToSignIn": "Wróć do logowania"
+    "backToSignIn": "Wróć do logowania",
+    "openIn": {
+      "openingTitle": "Otwieranie TinyFloor…",
+      "openingLine": "Nie otworzyło się? Kliknij poniższy przycisk, aby spróbować ponownie.",
+      "missingTitle": "Masz problem z otwarciem TinyFloor?",
+      "missingLine": "Kliknij poniższy przycisk, aby spróbować ponownie.",
+      "browser": "Możesz również <browser>kontynuować w przeglądarce</browser>.",
+      "open": "Otwórz TinyFloor",
+      "noApp": "Nie masz jeszcze aplikacji?",
+      "download": "Pobierz TinyFloor na Windows",
+      "dontAsk": "Nie pokazuj ponownie"
+    }
   }
 }

@@ -1205,6 +1205,17 @@
     "signingIn": "Logger deg inn…",
     "failedTitle": "Innloggingen ble ikke fullført",
     "failedSubtitle": "Lenken fra nettleseren har utløpt eller er allerede brukt. Prøv igjen fra påloggingssiden.",
-    "backToSignIn": "Tilbake til innlogging"
+    "backToSignIn": "Tilbake til innlogging",
+    "openIn": {
+      "openingTitle": "Åpner TinyFloor…",
+      "openingLine": "Åpnet det seg ikke? Klikk på knappen nedenfor for å prøve igjen.",
+      "missingTitle": "Problemer med å åpne TinyFloor?",
+      "missingLine": "Klikk på knappen nedenfor for å prøve igjen.",
+      "browser": "Du kan også <browser>fortsette i nettleseren</browser>.",
+      "open": "Åpne TinyFloor",
+      "noApp": "Har du ikke appen ennå?",
+      "download": "Last ned TinyFloor for Windows",
+      "dontAsk": "Ikke vis dette igjen"
+    }
   }
 }

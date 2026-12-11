@@ -1205,6 +1205,17 @@
     "signingIn": "جارٍ تسجيل دخولك…",
     "failedTitle": "لم يكتمل تسجيل الدخول",
     "failedSubtitle": "انتهت صلاحية الرابط من متصفحك أو استُخدم من قبل. حاول مرة أخرى من صفحة تسجيل الدخول.",
-    "backToSignIn": "العودة إلى تسجيل الدخول"
+    "backToSignIn": "العودة إلى تسجيل الدخول",
+    "openIn": {
+      "openingTitle": "جارٍ فتح TinyFloor…",
+      "openingLine": "لم يُفتح؟ انقر على الزر أدناه للمحاولة مرة أخرى.",
+      "missingTitle": "هل تواجه مشكلة في فتح TinyFloor؟",
+      "missingLine": "انقر على الزر أدناه للمحاولة مرة أخرى.",
+      "browser": "يمكنك أيضًا <browser>المتابعة في متصفحك</browser>.",
+      "open": "افتح TinyFloor",
+      "noApp": "ألا تملك التطبيق بعد؟",
+      "download": "تنزيل TinyFloor لنظام Windows",
+      "dontAsk": "عدم السؤال مجددًا"
+    }
   }
 }

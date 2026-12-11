@@ -1205,6 +1205,17 @@
     "signingIn": "Du wirst angemeldet…",
     "failedTitle": "Anmeldung nicht abgeschlossen",
     "failedSubtitle": "Der Link aus deinem Browser ist abgelaufen oder wurde schon benutzt. Versuche es noch einmal über die Anmeldeseite.",
-    "backToSignIn": "Zurück zur Anmeldung"
+    "backToSignIn": "Zurück zur Anmeldung",
+    "openIn": {
+      "openingTitle": "TinyFloor wird geöffnet…",
+      "openingLine": "Nicht geöffnet? Klicke auf die Schaltfläche unten, um es erneut zu versuchen.",
+      "missingTitle": "Probleme beim Öffnen von TinyFloor?",
+      "missingLine": "Klicke auf die Schaltfläche unten, um es erneut zu versuchen.",
+      "browser": "Du kannst auch <browser>im Browser fortfahren</browser>.",
+      "open": "TinyFloor öffnen",
+      "noApp": "Du hast die App noch nicht?",
+      "download": "TinyFloor für Windows herunterladen",
+      "dontAsk": "Nicht mehr anzeigen"
+    }
   }
 }

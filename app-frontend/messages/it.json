@@ -1205,6 +1205,17 @@
     "signingIn": "Accesso in corso…",
     "failedTitle": "L'accesso non è stato completato",
     "failedSubtitle": "Il link del browser è scaduto o è già stato usato. Riprova dalla pagina di accesso.",
-    "backToSignIn": "Torna all'accesso"
+    "backToSignIn": "Torna all'accesso",
+    "openIn": {
+      "openingTitle": "Apertura di TinyFloor…",
+      "openingLine": "Non si è aperta? Clicca sul pulsante qui sotto per riprovare.",
+      "missingTitle": "Problemi con l'apertura di TinyFloor?",
+      "missingLine": "Clicca sul pulsante qui sotto per riprovare.",
+      "browser": "Puoi anche <browser>continuare nel browser</browser>.",
+      "open": "Apri TinyFloor",
+      "noApp": "Non hai ancora l'app?",
+      "download": "Scarica TinyFloor per Windows",
+      "dontAsk": "Non mostrare più"
+    }
   }
 }

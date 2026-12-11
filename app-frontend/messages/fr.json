@@ -1205,6 +1205,17 @@
     "signingIn": "Connexion en cours…",
     "failedTitle": "La connexion n'a pas abouti",
     "failedSubtitle": "Le lien de votre navigateur a expiré ou a déjà été utilisé. Réessayez depuis la page de connexion.",
-    "backToSignIn": "Retour à la connexion"
+    "backToSignIn": "Retour à la connexion",
+    "openIn": {
+      "openingTitle": "Ouverture de TinyFloor…",
+      "openingLine": "Ne s'est pas ouvert ? Cliquez sur le bouton ci-dessous pour réessayer.",
+      "missingTitle": "Problème lors de l'ouverture de TinyFloor ?",
+      "missingLine": "Cliquez sur le bouton ci-dessous pour réessayer.",
+      "browser": "Vous pouvez aussi <browser>continuer dans votre navigateur</browser>.",
+      "open": "Ouvrir TinyFloor",
+      "noApp": "Vous n'avez pas encore l'application ?",
+      "download": "Télécharger TinyFloor pour Windows",
+      "dontAsk": "Ne plus demander sur cet ordinateur"
+    }
   }
 }

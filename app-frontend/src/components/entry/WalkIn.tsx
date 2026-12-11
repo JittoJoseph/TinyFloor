@@ -84,10 +84,13 @@ export function WalkIn({
     setBusy(true);
     setError("");
 
+    const pressed = Date.now();
     try {
       const token = await turnstile.waitForToken();
+      // How long the press waited on the bot check, and how long the check took.
+      const waited = { waited_ms: Date.now() - pressed, check_ms: turnstile.checkMs() };
       if (!token) {
-        track("door_failed", { door: "demo", reason: "turnstile" });
+        track("door_failed", { door: "demo", reason: "turnstile", ...waited });
         setError(tAuth("errors.turnstile"));
         return;
       }
@@ -99,6 +102,7 @@ export function WalkIn({
         name: typedName !== null ? "typed" : remembered ? "remembered" : "suggested",
         character: pickedCharacter === null ? "offered" : "chosen",
         rolls,
+        ...waited,
       });
       onReady();
     } catch (err) {
@@ -159,8 +163,8 @@ export function WalkIn({
       >
         <NameField value={name} onChange={setTypedName} onRoll={roll} rolls={rolls} character={ready ? character : undefined} />
 
-        {/* Invisible unless it needs a click; it runs while the name is typed. */}
-        {!isLoading && <Turnstile controller={turnstile} action="guest" className="flex justify-center" />}
+        {/* Invisible unless it needs a click; it runs from the start, while the door is looked at. */}
+        <Turnstile controller={turnstile} action="guest" waitFor={isLoading} className="flex justify-center" />
 
         {error && (
           <div className="mt-4">

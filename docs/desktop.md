@@ -97,10 +97,28 @@ keeps you in your office.
 
 ## Opening an office: app or browser
 
-- The app registers the `tinyfloor://` scheme, for example
-  `tinyfloor://office/<id>`.
-- The web never asks people to get the app on the way into an office or a
-  room (decided 2026-12-09). Links open where they're clicked.
+- The app registers the `tinyfloor://` scheme. `tinyfloor://office/<id>`
+  opens that office in the window (lib.rs `office_path`: only letters,
+  digits, `-` and `_` per part, so it can't reach outside `/office/`); a link
+  that starts the app is taken against the start address, as the window
+  hasn't loaded yet. Apps before 0.1.5 only come forward.
+- **Open in the app** (app-frontend `components/app/OpenInApp.tsx`, since
+  2026-12-11; it replaces "the web never asks" of 2026-12-09): on Windows,
+  outside the app, when a page is opened at an office from outside (its
+  navigation entry is that office; moving inside the app never stops), and
+  not on the first visit from that browser (`tf_been_in`), the office hands
+  over to the app at once: "Opening TinyFloor…", then after 2 s "Having
+  trouble opening TinyFloor?" with try again and the download. The way on in
+  the browser is a real link under the text (`?in=browser`, so a new tab
+  works too; the mark is taken off the address); it holds for the tab
+  (`tf_open_here` in sessionStorage). "Don't show this again" (`tf_app_prompt_off`)
+  shows from the third time (`tf_app_prompt_seen`). The launch waits until the
+  tab has focus; Firefox launches through a hidden frame so a missing app
+  doesn't leave an error page. The office doesn't start behind it (no one is
+  on the floor twice); `warmFloor` fetches its code meanwhile. Every other
+  computer, the Mac, phones and tablets, and an Xbox (it calls itself
+  Windows) go straight in. Events: `open_in_app` with `step`
+  shown, opened, missing, retry, browser, download, dont_ask.
 - **Download page** (`/download` on the site, `components/download`): the
   button is Microsoft's Store installer (`get.microsoft.com/installer/download/9NK8LG90PR2L`),
   a small exe signed by Microsoft that installs the Store copy, so Windows
@@ -304,7 +322,7 @@ installer along with it.
 2. Google sign-in through the browser (built; see Sign-in).
 3. Tray, start at login, notifications (Windows), single instance (built);
    the mute shortcut.
-4. `tinyfloor://` links and the "app or browser" choice on the web.
+4. `tinyfloor://` links and the "app or browser" choice on the web (built).
 5. Updater, CI and the download page (built); code signing through SignPath
    once the first release is out.
 6. Later: unload the webview when idle, then the mini window.

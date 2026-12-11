@@ -1205,6 +1205,17 @@
     "signingIn": "מתחברים…",
     "failedTitle": "ההתחברות לא הושלמה",
     "failedSubtitle": "הקישור מהדפדפן פג תוקף או כבר נוצל. אפשר לנסות שוב מדף ההתחברות.",
-    "backToSignIn": "חזרה להתחברות"
+    "backToSignIn": "חזרה להתחברות",
+    "openIn": {
+      "openingTitle": "פותחים את TinyFloor…",
+      "openingLine": "לא נפתח? לחצו על הכפתור למטה כדי לנסות שוב.",
+      "missingTitle": "נתקלת בבעיה בפתיחת TinyFloor?",
+      "missingLine": "לחצו על הכפתור למטה כדי לנסות שוב.",
+      "browser": "ניתן גם <browser>להמשיך בדפדפן</browser>.",
+      "open": "פתיחת TinyFloor",
+      "noApp": "אין לך עדיין את האפליקציה?",
+      "download": "הורדת TinyFloor עבור Windows",
+      "dontAsk": "אל תציג זאת שוב"
+    }
   }
 }

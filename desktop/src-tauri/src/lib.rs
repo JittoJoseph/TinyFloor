@@ -91,6 +91,30 @@ fn open_in_browser<R: Runtime>(app: &AppHandle<R>, url: &Url) {
     }
 }
 
+/// The address the office's window opens at: tauri.conf.json's, or in a dev
+/// build `TINYFLOOR_APP_URL` (`https://app-preview.tinyfloor.com`).
+fn start_url<R: Runtime>(app: &AppHandle<R>) -> Option<Url> {
+    if cfg!(debug_assertions) {
+        if let Some(url) = std::env::var("TINYFLOOR_APP_URL")
+            .ok()
+            .and_then(|url| url.parse::<Url>().ok())
+            .filter(is_app)
+        {
+            return Some(url);
+        }
+    }
+    let config = app
+        .config()
+        .app
+        .windows
+        .iter()
+        .find(|window| window.label == "main")?;
+    match &config.url {
+        WebviewUrl::External(url) => Some(url.clone()),
+        _ => None,
+    }
+}
+
 fn build_window<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<WebviewWindow<R>> {
     let mut config = app
         .config()
@@ -100,15 +124,8 @@ fn build_window<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<WebviewWindow<R
         .find(|window| window.label == "main")
         .cloned()
         .expect("tauri.conf.json has the main window");
-    if cfg!(debug_assertions) {
-        if let Some(url) = std::env::var("TINYFLOOR_APP_URL")
-            .ok()
-            .and_then(|url| url.parse::<Url>().ok())
-        {
-            if is_app(&url) {
-                config.url = WebviewUrl::External(url);
-            }
-        }
+    if let Some(url) = start_url(app) {
+        config.url = WebviewUrl::External(url);
     }
 
     let navigating = app.clone();
@@ -226,8 +243,40 @@ fn open_link<R: Runtime>(app: &AppHandle<R>, link: &Url) {
                 let _ = window.navigate(target);
             }
         }
+    } else if let Some(path) = office_path(link) {
+        // An office opened from the web (app-frontend OpenInApp). Already there, it stays as it is.
+        // A link that started the app comes before the window has loaded its first page.
+        let base = window.url().ok().filter(is_app).or_else(|| start_url(app));
+        if let Some(base) = base {
+            if !base.path().ends_with(&path) {
+                if let Ok(target) = base.join(&path) {
+                    let _ = window.navigate(target);
+                }
+            }
+        }
     }
     show(&window);
+}
+
+/// `tinyfloor://office/<id>/…` as the app's own address, `/office/<id>/…`:
+/// only letters, digits, `-` and `_` in each part, so nothing else can be reached.
+fn office_path(link: &Url) -> Option<String> {
+    if link.scheme() != "tinyfloor" || link.host_str() != Some("office") {
+        return None;
+    }
+    let parts: Vec<&str> = link
+        .path()
+        .split('/')
+        .filter(|part| !part.is_empty())
+        .collect();
+    let fine = |part: &&str| {
+        part.len() <= 64
+            && part
+                .bytes()
+                .all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_')
+    };
+    (!parts.is_empty() && parts.len() <= 4 && parts.iter().all(fine))
+        .then(|| format!("/office/{}", parts.join("/")))
 }
 
 /// An installed app starts at login from its first run, as Slack and Discord
@@ -356,4 +405,36 @@ pub fn run() {
         })
         .run(tauri::generate_context!())
         .expect("TinyFloor failed to start");
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn path(link: &str) -> Option<String> {
+        office_path(&Url::parse(link).unwrap())
+    }
+
+    #[test]
+    fn office_links() {
+        let id = "0b6c2a1e-4f3d-4a8e-9f1b-2c3d4e5f6a7b";
+        assert_eq!(
+            path(&format!("tinyfloor://office/{id}")),
+            Some(format!("/office/{id}"))
+        );
+        assert_eq!(
+            path(&format!("tinyfloor://office/{id}/chat")),
+            Some(format!("/office/{id}/chat"))
+        );
+        assert_eq!(path("tinyfloor://office/"), None);
+        // The parser resolves `..` first, so a link can only reach inside /office.
+        assert_eq!(
+            path("tinyfloor://office/a/../../admin"),
+            Some("/office/admin".into())
+        );
+        assert_eq!(path("tinyfloor://office/a%2F..%2Fadmin"), None);
+        assert_eq!(path("tinyfloor://office/a?x=1"), Some("/office/a".into()));
+        assert_eq!(path("tinyfloor://auth?code=x"), None);
+        assert_eq!(path("https://office/abc"), None);
+    }
 }

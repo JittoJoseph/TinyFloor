@@ -25,6 +25,7 @@ import { YouMenu } from "./YouMenu";
 import { OfficeSwitcher } from "./OfficeSwitcher";
 import { PlaceProvider, type Place } from "./place";
 import { Entering } from "./Entering";
+import { OpenInApp } from "./OpenInApp";
 import { FloorNudges } from "./FloorNudges";
 import { FloorTyping } from "@/components/room/FloorTyping";
 import { DesktopAlerts } from "./DesktopAlerts";
@@ -70,9 +71,11 @@ export function useOffice(): OfficeContext {
 export function OfficeShell({ children }: { children: React.ReactNode }) {
   const officeId = decodeURIComponent(usePathname().match(/\/office\/([^/]+)/)?.[1] ?? "");
   return (
-    <Office key={officeId} officeId={officeId}>
-      {children}
-    </Office>
+    <OpenInApp officeId={officeId}>
+      <Office key={officeId} officeId={officeId}>
+        {children}
+      </Office>
+    </OpenInApp>
   );
 }
 

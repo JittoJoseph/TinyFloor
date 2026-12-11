@@ -1205,6 +1205,17 @@
     "signingIn": "Loggar in…",
     "failedTitle": "Inloggningen blev inte klar",
     "failedSubtitle": "Länken från webbläsaren har gått ut eller redan använts. Försök igen från inloggningssidan.",
-    "backToSignIn": "Tillbaka till inloggningen"
+    "backToSignIn": "Tillbaka till inloggningen",
+    "openIn": {
+      "openingTitle": "Öppnar TinyFloor…",
+      "openingLine": "Öppnades det inte? Klicka på knappen nedan för att försöka igen.",
+      "missingTitle": "Har du problem med att öppna TinyFloor?",
+      "missingLine": "Klicka på knappen nedan för att försöka igen.",
+      "browser": "Du kan också <browser>fortsätta i webbläsaren</browser>.",
+      "open": "Öppna TinyFloor",
+      "noApp": "Har du inte appen än?",
+      "download": "Ladda ner TinyFloor för Windows",
+      "dontAsk": "Visa inte detta igen"
+    }
   }
 }

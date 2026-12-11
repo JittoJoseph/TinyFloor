@@ -1205,6 +1205,17 @@
     "signingIn": "正在登录…",
     "failedTitle": "登录未完成",
     "failedSubtitle": "浏览器中的链接已过期或已被使用。请从登录页面重试。",
-    "backToSignIn": "返回登录"
+    "backToSignIn": "返回登录",
+    "openIn": {
+      "openingTitle": "正在打开 TinyFloor…",
+      "openingLine": "没有打开？点击下方按钮重试。",
+      "missingTitle": "无法打开 TinyFloor？",
+      "missingLine": "点击下方按钮重试。",
+      "browser": "你也可以<browser>在浏览器中继续</browser>。",
+      "open": "打开 TinyFloor",
+      "noApp": "还没有应用？",
+      "download": "下载 Windows 版 TinyFloor",
+      "dontAsk": "不再询问"
+    }
   }
 }

@@ -1205,6 +1205,17 @@
     "signingIn": "Bezig met inloggen…",
     "failedTitle": "Inloggen is niet gelukt",
     "failedSubtitle": "De link uit je browser is verlopen of al gebruikt. Probeer het opnieuw via de inlogpagina.",
-    "backToSignIn": "Terug naar inloggen"
+    "backToSignIn": "Terug naar inloggen",
+    "openIn": {
+      "openingTitle": "TinyFloor openen…",
+      "openingLine": "Niet geopend? Klik op de onderstaande knop om het opnieuw te proberen.",
+      "missingTitle": "Lukt het niet om TinyFloor te openen?",
+      "missingLine": "Klik op de onderstaande knop om het opnieuw te proberen.",
+      "browser": "Je kunt ook <browser>verdergaan in je browser</browser>.",
+      "open": "Open TinyFloor",
+      "noApp": "Heb je de app nog niet?",
+      "download": "Download TinyFloor voor Windows",
+      "dontAsk": "Niet meer vragen op deze computer"
+    }
   }
 }

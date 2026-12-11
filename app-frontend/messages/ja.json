@@ -1205,6 +1205,17 @@
     "signingIn": "サインインしています…",
     "failedTitle": "サインインが完了しませんでした",
     "failedSubtitle": "ブラウザからのリンクの期限が切れたか、すでに使われています。サインイン画面からもう一度お試しください。",
-    "backToSignIn": "サインインに戻る"
+    "backToSignIn": "サインインに戻る",
+    "openIn": {
+      "openingTitle": "TinyFloorを開いています…",
+      "openingLine": "開かない場合は、下のボタンをクリックして再試行してください。",
+      "missingTitle": "TinyFloorが開けませんか？",
+      "missingLine": "下のボタンをクリックして再試行してください。",
+      "browser": "<browser>ブラウザで続ける</browser>こともできます。",
+      "open": "TinyFloorを開く",
+      "noApp": "アプリをお持ちでないですか？",
+      "download": "Windows版 TinyFloor をダウンロード",
+      "dontAsk": "次回から表示しない"
+    }
   }
 }

@@ -1480,8 +1480,7 @@
     "body": "La app de TinyFloor se abre al empezar tu día y se queda en la bandeja del sistema, así tu equipo te encuentra aunque cierres la ventana.",
     "windows": "Descargar para Windows",
     "browser": "Abrir en el navegador",
-    "requirements": "Para Windows 10 y 11",
-    "requirementsVersion": "Versión {version} · Windows 10 y 11",
+    "requirements": "Para Windows 10 y 11, desde la Microsoft Store. O <direct>descárgala sin la Store</direct>.",
     "macSoon": "La app para Mac está en camino. Mientras tanto, tu oficina funciona en el navegador.",
     "tray": {
       "title": "Cierra la ventana. Sigue en la oficina.",
@@ -1514,11 +1513,11 @@
     },
     "faqTitle": "Preguntas sobre la app",
     "signing": {
-      "title": "Política de firma de código",
-      "signpath": "Firma de código gratuita de <io>SignPath.io</io>, con certificado de la <foundation>SignPath Foundation</foundation>.",
+      "title": "Cómo se construye la app",
+      "store": "La app en la <store>Microsoft Store</store> es revisada y firmada por Microsoft antes de que llegue a ti.",
       "build": "Cada versión de la app para Windows la compila <actions>GitHub Actions</actions> a partir del <repo>código fuente público</repo> de TinyFloor. Nada se añade a mano a un instalador.",
       "team": "<person>Jitto Joseph</person> mantiene TinyFloor: escribe y revisa cada cambio y aprueba cada versión antes de publicarla.",
-      "privacy": "La app se conecta a TinyFloor para hacer funcionar tu oficina. También envía datos de uso, que puedes desactivar al instalarla. Qué se recoge y por qué está en la <privacy>política de privacidad</privacy>."
+      "privacy": "La app se conecta a TinyFloor para hacer funcionar tu oficina. También envía datos de uso. Qué se recoge y por qué está en la <privacy>política de privacidad</privacy>."
     }
   },
   "downloadFaq": {
@@ -1532,8 +1531,8 @@
         "a": "Todavía no, está en camino. Mientras tanto, TinyFloor funciona en Mac con Chrome, Edge, Firefox o Safari."
       },
       {
-        "q": "¿Por qué Windows me avisa antes de instalarla?",
-        "a": "Windows muestra un aviso con las apps nuevas que aún no ha instalado mucha gente. Elige «Más información» y después «Ejecutar de todas formas». Cada instalador se crea a partir del código público de TinyFloor en GitHub, donde puedes ver cada versión."
+        "q": "¿Qué pasa si mi ordenador no tiene la Microsoft Store?",
+        "a": "Algunos ordenadores de trabajo tienen la Store desactivada. Usa el enlace debajo del botón de descarga para obtener el instalador desde GitHub. Windows puede mostrar un aviso antes de ejecutarlo porque no mucha gente lo ha instalado todavía: elige «Más información» y después «Ejecutar de todas formas»."
       },
       {
         "q": "¿Cómo evito que se abra al encender el ordenador?",
@@ -1541,7 +1540,7 @@
       },
       {
         "q": "¿Cómo actualizo la app?",
-        "a": "No tienes que hacer nada. Busca versiones nuevas por su cuenta, las descarga en segundo plano y las instala la próxima vez que se abre. También puedes elegir «Check for updates» en la bandeja."
+        "a": "No tienes que hacer nada. La Microsoft Store la mantiene actualizada. Si la instalaste desde GitHub, descarga las versiones nuevas en segundo plano y las instala la próxima vez que se abre; también puedes elegir «Check for updates» en la bandeja."
       },
       {
         "q": "¿Puedo usar la app y una pestaña del navegador a la vez?",

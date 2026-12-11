@@ -29,7 +29,7 @@ import LANDING_ARTICLES from "../../messages/landing-articles/en.json";
  */
 const PAGES_UPDATED = "2026-10-25";
 /** The day the download page last changed. */
-const DOWNLOAD_UPDATED = "2026-12-09";
+const DOWNLOAD_UPDATED = "2026-12-11";
 
 /** Each tool's own date, the one its page shows. */
 const TOOL_UPDATED: Record<string, string> = {

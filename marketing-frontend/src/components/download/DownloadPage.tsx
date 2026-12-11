@@ -3,7 +3,7 @@ import { useTranslations } from "next-intl";
 import { Check, ChevronDown, Globe } from "web-shared/components/ui/icons";
 import { Avatar } from "web-shared/components/Avatar";
 import { Logo } from "web-shared/components/app/Logo";
-import { SOCIALS } from "web-shared/lib/site";
+import { MICROSOFT_STORE, SOCIALS } from "web-shared/lib/site";
 import { SiteLink as Link } from "@/lib/i18n/SiteLink";
 import { cn } from "web-shared/lib/utils";
 import { PEOPLE } from "@/components/floor/scenes";
@@ -15,7 +15,7 @@ import { PILL_SHAPE } from "@/components/home/pills";
 import { rise } from "@/components/home/Split";
 import { DownloadActions, WindowsDownload } from "./DownloadActions";
 
-/** Where the code signing policy is linked to (the SignPath application, the release notes). */
+/** Where the release notes link to how the app is built and signed. */
 export const SIGNING_ANCHOR = "code-signing-policy";
 
 /**
@@ -23,8 +23,7 @@ export const SIGNING_ANCHOR = "code-signing-policy";
  * home page's pieces: the download over the app's window on a desktop of
  * the page's colour, then what the app adds, each on its own colour
  * (the tray, then the notifications), the computers it opens on as three
- * colour cards, the questions, and the code signing policy the installer is
- * published under.
+ * colour cards, the questions, and how each release is built and signed.
  */
 export function DownloadPage() {
   const t = useTranslations("downloadPage");
@@ -94,8 +93,7 @@ function Hero() {
           words={{
             windows: t("windows"),
             browser: t("browser"),
-            requirements: t("requirements"),
-            requirementsVersion: t.raw("requirementsVersion") as string,
+            requirements: t.raw("requirements") as string,
             macSoon: t("macSoon"),
           }}
         />
@@ -189,7 +187,7 @@ function Taskbar({ running = false, menu = false }: { running?: boolean; menu?: 
   );
 }
 
-/** The tray's menu, open over the taskbar: the app's own items, in English as the app has them. */
+/** The tray's menu, open over the taskbar: the Store copy's items, in English as the app has them. */
 function TrayScene() {
   const item = "flex h-8 items-center gap-2.5 rounded-[4px] px-2.5";
   return (
@@ -206,7 +204,6 @@ function TrayScene() {
             <Check className="size-3.5" />
             Start at login
           </div>
-          <div className={cn(item, "ps-8")}>Check for updates</div>
           <div className="my-1 h-px bg-white/10" />
           <div className={cn(item, "ps-8")}>Quit TinyFloor</div>
         </div>
@@ -310,7 +307,7 @@ function Platforms() {
   );
 }
 
-/** Who builds, reviews and approves each release, and what the app sends where: the policy the installer is signed under. */
+/** Who builds, reviews and approves each release, who signs it, and what the app sends where. */
 function SigningPolicy() {
   const t = useTranslations("downloadPage.signing");
   return (
@@ -318,7 +315,7 @@ function SigningPolicy() {
       <div className="mx-auto max-w-[44rem] border-t border-border pt-12">
         <h2 className="text-[22px] font-normal tracking-[-0.03em] sm:text-[26px]">{t("title")}</h2>
         <div className="mt-5 space-y-4 text-[15px] leading-[1.65] text-muted-foreground">
-          <p>{t.rich("signpath", { io: linkTo("https://signpath.io"), foundation: linkTo("https://signpath.org") })}</p>
+          <p>{t.rich("store", { store: linkTo(MICROSOFT_STORE.page) })}</p>
           <p>{t.rich("build", { repo: linkTo(SOCIALS.github), actions: linkTo(`${SOCIALS.github}/actions/workflows/desktop.yml`) })}</p>
           <p>{t.rich("team", { person: linkTo("https://github.com/JittoJoseph") })}</p>
           <p>{t.rich("privacy", { privacy: linkTo("/privacy") })}</p>

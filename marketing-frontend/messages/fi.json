@@ -1480,8 +1480,7 @@
     "body": "TinyFloor-sovellus aukeaa, kun päiväsi alkaa, ja pysyy ilmaisinalueella, joten tiimi tavoittaa sinut, vaikka ikkuna olisi kiinni.",
     "windows": "Lataa Windowsille",
     "browser": "Avaa selaimessa",
-    "requirements": "Windows 10 ja 11",
-    "requirementsVersion": "Versio {version} · Windows 10 ja 11",
+    "requirements": "Windows 10 ja 11, Microsoft Storesta. Tai <direct>lataa se ilman Storea</direct>.",
     "macSoon": "Mac-sovellus on tulossa. Siihen asti toimistosi toimii selaimessa.",
     "tray": {
       "title": "Sulje ikkuna. Pysy toimistolla.",
@@ -1514,11 +1513,11 @@
     },
     "faqTitle": "Kysymyksiä sovelluksesta",
     "signing": {
-      "title": "Koodin allekirjoituskäytäntö",
-      "signpath": "Ilmainen koodin allekirjoitus: <io>SignPath.io</io>, varmenne: <foundation>SignPath Foundation</foundation>.",
+      "title": "Miten sovellus on rakennettu",
+      "store": "<store>Microsoft Storesta</store> ladattu sovellus on Microsoftin tarkistama ja allekirjoittama ennen kuin se saapuu sinulle.",
       "build": "Jokaisen Windows-sovelluksen version rakentaa <actions>GitHub Actions</actions> TinyFloorin <repo>avoimesta lähdekoodista</repo>. Asennusohjelmaan ei lisätä mitään käsin.",
       "team": "<person>Jitto Joseph</person> ylläpitää TinyFlooria: kirjoittaa ja tarkistaa jokaisen muutoksen ja hyväksyy jokaisen version ennen julkaisua.",
-      "privacy": "Sovellus muodostaa yhteyden TinyFlooriin pyörittääkseen toimistoasi. Se lähettää myös käyttötietoja, jotka voit kytkeä pois asennuksen aikana. Mitä kerätään ja miksi, kerrotaan <privacy>tietosuojakäytännössä</privacy>."
+      "privacy": "Sovellus muodostaa yhteyden TinyFlooriin pyörittääkseen toimistoasi. Se lähettää myös käyttötietoja. Mitä kerätään ja miksi, kerrotaan <privacy>tietosuojakäytännössä</privacy>."
     }
   },
   "downloadFaq": {
@@ -1532,8 +1531,8 @@
         "a": "Ei vielä, mutta se on tulossa. Siihen asti TinyFloor toimii Macilla Chromessa, Edgessä, Firefoxissa tai Safarissa."
       },
       {
-        "q": "Miksi Windows varoittaa ennen asennusta?",
-        "a": "Windows varoittaa uusista sovelluksista, joita vielä harva on asentanut. Valitse ”Lisätietoja” ja sitten ”Suorita silti”. Jokainen asennusohjelma rakennetaan TinyFloorin avoimesta koodista GitHubissa, jossa näet jokaisen version."
+        "q": "Mitä jos tietokoneellani ei ole Microsoft Storea?",
+        "a": "Joissakin työpaikkojen tietokoneissa Store on poistettu käytöstä. Käytä latauspainikkeen alla olevaa linkkiä ladataksesi asennusohjelman sen sijaan GitHubista. Windows saattaa varoittaa ennen suorittamista, koska harva on vielä asentanut sen: valitse ”Lisätietoja” ja sitten ”Suorita silti”."
       },
       {
         "q": "Miten estän sitä aukeamasta koneen käynnistyessä?",
@@ -1541,7 +1540,7 @@
       },
       {
         "q": "Miten päivitän sovelluksen?",
-        "a": "Sinun ei tarvitse. Se etsii itse uusia versioita, lataa ne taustalla ja asentaa ne seuraavalla käynnistyksellä. Voit myös valita ilmaisinalueelta ”Check for updates”."
+        "a": "Sinun ei tarvitse. Microsoft Store pitää sen ajan tasalla. Jos asensit sen GitHubista, se lataa uudet versiot taustalla ja asentaa ne seuraavalla käynnistyksellä, ja voit valita ilmaisinalueelta ”Check for updates”."
       },
       {
         "q": "Voinko käyttää sovellusta ja selaimen välilehteä yhtä aikaa?",

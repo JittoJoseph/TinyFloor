@@ -288,5 +288,9 @@
     "restore": "Gjenopprett",
     "close": "Lukk",
     "update": "Start på nytt for å oppdatere"
+  },
+  "launch": {
+    "live": "Live på Product Hunt",
+    "support": "Støtt oss"
   }
 }

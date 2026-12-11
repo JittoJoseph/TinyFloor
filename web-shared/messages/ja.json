@@ -288,5 +288,9 @@
     "restore": "元に戻す",
     "close": "閉じる",
     "update": "再起動して更新"
+  },
+  "launch": {
+    "live": "Product Huntで公開中",
+    "support": "応援する"
   }
 }

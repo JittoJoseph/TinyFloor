@@ -838,8 +838,10 @@ export class Chat extends DurableObject<Env> {
 
   /**
    * Someone is writing, or stopped: passed to the others in the conversation,
-   * never stored. An "on" from one person goes at most every couple of
-   * seconds, however often their browser says it; an "off" always goes.
+   * never stored. In the demo office it goes to everyone there, so visitors see
+   * the floor alive: a direct message's words still reach only its two people.
+   * An "on" from one person goes at most every couple of seconds, however
+   * often their browser says it; an "off" always goes.
    */
   private typing(socket: WebSocket, me: Attachment, channel: unknown, on: boolean, now: number): void {
     if (typeof channel !== "string" || !this.mayPost(me.userId, channel)) return;
@@ -848,7 +850,7 @@ export class Chat extends DurableObject<Env> {
       me.typedAt = now;
       this.remember(socket, me);
     }
-    const pair = dmMembers(channel);
+    const pair = this.lobby ? null : dmMembers(channel);
     for (const other of this.ctx.getWebSockets()) {
       const who = this.attachmentOf(other);
       if (!who || who.userId === me.userId || (pair && !pair.includes(who.userId))) continue;

@@ -4,7 +4,7 @@
  * what it's about when it's clicked (FloorTyping).
  */
 
-/** A bubble was clicked: `channel` is where its writer is writing. */
+/** A bubble was clicked: `channel` is where its writer, `writer`, is writing. */
 export const OPEN_TYPING_EVENT = "openTyping";
 
 let label = (name: string) => name;
@@ -18,6 +18,6 @@ export function typingLabel(name: string): string {
   return label(name);
 }
 
-export function openTyping(channel: string) {
-  window.dispatchEvent(new CustomEvent(OPEN_TYPING_EVENT, { detail: { channel } }));
+export function openTyping(channel: string, writer: string) {
+  window.dispatchEvent(new CustomEvent(OPEN_TYPING_EVENT, { detail: { channel, writer } }));
 }

@@ -288,6 +288,24 @@ describe("lobby chat", () => {
     expect((await ada.next("chat_error")).code).toBe("not_here");
   });
 
+  it("shows everyone in the lobby who is writing a direct message, never its words", async () => {
+    const ada = await ChatClient.open(LOBBY_CHAT, { id: `lobby-typing-ada-${sequence++}`, name: "Ada" });
+    const bo = await ChatClient.open(LOBBY_CHAT, { id: `lobby-typing-bo-${sequence++}`, name: "Bo" });
+    const cy = await ChatClient.open(LOBBY_CHAT, { id: `lobby-typing-cy-${sequence++}`, name: "Cy" });
+    await Promise.all([ada.next("chat_ready"), bo.next("chat_ready"), cy.next("chat_ready")]);
+    const channel = dmChannelId(ada.userId, bo.userId);
+    ada.send({ t: "chat_dm", userId: bo.userId });
+    await ada.next("chat_channel");
+
+    ada.send({ t: "chat_typing", channel, on: true });
+    expect(await bo.next("chat_typing")).toMatchObject({ channel, userId: ada.userId, on: true });
+    expect(await cy.next("chat_typing")).toMatchObject({ channel, userId: ada.userId, on: true });
+
+    ada.send({ t: "chat_send", channel, body: "just between us" });
+    await bo.next("chat_new");
+    expect(cy.messages.some((one) => one.t === "chat_new")).toBe(false);
+  });
+
   it("lets people edit and unsend what they said in the lobby, and only that", async () => {
     const ada = await ChatClient.open(LOBBY_CHAT, { id: `lobby-edit-ada-${sequence++}`, name: "Ada" });
     const bo = await ChatClient.open(LOBBY_CHAT, { id: `lobby-edit-bo-${sequence++}`, name: "Bo" });

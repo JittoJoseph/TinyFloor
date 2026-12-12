@@ -292,7 +292,7 @@ export class PlayerManager {
     button.setAttribute("aria-label", typingLabel(this.nameTags.get(id)?.text ?? ""));
     button.append(document.createElement("i"), document.createElement("i"), document.createElement("i"));
     const entry = { anchor, button, channel };
-    button.addEventListener("click", () => openTyping(entry.channel));
+    button.addEventListener("click", () => openTyping(entry.channel, id));
     // A press on it is its own, not the floor's: the floor listens on the window too, and would walk you there.
     for (const type of ["pointerdown", "mousedown", "touchstart"]) button.addEventListener(type, (event) => event.stopPropagation());
     anchor.once(Phaser.GameObjects.Events.DESTROY, plateLayer(this.scene).add(anchor, button, "bottom"));

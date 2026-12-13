@@ -153,7 +153,7 @@ export async function LandingPage({ page, locale }: { page: Landing; locale: str
       {guideCopy && (
         <section className={cn(COLUMN, "pb-24 sm:pb-32")}>
           <h2 className={cn(H2, CJK_HEADLINE, "text-center")}>{t.rich("guidesTitle", { em: quiet })}</h2>
-          <ul className="mx-auto mt-12 grid max-w-[1120px] gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
+          <ul className="mx-auto mt-12 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
             {guides.map((guide) => (
               <li key={guide.slug}>
                 <GuideCard guide={guide} title={guideCopy[guide.key].label} description={guideCopy[guide.key].meta.description} />
@@ -165,7 +165,7 @@ export async function LandingPage({ page, locale }: { page: Landing; locale: str
 
       <section className={cn(COLUMN, "pb-24 sm:pb-32")}>
         <h2 className={cn(H2, CJK_HEADLINE, "text-center")}>{t.rich("relatedTitle", { em: quiet })}</h2>
-        <div className="mx-auto mt-12 grid max-w-[1120px] gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mx-auto mt-12 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
           {/* The page's own group first, then the others; each shows a few and leads to its index for the rest. */}
           {[page.group, ...LANDING_GROUPS.filter((group) => group !== page.group)].map((group) => (
             <nav key={group} aria-label={t(group)}>

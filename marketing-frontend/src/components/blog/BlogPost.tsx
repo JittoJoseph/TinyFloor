@@ -175,7 +175,7 @@ export async function BlogPostPage({ post, copy, ui, locale }: { post: BlogPost;
       {related.length > 0 && (
         <section className={cn(COLUMN, "pb-20 sm:pb-28")}>
           <h2 className={cn(H2, CJK_HEADLINE, "text-center")}>{ui.related}</h2>
-          <ul className="mx-auto mt-12 grid max-w-[1120px] gap-x-6 gap-y-12 md:grid-cols-3">
+          <ul className="mx-auto mt-12 grid gap-x-6 gap-y-12 md:grid-cols-3">
             {related.map((one) => (
               <li key={one.post.slug}>
                 <PostCard post={one.post} copy={one.copy} ui={ui} locale={locale} />
@@ -188,7 +188,7 @@ export async function BlogPostPage({ post, copy, ui, locale }: { post: BlogPost;
       {guideWords && (
         <section className={cn(COLUMN, "pb-20 sm:pb-28")}>
           <h2 className={cn(H2, CJK_HEADLINE, "text-center")}>{ui.guides}</h2>
-          <ul className="mx-auto mt-12 grid max-w-[1120px] gap-x-6 gap-y-12 md:grid-cols-3">
+          <ul className="mx-auto mt-12 grid gap-x-6 gap-y-12 md:grid-cols-3">
             {guides.map((guide) => (
               <li key={guide.slug}>
                 <GuideCard guide={guide} title={guideWords[guide.key].label} description={guideWords[guide.key].meta.description} />
@@ -205,17 +205,20 @@ export async function BlogPostPage({ post, copy, ui, locale }: { post: BlogPost;
 }
 
 /** A post on the index, under another post, or on a page it leads to: its cover, its category and date, its title. */
-export function PostCard({ post, copy, ui, locale, priority = false }: { post: BlogPost; copy: PostCopy; ui: BlogUi; locale: string; priority?: boolean }) {
+export function PostCard({ post, copy, ui, locale, priority = false, row = false }: { post: BlogPost; copy: PostCopy; ui: BlogUi; locale: string; priority?: boolean; row?: boolean }) {
+  // `row`: on a phone the cover sits small beside the title, so a short list of posts isn't three screens tall.
   return (
-    <Link href={postPath(post)} className="group block">
-      <Cover post={post} alt={copy.coverAlt} priority={priority} className="rounded-[22px]" />
-      <span className="mt-5 flex flex-wrap items-center gap-x-2 text-[13px] text-muted-foreground">
-        <span className="font-medium text-foreground/80">{ui.categories[post.category]}</span>
-        <span aria-hidden>·</span>
-        <time dateTime={post.published}>{postDate(locale, post.published)}</time>
-      </span>
-      <span className={cn("mt-2.5 block text-balance text-[19px] font-semibold leading-[1.25] tracking-[-0.02em] transition-colors group-hover:text-foreground/80", CJK_HEADLINE)}>
-        {copy.meta.title}
+    <Link href={postPath(post)} className={cn("group block", row && "max-md:flex max-md:items-center max-md:gap-4")}>
+      <Cover post={post} alt={copy.coverAlt} priority={priority} className={cn("rounded-[22px]", row && "max-md:w-[38%] max-md:shrink-0 max-md:rounded-[14px]")} />
+      <span className={cn("block", row && "max-md:min-w-0 max-md:flex-1")}>
+        <span className={cn("mt-5 flex flex-wrap items-center gap-x-2 text-[13px] text-muted-foreground", row && "max-md:mt-0 max-md:text-[12px]")}>
+          <span className="font-medium text-foreground/80">{ui.categories[post.category]}</span>
+          <span aria-hidden>·</span>
+          <time dateTime={post.published}>{postDate(locale, post.published)}</time>
+        </span>
+        <span className={cn("mt-2.5 block text-balance text-[19px] font-semibold leading-[1.25] tracking-[-0.02em] transition-colors group-hover:text-foreground/80", row && "max-md:mt-1 max-md:text-[15.5px] max-md:leading-[1.3]", CJK_HEADLINE)}>
+          {copy.meta.title}
+        </span>
       </span>
     </Link>
   );

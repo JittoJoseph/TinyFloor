@@ -53,8 +53,8 @@ export function PriceSlider({
         className="mt-4 h-1.5 w-full cursor-pointer appearance-none rounded-full bg-foreground/10 accent-foreground [&::-moz-range-thumb]:size-5 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-0 [&::-moz-range-thumb]:bg-foreground [&::-webkit-slider-thumb]:size-5 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-foreground [&::-webkit-slider-thumb]:shadow-[0_0_0_6px_rgb(255_255_255/0.08)]"
         style={{ background: `linear-gradient(to right, var(--color-foreground) ${share}%, color-mix(in oklab, var(--color-foreground) 12%, transparent) ${share}%)` }}
       />
-      <dl className="mt-10 border-t border-border">
-        <div className="flex items-end justify-between gap-6 border-b border-border py-6">
+      <dl className="mt-8 border-t border-border sm:mt-10">
+        <div className="flex items-end justify-between gap-6 border-b border-border py-6 max-[480px]:flex-col max-[480px]:items-start max-[480px]:gap-3 max-[480px]:py-5">
           <dt>
             <span className="block text-[14px] font-medium text-foreground">{labels.ours}</span>
             <span className={cn("mt-1 block text-[12.5px] text-muted-foreground", size > free && "invisible")}>{labels.freeNote}</span>
@@ -66,7 +66,7 @@ export function PriceSlider({
             <span className="text-[13px] text-muted-foreground">{labels.month}</span>
           </dd>
         </div>
-        <div className="flex items-end justify-between gap-6 py-6 text-muted-foreground">
+        <div className="flex items-end justify-between gap-6 py-6 text-muted-foreground max-[480px]:flex-col max-[480px]:items-start max-[480px]:gap-2 max-[480px]:py-5">
           <dt className="max-w-[16rem] text-[13.5px] leading-snug">{labels.theirs.replace("{low}", money.format(low)).replace("{high}", money.format(high))}</dt>
           <dd className="flex shrink-0 items-baseline gap-1.5">
             <span className="whitespace-nowrap text-[26px] font-normal leading-none tracking-[-0.03em] tabular-nums sm:text-[32px]">
@@ -88,7 +88,7 @@ export function PriceSlider({
  */
 function Steady({ widest, children }: { widest: string; children: ReactNode }) {
   return (
-    <span className="inline-grid text-end">
+    <span className="inline-grid text-end max-[480px]:text-start">
       <span aria-hidden className="invisible col-start-1 row-start-1">
         {widest}
       </span>

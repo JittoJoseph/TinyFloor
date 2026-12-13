@@ -43,7 +43,7 @@ export async function GuidesHub({ params }: Props) {
           </h1>
           <p className={cn(LEAD, "mt-7 max-w-[34rem] text-balance")}>{t("hub.body")}</p>
         </div>
-        <ul className="mx-auto mt-14 grid max-w-[1120px] gap-x-6 gap-y-12 sm:mt-20 md:grid-cols-2 lg:grid-cols-3">
+        <ul className="mx-auto mt-14 grid gap-x-6 gap-y-12 sm:mt-20 md:grid-cols-2 lg:grid-cols-3">
           {guidesIn(locale).map((guide) => (
             <li key={guide.slug}>
               <GuideCard guide={guide} title={copies[guide.key].label} description={copies[guide.key].meta.description} />

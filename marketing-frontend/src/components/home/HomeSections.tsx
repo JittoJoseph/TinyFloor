@@ -30,7 +30,6 @@ import {
 } from "web-shared/components/ui/icons";
 import { SiteLink as Link } from "@/lib/i18n/SiteLink";
 import { PEOPLE } from "@/components/floor/scenes";
-import { NearbyBar } from "@/components/floor/NearbyBar";
 import { Avatar, AvatarRow } from "web-shared/components/Avatar";
 import { Face, type Presence } from "web-shared/components/ui/Face";
 import { PLANS } from "@/lib/plans";
@@ -38,8 +37,7 @@ import { cn } from "web-shared/lib/utils";
 import { ANCHOR, CJK_HEADLINE, COLUMN, OpenSource } from "./Blocks";
 import { PriceSlider } from "./PriceSlider";
 import { Clay, lit, type Tone } from "./ColorStage";
-import { Laurel } from "./Laurel";
-import { Muted, rise, split, Split } from "./Split";
+import { rise, Split } from "./Split";
 
 /*
  * The home page between the hero and the questions. Each section is its own
@@ -69,15 +67,15 @@ function More({ href, children, className }: { href: string; children: ReactNode
 /** A section's words: the heading, what it means, and where to read more. */
 export function Words({ title, body, more, href, className }: { title: string; body: string; more?: string; href?: string; className?: string }) {
   return (
-    <div className={className}>
-      <h2 data-reveal-words className={cn(TITLE, CJK_HEADLINE, "max-w-[15ch]")}>
+    <div className={cn("sm:max-lg:grid sm:max-lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] sm:max-lg:gap-x-10", className)}>
+      <h2 data-reveal-words className={cn(TITLE, CJK_HEADLINE, "max-w-[15ch] sm:max-lg:row-span-2 sm:max-lg:text-[36px]")}>
         <Split text={title} />
       </h2>
-      <p data-reveal className={cn(BODY, "mt-6 max-w-[29rem]")} style={rise(80)}>
+      <p data-reveal className={cn(BODY, "mt-4 max-w-[29rem] sm:mt-6 sm:max-lg:mt-1")} style={rise(80)}>
         {body}
       </p>
       {more && href && (
-        <div data-reveal className="mt-8" style={rise(140)}>
+        <div data-reveal className="mt-6 sm:mt-8 sm:max-lg:col-start-2 sm:max-lg:mt-6" style={rise(140)}>
           <More href={href}>{more}</More>
         </div>
       )}
@@ -86,7 +84,7 @@ export function Words({ title, body, more, href, className }: { title: string; b
 }
 
 /** A panel's words, padded off its edges. */
-const PANEL_WORDS = "px-5 py-10 sm:px-12 sm:py-14";
+const PANEL_WORDS = "px-4 pb-7 pt-8 sm:px-12 sm:py-12 lg:py-14";
 
 /** The space around a panel: its own rounding carries the break between sections, so they sit closer than plain ones. */
 export const PANEL_SECTION = "py-5 sm:py-8";
@@ -120,7 +118,7 @@ export function Stage({
     <div className={cn("grid grid-cols-1 items-center gap-3 rounded-[44px] bg-muted p-3 [corner-shape:squircle]", flip ? "lg:grid-cols-[1.35fr_1fr]" : "lg:grid-cols-[1fr_1.15fr]")}>
       <div className={cn(PANEL_WORDS, flip && "lg:order-2")}>{words}</div>
       <div className={cn("relative", flip && "lg:order-1")}>
-        <div className={cn("overflow-hidden rounded-[34px] px-5 pt-12 sm:px-12 sm:pt-16 [corner-shape:squircle]", block)} style={lit(tone)}>
+        <div className={cn("overflow-hidden rounded-[34px] px-4 pt-9 sm:px-12 sm:pt-16 [corner-shape:squircle]", block)} style={lit(tone)}>
           <div
             data-reveal
             style={rise(0, { y: 40 })}
@@ -163,7 +161,7 @@ const COUNTRIES = [
 ];
 
 /** A star, as rating marks are drawn: five points, softly rounded. */
-function Star({ className, style }: { className?: string; style?: CSSProperties }) {
+export function Star({ className, style }: { className?: string; style?: CSSProperties }) {
   return (
     <svg viewBox="0 0 24 24" aria-hidden className={className} style={style}>
       <path
@@ -174,35 +172,6 @@ function Star({ className, style }: { className?: string; style?: CSSProperties 
         d="M12 2.8l2.75 5.6 6.15.9-4.45 4.33 1.05 6.12L12 16.86l-5.5 2.9 1.05-6.13L3.1 9.3l6.15-.9z"
       />
     </svg>
-  );
-}
-
-/**
- * Trust, set the way an award is: five stars and a short line inside a
- * laurel, and under it, between two hairlines, who it is that trusts it.
- */
-export function Trust() {
-  const t = useTranslations("homepage.trust");
-  return (
-    <section data-reveal-laurel aria-label={t("line")} className={cn(COLUMN, "mt-20 flex flex-col items-center sm:mt-28")}>
-      <Laurel>
-        <span aria-hidden className="flex items-center gap-0.5 text-[#22c55e]">
-          {[0, 1, 2, 3, 4].map((i) => (
-            <Star key={i} className="laurel-mark size-3.5 sm:size-[15px]" style={{ "--i": i } as CSSProperties} />
-          ))}
-        </span>
-        <span className="laurel-mark text-[12px] font-semibold tracking-[-0.01em] text-foreground sm:text-[13px]" style={{ "--i": 5 } as CSSProperties}>
-          {t("title")}
-        </span>
-      </Laurel>
-      <div className="mt-5 flex items-center justify-center gap-4">
-        <span aria-hidden className="hidden h-px w-10 bg-border sm:block sm:w-16" />
-        <p className="text-center text-[13px] text-muted-foreground sm:text-[14px]" style={{ "--d": "260ms" } as CSSProperties}>
-          <Split text={t("line")} />
-        </p>
-        <span aria-hidden className="hidden h-px w-10 bg-border sm:block sm:w-16" />
-      </div>
-    </section>
   );
 }
 
@@ -219,85 +188,28 @@ export function Countries() {
     </ul>
   );
   return (
-    <section aria-label={t("label")} className={cn(COLUMN, "mt-16 sm:mt-20")}>
-      <p data-reveal className="text-center text-[13.5px] text-faint" style={rise(0, { y: 8 })}>
-        {t("label")}
-      </p>
-      <div
-        data-reveal
-        className="mx-auto mt-7 flex max-w-[860px] overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_20%,black_80%,transparent)]"
-        style={rise(80, { y: 0 })}
-      >
-        <div className="flex animate-[drift_70s_linear_infinite] will-change-transform motion-reduce:animate-none rtl:[animation-direction:reverse]">
-          {row()}
-          {row(true)}
+    <section aria-label={t("label")} className={cn(COLUMN, "mt-12 pb-24 sm:mt-16 sm:pb-32")}>
+      {/*
+        On the hero's own left edge: a hairline across the column, the line
+        saying where on the left, and the countries drifting past beside it.
+      */}
+      <div className="flex flex-col gap-6 border-t border-foreground/[0.08] pt-8 lg:flex-row lg:items-center lg:gap-12 lg:pt-10">
+        <p data-reveal className="text-balance text-[14px] leading-[1.45] text-muted-foreground lg:w-[11rem] lg:shrink-0" style={rise(0, { y: 8 })}>
+          {t("label")}
+        </p>
+        {/* Laid out left to right in every language, so the loop always fills the strip; in right-to-left pages it drifts the other way. */}
+        <div
+          data-reveal
+          dir="ltr"
+          className="flex min-w-0 flex-1 overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_12%,black_88%,transparent)]"
+          style={rise(80, { y: 0 })}
+        >
+          <div className="flex animate-[drift_70s_linear_infinite] will-change-transform motion-reduce:animate-none rtl:[animation-direction:reverse]">
+            {row()}
+            {row(true)}
+          </div>
         </div>
       </div>
-    </section>
-  );
-}
-
-/**
- * One sentence, large, and under it the floor's three moments in a row, each
- * with the small piece of the app that is that moment: the faces of who's in,
- * the card beside someone with Talk on it, the meeting room in progress.
- */
-export function Statement() {
-  const t = useTranslations("homepage.statement");
-  const p = useTranslations("home.preview");
-  const { emma, jack, olivia, sam, noah, lily } = PEOPLE;
-  const points: Array<{ key: "seen" | "talk" | "meet"; href: string; visual: ReactNode }> = [
-    {
-      key: "seen",
-      href: "/team-presence",
-      visual: (
-        <span className="flex items-center gap-3 [--face-ring:var(--ui-background)]">
-          <AvatarRow people={[emma, jack, olivia, sam, noah, lily]} size={30} max={5} />
-          <span className="text-[13px] font-medium text-muted-foreground">{t("here", { count: 6 })}</span>
-        </span>
-      ),
-    },
-    {
-      key: "talk",
-      href: "/proximity-chat",
-      visual: <NearbyBar name={olivia.name} labels={{ talk: p("talk"), message: p("message") }} />,
-    },
-    {
-      key: "meet",
-      href: "/virtual-meeting-room",
-      visual: (
-        <span className="flex h-[42px] items-center gap-2.5 rounded-full border border-border bg-card pe-3 ps-3.5 text-[13px] font-semibold shadow-float [--face-ring:var(--ui-card)]">
-          <DoorOpen className="size-4 text-muted-foreground" />
-          {t("room")}
-          <AvatarRow people={[jack, sam, noah]} size={22} max={3} />
-        </span>
-      ),
-    },
-  ];
-  return (
-    <section id="about" className={cn(COLUMN, ANCHOR, "py-28 sm:py-40")}>
-      <h2
-        data-reveal-words
-        className={cn(
-          "mx-auto max-w-[23ch] text-balance text-center text-[34px] font-normal leading-[1.12] tracking-[-0.04em] min-[400px]:text-[38px] sm:text-[60px] sm:leading-[1.06]",
-          CJK_HEADLINE,
-        )}
-      >
-        {split(
-          t.rich("text", { muted: (chunks) => <Muted>{chunks}</Muted> }),
-          (words) => <span className="text-muted-foreground/70">{words}</span>,
-        )}
-      </h2>
-      <ul className="mx-auto mt-16 grid max-w-[960px] gap-10 sm:mt-20 md:grid-cols-3 md:gap-0">
-        {points.map((point, i) => (
-          <li key={point.key} data-reveal className={cn("md:px-6", i > 0 && "md:border-s md:border-border")} style={rise(60 + 60 * i)}>
-            <Link href={point.href} className="group flex flex-col items-center gap-5 text-center">
-              <span className="flex h-12 items-center font-(family-name:--font-app)">{point.visual}</span>
-              <span className="text-[15.5px] font-medium tracking-[-0.01em] decoration-foreground/30 underline-offset-4 group-hover:underline">{t(`points.${point.key}`)}</span>
-            </Link>
-          </li>
-        ))}
-      </ul>
     </section>
   );
 }
@@ -353,7 +265,7 @@ export function PresenceSection() {
       <Stage
         tone="blurple"
         words={<Words title={t("title")} body={t("body")} more={t("more")} href="/team-presence" />}
-        block="h-[440px] sm:h-[500px] sm:px-14 sm:pt-14"
+        block="h-[330px] sm:h-[420px] sm:px-14 sm:pt-14 lg:h-[500px]"
         card="px-5 pb-6 pt-4 sm:px-6"
         clay={<Clay name="object-wave" className="-end-3 top-6 w-24 rotate-[8deg] sm:-end-6 sm:top-10 sm:w-36 xl:-end-12" />}
       >
@@ -388,7 +300,7 @@ export function MeetSection() {
         tone="sun"
         flip
         words={<Words title={t("title")} body={t("body")} more={t("more")} href="/virtual-meeting-room" />}
-        block="flex h-[460px] flex-col pt-10 sm:h-[500px] sm:px-10 sm:pt-12"
+        block="flex h-[300px] flex-col pt-8 sm:h-[440px] sm:px-10 sm:pt-12 lg:h-[500px]"
         card="relative flex min-h-0 flex-1 overflow-hidden"
         clay={<Clay name="object-sticky" className="-start-4 -top-7 w-28 -rotate-[6deg] sm:-start-10 sm:-top-12 sm:w-40 xl:-start-16" />}
       >
@@ -581,8 +493,8 @@ export function ChatSection() {
   return (
     <section id="chat" className={cn(COLUMN, ANCHOR, PANEL_SECTION)}>
       <div className="rounded-[44px] bg-muted p-3 [corner-shape:squircle]">
-        <div className={cn(PANEL_WORDS, "grid gap-6 pb-8 sm:pb-10 lg:grid-cols-2 lg:gap-16")}>
-          <h2 data-reveal-words className={cn(TITLE, CJK_HEADLINE, "max-w-[16ch]")}>
+        <div className={cn(PANEL_WORDS, "grid gap-4 pb-7 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] sm:gap-10 sm:pb-10 lg:grid-cols-2 lg:gap-16")}>
+          <h2 data-reveal-words className={cn(TITLE, CJK_HEADLINE, "max-w-[16ch] sm:max-lg:text-[36px]")}>
             <Split text={t("title")} />
           </h2>
           <div data-reveal style={rise(80)}>
@@ -594,11 +506,11 @@ export function ChatSection() {
         </div>
 
         <div className="relative">
-          <div className="overflow-hidden rounded-[34px] px-3 pt-10 sm:px-14 sm:pt-14 [corner-shape:squircle]" style={lit("mint")}>
+          <div className="overflow-hidden rounded-[34px] px-3 pt-8 sm:px-14 sm:pt-14 [corner-shape:squircle]" style={lit("mint")}>
             <div
               data-reveal
               style={rise(0, { y: 40 })}
-              className="relative flex h-[550px] overflow-hidden rounded-t-[22px] bg-rail font-(family-name:--font-app) sm:h-[530px] shadow-[0_30px_60px_-20px_rgb(0_0_0/0.45)] [--face-ring:var(--ui-rail)]"
+              className="relative flex h-[400px] overflow-hidden rounded-t-[22px] bg-rail font-(family-name:--font-app) sm:h-[460px] lg:h-[530px] shadow-[0_30px_60px_-20px_rgb(0_0_0/0.45)] [--face-ring:var(--ui-rail)]"
             >
               <Rail />
               <div className="relative flex min-w-0 flex-1 overflow-hidden bg-card [--face-ring:var(--ui-card)] sm:mt-2 sm:me-2 sm:rounded-t-[16px] sm:border sm:border-b-0 sm:border-border">
@@ -867,7 +779,7 @@ export function Extras() {
 
       <ul className="mt-16 grid grid-cols-[minmax(0,1fr)] border-y border-border sm:mt-20 md:grid-cols-2">
         <li data-reveal style={rise(0)} className={cn(cell, "border-border max-md:border-b md:border-e")}>
-          <div className="flex h-36 items-center justify-center font-(family-name:--font-app)">
+          <div className="flex h-24 items-center justify-center font-(family-name:--font-app) sm:h-36">
             <span className="flex w-full max-w-[340px] items-center gap-2 rounded-[14px] border border-border p-1.5 ps-4 text-[13px] [corner-shape:squircle]">
               <Link2 className="size-4 shrink-0 text-muted-foreground" />
               <span dir="ltr" className="min-w-0 flex-1 truncate font-mono text-[12.5px] text-muted-foreground">
@@ -883,7 +795,7 @@ export function Extras() {
           <p className="mt-1.5 text-[14px] leading-[1.55] text-muted-foreground">{t("items.invite.body")}</p>
         </li>
         <li data-reveal style={rise(70)} className={cn(cell, "overflow-hidden")}>
-          <div className="flex h-36 flex-col justify-center gap-3 overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_15%,black_85%,transparent)]">
+          <div className="flex h-24 flex-col justify-center gap-3 overflow-hidden sm:h-36 [mask-image:linear-gradient(to_right,transparent,black_15%,black_85%,transparent)]">
             {[HELLOS, [...HELLOS].reverse()].map((words, row) => (
               <span key={row} className={cn("flex w-max animate-[drift_40s_linear_infinite] will-change-transform motion-reduce:animate-none", row === 1 && "[animation-direction:reverse]")}>
                 {[0, 1].map((copy) => (

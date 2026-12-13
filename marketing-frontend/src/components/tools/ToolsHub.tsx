@@ -69,7 +69,7 @@ export async function ToolsHub({ params }: Props) {
           </h1>
           <p className={cn(LEAD, "mt-7 max-w-[34rem] text-balance")}>{copy.body}</p>
         </div>
-        <ul className="mx-auto mt-14 grid max-w-[1120px] gap-x-6 gap-y-12 sm:mt-20 md:grid-cols-2 lg:grid-cols-3">
+        <ul className="mx-auto mt-14 grid gap-x-6 gap-y-12 sm:mt-20 md:grid-cols-2 lg:grid-cols-3">
           {list.map((card) => (
             <li key={card.path}>
               <PageCard href={card.path} title={card.name} description={card.description} image={illustrationFor(card.path)} />

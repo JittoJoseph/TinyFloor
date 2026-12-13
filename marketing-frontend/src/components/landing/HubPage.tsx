@@ -64,7 +64,7 @@ export async function HubPage({ group, params }: { group: LandingGroup; params: 
           <p className={cn(LEAD, "mt-7 max-w-[34rem] text-balance")}>{t(`hubs.${group}.body`)}</p>
         </div>
 
-        <ul className={cn("mx-auto mt-14 grid sm:mt-20 md:grid-cols-2 lg:grid-cols-3", illustrationFor(pages[0]?.slug ?? "") ? "max-w-[1120px] gap-x-6 gap-y-12" : "max-w-[1040px] gap-3")}>
+        <ul className={cn("mx-auto mt-14 grid sm:mt-20 md:grid-cols-2 lg:grid-cols-3", illustrationFor(pages[0]?.slug ?? "") ? "gap-x-6 gap-y-12" : "max-w-[1040px] gap-3")}>
           {pages.map((page) => (
             <li key={page.slug}>
               <PageCard href={`/${page.slug}`} title={t(`pages.${page.key}.label`)} description={t(`pages.${page.key}.meta.description`)} image={illustrationFor(page.slug)} />

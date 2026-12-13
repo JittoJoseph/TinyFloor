@@ -1176,8 +1176,8 @@
     },
     "hero": {
       "title": "Virtuaalitoimisto",
-      "muted": "keskittyville tiimeille.",
-      "body": "Etätiimisi näkee, kuka on vapaana, kysyy nopean kysymyksen yhdellä klikkauksella ja tapaa ilman linkkejä. Vähemmän palavereja ja keskittymisaika, joka pysyy rauhallisena.",
+      "muted": "keskittyville etätiimeille.",
+      "body": "Katso, kuka on vapaana, kysy nopeasti yhdellä klikkauksella ja tapaa ilman linkkejä. Vähemmän palavereja ja keskittymisaika, joka pysyy rauhallisena.",
       "cta": "Luo toimistosi",
       "lobby": "Kokeile demotoimistoa",
       "film": "TinyFloor: koko toimisto töissä, viesti saapuu ja chat aukeaa, sitten kävelet kollegan luo ja pyydät puhumaan"
@@ -1256,8 +1256,7 @@
       "label": "Tiimit tekevät töitä TinyFloorissa maassa"
     },
     "trust": {
-      "title": "Etätiimien suosikki",
-      "line": "Startupien, toimistojen ja studioiden luottama ympäri maailman"
+      "title": "Etätiimien suosikki"
     },
     "presence": {
       "title": "Näe kuka on vapaana ennen kuin kysyt.",
@@ -1287,13 +1286,6 @@
       "more": "Katso tilaukset ja hinnoittelu"
     },
     "statement": {
-      "text": "Toimiston parhaat puolet <muted>ilman jatkuvia keskeytyksiä.</muted>",
-      "points": {
-        "seen": "Näe, kuka on paikalla",
-        "talk": "Kävele juttelemaan",
-        "meet": "Tapaa ilman linkkiä"
-      },
-      "here": "{count} kerroksessa",
       "room": "Kokoushuone"
     },
     "meet": {

@@ -1176,8 +1176,8 @@
     },
     "hero": {
       "title": "Wirtualne biuro",
-      "muted": "dla skupionych zespołów.",
-      "body": "Twój zdalny zespół widzi, kto jest wolny, zadaje szybkie pytanie jednym kliknięciem i spotyka się bez wysyłania linku. Mniej spotkań i czas na skupienie, który pozostaje spokojny.",
+      "muted": "dla skupionych zdalnych zespołów.",
+      "body": "Zobacz, kto jest wolny, zadaj szybkie pytanie jednym kliknięciem i spotkaj się bez wysyłania linku. Mniej spotkań i czas na skupienie, który pozostaje spokojny.",
       "cta": "Stwórz swoje biuro",
       "lobby": "Wypróbuj biuro demo",
       "film": "TinyFloor: całe biuro przy pracy, przychodzi wiadomość i otwiera się czat, a potem podchodzisz do kogoś z zespołu i prosisz o rozmowę"
@@ -1256,8 +1256,7 @@
       "label": "Zespoły pracują na TinyFloor w"
     },
     "trust": {
-      "title": "Wybór zespołów zdalnych",
-      "line": "Zaufały nam startupy, agencje i studia z całego świata"
+      "title": "Wybór zespołów zdalnych"
     },
     "presence": {
       "title": "Wiesz, kto jest wolny, zanim zapytasz.",
@@ -1287,13 +1286,6 @@
       "more": "Zobacz plany i cennik"
     },
     "statement": {
-      "text": "To, co najlepsze w biurze, <muted>bez ciągłego przerywania.</muted>",
-      "points": {
-        "seen": "Zobacz, kto jest",
-        "talk": "Podejdź porozmawiać",
-        "meet": "Spotkania bez linku"
-      },
-      "here": "{count} na piętrze",
       "room": "Sala spotkań"
     },
     "meet": {

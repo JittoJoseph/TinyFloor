@@ -1176,8 +1176,8 @@
     },
     "hero": {
       "title": "Um escritório virtual",
-      "muted": "para equipes focadas.",
-      "body": "Sua equipe remota vê quem está livre, faz uma pergunta rápida com um clique e se reúne sem mandar link. Menos reuniões, e um tempo de foco que continua tranquilo.",
+      "muted": "para equipes remotas focadas.",
+      "body": "Veja quem está livre, faça uma pergunta rápida com um clique e reúna-se sem mandar link. Menos reuniões, e um tempo de foco que continua tranquilo.",
       "cta": "Crie seu escritório",
       "lobby": "Experimente o escritório de demonstração",
       "film": "TinyFloor: o escritório inteiro trabalhando, chega uma mensagem e o chat abre, depois você vai até um colega e pede para conversar"
@@ -1256,8 +1256,7 @@
       "label": "Equipes estão trabalhando no TinyFloor em"
     },
     "trust": {
-      "title": "Amado por times remotos",
-      "line": "A confiança de startups, agências e estúdios no mundo todo"
+      "title": "Amado por times remotos"
     },
     "presence": {
       "title": "Saiba quem está livre antes de perguntar.",
@@ -1287,13 +1286,6 @@
       "more": "Ver planos e preços"
     },
     "statement": {
-      "text": "O melhor de um escritório, <muted>sem as interrupções constantes.</muted>",
-      "points": {
-        "seen": "Veja quem está por aí",
-        "talk": "Vá até lá para conversar",
-        "meet": "Reuniões sem link"
-      },
-      "here": "{count} no andar",
       "room": "Sala de reuniões"
     },
     "meet": {

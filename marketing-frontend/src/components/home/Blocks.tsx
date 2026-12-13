@@ -26,8 +26,8 @@ import { countWords, rise, Split } from "./Split";
  * only scripts are the nav's, the theme switch and the hero's film.
  */
 
-/** The page's one column: 1120px of content, with a gutter that grows with the screen. */
-export const COLUMN = "mx-auto w-full max-w-[1120px] px-5 sm:px-8";
+/** The page's one column, on the same edges as the nav and the footer: up to 1136px of content inside its gutter. */
+export const COLUMN = "mx-auto w-full max-w-[1200px] px-5 sm:px-8";
 
 /** Where a link to part of a page lands: clear of the fixed nav. */
 export const ANCHOR = "scroll-mt-24";
@@ -113,7 +113,7 @@ export function Hero({
       </div>
 
       <div
-        className="rise mx-auto mt-14 w-full max-w-[1120px] px-3 sm:mt-24 sm:px-8"
+        className="rise mx-auto mt-14 w-full max-w-[1200px] px-3 sm:mt-24 sm:px-8"
         style={{ "--d": "240ms", "--rise-y": "28px", "--rise-scale": "0.985" } as CSSProperties}
       >
         {/*

@@ -119,7 +119,7 @@ export async function GuidePage({ guide, locale }: { guide: Guide; locale: strin
 
       <section className={cn(COLUMN, "pb-24 sm:pb-32")}>
         <h2 className={cn(H2, CJK_HEADLINE, "text-center")}>{t.rich("moreTitle", { em: quiet })}</h2>
-        <ul className="mx-auto mt-12 grid max-w-[1120px] gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
+        <ul className="mx-auto mt-12 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
           {/* The closest guides first, then the ones after it, round the list: every guide is linked from others, the newest too. */}
           {guidesAfter(guide, locale, 4).map((other) => (
               <li key={other.slug}>

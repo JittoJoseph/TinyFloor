@@ -1176,8 +1176,8 @@
     },
     "hero": {
       "title": "Ein virtuelles Büro",
-      "muted": "für fokussierte Teams.",
-      "body": "Dein Remote-Team sieht, wer frei ist, stellt mit einem Klick eine kurze Frage und trifft sich ohne Link. Weniger Meetings und Fokuszeit, die ruhig bleibt.",
+      "muted": "für fokussierte Remote-Teams.",
+      "body": "Sieh, wer frei ist, stelle mit einem Klick eine kurze Frage und triff dich ohne Link. Weniger Meetings und Fokuszeit, die ruhig bleibt.",
       "cta": "Büro erstellen",
       "lobby": "Demo-Büro ausprobieren",
       "film": "TinyFloor: Das ganze Büro bei der Arbeit, eine Nachricht kommt an und der Chat öffnet sich, dann gehst du zu einer Kollegin hinüber und fragst nach einem Gespräch"
@@ -1256,8 +1256,7 @@
       "label": "Teams arbeiten auf TinyFloor in"
     },
     "trust": {
-      "title": "Beliebt bei Remote-Teams",
-      "line": "Weltweit geschätzt von Startups, Agenturen und Studios"
+      "title": "Beliebt bei Remote-Teams"
     },
     "presence": {
       "title": "Sieh, wer frei ist, bevor du fragst.",
@@ -1287,13 +1286,6 @@
       "more": "Pläne und Preise ansehen"
     },
     "statement": {
-      "text": "Das Beste am Büro, <muted>ohne die ständigen Unterbrechungen.</muted>",
-      "points": {
-        "seen": "Sieh, wer da ist",
-        "talk": "Geh rüber zum Reden",
-        "meet": "Treffen ohne Link"
-      },
-      "here": "{count} auf der Etage",
       "room": "Meetingraum"
     },
     "meet": {

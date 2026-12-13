@@ -67,7 +67,7 @@ export default async function Page({ params }: Props) {
         {categories.length > 1 && (
           <CategoryFilter list="posts" all={ui.all} categories={categories.map((key) => ({ key, label: ui.categories[key] }))} />
         )}
-        <ul id="posts" className="mx-auto mt-12 grid max-w-[1120px] gap-x-6 gap-y-14 sm:mt-16 md:grid-cols-2 lg:grid-cols-3">
+        <ul id="posts" className="mx-auto mt-12 grid gap-x-6 gap-y-14 sm:mt-16 md:grid-cols-2 lg:grid-cols-3">
           {posts.map(({ post, copy }, index) => (
             <li key={post.slug} data-category={post.category}>
               <PostCard post={post} copy={copy} ui={ui} locale={locale} priority={index < 3} />
@@ -78,7 +78,7 @@ export default async function Page({ params }: Props) {
 
       <section className={cn(COLUMN, "pb-24 sm:pb-32")}>
         <h2 className={cn(H2, CJK_HEADLINE, "text-center")}>{tg.rich("moreTitle", { em: quiet })}</h2>
-        <ul className="mx-auto mt-12 grid max-w-[1120px] gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
+        <ul className="mx-auto mt-12 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
           {guides.map((guide) => (
             <li key={guide.slug}>
               <GuideCard guide={guide} title={guideWords[guide.key].label} description={guideWords[guide.key].meta.description} />

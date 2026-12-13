@@ -1176,8 +1176,8 @@
     },
     "hero": {
       "title": "Een virtueel kantoor",
-      "muted": "voor gefocuste teams.",
-      "body": "Je remote team ziet wie vrij is, stelt met één klik een snelle vraag en vergadert zonder link. Minder vergaderingen, en focustijd die rustig blijft.",
+      "muted": "voor gefocuste remote teams.",
+      "body": "Kijk wie er vrij is, stel met één klik een snelle vraag en vergader zonder link. Minder vergaderingen, en focustijd die rustig blijft.",
       "cta": "Maak je kantoor",
       "lobby": "Probeer het demokantoor",
       "film": "TinyFloor: het hele kantoor aan het werk, er komt een bericht binnen en de chat opent, daarna loop je naar een collega en vraag je om te praten"
@@ -1256,8 +1256,7 @@
       "label": "Teams werken op TinyFloor in"
     },
     "trust": {
-      "title": "Geliefd bij remote teams",
-      "line": "Vertrouwd door startups, bureaus en studio's wereldwijd"
+      "title": "Geliefd bij remote teams"
     },
     "presence": {
       "title": "Zie wie vrij is voordat je het vraagt.",
@@ -1287,13 +1286,6 @@
       "more": "Bekijk abonnementen en prijzen"
     },
     "statement": {
-      "text": "Het beste van een kantoor, <muted>zonder de constante onderbrekingen.</muted>",
-      "points": {
-        "seen": "Zie wie er is",
-        "talk": "Loop langs om te praten",
-        "meet": "Vergaderen zonder link"
-      },
-      "here": "{count} op de verdieping",
       "room": "Vergaderruimte"
     },
     "meet": {

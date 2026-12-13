@@ -1176,8 +1176,8 @@
     },
     "hero": {
       "title": "Et virtuelt kontor",
-      "muted": "til fokuserede teams.",
-      "body": "Dit remote-team ser, hvem der er ledig, stiller et hurtigt spørgsmål med ét klik og holder møder uden at sende et link. Færre møder og fokustid, der forbliver rolig.",
+      "muted": "til fokuserede remote-teams.",
+      "body": "Se, hvem der er ledig, stil et hurtigt spørgsmål med ét klik og hold møder uden at sende et link. Færre møder og fokustid, der forbliver rolig.",
       "cta": "Opret dit kontor",
       "lobby": "Prøv demokontoret",
       "film": "TinyFloor: hele kontoret i gang, en besked kommer ind og chatten åbner, og så går du hen til en kollega og spørger om at snakke"
@@ -1256,8 +1256,7 @@
       "label": "Teams arbejder på TinyFloor i"
     },
     "trust": {
-      "title": "Elsket af fjernteam",
-      "line": "Betroet af startups, bureauer og studios over hele verden"
+      "title": "Elsket af fjernteam"
     },
     "presence": {
       "title": "Se hvem der er ledig, før du spørger.",
@@ -1287,13 +1286,6 @@
       "more": "Se planer og priser"
     },
     "statement": {
-      "text": "Det bedste ved et kontor, <muted>uden de konstante afbrydelser.</muted>",
-      "points": {
-        "seen": "Se, hvem der er her",
-        "talk": "Gå hen og snak",
-        "meet": "Hold møder uden link"
-      },
-      "here": "{count} på etagen",
       "room": "Mødelokale"
     },
     "meet": {

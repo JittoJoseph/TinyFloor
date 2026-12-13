@@ -1176,8 +1176,8 @@
     },
     "hero": {
       "title": "A virtual office",
-      "muted": "for focused teams.",
-      "body": "Your remote team sees who's free, asks a quick question in one click and meets without sending a link. Fewer meetings, and focus time that stays quiet.",
+      "muted": "for focused remote teams.",
+      "body": "See who’s free, ask a quick question in one click and meet without sending a link. Fewer meetings, and focus time that stays quiet.",
       "cta": "Make your office",
       "lobby": "Try the demo office",
       "film": "TinyFloor: the whole office at work, a message comes in and the chat opens, then you walk over to a teammate and ask to talk"
@@ -1256,17 +1256,9 @@
       "label": "Teams are working on TinyFloor in"
     },
     "trust": {
-      "title": "Loved by remote teams",
-      "line": "Trusted by startups, agencies and studios worldwide"
+      "title": "Loved by remote teams"
     },
     "statement": {
-      "text": "The good parts of an office, <muted>without the constant interruptions.</muted>",
-      "points": {
-        "seen": "See who’s in",
-        "talk": "Walk over to talk",
-        "meet": "Meet without a link"
-      },
-      "here": "{count} on the floor",
       "room": "Meeting room"
     },
     "presence": {

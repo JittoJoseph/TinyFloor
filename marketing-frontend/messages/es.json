@@ -1176,8 +1176,8 @@
     },
     "hero": {
       "title": "Una oficina virtual",
-      "muted": "para equipos enfocados.",
-      "body": "Tu equipo remoto ve quién está libre, hace una pregunta rápida con un clic y se reúne sin enviar enlaces. Menos reuniones y un tiempo de concentración que sigue en calma.",
+      "muted": "para equipos remotos enfocados.",
+      "body": "Mira quién está libre, haz una pregunta rápida con un clic y reúnete sin enviar enlaces. Menos reuniones y un tiempo de concentración que sigue en calma.",
       "cta": "Crea tu oficina",
       "lobby": "Prueba la oficina de demostración",
       "film": "TinyFloor: toda la oficina trabajando, llega un mensaje y se abre el chat, luego caminas hasta un compañero y le pides hablar"
@@ -1256,8 +1256,7 @@
       "label": "Equipos trabajando en TinyFloor en"
     },
     "trust": {
-      "title": "Amado por equipos remotos",
-      "line": "La confianza de startups, agencias y estudios en todo el mundo"
+      "title": "Amado por equipos remotos"
     },
     "presence": {
       "title": "Sabe quién está libre antes de preguntar.",
@@ -1287,13 +1286,6 @@
       "more": "Ver planes y precios"
     },
     "statement": {
-      "text": "Lo mejor de una oficina, <muted>sin las interrupciones constantes.</muted>",
-      "points": {
-        "seen": "Mira quién está",
-        "talk": "Acércate a hablar",
-        "meet": "Reuníos sin enlace"
-      },
-      "here": "{count} en la planta",
       "room": "Sala de reuniones"
     },
     "meet": {

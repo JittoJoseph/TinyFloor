@@ -1176,8 +1176,8 @@
     },
     "hero": {
       "title": "Un bureau virtuel",
-      "muted": "pour des équipes concentrées.",
-      "body": "Votre équipe à distance voit qui est libre, pose une question rapide en un clic et se réunit sans envoyer de lien. Moins de réunions, et des moments de concentration au calme.",
+      "muted": "pour des équipes à distance concentrées.",
+      "body": "Voyez qui est libre, posez une question rapide en un clic et réunissez-vous sans envoyer de lien. Moins de réunions, et des moments de concentration au calme.",
       "cta": "Créer votre bureau",
       "lobby": "Essayer le bureau de démo",
       "film": "TinyFloor : tout le bureau au travail, un message arrive et le chat s'ouvre, puis vous allez voir un collègue et demandez à lui parler"
@@ -1256,8 +1256,7 @@
       "label": "Des équipes travaillent sur TinyFloor en"
     },
     "trust": {
-      "title": "Adoré des équipes à distance",
-      "line": "La confiance des startups, agences et studios du monde entier"
+      "title": "Adoré des équipes à distance"
     },
     "presence": {
       "title": "Sachez qui est libre avant de demander.",
@@ -1287,13 +1286,6 @@
       "more": "Voir les forfaits et tarifs"
     },
     "statement": {
-      "text": "Le meilleur du bureau, <muted>sans les interruptions permanentes.</muted>",
-      "points": {
-        "seen": "Voyez qui est là",
-        "talk": "Allez parler",
-        "meet": "Se réunir sans lien"
-      },
-      "here": "{count} sur l'étage",
       "room": "Salle de réunion"
     },
     "meet": {

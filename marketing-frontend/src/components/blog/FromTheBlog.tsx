@@ -13,10 +13,10 @@ export async function FromTheBlog({ posts, locale }: { posts: BlogPost[]; locale
   return (
     <section className={cn(COLUMN, "pb-24 sm:pb-32")}>
       <h2 className={cn(H2, CJK_HEADLINE, "text-center")}>{ui.fromBlog}</h2>
-      <ul className="mx-auto mt-12 grid max-w-[1120px] gap-x-6 gap-y-12 md:grid-cols-3">
+      <ul className="mx-auto mt-10 grid gap-x-6 gap-y-5 sm:mt-12 md:grid-cols-3 md:gap-y-12">
         {posts.map((post, index) => (
           <li key={post.slug}>
-            <PostCard post={post} copy={copies[index]} ui={ui} locale={locale} />
+            <PostCard post={post} copy={copies[index]} ui={ui} locale={locale} row />
           </li>
         ))}
       </ul>

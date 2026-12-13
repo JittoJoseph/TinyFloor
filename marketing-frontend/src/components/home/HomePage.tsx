@@ -1,33 +1,19 @@
-import { useTranslations } from "next-intl";
-import { Closing, Hero, MarketingShell, Questions } from "./Blocks";
-import { countWords, Split } from "./Split";
+import { Closing, MarketingShell, Questions } from "./Blocks";
+import { HomeHero } from "./HomeHero";
 import { LatestPosts } from "@/components/blog/FromTheBlog";
-import { ChatSection, Countries, Extras, MeetSection, OpenSection, PresenceSection, PriceSection, Statement, Trust } from "./HomeSections";
+import { ChatSection, Countries, Extras, MeetSection, OpenSection, PresenceSection, PriceSection } from "./HomeSections";
 
 /**
- * The home page: one statement over the app running, then the teams' trust
- * and where they work, what TinyFloor is in one sentence, the floor's parts
- * as the app draws them, the plans, the open code, the questions, the
- * newest posts where the language has a blog, and the last ask.
+ * The home page: the name, what it is and the app running, then where the
+ * teams on it work, the floor's parts as the app draws them, the plans, the
+ * open code, the questions, the newest posts where the language has a blog,
+ * and the last ask.
  */
 export function HomePage({ faqs }: { faqs: Array<{ q: string; a: string }> }) {
-  const t = useTranslations("homepage.hero");
   return (
     <MarketingShell oneTap>
-      <Hero
-        title={
-          <>
-            <Split text={t("title")} />{" "}
-            <span className="block text-foreground/55">
-              <Split text={t("muted")} from={countWords(t("title"))} />
-            </span>
-          </>
-        }
-        body={t("body")}
-      />
-      <Trust />
+      <HomeHero />
       <Countries />
-      <Statement />
       <PresenceSection />
       <MeetSection />
       <ChatSection />

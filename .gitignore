@@ -84,3 +84,5 @@ __pycache__/
 /docs/pricing.md
 /docs/product.md
 /docs/search.md
+# Plans and anything else not for the public repo: the whole folder stays here.
+/docs/private/

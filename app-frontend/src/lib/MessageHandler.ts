@@ -1,5 +1,7 @@
 import * as Phaser from "phaser";
-import type { ClientMessage, MeetingUsage, PlayerState, ServerMessage } from "shared-protocol/messages";
+import type { ClientMessage, Desk, MeetingUsage, PlayerState, ServerMessage } from "shared-protocol/messages";
+import type { PieceChanges } from "shared-protocol/office";
+import { floorVersion } from "./officeFloor";
 import { PlayerManager } from "./PlayerManager";
 import { SeatManager } from "./SeatManager";
 import { callManager } from "./CallManager";
@@ -36,7 +38,19 @@ export class MessageHandler {
     private placed: () => void = () => {},
     /** Whether the camera is the floor's to move: not while it's held on your desk for decorating (DeskDecorator). */
     private cameraFree: () => boolean = () => true,
+    /** The office is on another floor than the one drawn (a layout published): the scene moves onto it (GameScene.moveFloor). */
+    private floorMoved: (version: number, desks: Desk[], pieces: PieceChanges, seated: PlayerState[]) => void = () => {},
   ) {}
+
+  /** The chairs as the floor has them now: a new floor has its own (GameScene.moveFloor). */
+  setSeats(seats: SeatManager) {
+    this.seats = seats;
+  }
+
+  /** Back on chairs after the floor changed: whoever the room had sitting, on the new floor's chair. */
+  reseat(players: PlayerState[]) {
+    for (const player of players) if (player.id !== this.playerId && player.seat !== null) this.seatPlayer(player.id, player.seat, false);
+  }
 
   handleMessage(message: ServerMessage) {
     switch (message.t) {
@@ -48,6 +62,13 @@ export class MessageHandler {
         setMeetings(message.meetings ?? []);
         if (message.usage) this.meetingUsage(message.usage);
         callManager.welcomed(message.self.id);
+        // Back after a layout was published meanwhile, or the floor couldn't be fetched before: onto the one the office is on.
+        if (message.floor !== undefined && message.floor !== floorVersion())
+          this.floorMoved(message.floor, message.desks ?? [], message.pieces ?? {}, message.players);
+        break;
+      case "floor":
+        heardPieces();
+        this.floorMoved(message.version, message.desks, message.pieces, []);
         break;
       case "desks":
         setDesks(message.desks);

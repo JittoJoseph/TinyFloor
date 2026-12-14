@@ -28,7 +28,7 @@ import { useOfficeMaybe } from "./OfficeShell";
 import { PlanSection } from "./PlanSection";
 import { CalendarSettings } from "./CalendarSettings";
 import { Profile, SignIn } from "@/components/account/AccountView";
-import { leftPath } from "@/lib/links";
+import { leftPath, officeEditPath } from "@/lib/links";
 import { calendarAvailable } from "@/lib/calendar";
 import { pip } from "@/lib/pip";
 import { track } from "web-shared/lib/analytics";
@@ -512,6 +512,7 @@ function OfficeSection() {
   const [name, setName] = useState(context?.office.name ?? "");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const router = useRouter();
   if (!context || !user) return null;
   const { office, overview, refresh } = context;
   const admin = office.role === "admin";
@@ -572,6 +573,28 @@ function OfficeSection() {
           )}
         </form>
       </Group>
+
+      {admin && (
+        <Group title={t("layout")}>
+          <Row
+            title={t("layoutRow")}
+            description={t("layoutNote")}
+            control={
+              <Button
+                variant="secondary"
+                size="sm"
+                className="h-8 px-4 text-[13px]"
+                onClick={() => {
+                  settingsDialog.close();
+                  router.push(officeEditPath(office.id));
+                }}
+              >
+                {t("layoutEdit")}
+              </Button>
+            }
+          />
+        </Group>
+      )}
 
       {admin && (
         <InvitePolicyRow

@@ -126,7 +126,8 @@
       "missingNote": "ספרו לנו במה הצוות שלכם משתמש",
       "request": "בקשה"
     },
-    "waitingForSeatBody": "{office} מלא. הוסיפו מקומות כדי להכניס אותם"
+    "waitingForSeatBody": "{office} מלא. הוסיפו מקומות כדי להכניס אותם",
+    "editLayout": "עריכת פריסה"
   },
   "home": {
     "nav": {

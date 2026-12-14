@@ -17,7 +17,8 @@ import {
   type StatusNote,
   isInsideMap,
   deskSeats,
-  FLOOR,
+  CAMPUS,
+  type Floor,
   LOBBY_PIECE_MS,
   lobbyDeskOpen,
   canChange,
@@ -181,6 +182,8 @@ export class Room extends DurableObject<Env> {
   private clockCache: MeetingClock | null = null;
   /** Whether chat has heard about the main meeting since this room woke (tellChatAboutMain). */
   private mainTold = false;
+  /** The office's own floor, once an admin has published a layout (layout.ts); Campus until then. */
+  private ownFloor: { version: number; floor: Floor } | null = null;
 
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env);
@@ -203,14 +206,76 @@ export class Room extends DurableObject<Env> {
     this.usage = new Usage(this.ctx.storage.sql, this.env.DB);
     const state = (key: string) => this.ctx.storage.sql.exec<{ value: string }>("SELECT value FROM room_state WHERE key = ?", key).toArray()[0]?.value;
     // An office from before Campus (the floor it was on unsaid, or another): its desk claims settle onto Campus's desks, once.
-    const fromOldFloor = state("floor") !== FLOOR.id;
-    this.desks = new Desks(this.ctx.storage.sql, fromOldFloor);
+    const fromOldFloor = state("floor") !== CAMPUS.id;
+    // The office's own floor, kept with the layout it was made from (publishLayout).
+    const version = Number(state("layout_version") ?? 0);
+    const own = version ? state("layout_floor") : undefined;
+    if (own) this.ownFloor = { version, floor: JSON.parse(own) as Floor };
+    this.desks = new Desks(this.ctx.storage.sql, () => this.floor, fromOldFloor);
     this.pieces = new Pieces(this.ctx.storage.sql);
     if (fromOldFloor) {
       // What was made of the old floor's desks has no desk on Campus to stand on.
       this.ctx.storage.sql.exec("DELETE FROM pieces");
-      this.ctx.storage.sql.exec("INSERT INTO room_state (key, value) VALUES ('floor', ?) ON CONFLICT (key) DO UPDATE SET value = excluded.value", FLOOR.id);
+      this.ctx.storage.sql.exec("INSERT INTO room_state (key, value) VALUES ('floor', ?) ON CONFLICT (key) DO UPDATE SET value = excluded.value", CAMPUS.id);
     }
+  }
+
+  /** The floor this room is on: the office's own, or Campus. */
+  private get floor(): Floor {
+    return this.ownFloor?.floor ?? CAMPUS;
+  }
+
+  /** The office's layout as kept here (null: it's on Campus), its version, and whose desk is whose by the desk's key. */
+  officeLayout(): { layout: unknown | null; version: number; desks: Array<{ desk: string; userId: string; name: string }> } {
+    const kept = this.ctx.storage.sql.exec<{ value: string }>("SELECT value FROM room_state WHERE key = 'layout'").toArray()[0]?.value;
+    const desks = this.desks.list().flatMap((one) => {
+      const desk = deskOfSeat(one.seat, this.floor);
+      return desk ? [{ desk, userId: one.userId, name: one.name }] : [];
+    });
+    return { layout: kept ? (JSON.parse(kept) as unknown) : null, version: this.ownFloor?.version ?? 0, desks };
+  }
+
+  /** The office's own floor, as JSON: null while it's on Campus. */
+  officeFloor(): { version: number; floor: string } | null {
+    const floor = this.ownFloor && this.ctx.storage.sql.exec<{ value: string }>("SELECT value FROM room_state WHERE key = 'layout_floor'").toArray()[0]?.value;
+    return this.ownFloor && floor ? { version: this.ownFloor.version, floor } : null;
+  }
+
+  /**
+   * An admin published a layout (the API checked it and worked out its
+   * floor, layout.ts). Only onto the version they started from: someone
+   * else's published since isn't overwritten unseen. The office moves onto
+   * it: each desk's owner keeps it, and what they made of it, wherever it
+   * stands now (a desk that's gone: the free one nearest, made afresh);
+   * everyone sitting stands, and everyone here is told.
+   */
+  publishLayout(layout: unknown, floorJson: string, base: number): { ok: true; version: number } | { ok: false; version: number } {
+    const version = this.ownFloor?.version ?? 0;
+    const next = JSON.parse(floorJson) as Floor;
+    if (base !== version || next.version !== base + 1) return { ok: false, version };
+    const from = this.floor;
+    const keep = (key: string, value: string) =>
+      this.ctx.storage.sql.exec("INSERT INTO room_state (key, value) VALUES (?, ?) ON CONFLICT (key) DO UPDATE SET value = excluded.value", key, value);
+    keep("layout", JSON.stringify(layout));
+    keep("layout_floor", floorJson);
+    keep("layout_version", String(next.version));
+    this.ownFloor = { version: next.version, floor: next };
+    const kept = this.desks.moveFloor(from);
+    // What people made of their desks stays on them, where the desk is the same one and the change still fits it.
+    for (const row of this.pieces.rows()) {
+      const desk = kept.get(row.userId);
+      if (!desk || desk.from !== desk.to || row.desk !== desk.from || !canChange(row.key, row.change, desk.to, {}, next)) this.pieces.remove(row.key);
+    }
+    // Everyone sitting gets up: their chair may be somewhere else now, or gone. Each is told by the floor message itself.
+    for (const socket of this.present()) {
+      const me = this.attachmentOf(socket);
+      if (me.seat === null) continue;
+      me.seat = null;
+      this.remember(socket, me);
+      this.broadcast({ t: "stood", id: me.userId }, undefined, me.userId);
+    }
+    this.broadcast({ t: "floor", version: next.version, desks: this.desks.list(), pieces: this.pieces.all() });
+    return { ok: true, version: next.version };
   }
 
   presenceCount(): number {
@@ -385,6 +450,7 @@ export class Room extends DurableObject<Env> {
       desks: this.desks.list(!office),
       pieces: this.pieces.all(),
       boards: this.boardsPeople(),
+      ...(office ? { floor: this.ownFloor?.version ?? 0 } : {}),
     });
     this.broadcast({ t: "player_joined", player: playerState(attachment), ...(announced ? { arrived: true } : {}) }, server);
     if (renamed) this.broadcastDesks(server);
@@ -397,11 +463,11 @@ export class Room extends DurableObject<Env> {
 
   /** Where someone arriving appears: by their desk, or by a free one, chosen at random. */
   private arrivalNear(desk: number | null): { x: number; y: number } | null {
-    if (desk !== null) return deskArrival(desk);
+    if (desk !== null) return deskArrival(desk, this.floor);
     const claimed = new Set(this.desks.list().map((one) => one.seat));
     const taken = new Set(this.present().map((socket) => this.attachmentOf(socket).seat));
-    const free = deskSeats().filter((seat) => !claimed.has(seat) && !taken.has(seat));
-    return free.length ? deskArrival(free[Math.floor(Math.random() * free.length)]) : null;
+    const free = deskSeats(this.floor).filter((seat) => !claimed.has(seat) && !taken.has(seat));
+    return free.length ? deskArrival(free[Math.floor(Math.random() * free.length)], this.floor) : null;
   }
 
   async webSocketMessage(socket: WebSocket, raw: string | ArrayBuffer): Promise<void> {
@@ -612,10 +678,10 @@ export class Room extends DurableObject<Env> {
 
   /** Someone moved desks: their changes to the old one go onto the new one where they fit, and everyone sees it. */
   private moveDesk(from: number, to: number, userId: string, now: number): void {
-    const old = deskOfSeat(from);
-    const desk = deskOfSeat(to);
+    const old = deskOfSeat(from, this.floor);
+    const desk = deskOfSeat(to, this.floor);
     if (!old) return;
-    const carried = desk ? carryDesk(old, desk, this.pieces.all()) : {};
+    const carried = desk ? carryDesk(old, desk, this.pieces.all(), this.floor) : {};
     // Only theirs on the new one: anything left on it from before goes, as it would have when it was let go.
     const leftover = !!desk && this.pieces.clearDesk(desk);
     let changed = this.pieces.clearDesk(old) || leftover;
@@ -644,14 +710,14 @@ export class Room extends DurableObject<Env> {
     const lobby = lobbyCopyNumber(me.room) !== null;
     if (me.guest && !lobby) return;
     const mine = this.desks.of(me.userId);
-    const desk = mine === null ? null : deskOfSeat(mine);
+    const desk = mine === null ? null : deskOfSeat(mine, this.floor);
     const next = (change ?? null) as PieceChange | null;
     const changes = this.pieces.all();
-    if (!isPieceChange(next) || !canChange(key, next, desk, changes)) {
+    if (!isPieceChange(next) || !canChange(key, next, desk, changes, this.floor)) {
       send(socket, { t: "pieces", pieces: changes });
       return;
     }
-    this.pieces.set(key, deskOfKey(key)!, next, me.userId, now);
+    this.pieces.set(key, deskOfKey(key, this.floor)!, next, me.userId, now);
     this.broadcast({ t: "piece", key, change: next, by: me.userId });
     // In the demo office it goes back by itself (lobby.ts): the room wakes for it.
     if (lobby) this.rearm(now);
@@ -659,7 +725,7 @@ export class Room extends DurableObject<Env> {
 
   /** A desk's pieces back to the floor's own, and everyone told. */
   private resetDesk(seat: number): void {
-    const desk = deskOfSeat(seat);
+    const desk = deskOfSeat(seat, this.floor);
     if (desk && this.pieces.clearDesk(desk)) this.broadcast({ t: "pieces", pieces: this.pieces.all() });
   }
 

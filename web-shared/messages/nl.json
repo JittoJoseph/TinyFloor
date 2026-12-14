@@ -126,7 +126,8 @@
       "missingNote": "Vertel ons wat je team gebruikt",
       "request": "Aanvragen"
     },
-    "waitingForSeatBody": "{office} zit vol. Voeg plekken toe om ze binnen te laten."
+    "waitingForSeatBody": "{office} zit vol. Voeg plekken toe om ze binnen te laten.",
+    "editLayout": "Indeling bewerken"
   },
   "home": {
     "nav": {

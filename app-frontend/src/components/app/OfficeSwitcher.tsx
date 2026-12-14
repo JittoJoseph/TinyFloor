@@ -2,10 +2,10 @@
 
 import { useRef, useState } from "react";
 import { useTranslations } from "next-intl";
-import { Building2, ChevronDown, CreditCard, HelpCircle, MonitorDown, Plus, Settings2, UserPlus, UserRound } from "web-shared/components/ui/icons";
+import { Building2, ChevronDown, CreditCard, FloorPlan, HelpCircle, MonitorDown, Plus, Settings2, UserPlus, UserRound } from "web-shared/components/ui/icons";
 import { useRouter } from "@/lib/i18n/navigation";
 import { api, type Office, type OfficeSummary } from "web-shared/lib/api";
-import { officePath, openSettings } from "@/lib/links";
+import { officeEditPath, officePath, openSettings } from "@/lib/links";
 import { Logo } from "web-shared/components/app/Logo";
 import { useAuth } from "@/contexts/AuthContext";
 import { help } from "@/lib/help";
@@ -121,6 +121,17 @@ export function OfficeMenu({ office, others, header = false }: { office: Office;
             {t("settings")}
           </MenuItem>
         </>
+      )}
+      {header && admin && (
+        <MenuItem
+          icon={<FloorPlan />}
+          onSelect={() => {
+            track("menu_item_picked", { item: "edit_layout" });
+            router.push(officeEditPath(office.id));
+          }}
+        >
+          {t("editLayout")}
+        </MenuItem>
       )}
       {admin && (
         <MenuItem icon={<CreditCard />} onSelect={() => openSettings("plan", "office_menu")}>

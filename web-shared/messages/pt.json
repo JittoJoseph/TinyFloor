@@ -126,7 +126,8 @@
       "missingNote": "Conte o que sua equipe usa",
       "request": "Pedir"
     },
-    "waitingForSeatBody": "{office} está lotado. Adicione lugares para liberar a entrada."
+    "waitingForSeatBody": "{office} está lotado. Adicione lugares para liberar a entrada.",
+    "editLayout": "Editar layout"
   },
   "home": {
     "nav": {

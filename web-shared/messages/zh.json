@@ -126,7 +126,8 @@
       "missingNote": "告诉我们你的团队在用什么",
       "request": "提出需求"
     },
-    "waitingForSeatBody": "{office} 已满。增加席位以让他们进来。"
+    "waitingForSeatBody": "{office} 已满。增加席位以让他们进来。",
+    "editLayout": "编辑布局"
   },
   "home": {
     "nav": {

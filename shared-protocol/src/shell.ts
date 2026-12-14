@@ -183,9 +183,16 @@ export function wallProblems(shell: ShellMap): string[] {
   return problems;
 }
 
-/** The shell's pixels, drawn from the room builder sheet's: the floor's walls and floors as one picture. */
-export function paintShell(shell: ShellMap, sheet: Pixels): Pixels & { data: Uint8ClampedArray } {
+/**
+ * The shell's pixels, drawn from the room builder sheet's: the floor's walls
+ * and floors as one picture. With `region` ([x0, y0, x1, y1] in tiles, both
+ * ends included), only those tiles, exactly as they are in the whole picture:
+ * what changed when a room moves, painted again on its own (the office editor).
+ */
+export function paintShell(shell: ShellMap, sheet: Pixels, region?: [number, number, number, number]): Pixels & { data: Uint8ClampedArray } {
   const [w, h] = shell.size;
+  const [rx0, ry0] = [Math.max(0, region?.[0] ?? 0), Math.max(0, region?.[1] ?? 0)];
+  const [rx1, ry1] = [Math.min(w - 1, region?.[2] ?? w - 1), Math.min(h - 1, region?.[3] ?? h - 1)];
   const { at, wall, floor, role } = wallRoles(shell);
 
   const pixels = sheet.data;
@@ -195,8 +202,9 @@ export function paintShell(shell: ShellMap, sheet: Pixels): Pixels & { data: Uin
   const AW = w * N, AH = h * N;
   const T = new Uint8Array(AW * AH);
   const F = new Uint8Array(AW * AH);
-  for (let y = 0; y < h; y++) {
-    for (let x = 0; x < w; x++) {
+  // A tile's outline looks at the art pixels next to it: the tiles round the region count too.
+  for (let y = Math.max(0, ry0 - 1); y <= Math.min(h - 1, ry1 + 1); y++) {
+    for (let x = Math.max(0, rx0 - 1); x <= Math.min(w - 1, rx1 + 1); x++) {
       const r = role(x, y);
       if (!r) continue;
       for (let ly = 0; ly < N; ly++) {
@@ -212,13 +220,15 @@ export function paintShell(shell: ShellMap, sheet: Pixels): Pixels & { data: Uin
   const isT = (ax: number, ay: number) => (ax < 0 || ay < 0 || ax >= AW || ay >= AH ? 0 : T[ay * AW + ax]);
   const isWall = (ax: number, ay: number) => (ax < 0 || ay < 0 || ax >= AW || ay >= AH ? 1 : T[ay * AW + ax] || F[ay * AW + ax]);
 
-  const out = { width: w * TILE, height: h * TILE, data: new Uint8ClampedArray(w * TILE * h * TILE * 4) };
+  const [ow, oh] = [(rx1 - rx0 + 1) * TILE, (ry1 - ry0 + 1) * TILE];
+  const out = { width: ow, height: oh, data: new Uint8ClampedArray(ow * oh * 4) };
   const data = out.data;
-  const stride = w * TILE * 4;
+  const stride = ow * 4;
+  const [ox, oy] = [rx0 * TILE * 4, ry0 * TILE];
   // Each art pixel is ART by ART screen pixels, of one colour.
   const put = (ax: number, ay: number, r: number, g: number, b: number, a: number) => {
     for (let dy = 0; dy < ART; dy++) {
-      let o = (ay * ART + dy) * stride + ax * ART * 4;
+      let o = (ay * ART + dy - oy) * stride + ax * ART * 4 - ox;
       for (let dx = 0; dx < ART; dx++, o += 4) {
         data[o] = r;
         data[o + 1] = g;
@@ -236,8 +246,8 @@ export function paintShell(shell: ShellMap, sheet: Pixels): Pixels & { data: Uin
   };
 
   // A tile at a time: what it is, and the tile its pattern comes from, are worked out once for all its art pixels.
-  for (let y = 0; y < h; y++) {
-    for (let x = 0; x < w; x++) {
+  for (let y = ry0; y <= ry1; y++) {
+    for (let x = rx0; x <= rx1; x++) {
       const cell = at(x, y);
       const face = cell.kind === "wall" ? (WALLS[cell.material ?? ""] ?? WALLS.lavender)[role(x, y) === "upper" ? "upper" : "lower"] : 0;
       const outdoor = cell.kind === "floor" && (GROUNDS as readonly string[]).includes(cell.material ?? "") ? cell.material! : null;

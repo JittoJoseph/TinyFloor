@@ -126,7 +126,8 @@
       "missingNote": "Dicci cosa usa il tuo team",
       "request": "Richiedi"
     },
-    "waitingForSeatBody": "{office} è al completo. Aggiungi posti per farli entrare."
+    "waitingForSeatBody": "{office} è al completo. Aggiungi posti per farli entrare.",
+    "editLayout": "Modifica layout"
   },
   "home": {
     "nav": {

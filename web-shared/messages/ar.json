@@ -126,7 +126,8 @@
       "missingNote": "أخبرنا بما يستخدمه فريقك",
       "request": "طلب"
     },
-    "waitingForSeatBody": "{office} ممتلئ. أضف مقاعد للسماح لهم بالدخول."
+    "waitingForSeatBody": "{office} ممتلئ. أضف مقاعد للسماح لهم بالدخول.",
+    "editLayout": "تعديل التخطيط"
   },
   "home": {
     "nav": {

@@ -2,7 +2,8 @@
 
 import { useEffect, useRef } from "react";
 import { flushSync } from "react-dom";
-import { FLOOR } from "shared-protocol/map";
+import type { Floor } from "shared-protocol/map";
+import { useOfficeFloor } from "@/lib/officeFloor";
 import { TILE_SIZE } from "web-shared/lib/types";
 import { faceTone } from "web-shared/components/ui/Face";
 import { TALK_REACH } from "@/lib/radar";
@@ -60,7 +61,16 @@ const COMING_NAMED_MS = 2500;
  * face takes two), so they're thinned to one tile first, and each wall tile
  * joined to the next; corners come out cut on the diagonal.
  */
-const PLAN = (() => {
+const plans = new WeakMap<Floor, Plan>();
+type Plan = { w: number; h: number; lines: Array<[number, number, number, number]>; furniture: Array<[number, number, number, number]> };
+/** Each floor's plan, worked out once: Campus, or the office's own (officeFloor). */
+function planOf(floor: Floor): Plan {
+  let plan = plans.get(floor);
+  if (!plan) plans.set(floor, (plan = makePlan(floor)));
+  return plan;
+}
+
+function makePlan(FLOOR: Floor): Plan {
   const [w, h] = FLOOR.shell.size;
   const wall = new Uint8Array(w * h);
   for (let y = 0; y < h; y++) {
@@ -75,7 +85,7 @@ const PLAN = (() => {
     for (const [x, y, fw, fh] of FLOOR.colliders[piece.item] ?? []) furniture.push([piece.x + x, piece.y + y, fw, fh]);
   }
   return { w, h, lines, furniture };
-})();
+}
 
 /** Thins walls to one tile wide, keeping them joined (Zhang and Suen's thinning). */
 function thin(cells: Uint8Array, w: number, h: number): Uint8Array {
@@ -157,7 +167,7 @@ function readColors(el: HTMLElement): Colors {
 }
 
 /** The plan drawn once, at the screen's density, for each frame to copy from: transparent, over the plain ground. */
-function paintPlan(doc: Document, colors: Colors, dpr: number): HTMLCanvasElement {
+function paintPlan(doc: Document, colors: Colors, dpr: number, PLAN: Plan): HTMLCanvasElement {
   const canvas = doc.createElement("canvas");
   const unit = TILE * dpr;
   canvas.width = Math.ceil(PLAN.w * unit);
@@ -216,6 +226,8 @@ export function RadarMap({
   onNear: (id: string | null) => void;
 }) {
   const ref = useRef<HTMLCanvasElement>(null);
+  // The floor's plan: drawn again from the start when an admin publishes a new layout.
+  const floor = useOfficeFloor();
   // What the frames read, kept current without starting the loop again.
   const live = useRef({ people, marked, selected, cover, onSelect, onNear, selfId, source });
   useEffect(() => {
@@ -233,7 +245,7 @@ export function RadarMap({
     // The plan's drawn once and copied from; a graphics reset (the GPU starting over) wipes it, so it's drawn again after one.
     let replan = false;
     const lost = () => (replan = true);
-    let plan = paintPlan(doc, colors, dpr);
+    let plan = paintPlan(doc, colors, dpr, planOf(floor));
     plan.addEventListener("contextrestored", lost);
     canvas.addEventListener("contextrestored", lost);
     let width = 0;
@@ -302,7 +314,7 @@ export function RadarMap({
       if (plan.getContext("2d")?.isContextLost?.()) replan = true;
       else if (replan) {
         replan = false;
-        plan = paintPlan(doc, colors, dpr);
+        plan = paintPlan(doc, colors, dpr, planOf(floor));
         plan.addEventListener("contextrestored", lost);
         dirty = true;
       }
@@ -534,7 +546,7 @@ export function RadarMap({
       canvas.removeEventListener("pointerleave", leave);
       canvas.removeEventListener("pointerdown", press);
     };
-  }, []);
+  }, [floor]);
 
   return <canvas ref={ref} aria-hidden className="absolute inset-0 size-full touch-none" />;
 }

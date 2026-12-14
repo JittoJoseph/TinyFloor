@@ -46,6 +46,7 @@ coverage/
 # Build outputs
 dist/
 build/
+!/shared-protocol/src/build/
 # Reference material, not part of the build
 /example
 /external

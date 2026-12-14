@@ -29,6 +29,8 @@ export interface Office {
   joinDomain: string | null;
   /** How they get in: ask an admin, walk straight in, or not find it. */
   domainJoin: DomainAccess;
+  /** Which of its own layouts its floor is on (layouts.ts); 0 for Campus. */
+  layoutVersion: number;
 }
 
 /**
@@ -43,7 +45,7 @@ export async function requireOffice(
   roles?: OfficeRole[],
 ): Promise<Office> {
   const row = await env.DB.prepare(
-    `SELECT o.id, o.name, o.plan, o.seats, o.owner_id, o.trial_ends_at, m.role, o.invite_policy, o.domain_join,
+    `SELECT o.id, o.name, o.plan, o.seats, o.owner_id, o.trial_ends_at, m.role, o.invite_policy, o.domain_join, o.layout_version,
             CASE WHEN ow.email_verified = 1 THEN ow.email END AS owner_email
      FROM memberships m JOIN offices o ON o.id = m.office_id
      LEFT JOIN users ow ON ow.id = o.owner_id
@@ -60,6 +62,7 @@ export async function requireOffice(
       role: OfficeRole;
       invite_policy: string | null;
       domain_join: string | null;
+      layout_version: number | null;
       owner_email: string | null;
     }>();
   if (!row) throw new HttpError(404, "not_found", "No such office");
@@ -82,11 +85,12 @@ export async function requireOffice(
     invitePolicy: row.invite_policy === "admins" ? "admins" : "everyone",
     joinDomain: workDomain(row.owner_email),
     domainJoin: domainAccess(row.domain_join, workDomain(row.owner_email)),
+    layoutVersion: row.layout_version ?? 0,
   };
 }
 
 /** The office behind a floor, without requiring membership. */
-export async function findOffice(env: Env, officeId: string): Promise<Omit<Office, "role" | "floor" | "trialEndsAt" | "trialEndedAt" | "graceEndsAt" | "invitePolicy" | "joinDomain" | "domainJoin"> | null> {
+export async function findOffice(env: Env, officeId: string): Promise<Omit<Office, "role" | "floor" | "trialEndsAt" | "trialEndedAt" | "graceEndsAt" | "invitePolicy" | "joinDomain" | "domainJoin" | "layoutVersion"> | null> {
   const row = await env.DB.prepare("SELECT id, name, plan, seats, owner_id FROM offices WHERE id = ?")
     .bind(officeId)
     .first<{ id: string; name: string; plan: string; seats: number; owner_id: string }>();

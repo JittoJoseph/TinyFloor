@@ -349,6 +349,7 @@ function Office({ officeId, children }: { officeId: string; children: React.Reac
                   // Once someone else has joined, inviting lives in People and the office menu, not over the floor.
                   inviteChip={members.length <= 1}
                   leaveHref={door}
+                  floor={{ office: office.id, version: office.layoutVersion ?? 0 }}
                 />
                 {!onChat && <FloorNudges chatPath={(channel) => officeChatPath(office.id, channel)} />}
                 <FloorTyping chatPath={(channel) => officeChatPath(office.id, channel)} />

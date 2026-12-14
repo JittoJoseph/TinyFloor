@@ -126,7 +126,8 @@
       "missingNote": "Cuéntanos qué usa tu equipo",
       "request": "Pedir"
     },
-    "waitingForSeatBody": "{office} está llena. Añade plazas para dejarles entrar."
+    "waitingForSeatBody": "{office} está llena. Añade plazas para dejarles entrar.",
+    "editLayout": "Editar diseño"
   },
   "home": {
     "nav": {

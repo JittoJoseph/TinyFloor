@@ -126,7 +126,8 @@
       "missingNote": "Kerro, mitä tiimisi käyttää",
       "request": "Pyydä"
     },
-    "waitingForSeatBody": "{office} on täynnä. Lisää paikkoja, jotta he pääsevät sisään."
+    "waitingForSeatBody": "{office} on täynnä. Lisää paikkoja, jotta he pääsevät sisään.",
+    "editLayout": "Muokkaa pohjapiirrosta"
   },
   "home": {
     "nav": {

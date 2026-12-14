@@ -37,6 +37,18 @@ export class Pieces {
       );
   }
 
+  /** Every change with its desk and whose it is: what's carried when the office moves onto a new floor. */
+  rows(): Array<{ key: string; desk: string; change: PieceChange; userId: string }> {
+    return this.sql
+      .exec<{ key: string; desk: string; change: string; user_id: string }>("SELECT key, desk, change, user_id FROM pieces")
+      .toArray()
+      .map((row) => ({ key: row.key, desk: row.desk, change: JSON.parse(row.change) as PieceChange, userId: row.user_id }));
+  }
+
+  remove(key: string): void {
+    this.sql.exec("DELETE FROM pieces WHERE key = ?", key);
+  }
+
   /** When the oldest change was made, or null with none: the demo office's go back one at a time (lobby.ts). */
   oldest(): number | null {
     return this.sql.exec<{ at: number | null }>("SELECT MIN(changed_at) AS at FROM pieces").toArray()[0]?.at ?? null;

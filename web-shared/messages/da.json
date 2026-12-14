@@ -126,7 +126,8 @@
       "missingNote": "Fortæl os, hvad dit team bruger",
       "request": "Anmod"
     },
-    "waitingForSeatBody": "{office} er fuldt. Tilføj pladser for at lukke dem ind"
+    "waitingForSeatBody": "{office} er fuldt. Tilføj pladser for at lukke dem ind",
+    "editLayout": "Rediger layout"
   },
   "home": {
     "nav": {

@@ -126,7 +126,8 @@
       "missingNote": "팀에서 쓰는 도구를 알려 주세요",
       "request": "요청"
     },
-    "waitingForSeatBody": "{office}의 자리가 꽉 찼습니다. 자리를 추가하여 입장시키세요"
+    "waitingForSeatBody": "{office}의 자리가 꽉 찼습니다. 자리를 추가하여 입장시키세요",
+    "editLayout": "레이아웃 편집"
   },
   "home": {
     "nav": {

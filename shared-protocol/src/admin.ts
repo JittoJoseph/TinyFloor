@@ -35,6 +35,17 @@ export interface RealtimeAdminApi {
    * to everyone's other devices.
    */
   helpChanged(place: { officeId: string } | { visitor: string }, news?: HelpNews): Promise<void>;
+  /** An office's layout as its room keeps it (null: it's on Campus), its version (0 for Campus), and whose desk is whose, by desk. */
+  officeLayout(officeId: string): Promise<{ layout: unknown | null; version: number; desks: Array<{ desk: string; userId: string; name: string }> }>;
+  /**
+   * A new layout and the floor it makes (layout.ts), checked and worked out
+   * by the API, for an office whose layout is still at `base`: kept, the
+   * desks and what's on them carried onto it, and everyone on the floor moved
+   * onto it. Its version, or the version it's at now when that isn't `base`.
+   */
+  publishOfficeLayout(officeId: string, layout: unknown, floor: string, base: number): Promise<{ ok: true; version: number } | { ok: false; version: number }>;
+  /** The office's floor as its room keeps it, as JSON: null while it's on Campus. */
+  officeFloor(officeId: string): Promise<{ version: number; floor: string } | null>;
   /** A push to these people's every device: the team hearing that someone wrote to them. */
   notify(userIds: string[], payload: PushPayload): Promise<void>;
   /** Someone wrote through Help and feedback: the team hears about it on Discord. */

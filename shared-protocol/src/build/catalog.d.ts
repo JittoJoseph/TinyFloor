@@ -1,0 +1,24 @@
+// Types for catalog.js, which the lab's pages load as plain JavaScript too.
+export const GRID: number;
+export const DESK_STEP: number;
+export const SINGLE_FINISHES: string[];
+export const CLUSTER_LIMITS: { cols: [number, number]; sides: [number, number] };
+export const isBundle: (item: any) => boolean;
+export const isCluster: (item: any) => boolean;
+export const isGroup: (item: any) => boolean;
+export function spriteSize(sprite: any): [number, number];
+export function expand(byId: Map<string, any>, id: string, x: number, y: number, choose?: Record<string, string>, place?: any): Array<{ item: any; x: number; y: number; key?: string; seat?: unknown; host?: string; desk?: string }>;
+export function bounds(byId: Map<string, any>, id: string, choose?: Record<string, string>, place?: any): [number, number, number, number];
+export function footprint(byId: Map<string, any>, entry: any): [number, number, number, number];
+export function giveWay<T>(byId: Map<string, any>, items: T[], rect: [number, number, number, number], keep?: T | null): T[];
+export function clusterSize(size?: { cols?: number; sides?: number }): { cols: number; sides: number };
+export function deskStep(item: any): number;
+export function depthOf(piece: any, all: any[]): number;
+export function random(text: string): () => number;
+export const STRETCH: { cap: number; step: number; min: number; max: number };
+export const isStretchy: (item: any) => boolean;
+export const naturalCols: (item: any) => number;
+export function sliceOf(id: string): { of: string; x: number; w: number } | null;
+export function frameOf(frames: Record<string, [number, number, number, number]>, id: string): [number, number, number, number] | null;
+export function artOf(art: Record<string, [number, number, number, number]>, id: string): [number, number, number, number] | null;
+export function stretched(item: any, x: number, y: number, cols: number, key?: string): Array<{ item: any; x: number; y: number; key?: string }>;

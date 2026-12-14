@@ -30,6 +30,8 @@ export const officePeoplePath = (officeId: string) => `${officePath(officeId)}/p
 export const officeMeetingsPath = (officeId: string) => `${officePath(officeId)}/meetings`;
 export const officeCalendarPath = (officeId: string) => `${officePath(officeId)}/calendar`;
 export const officeSettingsPath = (officeId: string) => `${officePath(officeId)}/settings`;
+/** The office editor: its rooms, desks and furniture (admins). */
+export const officeEditPath = (officeId: string) => `${officePath(officeId)}/edit`;
 
 
 /** An invitation to become a member of an office. */

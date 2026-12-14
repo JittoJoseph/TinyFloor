@@ -1,4 +1,4 @@
-import { deskSeats, FLOOR, isDesk, seatTile, type Desk } from "shared-protocol";
+import { deskOfSeat, deskSeats, isDesk, seatTile, type Desk, type Floor } from "shared-protocol";
 
 /**
  * The floor every office was on before Campus, by its size: all a claim made
@@ -15,13 +15,62 @@ const OLD_FLOOR_SIZE: [number, number] = [48, 32];
 export class Desks {
   constructor(
     private readonly sql: SqlStorage,
+    /** The office's floor as it is now: Campus, or its own (layout.ts). */
+    private readonly floor: () => Floor,
     /** The office was on the old floor: every claim settles onto Campus's desks, near where it was. */
     fromOldFloor = false,
   ) {
     sql.exec(
       "CREATE TABLE IF NOT EXISTS desks (seat INTEGER PRIMARY KEY, user_id TEXT NOT NULL UNIQUE, name TEXT NOT NULL, claimed_at INTEGER NOT NULL)",
     );
-    this.settle(fromOldFloor ? OLD_FLOOR_SIZE : FLOOR.shell.size, fromOldFloor);
+    this.settle(fromOldFloor ? OLD_FLOOR_SIZE : floor().shell.size, fromOldFloor);
+  }
+
+  /**
+   * The office moved onto another floor (an admin published a layout): each
+   * claim goes with its desk, by the desk's key, wherever that desk stands
+   * now; a claim on a desk the new floor doesn't have settles onto the free
+   * desk nearest where it was. The desks whose owners kept them, by person
+   * and desk key, old and new; anyone left without one isn't in it.
+   */
+  moveFloor(from: Floor): Map<string, { from: string; to: string }> {
+    const to = this.floor();
+    const kept = new Map<string, { from: string; to: string }>();
+    const claims = this.sql.exec<{ seat: number; user_id: string }>("SELECT seat, user_id FROM desks ORDER BY claimed_at, seat").toArray();
+    // Off every seat first: a desk's new seat can be another desk's old one.
+    for (const claim of claims) this.sql.exec("UPDATE desks SET seat = ? WHERE user_id = ?", -1 - claim.seat, claim.user_id);
+    const lost: Array<{ seat: number; user_id: string }> = [];
+    const taken = new Set<number>();
+    for (const claim of claims) {
+      const key = deskOfSeat(claim.seat, from);
+      const seat = key ? to.desks[key]?.seat : undefined;
+      if (key && seat !== undefined && !taken.has(seat)) {
+        taken.add(seat);
+        this.sql.exec("UPDATE desks SET seat = ? WHERE user_id = ?", seat, claim.user_id);
+        kept.set(claim.user_id, { from: key, to: key });
+      } else lost.push(claim);
+    }
+    const free = new Set(deskSeats(to).filter((seat) => !taken.has(seat)));
+    for (const claim of lost) {
+      const was = seatTile(claim.seat, from);
+      let best: number | null = null;
+      let distance = Infinity;
+      for (const seat of free) {
+        const at = seatTile(seat, to);
+        const away = Math.hypot(at.x - was.x, at.y - was.y);
+        if (away < distance) [best, distance] = [seat, away];
+      }
+      if (best === null) {
+        this.sql.exec("DELETE FROM desks WHERE user_id = ?", claim.user_id);
+        continue;
+      }
+      free.delete(best);
+      this.sql.exec("UPDATE desks SET seat = ? WHERE user_id = ?", best, claim.user_id);
+      const old = deskOfSeat(claim.seat, from);
+      const now = deskOfSeat(best, to);
+      if (old && now) kept.set(claim.user_id, { from: old, to: now });
+    }
+    return kept;
   }
 
   /**
@@ -37,14 +86,15 @@ export class Desks {
     const claims = this.sql
       .exec<{ seat: number; user_id: string }>("SELECT seat, user_id FROM desks ORDER BY claimed_at, seat")
       .toArray();
-    const moving = all ? claims : claims.filter((claim) => !isDesk(claim.seat));
+    const floor = this.floor();
+    const moving = all ? claims : claims.filter((claim) => !isDesk(claim.seat, floor));
     if (!moving.length) return;
     const staying = new Set(claims.filter((claim) => !moving.includes(claim)).map((claim) => claim.seat));
-    const free = new Set(deskSeats().filter((seat) => !staying.has(seat)));
+    const free = new Set(deskSeats(floor).filter((seat) => !staying.has(seat)));
     // Off their old seats first, so a new one can't collide with a claim not yet moved.
     for (const claim of moving) this.sql.exec("UPDATE desks SET seat = ? WHERE user_id = ?", -1 - claim.seat, claim.user_id);
     const [fromWidth, fromHeight] = from;
-    const [width, height] = FLOOR.shell.size;
+    const [width, height] = floor.shell.size;
     for (const claim of moving) {
       // Where it was, scaled onto this floor: the same part of the office, roughly.
       const was = { x: claim.seat % fromWidth, y: Math.floor(claim.seat / fromWidth) };
@@ -52,7 +102,7 @@ export class Desks {
       let best: number | null = null;
       let distance = Infinity;
       for (const seat of free) {
-        const to = seatTile(seat);
+        const to = seatTile(seat, floor);
         const away = Math.hypot(to.x - at.x, to.y - at.y);
         if (away < distance) [best, distance] = [seat, away];
       }
@@ -88,7 +138,7 @@ export class Desks {
    * office's rule, lobby.ts): then theirs is let go.
    */
   claim(seat: number, userId: string, name: string, now: number, takeOver = false): boolean {
-    if (!isDesk(seat)) return false;
+    if (!isDesk(seat, this.floor())) return false;
     const owner = this.ownerOf(seat);
     if (owner === userId) return true;
     if (owner && !takeOver) return false;

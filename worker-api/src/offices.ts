@@ -384,6 +384,7 @@ export function officeJson(office: Office, members: number) {
     invitePolicy: office.invitePolicy,
     joinDomain: office.joinDomain,
     domainJoin: office.domainJoin,
+    layoutVersion: office.layoutVersion,
   };
 }
 

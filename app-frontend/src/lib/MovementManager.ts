@@ -504,6 +504,13 @@ export class MovementManager {
     if (walking) this.sendPosition(null, false);
   }
 
+  /** Put somewhere by the floor (it changed under you): there at once, and everyone told. */
+  jumpTo(x: number, y: number) {
+    this.halt();
+    this.player.setPosition(x, y);
+    this.sendPosition(null, false);
+  }
+
   setFrozen(frozen: boolean, release?: () => void) {
     this.frozen = frozen;
     this.moving = false;

@@ -499,6 +499,63 @@ the only way art reaches the floor:
    the floor sheet, and works each template out into `floors/<id>.json`.
 7. **Upload** what changed to R2 with the commands it prints.
 
+## The office editor
+
+Admins arrange their office at `/office/:id/edit` (Settings → Office → Edit
+layout). It opens over the office, which stays connected underneath, so
+going back is instant. Screens narrower than 900px get a note instead.
+
+**What an office keeps.** A layout: the plan (rooms), what's placed (desks,
+furniture), changes to what the generators put there, a seed and the meeting
+room's anchors (`OfficeLayout` in `shared-protocol/layout.ts`). Campus is
+the layout every office starts from. Publishing builds the floor from it
+(`layoutFloor`: plan, generators, bake, compile, the same steps as the lab)
+and the room keeps both, with a version. D1 keeps only the version
+(`offices.layout_version`, migration 0039), so the app knows which floor to
+fetch before it joins.
+
+**Publishing.** `PUT /v1/offices/:id/layout` with the version it started
+from. The API cleans the layout (only placeable items, on the grid, inside
+the limits: 600 items, 24 rooms, 256 KB), refuses one with problems (422,
+each with where it is), builds the floor and hands it to the room. The room
+refuses a stale version (409: someone else published; the editor offers
+their layout or publishing over it). Then it:
+
+1. moves every desk claim by its desk's key: a moved desk keeps its owner,
+   a removed one's owner gets the nearest free desk, earliest claim first;
+2. keeps what people made of their desks where the desk and the change
+   still fit, and drops the rest;
+3. stands everyone up and sends `{ t: "floor", version, desks, pieces }`.
+
+Clients fetch the new floor (`GET /v1/offices/:id/floor`, ETag by version),
+crossfade the walls, slide the pieces by key and move anyone left inside a
+solid to the nearest open tile. A client that joins later sees the version
+in the welcome and loads it first.
+
+**The editor.** A 2D canvas, not Phaser: it only needs to draw the floor
+and outlines, and it starts in well under a second. Building the floor
+(plan, generators, bake) runs in a worker, so dragging never waits on it;
+the board animates from what it last drew to each new build. The draft
+lives in localStorage per office (300 ms after each change) with 100 steps
+of undo. A draft from before someone else's publish is offered back, not
+applied.
+
+- Rooms snap against the main room with `attach`, as in the lab, and
+  spring back when let go where they can't go. Resizing is by 8 handles,
+  6×6 tiles at least (the main room 12×10); a size that would break the plan
+  or leave something outside the room isn't taken.
+- Desks come with their chair and keep coming until Esc. One near another
+  joins its row (128 px apart) or the next row (160 px); one dropped on a
+  desk goes to the nearest free place beside it. Duplicating finds the
+  nearest free spot in the same room.
+- Problems are checked 450 ms after a change, shown with a dashed outline
+  where they are, and block publishing. Desks on top of each other are a
+  problem (`deskOverlap`: more than half a tile, since neighbours share
+  their divider's 8 px).
+- Generated decoration follows the plan, so it can change when rooms do:
+  the rooms farthest from the building's middle get the red lamps, and a
+  resized room is refurnished.
+
 ## The offices
 
 Every office and the demo office are on one floor, **Campus** (`FLOOR`):
@@ -520,8 +577,8 @@ day (migration 0034).
 
 ## Next
 
-- **Furnishing for admins**: move, add and take away furniture, and the
-  rooms, in the office itself.
+- **Rooms off rooms** and patios in the editor (the plan can, the editor
+  only attaches to the main room).
 - **Seats and desks worked out from the pieces** where they're drawn, as
   solids are, rather than baked.
 - **More themes** on the same rules.

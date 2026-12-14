@@ -161,6 +161,14 @@ import {
   CodeIcon,
   SourceCodeSquareIcon,
   TextFontIcon,
+  Sofa01Icon,
+  Plant02Icon,
+  Tree06Icon,
+  SidebarLeftIcon,
+  FloorPlanIcon,
+  KeyboardIcon,
+  Exchange01Icon,
+  CheckmarkCircle02Icon,
 } from "@hugeicons/core-free-icons";
 
 /*
@@ -365,3 +373,11 @@ export const BlockQuote = icon(LeftToRightBlockQuoteIcon, "BlockQuote");
 export const Code = icon(CodeIcon, "Code");
 export const CodeBlock = icon(SourceCodeSquareIcon, "CodeBlock");
 export const TextFormat = icon(TextFontIcon, "TextFormat");
+export const Sofa = icon(Sofa01Icon, "Sofa");
+export const Plant = icon(Plant02Icon, "Plant");
+export const Tree = icon(Tree06Icon, "Tree");
+export const PanelLeft = icon(SidebarLeftIcon, "PanelLeft");
+export const FloorPlan = icon(FloorPlanIcon, "FloorPlan");
+export const Keyboard = icon(KeyboardIcon, "Keyboard");
+export const Swap = icon(Exchange01Icon, "Swap");
+export const CheckCircle = icon(CheckmarkCircle02Icon, "CheckCircle");

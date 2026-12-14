@@ -1,14 +1,28 @@
 import campus from "./catalog/floors/campus.json";
 
 /**
- * The floor every office and the demo office are on, Campus (an office in
- * grounds), worked out by the lab (lab/build.mjs) into everything the floor
- * draws and the room checks.
+ * Campus (an office in grounds), worked out by the lab (lab/build.mjs) into
+ * everything the floor draws and the room checks: the demo office's floor,
+ * and every office's until its admins arrange their own (layout.ts).
  */
-export const FLOOR: Floor = campus as unknown as Floor;
+export const CAMPUS: Floor = campus as unknown as Floor;
 
-export const MAP_WIDTH_TILES = FLOOR.shell.size[0];
-export const MAP_HEIGHT_TILES = FLOOR.shell.size[1];
+/**
+ * The floor this page is on: Campus, or the office's own once it's read
+ * (setOfficeFloor). A page is in one office at a time, so it's one floor for
+ * everything that draws it or asks about it. The rooms (worker-realtime) hold
+ * many offices at once and never use it: each passes its own.
+ */
+export let FLOOR: Floor = CAMPUS;
+
+/** The office's own floor from now on, or Campus again (null). */
+export function setOfficeFloor(floor: Floor | null): void {
+  FLOOR = floor ?? CAMPUS;
+}
+
+/** Every floor is Campus's size: an office arranged its own way keeps its grounds. */
+export const MAP_WIDTH_TILES = CAMPUS.shell.size[0];
+export const MAP_HEIGHT_TILES = CAMPUS.shell.size[1];
 
 /** On this page's floor, short of its edge tiles. */
 export function isValidTile(tileX: number, tileY: number): boolean {

@@ -126,7 +126,8 @@
       "missingNote": "チームで使っているツールを教えてください",
       "request": "リクエスト"
     },
-    "waitingForSeatBody": "{office} は満席です。席を追加して入室を許可してください"
+    "waitingForSeatBody": "{office} は満席です。席を追加して入室を許可してください",
+    "editLayout": "レイアウトを編集"
   },
   "home": {
     "nav": {

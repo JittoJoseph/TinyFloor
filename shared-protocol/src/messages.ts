@@ -358,7 +358,15 @@ export type ServerMessage =
       pieces?: PieceChanges;
       /** Who is at each board now. */
       boards?: Partial<Record<BoardDoc, string[]>>;
+      /** The office's floor: 0 for Campus, or the version of its own layout (layout.ts) the floor has to be on. */
+      floor?: number;
     }
+  /**
+   * An admin published a new layout: the floor is now this version, and
+   * whose desk is whose, and what's on them, are as they are on it (a desk
+   * that moved kept its owner and its things). Everyone stands up.
+   */
+  | { t: "floor"; version: number; desks: Desk[]; pieces: PieceChanges }
   /** Someone changed a piece of their desk; null when it went back to how the floor has it. */
   | { t: "piece"; key: string; change: PieceChange | null; by: string }
   /** Many pieces changed at once (a desk let go goes back to the floor's): all of them, whole. */

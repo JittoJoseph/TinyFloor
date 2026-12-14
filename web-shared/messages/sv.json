@@ -126,7 +126,8 @@
       "missingNote": "Berätta vad ditt team använder",
       "request": "Önska"
     },
-    "waitingForSeatBody": "{office} är fullt. Lägg till platser för att släppa in dem."
+    "waitingForSeatBody": "{office} är fullt. Lägg till platser för att släppa in dem.",
+    "editLayout": "Redigera layout"
   },
   "home": {
     "nav": {

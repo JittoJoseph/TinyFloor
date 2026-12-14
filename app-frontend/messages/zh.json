@@ -581,13 +581,14 @@
       "invalid": "链接可能已被重置，或办公室已关闭。请索取新链接。",
       "home": "回到首页",
       "join": "加入 {office}",
+      "waitForSeat": "等待席位",
+      "fullWait": "{office} 目前席位已满。加入后你将进入等待队列：一旦有空位，你即可进入。",
       "joiningAs": "以 {email} 身份加入。",
       "createAccount": "创建账号",
       "signIn": "我已有账号",
       "change": "不是你？",
       "useEmail": "改用邮箱",
       "joining": "正在加入",
-      "fullBody": "所有席位已满。请让发送链接的人腾出位置。",
       "invited": "你受邀加入团队。"
     },
     "errors": {
@@ -622,6 +623,9 @@
       "asking": "申请加入",
       "letIn": "让他进来",
       "decline": "拒绝",
+      "waiting": "正在等待席位",
+      "waitingNote": "一旦有空位，等待者将按等待时长自动进入，先到先得。",
+      "removeWaiting": "移除",
       "invite": "邀请",
       "seats": "{seats} 个席位中的 {used} 个",
       "seatsOver": "{used} 位成员 · {seats} 个席位",
@@ -650,7 +654,17 @@
       "seatsOpen": "空余 {count} 个席位",
       "proRoom": "整个团队都能进来，每月 {price}",
       "removeTitle": "移除{name}？",
-      "removeSure": "{name}将无法进入楼层和聊天，其席位会空出来。之后你可以再次邀请。"
+      "removeSure": "{name}将无法进入楼层和聊天，其席位会空出来。之后你可以再次邀请。",
+      "notifyWaiting": "即使办公室已关闭，有人开始等待时也会收到通知。",
+      "notifyOn": "开启"
+    },
+    "waiting": {
+      "title": "正在等待席位",
+      "body": "{office} 目前席位已满。管理员可以看到你的等待状态，一旦有空位，你即可进入。",
+      "next": "你是下一位",
+      "ahead": "你前面还有 {count, plural, other {# 人}}",
+      "email": "你可以关闭此页面。当你进入后，我们会通过邮件通知你。",
+      "leave": "离开等待列表"
     },
     "office": "办公室",
     "goneTitle": "无法打开这个办公室",
@@ -800,7 +814,10 @@
     "errors": {
       "hasSubscription": "此办公室已有方案，请改为切换。",
       "notPayer": "只有为此套餐付款的人才能打开其银行卡和发票。",
-      "failed": "操作失败，请重试。"
+      "failed": "操作失败，请重试。",
+      "chargeFailed": "无法扣除预留银行卡的费用，因此未做任何更改。请更新银行卡后重试。",
+      "pastDue": "上次扣款失败。请在添加席位前更新银行卡。",
+      "tooSmall": "办公室里的每个人都需要一个席位。请选择更大的容量。"
     },
     "cancelWhen": "套餐有效期至 {date}，之后办公室转为免费版。",
     "cancelAnyway": "仍要取消",
@@ -814,7 +831,8 @@
       "support": "我们团队的优先支持",
       "assurance": "随时可以取消。14 天内全额退款。",
       "meetings": "团队需要多少会议就开多少",
-      "history": "完整的聊天记录"
+      "history": "完整的聊天记录",
+      "sizes": "最多 {seats} 人。每增加 5 人每月 {price}。"
     },
     "page": {
       "notice": {
@@ -872,7 +890,7 @@
       "status": "状态",
       "addBilling": "添加付款方式",
       "keepTitle": "试用结束后继续使用 Pro",
-      "keepBody": "整个办公室每月 {price}，可随时取消。",
+      "keepBody": "每月 {price}，最多 {seats} 人。可随时取消。",
       "askTrial": "试用结束后，管理员可以保留 Pro",
       "askTrialBody": "否则试用结束后，办公室将改为 Free，同时最多容纳 {free} 人。",
       "askBilling": "请管理员添加付款方式",
@@ -888,7 +906,20 @@
       "paidByBody": "只有 TA 能更换卡片或下载发票。",
       "paidByGone": "由已离开办公室的账号付款",
       "paidByGoneBody": "联系我们，我们会把付款转到你名下。",
-      "messageName": "给 {name} 发消息"
+      "messageName": "给 {name} 发消息",
+      "sizeLine": "最多 {seats} 人 · 每月 {price}",
+      "size": "团队规模",
+      "tooSmall": "已有 {members} 名成员",
+      "sizeNote": "添加席位将从预留银行卡中扣除本月剩余天数的费用。下个计费周期起，较小的容量费用会相应降低。",
+      "growTitle": "{count, plural, one {添加 # 个席位？} other {添加 # 个席位？}}",
+      "shrinkTitle": "{count, plural, one {移除 # 个席位？} other {移除 # 个席位？}}",
+      "growBody": "你的套餐将变更为每月 {price}，最多容纳 {seats} 人。",
+      "growToday": "你今天需支付 {amount}，用于支付本月剩余天数的费用。",
+      "growPaid": "本月费用已支付。",
+      "shrinkBody": "即日起办公室最多可容纳 {seats} 人。自 {date} 起，套餐费用为每月 {price}。本月费用不予退还。",
+      "addSeats": "添加席位",
+      "removeSeats": "移除席位",
+      "notNow": "暂不"
     }
   },
   "planBar": {
@@ -902,7 +933,11 @@
     "graceMember": "此办公室的 Pro 试用已结束。请让管理员在 {date} 前更新账单信息。",
     "fullMember": "Free 同时最多 {free} 人在楼层。请让管理员更新账单信息。",
     "hide": "今天不再显示",
-    "billing": "更新账单信息"
+    "billing": "更新账单信息",
+    "labelWaiting": "正在等待",
+    "waitingOne": "{name} 正在 {office} 等待席位",
+    "waitingMany": "{name} 和 {count, plural, one {# 位} other {# 位}} 其他人正在等待席位",
+    "letIn": "让他进来"
   },
   "invite": {
     "title": "邀请大家加入 {office}",
@@ -914,7 +949,7 @@
     "share": "分享",
     "message": "来 TinyFloor 的 {office} 和我一起工作吧，这是我们在浏览器里的办公室。走到谁身边就能聊：{url}",
     "emailSubject": "来 TinyFloor 的 {office} 找我",
-    "linkNote": "有链接的人在有空位时都能加入。",
+    "linkNote": "拥有链接的任何人都可以加入。当办公室满员时，他们将进入等待队列。",
     "resetAsk": "旧链接将失效。",
     "reset": "重置链接",
     "resetConfirm": "重置",
@@ -923,13 +958,16 @@
     "messageNote": "附带链接的简短消息，发到团队聊天",
     "emailNote": "打开你的邮件，直接发送",
     "shareNote": "用这台设备上的任意应用发送",
-    "full": "新成员无法加入：{office} 的方案最多 {seats} 人。",
-    "fullMember": "请管理员升级到 Pro 来腾出名额。",
     "keepPro": "继续使用 Pro",
     "ways": {
       "message": "消息",
       "email": "邮件"
-    }
+    },
+    "seats": "{seats} 个席位中的 {used} 个",
+    "fullWait": "现在加入的人将进入等待队列，一旦有空位即可进入。",
+    "waitingCount": "{count, plural, other {# 人在等待}}",
+    "addSeats": "{count, plural, one {添加 # 个席位} other {添加 # 个席位}} · 每月 {price}",
+    "moreSeats": "获取更多席位"
   },
   "desk": {
     "claimConfirm": "换过来",
@@ -1077,9 +1115,9 @@
     "members": "{count, plural, other {# 名成员}}",
     "ask": "申请加入",
     "join": "加入",
+    "waitForSeat": "等待席位",
     "waiting": "等待 {owner} 让你进来",
     "cancel": "取消",
-    "full": "已满",
     "makeOwn": "仍然新建办公室",
     "failed": "没有成功，请再试一次。"
   },

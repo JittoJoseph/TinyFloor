@@ -45,6 +45,9 @@ export class RealtimeAdmin extends WorkerEntrypoint {
   async officeCreated(event) {
     calls.push(["officeCreated", event.office, event.owner]);
   }
+  async seatWaitChanged(officeId, joined) {
+    calls.push(joined ? ["seatWaitChanged", officeId, joined.id] : ["seatWaitChanged", officeId]);
+  }
   async helpChanged(place) {
     calls.push(["helpChanged", place.officeId ?? place.visitor]);
   }

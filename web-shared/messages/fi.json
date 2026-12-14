@@ -93,6 +93,8 @@
     "members": "{count, plural, one {# jäsen} other {# jäsentä}}",
     "invitePeople": "Kutsu ihmisiä",
     "arrived": "{name} tuli paikalle",
+    "waitingForSeat": "{name} odottaa paikkaa",
+    "letInShort": "Päästä sisään",
     "wave": "👋 Vilkuta",
     "waved": "{name} vilkutti sinulle",
     "waveBack": "👋 Vilkuta takaisin",
@@ -123,7 +125,8 @@
       "missing": "Puuttuuko sovellus?",
       "missingNote": "Kerro, mitä tiimisi käyttää",
       "request": "Pyydä"
-    }
+    },
+    "waitingForSeatBody": "{office} on täynnä. Lisää paikkoja, jotta he pääsevät sisään."
   },
   "home": {
     "nav": {

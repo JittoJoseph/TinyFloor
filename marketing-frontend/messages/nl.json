@@ -175,7 +175,7 @@
           },
           {
             "q": "Is TinyFloor geschikt voor virtuele evenementen?",
-            "a": "TinyFloor is gemaakt voor kleine teams die elke dag samenwerken, tot 15 mensen per kantoor, meer dan voor grote evenementen."
+            "a": "TinyFloor is gemaakt voor teams die elke dag samenwerken, tot 30 mensen in een kantoor, meer dan voor grote evenementen."
           },
           {
             "q": "Wat heeft SpatialChat dat TinyFloor niet heeft?",
@@ -257,7 +257,7 @@
           },
           {
             "q": "Hoeveel mensen kunnen meedoen?",
-            "a": "Tot 3 mensen op Free en een klein team tot 15 op Pro. Je kunt zoveel kantoren maken als je nodig hebt."
+            "a": "Tot 3 mensen op Free. Pro kost $29 per maand voor maximaal 15, en $10 extra voor elke 5 daarna, tot 30 in één kantoor. Je kunt zoveel kantoren maken als je nodig hebt."
           },
           {
             "q": "Is TinyFloor gratis?",
@@ -284,7 +284,7 @@
           },
           {
             "q": "Hoeveel mensen kunnen één kantoor gebruiken?",
-            "a": "Tot 3 mensen op Free en een klein team tot 15 op Pro. Een groter bedrijf kan voor elk team een kantoor maken."
+            "a": "Tot 3 mensen op Free. Pro kost $29 per maand voor maximaal 15, en $10 extra voor elke 5 daarna, tot 30 in één kantoor. Een groter bedrijf kan een kantoor maken voor elk team."
           },
           {
             "q": "Vervangt het videogesprekken?",
@@ -453,7 +453,7 @@
           },
           {
             "q": "Hoeveel mensen passen in een TinyFloor-kantoor?",
-            "a": "Tot 3 mensen op het gratis abonnement en een klein team van maximaal 15 op Pro. Je kunt zoveel kantoren maken als je nodig hebt."
+            "a": "Tot 3 mensen op Free. Pro kost $29 per maand voor maximaal 15, en $10 extra voor elke 5 daarna, tot 30 in één kantoor. Je kunt zoveel kantoren maken als je nodig hebt."
           }
         ]
       },
@@ -714,7 +714,7 @@
           },
           {
             "q": "Hoe groot mag een engineeringteam zijn?",
-            "a": "Pro is gemaakt voor een klein team, tot 15 mensen in één kantoor. Grotere organisaties geven elk team een eigen kantoor."
+            "a": "Pro dekt tot 15 mensen in één kantoor voor $29 per maand, en $10 extra voor elke 5 daarna, tot 30. Grotere organisaties geven elk team een eigen kantoor."
           },
           {
             "q": "Kunnen we Slack houden?",
@@ -768,7 +768,7 @@
           },
           {
             "q": "Wat gebeurt er als we uit één kantoor groeien?",
-            "a": "Een kantoor is gemaakt voor een klein team, tot 15 mensen. Als jullie groeien, geef dan elk team een eigen kantoor."
+            "a": "Pro dekt tot 15 mensen voor $29 per maand. Naarmate je groeit, voeg je 5 plekken tegelijk toe voor $10 per maand per blok, tot 30, of geef elk team een eigen kantoor."
           },
           {
             "q": "Hebben we IT-inrichting nodig?",
@@ -791,7 +791,7 @@
           },
           {
             "q": "Hoeveel mensen kunnen we hebben?",
-            "a": "Je hele team, tot 15 mensen op Pro, voor één maandprijs voor het hele kantoor."
+            "a": "Je hele team, voor één maandelijkse prijs voor het kantoor: $29 voor maximaal 15 mensen, en $10 extra voor elke 5 daarna."
           },
           {
             "q": "Kunnen freelancers erbij?",
@@ -1012,7 +1012,7 @@
           },
           {
             "q": "Wat kost het?",
-            "a": "Gratis voor maximaal 3 mensen. Pro kost $29 per maand voor het hele team, tot 15 mensen, op welke dagen ze ook op kantoor zijn."
+            "a": "Gratis voor maximaal 3 mensen. Pro kost $29 per maand voor het hele team tot 15 mensen, en $10 extra voor elke 5 daarna, ongeacht welke dagen ze op kantoor zijn."
           }
         ]
       },
@@ -1234,7 +1234,8 @@
         "often": "Meetings zo vaak als je team wil",
         "history": "Je hele chatgeschiedenis",
         "help": "Voorrang bij hulp van de makers",
-        "included": "Wat je krijgt"
+        "included": "Wat je krijgt",
+        "more": "{price} voor elke 5 extra"
       },
       "grow": "Stap over op Pro als je team groeit, vanuit je eigen kantoor."
     },
@@ -1276,14 +1277,15 @@
     },
     "price": {
       "title": "Eén prijs voor het hele kantoor.",
-      "body": "Eén maandprijs voor het hele team, hoeveel jullie ook zijn. Elk nieuw kantoor begint met 14 dagen Pro, en tot 3 personen kunnen op Free blijven.",
+      "body": "Eén maandelijkse prijs voor het hele team, niet per persoon. Elk nieuw kantoor begint met 14 dagen Pro, en tot 3 mensen kunnen op Free blijven.",
       "team": "Je team",
       "people": "{count} mensen",
       "ours": "TinyFloor Pro",
       "theirs": "Tools met een prijs per persoon, van {low} tot {high} per stuk",
       "month": "per maand",
       "freeNote": "Gratis voor maximaal 3 mensen",
-      "more": "Bekijk abonnementen en prijzen"
+      "more": "Bekijk abonnementen en prijzen",
+      "stepNote": "Tot 15 mensen, daarna $10 voor elke 5 extra"
     },
     "statement": {
       "room": "Vergaderruimte"
@@ -1401,8 +1403,8 @@
         "body": "Prijzen zijn in Amerikaanse dollars. Creem, onze wederverkoper, rekent bij het betalen eventuele btw of omzetbelasting."
       },
       "size": {
-        "title": "Eén kantoor per team",
-        "body": "Een kantoor is voor een team dat elke dag samenwerkt, tot 15 mensen. Een groter bedrijf geeft elk team een eigen kantoor."
+        "title": "Grotere teams",
+        "body": "Pro dekt tot 15 mensen. Elke 5 extra kosten $10 per maand, tot 30 in één kantoor, en een beheerder voegt ze toe via het abonnement van het kantoor."
       }
     }
   },
@@ -1410,11 +1412,15 @@
     "items": [
       {
         "q": "Wat kost TinyFloor?",
-        "a": "Het is gratis voor een kantoor met maximaal 3 mensen, alles inbegrepen. Pro kost $29 per maand voor het hele team, per maand gefactureerd."
+        "a": "Het is gratis voor een kantoor tot 3 mensen, met alles inbegrepen. Pro kost $29 per maand voor het hele team tot 15 mensen, maandelijks gefactureerd."
       },
       {
         "q": "Rekenen jullie per persoon?",
         "a": "Nee. Eén prijs dekt het hele kantoor, en gesprekken tussen twee mensen worden nooit geteld."
+      },
+      {
+        "q": "Wat als ons team groter is dan 15?",
+        "a": "Voeg plekken toe in blokken van 5, voor $10 per maand per blok, tot 30 mensen in een kantoor. Een beheerder voegt ze toe via het abonnement van het kantoor en betaalt alleen voor de rest van die maand. Een kleiner formaat kost minder vanaf de volgende verlenging."
       },
       {
         "q": "Wat gebeurt er als de proefperiode eindigt?",

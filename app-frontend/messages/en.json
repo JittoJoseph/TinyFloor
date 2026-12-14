@@ -581,13 +581,14 @@
       "invalid": "It may have been reset, or the office has closed. Ask for a new link.",
       "home": "Go home",
       "join": "Join {office}",
+      "waitForSeat": "Wait for a seat",
+      "fullWait": "Every seat in {office} is taken right now. Join anyway and you'll wait for a seat: you're let in as soon as one is free.",
       "joiningAs": "Joining as {email}.",
       "createAccount": "Create an account",
       "signIn": "I have an account",
       "change": "Not you?",
       "useEmail": "Use email instead",
       "joining": "Joining",
-      "fullBody": "Every seat is taken. Ask whoever sent the link to make room.",
       "invited": "You're invited to join the team."
     },
     "errors": {
@@ -622,6 +623,9 @@
       "asking": "Asking to join",
       "letIn": "Let in",
       "decline": "Decline",
+      "waiting": "Waiting for a seat",
+      "waitingNote": "They come in on their own, longest waiting first, as soon as there's a seat.",
+      "removeWaiting": "Remove",
       "invite": "Invite",
       "seats": "{used} of {seats} seats",
       "seatsOver": "{used} members · {seats} seats",
@@ -650,7 +654,17 @@
       "seatsOpen": "{count, plural, one {# seat open} other {# seats open}}",
       "proRoom": "Room for your whole team, {price} a month",
       "removeTitle": "Remove {name}?",
-      "removeSure": "{name} loses the floor and the chat, and their seat frees up. You can invite them back later."
+      "removeSure": "{name} loses the floor and the chat, and their seat frees up. You can invite them back later.",
+      "notifyWaiting": "Get a notification when someone starts waiting, even with the office closed.",
+      "notifyOn": "Turn on"
+    },
+    "waiting": {
+      "title": "Waiting for a seat",
+      "body": "Every seat in {office} is taken. Its admins can see you're waiting, and you'll come in as soon as a seat is free.",
+      "next": "You're next in line",
+      "ahead": "{count, plural, one {# person is} other {# people are}} ahead of you",
+      "email": "You can close this page. We'll email you when you're in.",
+      "leave": "Leave the waiting list"
     },
     "office": "Office",
     "goneTitle": "You can't open this office",
@@ -800,7 +814,10 @@
     "errors": {
       "hasSubscription": "This office already has a plan. Switch it instead.",
       "notPayer": "Only the person who pays for this plan can open its card and invoices.",
-      "failed": "That didn't work. Try again."
+      "failed": "That didn't work. Try again.",
+      "chargeFailed": "The card on file couldn't be charged, so nothing changed. Update the card and try again.",
+      "pastDue": "The last payment didn't go through. Update the card before adding seats.",
+      "tooSmall": "Everyone in the office needs a seat. Pick a bigger size."
     },
     "cancelWhen": "The plan runs until {date}. After that, the office is on Free.",
     "cancelAnyway": "Cancel anyway",
@@ -814,7 +831,8 @@
       "support": "Priority help from our team",
       "assurance": "Cancel any time. Full refund within 14 days.",
       "meetings": "Meetings as often as your team needs",
-      "history": "Your whole chat history"
+      "history": "Your whole chat history",
+      "sizes": "Up to {seats} people. {price} a month for every 5 more."
     },
     "page": {
       "notice": {
@@ -872,7 +890,7 @@
       "status": "Status",
       "addBilling": "Add billing",
       "keepTitle": "Keep Pro after your trial",
-      "keepBody": "{price} a month for the whole office. Cancel any time.",
+      "keepBody": "{price} a month for up to {seats} people. Cancel any time.",
       "askTrial": "An admin can keep Pro after the trial",
       "askTrialBody": "Otherwise the office moves to Free when it ends, with room for {free} at a time.",
       "askBilling": "Ask an admin to add billing",
@@ -888,7 +906,20 @@
       "paidByBody": "Only they can change the card or download invoices.",
       "paidByGone": "Paid by an account that's left the office",
       "paidByGoneBody": "Write to us and we'll move billing to you.",
-      "messageName": "Message {name}"
+      "messageName": "Message {name}",
+      "sizeLine": "Up to {seats} people · {price} a month",
+      "size": "Team size",
+      "tooSmall": "{members} people are members",
+      "sizeNote": "Adding seats charges the card on file for the rest of this month. A smaller size costs less from the next renewal.",
+      "growTitle": "{count, plural, one {Add # seat?} other {Add # seats?}}",
+      "shrinkTitle": "{count, plural, one {Remove # seat?} other {Remove # seats?}}",
+      "growBody": "Your plan becomes {price} a month for up to {seats} people.",
+      "growToday": "Today you pay {amount} for the rest of this month.",
+      "growPaid": "This month is already paid for.",
+      "shrinkBody": "The office holds up to {seats} people from now on. From {date}, the plan is {price} a month. This month isn't refunded.",
+      "addSeats": "Add seats",
+      "removeSeats": "Remove seats",
+      "notNow": "Not now"
     }
   },
   "planBar": {
@@ -902,7 +933,11 @@
     "graceMember": "This office's Pro trial has ended. Ask an admin to update billing by {date}.",
     "fullMember": "Free has room for {free} on the floor at a time. Ask an admin to update billing.",
     "hide": "Hide for today",
-    "billing": "Update billing"
+    "billing": "Update billing",
+    "labelWaiting": "Waiting",
+    "waitingOne": "{name} is waiting for a seat in {office}",
+    "waitingMany": "{name} and {count, plural, one {# other} other {# others}} are waiting for a seat",
+    "letIn": "Let them in"
   },
   "invite": {
     "title": "Invite people to {office}",
@@ -914,7 +949,7 @@
     "share": "Share",
     "message": "Come work with me in {office} on TinyFloor, our office in the browser. Walk up to anyone to talk: {url}",
     "emailSubject": "Join me in {office} on TinyFloor",
-    "linkNote": "Anyone with the link can join while there's room.",
+    "linkNote": "Anyone with the link can join. When the office is full, they wait for a seat.",
     "resetAsk": "The old link stops working.",
     "reset": "Reset link",
     "resetConfirm": "Reset",
@@ -923,13 +958,16 @@
     "messageNote": "A short note with the link, for your team's chat",
     "emailNote": "Opens your email, ready to send",
     "shareNote": "Send it from any app on this device",
-    "full": "Nobody new can join: {office}'s plan has room for {seats} people.",
-    "fullMember": "Ask an admin to get Pro to make room.",
     "keepPro": "Keep Pro",
     "ways": {
       "message": "Message",
       "email": "Email"
-    }
+    },
+    "seats": "{used} of {seats} seats",
+    "fullWait": "Anyone who joins now waits for a seat, and comes in once there's room.",
+    "waitingCount": "{count, plural, one {# waiting} other {# waiting}}",
+    "addSeats": "{count, plural, one {Add # seat} other {Add # seats}} · {price} a month",
+    "moreSeats": "Get more seats"
   },
   "desk": {
     "claimConfirm": "Move here",
@@ -1077,9 +1115,9 @@
     "members": "{count, plural, one {# member} other {# members}}",
     "ask": "Ask to join",
     "join": "Join",
+    "waitForSeat": "Wait for a seat",
     "waiting": "Waiting for {owner} to let you in",
     "cancel": "Cancel",
-    "full": "Full",
     "makeOwn": "Make a new office instead",
     "failed": "That didn't work. Try again."
   },

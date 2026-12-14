@@ -1,7 +1,7 @@
 import { SiteLink as Link } from "@/lib/i18n/SiteLink";
 import { Mail, type LegalSection } from "./LegalPage";
 
-export const TERMS_UPDATED = "30 October 2026";
+export const TERMS_UPDATED = "14 December 2026";
 
 export const termsIntro = (
   <p>
@@ -74,6 +74,11 @@ export const termsSections: LegalSection[] = [
           <strong>Plans and trial.</strong> Each office has a plan that sets how many people it can hold. Plans and prices are on our{" "}
           <Link href="/pricing">pricing page</Link> and are shown again before you pay. New offices start with a 14-day trial of Pro, with no
           card needed, and move to the free plan when it ends unless a plan is chosen.
+        </p>
+        <p>
+          <strong>Office size.</strong> Pro&apos;s price covers up to 15 people, and an office&apos;s admins can add seats in blocks of 5, up to
+          30. Adding seats charges the card on file straight away for the rest of the current billing period. A smaller size applies at
+          once and costs less from the next renewal; the current period isn&apos;t refunded for it.
         </p>
         <p>
           <strong>Renewal and cancellation.</strong> Plans are billed monthly in advance and renew automatically until you cancel. An office&apos;s

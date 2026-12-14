@@ -2,11 +2,12 @@ import { realtime, requireOffice, seatsUsed, type Office } from "./access";
 import { HttpError, json, readJson } from "./http";
 import type { Router } from "./router";
 import { requireUser } from "./session";
+import { fillSeats } from "./waiting";
 
 /**
  * The paid plan, sold through Creem as the merchant of record (docs/billing.md,
- * docs/pricing.md, docs/costs.md). There is one: Free holds 3 people, Pro a small team at one
- * price. Neither shows a meter: meeting hours are a fair-use backstop, high
+ * docs/pricing.md, docs/costs.md). There is one: Free holds 3 people, Pro a team at one
+ * price, which covers 15 and grows in blocks of 5 (below). Neither shows a meter: meeting hours are a fair-use backstop, high
  * enough that a team meeting all day never meets them. An office's plan changes in one place only: here,
  * from a subscription Creem vouches for, either in a signed webhook or in the
  * reply to a request this worker made itself.
@@ -32,7 +33,22 @@ export const PLANS: Plan[] = [
 ];
 
 const FREE = PLANS[0];
+const PRO = PLANS[1];
 export const planById = (id: string) => PLANS.find((plan) => plan.id === id);
+
+/**
+ * Pro's sizes: its price covers 15 people, and each 5 more adds $10 a month,
+ * up to 30. An admin picks the size; nothing counts members to bill them, so
+ * accepting an invite never costs anything by itself. Each size is its own
+ * Creem product, and a subscription moves between them.
+ */
+const SEAT_STEP = 5;
+const STEP_PRICE = 1000;
+export const SIZES = [15, 20, 25, 30];
+/** US cents a month for Pro at a size. */
+export const priceFor = (seats: number) => PRO.price! + ((seats - PRO.seats) / SEAT_STEP) * STEP_PRICE;
+/** The smallest size with a seat for everyone, or null when there's none. */
+export const sizeFor = (members: number) => SIZES.find((size) => size >= members) ?? null;
 
 /** An office's meeting hours a month, from its plan. */
 export const meetingHoursOf = (plan: string) => (planById(plan) ?? FREE).meetingHours;
@@ -62,14 +78,26 @@ export const TRIAL_DAYS = 14;
 export const GRACE_DAYS = 14;
 const TRIAL_PLAN: PaidPlan = "pro";
 const DAY = 24 * 60 * 60 * 1000;
-/** The most an office holds, on any plan: Pro's. */
-export const MOST_SEATS = planById(TRIAL_PLAN)!.seats;
-
-type ProductIds = Partial<Record<PaidPlan, string>>;
+/** The most an office holds, on any plan: Pro's biggest size, which the trial has too, so a whole team can come in. */
+export const MOST_SEATS = SIZES[SIZES.length - 1];
 
 interface BillingConfig {
   mode: "test" | "live";
-  products: ProductIds;
+  /** Pro's Creem product for each size it's sold in. */
+  products: Map<number, string>;
+}
+
+/**
+ * CREEM_PRODUCTS names Pro's product at each size: "pro" for 15, "pro-20" for 20
+ * and so on, the same keys the products carry in Creem as external IDs.
+ */
+function readProducts(raw: string): Map<number, string> {
+  const products = new Map<number, string>();
+  for (const [key, id] of Object.entries(JSON.parse(raw) as Record<string, unknown>)) {
+    const seats = key === "pro" ? PRO.seats : Number(/^pro-(\d+)$/.exec(key)?.[1]);
+    if (typeof id === "string" && SIZES.includes(seats)) products.set(seats, id);
+  }
+  return products;
 }
 
 /**
@@ -79,9 +107,9 @@ interface BillingConfig {
  */
 function config(env: Env): BillingConfig | null {
   if (!env.CREEM_PRODUCTS || !env.CREEM_API_KEY) return null;
-  let products: ProductIds;
+  let products: Map<number, string>;
   try {
-    products = JSON.parse(env.CREEM_PRODUCTS) as ProductIds;
+    products = readProducts(env.CREEM_PRODUCTS);
   } catch {
     return null;
   }
@@ -94,21 +122,29 @@ function requireConfig(env: Env): BillingConfig {
   return found;
 }
 
-function productFor(billing: BillingConfig, plan: PlanId): string {
-  const id = plan === "free" ? undefined : billing.products[plan];
-  if (!id) throw new HttpError(400, "bad_plan", "No such plan");
+function productFor(billing: BillingConfig, seats: number): string {
+  const id = billing.products.get(seats);
+  if (!id) throw new HttpError(400, "bad_size", "No such size");
   return id;
 }
 
-/** Which plan a Creem product stands for, or null for a product that isn't ours. */
-function planForProduct(billing: BillingConfig, productId: string): Plan | null {
-  const found = Object.entries(billing.products).find(([, id]) => id === productId);
-  return found ? (planById(found[0]) ?? null) : null;
+/** How many seats a Creem product stands for, or null for a product that isn't ours. */
+function sizeOfProduct(billing: BillingConfig, productId: string): number | null {
+  for (const [seats, id] of billing.products) if (id === productId) return seats;
+  return null;
 }
 
 function readPlan(body: Record<string, unknown>): PaidPlan {
   if (body.plan !== "pro") throw new HttpError(400, "bad_plan", "Pick a plan");
   return body.plan;
+}
+
+/** A size asked for: one that's sold, with a seat for everyone already in the office. */
+function readSize(billing: BillingConfig, value: unknown, members: number): number {
+  const seats = Number(value);
+  if (!billing.products.has(seats)) throw new HttpError(400, "bad_size", "No such size");
+  if (seats < members) throw new HttpError(409, "too_small", `This office has ${members} members; pick a size with a seat for each`);
+  return seats;
 }
 
 // ---- Creem's API ------------------------------------------------------------
@@ -127,6 +163,7 @@ export interface CreemSubscription {
   /** What the checkout carried: the office it's for and who paid. */
   metadata?: { office_id?: string; payer_id?: string } | null;
   updated_at: string;
+  current_period_start_date?: string | null;
   current_period_end_date?: string | null;
   next_transaction_date?: string | null;
 }
@@ -160,9 +197,19 @@ async function creem<T>(env: Env, method: string, path: string, body?: unknown):
   const payload = (await response.json().catch(() => null)) as (T & { trace_id?: string; message?: unknown }) | null;
   if (!response.ok || !payload) {
     console.error("creem", method, path, response.status, payload?.trace_id, payload?.message);
-    throw new HttpError(502, "billing_unavailable", "Couldn't reach the payment provider. Try again in a moment.");
+    throw new CreemError(response.status);
   }
   return payload;
+}
+
+/** Creem said no, or couldn't be reached: `refused` when it answered the request itself was the problem (4xx). */
+class CreemError extends HttpError {
+  constructor(readonly upstream: number) {
+    super(502, "billing_unavailable", "Couldn't reach the payment provider. Try again in a moment.");
+  }
+  get refused() {
+    return this.upstream >= 400 && this.upstream < 500;
+  }
 }
 
 const getSubscription = (env: Env, id: string) =>
@@ -176,15 +223,20 @@ interface SubscriptionRow {
   provider_subscription_id: string | null;
   plan: string;
   status: string;
+  current_period_start: number | null;
   current_period_end: number | null;
   cancel_at: number | null;
   changed_at: number;
   payer_id: string | null;
+  /** The size it's on, and the most seats paid for in this period (null on rows from before sizes). */
+  seats: number | null;
+  paid_seats: number | null;
 }
 
 async function subscriptionOf(env: Env, officeId: string): Promise<SubscriptionRow | null> {
   return env.DB.prepare(
-    `SELECT office_id, provider_customer_id, provider_subscription_id, plan, status, current_period_end, cancel_at, changed_at, payer_id
+    `SELECT office_id, provider_customer_id, provider_subscription_id, plan, status, current_period_start, current_period_end,
+       cancel_at, changed_at, payer_id, seats, paid_seats
      FROM subscriptions WHERE office_id = ?`,
   )
     .bind(officeId)
@@ -239,49 +291,61 @@ export async function applySubscription(env: Env, sub: CreemSubscription, forOff
   }
 
   const productId = idOf(sub.product) ?? sub.items?.[0]?.product_id ?? "";
-  const priced = planForProduct(billing, productId);
-  if (!priced) {
+  const size = sizeOfProduct(billing, productId);
+  if (size === null) {
     console.warn("billing: subscription on a product that isn't ours", sub.id);
     return false;
   }
-  const plan = holds ? priced : FREE;
-  const cancelAt = sub.status === "scheduled_cancel" ? time(sub.current_period_end_date) : null;
-  const payer = sub.metadata?.payer_id ?? (current?.provider_subscription_id === sub.id ? current.payer_id : null);
+  const plan = holds ? PRO : FREE;
+  const periodEnd = time(sub.current_period_end_date);
+  const cancelAt = sub.status === "scheduled_cancel" ? periodEnd : null;
+  const same = current?.provider_subscription_id === sub.id ? current : null;
+  const payer = sub.metadata?.payer_id ?? same?.payer_id ?? null;
+  // The most paid for this period: a smaller size taken mid-month keeps what was paid,
+  // so going back up to it before the renewal costs nothing more. A new period starts afresh.
+  const paidSeats = same && same.current_period_end === periodEnd ? Math.max(same.paid_seats ?? same.seats ?? size, size) : size;
 
   await env.DB.batch([
     env.DB.prepare(
       `INSERT INTO subscriptions (office_id, provider, provider_customer_id, provider_subscription_id, plan, status,
-         current_period_end, price_id, billing_interval, cancel_at, changed_at, payer_id, updated_at)
-       VALUES (?, 'creem', ?, ?, ?, ?, ?, ?, 'month', ?, ?, ?, ?)
+         current_period_start, current_period_end, price_id, billing_interval, cancel_at, changed_at, payer_id, seats, paid_seats, updated_at)
+       VALUES (?, 'creem', ?, ?, ?, ?, ?, ?, ?, 'month', ?, ?, ?, ?, ?, ?)
        ON CONFLICT (office_id) DO UPDATE SET
          provider = excluded.provider,
          provider_customer_id = excluded.provider_customer_id,
          provider_subscription_id = excluded.provider_subscription_id,
-         plan = excluded.plan, status = excluded.status, current_period_end = excluded.current_period_end,
+         plan = excluded.plan, status = excluded.status,
+         current_period_start = excluded.current_period_start, current_period_end = excluded.current_period_end,
          price_id = excluded.price_id, billing_interval = excluded.billing_interval, cancel_at = excluded.cancel_at,
-         changed_at = excluded.changed_at, payer_id = excluded.payer_id, updated_at = excluded.updated_at`,
+         changed_at = excluded.changed_at, payer_id = excluded.payer_id, seats = excluded.seats, paid_seats = excluded.paid_seats,
+         updated_at = excluded.updated_at`,
     ).bind(
       officeId,
       idOf(sub.customer) ?? null,
       sub.id,
-      priced.id,
+      PRO.id,
       sub.status,
-      time(sub.current_period_end_date),
+      time(sub.current_period_start_date),
+      periodEnd,
       productId,
       cancelAt,
       changedAt,
       payer,
+      size,
+      paidSeats,
       Date.now(),
     ),
     // A plan from Creem replaces a trial that was running.
     env.DB.prepare(
       `UPDATE offices SET plan = ?, seats = ?, trial_ends_at = CASE WHEN trial_ends_at IS NULL THEN NULL ELSE 0 END WHERE id = ?`,
-    ).bind(plan.id, plan.seats, officeId),
+    ).bind(plan.id, holds ? size : FREE.seats, officeId),
   ]);
   // The room's meeting hours follow the plan straight away: a bigger plan lifts a pause.
   await realtime(env)
     .setMeetingAllowance(officeId, plan.meetingHours)
     .catch((error) => console.error("billing: couldn't tell the room", officeId, error));
+  // More seats let in whoever is waiting for one.
+  await fillSeats(env, officeId);
   return true;
 }
 
@@ -323,6 +387,8 @@ async function billingJson(env: Env, office: Office) {
     subscription: live
       ? {
           plan: row.plan,
+          seats: row.seats ?? office.seats,
+          price: priceFor(row.seats ?? office.seats),
           status: row.status,
           renewsAt: row.cancel_at ? null : row.current_period_end,
           endsAt: row.cancel_at,
@@ -389,25 +455,100 @@ async function detailsJson(env: Env, office: Office) {
   };
 }
 
+/** A month before a period's end, for a subscription recorded before its start was. */
+function monthBefore(end: number): number {
+  const date = new Date(end);
+  date.setUTCMonth(date.getUTCMonth() - 1);
+  return date.getTime();
+}
+
+/** The most seats paid for in the subscription's current period: growing back to them costs nothing more until it renews. */
+function paidSeatsOf(row: SubscriptionRow, current: number, periodEnd: number | null): number {
+  return row.current_period_end === periodEnd ? Math.max(current, row.paid_seats ?? row.seats ?? current) : current;
+}
+
+/**
+ * What moving to a size means, before it's done: the plan's new price, and
+ * what's charged today for the rest of the period, the way Creem prorates it
+ * (the difference in price, for the share of the period left). Shrinking
+ * charges nothing and refunds nothing; the new price starts at the renewal.
+ */
+function sizeQuote(row: SubscriptionRow, office: Office, seats: number, now = Date.now()) {
+  const current = row.seats ?? office.seats;
+  const end = row.current_period_end;
+  const paid = paidSeatsOf(row, current, end);
+  let today = 0;
+  if (seats > paid && end && end > now) {
+    const start = row.current_period_start ?? monthBefore(end);
+    today = Math.round(((priceFor(seats) - priceFor(paid)) * (end - now)) / Math.max(1, end - start));
+  }
+  return { seats, price: priceFor(seats), today, currency: "USD", renewsAt: end };
+}
+
+/**
+ * Moves a paying office to another size. Growing past what this period paid
+ * for charges the card on file for the rest of the period at once; anything
+ * else (shrinking, or growing back to seats already paid for) charges nothing
+ * and changes the price from the renewal. Creem prorates from the size a
+ * subscription is on, so an office that shrank this month first goes back to
+ * what it paid for, free, and pays only for the seats above that.
+ */
+async function changeSize(env: Env, officeId: string, row: SubscriptionRow & { provider_subscription_id: string }, seats: number) {
+  const billing = requireConfig(env);
+  if (row.status === "scheduled_cancel") throw new HttpError(409, "plan_ending", "Keep the plan before changing its size");
+  const sub = await getSubscription(env, row.provider_subscription_id);
+  const current = sizeOfProduct(billing, idOf(sub.product) ?? sub.items?.[0]?.product_id ?? "");
+  if (current === null) throw new HttpError(409, "no_subscription", "This office isn't on a plan that has sizes");
+  if (seats === current) {
+    await applySubscription(env, sub, officeId);
+    return;
+  }
+  const paid = paidSeatsOf(row, current, time(sub.current_period_end_date));
+  const move = (size: number, behavior: "proration-none" | "proration-charge-immediately") =>
+    creem<CreemSubscription>(env, "POST", `/v1/subscriptions/${sub.id}/upgrade`, { product_id: productFor(billing, size), update_behavior: behavior });
+
+  if (seats <= paid) {
+    await applySubscription(env, await move(seats, "proration-none"), officeId);
+    return;
+  }
+  // A card already failing isn't charged again from here: it's updated first.
+  if (sub.status === "past_due") throw new HttpError(409, "past_due", "Update the card before adding seats");
+  if (current < paid) await applySubscription(env, await move(paid, "proration-none"), officeId);
+  try {
+    await applySubscription(env, await move(seats, "proration-charge-immediately"), officeId);
+  } catch (error) {
+    // Whatever Creem did with it, the office follows Creem's record.
+    await getSubscription(env, sub.id)
+      .then((now) => applySubscription(env, now, officeId))
+      .catch(() => {});
+    if (error instanceof CreemError && error.refused) throw new HttpError(402, "charge_failed", "The card on file couldn't be charged");
+    throw error;
+  }
+}
+
 /**
  * A plan given by hand, from the admin view: no payment, no Creem. Only for an
  * office that isn't paying through Creem, so the two never disagree; a paid
  * plan is changed or cancelled the way its admins would.
  */
-export async function givePlan(env: Env, officeId: string, planId: string): Promise<void> {
+export async function givePlan(env: Env, officeId: string, planId: string, size?: unknown): Promise<void> {
   const plan = planById(planId);
   if (!plan) throw new HttpError(400, "bad_plan", "No such plan");
+  // Pro at any of its sizes, 15 unless one is named; Free has the one.
+  const seats = plan.id === FREE.id ? FREE.seats : size === undefined ? PRO.seats : Number(size);
+  if (!SIZES.includes(seats) && plan.id !== FREE.id) throw new HttpError(400, "bad_size", "No such size");
   if (await liveSubscription(env, officeId)) {
     throw new HttpError(409, "has_subscription", "This office pays through Creem; change its plan there");
   }
   await env.DB.prepare(
     `UPDATE offices SET plan = ?, seats = ?, trial_ends_at = CASE WHEN trial_ends_at IS NULL THEN NULL ELSE 0 END WHERE id = ?`,
   )
-    .bind(plan.id, plan.seats, officeId)
+    .bind(plan.id, seats, officeId)
     .run();
   await realtime(env)
     .setMeetingAllowance(officeId, plan.meetingHours)
     .catch((error) => console.error("admin: couldn't tell the room", officeId, error));
+  await fillSeats(env, officeId);
 }
 
 /** The most days a trial can be lengthened by at once, from the admin view. */
@@ -430,12 +571,13 @@ export async function extendTrial(env: Env, officeId: string, days: number, now 
   if (office.plan !== FREE.id && endsAt <= 0) throw new HttpError(409, "given_plan", "This office has a plan given by hand, not a trial");
   const until = (office.plan !== FREE.id && endsAt > now ? endsAt : now) + days * DAY;
   const plan = planById(TRIAL_PLAN)!;
-  await env.DB.prepare("UPDATE offices SET plan = ?, seats = ?, trial_ends_at = ? WHERE id = ?").bind(plan.id, plan.seats, until, officeId).run();
+  await env.DB.prepare("UPDATE offices SET plan = ?, seats = ?, trial_ends_at = ? WHERE id = ?").bind(plan.id, MOST_SEATS, until, officeId).run();
   if (office.plan === FREE.id) {
     await realtime(env)
       .setMeetingAllowance(officeId, plan.meetingHours)
       .catch((error) => console.error("admin: couldn't tell the room", officeId, error));
   }
+  await fillSeats(env, officeId);
   return until;
 }
 
@@ -582,6 +724,8 @@ export function billingRoutes(router: Router): void {
       const billing = config(env);
       return json({
         plans: PLANS,
+        // Pro's sizes, with their prices: where plans are sold, the ones on sale.
+        sizes: SIZES.filter((seats) => !billing || billing.products.has(seats)).map((seats) => ({ seats, price: priceFor(seats) })),
         billing: billing ? { mode: billing.mode } : null,
         trialDays: billing ? TRIAL_DAYS : 0,
         trialPlan: billing && TRIAL_DAYS ? TRIAL_PLAN : null,
@@ -605,10 +749,14 @@ export function billingRoutes(router: Router): void {
       const user = await requireUser(env, request, ctx);
       const office = await requireOffice(env, params.id, user.id, ["admin"]);
       const billing = requireConfig(env);
-      const plan = readPlan(await readJson(request));
+      const body = await readJson(request);
+      readPlan(body);
       if (await liveSubscription(env, office.id)) {
         throw new HttpError(409, "has_subscription", "This office already has a plan; change it instead");
       }
+      // The size chosen, or the smallest with a seat for everyone.
+      const members = await seatsUsed(env, office.id);
+      const seats = readSize(billing, body.seats ?? sizeFor(members) ?? MOST_SEATS, members);
       const earlier = await subscriptionOf(env, office.id);
       const customer =
         earlier?.provider_customer_id && earlier.payer_id === user.id
@@ -617,7 +765,7 @@ export function billingRoutes(router: Router): void {
             ? { email: user.email }
             : undefined;
       const checkout = await creem<{ id: string; checkout_url: string }>(env, "POST", "/v1/checkouts", {
-        product_id: productFor(billing, plan),
+        product_id: productFor(billing, seats),
         units: 1,
         request_id: office.id,
         metadata: { office_id: office.id, payer_id: user.id },
@@ -654,6 +802,27 @@ export function billingRoutes(router: Router): void {
           .setMeetingAllowance(office.id, FREE.meetingHours)
           .catch((error) => console.error("downgrade: couldn't tell the room", office.id, error));
       }
+      return json(await billingJson(env, await requireOffice(env, office.id, user.id)));
+    })
+
+    // What moving to a size would cost, before the admin says yes.
+    .add("GET", "/v1/offices/:id/billing/size", async ({ request, env, ctx, params }) => {
+      const user = await requireUser(env, request, ctx);
+      const office = await requireOffice(env, params.id, user.id, ["admin"]);
+      const billing = requireConfig(env);
+      const live = await requireLive(env, office.id);
+      const seats = readSize(billing, new URL(request.url).searchParams.get("seats"), await seatsUsed(env, office.id));
+      return json(sizeQuote(live, office, seats));
+    })
+
+    // A paying office grows or shrinks: more seats are charged to the card on file at once.
+    .add("POST", "/v1/offices/:id/billing/size", async ({ request, env, ctx, params }) => {
+      const user = await requireUser(env, request, ctx);
+      const office = await requireOffice(env, params.id, user.id, ["admin"]);
+      const billing = requireConfig(env);
+      const live = await requireLive(env, office.id);
+      const seats = readSize(billing, (await readJson(request)).seats, await seatsUsed(env, office.id));
+      await changeSize(env, office.id, live, seats);
       return json(await billingJson(env, await requireOffice(env, office.id, user.id)));
     })
 

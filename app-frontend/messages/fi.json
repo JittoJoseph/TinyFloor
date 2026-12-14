@@ -581,13 +581,14 @@
       "invalid": "Se on ehkä vaihdettu, tai toimisto on suljettu. Pyydä uusi linkki.",
       "home": "Etusivulle",
       "join": "Liity työtilaan {office}",
+      "waitForSeat": "Odota paikkaa",
+      "fullWait": "Kaikki työtilan {office} paikat ovat varattuja. Liity silti jonoon: pääset sisään heti, kun paikka vapautuu.",
       "joiningAs": "Liityt käyttäjänä {email}.",
       "createAccount": "Luo tili",
       "signIn": "Minulla on tili",
       "change": "Etkö se ole sinä?",
       "useEmail": "Käytä sähköpostia",
       "joining": "Liitytään",
-      "fullBody": "Kaikki paikat on varattu. Pyydä linkin lähettäjää tekemään tilaa.",
       "invited": "Sinut on kutsuttu tiimiin."
     },
     "errors": {
@@ -622,6 +623,9 @@
       "asking": "Pyytävät pääsyä",
       "letIn": "Päästä sisään",
       "decline": "Hylkää",
+      "waiting": "Odottaa paikkaa",
+      "waitingNote": "He pääsevät sisään automaattisesti, pisimpään odottanut ensin, heti kun paikka vapautuu.",
+      "removeWaiting": "Poista",
       "invite": "Kutsu",
       "seats": "{used}/{seats} paikkaa",
       "seatsOver": "{used} jäsentä · {seats} paikkaa",
@@ -650,7 +654,17 @@
       "seatsOpen": "{count, plural, one {# paikka vapaana} other {# paikkaa vapaana}}",
       "proRoom": "Tilaa koko tiimillesi, {price} kuukaudessa",
       "removeTitle": "Poistetaanko {name}?",
-      "removeSure": "{name} menettää kerroksen ja chatin, ja hänen paikkansa vapautuu. Voit kutsua hänet takaisin myöhemmin."
+      "removeSure": "{name} menettää kerroksen ja chatin, ja hänen paikkansa vapautuu. Voit kutsua hänet takaisin myöhemmin.",
+      "notifyWaiting": "Saat ilmoituksen, kun joku alkaa odottaa, vaikka toimisto olisi suljettu.",
+      "notifyOn": "Ota käyttöön"
+    },
+    "waiting": {
+      "title": "Odottaa paikkaa",
+      "body": "Kaikki työtilan {office} paikat ovat varattuja. Ylläpitäjät näkevät, että odotat, ja pääset sisään heti, kun paikka vapautuu.",
+      "next": "Olet seuraavana jonossa",
+      "ahead": "{count, plural, one {# henkilö on} other {# henkilöä on}} edelläsi",
+      "email": "Voit sulkea tämän sivun. Lähetämme sähköpostia, kun pääset sisään.",
+      "leave": "Poistu jonosta"
     },
     "office": "Toimisto",
     "goneTitle": "Et voi avata tätä toimistoa",
@@ -800,7 +814,10 @@
     "errors": {
       "hasSubscription": "Toimistolla on jo paketti. Vaihda se sen sijaan.",
       "notPayer": "Vain paketin maksaja voi avata sen kortin ja laskut.",
-      "failed": "Se ei onnistunut. Yritä uudelleen."
+      "failed": "Se ei onnistunut. Yritä uudelleen.",
+      "chargeFailed": "Korttia ei voitu veloittaa, joten mitään ei muuttunut. Päivitä kortti ja yritä uudelleen.",
+      "pastDue": "Viimeisin maksu ei mennyt läpi. Päivitä kortti ennen kuin lisäät paikkoja.",
+      "tooSmall": "Jokainen toimistossa tarvitsee paikan. Valitse suurempi koko."
     },
     "cancelWhen": "Paketti on voimassa {date} asti. Sen jälkeen toimisto on Ilmainen-paketissa.",
     "cancelAnyway": "Peru silti",
@@ -814,7 +831,8 @@
       "support": "Ensisijainen apu tiimiltämme",
       "assurance": "Peru milloin vain. Täysi hyvitys 14 päivän sisällä.",
       "meetings": "Kokouksia niin usein kuin tiimisi tarvitsee",
-      "history": "Koko keskusteluhistoria"
+      "history": "Koko keskusteluhistoria",
+      "sizes": "Enintään {seats} henkeä. {price} kuukaudessa jokaista 5 lisäpaikkaa kohden."
     },
     "page": {
       "notice": {
@@ -872,7 +890,7 @@
       "status": "Tila",
       "addBilling": "Lisää maksutapa",
       "keepTitle": "Pidä Pro kokeilun jälkeen",
-      "keepBody": "{price} kuukaudessa koko toimistolle. Peru milloin tahansa.",
+      "keepBody": "{price} kuukaudessa enintään {seats} hengelle. Voit peruuttaa milloin vain.",
       "askTrial": "Ylläpitäjä voi pitää Pron kokeilun jälkeen",
       "askTrialBody": "Muuten toimisto siirtyy sen päätyttyä Free-tasolle, jossa on tilaa {free} kerrallaan.",
       "askBilling": "Pyydä ylläpitäjää lisäämään laskutus",
@@ -888,7 +906,20 @@
       "paidByBody": "Vain hän voi vaihtaa kortin tai ladata laskut.",
       "paidByGone": "Maksaja on tili, joka on lähtenyt toimistosta",
       "paidByGoneBody": "Kirjoita meille, niin siirrämme laskutuksen sinulle.",
-      "messageName": "Viesti: {name}"
+      "messageName": "Viesti: {name}",
+      "sizeLine": "Enintään {seats} henkeä · {price} kuukaudessa",
+      "size": "Tiimin koko",
+      "tooSmall": "{members} henkeä on jäsenenä",
+      "sizeNote": "Paikkojen lisääminen veloittaa korttia kuluvan kuukauden lopun osalta. Pienempi koko maksaa vähemmän seuraavasta uusimisesta alkaen.",
+      "growTitle": "{count, plural, one {Lisää # paikka?} other {Lisää # paikkaa?}}",
+      "shrinkTitle": "{count, plural, one {Poista # paikka?} other {Poista # paikkaa?}}",
+      "growBody": "Pakettisi hinta on {price} kuukaudessa enintään {seats} hengelle.",
+      "growToday": "Maksat tänään {amount} kuluvan kuukauden lopusta.",
+      "growPaid": "Tämä kuukausi on jo maksettu.",
+      "shrinkBody": "Toimistoon mahtuu tästä eteenpäin {seats} henkeä. {date} alkaen paketti on {price} kuukaudessa. Tästä kuukaudesta ei saa hyvitystä.",
+      "addSeats": "Lisää paikkoja",
+      "removeSeats": "Poista paikkoja",
+      "notNow": "Ei nyt"
     }
   },
   "planBar": {
@@ -902,7 +933,11 @@
     "graceMember": "Toimiston Pro-kokeilu on päättynyt. Pyydä ylläpitäjää päivittämään laskutus {date} mennessä.",
     "fullMember": "Freehen mahtuu kerrokseen {free} kerrallaan. Pyydä ylläpitäjää päivittämään laskutus.",
     "hide": "Piilota tältä päivältä",
-    "billing": "Päivitä laskutus"
+    "billing": "Päivitä laskutus",
+    "labelWaiting": "Odottaa",
+    "waitingOne": "{name} odottaa paikkaa toimistossa {office}",
+    "waitingMany": "{name} ja {count, plural, one {# muu} other {# muuta}} odottavat paikkaa",
+    "letIn": "Päästä sisään"
   },
   "invite": {
     "title": "Kutsu ihmisiä toimistoon {office}",
@@ -914,7 +949,7 @@
     "share": "Jaa",
     "message": "Tule tekemään töitä kanssani {office}-toimistoon TinyFloorissa, toimistoomme selaimessa. Mene jonkun luo jutellaksesi: {url}",
     "emailSubject": "Tule {office}-toimistoon TinyFloorissa",
-    "linkNote": "Kuka tahansa linkin saanut voi liittyä, kun tilaa on.",
+    "linkNote": "Kuka tahansa linkin saanut voi liittyä. Kun työtila on täynnä, he jäävät jonoon odottamaan paikkaa.",
     "resetAsk": "Vanha linkki lakkaa toimimasta.",
     "reset": "Nollaa linkki",
     "resetConfirm": "Nollaa",
@@ -923,13 +958,16 @@
     "messageNote": "Lyhyt viesti linkin kanssa tiimin chattiin",
     "emailNote": "Avaa sähköpostisi valmiina lähetettäväksi",
     "shareNote": "Lähetä millä tahansa tämän laitteen sovelluksella",
-    "full": "Uusia ei voi liittyä: toimiston {office} tilaukseen mahtuu {seats} henkeä.",
-    "fullMember": "Pyydä ylläpitäjää hankkimaan Pro, niin tilaa riittää.",
     "keepPro": "Pidä Pro",
     "ways": {
       "message": "Viesti",
       "email": "Sähköposti"
-    }
+    },
+    "seats": "{used}/{seats} paikkaa",
+    "fullWait": "Kaikki nyt liittyvät jäävät jonoon ja pääsevät sisään, kun tilaa vapautuu.",
+    "waitingCount": "{count, plural, one {# odottaa} other {# odottaa}}",
+    "addSeats": "{count, plural, one {Lisää # paikka} other {Lisää # paikkaa}} · {price} kuukaudessa",
+    "moreSeats": "Hanki lisää paikkoja"
   },
   "desk": {
     "claimConfirm": "Siirry tähän",
@@ -1077,9 +1115,9 @@
     "members": "{count, plural, one {# jäsen} other {# jäsentä}}",
     "ask": "Pyydä pääsyä",
     "join": "Liity",
+    "waitForSeat": "Odota paikkaa",
     "waiting": "Odottaa, että {owner} päästää sinut sisään",
     "cancel": "Peru",
-    "full": "Täynnä",
     "makeOwn": "Luo sittenkin uusi toimisto",
     "failed": "Se ei onnistunut. Yritä uudelleen."
   },

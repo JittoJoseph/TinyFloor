@@ -88,6 +88,11 @@ export class RealtimeAdmin extends WorkerEntrypoint<Env> implements RealtimeAdmi
     await new Reporter(this.env.DISCORD_WEBHOOK_URL).report({ kind: "help", ...event });
   }
 
+  /** Who's waiting for a seat changed: the office's chat tells its open tabs, and pushes the news to its admins. */
+  async seatWaitChanged(officeId: string, joined?: { id: string; name: string }): Promise<void> {
+    await this.env.CHAT.getByName(officeId).seatWaitChanged(officeId, joined);
+  }
+
   /** A membership ended: the floor and the office's chat both let go of them. */
   async removeMember(officeId: string, userId: string): Promise<void> {
     await Promise.all([

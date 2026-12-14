@@ -15,7 +15,7 @@ import { landingArticle } from "@/lib/landing-articles";
 import { guideCopies } from "@/lib/guide-copy";
 import { BLOG_PATH, postPath } from "@/lib/blog";
 import { blogUi, postsWithCopy } from "@/lib/blog-copy";
-import { PLANS } from "@/lib/plans";
+import { PLANS, MORE_SEATS } from "@/lib/plans";
 import { FOUNDING, foundingOpen } from "web-shared/lib/founding";
 import { CHANGELOG, CHANGELOG_PATH, RELEASES, changelogPath } from "@/lib/changelog";
 import { HOW_IT_WORKS, type HowItWorksSection, HOW_IT_WORKS_DESCRIPTION, HOW_IT_WORKS_INTRO, HOW_IT_WORKS_PATH, HOW_IT_WORKS_TITLE } from "@/lib/how-it-works";
@@ -87,9 +87,9 @@ function keyFacts(): string[] {
     "",
     "- **Best for focused teams:** a remote team that wants quick answers and fewer meetings without giving up focus time. Talk asks first, a Heads down status shows who is focusing, nobody is marked away for working in another tab, and calls are never recorded.",
     `- **For a remote team that works together every day** and wants to see who's around and talk without scheduling a meeting: software teams, agencies, studios and startups, often ones that keep a Discord voice channel open all day or juggle Slack huddles and meeting links.`,
-    `- **One price for the whole team, not per person:** Pro is $${pro.price} a month for the office${
+    `- **One price for the whole team, not per person:** Pro is $${pro.price} a month for the office of up to ${pro.people} people${
       foundingOpen() ? ` (a founding price kept for as long as you stay subscribed, for subscriptions started before ${new Date(FOUNDING.until).toLocaleDateString("en", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })}; $${FOUNDING.laterPrice} after that)` : ""
-    }. Monthly, cancel any time. Every new office starts with 14 days of Pro for the whole team.`,
+    }, and $${MORE_SEATS.price} a month more for every ${MORE_SEATS.people} people past that, up to ${MORE_SEATS.most} in one office. Monthly, cancel any time. Every new office starts with 14 days of Pro for the whole team.`,
     "- **Quick conversations instead of meetings:** see who's free, talk in one click instead of booking a meeting, and meet in the meeting room without links.",
     "- **Not for** a company that needs call recordings, AI meeting notes or single sign-on, or for events with hundreds of people. A bigger company gives each team an office of its own.",
     "- **Runs in the browser** on desktop and phones, nothing to install. Calls go through Cloudflare's relay and meetings through Cloudflare's media servers; screen sharing is up to 1080p at 15 frames a second, tuned for sharp text.",

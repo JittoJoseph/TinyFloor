@@ -1,9 +1,10 @@
-import { requireOffice, seatsUsed } from "./access";
+import { requireOffice } from "./access";
 import { endTrials } from "./billing";
 import { HttpError, json, readJson } from "./http";
 import type { Router } from "./router";
 import { domainAccess, workDomain, type DomainAccess } from "./domains";
 import { requireAccount, type User } from "./session";
+import { waitForSeat, waitingList } from "./waiting";
 
 /**
  * Finding your team by your work email (docs/product.md). Colleagues often
@@ -81,20 +82,24 @@ async function teamOffices(env: Env, userId: string, domain: string): Promise<Te
 }
 
 /**
- * Puts someone in an office, if it has room. Being a member already is fine.
- * A request they had waiting is answered by it.
+ * Puts someone in an office, or, when it's full, on its list for the next
+ * seat (waiting.ts). Being a member already is fine. A request they had
+ * waiting is answered by it. True when they're in.
  */
-export async function admit(env: Env, officeId: string, userId: string): Promise<void> {
+export async function admit(env: Env, officeId: string, user: { id: string; displayName: string }): Promise<boolean> {
   await endTrials(env, officeId);
-  const member = await env.DB.prepare("SELECT 1 FROM memberships WHERE office_id = ? AND user_id = ?").bind(officeId, userId).first();
-  if (!member) {
-    const seats = (await env.DB.prepare("SELECT seats FROM offices WHERE id = ?").bind(officeId).first<{ seats: number }>())?.seats ?? 0;
-    if ((await seatsUsed(env, officeId)) >= seats) throw new HttpError(409, "office_full", "This office is full");
-    await env.DB.prepare("INSERT OR IGNORE INTO memberships (office_id, user_id, role, joined_at) VALUES (?, ?, 'member', ?)")
-      .bind(officeId, userId, Date.now())
-      .run();
-  }
-  await env.DB.prepare("DELETE FROM join_requests WHERE office_id = ? AND user_id = ?").bind(officeId, userId).run();
+  await env.DB.prepare("DELETE FROM join_requests WHERE office_id = ? AND user_id = ?").bind(officeId, user.id).run();
+  const seats = (await env.DB.prepare("SELECT seats FROM offices WHERE id = ?").bind(officeId).first<{ seats: number }>())?.seats ?? 0;
+  // The seat is taken in the statement that counts them, so two people joining at once can't both take the last one.
+  await env.DB.prepare(
+    `INSERT OR IGNORE INTO memberships (office_id, user_id, role, joined_at)
+     SELECT ?, ?, 'member', ? WHERE (SELECT COUNT(*) FROM memberships WHERE office_id = ?) < ?`,
+  )
+    .bind(officeId, user.id, Date.now(), officeId, seats)
+    .run();
+  if (await env.DB.prepare("SELECT 1 FROM memberships WHERE office_id = ? AND user_id = ?").bind(officeId, user.id).first()) return true;
+  await waitForSeat(env, officeId, user);
+  return !!(await env.DB.prepare("SELECT 1 FROM memberships WHERE office_id = ? AND user_id = ?").bind(officeId, user.id).first());
 }
 
 /** Who's asking to join an office, longest waiting first: for its admins. */
@@ -131,8 +136,8 @@ export function teamRoutes(router: Router): void {
         throw new HttpError(404, "not_found", "No such office");
       }
       if (office.access === "open") {
-        await admit(env, params.id, user.id);
-        return json({ officeId: params.id, joined: true });
+        const joined = await admit(env, params.id, user);
+        return json({ officeId: params.id, joined, ...(joined ? {} : { waiting: true }) });
       }
       await env.DB.prepare("INSERT OR IGNORE INTO join_requests (office_id, user_id, created_at) VALUES (?, ?, ?)")
         .bind(params.id, user.id, Date.now())
@@ -157,8 +162,11 @@ export function teamRoutes(router: Router): void {
         .bind(params.id, params.userId)
         .first();
       if (!waiting) throw new HttpError(404, "not_found", "Nobody is asking");
-      if (approve) await admit(env, params.id, params.userId);
-      else await env.DB.prepare("DELETE FROM join_requests WHERE office_id = ? AND user_id = ?").bind(params.id, params.userId).run();
-      return json({ requests: await joinRequests(env, params.id) });
+      if (approve) {
+        // Let in where there's room; in a full office, first in line for the next seat.
+        const asking = await env.DB.prepare("SELECT display_name FROM users WHERE id = ?").bind(params.userId).first<{ display_name: string }>();
+        await admit(env, params.id, { id: params.userId, displayName: asking?.display_name ?? "" });
+      } else await env.DB.prepare("DELETE FROM join_requests WHERE office_id = ? AND user_id = ?").bind(params.id, params.userId).run();
+      return json({ requests: await joinRequests(env, params.id), waiting: await waitingList(env, params.id) });
     });
 }

@@ -93,6 +93,8 @@
     "members": "{count, plural, one {חבר אחד} other {# חברים}}",
     "invitePeople": "הזמנת אנשים",
     "arrived": "{name} הגיע/ה",
+    "waitingForSeat": "{name} ממתין/ה למקום",
+    "letInShort": "הכנסה",
     "wave": "👋 לנופף",
     "waved": "{name} נופף/ה לך",
     "waveBack": "👋 לנופף בחזרה",
@@ -123,7 +125,8 @@
       "missing": "חסרה אפליקציה?",
       "missingNote": "ספרו לנו במה הצוות שלכם משתמש",
       "request": "בקשה"
-    }
+    },
+    "waitingForSeatBody": "{office} מלא. הוסיפו מקומות כדי להכניס אותם"
   },
   "home": {
     "nav": {

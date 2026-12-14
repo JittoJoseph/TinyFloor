@@ -143,6 +143,23 @@ export interface Office extends OfficeSummary {
 export type DomainAccess = "ask" | "open" | "off";
 
 /** A colleague asking to join, for the office's admins. */
+/** Someone who came to the office while it was full, waiting for a seat. */
+export interface Waiting {
+  id: string;
+  displayName: string;
+  email: string | null;
+  since: number;
+}
+
+/** Your own place on an office's list. */
+export interface SeatWait {
+  officeId: string;
+  officeName: string;
+  since: number;
+  /** How many have waited longer. */
+  ahead: number;
+}
+
 export interface JoinRequest {
   id: string;
   displayName: string;
@@ -185,6 +202,8 @@ export interface OfficeOverview {
   people: number;
   /** Colleagues asking to join, for an admin; always empty for a member. */
   requests?: JoinRequest[];
+  /** People waiting for a seat, longest first, for an admin; always empty for a member. */
+  waiting?: Waiting[];
 }
 
 export interface RoomTicket {
@@ -382,8 +401,17 @@ export interface Plan {
 }
 
 /** The plans, and whether paid plans are on sale here (Creem's test mode or its live store). */
+/** One of Pro's sizes: its price covers 15 people, and every 5 more add $10 a month. */
+export interface PlanSize {
+  seats: number;
+  /** US cents a month before tax. */
+  price: number;
+}
+
 export interface Plans {
   plans: Plan[];
+  /** Pro's sizes on sale, smallest first. */
+  sizes: PlanSize[];
   billing: { mode: "test" | "live" } | null;
   /** How long a new office's trial runs where plans are on sale; 0 where there's none (docs/pricing.md). */
   trialDays: number;
@@ -407,6 +435,9 @@ export interface OfficeBilling {
   graceEndsAt: number | null;
   subscription: {
     plan: PlanId;
+    /** The size it's on, and its price a month (US cents, before tax). */
+    seats: number;
+    price: number;
     /** active, trialing, past_due (a card being retried) or scheduled_cancel. */
     status: string;
     renewsAt: number | null;
@@ -426,6 +457,16 @@ export interface Payment {
   currency: string;
   status: "paid" | "refunded" | "partly_refunded" | "failed" | "due";
   invoice: boolean;
+}
+
+/** What moving a paying office to a size would mean: its price a month, and what's charged today for the rest of the period. */
+export interface SizeQuote {
+  seats: number;
+  price: number;
+  today: number;
+  currency: string;
+  /** When the period ends: the new price is charged from then. */
+  renewsAt: number | null;
 }
 
 /** The slower half of the billing page, from Creem. Creem keeps the card itself, so `card` is null. */
@@ -489,7 +530,8 @@ export const api = {
   signOut: () => post<{ ok: true }>("/auth/logout"),
 
   // The signed-in person
-  me: () => get<{ user: SessionUser; offices: OfficeSummary[] }>("/me"),
+  /** `waiting`: offices they're waiting for a seat in. */
+  me: () => get<{ user: SessionUser; offices: OfficeSummary[]; waiting?: Array<{ id: string; name: string }> }>("/me"),
   updateMe: (body: ProfileChanges) => patch<{ user: SessionUser }>("/me", body),
   /** Connects a Google account to the signed-in account, with the code from Google's popup. */
   connectGoogle: (code: string) => post<{ user: SessionUser }>("/me/google", { code }),
@@ -537,7 +579,7 @@ export const api = {
   adminDeleteLobbyMessage: (seq: number) => del<{ ok: true }>(`/admin/lobby-chat/${seq}`),
   adminRenamePerson: (userId: string, displayName: string) => patch<{ ok: true }>(`/admin/users/${id(userId)}`, { displayName }),
   adminDeletePerson: (userId: string) => del<{ ok: true; handedOver: string[]; closed: string[] }>(`/admin/users/${id(userId)}`),
-  adminUpdateOffice: (officeId: string, changes: { name?: string; plan?: PlanId }) => patch<{ ok: true }>(`/admin/offices/${id(officeId)}`, changes),
+  adminUpdateOffice: (officeId: string, changes: { name?: string; plan?: PlanId; seats?: number }) => patch<{ ok: true }>(`/admin/offices/${id(officeId)}`, changes),
   adminExtendTrial: (officeId: string, days: number) => post<{ trialEndsAt: number }>(`/admin/offices/${id(officeId)}/trial`, { days }),
   adminDeleteOffice: (officeId: string) => del<{ ok: true }>(`/admin/offices/${id(officeId)}`),
   adminHelp: (params: { status: "open" | "closed"; page?: number }) =>
@@ -578,8 +620,12 @@ export const api = {
   /** Creem's customer portal (card and invoices), for the person who pays for the plan. */
   billingPortal: (officeId: string) => post<{ url: string }>(`/offices/${id(officeId)}/billing/portal`),
   /** A checkout made by the API for this office, to open over the page. */
-  checkout: (officeId: string, plan: PlanId) =>
-    post<{ checkoutId: string; url: string }>(`/offices/${id(officeId)}/billing/checkout`, { plan }),
+  checkout: (officeId: string, plan: PlanId, seats?: number) =>
+    post<{ checkoutId: string; url: string }>(`/offices/${id(officeId)}/billing/checkout`, { plan, ...(seats ? { seats } : {}) }),
+  /** What a paying office would pay to move to a size, before it does. */
+  sizeQuote: (officeId: string, seats: number) => get<SizeQuote>(`/offices/${id(officeId)}/billing/size?seats=${seats}`),
+  /** Moves a paying office to a size: more seats are charged to the card on file at once. */
+  resize: (officeId: string, seats: number) => post<OfficeBilling>(`/offices/${id(officeId)}/billing/size`, { seats }),
   /** After paying: the plan from Creem's record of that checkout, without waiting for the webhook. */
   syncCheckout: (officeId: string, checkoutId: string) =>
     post<OfficeBilling>(`/offices/${id(officeId)}/billing/sync`, { checkoutId }),
@@ -598,16 +644,23 @@ export const api = {
   resetInviteLink: (officeId: string) => post<{ code: string }>(`/offices/${id(officeId)}/invite/reset`),
   invitePreview: (token: string) =>
     get<{ invite: { officeId: string; officeName: string; members: number; team?: { id: string; character: string }[]; role: OfficeRole; full: boolean } }>(`/invites/${id(token)}`),
-  acceptInvite: (token: string) => post<{ officeId: string }>(`/invites/${id(token)}/accept`),
+  /** `waiting`: the office is full, and they're on its list for the next seat. */
+  acceptInvite: (token: string) => post<{ officeId: string; waiting?: boolean }>(`/invites/${id(token)}/accept`),
   /** Your colleagues' offices, by your verified work email. */
   myTeam: () => get<{ domain: string | null; offices: TeamOffice[] }>("/me/team"),
   /** Walking into one of them where it's open; asking its admins where it isn't. */
-  joinTeamOffice: (officeId: string) => post<{ officeId: string; joined: boolean }>(`/offices/${id(officeId)}/join`),
+  joinTeamOffice: (officeId: string) => post<{ officeId: string; joined: boolean; waiting?: boolean }>(`/offices/${id(officeId)}/join`),
   /** Taking back a request nobody has answered. */
   cancelJoinRequest: (officeId: string) => del<{ ok: true }>(`/offices/${id(officeId)}/join`),
   /** An admin letting someone in, or not. */
   answerJoinRequest: (officeId: string, userId: string, approve: boolean) =>
-    post<{ requests: JoinRequest[] }>(`/offices/${id(officeId)}/requests/${id(userId)}`, { approve }),
+    post<{ requests: JoinRequest[]; waiting: Waiting[] }>(`/offices/${id(officeId)}/requests/${id(userId)}`, { approve }),
+  /** Where you stand with an office you're waiting for a seat in: still waiting, or in. 404 when neither. */
+  seatWait: (officeId: string) => get<{ joined?: true; waiting?: SeatWait }>(`/offices/${id(officeId)}/wait`),
+  /** Off the list. */
+  leaveSeatWait: (officeId: string) => del<{ ok: true }>(`/offices/${id(officeId)}/wait`),
+  /** An admin taking someone off the list. */
+  removeWaiting: (officeId: string, userId: string) => del<{ waiting: Waiting[] }>(`/offices/${id(officeId)}/waiting/${id(userId)}`),
 
   // Walking in, chatting, calling
   officeTicket: (officeId: string) => post<RoomTicket>(`/offices/${id(officeId)}/ticket`),

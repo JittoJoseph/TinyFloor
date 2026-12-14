@@ -13,13 +13,16 @@ import { ArrowUp, Check, ExpandDiagonal, Mic, Paperclip, X } from "web-shared/co
 import { usePrefs } from "@/lib/prefs";
 import { SPRING_LAYOUT, SPRING_SWAP } from "@/lib/ease";
 import { POKED_YOU_EVENT, TEAMMATE_ARRIVED_EVENT, WAVED_AT_YOU_EVENT, pokeAt, waveAt } from "@/lib/floor";
+import { onSeatWait } from "@/lib/seatWait";
+import { track } from "web-shared/lib/analytics";
 import { cn } from "web-shared/lib/utils";
 import { floorCard } from "@/components/ui/bezel";
 import { AvatarOf } from "@/components/character/Avatar";
 
 /*
  * What's worth a glance while you're on the floor (docs/product.md): a message
- * you haven't seen, and a teammate walking in or waving at you. They arrive at
+ * you haven't seen, a teammate walking in or waving at you, and, for an
+ * admin, someone waiting for a seat (lib/seatWait). They arrive at
  * the top of the floor, in the gap between its two rows of controls, as one
  * card in the dock's own colours: a wave or an arrival is a slim pill
  * with one thing to do, a message opens into a card you can answer from where
@@ -28,7 +31,7 @@ import { AvatarOf } from "@/components/character/Avatar";
  * in one place is one card that keeps up with them. One setting turns it off.
  */
 
-type Hello = { kind: "wave" | "poke" | "arrived"; id: string; person: string; name: string; done?: boolean };
+type Hello = { kind: "wave" | "poke" | "arrived" | "waiting"; id: string; person: string; name: string; done?: boolean };
 type Note = {
   kind: "message";
   id: string;
@@ -44,7 +47,7 @@ type Note = {
 type Nudge = Hello | Note;
 
 /** How long each stays on its own, and how many show at once. */
-const SHOW_MS = { message: 7000, wave: 6000, poke: 6000, arrived: 5000 } as const;
+const SHOW_MS = { message: 7000, wave: 6000, poke: 6000, arrived: 5000, waiting: 15000 } as const;
 const MAX = 3;
 
 let seed = 0;
@@ -179,6 +182,19 @@ export function FloorNudges({ chatPath }: { chatPath: (channel: string) => strin
     };
   }, [enabled, add, time]);
 
+  // Someone came to the office while it's full: its admins hear it here, with the way to let them in.
+  const admin = place?.kind === "office" && place.role === "admin";
+  useEffect(() => {
+    if (!enabled || !admin) return;
+    return onSeatWait(({ joined }) => {
+      if (!joined) return;
+      const id = nextId();
+      add({ kind: "waiting", id, person: joined.id, name: joined.name }, (one) => one.kind === "waiting" && one.person === joined.id);
+      time(id, SHOW_MS.waiting);
+      track("seat_wait_nudge_seen");
+    });
+  }, [enabled, admin, add, time]);
+
   // Turning them off, or leaving the floor, clears whatever is showing.
   useEffect(() => {
     if (!enabled) return;
@@ -201,6 +217,13 @@ export function FloorNudges({ chatPath }: { chatPath: (channel: string) => strin
 
   // Waving or poking back shows it was done, then goes on its own, even while the stack is held.
   const answer = (nudge: Hello) => {
+    // Someone waiting: People, where the list is and seats are added.
+    if (nudge.kind === "waiting") {
+      track("seat_wait_nudge_opened");
+      dismiss(nudge.id);
+      if (place) router.push(place.paths.people);
+      return;
+    }
     if (nudge.kind === "poke") pokeAt(nudge.person, "nudge");
     else waveAt(nudge.person, "nudge");
     setNudges((all) => all.map((one) => (one.id === nudge.id ? { ...nudge, done: true } : one)));
@@ -250,9 +273,15 @@ export function FloorNudges({ chatPath }: { chatPath: (channel: string) => strin
               ) : (
                 <Greeting
                   hello={nudge}
-                  title={t(nudge.kind === "wave" ? "waved" : nudge.kind === "poke" ? "poked" : "arrived", { name: nudge.name })}
+                  title={
+                    nudge.kind === "waiting"
+                      ? t("waitingForSeat", { name: nudge.name })
+                      : t(nudge.kind === "wave" ? "waved" : nudge.kind === "poke" ? "poked" : "arrived", { name: nudge.name })
+                  }
                   action={
-                    nudge.kind === "poke"
+                    nudge.kind === "waiting"
+                      ? t("letInShort")
+                      : nudge.kind === "poke"
                       ? t(nudge.done ? "pokedDone" : "pokeBackShort")
                       : t(nudge.done ? "wavedDone" : nudge.kind === "wave" ? "waveBackShort" : "waveShort")
                   }

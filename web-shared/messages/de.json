@@ -93,6 +93,8 @@
     "members": "{count, plural, one {# Mitglied} other {# Mitglieder}}",
     "invitePeople": "Leute einladen",
     "arrived": "{name} ist da",
+    "waitingForSeat": "{name} wartet auf einen Platz",
+    "letInShort": "Reinlassen",
     "wave": "👋 Winken",
     "waved": "{name} hat dir gewinkt",
     "waveBack": "👋 Zurückwinken",
@@ -123,7 +125,8 @@
       "missing": "Fehlt eine App?",
       "missingNote": "Sag uns, was dein Team nutzt",
       "request": "Anfragen"
-    }
+    },
+    "waitingForSeatBody": "{office} ist voll. Füge Plätze hinzu, um sie hereinzulassen."
   },
   "home": {
     "nav": {

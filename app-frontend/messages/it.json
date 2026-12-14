@@ -581,13 +581,14 @@
       "invalid": "Potrebbe essere stato reimpostato, o l'ufficio è stato chiuso. Chiedi un nuovo link.",
       "home": "Vai alla home",
       "join": "Unisciti a {office}",
+      "waitForSeat": "Attendi un posto",
+      "fullWait": "Tutti i posti in {office} sono occupati al momento. Unisciti comunque e rimarrai in attesa: entrerai non appena si libererà un posto.",
       "joiningAs": "Entri come {email}.",
       "createAccount": "Crea un account",
       "signIn": "Ho un account",
       "change": "Non sei tu?",
       "useEmail": "Usa l'email",
       "joining": "Ingresso",
-      "fullBody": "Tutti i posti sono occupati. Chiedi a chi ha inviato il link di fare spazio.",
       "invited": "Sei invitato a unirti al team."
     },
     "errors": {
@@ -622,6 +623,9 @@
       "asking": "Chiedono di entrare",
       "letIn": "Fai entrare",
       "decline": "Rifiuta",
+      "waiting": "In attesa di un posto",
+      "waitingNote": "Entrano automaticamente, dando la precedenza a chi attende da più tempo, non appena si libera un posto.",
+      "removeWaiting": "Rimuovi",
       "invite": "Invita",
       "seats": "{used} di {seats} posti",
       "seatsOver": "{used} membri · {seats} posti",
@@ -650,7 +654,17 @@
       "seatsOpen": "{count, plural, one {# posto libero} other {# posti liberi}}",
       "proRoom": "Spazio per tutto il tuo team, {price} al mese",
       "removeTitle": "Rimuovere {name}?",
-      "removeSure": "{name} perde il piano e la chat, e il suo posto si libera. Potrai invitarlo di nuovo più avanti."
+      "removeSure": "{name} perde il piano e la chat, e il suo posto si libera. Potrai invitarlo di nuovo più avanti.",
+      "notifyWaiting": "Ricevi una notifica quando qualcuno inizia ad attendere, anche con l'ufficio chiuso.",
+      "notifyOn": "Attiva"
+    },
+    "waiting": {
+      "title": "In attesa di un posto",
+      "body": "Tutti i posti in {office} sono occupati. Gli amministratori vedono che sei in attesa e entrerai non appena si libererà un posto.",
+      "next": "Sei il prossimo in coda",
+      "ahead": "{count, plural, one {# persona è} other {# persone sono}} davanti a te",
+      "email": "Puoi chiudere questa pagina. Ti invieremo un'email quando sarai entrato/a.",
+      "leave": "Lascia la lista d'attesa"
     },
     "office": "Ufficio",
     "goneTitle": "Non puoi aprire questo ufficio",
@@ -800,7 +814,10 @@
     "errors": {
       "hasSubscription": "Questo ufficio ha già un piano. Cambialo invece.",
       "notPayer": "Solo chi paga questo piano può aprirne la carta e le fatture.",
-      "failed": "Non ha funzionato. Riprova."
+      "failed": "Non ha funzionato. Riprova.",
+      "chargeFailed": "Non è stato possibile addebitare la carta, quindi non è cambiato nulla. Aggiorna la carta e riprova.",
+      "pastDue": "L'ultimo pagamento non è andato a buon fine. Aggiorna la carta prima di aggiungere posti.",
+      "tooSmall": "Tutti in ufficio hanno bisogno di un posto. Scegli una dimensione maggiore."
     },
     "cancelWhen": "Il piano resta attivo fino al {date}. Dopo, l'ufficio passa a Free.",
     "cancelAnyway": "Annulla comunque",
@@ -814,7 +831,8 @@
       "support": "Assistenza prioritaria dal nostro team",
       "assurance": "Disdici quando vuoi. Rimborso completo entro 14 giorni.",
       "meetings": "Riunioni tutte le volte che serve al tuo team",
-      "history": "Tutta la cronologia della chat"
+      "history": "Tutta la cronologia della chat",
+      "sizes": "Fino a {seats} persone. {price} al mese per ogni 5 posti in più."
     },
     "page": {
       "notice": {
@@ -872,7 +890,7 @@
       "status": "Stato",
       "addBilling": "Aggiungi pagamento",
       "keepTitle": "Mantieni Pro dopo la prova",
-      "keepBody": "{price} al mese per tutto l'ufficio. Disdici quando vuoi.",
+      "keepBody": "{price} al mese per un massimo di {seats} persone. Puoi disdire quando vuoi.",
       "askTrial": "Un admin può mantenere Pro dopo la prova",
       "askTrialBody": "Altrimenti alla fine l'ufficio passa a Free, con posto per {free} alla volta.",
       "askBilling": "Chiedi a un admin di aggiungere la fatturazione",
@@ -888,7 +906,20 @@
       "paidByBody": "Solo questa persona può cambiare la carta o scaricare le fatture.",
       "paidByGone": "Pagato da un account che ha lasciato l'ufficio",
       "paidByGoneBody": "Scrivici e sposteremo la fatturazione su di te.",
-      "messageName": "Scrivi a {name}"
+      "messageName": "Scrivi a {name}",
+      "sizeLine": "Fino a {seats} persone · {price} al mese",
+      "size": "Dimensione del team",
+      "tooSmall": "{members} persone sono membri",
+      "sizeNote": "L'aggiunta di posti comporta l'addebito sulla carta registrata per il resto del mese. Una dimensione inferiore costerà meno dal prossimo rinnovo.",
+      "growTitle": "{count, plural, one {Aggiungi # posto?} other {Aggiungi # posti?}}",
+      "shrinkTitle": "{count, plural, one {Rimuovi # posto?} other {Rimuovi # posti?}}",
+      "growBody": "Il tuo piano diventa {price} al mese per un massimo di {seats} persone.",
+      "growToday": "Oggi paghi {amount} per il resto del mese.",
+      "growPaid": "Questo mese è già stato pagato.",
+      "shrinkBody": "L'ufficio può ospitare fino a {seats} persone da ora in poi. Dal {date}, il piano sarà di {price} al mese. Questo mese non è rimborsato.",
+      "addSeats": "Aggiungi posti",
+      "removeSeats": "Rimuovi posti",
+      "notNow": "Non ora"
     }
   },
   "planBar": {
@@ -902,7 +933,11 @@
     "graceMember": "La prova di Pro di questo ufficio è finita. Chiedi a un admin di aggiornare la fatturazione entro il {date}.",
     "fullMember": "Free accoglie {free} persone alla volta sul piano. Chiedi a un admin di aggiornare la fatturazione.",
     "hide": "Nascondi per oggi",
-    "billing": "Aggiorna fatturazione"
+    "billing": "Aggiorna fatturazione",
+    "labelWaiting": "In attesa",
+    "waitingOne": "{name} è in attesa di un posto in {office}",
+    "waitingMany": "{name} e {count, plural, one {# altra persona} other {# altre persone}} sono in attesa di un posto",
+    "letIn": "Fai entrare"
   },
   "invite": {
     "title": "Invita persone in {office}",
@@ -914,7 +949,7 @@
     "share": "Condividi",
     "message": "Vieni a lavorare con me in {office} su TinyFloor, il nostro ufficio nel browser. Avvicinati a chiunque per parlare: {url}",
     "emailSubject": "Unisciti a me in {office} su TinyFloor",
-    "linkNote": "Chiunque abbia il link può entrare finché c'è posto.",
+    "linkNote": "Chiunque abbia il link può unirsi. Quando l'ufficio è pieno, rimarranno in attesa di un posto.",
     "resetAsk": "Il vecchio link smetterà di funzionare.",
     "reset": "Reimposta link",
     "resetConfirm": "Reimposta",
@@ -923,13 +958,16 @@
     "messageNote": "Una breve nota con il link, per la chat del team",
     "emailNote": "Apre la tua email, pronta da inviare",
     "shareNote": "Invialo da un'app su questo dispositivo",
-    "full": "Nessuno di nuovo può unirsi: il piano di {office} accoglie {seats} persone.",
-    "fullMember": "Chiedi a un admin di passare a Pro per fare spazio.",
     "keepPro": "Tieni Pro",
     "ways": {
       "message": "Messaggio",
       "email": "Email"
-    }
+    },
+    "seats": "{used} di {seats} posti",
+    "fullWait": "Chiunque si unisca ora rimarrà in attesa di un posto e entrerà non appena ci sarà spazio.",
+    "waitingCount": "{count, plural, one {# in attesa} other {# in attesa}}",
+    "addSeats": "{count, plural, one {Aggiungi # posto} other {Aggiungi # posti}} · {price} al mese",
+    "moreSeats": "Ottieni più posti"
   },
   "desk": {
     "claimConfirm": "Spostati qui",
@@ -1077,9 +1115,9 @@
     "members": "{count, plural, one {# membro} other {# membri}}",
     "ask": "Chiedi di entrare",
     "join": "Unisciti",
+    "waitForSeat": "Attendi un posto",
     "waiting": "In attesa che {owner} ti faccia entrare",
     "cancel": "Annulla",
-    "full": "Pieno",
     "makeOwn": "Crea invece un nuovo ufficio",
     "failed": "Non ha funzionato. Riprova."
   },

@@ -1,4 +1,5 @@
 import type { GuideSection } from "web-shared/lib/guides";
+import { MORE_SEATS, proPrice } from "@/lib/plans";
 import type { Locale } from "web-shared/lib/i18n/routing";
 import ar from "@/lib/tools/office-cost-copy/ar";
 import da from "@/lib/tools/office-cost-copy/da";
@@ -69,8 +70,8 @@ export const OFFICE_PRODUCTS: OfficeProduct[] = [
     pricing: "https://www.tinyfloor.com/pricing",
     basis: "office",
     free: { upTo: 3, limit: "everyFeature" },
-    maxPeople: 15,
-    cost: (people) => (people <= 15 ? { amount: 29, billed: "monthly" } : null),
+    maxPeople: MORE_SEATS.most,
+    cost: (people) => (people <= MORE_SEATS.most ? { amount: proPrice(people), billed: "monthly" } : null),
   },
   {
     key: "gather",

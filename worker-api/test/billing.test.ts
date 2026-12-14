@@ -80,7 +80,8 @@ function creemApi(reply: (method: string, path: string, body: unknown, query: UR
     if (url.hostname !== "test-api.creem.io") return real(input, init);
     const body = init?.body ? JSON.parse(String(init.body)) : undefined;
     calls.push({ method: init?.method ?? "GET", path: url.pathname, body, ...(url.search ? { query: url.search } : {}) });
-    return Response.json(reply(init?.method ?? "GET", url.pathname, body, url.searchParams));
+    const answer = reply(init?.method ?? "GET", url.pathname, body, url.searchParams);
+    return answer instanceof Response ? answer : Response.json(answer);
   });
   return calls;
 }
@@ -385,7 +386,7 @@ describe("billing", () => {
   it("starts every office on a 14-day Pro trial, so the whole team can move in", async () => {
     const ada = await makeUser("Ada");
     const officeId = await officeOf(ada);
-    expect(await officeRow(officeId)).toEqual({ plan: "pro", seats: 15 });
+    expect(await officeRow(officeId)).toEqual({ plan: "pro", seats: 30 });
     const billing = await call<{ trial: { plan: string; endsAt: number } | null; graceEndsAt: number | null }>(
       ada,
       "GET",
@@ -420,13 +421,13 @@ describe("billing", () => {
     expect(after.body.graceEndsAt).toBe(ended + 14 * 86_400_000);
     expect(await fakeRealtime().calls()).toContainEqual(["setMeetingAllowance", officeId, 40]);
     const floor = await call<{ ticket: string }>(ada, "POST", `/v1/offices/${officeId}/ticket`);
-    expect(await verifyTicket(floor.body.ticket, env.TICKET_SECRET)).toMatchObject({ cap: 15 });
+    expect(await verifyTicket(floor.body.ticket, env.TICKET_SECRET)).toMatchObject({ cap: 30 });
 
-    // Nobody new, though: the office is over Free's 3.
+    // Nobody new, though: the office is over Free's 3, so they wait for a seat.
     expect((await call<{ invite: { full: boolean } }>(null, "GET", `/v1/invites/${link.code}`)).body.invite.full).toBe(true);
-    const turned = await call<{ error: { code: string } }>(await makeUser("Fay"), "POST", `/v1/invites/${link.code}/accept`);
-    expect(turned.status).toBe(409);
-    expect(turned.body.error.code).toBe("office_full");
+    const turned = await call<{ waiting?: boolean }>(await makeUser("Fay"), "POST", `/v1/invites/${link.code}/accept`);
+    expect(turned.status).toBe(200);
+    expect(turned.body.waiting).toBe(true);
 
     // Two weeks on, the floor holds Free's 3 at once; chat stays open to all five.
     await env.DB.prepare("UPDATE offices SET trial_ends_at = ? WHERE id = ?")
@@ -435,7 +436,7 @@ describe("billing", () => {
     const later = await call<{ ticket: string }>(ada, "POST", `/v1/offices/${officeId}/ticket`);
     expect(await verifyTicket(later.body.ticket, env.TICKET_SECRET)).toMatchObject({ cap: 3 });
     const chat = await call<{ ticket: string }>(ada, "POST", `/v1/offices/${officeId}/chat-ticket`);
-    expect(await verifyTicket(chat.body.ticket, env.TICKET_SECRET)).toMatchObject({ cap: 15 });
+    expect(await verifyTicket(chat.body.ticket, env.TICKET_SECRET)).toMatchObject({ cap: 30 });
     expect((await call<{ graceEndsAt: number | null }>(ada, "GET", `/v1/offices/${officeId}/billing`)).body.graceEndsAt).toBeNull();
   });
 
@@ -460,7 +461,7 @@ describe("billing", () => {
   it("downgrades to Free during the trial, but never once a plan is bought", async () => {
     const ada = await makeUser("Ada");
     const officeId = await officeOf(ada);
-    expect(await officeRow(officeId)).toEqual({ plan: "pro", seats: 15 });
+    expect(await officeRow(officeId)).toEqual({ plan: "pro", seats: 30 });
     const down = await call<{ plan: string; trial: unknown }>(ada, "POST", `/v1/offices/${officeId}/billing/free`);
     expect(down.body).toMatchObject({ plan: "free", trial: null });
     expect(await officeRow(officeId)).toEqual({ plan: "free", seats: 3 });
@@ -506,5 +507,212 @@ describe("billing", () => {
     expect((await call(ada, "DELETE", `/v1/offices/${officeId}`)).status).toBe(200);
     expect(calls).toEqual([{ method: "POST", path: `/v1/subscriptions/sub_${officeId}/cancel`, body: { mode: "immediate" } }]);
     expect(await officeRow(officeId)).toBeNull();
+  });
+});
+
+describe("sizes", () => {
+  const DAY = 86_400_000;
+
+  /** Creem's side of one subscription, moving between sizes the way its upgrade does. */
+  function fakeCreem(officeId: string, options: { product?: string; status?: string; refuseCharge?: boolean } = {}) {
+    const state = {
+      product: options.product ?? "prod_pro",
+      status: options.status ?? "active",
+      start: Date.now() - 10 * DAY,
+      end: Date.now() + 20 * DAY,
+      tick: 0,
+    };
+    const sub = () =>
+      subscription(officeId, {
+        product: { id: state.product, price: 0, currency: "USD" },
+        status: state.status,
+        current_period_start_date: new Date(state.start).toISOString(),
+        current_period_end_date: new Date(state.end).toISOString(),
+        updated_at: new Date(Date.now() + 60_000 + ++state.tick * 1000).toISOString(),
+      });
+    const calls = creemApi((method, path, body) => {
+      if (method === "GET" && path === "/v1/subscriptions") return sub();
+      if (method === "POST" && path === `/v1/subscriptions/sub_${officeId}/upgrade`) {
+        const { product_id, update_behavior } = body as { product_id: string; update_behavior: string };
+        if (options.refuseCharge && update_behavior === "proration-charge-immediately") {
+          return Response.json({ message: "card declined" }, { status: 402 });
+        }
+        state.product = product_id;
+        return sub();
+      }
+      throw new Error(`unexpected ${method} ${path}`);
+    });
+    const upgrades = () =>
+      calls.filter((one) => one.path.endsWith("/upgrade")).map((one) => Object.values(one.body as Record<string, string>).join(" "));
+    return { state, sub, upgrades };
+  }
+
+  async function paying(options: Parameters<typeof fakeCreem>[1] = {}) {
+    const ada = await makeUser("Ada");
+    const officeId = await officeOf(ada);
+    const creem = fakeCreem(officeId, options);
+    await deliver("subscription.active", creem.sub());
+    return { ada, officeId, creem };
+  }
+
+  const quote = (user: TestUser, officeId: string, seats: number) =>
+    call<{ seats: number; price: number; today: number; error?: { code: string } }>(user, "GET", `/v1/offices/${officeId}/billing/size?seats=${seats}`);
+  const resize = (user: TestUser, officeId: string, seats: number) =>
+    call<{ seats: number; subscription: { seats: number; price: number }; error: { code: string } }>(
+      user,
+      "POST",
+      `/v1/offices/${officeId}/billing/size`,
+      { seats },
+    );
+  /** The share of a 30-day period still to run in these tests: 20 days of it. */
+  const near = (cents: number, expected: number) => expect(Math.abs(cents - expected)).toBeLessThanOrEqual(2);
+
+  it("lists Pro's sizes: $29 for 15 people, and $10 more for every 5", async () => {
+    const { body } = await call<{ sizes: Array<{ seats: number; price: number }> }>(null, "GET", "/v1/plans");
+    expect(body.sizes).toEqual([
+      { seats: 15, price: 2900 },
+      { seats: 20, price: 3900 },
+      { seats: 25, price: 4900 },
+      { seats: 30, price: 5900 },
+    ]);
+  });
+
+  it("sells the smallest size with a seat for everyone, or the one picked, never one too small", async () => {
+    const ada = await makeUser("Ada");
+    const officeId = await officeOf(ada);
+    await addMembers(officeId, 16);
+    const calls = creemApi(() => ({ id: "ch_1abcdefgh", checkout_url: "https://creem.io/x" }));
+    const buy = (body: Record<string, unknown>) =>
+      call<{ error: { code: string } }>(ada, "POST", `/v1/offices/${officeId}/billing/checkout`, { plan: "pro", ...body });
+
+    expect((await buy({})).status).toBe(200);
+    expect((await buy({ seats: 25 })).status).toBe(200);
+    expect(calls.map((one) => (one.body as { product_id: string }).product_id)).toEqual(["prod_pro_20", "prod_pro_25"]);
+
+    const small = await buy({ seats: 15 });
+    expect([small.status, small.body.error.code]).toEqual([409, "too_small"]);
+    expect((await buy({ seats: 35 })).status).toBe(400);
+    expect((await buy({ seats: 22 })).status).toBe(400);
+    expect(calls).toHaveLength(2);
+  });
+
+  it("gives the office the seats of the size it pays for, and Free's when it ends", async () => {
+    const { ada, officeId, creem } = await paying({ product: "prod_pro_25" });
+    expect(await officeRow(officeId)).toEqual({ plan: "pro", seats: 25 });
+    const billing = await call<{ seats: number; subscription: { seats: number; price: number } }>(ada, "GET", `/v1/offices/${officeId}/billing`);
+    expect(billing.body).toMatchObject({ seats: 25, subscription: { seats: 25, price: 4900 } });
+
+    creem.state.status = "canceled";
+    await deliver("subscription.canceled", creem.sub());
+    expect(await officeRow(officeId)).toEqual({ plan: "free", seats: 3 });
+  });
+
+  it("ignores a subscription on a product that isn't one of Pro's sizes", async () => {
+    const ada = await makeUser("Ada");
+    const officeId = await officeOf(ada);
+    await onFree(officeId);
+    await deliver("subscription.active", subscription(officeId, { product: { id: "prod_someone_elses", price: 9900 } }));
+    expect(await officeRow(officeId)).toEqual({ plan: "free", seats: 3 });
+  });
+
+  it("adds seats at once, charging the card on file for the rest of the month", async () => {
+    const { ada, officeId, creem } = await paying();
+    expect(await officeRow(officeId)).toEqual({ plan: "pro", seats: 15 });
+
+    const asked = await quote(ada, officeId, 20);
+    expect(asked.body).toMatchObject({ seats: 20, price: 3900 });
+    near(asked.body.today, Math.round((1000 * 20) / 30));
+
+    const grown = await resize(ada, officeId, 20);
+    expect(grown.status).toBe(200);
+    expect(grown.body).toMatchObject({ seats: 20, subscription: { seats: 20, price: 3900 } });
+    expect(creem.upgrades()).toEqual(["prod_pro_20 proration-charge-immediately"]);
+    expect(await officeRow(officeId)).toEqual({ plan: "pro", seats: 20 });
+
+    // Creem's own word on the change, or an older one arriving late, changes nothing more.
+    await deliver("subscription.update", creem.sub());
+    await deliver("subscription.update", subscription(officeId, { updated_at: new Date(Date.now() - DAY).toISOString() }));
+    expect(await officeRow(officeId)).toEqual({ plan: "pro", seats: 20 });
+
+    // The size it's on already: nothing to do, nothing charged.
+    expect((await resize(ada, officeId, 20)).status).toBe(200);
+    expect(creem.upgrades()).toHaveLength(1);
+  });
+
+  it("shrinks only while everyone has a seat, refunds nothing, and grows back to what was paid for free", async () => {
+    const { ada, officeId, creem } = await paying({ product: "prod_pro_25" });
+    await addMembers(officeId, 16); // 17 people
+
+    const tight = await resize(ada, officeId, 15);
+    expect([tight.status, tight.body.error.code]).toEqual([409, "too_small"]);
+    expect((await quote(ada, officeId, 15)).status).toBe(409);
+    expect(creem.upgrades()).toEqual([]);
+
+    expect((await resize(ada, officeId, 20)).body.seats).toBe(20);
+    expect(creem.upgrades()).toEqual(["prod_pro_20 proration-none"]);
+
+    // 25 is paid for until the renewal: back to it costs nothing.
+    expect((await quote(ada, officeId, 25)).body.today).toBe(0);
+    expect((await resize(ada, officeId, 25)).body.seats).toBe(25);
+    expect(creem.upgrades()[1]).toBe("prod_pro_25 proration-none");
+
+    // Past it, only the seats above 25 are charged.
+    near((await quote(ada, officeId, 30)).body.today, Math.round((1000 * 20) / 30));
+
+    // Creem prorates from the size it's on, so a shrunk office goes back to what it paid for first.
+    await resize(ada, officeId, 20);
+    expect((await resize(ada, officeId, 30)).body.seats).toBe(30);
+    expect(creem.upgrades().slice(3)).toEqual(["prod_pro_25 proration-none", "prod_pro_30 proration-charge-immediately"]);
+    expect(await officeRow(officeId)).toEqual({ plan: "pro", seats: 30 });
+  });
+
+  it("charges the full difference again once a new month has started", async () => {
+    const { ada, officeId, creem } = await paying({ product: "prod_pro_20" });
+    await resize(ada, officeId, 15);
+    expect((await quote(ada, officeId, 20)).body.today).toBe(0);
+
+    // The renewal, at 15.
+    creem.state.start = Date.now() - DAY;
+    creem.state.end = Date.now() + 29 * DAY;
+    await deliver("subscription.paid", creem.sub());
+    near((await quote(ada, officeId, 20)).body.today, Math.round((1000 * 29) / 30));
+    await resize(ada, officeId, 20);
+    expect(creem.upgrades()).toEqual(["prod_pro proration-none", "prod_pro_20 proration-charge-immediately"]);
+  });
+
+  it("changes nothing when the card on file is refused", async () => {
+    const { ada, officeId } = await paying({ refuseCharge: true });
+    const refused = await resize(ada, officeId, 20);
+    expect([refused.status, refused.body.error.code]).toEqual([402, "charge_failed"]);
+    expect(await officeRow(officeId)).toEqual({ plan: "pro", seats: 15 });
+  });
+
+  it("won't charge a card that's already failing, or resize a plan that's ending", async () => {
+    const failing = await paying({ product: "prod_pro_20", status: "past_due" });
+    const charged = await resize(failing.ada, failing.officeId, 25);
+    expect([charged.status, charged.body.error.code]).toEqual([409, "past_due"]);
+    // Shrinking charges nothing, so it's still allowed.
+    expect((await resize(failing.ada, failing.officeId, 15)).body.seats).toBe(15);
+
+    const ending = await paying({ status: "scheduled_cancel" });
+    const refused = await resize(ending.ada, ending.officeId, 20);
+    expect([refused.status, refused.body.error.code]).toEqual([409, "plan_ending"]);
+    expect(ending.creem.upgrades()).toEqual([]);
+  });
+
+  it("keeps sizes to the admins of a paying office", async () => {
+    const { officeId } = await paying();
+    const bo = await makeUser("Bo");
+    await env.DB.prepare("INSERT INTO memberships (office_id, user_id, role, joined_at) VALUES (?, ?, 'member', ?)")
+      .bind(officeId, bo.id, Date.now())
+      .run();
+    expect((await quote(bo, officeId, 20)).status).toBe(403);
+    expect((await resize(bo, officeId, 20)).status).toBe(403);
+
+    // A trial has nothing to resize: its size is picked when it's bought.
+    const cy = await makeUser("Cy");
+    const trialId = await officeOf(cy);
+    const none = await resize(cy, trialId, 20);
+    expect([none.status, none.body.error.code]).toEqual([409, "no_subscription"]);
   });
 });

@@ -7,6 +7,7 @@ import { createGuest, currentUser, endSession, renewSession, requireAccount, req
 import { shareFrom } from "./spotify";
 import { verifyTurnstile } from "./turnstile";
 import { lobbyTicket } from "./floor";
+import { WAIT_DAYS } from "./waiting";
 
 export function authRoutes(router: Router): void {
   router
@@ -47,7 +48,13 @@ export function authRoutes(router: Router): void {
       )
         .bind(Date.now(), user.id)
         .all<{ id: string; name: string; plan: string; seats: number; role: string; members: number; trialEndsAt: number | null }>();
-      if (!results.length) return json({ user: publicUser(user), offices: [] });
+      // Offices they're waiting for a seat in (waiting.ts): the front door goes there when they have none of their own.
+      const { results: waiting } = await env.DB.prepare(
+        "SELECT o.id, o.name FROM seat_waits w JOIN offices o ON o.id = w.office_id WHERE w.user_id = ? AND w.created_at >= ? ORDER BY w.created_at",
+      )
+        .bind(user.id, Date.now() - WAIT_DAYS * 24 * 60 * 60 * 1000)
+        .all<{ id: string; name: string }>();
+      if (!results.length) return json({ user: publicUser(user), offices: [], waiting });
 
       // Each office's team for the dashboard, oldest member first, and who is on each floor now.
       const [team, inNow] = await Promise.all([
@@ -76,6 +83,7 @@ export function authRoutes(router: Router): void {
           here: inNow[office.id]?.length ?? 0,
           inNow: inNow[office.id] ?? [],
         })),
+        waiting,
       });
     })
 

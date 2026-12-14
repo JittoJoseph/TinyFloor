@@ -581,13 +581,14 @@
       "invalid": "Mógł zostać zresetowany albo biuro zostało zamknięte. Poproś o nowy link.",
       "home": "Strona główna",
       "join": "Dołącz do {office}",
+      "waitForSeat": "Poczekaj na miejsce",
+      "fullWait": "Wszystkie miejsca w {office} są obecnie zajęte. Dołącz mimo to, aby poczekać na miejsce: wejdziesz, gdy tylko któreś się zwolni.",
       "joiningAs": "Dołączasz jako {email}.",
       "createAccount": "Utwórz konto",
       "signIn": "Mam konto",
       "change": "To nie ty?",
       "useEmail": "Użyj adresu e-mail",
       "joining": "Dołączanie",
-      "fullBody": "Wszystkie miejsca są zajęte. Poproś osobę, która wysłała link, o zrobienie miejsca.",
       "invited": "Zaproszono cię do zespołu."
     },
     "errors": {
@@ -622,6 +623,9 @@
       "asking": "Proszą o dostęp",
       "letIn": "Wpuść",
       "decline": "Odrzuć",
+      "waiting": "Czekają na miejsce",
+      "waitingNote": "Wchodzą automatycznie, w kolejności oczekiwania, gdy tylko zwolni się miejsce.",
+      "removeWaiting": "Usuń",
       "invite": "Zaproś",
       "seats": "{used} z {seats} miejsc",
       "seatsOver": "{used} członków · {seats} miejsca",
@@ -650,7 +654,17 @@
       "seatsOpen": "{count, plural, one {# wolne miejsce} few {# wolne miejsca} many {# wolnych miejsc} other {# wolnego miejsca}}",
       "proRoom": "Miejsce dla całego zespołu, {price} miesięcznie",
       "removeTitle": "Usunąć {name}?",
-      "removeSure": "{name} straci dostęp do piętra i czatu, a miejsce się zwolni. Możesz zaprosić tę osobę ponownie później."
+      "removeSure": "{name} straci dostęp do piętra i czatu, a miejsce się zwolni. Możesz zaprosić tę osobę ponownie później.",
+      "notifyWaiting": "Otrzymuj powiadomienie, gdy ktoś zacznie czekać, nawet przy zamkniętym biurze.",
+      "notifyOn": "Włącz"
+    },
+    "waiting": {
+      "title": "Czekasz na miejsce",
+      "body": "Wszystkie miejsca w {office} są zajęte. Administratorzy widzą, że czekasz, a Ty wejdziesz, gdy tylko zwolni się miejsce.",
+      "next": "Jesteś następny w kolejce",
+      "ahead": "{count, plural, one {# osoba jest} few {# osoby są} many {# osób jest} other {# osoby jest}} przed Tobą",
+      "email": "Możesz zamknąć tę stronę. Powiadomimy Cię mailowo, gdy wejdziesz.",
+      "leave": "Opuść listę oczekujących"
     },
     "office": "Biuro",
     "goneTitle": "Nie możesz otworzyć tego biura",
@@ -800,7 +814,10 @@
     "errors": {
       "hasSubscription": "To biuro ma już plan. Zmień go zamiast tego.",
       "notPayer": "Kartę i faktury tego planu może otworzyć tylko osoba, która za niego płaci.",
-      "failed": "Nie udało się. Spróbuj ponownie."
+      "failed": "Nie udało się. Spróbuj ponownie.",
+      "chargeFailed": "Nie udało się obciążyć karty, więc nic się nie zmieniło. Zaktualizuj kartę i spróbuj ponownie.",
+      "pastDue": "Ostatnia płatność nie powiodła się. Zaktualizuj kartę przed dodaniem miejsc.",
+      "tooSmall": "Każdy w biurze potrzebuje miejsca. Wybierz większy pakiet."
     },
     "cancelWhen": "Plan działa do {date}. Potem biuro przechodzi na plan darmowy.",
     "cancelAnyway": "Anuluj mimo to",
@@ -814,7 +831,8 @@
       "support": "Pierwszeństwo w pomocy od naszego zespołu",
       "assurance": "Anuluj w dowolnej chwili. Pełny zwrot w ciągu 14 dni.",
       "meetings": "Spotkania tak często, jak potrzebuje Twój zespół",
-      "history": "Cała historia czatu"
+      "history": "Cała historia czatu",
+      "sizes": "Do {seats} osób. {price} miesięcznie za każde kolejne 5 miejsc."
     },
     "page": {
       "notice": {
@@ -872,7 +890,7 @@
       "status": "Status",
       "addBilling": "Dodaj płatność",
       "keepTitle": "Zachowaj Pro po okresie próbnym",
-      "keepBody": "{price} miesięcznie za całe biuro. Możesz zrezygnować w każdej chwili.",
+      "keepBody": "{price} miesięcznie za maksymalnie {seats} osób. Możesz zrezygnować w każdej chwili.",
       "askTrial": "Admin może zachować Pro po okresie próbnym",
       "askTrialBody": "W przeciwnym razie po jego końcu biuro przejdzie na Free, z miejscem dla {free} osób naraz.",
       "askBilling": "Poproś admina o dodanie płatności",
@@ -888,7 +906,20 @@
       "paidByBody": "Tylko ta osoba może zmienić kartę lub pobrać faktury.",
       "paidByGone": "Płaci konto, które opuściło biuro",
       "paidByGoneBody": "Napisz do nas, a przeniesiemy płatności na ciebie.",
-      "messageName": "Napisz do {name}"
+      "messageName": "Napisz do {name}",
+      "sizeLine": "Do {seats} osób · {price} miesięcznie",
+      "size": "Wielkość zespołu",
+      "tooSmall": "{members} osób jest członkami",
+      "sizeNote": "Dodanie miejsc obciąży kartę za pozostałą część miesiąca. Mniejszy pakiet będzie tańszy od kolejnego okresu rozliczeniowego.",
+      "growTitle": "{count, plural, one {Dodać # miejsce?} few {Dodać # miejsca?} many {Dodać # miejsc?} other {Dodać # miejsca?}}",
+      "shrinkTitle": "{count, plural, one {Usunąć # miejsce?} few {Usunąć # miejsca?} many {Usunąć # miejsc?} other {Usunąć # miejsca?}}",
+      "growBody": "Twój plan będzie kosztował {price} miesięcznie za maksymalnie {seats} osób.",
+      "growToday": "Dzisiaj zapłacisz {amount} za pozostałą część miesiąca.",
+      "growPaid": "Ten miesiąc jest już opłacony.",
+      "shrinkBody": "Od teraz biuro mieści do {seats} osób. Od {date} plan kosztuje {price} miesięcznie. Opłata za bieżący miesiąc nie podlega zwrotowi.",
+      "addSeats": "Dodaj miejsca",
+      "removeSeats": "Usuń miejsca",
+      "notNow": "Nie teraz"
     }
   },
   "planBar": {
@@ -902,7 +933,11 @@
     "graceMember": "Okres próbny Pro tego biura się skończył. Poproś admina o aktualizację płatności do {date}.",
     "fullMember": "Free mieści naraz {free} osoby na piętrze. Poproś admina o aktualizację płatności.",
     "hide": "Ukryj na dziś",
-    "billing": "Zaktualizuj płatności"
+    "billing": "Zaktualizuj płatności",
+    "labelWaiting": "Oczekujący",
+    "waitingOne": "{name} czeka na miejsce w {office}",
+    "waitingMany": "{name} i {count, plural, one {# osoba} few {# osoby} many {# osób} other {# osoby}} czekają na miejsce",
+    "letIn": "Wpuść"
   },
   "invite": {
     "title": "Zaproś ludzi do {office}",
@@ -914,7 +949,7 @@
     "share": "Udostępnij",
     "message": "Chodź pracować ze mną w {office} na TinyFloor, naszym biurze w przeglądarce. Podejdź do kogoś, żeby porozmawiać: {url}",
     "emailSubject": "Dołącz do mnie w {office} na TinyFloor",
-    "linkNote": "Każdy z linkiem może dołączyć, dopóki jest miejsce.",
+    "linkNote": "Każdy, kto ma link, może dołączyć. Gdy biuro jest pełne, czeka na miejsce.",
     "resetAsk": "Stary link przestanie działać.",
     "reset": "Zresetuj link",
     "resetConfirm": "Zresetuj",
@@ -923,13 +958,16 @@
     "messageNote": "Krótka wiadomość z linkiem do czatu zespołu",
     "emailNote": "Otwiera pocztę, gotową do wysłania",
     "shareNote": "Wyślij z dowolnej aplikacji na tym urządzeniu",
-    "full": "Nikt nowy nie może dołączyć: plan biura {office} mieści {seats} osoby.",
-    "fullMember": "Poproś administratora o przejście na Pro, żeby zrobić miejsce.",
     "keepPro": "Zachowaj Pro",
     "ways": {
       "message": "Wiadomość",
       "email": "E-mail"
-    }
+    },
+    "seats": "{used} z {seats} miejsc",
+    "fullWait": "Każdy, kto teraz dołączy, czeka na miejsce i wchodzi, gdy tylko pojawi się wolne.",
+    "waitingCount": "{count, plural, one {# oczekująca} few {# oczekujące} many {# oczekujących} other {# oczekujących}}",
+    "addSeats": "{count, plural, one {Dodaj # miejsce} few {Dodaj # miejsca} many {Dodaj # miejsc} other {Dodaj # miejsca}} · {price} miesięcznie",
+    "moreSeats": "Więcej miejsc"
   },
   "desk": {
     "claimConfirm": "Przenieś się",
@@ -1077,9 +1115,9 @@
     "members": "{count, plural, one {# członek} few {# członków} many {# członków} other {# członka}}",
     "ask": "Poproś o dostęp",
     "join": "Dołącz",
+    "waitForSeat": "Poczekaj na miejsce",
     "waiting": "Czekasz, aż {owner} cię wpuści",
     "cancel": "Anuluj",
-    "full": "Pełne",
     "makeOwn": "Utwórz jednak nowe biuro",
     "failed": "Nie udało się. Spróbuj ponownie."
   },

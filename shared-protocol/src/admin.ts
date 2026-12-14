@@ -9,6 +9,12 @@ export interface RealtimeAdminApi {
   officePresence(officeIds: string[]): Promise<Record<string, PresentPerson[]>>;
   /** The office was deleted: everyone leaves, and its floor (the whiteboard) and its chat are deleted. */
   forgetOffice(officeId: string): Promise<void>;
+  /**
+   * The office's list of people waiting for a seat changed. With `joined`,
+   * someone new is on it: the admins hear so in the office, and as a push
+   * on devices where it isn't open.
+   */
+  seatWaitChanged(officeId: string, joined?: { id: string; name: string }): Promise<void>;
   /** Someone's membership ended: they leave the floor and the office's chat. */
   removeMember(officeId: string, userId: string): Promise<void>;
   /** Who is in the public lobby, across its copies: a few faces and the total. */

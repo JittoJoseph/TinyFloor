@@ -175,7 +175,7 @@
           },
           {
             "q": "O TinyFloor serve para eventos virtuais?",
-            "a": "O TinyFloor é feito para equipes pequenas que trabalham juntas todo dia, até 15 pessoas por escritório, mais do que para grandes eventos."
+            "a": "O TinyFloor é feito para equipes que trabalham juntas todos os dias, até 30 pessoas em um escritório, mais do que para grandes eventos."
           },
           {
             "q": "O que o SpatialChat tem que o TinyFloor não tem?",
@@ -257,7 +257,7 @@
           },
           {
             "q": "Quantas pessoas podem entrar?",
-            "a": "Até 3 pessoas no Free e uma equipe pequena de até 15 no Pro. Você pode criar quantos escritórios precisar."
+            "a": "Até 3 pessoas no Free. O Pro custa US$ 29 por mês para até 15, e US$ 10 a mais para cada 5 depois disso, até 30 em um escritório. Você pode criar quantos escritórios precisar."
           },
           {
             "q": "O TinyFloor é grátis?",
@@ -284,7 +284,7 @@
           },
           {
             "q": "Quantas pessoas podem usar um escritório?",
-            "a": "Até 3 pessoas no Free e uma equipe pequena de até 15 no Pro. Uma empresa maior pode criar um escritório para cada equipe."
+            "a": "Até 3 pessoas no Free. O Pro custa US$ 29 por mês para até 15, e US$ 10 a mais para cada 5 depois disso, até 30 em um escritório. Uma empresa maior pode criar um escritório para cada equipe."
           },
           {
             "q": "Substitui as chamadas de vídeo?",
@@ -453,7 +453,7 @@
           },
           {
             "q": "Quantas pessoas cabem num escritório do TinyFloor?",
-            "a": "Até 3 pessoas no plano grátis e uma equipe pequena de até 15 no Pro. Você pode criar quantos escritórios precisar."
+            "a": "Até 3 pessoas no Free. O Pro custa US$ 29 por mês para até 15, e US$ 10 a mais para cada 5 depois disso, até 30 em um escritório. Você pode criar quantos escritórios precisar."
           }
         ]
       },
@@ -714,7 +714,7 @@
           },
           {
             "q": "Qual o tamanho máximo de uma equipe de engenharia?",
-            "a": "O Pro é feito para uma equipe pequena, até 15 pessoas em um escritório. Organizações maiores dão a cada equipe um escritório próprio."
+            "a": "O Pro cobre até 15 pessoas em um escritório por US$ 29 por mês, e US$ 10 a mais para cada 5 depois disso, até 30. Organizações maiores dão a cada equipe seu próprio escritório."
           },
           {
             "q": "Podemos continuar com o Slack?",
@@ -768,7 +768,7 @@
           },
           {
             "q": "O que acontece quando um escritório fica pequeno para nós?",
-            "a": "Um escritório é feito para uma equipe pequena, até 15 pessoas. Conforme crescerem, deem a cada equipe um escritório próprio."
+            "a": "O Pro cobre até 15 pessoas por US$ 29 por mês. Conforme você cresce, adicione 5 vagas de cada vez por US$ 10 por mês cada, até 30, ou dê a cada equipe seu próprio escritório."
           },
           {
             "q": "Precisamos de alguma configuração de TI?",
@@ -791,7 +791,7 @@
           },
           {
             "q": "Quantas pessoas podemos ter?",
-            "a": "Toda a sua equipe, até 15 pessoas no Pro, por um preço mensal para o escritório inteiro."
+            "a": "Sua equipe inteira, por um preço mensal para o escritório: US$ 29 para até 15 pessoas, e US$ 10 a mais para cada 5 depois disso."
           },
           {
             "q": "Freelancers podem entrar?",
@@ -1012,7 +1012,7 @@
           },
           {
             "q": "Quanto custa?",
-            "a": "Grátis para até 3 pessoas. O Pro custa US$ 29 por mês para toda a equipe, até 15 pessoas, não importa em quais dias estejam no escritório."
+            "a": "Grátis para até 3 pessoas. O Pro custa US$ 29 por mês para a equipe inteira de até 15, e US$ 10 a mais para cada 5 depois disso, independentemente dos dias em que estiverem no escritório."
           }
         ]
       },
@@ -1234,7 +1234,8 @@
         "often": "Reuniões sempre que o time precisar",
         "history": "Todo o histórico do chat",
         "help": "Ajuda prioritária de quem constrói o produto",
-        "included": "O que vem incluído"
+        "included": "O que vem incluído",
+        "more": "{price} para cada 5 pessoas a mais"
       },
       "grow": "Mude para o Pro quando o time crescer, de dentro do seu escritório."
     },
@@ -1276,14 +1277,15 @@
     },
     "price": {
       "title": "Um preço só para o escritório inteiro.",
-      "body": "Um preço mensal para toda a equipe, não importa quantos vocês sejam. Todo escritório novo começa com 14 dias de Pro, e até 3 pessoas podem continuar no Free.",
+      "body": "Um preço mensal para a equipe inteira, não por pessoa. Todo escritório novo começa com 14 dias de Pro, e até 3 pessoas podem permanecer no Free.",
       "team": "Sua equipe",
       "people": "{count} pessoas",
       "ours": "TinyFloor Pro",
       "theirs": "Ferramentas com preço por pessoa, de {low} a {high} cada",
       "month": "por mês",
       "freeNote": "Grátis para até 3 pessoas",
-      "more": "Ver planos e preços"
+      "more": "Ver planos e preços",
+      "stepNote": "Até 15 pessoas, depois US$ 10 para cada 5 a mais"
     },
     "statement": {
       "room": "Sala de reuniões"
@@ -1401,8 +1403,8 @@
         "body": "Os preços estão em dólares americanos. O Creem, nosso revendedor, adiciona impostos sobre vendas ou IVA no pagamento."
       },
       "size": {
-        "title": "Um escritório por equipe",
-        "body": "Um escritório é para uma equipe que trabalha junta todo dia, até 15 pessoas. Uma empresa maior dá a cada equipe um escritório próprio."
+        "title": "Equipes maiores",
+        "body": "O Pro cobre até 15 pessoas. Cada 5 pessoas a mais adicionam US$ 10 por mês, até 30 em um escritório, e um administrador as adiciona pelo plano do escritório."
       }
     }
   },
@@ -1410,11 +1412,15 @@
     "items": [
       {
         "q": "Quanto custa o TinyFloor?",
-        "a": "É grátis para um escritório de até 3 pessoas, com tudo incluído. O Pro custa US$ 29 por mês para a equipe toda, com cobrança mensal."
+        "a": "É grátis para um escritório de até 3 pessoas, com tudo incluído. O Pro custa US$ 29 por mês para a equipe inteira de até 15 pessoas, cobrado mensalmente."
       },
       {
         "q": "Vocês cobram por pessoa?",
         "a": "Não. Um preço só cobre o escritório inteiro, e as chamadas entre duas pessoas nunca são contadas."
+      },
+      {
+        "q": "E se nossa equipe for maior que 15?",
+        "a": "Adicione vagas em blocos de 5, por US$ 10 por mês cada, até 30 pessoas em um escritório. Um administrador as adiciona pelo plano do escritório e paga apenas pelo restante daquele mês. Um tamanho menor custa menos a partir da próxima renovação."
       },
       {
         "q": "O que acontece quando o teste termina?",

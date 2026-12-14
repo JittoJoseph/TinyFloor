@@ -9,7 +9,7 @@ import { useRouter } from "@/lib/i18n/navigation";
 import { useAuth } from "@/contexts/AuthContext";
 import { api, ApiError } from "web-shared/lib/api";
 import { leftPath, lobbyPath, officeChatPath, openSettings, shareUrl } from "@/lib/links";
-import { useInvite } from "./Invite";
+import { MoreSeats, useInvite } from "./Invite";
 import { shareLink } from "@/lib/share";
 import { useFloor, useFloorStatus, useMyNote } from "@/lib/floor";
 import { Button } from "@/components/motion/button/base";
@@ -27,6 +27,7 @@ import { useOpenPlans } from "@/components/billing/openPlans";
 import { dollars, usePlans } from "web-shared/lib/billing";
 import { PLAN_NAMES, paidPlan } from "@/components/billing/PlanCards";
 import { AvatarOf } from "@/components/character/Avatar";
+import { askToNotify, useNotifyPermission } from "@/lib/notify";
 
 /** Past this many people, the list gets a search box. */
 const SEARCH_FROM = 8;
@@ -61,6 +62,7 @@ function OfficePeople() {
   const [query, setQuery] = useState("");
   const [onlyHere, setOnlyHere] = useState(false);
   const invite = useInvite();
+  const sizes = usePlans()?.sizes ?? [];
 
   // The shell read the office when it opened; coming back to People later reads it again.
   useEffect(() => {
@@ -95,8 +97,11 @@ function OfficePeople() {
         Number(b.id === user?.id) - Number(a.id === user?.id) || rank(a.id) - rank(b.id) || a.displayName.localeCompare(b.displayName),
     );
 
+  const waiting = admin ? (data.waiting ?? []) : [];
+  // A paying office with a bigger size: seats are added right beside who's waiting for them.
+  const paid = admin && office.plan !== "free" && !office.trialEndsAt;
   // On the trial too, so a new office sees the room it has for the whole team.
-  const seatsShown = office.plan === "free" || !!office.trialEndsAt || used >= office.seats - 2;
+  const seatsShown = office.plan === "free" || !!office.trialEndsAt || used >= office.seats - 2 || waiting.length > 0;
 
   return (
     <div className="absolute inset-0 z-[60] overflow-y-auto bg-card">
@@ -119,6 +124,7 @@ function OfficePeople() {
               seats={office.seats}
               full={full}
               upgrade={admin && office.plan === "free"}
+              grow={paid && !waiting.length && office.seats < (sizes[sizes.length - 1]?.seats ?? 0)}
             />
           </div>
         )}
@@ -165,6 +171,42 @@ function OfficePeople() {
                 </li>
               ))}
             </ul>
+          </section>
+        )}
+
+        {/* Came while it was full: they come in by themselves, oldest first, once there are seats. */}
+        {waiting.length > 0 && (
+          <section className="mt-10">
+            <h2 className="flex items-baseline gap-2 text-[15px] font-semibold text-foreground">
+              {t("waiting")}
+              <span className="text-[13px] font-normal tabular-nums text-muted-foreground">{waiting.length}</span>
+            </h2>
+            <p className="mb-3 mt-1 text-[13px] text-muted-foreground">{t("waitingNote")}</p>
+            <ul className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-background">
+              {waiting.map((one) => (
+                <li key={one.id} className="flex items-center gap-3 px-4 py-3">
+                  <AvatarOf id={one.id} size={36} />
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-[14px] font-medium text-foreground">{one.displayName}</p>
+                    <p data-ph-mask className="truncate text-[12.5px] text-muted-foreground">
+                      {one.email}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      track("seat_wait_removed");
+                      void run(() => api.removeWaiting(office.id, one.id).then());
+                    }}
+                    className="inline-flex h-9 shrink-0 cursor-pointer items-center rounded-full px-3.5 text-[13px] font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                  >
+                    {t("removeWaiting")}
+                  </button>
+                </li>
+              ))}
+            </ul>
+            {paid && <MoreSeats officeId={office.id} seats={office.seats} onAdded={() => refresh()} fallback={null} />}
+            <NotifyWaiting />
           </section>
         )}
 
@@ -293,17 +335,46 @@ function OfficePeople() {
  * free office sees Pro under it where plans are sold: one quiet row while
  * there's room, the way to more once it's full.
  */
+/**
+ * Someone waiting is only heard about while the office is open, unless this
+ * browser may show notifications: then they come as a push too. Offered here,
+ * where it matters, once; never asked for unprompted.
+ */
+function NotifyWaiting() {
+  const t = useTranslations("office.people");
+  const permission = useNotifyPermission();
+  if (permission !== "default") return null;
+  return (
+    <div className="mt-3 flex items-center gap-3 text-[13px] text-muted-foreground">
+      <span className="min-w-0 flex-1">{t("notifyWaiting")}</span>
+      <button
+        type="button"
+        onClick={() => {
+          track("seat_wait_notify_asked");
+          void askToNotify();
+        }}
+        className="inline-flex h-8 shrink-0 cursor-pointer items-center rounded-full border border-border px-3.5 text-[12.5px] font-medium text-foreground transition-colors hover:bg-muted"
+      >
+        {t("notifyOn")}
+      </button>
+    </div>
+  );
+}
+
 function Seats({
   used,
   seats,
   full,
   upgrade,
+  grow,
 }: {
   used: number;
   seats: number;
   full: boolean;
   /** An admin of a free office: Pro is the way to more room. */
   upgrade: boolean;
+  /** An admin of a paying office with a bigger size to move to, on the plan page. */
+  grow?: boolean;
 }) {
   const t = useTranslations("office.people");
   const tb = useTranslations("billing");
@@ -333,7 +404,7 @@ function Seats({
           <div className="h-full rounded-full bg-foreground" style={{ width: `${Math.min(100, (used / seats) * 100)}%` }} />
         </div>
       )}
-      {full && upgrade && open && (
+      {full && (upgrade || grow) && open && (
         // The plans, right here: the one with room for everyone already marked.
         <button
           type="button"

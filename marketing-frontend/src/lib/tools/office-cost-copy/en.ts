@@ -125,7 +125,7 @@ const en: OfficeCostsContent = {
   ],
   fit: {
     title: "One price for the whole team",
-    body: "TinyFloor is a browser office for remote teams: walk up to someone to talk, a meeting room, chat and screen sharing. It's free for up to 3 people and $29 a month for the whole team after that, however many of you there are. It has no recordings or AI notes, so if you need those, Gather or SoWork Premium will suit you better.",
+    body: "TinyFloor is a browser office for remote teams: walk up to someone to talk, a meeting room, chat and screen sharing. It's free for up to 3 people, then $29 a month for the whole team of up to 15, and $10 more for every 5 people past that. It has no recordings or AI notes, so if you need those, Gather or SoWork Premium will suit you better.",
     cta: "Try the demo office",
   },
   faqTitle: "Common <em>questions.</em>",

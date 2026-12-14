@@ -175,7 +175,7 @@
           },
           {
             "q": "Egner TinyFloor sig til virtuelle events?",
-            "a": "TinyFloor er lavet til små teams, der arbejder sammen hver dag, op til 15 personer per kontor, mere end til store events."
+            "a": "TinyFloor er lavet til teams, der arbejder sammen hver dag, op til 30 personer i et kontor, snarere end til store events."
           },
           {
             "q": "Hvad har SpatialChat, som TinyFloor ikke har?",
@@ -257,7 +257,7 @@
           },
           {
             "q": "Hvor mange kan deltage?",
-            "a": "Op til 3 personer på Free og et lille team på op til 15 på Pro. Du kan lave så mange kontorer, du har brug for."
+            "a": "Op til 3 personer på Free. Pro koster 29 $ om måneden for op til 15, og 10 $ ekstra for hver 5 derefter, op til 30 i ét kontor. Du kan oprette så mange kontorer, som du har brug for."
           },
           {
             "q": "Er TinyFloor gratis?",
@@ -284,7 +284,7 @@
           },
           {
             "q": "Hvor mange kan bruge ét kontor?",
-            "a": "Op til 3 personer på Free og et lille team på op til 15 på Pro. En større virksomhed kan lave et kontor til hvert team."
+            "a": "Op til 3 personer på Free. Pro koster 29 $ om måneden for op til 15, og 10 $ ekstra for hver 5 derefter, op til 30 i ét kontor. En større virksomhed kan oprette et kontor til hvert team."
           },
           {
             "q": "Erstatter det videoopkald?",
@@ -453,7 +453,7 @@
           },
           {
             "q": "Hvor mange kan være i et TinyFloor-kontor?",
-            "a": "Op til 3 personer på gratisplanen og et lille team på op til 15 på Pro. Du kan oprette så mange kontorer, du har brug for."
+            "a": "Op til 3 personer på Free. Pro koster 29 $ om måneden for op til 15, og 10 $ ekstra for hver 5 derefter, op til 30 i ét kontor. Du kan oprette så mange kontorer, som du har brug for."
           }
         ]
       },
@@ -714,7 +714,7 @@
           },
           {
             "q": "Hvor stort kan et udviklingsteam være?",
-            "a": "Pro er lavet til et lille team, op til 15 personer i ét kontor. Større organisationer giver hvert team sit eget kontor."
+            "a": "Pro dækker op til 15 personer i ét kontor for 29 $ om måneden, og 10 $ ekstra for hver 5 derefter, op til 30. Større organisationer giver hvert team sit eget kontor."
           },
           {
             "q": "Kan vi beholde Slack?",
@@ -768,7 +768,7 @@
           },
           {
             "q": "Hvad sker der, når vi vokser ud af ét kontor?",
-            "a": "Et kontor er lavet til et lille team, op til 15 personer. Når I vokser, så giv hvert team sit eget kontor."
+            "a": "Pro dækker op til 15 personer for 29 $ om måneden. Når I vokser, kan I tilføje 5 pladser ad gangen for 10 $ om måneden hver, op til 30, eller give hvert team sit eget kontor."
           },
           {
             "q": "Har vi brug for noget IT-opsætning?",
@@ -791,7 +791,7 @@
           },
           {
             "q": "Hvor mange kan vi være?",
-            "a": "Hele dit team, op til 15 personer på Pro, til én månedspris for hele kontoret."
+            "a": "Hele dit team til én månedlig pris for kontoret: 29 $ for op til 15 personer, og 10 $ ekstra for hver 5 derefter."
           },
           {
             "q": "Kan freelancere være med?",
@@ -1012,7 +1012,7 @@
           },
           {
             "q": "Hvad koster det?",
-            "a": "Gratis for op til 3 personer. Pro koster $29 om måneden for hele teamet, op til 15 personer, uanset hvilke dage de er på kontoret."
+            "a": "Gratis for op til 3 personer. Pro koster 29 $ om måneden for hele teamet på op til 15, og 10 $ ekstra for hver 5 derefter, uanset hvilke dage de er på kontoret."
           }
         ]
       },
@@ -1234,7 +1234,8 @@
         "often": "Møder så tit, som teamet har brug for",
         "history": "Hele jeres chathistorik",
         "help": "Prioriteret hjælp fra dem, der bygger det",
-        "included": "Det får du"
+        "included": "Det får du",
+        "more": "{price} for hver 5 ekstra"
       },
       "grow": "Skift til Pro, når teamet vokser, direkte fra dit kontor."
     },
@@ -1276,14 +1277,15 @@
     },
     "price": {
       "title": "Én pris for hele kontoret.",
-      "body": "Én månedlig pris for hele teamet, uanset hvor mange I er. Hvert nyt kontor starter med 14 dages Pro, og op til 3 personer kan blive på Free.",
+      "body": "Én månedlig pris for hele teamet, ikke pr. person. Hvert nyt kontor starter med 14 dages Pro, og op til 3 personer kan forblive på Free.",
       "team": "Dit team",
       "people": "{count} personer",
       "ours": "TinyFloor Pro",
       "theirs": "Værktøjer prissat pr. person, til {low} til {high} hver",
       "month": "om måneden",
       "freeNote": "Gratis for op til 3 personer",
-      "more": "Se planer og priser"
+      "more": "Se planer og priser",
+      "stepNote": "Op til 15 personer, derefter 10 $ for hver 5 ekstra"
     },
     "statement": {
       "room": "Mødelokale"
@@ -1401,8 +1403,8 @@
         "body": "Priserne er i amerikanske dollar. Creem, vores forhandler, lægger eventuel moms eller salgsskat til, når du betaler."
       },
       "size": {
-        "title": "Ét kontor pr. team",
-        "body": "Et kontor er til et team, der arbejder sammen hver dag, op til 15 personer. En større virksomhed giver hvert team sit eget kontor."
+        "title": "Større teams",
+        "body": "Pro dækker op til 15 personer. Hver 5 ekstra koster 10 $ om måneden, op til 30 i ét kontor, og en administrator tilføjer dem fra kontorets abonnement."
       }
     }
   },
@@ -1410,11 +1412,15 @@
     "items": [
       {
         "q": "Hvad koster TinyFloor?",
-        "a": "Det er gratis for et kontor med op til 3 personer, med alt inkluderet. Pro koster 29 $ om måneden for hele teamet, med månedlig betaling."
+        "a": "Det er gratis for et kontor med op til 3 personer, med alt inkluderet. Pro koster 29 $ om måneden for hele teamet på op til 15, faktureret månedligt."
       },
       {
         "q": "Tager I betaling per person?",
         "a": "Nej. Én pris dækker hele kontoret, og samtaler mellem to personer tælles aldrig."
+      },
+      {
+        "q": "Hvad hvis vores team er større end 15?",
+        "a": "Tilføj pladser i blokke af 5 for 10 $ om måneden hver, op til 30 personer i et kontor. En administrator tilføjer dem fra kontorets abonnement og betaler kun for resten af den måned. En mindre størrelse koster mindre fra næste fornyelse."
       },
       {
         "q": "Hvad sker der, når prøveperioden slutter?",

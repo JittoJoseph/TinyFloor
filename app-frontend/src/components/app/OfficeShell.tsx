@@ -9,7 +9,7 @@ import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Link, useRouter } from "@/lib/i18n/navigation";
 import { useAuth } from "@/contexts/AuthContext";
-import { api, ApiError, type Office, type OfficeOverview } from "web-shared/lib/api";
+import { api, ApiError, type Office, type OfficeOverview, type SeatWait } from "web-shared/lib/api";
 import { homePath, leftPath, officeChatPath, officeMeetingsPath, officeCalendarPath, officePath, officePeoplePath, officeSettingsPath } from "@/lib/links";
 import { chat } from "@/lib/ChatSocket";
 import { useChat } from "@/lib/useChat";
@@ -30,6 +30,8 @@ import { FloorNudges } from "./FloorNudges";
 import { FloorTyping } from "@/components/room/FloorTyping";
 import { DesktopAlerts } from "./DesktopAlerts";
 import { WelcomeNote } from "./WelcomeNote";
+import { WaitingRoom } from "./WaitingRoom";
+import { onSeatWait } from "@/lib/seatWait";
 import { dmMembers } from "shared-protocol/chat";
 import { conversationToOpen } from "@/lib/chatMemory";
 import { useWide } from "@/lib/hooks/use-wide";
@@ -89,6 +91,8 @@ function Office({ officeId, children }: { officeId: string; children: React.Reac
   // The office and everyone in it, read once here for every screen in the shell.
   const [read, setRead] = useState<{ overview: OfficeOverview; at: number } | null>(null);
   const [gone, setGone] = useState(false);
+  // Not a member yet: waiting for a seat here (WaitingRoom).
+  const [waitingFor, setWaitingFor] = useState<SeatWait | null>(null);
   // Inviting from the floor shares the office's one link.
   const { unread } = useChat();
   // The ticket with the TinyFloor team lives in Chat, so what's new in it counts there too.
@@ -116,9 +120,19 @@ function Office({ officeId, children }: { officeId: string; children: React.Reac
   const arriving = useRef<Promise<void> | null>(null);
   const arrive = useCallback(
     () =>
-      (arriving.current ??= load().catch((error) => {
+      (arriving.current ??= load().catch(async (error) => {
         arriving.current = null;
         if (!(error instanceof ApiError && error.status === 404)) return;
+        // Not in it, but waiting for a seat: the waiting room, until one comes free.
+        const wait = await api.seatWait(officeId).catch(() => null);
+        if (wait?.waiting) {
+          setWaitingFor(wait.waiting);
+          return;
+        }
+        if (wait?.joined) {
+          await load().catch(() => setGone(true));
+          return;
+        }
         // Gone to straight (the one you were last in, say) and it isn't yours any more: the front door reads which are.
         if (ahead) {
           forgetOffice(officeId);
@@ -140,6 +154,16 @@ function Office({ officeId, children }: { officeId: string; children: React.Reac
     await load();
   }, [load]);
 
+  // A seat came free while waiting: in, onto the floor.
+  const walkIn = useCallback(() => {
+    setWaitingFor(null);
+    void arrive();
+  }, [arrive]);
+
+  // Someone waiting for a seat, or the list changing: People is read again, for the admins who see it.
+  const admin = office?.role === "admin";
+  useEffect(() => (admin ? onSeatWait(() => void refresh().catch(() => {})) : undefined), [admin, refresh]);
+
   useEffect(() => {
     if (isLoading) return;
     if (!user || user.guest) {
@@ -157,7 +181,9 @@ function Office({ officeId, children }: { officeId: string; children: React.Reac
   // pinned work tab does: worth a glance from another window, no more (docs/product.md).
   // Moving to Chat or Settings has Next put its own <title> back in the head,
   // ahead of this one, so the head is watched and the office's name re-applied.
-  const waiting = unread + helpUnread;
+  // For an admin, people waiting for a seat count too: someone is outside.
+  const seatWaits = office?.role === "admin" ? (read?.overview.waiting?.length ?? 0) : 0;
+  const waiting = unread + helpUnread + seatWaits;
   useEffect(() => {
     if (!office?.name) return;
     const title = `${waiting ? `(${waiting}) ` : ""}${office.name} · TinyFloor`;
@@ -229,6 +255,8 @@ function Office({ officeId, children }: { officeId: string; children: React.Reac
   // A new account says who it is at its first door, before its office opens.
   if (!isLoading && user && user.introduced === false) return <Introduce />;
 
+  if (waitingFor) return <WaitingRoom wait={waitingFor} onIn={walkIn} />;
+
   if (!read || !office || !user) return <Entering />;
 
   const floor = officePath(office.id);
@@ -298,8 +326,11 @@ function Office({ officeId, children }: { officeId: string; children: React.Reac
                 label: ts("people"),
                 icon: RailIcons.people,
                 active: onPeople,
-                // Colleagues asking to join, for whoever can let them in.
-                badge: office.role === "admin" ? read.overview.requests?.length || undefined : undefined,
+                // Colleagues asking to join, and anyone waiting for a seat, for whoever can let them in.
+                badge:
+                  office.role === "admin"
+                    ? (read.overview.requests?.length ?? 0) + (read.overview.waiting?.length ?? 0) || undefined
+                    : undefined,
               },
               // Apps you added, after the places every office has; one you're on shows while you're there.
               ...(calendarAvailable && (apps.includes("calendar") || onCalendar)
@@ -321,7 +352,11 @@ function Office({ officeId, children }: { officeId: string; children: React.Reac
                 />
                 {!onChat && <FloorNudges chatPath={(channel) => officeChatPath(office.id, channel)} />}
                 <FloorTyping chatPath={(channel) => officeChatPath(office.id, channel)} />
-                <DesktopAlerts chatPath={(channel) => officeChatPath(office.id, channel)} waiting={waiting} />
+                <DesktopAlerts
+                  chatPath={(channel) => officeChatPath(office.id, channel)}
+                  waiting={waiting}
+                  seatWaits={office.role === "admin" ? { people, office: office.name } : null}
+                />
                 <WelcomeNote />
               </>
             }

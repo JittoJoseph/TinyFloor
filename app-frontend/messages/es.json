@@ -581,13 +581,14 @@
       "invalid": "Puede que lo hayan restablecido o que la oficina ya no exista. Pide un enlace nuevo.",
       "home": "Ir al inicio",
       "join": "Unirse a {office}",
+      "waitForSeat": "Esperar una plaza",
+      "fullWait": "Todas las plazas de {office} están ocupadas ahora mismo. Únete de todos modos y esperarás a que haya una plaza: entrarás en cuanto quede una libre.",
       "joiningAs": "Te unes como {email}.",
       "createAccount": "Crear una cuenta",
       "signIn": "Ya tengo cuenta",
       "change": "¿No eres tú?",
       "useEmail": "Usar el correo electrónico",
       "joining": "Uniéndote",
-      "fullBody": "Todas las plazas están ocupadas. Pide a quien envió el enlace que haga sitio.",
       "invited": "Te han invitado a unirte al equipo."
     },
     "errors": {
@@ -622,6 +623,9 @@
       "asking": "Piden unirse",
       "letIn": "Dejar entrar",
       "decline": "Rechazar",
+      "waiting": "Esperando una plaza",
+      "waitingNote": "Entran automáticamente, por orden de llegada, en cuanto queda una plaza libre.",
+      "removeWaiting": "Eliminar",
       "invite": "Invitar",
       "seats": "{used} de {seats} plazas",
       "seatsOver": "{used} miembros · {seats} plazas",
@@ -650,7 +654,17 @@
       "seatsOpen": "{count, plural, one {# plaza libre} other {# plazas libres}}",
       "proRoom": "Sitio para todo tu equipo, {price} al mes",
       "removeTitle": "¿Quitar a {name}?",
-      "removeSure": "{name} pierde la planta y el chat, y su plaza queda libre. Puedes volver a invitarle más adelante."
+      "removeSure": "{name} pierde la planta y el chat, y su plaza queda libre. Puedes volver a invitarle más adelante.",
+      "notifyWaiting": "Recibir una notificación cuando alguien empiece a esperar, incluso con la oficina cerrada.",
+      "notifyOn": "Activar"
+    },
+    "waiting": {
+      "title": "Esperando una plaza",
+      "body": "Todas las plazas de {office} están ocupadas. Los administradores pueden ver que estás esperando y entrarás en cuanto quede una plaza libre.",
+      "next": "Eres el siguiente en la lista",
+      "ahead": "{count, plural, one {# persona está} other {# personas están}} delante de ti",
+      "email": "Puedes cerrar esta página. Te enviaremos un correo electrónico cuando entres.",
+      "leave": "Salir de la lista de espera"
     },
     "office": "Oficina",
     "goneTitle": "No puedes abrir esta oficina",
@@ -800,7 +814,10 @@
     "errors": {
       "hasSubscription": "Esta oficina ya tiene un plan. Cámbialo en su lugar.",
       "notPayer": "Solo la persona que paga este plan puede abrir su tarjeta y sus facturas.",
-      "failed": "No ha funcionado. Inténtalo de nuevo."
+      "failed": "No ha funcionado. Inténtalo de nuevo.",
+      "chargeFailed": "No se pudo realizar el cargo en la tarjeta registrada, así que no se ha cambiado nada. Actualiza la tarjeta e inténtalo de nuevo.",
+      "pastDue": "El último pago no se ha procesado. Actualiza la tarjeta antes de añadir plazas.",
+      "tooSmall": "Todo el mundo en la oficina necesita una plaza. Elige un tamaño mayor."
     },
     "cancelWhen": "El plan sigue hasta el {date}. Después, la oficina pasa a Gratis.",
     "cancelAnyway": "Cancelar de todos modos",
@@ -814,7 +831,8 @@
       "support": "Ayuda prioritaria de nuestro equipo",
       "assurance": "Cancela cuando quieras. Reembolso completo en 14 días.",
       "meetings": "Reuniones tan a menudo como tu equipo necesite",
-      "history": "Todo el historial del chat"
+      "history": "Todo el historial del chat",
+      "sizes": "Hasta {seats} personas. {price} al mes por cada 5 plazas adicionales."
     },
     "page": {
       "notice": {
@@ -872,7 +890,7 @@
       "status": "Estado",
       "addBilling": "Añadir pago",
       "keepTitle": "Mantén Pro después de la prueba",
-      "keepBody": "{price} al mes para toda la oficina. Cancela cuando quieras.",
+      "keepBody": "{price} al mes para hasta {seats} personas. Puedes cancelar cuando quieras.",
       "askTrial": "Un admin puede mantener Pro después de la prueba",
       "askTrialBody": "Si no, al terminar la oficina pasa a Free, con espacio para {free} a la vez.",
       "askBilling": "Pide a un admin que añada la facturación",
@@ -888,7 +906,20 @@
       "paidByBody": "Solo esa persona puede cambiar la tarjeta o descargar las facturas.",
       "paidByGone": "Lo paga una cuenta que ya no está en la oficina",
       "paidByGoneBody": "Escríbenos y pasaremos la facturación a tu nombre.",
-      "messageName": "Escribir a {name}"
+      "messageName": "Escribir a {name}",
+      "sizeLine": "Hasta {seats} personas · {price} al mes",
+      "size": "Tamaño del equipo",
+      "tooSmall": "{members} personas son miembros",
+      "sizeNote": "Añadir plazas supone un cargo en la tarjeta registrada por el resto del mes. Un tamaño menor cuesta menos a partir de la próxima renovación.",
+      "growTitle": "{count, plural, one {¿Añadir # plaza?} other {¿Añadir # plazas?}}",
+      "shrinkTitle": "{count, plural, one {¿Eliminar # plaza?} other {¿Eliminar # plazas?}}",
+      "growBody": "Tu plan pasa a costar {price} al mes para hasta {seats} personas.",
+      "growToday": "Hoy pagas {amount} por el resto del mes.",
+      "growPaid": "Este mes ya está pagado.",
+      "shrinkBody": "La oficina admite hasta {seats} personas a partir de ahora. Desde el {date}, el plan cuesta {price} al mes. Este mes no se reembolsa.",
+      "addSeats": "Añadir plazas",
+      "removeSeats": "Eliminar plazas",
+      "notNow": "Ahora no"
     }
   },
   "planBar": {
@@ -902,7 +933,11 @@
     "graceMember": "La prueba de Pro de esta oficina ha terminado. Pide a un admin que actualice la facturación antes del {date}.",
     "fullMember": "Free admite {free} personas a la vez en la planta. Pide a un admin que actualice la facturación.",
     "hide": "Ocultar por hoy",
-    "billing": "Actualizar facturación"
+    "billing": "Actualizar facturación",
+    "labelWaiting": "Esperando",
+    "waitingOne": "{name} está esperando una plaza en {office}",
+    "waitingMany": "{name} y {count, plural, one {# otra persona} other {# otras personas}} están esperando una plaza",
+    "letIn": "Dejar entrar"
   },
   "invite": {
     "title": "Invitar a {office}",
@@ -914,7 +949,7 @@
     "share": "Compartir",
     "message": "Ven a trabajar conmigo en {office} en TinyFloor, nuestra oficina en el navegador. Acércate a quien sea para hablar: {url}",
     "emailSubject": "Únete a mí en {office} en TinyFloor",
-    "linkNote": "Cualquiera con el enlace puede unirse mientras haya sitio.",
+    "linkNote": "Cualquiera con el enlace puede unirse. Cuando la oficina esté llena, esperarán a que haya una plaza.",
     "resetAsk": "El enlace anterior dejará de funcionar.",
     "reset": "Restablecer enlace",
     "resetConfirm": "Restablecer",
@@ -923,13 +958,16 @@
     "messageNote": "Una nota breve con el enlace, para el chat del equipo",
     "emailNote": "Abre tu correo, listo para enviar",
     "shareNote": "Envíalo desde cualquier app de este dispositivo",
-    "full": "Nadie nuevo puede unirse: el plan de {office} admite {seats} personas.",
-    "fullMember": "Pide a un administrador que active Pro para hacer sitio.",
     "keepPro": "Mantener Pro",
     "ways": {
       "message": "Mensaje",
       "email": "Correo"
-    }
+    },
+    "seats": "{used} de {seats} plazas",
+    "fullWait": "Cualquiera que se una ahora esperará a que haya una plaza y entrará cuando haya espacio.",
+    "waitingCount": "{count, plural, one {# en espera} other {# en espera}}",
+    "addSeats": "{count, plural, one {Añadir # plaza} other {Añadir # plazas}} · {price} al mes",
+    "moreSeats": "Conseguir más plazas"
   },
   "desk": {
     "claimConfirm": "Cambiarme aquí",
@@ -1077,9 +1115,9 @@
     "members": "{count, plural, one {# miembro} other {# miembros}}",
     "ask": "Pedir unirme",
     "join": "Unirme",
+    "waitForSeat": "Esperar una plaza",
     "waiting": "Esperando a que {owner} te deje entrar",
     "cancel": "Cancelar",
-    "full": "Llena",
     "makeOwn": "Crear una oficina nueva",
     "failed": "No funcionó. Inténtalo de nuevo."
   },

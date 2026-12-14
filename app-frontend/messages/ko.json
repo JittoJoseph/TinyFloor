@@ -581,13 +581,14 @@
       "invalid": "링크가 재설정되었거나 오피스가 닫혔을 수 있어요. 새 링크를 요청하세요.",
       "home": "홈으로",
       "join": "{office}에 참여",
+      "waitForSeat": "자리 대기",
+      "fullWait": "{office}의 자리가 모두 찼습니다. 참여하면 자리가 날 때까지 대기하게 되며, 자리가 나는 즉시 입장할 수 있습니다.",
       "joiningAs": "{email}(으)로 참여해요.",
       "createAccount": "계정 만들기",
       "signIn": "계정이 있어요",
       "change": "본인이 아닌가요?",
       "useEmail": "이메일로 계속하기",
       "joining": "참여하는 중",
-      "fullBody": "자리가 모두 찼어요. 링크를 보낸 사람에게 자리를 만들어 달라고 하세요.",
       "invited": "팀에 초대되었습니다."
     },
     "errors": {
@@ -622,6 +623,9 @@
       "asking": "참여 요청",
       "letIn": "들여보내기",
       "decline": "거절",
+      "waiting": "자리 대기 중",
+      "waitingNote": "자리가 나면 대기 순서가 빠른 순서대로 자동으로 입장합니다.",
+      "removeWaiting": "제거",
       "invite": "초대",
       "seats": "{seats}석 중 {used}석",
       "seatsOver": "멤버 {used}명 · {seats}석",
@@ -650,7 +654,17 @@
       "seatsOpen": "빈자리 {count}개",
       "proRoom": "팀 전체가 들어올 수 있어요. 월 {price}",
       "removeTitle": "{name} 님을 내보낼까요?",
-      "removeSure": "{name} 님은 층과 채팅에 들어갈 수 없게 되고, 자리가 비어요. 나중에 다시 초대할 수 있어요."
+      "removeSure": "{name} 님은 층과 채팅에 들어갈 수 없게 되고, 자리가 비어요. 나중에 다시 초대할 수 있어요.",
+      "notifyWaiting": "오피스가 닫혀 있어도 대기자가 발생하면 알림을 받습니다",
+      "notifyOn": "켜기"
+    },
+    "waiting": {
+      "title": "자리 대기 중",
+      "body": "{office}의 자리가 모두 찼습니다. 관리자가 대기 중인 사실을 확인할 수 있으며, 자리가 나는 즉시 입장할 수 있습니다.",
+      "next": "다음 입장 순서입니다",
+      "ahead": "앞에 {count, plural, other {# 명}}이 대기 중입니다",
+      "email": "이 페이지를 닫아도 됩니다. 입장 가능할 때 이메일로 알려드립니다.",
+      "leave": "대기 목록에서 나가기"
     },
     "office": "오피스",
     "goneTitle": "이 오피스를 열 수 없어요",
@@ -800,7 +814,10 @@
     "errors": {
       "hasSubscription": "이 오피스에는 이미 요금제가 있어요. 대신 변경하세요.",
       "notPayer": "이 요금제의 카드와 영수증은 결제한 사람만 열 수 있어요.",
-      "failed": "잘 되지 않았어요. 다시 시도하세요."
+      "failed": "잘 되지 않았어요. 다시 시도하세요.",
+      "chargeFailed": "등록된 카드로 결제할 수 없어 아무것도 변경되지 않았어요. 카드를 업데이트하고 다시 시도하세요.",
+      "pastDue": "지난 결제가 완료되지 않았어요. 좌석을 추가하기 전에 카드를 업데이트하세요.",
+      "tooSmall": "오피스의 모든 사람은 좌석이 필요해요. 더 큰 규모를 선택하세요."
     },
     "cancelWhen": "요금제는 {date}까지 유지되고, 그 후 오피스는 무료 요금제가 돼요.",
     "cancelAnyway": "그래도 해지",
@@ -814,7 +831,8 @@
       "support": "우리 팀의 우선 지원",
       "assurance": "언제든 해지할 수 있어요. 14일 안에는 전액 환불돼요.",
       "meetings": "팀에 필요한 만큼 회의",
-      "history": "전체 채팅 기록"
+      "history": "전체 채팅 기록",
+      "sizes": "{seats}명까지 이용 가능해요. 5명 추가될 때마다 월 {price}가 부과돼요."
     },
     "page": {
       "notice": {
@@ -872,7 +890,7 @@
       "status": "상태",
       "addBilling": "결제 수단 추가",
       "keepTitle": "체험 후에도 Pro 유지하기",
-      "keepBody": "오피스 전체에 월 {price}. 언제든지 해지할 수 있습니다.",
+      "keepBody": "{seats}명까지 월 {price}예요. 언제든 취소할 수 있어요.",
       "askTrial": "관리자가 체험 후에도 Pro를 유지할 수 있어요",
       "askTrialBody": "그렇지 않으면 체험이 끝난 뒤 오피스는 Free로 바뀌고, 한 번에 {free}명까지 들어올 수 있어요.",
       "askBilling": "관리자에게 결제 수단 추가를 요청하세요",
@@ -888,7 +906,20 @@
       "paidByBody": "카드 변경이나 인보이스 다운로드는 이 분만 할 수 있어요.",
       "paidByGone": "오피스를 떠난 계정이 결제 중",
       "paidByGoneBody": "연락 주시면 결제를 회원님께 옮겨 드릴게요.",
-      "messageName": "{name} 님에게 메시지"
+      "messageName": "{name} 님에게 메시지",
+      "sizeLine": "{seats}명까지 · 월 {price}",
+      "size": "팀 규모",
+      "tooSmall": "{members}명이 멤버예요",
+      "sizeNote": "좌석을 추가하면 이번 달 남은 기간에 대한 요금이 등록된 카드로 결제돼요. 규모를 줄이면 다음 갱신일부터 요금이 낮아져요.",
+      "growTitle": "{count, plural, other {좌석 #개를 추가할까요?}}",
+      "shrinkTitle": "{count, plural, other {좌석 #개를 제거할까요?}}",
+      "growBody": "요금제가 {seats}명까지 월 {price}로 변경돼요.",
+      "growToday": "오늘 이번 달 남은 기간에 대한 요금 {amount}가 결제돼요.",
+      "growPaid": "이번 달 요금은 이미 결제되었어요.",
+      "shrinkBody": "이제 오피스는 {seats}명까지 수용할 수 있어요. {date}부터는 월 {price}가 청구돼요. 이번 달 요금은 환불되지 않아요.",
+      "addSeats": "좌석 추가",
+      "removeSeats": "좌석 제거",
+      "notNow": "나중에 하기"
     }
   },
   "planBar": {
@@ -902,7 +933,11 @@
     "graceMember": "이 오피스의 Pro 체험이 끝났어요. {date}까지 결제 정보를 업데이트해 달라고 관리자에게 요청하세요.",
     "fullMember": "Free는 플로어에 동시에 {free}명까지예요. 결제 정보 업데이트를 관리자에게 요청하세요.",
     "hide": "오늘은 숨기기",
-    "billing": "결제 정보 업데이트"
+    "billing": "결제 정보 업데이트",
+    "labelWaiting": "자리 대기 중",
+    "waitingOne": "{name} 님이 {office}의 자리를 대기 중입니다",
+    "waitingMany": "{name} 님 외 {count, plural, other {# 명}}이 자리를 대기 중입니다",
+    "letIn": "들여보내기"
   },
   "invite": {
     "title": "{office}에 사람 초대하기",
@@ -914,7 +949,7 @@
     "share": "공유",
     "message": "TinyFloor의 {office}에서 같이 일해요. 브라우저 속 우리 오피스예요. 이야기하고 싶은 사람에게 걸어가면 돼요: {url}",
     "emailSubject": "TinyFloor의 {office}에 함께해요",
-    "linkNote": "링크가 있는 사람은 자리가 있는 동안 참여할 수 있어요.",
+    "linkNote": "링크가 있는 누구나 참여할 수 있습니다. 사무실이 꽉 차면 자리가 날 때까지 대기하게 됩니다.",
     "resetAsk": "이전 링크는 더 이상 작동하지 않아요.",
     "reset": "링크 재설정",
     "resetConfirm": "재설정",
@@ -923,13 +958,16 @@
     "messageNote": "링크가 담긴 짧은 메시지, 팀 채팅용",
     "emailNote": "이메일이 열려 바로 보낼 수 있어요",
     "shareNote": "이 기기의 앱으로 보내기",
-    "full": "새로운 사람은 참여할 수 없어요: {office}의 플랜은 {seats}명까지예요.",
-    "fullMember": "관리자에게 Pro로 업그레이드해 달라고 하면 자리가 생겨요.",
     "keepPro": "Pro 유지하기",
     "ways": {
       "message": "메시지",
       "email": "이메일"
-    }
+    },
+    "seats": "{seats}석 중 {used}석",
+    "fullWait": "지금 참여하는 인원은 자리가 날 때까지 대기하며, 자리가 생기면 자동으로 입장합니다.",
+    "waitingCount": "{count, plural, other {# 명 대기 중}}",
+    "addSeats": "{count, plural, other {좌석 #개 추가}} · 월 {price}",
+    "moreSeats": "좌석 늘리기"
   },
   "desk": {
     "claimConfirm": "여기로 옮기기",
@@ -1077,9 +1115,9 @@
     "members": "{count, plural, other {멤버 #명}}",
     "ask": "참여 요청",
     "join": "참여",
+    "waitForSeat": "자리 대기",
     "waiting": "{owner}님의 승인을 기다리는 중",
     "cancel": "취소",
-    "full": "가득 참",
     "makeOwn": "새 오피스 만들기",
     "failed": "잘 안 됐어요. 다시 시도해 주세요."
   },

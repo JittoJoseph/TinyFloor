@@ -175,7 +175,7 @@
           },
           {
             "q": "Czy TinyFloor nadaje się na wirtualne wydarzenia?",
-            "a": "TinyFloor powstał dla małych zespołów, które pracują razem codziennie, do 15 osób w biurze, a nie dla dużych wydarzeń."
+            "a": "TinyFloor jest stworzony dla zespołów pracujących razem każdego dnia, do 30 osób w biurze, bardziej niż dla dużych wydarzeń."
           },
           {
             "q": "Co ma SpatialChat, czego nie ma TinyFloor?",
@@ -257,7 +257,7 @@
           },
           {
             "q": "Ile osób może dołączyć?",
-            "a": "Do 3 osób na Free i mały zespół do 15 osób na Pro. Możesz utworzyć tyle biur, ile potrzebujesz."
+            "a": "Do 3 osób w wersji Free. Pro kosztuje 29 $ miesięcznie do 15 osób oraz 10 $ za każde kolejne 5 osób, do 30 w jednym biurze. Możesz stworzyć tyle biur, ile potrzebujesz."
           },
           {
             "q": "Czy TinyFloor jest darmowy?",
@@ -284,7 +284,7 @@
           },
           {
             "q": "Ile osób może korzystać z jednego biura?",
-            "a": "Do 3 osób na Free i mały zespół do 15 osób na Pro. Większa firma może utworzyć biuro dla każdego zespołu."
+            "a": "Do 3 osób w wersji Free. Pro kosztuje 29 $ miesięcznie do 15 osób oraz 10 $ za każde kolejne 5 osób, do 30 w jednym biurze. Większa firma może stworzyć osobne biuro dla każdego zespołu."
           },
           {
             "q": "Czy to zastępuje rozmowy wideo?",
@@ -453,7 +453,7 @@
           },
           {
             "q": "Ile osób zmieści się w biurze TinyFloor?",
-            "a": "Do 3 osób w planie darmowym i mały zespół do 15 osób w Pro. Możesz utworzyć tyle biur, ile potrzebujesz."
+            "a": "Do 3 osób w wersji Free. Pro kosztuje 29 $ miesięcznie do 15 osób oraz 10 $ za każde kolejne 5 osób, do 30 w jednym biurze. Możesz stworzyć tyle biur, ile potrzebujesz."
           }
         ]
       },
@@ -714,7 +714,7 @@
           },
           {
             "q": "Jak duży może być zespół inżynierski?",
-            "a": "Pro jest stworzony dla małego zespołu, do 15 osób w jednym biurze. Większe organizacje dają każdemu zespołowi własne biuro."
+            "a": "Pro obejmuje do 15 osób w jednym biurze za 29 $ miesięcznie oraz 10 $ za każde kolejne 5 osób, do 30. Większe organizacje tworzą osobne biuro dla każdego zespołu."
           },
           {
             "q": "Czy możemy zostać przy Slacku?",
@@ -768,7 +768,7 @@
           },
           {
             "q": "Co się dzieje, gdy wyrośniemy z jednego biura?",
-            "a": "Biuro jest stworzone dla małego zespołu, do 15 osób. Gdy rośniecie, dajcie każdemu zespołowi własne biuro."
+            "a": "Pro obejmuje do 15 osób za 29 $ miesięcznie. Gdy zespół rośnie, dodaj 5 miejsc za 10 $ miesięcznie każde, do 30 osób, lub stwórz osobne biuro dla każdego zespołu."
           },
           {
             "q": "Czy potrzebujemy konfiguracji IT?",
@@ -791,7 +791,7 @@
           },
           {
             "q": "Ile osób możemy mieć?",
-            "a": "Cały Twój zespół, do 15 osób na Pro, za jedną miesięczną cenę za całe biuro."
+            "a": "Cały Twój zespół w jednej miesięcznej cenie za biuro: 29 $ do 15 osób oraz 10 $ za każde kolejne 5 osób."
           },
           {
             "q": "Czy freelancerzy mogą dołączyć?",
@@ -1012,7 +1012,7 @@
           },
           {
             "q": "Ile to kosztuje?",
-            "a": "Za darmo do 3 osób. Pro kosztuje $29 miesięcznie za cały zespół, do 15 osób, bez względu na to, w które dni są w biurze."
+            "a": "Free dla maksymalnie 3 osób. Pro kosztuje 29 $ miesięcznie za cały zespół do 15 osób oraz 10 $ za każde kolejne 5 osób, niezależnie od dni spędzonych w biurze."
           }
         ]
       },
@@ -1234,7 +1234,8 @@
         "often": "Spotkania tak często, jak potrzeba",
         "history": "Cała historia czatu",
         "help": "Priorytetowa pomoc od twórców",
-        "included": "Co dostajesz"
+        "included": "Co dostajesz",
+        "more": "{price} za każde kolejne 5 osób"
       },
       "grow": "Przejdź na Pro, gdy zespół urośnie, prosto ze swojego biura."
     },
@@ -1276,14 +1277,15 @@
     },
     "price": {
       "title": "Jedna cena za całe biuro.",
-      "body": "Jedna miesięczna cena za cały zespół, bez względu na liczbę osób. Każde nowe biuro zaczyna od 14 dni Pro, a do 3 osób może zostać na planie Free.",
+      "body": "Jedna miesięczna cena za cały zespół, nie za osobę. Każde nowe biuro zaczyna od 14 dni Pro, a do 3 osób może korzystać z wersji Free.",
       "team": "Twój zespół",
       "people": "{count} osób",
       "ours": "TinyFloor Pro",
       "theirs": "Narzędzia wyceniane na osobę, od {low} do {high} za każdą",
       "month": "miesięcznie",
       "freeNote": "Za darmo dla maksymalnie 3 osób",
-      "more": "Zobacz plany i cennik"
+      "more": "Zobacz plany i cennik",
+      "stepNote": "Do 15 osób, potem 10 $ za każde kolejne 5 osób"
     },
     "statement": {
       "room": "Sala spotkań"
@@ -1401,8 +1403,8 @@
         "body": "Ceny są w dolarach amerykańskich. Creem, nasz sprzedawca, dolicza VAT lub podatek od sprzedaży przy płatności."
       },
       "size": {
-        "title": "Jedno biuro na zespół",
-        "body": "Biuro jest dla zespołu, który pracuje razem każdego dnia, do 15 osób. Większa firma daje każdemu zespołowi własne biuro."
+        "title": "Większe zespoły",
+        "body": "Pro obejmuje do 15 osób. Każde kolejne 5 osób to koszt 10 $ miesięcznie, do 30 osób w jednym biurze, a administrator dodaje je z poziomu planu biura."
       }
     }
   },
@@ -1410,11 +1412,15 @@
     "items": [
       {
         "q": "Ile kosztuje TinyFloor?",
-        "a": "Jest darmowy dla biura do 3 osób, ze wszystkim w zestawie. Pro kosztuje 29 $ miesięcznie za cały zespół, z płatnością co miesiąc."
+        "a": "Wersja Free jest darmowa dla biura do 3 osób, ze wszystkimi funkcjami. Pro kosztuje 29 $ miesięcznie za cały zespół do 15 osób, płatne co miesiąc."
       },
       {
         "q": "Czy płaci się za osobę?",
         "a": "Nie. Jedna cena obejmuje całe biuro, a rozmowy między dwiema osobami nigdy nie są liczone."
+      },
+      {
+        "q": "Co jeśli nasz zespół jest większy niż 15 osób?",
+        "a": "Dodawaj miejsca w blokach po 5 osób, za 10 $ miesięcznie każdy, do 30 osób w biurze. Administrator dodaje je z poziomu planu biura i płaci tylko za resztę miesiąca. Mniejszy rozmiar oznacza niższą cenę od kolejnego okresu rozliczeniowego."
       },
       {
         "q": "Co się dzieje, gdy kończy się okres próbny?",

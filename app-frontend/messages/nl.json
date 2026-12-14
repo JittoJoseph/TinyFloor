@@ -581,13 +581,14 @@
       "invalid": "Misschien is hij vernieuwd, of is het kantoor gesloten. Vraag om een nieuwe link.",
       "home": "Naar de startpagina",
       "join": "Meedoen met {office}",
+      "waitForSeat": "Wachten op een plek",
+      "fullWait": "Alle plekken in {office} zijn momenteel bezet. Doe toch mee en wacht op een plek: je wordt binnengelaten zodra er een vrijkomt.",
       "joiningAs": "Je doet mee als {email}.",
       "createAccount": "Account maken",
       "signIn": "Ik heb een account",
       "change": "Niet jij?",
       "useEmail": "Liever met e-mail",
       "joining": "Bezig met aanmelden",
-      "fullBody": "Alle plekken zijn bezet. Vraag degene die de link stuurde om ruimte te maken.",
       "invited": "Je bent uitgenodigd om bij het team te komen."
     },
     "errors": {
@@ -622,6 +623,9 @@
       "asking": "Willen meedoen",
       "letIn": "Binnenlaten",
       "decline": "Weigeren",
+      "waiting": "Wacht op een plek",
+      "waitingNote": "Ze komen vanzelf binnen, wie het langst wacht eerst, zodra er een plek vrij is.",
+      "removeWaiting": "Verwijderen",
       "invite": "Uitnodigen",
       "seats": "{used} van {seats} plekken",
       "seatsOver": "{used} leden · {seats} plekken",
@@ -650,7 +654,17 @@
       "seatsOpen": "{count, plural, one {# plek vrij} other {# plekken vrij}}",
       "proRoom": "Ruimte voor je hele team, {price} per maand",
       "removeTitle": "{name} verwijderen?",
-      "removeSure": "{name} verliest de vloer en de chat, en de plek komt vrij. Je kunt diegene later opnieuw uitnodigen."
+      "removeSure": "{name} verliest de vloer en de chat, en de plek komt vrij. Je kunt diegene later opnieuw uitnodigen.",
+      "notifyWaiting": "Ontvang een melding wanneer iemand begint met wachten, zelfs als het kantoor gesloten is.",
+      "notifyOn": "Inschakelen"
+    },
+    "waiting": {
+      "title": "Wachten op een plek",
+      "body": "Alle plekken in {office} zijn bezet. De beheerders zien dat je wacht en je komt binnen zodra er een plek vrij is.",
+      "next": "Je bent de volgende in de rij",
+      "ahead": "{count, plural, one {# persoon wacht} other {# personen wachten}} voor je",
+      "email": "Je kunt deze pagina sluiten. We mailen je zodra je binnen bent.",
+      "leave": "Wachtlijst verlaten"
     },
     "office": "Kantoor",
     "goneTitle": "Je kunt dit kantoor niet openen",
@@ -800,7 +814,10 @@
     "errors": {
       "hasSubscription": "Dit kantoor heeft al een abonnement. Wijzig het in plaats daarvan.",
       "notPayer": "Alleen degene die dit abonnement betaalt, kan de kaart en facturen openen.",
-      "failed": "Dat is niet gelukt. Probeer het opnieuw."
+      "failed": "Dat is niet gelukt. Probeer het opnieuw.",
+      "chargeFailed": "De kaart in ons bestand kon niet worden belast, dus er is niets veranderd. Werk de kaart bij en probeer het opnieuw.",
+      "pastDue": "De laatste betaling is niet gelukt. Werk de kaart bij voordat je plekken toevoegt.",
+      "tooSmall": "Iedereen in het kantoor heeft een plek nodig. Kies een groter aantal."
     },
     "cancelWhen": "Het abonnement loopt tot {date}. Daarna staat het kantoor op Gratis.",
     "cancelAnyway": "Toch opzeggen",
@@ -814,7 +831,8 @@
       "support": "Voorrang bij hulp van ons team",
       "assurance": "Altijd opzegbaar. Volledige terugbetaling binnen 14 dagen.",
       "meetings": "Meetings zo vaak als je team nodig heeft",
-      "history": "Je hele chatgeschiedenis"
+      "history": "Je hele chatgeschiedenis",
+      "sizes": "Tot {seats} mensen. {price} per maand voor elke 5 extra."
     },
     "page": {
       "notice": {
@@ -872,7 +890,7 @@
       "status": "Status",
       "addBilling": "Betaling toevoegen",
       "keepTitle": "Houd Pro na je proefperiode",
-      "keepBody": "{price} per maand voor het hele kantoor. Altijd opzegbaar.",
+      "keepBody": "{price} per maand voor maximaal {seats} mensen. Je kunt op elk moment opzeggen.",
       "askTrial": "Een admin kan Pro na de proefperiode houden",
       "askTrialBody": "Anders gaat het kantoor daarna naar Free, met plek voor {free} tegelijk.",
       "askBilling": "Vraag een admin om betaalgegevens toe te voegen",
@@ -888,7 +906,20 @@
       "paidByBody": "Alleen die persoon kan de kaart wijzigen of facturen downloaden.",
       "paidByGone": "Betaald door een account dat het kantoor heeft verlaten",
       "paidByGoneBody": "Stuur ons een bericht, dan zetten we de betaling op jouw naam.",
-      "messageName": "{name} een bericht sturen"
+      "messageName": "{name} een bericht sturen",
+      "sizeLine": "Tot {seats} mensen · {price} per maand",
+      "size": "Teamgrootte",
+      "tooSmall": "{members} mensen zijn lid",
+      "sizeNote": "Bij het toevoegen van plekken wordt de kaart in ons bestand belast voor de rest van deze maand. Een kleiner aantal kost minder vanaf de volgende verlenging.",
+      "growTitle": "{count, plural, one {# plek toevoegen?} other {# plekken toevoegen?}}",
+      "shrinkTitle": "{count, plural, one {# plek verwijderen?} other {# plekken verwijderen?}}",
+      "growBody": "Je abonnement wordt {price} per maand voor maximaal {seats} mensen.",
+      "growToday": "Vandaag betaal je {amount} voor de rest van deze maand.",
+      "growPaid": "Deze maand is al betaald.",
+      "shrinkBody": "Het kantoor biedt vanaf nu plek aan {seats} mensen. Vanaf {date} is het abonnement {price} per maand. Deze maand wordt niet terugbetaald.",
+      "addSeats": "Plekken toevoegen",
+      "removeSeats": "Plekken verwijderen",
+      "notNow": "Niet nu"
     }
   },
   "planBar": {
@@ -902,7 +933,11 @@
     "graceMember": "De Pro-proefperiode van dit kantoor is afgelopen. Vraag een admin de facturering bij te werken vóór {date}.",
     "fullMember": "Free biedt plek aan {free} tegelijk op de vloer. Vraag een admin de facturering bij te werken.",
     "hide": "Verbergen voor vandaag",
-    "billing": "Facturering bijwerken"
+    "billing": "Facturering bijwerken",
+    "labelWaiting": "Wachtend",
+    "waitingOne": "{name} wacht op een plek in {office}",
+    "waitingMany": "{name} en {count, plural, one {# ander} other {# anderen}} wachten op een plek",
+    "letIn": "Binnenlaten"
   },
   "invite": {
     "title": "Mensen uitnodigen voor {office}",
@@ -914,7 +949,7 @@
     "share": "Delen",
     "message": "Kom bij me werken in {office} op TinyFloor, ons kantoor in de browser. Loop naar iemand toe om te praten: {url}",
     "emailSubject": "Kom bij me in {office} op TinyFloor",
-    "linkNote": "Iedereen met de link kan erbij zolang er plek is.",
+    "linkNote": "Iedereen met de link kan meedoen. Als het kantoor vol is, wachten ze op een plek.",
     "resetAsk": "De oude link werkt dan niet meer.",
     "reset": "Link vernieuwen",
     "resetConfirm": "Vernieuwen",
@@ -923,13 +958,16 @@
     "messageNote": "Een kort bericht met de link, voor de teamchat",
     "emailNote": "Opent je e-mail, klaar om te versturen",
     "shareNote": "Verstuur het met een app op dit apparaat",
-    "full": "Niemand nieuw kan erbij: het abonnement van {office} biedt plek aan {seats} mensen.",
-    "fullMember": "Vraag een beheerder om Pro te nemen voor meer ruimte.",
     "keepPro": "Pro houden",
     "ways": {
       "message": "Bericht",
       "email": "E-mail"
-    }
+    },
+    "seats": "{used} van {seats} plekken",
+    "fullWait": "Iedereen die nu meedoet wacht op een plek en komt binnen zodra er ruimte is.",
+    "waitingCount": "{count, plural, one {# wachtend} other {# wachtend}}",
+    "addSeats": "{count, plural, one {# plek toevoegen} other {# plekken toevoegen}} · {price} per maand",
+    "moreSeats": "Meer plekken"
   },
   "desk": {
     "claimConfirm": "Hierheen",
@@ -1077,9 +1115,9 @@
     "members": "{count, plural, one {# lid} other {# leden}}",
     "ask": "Vragen",
     "join": "Meedoen",
+    "waitForSeat": "Wachten op een plek",
     "waiting": "Wacht tot {owner} je binnenlaat",
     "cancel": "Annuleren",
-    "full": "Vol",
     "makeOwn": "Toch een nieuw kantoor maken",
     "failed": "Dat lukte niet. Probeer het opnieuw."
   },

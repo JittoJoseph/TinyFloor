@@ -581,13 +581,14 @@
       "invalid": "リセットされたか、オフィスが閉じられた可能性があります。新しいリンクをもらってください。",
       "home": "ホームへ",
       "join": "{office} に参加",
+      "waitForSeat": "席を待つ",
+      "fullWait": "{office} の席は現在すべて埋まっています。参加して席が空くのを待つことができます。席が空き次第、自動的に入室できます。",
       "joiningAs": "{email} として参加します。",
       "createAccount": "アカウントを作成",
       "signIn": "アカウントを持っています",
       "change": "別のアカウント？",
       "useEmail": "メールアドレスを使う",
       "joining": "参加しています",
-      "fullBody": "席がすべて埋まっています。リンクを送った人に空きを作ってもらってください。",
       "invited": "チームに招待されています。"
     },
     "errors": {
@@ -622,6 +623,9 @@
       "asking": "参加リクエスト",
       "letIn": "承認",
       "decline": "断る",
+      "waiting": "席待ち",
+      "waitingNote": "席が空き次第、待ち時間が長い順に自動的に入室します。",
+      "removeWaiting": "削除",
       "invite": "招待",
       "seats": "{seats} 席中 {used} 席",
       "seatsOver": "メンバー{used}人・{seats}席",
@@ -650,7 +654,17 @@
       "seatsOpen": "空き {count} 席",
       "proRoom": "チーム全員が入れます。月額 {price}",
       "removeTitle": "{name}さんを外しますか？",
-      "removeSure": "{name}さんはフロアとチャットに入れなくなり、席が空きます。あとでもう一度招待できます。"
+      "removeSure": "{name}さんはフロアとチャットに入れなくなり、席が空きます。あとでもう一度招待できます。",
+      "notifyWaiting": "オフィスが閉まっている時でも、席待ちが発生したら通知を受け取ります",
+      "notifyOn": "オンにする"
+    },
+    "waiting": {
+      "title": "席待ち",
+      "body": "{office} の席はすべて埋まっています。管理者にあなたが待機していることが通知されます。席が空き次第、自動的に入室できます。",
+      "next": "次はあなたの番です",
+      "ahead": "あなたの前に {count, plural, other {# 人}} 待っています",
+      "email": "このページを閉じても問題ありません。入室可能になったらメールでお知らせします。",
+      "leave": "待機リストから抜ける"
     },
     "office": "オフィス",
     "goneTitle": "このオフィスを開けません",
@@ -800,7 +814,10 @@
     "errors": {
       "hasSubscription": "このオフィスにはすでにプランがあります。変更してください。",
       "notPayer": "このプランのカードと請求書を開けるのは、支払っている本人だけです。",
-      "failed": "うまくいきませんでした。もう一度お試しください。"
+      "failed": "うまくいきませんでした。もう一度お試しください。",
+      "chargeFailed": "登録されているカードへの請求ができなかったため、変更は行われませんでした。カードを更新してから再度お試しください。",
+      "pastDue": "前回の支払いが完了していません。席を追加する前にカードを更新してください。",
+      "tooSmall": "オフィスには全員分の席が必要です。より大きなサイズを選択してください。"
     },
     "cancelWhen": "プランは {date} まで続き、その後オフィスは無料プランになります。",
     "cancelAnyway": "それでも解約する",
@@ -814,7 +831,8 @@
       "support": "チームからの優先サポート",
       "assurance": "いつでも解約できます。14日以内なら全額返金。",
       "meetings": "チームに必要なだけ会議を",
-      "history": "チャット履歴のすべて"
+      "history": "チャット履歴のすべて",
+      "sizes": "{seats}人まで。5席追加ごとに月額{price}です。"
     },
     "page": {
       "notice": {
@@ -872,7 +890,7 @@
       "status": "状態",
       "addBilling": "支払い方法を追加",
       "keepTitle": "トライアル後もProを続ける",
-      "keepBody": "オフィス全体で月額{price}。いつでも解約できます。",
+      "keepBody": "{seats}人まで月額{price}。いつでもキャンセルできます。",
       "askTrial": "トライアル後もProを続けられるのは管理者です",
       "askTrialBody": "追加されない場合、トライアル終了後にオフィスはFreeに移行し、同時に{free}人まで入れます。",
       "askBilling": "管理者に支払い情報の追加を頼みましょう",
@@ -888,7 +906,20 @@
       "paidByBody": "カードの変更や請求書のダウンロードは、この方だけができます。",
       "paidByGone": "オフィスを退出したアカウントが支払っています",
       "paidByGoneBody": "ご連絡いただければ、支払いをあなたに移します。",
-      "messageName": "{name}さんにメッセージ"
+      "messageName": "{name}さんにメッセージ",
+      "sizeLine": "{seats}人まで · 月額{price}",
+      "size": "チームの人数",
+      "tooSmall": "{members}人がメンバーです",
+      "sizeNote": "席を追加すると、今月の残りの期間分が登録カードに請求されます。サイズを小さくすると、次回の更新時から料金が下がります。",
+      "growTitle": "{count, plural, other {# 席追加しますか？}}",
+      "shrinkTitle": "{count, plural, other {# 席削除しますか？}}",
+      "growBody": "プランは{seats}人まで月額{price}になります。",
+      "growToday": "今月の残りの期間分として、本日{amount}が請求されます。",
+      "growPaid": "今月分は支払い済みです。",
+      "shrinkBody": "これよりオフィスは{seats}人まで利用可能です。{date}以降、プランは月額{price}となります。今月分の返金はありません。",
+      "addSeats": "席を追加",
+      "removeSeats": "席を削除",
+      "notNow": "今はしない"
     }
   },
   "planBar": {
@@ -902,7 +933,11 @@
     "graceMember": "このオフィスのProトライアルが終了しました。{date}までに請求情報を更新するよう管理者に依頼してください。",
     "fullMember": "Freeではフロアに同時に{free}人まで入れます。請求情報の更新を管理者に依頼してください。",
     "hide": "今日は非表示",
-    "billing": "請求情報を更新"
+    "billing": "請求情報を更新",
+    "labelWaiting": "席待ち",
+    "waitingOne": "{name} さんが {office} の席を待っています",
+    "waitingMany": "{name} さんと他 {count, plural, other {# 人}} が席を待っています",
+    "letIn": "承認"
   },
   "invite": {
     "title": "{office}に招待",
@@ -914,7 +949,7 @@
     "share": "共有",
     "message": "TinyFloorの{office}で一緒に働こう。ブラウザで使えるオフィスで、話したい人のところへ歩いていくだけ: {url}",
     "emailSubject": "TinyFloorの{office}に来てください",
-    "linkNote": "リンクを知っている人は、空きがある限り参加できます。",
+    "linkNote": "リンクを知っている人は誰でも参加できます。オフィスが満席の場合は席待ちとなります。",
     "resetAsk": "古いリンクは使えなくなります。",
     "reset": "リンクをリセット",
     "resetConfirm": "リセット",
@@ -923,13 +958,16 @@
     "messageNote": "リンク付きの短いメッセージ。チームのチャットに",
     "emailNote": "メールが開き、すぐ送れます",
     "shareNote": "この端末のアプリから送る",
-    "full": "新しい人は参加できません:{office}のプランは{seats}人までです。",
-    "fullMember": "管理者にProへのアップグレードを頼むと、空きができます。",
     "keepPro": "Proを続ける",
     "ways": {
       "message": "メッセージ",
       "email": "メール"
-    }
+    },
+    "seats": "{seats} 席中 {used} 席",
+    "fullWait": "今参加すると席待ちとなります。席が空き次第、自動的に入室します。",
+    "waitingCount": "{count, plural, other {# 人待ち}}",
+    "addSeats": "{count, plural, other {# 席追加}} · 月額{price}",
+    "moreSeats": "席を増やす"
   },
   "desk": {
     "claimConfirm": "ここに移る",
@@ -1077,9 +1115,9 @@
     "members": "{count, plural, other {メンバー#人}}",
     "ask": "参加をリクエスト",
     "join": "参加",
+    "waitForSeat": "席を待つ",
     "waiting": "{owner} さんの承認待ち",
     "cancel": "取り消す",
-    "full": "満員",
     "makeOwn": "新しいオフィスを作る",
     "failed": "うまくいきませんでした。もう一度お試しください。"
   },

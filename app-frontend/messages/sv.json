@@ -581,13 +581,14 @@
       "invalid": "Den kan ha återställts, eller så har kontoret stängts. Be om en ny länk.",
       "home": "Till startsidan",
       "join": "Gå med i {office}",
+      "waitForSeat": "Vänta på en plats",
+      "fullWait": "Alla platser i {office} är upptagna just nu. Gå med ändå så väntar du på en plats: du blir insläppt så fort en blir ledig.",
       "joiningAs": "Du går med som {email}.",
       "createAccount": "Skapa ett konto",
       "signIn": "Jag har ett konto",
       "change": "Inte du?",
       "useEmail": "Använd e-post i stället",
       "joining": "Går med",
-      "fullBody": "Alla platser är tagna. Be den som skickade länken att göra plats.",
       "invited": "Du är inbjuden till teamet."
     },
     "errors": {
@@ -622,6 +623,9 @@
       "asking": "Vill gå med",
       "letIn": "Släpp in",
       "decline": "Avböj",
+      "waiting": "Väntar på en plats",
+      "waitingNote": "De kommer in automatiskt, den som väntat längst först, så fort det finns en plats.",
+      "removeWaiting": "Ta bort",
       "invite": "Bjud in",
       "seats": "{used} av {seats} platser",
       "seatsOver": "{used} medlemmar · {seats} platser",
@@ -650,7 +654,17 @@
       "seatsOpen": "{count, plural, one {# ledig plats} other {# lediga platser}}",
       "proRoom": "Plats för hela ditt team, {price} i månaden",
       "removeTitle": "Ta bort {name}?",
-      "removeSure": "{name} förlorar golvet och chatten, och platsen blir ledig. Du kan bjuda in personen igen senare."
+      "removeSure": "{name} förlorar golvet och chatten, och platsen blir ledig. Du kan bjuda in personen igen senare.",
+      "notifyWaiting": "Få en notis när någon börjar vänta, även när kontoret är stängt.",
+      "notifyOn": "Aktivera"
+    },
+    "waiting": {
+      "title": "Väntar på en plats",
+      "body": "Alla platser i {office} är upptagna. Administratörerna ser att du väntar, och du kommer in så fort en plats blir ledig.",
+      "next": "Du står först i kön",
+      "ahead": "{count, plural, one {# person står} other {# personer står}} före dig",
+      "email": "Du kan stänga den här sidan. Vi mejlar dig när du är inne.",
+      "leave": "Lämna väntelistan"
     },
     "office": "Kontor",
     "goneTitle": "Du kan inte öppna det här kontoret",
@@ -800,7 +814,10 @@
     "errors": {
       "hasSubscription": "Kontoret har redan en plan. Byt den i stället.",
       "notPayer": "Bara den som betalar för planen kan öppna dess kort och fakturor.",
-      "failed": "Det fungerade inte. Försök igen."
+      "failed": "Det fungerade inte. Försök igen.",
+      "chargeFailed": "Kortet som finns registrerat kunde inte debiteras, så ingenting ändrades. Uppdatera kortet och försök igen.",
+      "pastDue": "Den senaste betalningen gick inte igenom. Uppdatera kortet innan du lägger till platser.",
+      "tooSmall": "Alla på kontoret behöver en plats. Välj en större storlek."
     },
     "cancelWhen": "Planen gäller till {date}. Sedan är kontoret på Gratis.",
     "cancelAnyway": "Avsluta ändå",
@@ -814,7 +831,8 @@
       "support": "Prioriterad hjälp från vårt team",
       "assurance": "Avsluta när du vill. Full återbetalning inom 14 dagar.",
       "meetings": "Möten så ofta ditt team behöver",
-      "history": "Hela chatthistoriken"
+      "history": "Hela chatthistoriken",
+      "sizes": "Upp till {seats} personer. {price} i månaden för varje 5 extra."
     },
     "page": {
       "notice": {
@@ -872,7 +890,7 @@
       "status": "Status",
       "addBilling": "Lägg till betalning",
       "keepTitle": "Behåll Pro efter provperioden",
-      "keepBody": "{price} i månaden för hela kontoret. Avsluta när du vill.",
+      "keepBody": "{price} i månaden för upp till {seats} personer. Avbryt när som helst.",
       "askTrial": "En admin kan behålla Pro efter provperioden",
       "askTrialBody": "Annars byter kontoret till Free när den tar slut, med plats för {free} åt gången.",
       "askBilling": "Be en admin lägga till betalning",
@@ -888,7 +906,20 @@
       "paidByBody": "Bara den personen kan byta kort eller ladda ner fakturor.",
       "paidByGone": "Betalas av ett konto som har lämnat kontoret",
       "paidByGoneBody": "Skriv till oss så flyttar vi betalningen till dig.",
-      "messageName": "Skriv till {name}"
+      "messageName": "Skriv till {name}",
+      "sizeLine": "Upp till {seats} personer · {price} i månaden",
+      "size": "Teamstorlek",
+      "tooSmall": "{members} personer är medlemmar",
+      "sizeNote": "Att lägga till platser debiterar kortet som finns registrerat för resten av månaden. En mindre storlek kostar mindre från nästa förnyelse.",
+      "growTitle": "{count, plural, one {Lägg till # plats?} other {Lägg till # platser?}}",
+      "shrinkTitle": "{count, plural, one {Ta bort # plats?} other {Ta bort # platser?}}",
+      "growBody": "Din plan blir {price} i månaden för upp till {seats} personer.",
+      "growToday": "Idag betalar du {amount} för resten av denna månad.",
+      "growPaid": "Denna månad är redan betald.",
+      "shrinkBody": "Kontoret rymmer upp till {seats} personer från och med nu. Från {date} är planen {price} i månaden. Denna månad återbetalas inte.",
+      "addSeats": "Lägg till platser",
+      "removeSeats": "Ta bort platser",
+      "notNow": "Inte nu"
     }
   },
   "planBar": {
@@ -902,7 +933,11 @@
     "graceMember": "Kontorets Pro-provperiod har slutat. Be en admin uppdatera faktureringen före {date}.",
     "fullMember": "Free rymmer {free} på våningen åt gången. Be en admin uppdatera faktureringen.",
     "hide": "Dölj i dag",
-    "billing": "Uppdatera fakturering"
+    "billing": "Uppdatera fakturering",
+    "labelWaiting": "Väntar",
+    "waitingOne": "{name} väntar på en plats i {office}",
+    "waitingMany": "{name} och {count, plural, one {# annan} other {# andra}} väntar på en plats",
+    "letIn": "Släpp in"
   },
   "invite": {
     "title": "Bjud in till {office}",
@@ -914,7 +949,7 @@
     "share": "Dela",
     "message": "Kom och jobba med mig i {office} på TinyFloor, vårt kontor i webbläsaren. Gå fram till någon för att prata: {url}",
     "emailSubject": "Häng med i {office} på TinyFloor",
-    "linkNote": "Alla med länken kan gå med så länge det finns plats.",
+    "linkNote": "Alla med länken kan gå med. När kontoret är fullt väntar de på en plats.",
     "resetAsk": "Den gamla länken slutar fungera.",
     "reset": "Återställ länk",
     "resetConfirm": "Återställ",
@@ -923,13 +958,16 @@
     "messageNote": "En kort hälsning med länken, för teamets chatt",
     "emailNote": "Öppnar din e-post, redo att skicka",
     "shareNote": "Skicka den från en app på den här enheten",
-    "full": "Ingen ny kan gå med: planen för {office} rymmer {seats} personer.",
-    "fullMember": "Be en admin att skaffa Pro för att få plats.",
     "keepPro": "Behåll Pro",
     "ways": {
       "message": "Meddelande",
       "email": "E-post"
-    }
+    },
+    "seats": "{used} av {seats} platser",
+    "fullWait": "Alla som går med nu väntar på en plats, och kommer in när det finns utrymme.",
+    "waitingCount": "{count, plural, one {# väntar} other {# väntar}}",
+    "addSeats": "{count, plural, one {Lägg till # plats} other {Lägg till # platser}} · {price} i månaden",
+    "moreSeats": "Fler platser"
   },
   "desk": {
     "claimConfirm": "Flytta hit",
@@ -1077,9 +1115,9 @@
     "members": "{count, plural, one {# medlem} other {# medlemmar}}",
     "ask": "Be om att gå med",
     "join": "Gå med",
+    "waitForSeat": "Vänta på en plats",
     "waiting": "Väntar på att {owner} släpper in dig",
     "cancel": "Avbryt",
-    "full": "Fullt",
     "makeOwn": "Skapa ett nytt kontor i stället",
     "failed": "Det gick inte. Försök igen."
   },

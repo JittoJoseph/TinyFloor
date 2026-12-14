@@ -1,7 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { api, type Plans } from "./api";
+import { api, type Plans, type PlanSize } from "./api";
 
 /**
  * Paid plans: the plan list from the API, read once and shared. Both sites
@@ -50,4 +50,9 @@ export function usePlans(): Plans | null {
 /** $19, or $19.50 when there are cents. */
 export function dollars(cents: number): string {
   return `$${cents % 100 ? (cents / 100).toFixed(2) : cents / 100}`;
+}
+
+/** The smallest of Pro's sizes with a seat for each of `members`, or null when none has. */
+export function sizeFor(sizes: PlanSize[], members: number): PlanSize | null {
+  return sizes.find((size) => size.seats >= members) ?? null;
 }

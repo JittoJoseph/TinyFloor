@@ -93,6 +93,8 @@
     "members": "{count, plural, one {# lid} other {# leden}}",
     "invitePeople": "Mensen uitnodigen",
     "arrived": "{name} is er",
+    "waitingForSeat": "{name} wacht op een plek",
+    "letInShort": "Binnenlaten",
     "wave": "👋 Zwaai",
     "waved": "{name} zwaaide naar je",
     "waveBack": "👋 Zwaai terug",
@@ -123,7 +125,8 @@
       "missing": "Mis je een app?",
       "missingNote": "Vertel ons wat je team gebruikt",
       "request": "Aanvragen"
-    }
+    },
+    "waitingForSeatBody": "{office} zit vol. Voeg plekken toe om ze binnen te laten."
   },
   "home": {
     "nav": {

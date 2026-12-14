@@ -314,7 +314,7 @@ export function adminRoutes(router: Router): void {
       return json({ trialEndsAt: await extendTrial(env, params.id, days) });
     })
 
-    // An office renamed, or given a plan without payment.
+    // An office renamed, or given a plan without payment (Pro at a size: `seats`).
     .add("PATCH", "/v1/admin/offices/:id", async ({ request, env, ctx, params }) => {
       await requireAdmin(env, request, ctx);
       const body = await readJson(request);
@@ -325,7 +325,7 @@ export function adminRoutes(router: Router): void {
         if (!name) throw new HttpError(400, "name_required", "Name the office");
         await env.DB.prepare("UPDATE offices SET name = ? WHERE id = ?").bind(name, params.id).run();
       }
-      if (body.plan !== undefined) await givePlan(env, params.id, String(body.plan));
+      if (body.plan !== undefined) await givePlan(env, params.id, String(body.plan), body.seats);
       return json({ ok: true });
     })
 

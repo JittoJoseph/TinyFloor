@@ -27,7 +27,7 @@
     // with the secrets CREEM_API_KEY and CREEM_WEBHOOK_SECRET (webhook
     // wh_5cS7ul9sdaLN9PFPU6E0Fz posts to /v1/billing/webhook).
     "CREEM_ENV": "live",
-    "CREEM_PRODUCTS": "{\"pro\":\"prod_6iSp1sE8bOswtEIbp520VU\"}"
+    "CREEM_PRODUCTS": "{\"pro\":\"prod_6iSp1sE8bOswtEIbp520VU\",\"pro-20\":\"prod_pyA7u2SougdAdtwBVTknC\",\"pro-25\":\"prod_6eKYkhDYPfQLMQfVUDS9Ya\",\"pro-30\":\"prod_4ymYn8Lp5AAx1bVzqI8Te5\"}"
   },
   // PasswordGuard hashed and checked passwords until sign-in moved to email codes (src/email-codes.ts).
   "migrations": [
@@ -79,7 +79,7 @@
         // Paid plans in Creem's test mode (src/billing.ts): the products are the
         // test store's; CREEM_API_KEY and CREEM_WEBHOOK_SECRET are secrets.
         "CREEM_ENV": "test",
-        "CREEM_PRODUCTS": "{\"pro\":\"prod_2bvC3UGSNphGww4yBDFhl4\"}"
+        "CREEM_PRODUCTS": "{\"pro\":\"prod_2bvC3UGSNphGww4yBDFhl4\",\"pro-20\":\"prod_126cCzgIJejk9miCpry85G\",\"pro-25\":\"prod_I92Bri8WGKfKfshULWF\",\"pro-30\":\"prod_3RA5s36FxRLMo2PPet8Cdi\"}"
       },
       "ratelimits": [
         { "name": "AUTH_LIMIT", "namespace_id": "1002", "simple": { "limit": 10, "period": 60 } },

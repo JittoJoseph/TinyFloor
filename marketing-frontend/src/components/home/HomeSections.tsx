@@ -32,7 +32,7 @@ import { SiteLink as Link } from "@/lib/i18n/SiteLink";
 import { PEOPLE } from "@/components/floor/scenes";
 import { Avatar, AvatarRow } from "web-shared/components/Avatar";
 import { Face, type Presence } from "web-shared/components/ui/Face";
-import { PLANS } from "@/lib/plans";
+import { MORE_SEATS, PLANS } from "@/lib/plans";
 import { cn } from "web-shared/lib/utils";
 import { ANCHOR, CJK_HEADLINE, COLUMN, OpenSource } from "./Blocks";
 import { PriceSlider } from "./PriceSlider";
@@ -838,12 +838,12 @@ export function PriceSection() {
       >
         <PriceSlider
           locale={locale}
-          price={pro.price}
           free={free.people}
-          most={pro.people}
+          covers={pro.people}
+          most={MORE_SEATS.most}
           low={8}
           high={16}
-          labels={{ team: t("team"), people: t.raw("people") as string, ours: t("ours"), theirs: t.raw("theirs") as string, month: t("month"), freeNote: t("freeNote") }}
+          labels={{ team: t("team"), people: t.raw("people") as string, ours: t("ours"), theirs: t.raw("theirs") as string, month: t("month"), freeNote: t("freeNote"), stepNote: t("stepNote") }}
         />
       </Stage>
     </section>

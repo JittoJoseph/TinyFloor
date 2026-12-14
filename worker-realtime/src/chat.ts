@@ -353,6 +353,35 @@ export class Chat extends DurableObject<Env> {
     await pushTo(this.env, userId ? [userId] : { office: office! }, { ...news, tag: "help", url }, { except: this.openSessions() });
   }
 
+  /**
+   * Someone is waiting for a seat, or the list changed: every open tab here
+   * hears it (the admins' read People again and, for someone new, say so on
+   * the floor). Someone new is news for the admins, so it's also a push to
+   * their devices where the office isn't open.
+   */
+  async seatWaitChanged(officeId: string, joined?: { id: string; name: string }): Promise<void> {
+    for (const socket of this.ctx.getWebSockets()) {
+      if (this.attachmentOf(socket)) this.send(socket, { t: "seat_wait", ...(joined ? { joined } : {}) });
+    }
+    if (!joined) return;
+    const { results } = await this.env.DB.prepare(
+      "SELECT m.user_id, o.name FROM memberships m JOIN offices o ON o.id = m.office_id WHERE m.office_id = ? AND m.role = 'admin'",
+    )
+      .bind(officeId)
+      .all<{ user_id: string; name: string }>();
+    if (!results.length) return;
+    const payload = {
+      title: `${joined.name || "Someone"} is waiting for a seat`,
+      body: `${results[0].name} is full. Add seats to let them in.`,
+      tag: `seat-wait:${joined.id}`,
+      url: `/office/${officeId}/people`,
+      sticky: true,
+    };
+    await pushTo(this.env, results.map((row) => row.user_id), payload, { office: officeId, except: this.openSessions() }).catch((error: unknown) =>
+      console.error("chat: push failed", error),
+    );
+  }
+
   /** The sessions with a tab open here: they're told in the app, not by a push. */
   private openSessions(): string[] {
     return [...new Set(this.ctx.getWebSockets().flatMap((socket) => this.attachmentOf(socket)?.session ?? []))];

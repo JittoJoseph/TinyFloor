@@ -3,12 +3,12 @@
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 import { AlertCircle, Check, CreditCard, Download, Info, Loader2 } from "web-shared/components/ui/icons";
-import { api, type BillingDetails, type OfficeBilling, type Payment } from "web-shared/lib/api";
-import { dollars, usePlans } from "web-shared/lib/billing";
+import { api, type BillingDetails, type OfficeBilling, type Payment, type SizeQuote } from "web-shared/lib/api";
+import { dollars, sizeFor, usePlans } from "web-shared/lib/billing";
 import { FOUNDING, foundingOpen } from "web-shared/lib/founding";
 import { Dialog } from "@/components/ui/Dialog";
 import { PlansSoon } from "@/components/ui/PlansSoon";
-import { PLAN_NAMES, PlanIncludes, paidPlan } from "@/components/billing/PlanCards";
+import { PLAN_NAMES, PlanIncludes, SizePicker, paidPlan } from "@/components/billing/PlanCards";
 import { usePlanChange } from "@/components/billing/usePlanChange";
 import { cn } from "web-shared/lib/utils";
 import { Bone } from "./HomeSkeletons";
@@ -52,6 +52,10 @@ export function PlanSection() {
   const [details, setDetails] = useState<BillingDetails | null>(null);
   const [asking, setAsking] = useState<Asking>(null);
   const [downgrading, setDowngrading] = useState(false);
+  // The size an office that hasn't subscribed picks before paying: until it picks, the smallest with a seat for everyone.
+  const [picked, setPicked] = useState<number | null>(null);
+  // A paying office's move to another size, asked before it's made: what it costs, from the API.
+  const [resizing, setResizing] = useState<{ seats: number; quote: SizeQuote | null } | null>(null);
   // Read once: the trial's days don't need to tick while the page is open.
   const [now] = useState(() => Date.now());
 
@@ -107,6 +111,8 @@ export function PlanSection() {
   const freeSeats = plans.find((plan) => plan.price === null)?.seats ?? 3;
   const members = billing?.members ?? office.members;
   const sub = billing?.subscription ?? null;
+  const sizes = catalog.sizes ?? [];
+  const chosen = sizes.find((size) => size.seats === picked) ?? sizeFor(sizes, members) ?? sizes[sizes.length - 1] ?? null;
   // Members don't read billing: the office says whether a trial runs or has ended.
   const trial = billing ? billing.trial : office.trialEndsAt ? { plan: "pro" as const, endsAt: office.trialEndsAt } : null;
   const trialEndedAt = billing ? billing.trialEndedAt : (office.trialEndedAt ?? null);
@@ -198,15 +204,17 @@ export function PlanSection() {
     ? tp("daysLeft", { count: daysLeft })
     : unpaid && trialEndedAt
       ? tp("trialEnded", { date: date(trialEndedAt) })
-      : onPro && pro?.price
-        ? tp("priceLine", { price: dollars(pro.price) })
-        : tp("freeSeats", { seats: freeSeats });
+      : sub
+        ? tp("sizeLine", { seats: sub.seats, price: dollars(sub.price) })
+        : onPro && pro?.price
+          ? tp("priceLine", { price: dollars(pro.price) })
+          : tp("freeSeats", { seats: freeSeats });
 
   // The plan's facts, one a row: who's in it, then the date that matters or what the floor holds.
   const facts: { label: string; value: string }[] = [
     {
       label: tp("members"),
-      value: onPro || members > office.seats ? String(members) : tp("membersOf", { members, seats: office.seats }),
+      value: members > office.seats ? String(members) : tp("membersOf", { members, seats: office.seats }),
     },
   ];
   if (trial) facts.push({ label: tp("trialEnds"), value: date(trial.endsAt) });
@@ -230,6 +238,17 @@ export function PlanSection() {
   const offer = manage && !!pro?.price && !sub;
   const offerTitle = trial ? tp("keepTitle") : onPro ? tp("keep") : PLAN_NAMES.pro;
   const offerAction = onPro ? tp("addBilling") : tp("upgrade");
+
+  // Moving a paying office to another size: what it costs is read first, and asked.
+  const askSize = (seats: number) => {
+    change.clearError();
+    setResizing({ seats, quote: null });
+    api.sizeQuote(office.id, seats).then(
+      (quote) => setResizing((now) => (now?.seats === seats ? { seats, quote } : now)),
+      () => setResizing(null),
+    );
+  };
+  const growing = !!resizing && !!sub && resizing.seats > sub.seats;
 
   return (
     <div>
@@ -295,7 +314,9 @@ export function PlanSection() {
                   {offerTitle}
                   {foundingOpen() && <Pill>{tp("pillFounding")}</Pill>}
                 </p>
-                <p className="mt-0.5 text-[12.5px] text-muted-foreground">{tp("keepBody", { price: dollars(pro.price) })}</p>
+                <p className="mt-0.5 text-[12.5px] text-muted-foreground">
+                  {tp("keepBody", { price: dollars(chosen?.price ?? pro.price), seats: chosen?.seats ?? pro.seats })}
+                </p>
               </div>
               <div className="flex shrink-0 items-center gap-1">
                 {onPro && (
@@ -308,11 +329,16 @@ export function PlanSection() {
                     {tp("downgrade")}
                   </button>
                 )}
-                <SolidButton small busy={busy === "pro"} disabled={!!busy || !!change.waiting} onClick={() => change.buy("pro")}>
+                <SolidButton small busy={busy === "pro"} disabled={!!busy || !!change.waiting} onClick={() => change.buy("pro", undefined, chosen?.seats)}>
                   {offerAction}
                 </SolidButton>
               </div>
             </div>
+            {sizes.length > 1 && chosen && (
+              <SizePicker sizes={sizes} value={chosen.seats} members={members} disabled={!!busy} onPick={setPicked} className="mt-3.5">
+                {tp("size")}
+              </SizePicker>
+            )}
             <PlanIncludes plans={plans} compact className="mt-3.5 border-t border-border pt-3.5" />
             {foundingOpen() && (
               <p className="mt-3 text-[11.5px] leading-relaxed text-muted-foreground">
@@ -342,6 +368,18 @@ export function PlanSection() {
           </MemberAsk>
         )}
       </Group>
+
+      {/* A paying office's size: more seats at once, on the card on file; fewer for less from the renewal. */}
+      {manage && sub && !sub.endsAt && sizes.length > 1 && (
+        <Group title={tp("size")}>
+          <div className="px-4 py-3.5">
+            <SizePicker sizes={sizes} value={sub.seats} members={members} disabled={!!busy} onPick={askSize}>
+              {tp("sizeLine", { seats: sub.seats, price: dollars(sub.price) })}
+            </SizePicker>
+            <p className="mt-2.5 text-[12px] leading-relaxed text-muted-foreground">{tp("sizeNote")}</p>
+          </div>
+        </Group>
+      )}
 
       {/* How the office pays: the card is kept by Creem, and changed there. */}
       {manage && sub && sub.status !== "canceled" && (
@@ -511,6 +549,63 @@ export function PlanSection() {
               {t("loseNothing")}
             </li>
           </ul>
+        )}
+        {change.error && <p className="mt-2 text-[12.5px] text-destructive">{change.error}</p>}
+      </Dialog>
+
+      {/* Another size, asked once with what it costs: today's charge for growing, the renewal's price for shrinking. */}
+      <Dialog
+        open={resizing !== null && !!sub}
+        onClose={() => setResizing(null)}
+        title={
+          resizing && sub
+            ? growing
+              ? tp("growTitle", { count: resizing.seats - sub.seats })
+              : tp("shrinkTitle", { count: sub.seats - resizing.seats })
+            : ""
+        }
+        closeLabel={tc("close")}
+        footer={
+          <>
+            <button
+              type="button"
+              onClick={() => setResizing(null)}
+              className="me-auto h-10 cursor-pointer rounded-full px-3 text-[13px] font-medium text-muted-foreground transition-colors hover:text-foreground"
+            >
+              {tp("notNow")}
+            </button>
+            <SolidButton
+              small
+              busy={busy === "size"}
+              disabled={!!busy || !resizing?.quote}
+              onClick={async () => {
+                if (resizing && (await change.resize(resizing.seats))) setResizing(null);
+              }}
+            >
+              {growing ? tp("addSeats") : tp("removeSeats")}
+            </SolidButton>
+          </>
+        }
+      >
+        {resizing?.quote ? (
+          <p className="pb-2 text-[13px] leading-relaxed text-foreground">
+            {growing
+              ? `${tp("growBody", { seats: resizing.seats, price: dollars(resizing.quote.price) })} ${
+                  resizing.quote.today > 0
+                    ? tp("growToday", { amount: money(resizing.quote.today, resizing.quote.currency) })
+                    : tp("growPaid")
+                }`
+              : tp("shrinkBody", {
+                  seats: resizing.seats,
+                  price: dollars(resizing.quote.price),
+                  date: resizing.quote.renewsAt ? shortDate(resizing.quote.renewsAt) : "",
+                })}
+          </p>
+        ) : (
+          <div className="space-y-2 pb-2" aria-busy>
+            <Bone className="h-3 w-full" />
+            <Bone className="h-3 w-2/3" />
+          </div>
         )}
         {change.error && <p className="mt-2 text-[12.5px] text-destructive">{change.error}</p>}
       </Dialog>

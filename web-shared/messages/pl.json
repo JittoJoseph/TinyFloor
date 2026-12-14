@@ -93,6 +93,8 @@
     "members": "{count, plural, one {# osoba} few {# osoby} many {# osób} other {# osoby}}",
     "invitePeople": "Zaproś osoby",
     "arrived": "{name} już jest",
+    "waitingForSeat": "{name} czeka na miejsce",
+    "letInShort": "Wpuść",
     "wave": "👋 Pomachaj",
     "waved": "{name} pomachał(a) do ciebie",
     "waveBack": "👋 Odmachaj",
@@ -123,7 +125,8 @@
       "missing": "Brakuje aplikacji?",
       "missingNote": "Powiedz nam, czego używa twój zespół",
       "request": "Poproś"
-    }
+    },
+    "waitingForSeatBody": "{office} jest pełne. Dodaj miejsca, aby ich wpuścić."
   },
   "home": {
     "nav": {

@@ -12,16 +12,27 @@ import { onOpenFromPush, startPush, stopPush } from "@/lib/push";
 import { usePrefs } from "@/lib/prefs";
 import { POKED_YOU_EVENT, WAVED_AT_YOU_EVENT } from "@/lib/floor";
 import { help } from "@/lib/help";
+import { onSeatWait } from "@/lib/seatWait";
+import { playSound } from "@/lib/sounds";
 
 /**
  * What reaches you in another window (lib/notify.ts): a direct message, a
  * mention, the TinyFloor team writing, a call or an ask into a meeting, a
- * wave. Clicking one brings the office back, at the conversation it came
- * from. On a device without TinyFloor open, messages still come, as pushes. Nothing else: someone walking
+ * wave, and, for an admin, someone waiting for a seat. Clicking one brings
+ * the office back, at the conversation (or People) it came from. On a device without TinyFloor open, messages still come, as pushes. Nothing else: someone walking
  * in, or a busy channel, is for when you're looking. The installed app's icon
  * counts what's waiting, as the tab's title does.
  */
-export function DesktopAlerts({ chatPath, waiting }: { chatPath: (channel: string) => string; waiting: number }) {
+export function DesktopAlerts({
+  chatPath,
+  waiting,
+  seatWaits,
+}: {
+  chatPath: (channel: string) => string;
+  waiting: number;
+  /** For an admin: where People is, so someone waiting for a seat is heard about and opens it. Null for everyone else. */
+  seatWaits?: { people: string; office: string } | null;
+}) {
   const tShell = useTranslations("shell");
   const tCall = useTranslations("call");
   const tMeetings = useTranslations("meetings");
@@ -45,6 +56,25 @@ export function DesktopAlerts({ chatPath, waiting }: { chatPath: (channel: strin
       }),
     [],
   );
+
+  // Someone waiting for a seat is a person kept outside: a sound, and a notification that stays until it's seen.
+  const letIn = useEffectEvent((path: string) => router.push(path));
+  const people = seatWaits?.people;
+  const officeName = seatWaits?.office;
+  useEffect(() => {
+    if (!people) return;
+    return onSeatWait(({ joined }) => {
+      if (!joined) return;
+      playSound("join");
+      notify({
+        title: tShell("waitingForSeat", { name: joined.name }),
+        body: tShell("waitingForSeatBody", { office: officeName ?? "" }),
+        tag: `seat-wait:${joined.id}`,
+        sticky: true,
+        onClick: () => letIn(people),
+      });
+    });
+  }, [people, officeName, tShell]);
 
   useEffect(() => help.onNews((news) => notify({ title: news.title, body: news.body, tag: "help", onClick: () => help.open("notification") })), []);
 

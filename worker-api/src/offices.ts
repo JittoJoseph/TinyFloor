@@ -12,6 +12,7 @@ import {
 import { endBillingForClosing, endTrials, startingPlan } from "./billing";
 import { DOMAIN_ACCESS, type DomainAccess } from "./domains";
 import { joinRequests } from "./team";
+import { fillSeats, waitForSeat, waitingList } from "./waiting";
 import { hashToken, randomToken } from "./crypto";
 import { HttpError, json, readJson } from "./http";
 import type { Router } from "./router";
@@ -113,13 +114,14 @@ export function officeRoutes(router: Router): void {
       const user = await requireUser(env, request, ctx);
       const office = await requireOffice(env, params.id, user.id);
       const admin = office.role === "admin";
-      const [members, people, requests] = await Promise.all([
+      const [members, people, requests, waiting] = await Promise.all([
         membersOf(env, params.id),
         headcount(env, params.id),
-        // Colleagues asking to join are for the people who can let them in.
+        // Colleagues asking to join, and anyone waiting for a seat, are for the people who can let them in.
         admin ? joinRequests(env, params.id) : Promise.resolve([]),
+        admin ? waitingList(env, params.id) : Promise.resolve([]),
       ]);
-      return json({ office: officeJson(office, members.length), members, people, requests });
+      return json({ office: officeJson(office, members.length), members, people, requests, waiting });
     })
 
     .add("PATCH", "/v1/offices/:id/members/:userId", async ({ request, env, ctx, params }) => {
@@ -152,6 +154,7 @@ export function officeRoutes(router: Router): void {
         .bind(params.id, params.userId)
         .run();
       await realtime(env).removeMember(params.id, params.userId);
+      await fillSeats(env, params.id);
       return json({ ok: true });
     })
 
@@ -233,9 +236,12 @@ export function officeRoutes(router: Router): void {
         .bind(invite.office_id, user.id)
         .first();
       if (!existing) {
-        if ((await seatsUsed(env, invite.office_id)) >= invite.seats) {
-          throw new HttpError(409, "office_full", `This office is full at ${invite.seats} members`);
-        }
+        // A full office: they wait for a seat rather than being turned away, and come in when one frees up.
+        const wait = async () => {
+          await waitForSeat(env, invite.office_id, user, invite.role);
+          return json({ officeId: invite.office_id, ...((await isMember(env, invite.office_id, user.id)) ? {} : { waiting: true }) });
+        };
+        if ((await seatsUsed(env, invite.office_id)) >= invite.seats) return wait();
         const now = Date.now();
         // The seat is taken in the same statement that counts them: two people accepting at once can't both take
         // the last one (counted first and inserted after, both saw it free).
@@ -248,9 +254,7 @@ export function officeRoutes(router: Router): void {
           )
             .bind(invite.office_id, user.id, now, invite.office_id, invite.seats)
             .run();
-          if (joined.meta.changes !== 1 && !(await isMember(env, invite.office_id, user.id))) {
-            throw new HttpError(409, "office_full", `This office is full at ${invite.seats} members`);
-          }
+          if (joined.meta.changes !== 1 && !(await isMember(env, invite.office_id, user.id))) return wait();
           return json({ officeId: invite.office_id });
         }
         // An older, single-use invitation (made before the link): the accepted_at check keeps it single-use, and
@@ -268,7 +272,7 @@ export function officeRoutes(router: Router): void {
           ).bind(invite.office_id, user.id, invite.role, now),
         ]);
         if (claimed.meta.changes !== 1) {
-          if ((await seatsUsed(env, invite.office_id)) >= invite.seats) throw new HttpError(409, "office_full", `This office is full at ${invite.seats} members`);
+          if ((await seatsUsed(env, invite.office_id)) >= invite.seats) return wait();
           throw new HttpError(410, "invite_used", "This invitation has been used");
         }
       }

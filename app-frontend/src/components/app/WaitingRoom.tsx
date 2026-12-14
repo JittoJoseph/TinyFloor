@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "@/lib/i18n/navigation";
 import { useAuth } from "@/contexts/AuthContext";
-import { api, type SeatWait } from "web-shared/lib/api";
+import { api, ApiError, type SeatWait } from "web-shared/lib/api";
 import { track } from "web-shared/lib/analytics";
 import { character as cleanCharacter } from "@/lib/identity";
 import { homePath } from "@/lib/links";
@@ -45,8 +45,11 @@ export function WaitingRoom({ wait, onIn }: { wait: SeatWait; onIn: () => void }
           track("seat_wait_admitted", { waited_minutes: Math.round((Date.now() - wait.since) / 60_000), seen: true });
           onIn();
         } else if (now.waiting) setAhead(now.waiting.ahead);
-      } catch {
-        // Taken off the list, or a dropped connection: the next look says which.
+      } catch (error) {
+        // Taken off the list (or it ran out): there's nothing to wait for here any more. A dropped connection just asks again.
+        if (stopped || !(error instanceof ApiError) || error.status !== 404) return;
+        forgetOffice(wait.officeId);
+        router.replace(homePath);
       }
     };
     const timer = window.setInterval(ask, ASK_MS);
@@ -56,7 +59,7 @@ export function WaitingRoom({ wait, onIn }: { wait: SeatWait; onIn: () => void }
       window.clearInterval(timer);
       document.removeEventListener("visibilitychange", ask);
     };
-  }, [wait, onIn]);
+  }, [wait, onIn, router]);
 
   const leave = async () => {
     setLeaving(true);

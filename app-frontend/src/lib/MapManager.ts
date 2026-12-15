@@ -265,7 +265,11 @@ export class MapManager {
     const image = this.images.get(key);
     if (!image) return null;
     const art = solidBox(this.scene, image.texture.key, image.frame.name, image.width, image.height);
-    return { x: image.x + art.x, y: image.y + art.y, w: art.w, h: art.h };
+    // Where it stands, not where its picture is this frame: just after a new layout a moved desk is still sliding
+    // there, and a box taken from the picture would leave its desk's hover area where the desk used to be.
+    const piece = this.pieces.find((one) => one.key === key);
+    const [x, y] = piece ? [piece.x, piece.y] : [image.x, image.y];
+    return { x: x + art.x, y: y + art.y, w: art.w, h: art.h };
   }
 
   destroy() {

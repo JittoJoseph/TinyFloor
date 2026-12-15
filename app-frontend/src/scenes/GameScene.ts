@@ -231,12 +231,17 @@ class GameScene extends Phaser.Scene {
     setDesks(desks);
     setPieceChanges(pieces);
     this.mapManager.floorChanged(walls);
+    // An office's floor is its own size: the view keeps to the new one.
+    this.cameras.main.setBounds(0, 0, this.mapManager.getMapWidth(), this.mapManager.getMapHeight());
+    this.fitCamera(this.scale.width, this.scale.height);
     this.seatManager = this.makeSeats();
     this.messageHandler.setSeats(this.seatManager);
     this.messageHandler.reseat(seated);
     const toBoard: GoTo = (x, y, arrive) => this.movementManager.goTo(x, y, arrive, { range: 6 });
     this.floorBoards = new FloorBoards(this, this.mapManager, this.player, toBoard);
     this.meetingZone = this.mapManager.getZone(MEETING_ZONE);
+    // The meeting room may have moved out from under someone in a meeting: that isn't walking out of it.
+    this.reachedRoom = false;
     this.clearOfSolids();
   }
 

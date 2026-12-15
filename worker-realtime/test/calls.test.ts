@@ -340,17 +340,63 @@ describe("meetings through the SFU", () => {
     ben.send({ t: "sfu", op: "unsubscribe", mids: ["0"] });
     await vi.waitFor(() => expect(layers()).toBe("c"));
 
+    // In a meeting the grid holds, a speaker is never shown above 360p: their 720p layer stays off.
     ava.send({ t: "speaking", on: true });
-    await vi.waitFor(() => expect(layers()).toBe("abc"));
-    // Stopped talking, they keep every layer a while: the stages are about to put them in front.
+    await vi.waitFor(() => expect(layers()).toBe("bc"));
+    // Stopped talking, they keep it a while: a phone or a board is about to show them at 360p.
     ava.send({ t: "speaking", on: false });
     ben.messages.length = 0;
     ben.send({ t: "sfu", op: "subscribe", tracks: [{ userId: avaId, kind: "camera", quality: "low" }] });
     await ben.next("sfu");
     ben.send({ t: "sfu", op: "answer", sdp: "client-answer" });
     await vi.waitFor(() => expect(answered.length).toBeGreaterThan(1));
-    expect(layers()).toBe("abc");
+    expect(layers()).toBe("bc");
   });
+
+  it("keeps every layer for someone talking in a meeting past the grid", async () => {
+    const room = uniqueRoom();
+    const { ava } = await seated(room);
+    const layers = () =>
+      ava.messages
+        .filter((message) => message.t === "sfu" && message.op === "layers")
+        .map((message) => (message as { rids: string[] }).rids.join(""))
+        .at(-1);
+    ava.send({ t: "sfu", op: "publish", sdp: "o", tracks: [{ mid: "0", kind: "camera", ranked: true }] });
+    await vi.waitFor(() => expect(layers()).toBe("c"));
+    for (let i = 0; i < 8; i++) {
+      const other = await Client.open(room, { name: `P${i}` });
+      await other.next("welcome");
+      other.send({ t: "meeting_join", meeting: "main" });
+      await other.next("meeting_joined");
+    }
+    ava.send({ t: "speaking", on: true });
+    await vi.waitFor(() => expect(layers()).toBe("abc"));
+  });
+
+  it("asks the SFU again for a layer once it is back on, so a viewer doesn't stay on the one it fell back to", async () => {
+    const { ava, avaId, ben } = await seated();
+    const layers = () =>
+      ava.messages
+        .filter((message) => message.t === "sfu" && message.op === "layers")
+        .map((message) => (message as { rids: string[] }).rids.join(""))
+        .at(-1);
+    ava.send({ t: "sfu", op: "publish", sdp: "o", tracks: [{ mid: "0", kind: "camera", ranked: true }] });
+    await vi.waitFor(() => expect(layers()).toBe("c"));
+    ben.send({ t: "sfu", op: "subscribe", tracks: [{ userId: avaId, kind: "camera", quality: "medium" }] });
+    await vi.waitFor(() => expect(layers()).toBe("bc"));
+    ben.send({ t: "sfu", op: "answer", sdp: "client-answer" });
+    // Another test's timers can land here too: only this request is looked for.
+    const askedAgain = () =>
+      sfuRequests.filter(
+        (request) =>
+          request.path === "/sessions/session-2/tracks/update" &&
+          (request.body?.tracks as { mid: string; simulcast?: { preferredRid: string } }[])?.some((track) => track.mid === "0" && track.simulcast?.preferredRid === "b"),
+      );
+    const asked = Date.now();
+    await vi.waitFor(() => expect(askedAgain()).toHaveLength(1), { timeout: 15_000, interval: 200 });
+    // Not at once: only once the layer has had time to reach the SFU.
+    expect(Date.now() - asked).toBeGreaterThan(7000);
+  }, 20_000);
 
   it("keeps a shared screen on the layer asked for, whatever the SFU thinks of the bandwidth", async () => {
     const { ava, avaId, ben } = await seated();

@@ -76,6 +76,8 @@ const QUIET_MS = 1200;
 const DWELL_MS = 2500;
 /** Someone in the column gives up their place only to someone who has spoken this much more recently. */
 const SWAP_MS = 3000;
+/** Talked this recently, someone has a place in the column with or without a camera; after that, cameras come first. */
+const TALKED_MS = 30_000;
 
 const QUALITY: Record<StageMode, { focus: VideoQuality; screen: VideoQuality }> = {
   stage: { focus: "high", screen: "high" },
@@ -91,9 +93,11 @@ const QUALITY: Record<StageMode, { focus: VideoQuality; screen: VideoQuality }> 
  * however big the meeting. The big card is, in order: what you pinned, a
  * shared screen, whoever is talking (once the one before has paused), or,
  * before anyone has spoken, the first on camera, else the first to arrive.
- * The column holds the people who spoke most recently; someone already there
- * keeps their place until a newcomer has clearly spoken since, so nobody
- * jumps about while two people trade words. You are never received: your
+ * The column holds who talked in the last half minute, most recent first,
+ * then cameras that are on, then everyone else; someone already there keeps
+ * their place until a newcomer ranks higher or has clearly spoken since, so
+ * nobody jumps about while two people trade words. People who spoke long ago
+ * with their camera off don't hold the column against cameras. You are never received: your
  * card is your own camera.
  */
 export function chooseStage({
@@ -162,15 +166,19 @@ export function chooseStage({
   // The column: everyone but the person in the big card (a screen's sharer can sit here).
   const candidates = peers.map((peer) => peer.id).filter((id) => !(focus.kind === "camera" && id === focus.id));
   const room = SIDE[mode] && candidates.length > SIDE[mode] ? SIDE[mode] - 1 : SIDE[mode];
+  const tier = (id: string) => (speaking.has(id) || now - heard(id) < TALKED_MS ? 2 : camera.has(id) ? 1 : 0);
   const ranked = [...candidates].sort(
-    (a, b) => heard(b) - heard(a) || Number(camera.has(b)) - Number(camera.has(a)) || order.get(a)! - order.get(b)!,
+    (a, b) => tier(b) - tier(a) || heard(b) - heard(a) || Number(camera.has(b)) - Number(camera.has(a)) || order.get(a)! - order.get(b)!,
   );
   let chosen = ranked.slice(0, room);
-  // Whoever was already there stays, unless someone has clearly spoken since.
+  // Whoever was already there stays, unless the one they'd replace ranks higher or has clearly spoken since.
   for (const kept of previous.side) {
-    if (!candidates.includes(kept) || chosen.includes(kept) || chosen.length < room || !chosen.length) continue;
-    const weakest = chosen.reduce((low, id) => (heard(id) < heard(low) ? id : low), chosen[0]);
-    if (heard(weakest) - heard(kept) < SWAP_MS) chosen = chosen.map((id) => (id === weakest ? kept : id));
+    if (!candidates.includes(kept) || chosen.includes(kept) || chosen.length < room) continue;
+    // Only a newcomer can be the one to make way: someone else already there isn't pushed out by this.
+    const newcomers = chosen.filter((id) => !previous.side.includes(id));
+    if (!newcomers.length) continue;
+    const weakest = newcomers.reduce((low, id) => (tier(id) < tier(low) || (tier(id) === tier(low) && heard(id) < heard(low)) ? id : low), newcomers[0]);
+    if (tier(kept) >= tier(weakest) && heard(weakest) - heard(kept) < SWAP_MS) chosen = chosen.map((id) => (id === weakest ? kept : id));
   }
   // Newcomers join at the end, so the ones already there don't move.
   const side = [...previous.side.filter((id) => chosen.includes(id)), ...chosen.filter((id) => !previous.side.includes(id))];

@@ -56,3 +56,40 @@ test("beside a board: the person talking at 360p and two more small, never a gri
   assert.equal(many.videos.length, 2);
   assert.ok(many.videos.every((video) => video.kind === "camera"));
 });
+
+test("the column: whoever talked lately, camera or not, then cameras before people who spoke long ago", () => {
+  // Ten others: p0–p3 on camera, p4–p9 not. p9 is talking; p5 talked 10 s ago; p6 and p7 a minute or more ago.
+  const peers = people(10, 4);
+  const now = 200_000;
+  const spokeAt = new Map([["p9", now - 2000], ["p5", now - 10_000], ["p6", now - 60_000], ["p7", now - 90_000]]);
+  const stage = choose(peers, { speaking: new Set(["p9"]), spokeAt, now });
+  assert.deepEqual(stage.focus, { kind: "camera", id: "p9" });
+  // Room for two (the third place is "+n more"): p5, then the first camera, not p6.
+  assert.deepEqual(stage.side, ["p5", "p0"]);
+  assert.deepEqual(
+    stage.videos.map((video) => [video.userId, video.quality]),
+    [["p0", "low"]],
+  );
+});
+
+test("someone in the column who spoke long ago with their camera off makes way for a camera", () => {
+  const peers = people(10, 4);
+  const now = 200_000;
+  const spokeAt = new Map([["p9", now - 2000], ["p6", now - 60_000]]);
+  const previous = { ...EMPTY_STAGE, focus: { kind: "camera" as const, id: "p9" }, focusSince: now - 5000, side: ["p6", "p0"] };
+  const stage = choose(peers, { speaking: new Set(["p9"]), spokeAt, now, previous });
+  assert.deepEqual(stage.side, ["p0", "p1"]);
+});
+
+test("the column holds its place against a newcomer who spoke at about the same time, and only a newcomer makes way", () => {
+  const peers = people(10, 10);
+  const now = 200_000;
+  // p3 and p5 were in the column; p4 spoke 1 s after p5, p3 more recently than both.
+  const spokeAt = new Map([["p9", now - 2000], ["p3", now - 18_000], ["p4", now - 20_000], ["p5", now - 21_000]]);
+  const previous = { ...EMPTY_STAGE, focus: { kind: "camera" as const, id: "p9" }, focusSince: now - 5000, side: ["p3", "p5"] };
+  const stage = choose(peers, { speaking: new Set(["p9"]), spokeAt, now, previous });
+  assert.deepEqual(stage.side, ["p3", "p5"]);
+  // Clearly more recent, p4 takes p5's place; p3 stays where it was.
+  const later = choose(peers, { speaking: new Set(["p9"]), spokeAt: new Map([...spokeAt, ["p4", now - 10_000]]), now, previous });
+  assert.deepEqual(later.side, ["p3", "p4"]);
+});

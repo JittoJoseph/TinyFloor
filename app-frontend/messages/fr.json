@@ -292,7 +292,8 @@
       "quote": "Citation",
       "code": "Code",
       "codeBlock": "Bloc de code"
-    }
+    },
+    "meetingBack": "Retour à la réunion"
   },
   "proximity": {
     "talk": "Parler",
@@ -673,7 +674,29 @@
     "office": "Bureau",
     "goneTitle": "Vous ne pouvez pas ouvrir ce bureau",
     "gone": "Vous n'en êtes pas encore membre, ou il a été fermé. Si quelqu'un vous a invité, ouvrez le lien d'invitation qu'il vous a envoyé.",
-    "backToOffices": "Retour à vos bureaux"
+    "backToOffices": "Retour à vos bureaux",
+    "picture": {
+      "title": "Photo de profil",
+      "row": "Photo de profil",
+      "photo": "Photo",
+      "initials": "Initiales",
+      "change": "Modifier",
+      "shows": "Visible dans le chat, les réunions et les listes de personnes",
+      "upload": "Importer une photo",
+      "replace": "Changer la photo",
+      "remove": "Supprimer",
+      "colour": "Couleur",
+      "colourNote": "Derrière vos initiales",
+      "colourBehind": "Utilisée en l'absence de photo",
+      "pickColour": "Utiliser cette couleur",
+      "character": "Votre personnage",
+      "characterNote": "Se déplace sur le plateau pour vous",
+      "edit": "Modifier",
+      "done": "Terminé",
+      "close": "Fermer",
+      "tooBig": "Cette photo n'a pas pu être utilisée. Essayez-en une autre.",
+      "failed": "La sauvegarde a échoué. Réessayez."
+    }
   },
   "create": {
     "nameLabel": "Nom du bureau",
@@ -750,8 +773,6 @@
       "more": "Avoir plus d'heures",
       "askAdmin": "Un admin peut obtenir plus d'heures."
     },
-    "pin": "Épingler",
-    "unpin": "Désépingler",
     "others": "{count, plural, one {# autre} other {# autres}}",
     "ready": {
       "blocked": "Le navigateur n'a pas autorisé la caméra",
@@ -785,7 +806,22 @@
       "notNow": "Pas maintenant",
       "join": "Rejoindre",
       "open": "Ouvrir"
-    }
+    },
+    "chat": "Chat",
+    "chatUnread": "{count, plural, one {Chat, # nouveau message} other {Chat, # nouveaux messages}}",
+    "chatEmpty": "Seules les personnes présentes dans cette réunion voient ces messages. Ils sont effacés à la fin.",
+    "chatPlaceholder": "Envoyer un message à tous",
+    "send": "Envoyer",
+    "react": "Réactions",
+    "reactWith": "Réagir avec {emoji}",
+    "morePeople": "{count} de plus",
+    "showPeople": "Afficher toutes les personnes présentes",
+    "showScreen": "Agrandir l'écran de {name}",
+    "sharingYourScreen": "Vous partagez votre écran",
+    "boardOpened": "{name} a ouvert le tableau",
+    "boardOpenedYou": "Vous avez ouvert le tableau",
+    "boardOn": "{count, plural, one {# personne sur le tableau} other {# personnes sur le tableau}}",
+    "boardNobody": "Personne sur le tableau pour l'instant"
   },
   "help": {
     "title": "Aide",
@@ -1106,9 +1142,13 @@
   },
   "welcome": {
     "title": "Bienvenue chez {office}",
-    "body": "C'est ici que l'équipe travaille. Approchez-vous de quelqu'un pour lui parler, et entrez dans une salle de réunion quand c'est l'heure.",
     "walkIn": "Entrer",
-    "close": "Fermer"
+    "close": "Fermer",
+    "teamOne": "{name} travaille ici",
+    "teamFew": "{names} travaillent ici",
+    "teamMany": "{names} et {count, plural, one {# autre} other {# autres}} travaillent ici",
+    "talk": "Approchez-vous de quelqu'un pour lui parler",
+    "meet": "Entrez dans une salle de réunion pour vous réunir"
   },
   "team": {
     "title": "Votre équipe est déjà là",

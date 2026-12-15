@@ -153,7 +153,7 @@ function Alone() {
   const { user } = useAuth();
   if (!user) return null;
   return (
-    <MeetingTile id={user.id} name={t("you")} video={null} speaking={false} micOff={false} caption={t("aloneShort")} compact className="size-full rounded-[inherit]" />
+    <MeetingTile id={user.id} name={user.displayName} label={t("you")} video={null} speaking={false} micOff={false} caption={t("aloneShort")} compact className="size-full rounded-[inherit]" />
   );
 }
 

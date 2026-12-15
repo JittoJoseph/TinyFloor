@@ -104,6 +104,8 @@ export class PlayerManager {
   private meetings: Map<string, CalendarBusy> = new Map();
   /** How each person looks, for showing them off the floor as they look on it. */
   private looks: Map<string, string> = new Map();
+  /** How each person shows off the floor: a photo or a colour (shared-protocol profile.ts). */
+  private faces: Map<string, string> = new Map();
   private noteTimers: Map<string, Phaser.Time.TimerEvent> = new Map();
   private localPlayer?: Phaser.GameObjects.Sprite;
   /** Your own tag kept out of sight (decorating your desk), through being placed again. */
@@ -518,8 +520,9 @@ export class PlayerManager {
   }
 
   /** How someone looks now, you included: they change over where they stand or sit. */
-  changeLook(id: string, character: string) {
+  changeLook(id: string, character: string, face?: string) {
     this.looks.set(id, character);
+    if (face !== undefined) this.faces.set(id, face);
     const container = this.players.get(id);
     const sprite = id === this.playerId ? this.localPlayer : container && this.spriteOf(container);
     if (sprite) this.animationManager.wear(sprite, character);
@@ -835,6 +838,7 @@ export class PlayerManager {
     this.written.delete(id);
     this.meetings.delete(id);
     this.looks.delete(id);
+    this.faces.delete(id);
     this.statuses.delete(id);
   }
 
@@ -897,11 +901,17 @@ export class PlayerManager {
     return this.playerStates.get(id)?.guest !== false;
   }
 
-  getPlayerList(): Array<{ id: string; name: string; character: string; status: PlayerStatus; note: StatusNote | null }> {
+  /** Someone's photo or colour, as the room said. */
+  setFace(id: string, face: string | undefined) {
+    if (face !== undefined) this.faces.set(id, face);
+  }
+
+  getPlayerList(): Array<{ id: string; name: string; character: string; face: string; status: PlayerStatus; note: StatusNote | null }> {
     return [...this.nameTags].map(([id, tag]) => ({
       id,
       name: tag.text,
       character: this.looks.get(id) ?? "",
+      face: this.faces.get(id) ?? "",
       status: this.playerStates.get(id)?.status ?? "available",
       note: this.notes.get(id) ?? null,
     }));

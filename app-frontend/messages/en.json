@@ -292,7 +292,8 @@
       "quote": "Quote",
       "code": "Code",
       "codeBlock": "Code block"
-    }
+    },
+    "meetingBack": "Back to meeting"
   },
   "proximity": {
     "talk": "Talk",
@@ -673,7 +674,29 @@
     "office": "Office",
     "goneTitle": "You can't open this office",
     "gone": "You're not a member of it yet, or it was closed. If someone invited you, open the invite link they sent.",
-    "backToOffices": "Back to your offices"
+    "backToOffices": "Back to your offices",
+    "picture": {
+      "title": "Profile picture",
+      "row": "Profile picture",
+      "photo": "Photo",
+      "initials": "Initials",
+      "change": "Change",
+      "shows": "Shows in chat, meetings and people lists",
+      "upload": "Upload photo",
+      "replace": "Change photo",
+      "remove": "Remove",
+      "colour": "Colour",
+      "colourNote": "Behind your initials",
+      "colourBehind": "Used when there's no photo",
+      "pickColour": "Use this colour",
+      "character": "Your character",
+      "characterNote": "Walks the floor for you",
+      "edit": "Edit",
+      "done": "Done",
+      "close": "Close",
+      "tooBig": "That photo couldn't be used. Try another one.",
+      "failed": "That didn't save. Try again."
+    }
   },
   "create": {
     "nameLabel": "Office name",
@@ -750,8 +773,6 @@
       "more": "Get more hours",
       "askAdmin": "An admin can get more hours."
     },
-    "pin": "Pin",
-    "unpin": "Unpin",
     "others": "{count, plural, one {# other} other {# others}}",
     "ready": {
       "blocked": "The browser didn't allow the camera",
@@ -785,7 +806,22 @@
       "notNow": "Not now",
       "join": "Join",
       "open": "Open"
-    }
+    },
+    "chat": "Chat",
+    "chatUnread": "{count, plural, one {Chat, # new message} other {Chat, # new messages}}",
+    "chatEmpty": "Only people in this meeting see these messages. They're cleared when it ends.",
+    "chatPlaceholder": "Message everyone",
+    "send": "Send",
+    "react": "Reactions",
+    "reactWith": "React with {emoji}",
+    "morePeople": "{count} more",
+    "showPeople": "Show everyone in the meeting",
+    "showScreen": "Show {name}'s screen big",
+    "sharingYourScreen": "You're sharing your screen",
+    "boardOpened": "{name} opened the board",
+    "boardOpenedYou": "You opened the board",
+    "boardOn": "{count, plural, one {# person on it} other {# people on it}}",
+    "boardNobody": "Nobody's on it now"
   },
   "help": {
     "title": "Help",
@@ -1106,7 +1142,11 @@
   },
   "welcome": {
     "title": "Welcome to {office}",
-    "body": "This is where the team works. Walk up to anyone to talk, and step into a meeting room when it's time to meet.",
+    "teamOne": "{name} works here",
+    "teamFew": "{names} work here",
+    "teamMany": "{names} and {count, plural, one {# other} other {# others}} work here",
+    "talk": "Walk up to anyone to talk",
+    "meet": "Step into a meeting room to meet",
     "walkIn": "Walk in",
     "close": "Close"
   },

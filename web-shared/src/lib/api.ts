@@ -64,6 +64,8 @@ export interface SessionUser {
   email: string | null;
   displayName: string;
   character: string;
+  /** Their photo or colour, off the floor (shared-protocol profile.ts). */
+  face?: string;
   guest: boolean;
   /** Can sign in with Google. */
   google?: boolean;
@@ -87,6 +89,8 @@ export interface SessionUser {
 export interface ProfileChanges {
   displayName?: string;
   character?: string;
+  /** The colour behind their initials, by its place in TONES; null for the one from their id. */
+  tone?: number | null;
   link?: string;
   introduced?: boolean;
   timeZone?: string | null;
@@ -192,6 +196,7 @@ export interface Member {
   id: string;
   displayName: string;
   character: string;
+  face?: string;
   email: string | null;
   role: OfficeRole;
   joinedAt: number;
@@ -538,6 +543,13 @@ export const api = {
   /** `waiting`: offices they're waiting for a seat in. */
   me: () => get<{ user: SessionUser; offices: OfficeSummary[]; waiting?: Array<{ id: string; name: string }> }>("/me"),
   updateMe: (body: ProfileChanges) => patch<{ user: SessionUser }>("/me", body),
+  /** Your photo, cropped and shrunk already (lib/picture.ts); answers your face with it. */
+  uploadPicture: async (blob: Blob) => {
+    const response = await fetch(`${API_URL}/me/picture`, { method: "POST", credentials: "include", headers: { "Content-Type": "application/octet-stream" }, body: blob });
+    if (!response.ok) throw new Error(`picture_${response.status}`);
+    return (await response.json()) as { face: string };
+  },
+  removePicture: () => del<{ face: string }>("/me/picture"),
   /** Connects a Google account to the signed-in account, with the code from Google's popup. */
   connectGoogle: (code: string) => post<{ user: SessionUser }>("/me/google", { code }),
   person: (id: string) => get<{ person: PersonProfile }>(`/people/${encodeURIComponent(id)}`),

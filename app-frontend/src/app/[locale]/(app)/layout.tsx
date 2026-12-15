@@ -6,6 +6,7 @@ import { AppTheme } from "@/components/app/AppTheme";
 import { LocalTimeZone } from "@/components/LocalTimeZone";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { CharacterCreatorHost } from "@/components/character/CharacterCreatorHost";
+import { PictureDialogHost } from "@/components/account/PictureDialog";
 import { API_URL } from "web-shared/lib/api";
 
 /** What only pages put together on the server say (the shared messages the app's screens never read). */
@@ -32,6 +33,7 @@ export default async function AppLayout({ children, params }: { children: React.
         <AuthProvider>
           <AppTheme>{children}</AppTheme>
           <CharacterCreatorHost />
+          <PictureDialogHost />
         </AuthProvider>
       </LocalTimeZone>
     </NextIntlClientProvider>

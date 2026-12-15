@@ -13,7 +13,7 @@ import { requireAccount, requireUser } from "./session";
  */
 
 /** Uploads are the one write that isn't JSON. */
-export const UPLOAD_PATH = /^\/v1\/offices\/[^/]+\/files$/;
+export const UPLOAD_PATH = /^\/v1\/(offices\/[^/]+\/files|me\/picture)$/;
 
 /**
  * The bytes come as application/octet-stream, which a cross-site form can't

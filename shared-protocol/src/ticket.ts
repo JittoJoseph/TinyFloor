@@ -13,6 +13,8 @@ export interface RoomTicket {
   sub: string;
   name: string;
   character: string;
+  /** Their photo or colour, off the floor (profile.ts); missing on a ticket from before it. */
+  face?: string;
   role: RoomRole;
   cap: number;
   /** An office's meeting hours a month, from its plan (docs/pricing.md). Lobby copies have their own. */

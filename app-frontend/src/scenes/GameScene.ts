@@ -468,9 +468,9 @@ class GameScene extends Phaser.Scene {
       this.wsManager.send({ t: "rename", name });
       this.playerManager.renamePlayer(this.playerId, name);
     });
-    this.unsubscribeLook = onFloorLook((character) => {
-      this.wsManager.send({ t: "look", character });
-      this.playerManager.changeLook(this.playerId, character);
+    this.unsubscribeLook = onFloorLook((character, face) => {
+      this.wsManager.send(face === undefined ? { t: "look", character } : { t: "look", character, face });
+      this.playerManager.changeLook(this.playerId, character, face);
     });
 
     // Writing where you can read it, you included: a bubble over them (PlayerManager.setTyping).

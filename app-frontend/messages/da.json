@@ -292,7 +292,8 @@
       "quote": "Citat",
       "code": "Kode",
       "codeBlock": "Kodeblok"
-    }
+    },
+    "meetingBack": "Tilbage til mødet"
   },
   "proximity": {
     "talk": "Snak",
@@ -673,7 +674,29 @@
     "office": "Kontor",
     "goneTitle": "Du kan ikke åbne dette kontor",
     "gone": "Du er ikke medlem endnu, eller det er lukket. Hvis nogen har inviteret dig, så åbn det invitationslink, de sendte.",
-    "backToOffices": "Tilbage til dine kontorer"
+    "backToOffices": "Tilbage til dine kontorer",
+    "picture": {
+      "title": "Profilbillede",
+      "row": "Profilbillede",
+      "photo": "Foto",
+      "initials": "Initialer",
+      "change": "Skift",
+      "shows": "Vises i chat, møder og personlister",
+      "upload": "Upload foto",
+      "replace": "Skift foto",
+      "remove": "Fjern",
+      "colour": "Farve",
+      "colourNote": "Bag dine initialer",
+      "colourBehind": "Bruges når der ikke er noget foto",
+      "pickColour": "Brug denne farve",
+      "character": "Din figur",
+      "characterNote": "Går rundt på kontoret for dig",
+      "edit": "Rediger",
+      "done": "Færdig",
+      "close": "Luk",
+      "tooBig": "Det foto kunne ikke bruges. Prøv et andet.",
+      "failed": "Det blev ikke gemt. Prøv igen."
+    }
   },
   "create": {
     "nameLabel": "Kontorets navn",
@@ -750,8 +773,6 @@
       "more": "Få flere timer",
       "askAdmin": "En administrator kan skaffe flere timer."
     },
-    "pin": "Fastgør",
-    "unpin": "Frigør",
     "others": "{count, plural, one {# anden} other {# andre}}",
     "ready": {
       "blocked": "Browseren tillod ikke kameraet",
@@ -785,7 +806,22 @@
       "notNow": "Ikke nu",
       "join": "Deltag",
       "open": "Åbn"
-    }
+    },
+    "chat": "Chat",
+    "chatUnread": "{count, plural, one {Chat, # ny besked} other {Chat, # nye beskeder}}",
+    "chatEmpty": "Kun folk i dette møde ser disse beskeder. De slettes, når mødet slutter.",
+    "chatPlaceholder": "Skriv til alle",
+    "send": "Send",
+    "react": "Reaktioner",
+    "reactWith": "Reager med {emoji}",
+    "morePeople": "{count} mere",
+    "showPeople": "Vis alle i mødet",
+    "showScreen": "Vis {name}s skærm stort",
+    "sharingYourScreen": "Du deler din skærm",
+    "boardOpened": "{name} åbnede tavlen",
+    "boardOpenedYou": "Du åbnede tavlen",
+    "boardOn": "{count, plural, one {# person på tavlen} other {# personer på tavlen}}",
+    "boardNobody": "Ingen er på tavlen lige nu"
   },
   "help": {
     "title": "Hjælp",
@@ -1106,9 +1142,13 @@
   },
   "welcome": {
     "title": "Velkommen til {office}",
-    "body": "Her arbejder holdet. Gå hen til nogen for at tale sammen, og gå ind i et mødelokale, når det er tid til møde.",
     "walkIn": "Gå ind",
-    "close": "Luk"
+    "close": "Luk",
+    "teamOne": "{name} arbejder her",
+    "teamFew": "{names} arbejder her",
+    "teamMany": "{names} og {count, plural, one {# anden} other {# andre}} arbejder her",
+    "talk": "Gå hen til nogen for at tale sammen",
+    "meet": "Gå ind i et mødelokale for at mødes"
   },
   "team": {
     "title": "Dit team er her allerede",

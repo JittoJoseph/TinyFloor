@@ -9,6 +9,7 @@ import { useShellFrame } from "./AppShell";
 import { useOfficeMaybe } from "./OfficeShell";
 import { OfficeMenu, useOtherOffices } from "./OfficeSwitcher";
 import { OfficeMark } from "./OfficeMark";
+import { openPictureDialog } from "@/components/account/PictureDialog";
 import { Menu, MenuItem, MenuSeparator, useCloseMenu } from "@/components/ui/Menu";
 import { MenuExpand, MenuFold, MenuRow } from "@/components/ui/MenuViews";
 import { cn } from "web-shared/lib/utils";
@@ -134,7 +135,8 @@ export function YouMenu({
         userId={user.id}
         name={user.displayName}
         line={isGuest ? t("guest") : (user.email ?? t("yourProfile"))}
-        onOpen={isGuest || !settingsHref ? undefined : () => settings("profile")}
+        // Your picture and colour, where you see them: the rest of your profile is in Settings, below.
+        onOpen={isGuest ? undefined : openPictureDialog}
       />
 
       {presence && (

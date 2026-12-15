@@ -292,7 +292,8 @@
       "quote": "인용",
       "code": "코드",
       "codeBlock": "코드 블록"
-    }
+    },
+    "meetingBack": "회의로 돌아가기"
   },
   "proximity": {
     "talk": "대화",
@@ -673,7 +674,29 @@
     "office": "오피스",
     "goneTitle": "이 오피스를 열 수 없어요",
     "gone": "아직 멤버가 아니거나 오피스가 닫혔어요. 초대를 받았다면 받은 초대 링크를 열어 주세요.",
-    "backToOffices": "내 오피스로"
+    "backToOffices": "내 오피스로",
+    "picture": {
+      "title": "프로필 사진",
+      "row": "프로필 사진",
+      "photo": "사진",
+      "initials": "이니셜",
+      "change": "변경",
+      "shows": "채팅, 회의, 사람 목록에 표시됩니다",
+      "upload": "사진 업로드",
+      "replace": "사진 변경",
+      "remove": "삭제",
+      "colour": "색상",
+      "colourNote": "이니셜 배경색",
+      "colourBehind": "사진이 없을 때 사용됩니다",
+      "pickColour": "이 색상 사용",
+      "character": "내 캐릭터",
+      "characterNote": "오피스에서 나를 대신해 움직입니다",
+      "edit": "편집",
+      "done": "완료",
+      "close": "닫기",
+      "tooBig": "사진을 사용할 수 없습니다. 다른 사진을 시도하세요.",
+      "failed": "저장되지 않았습니다. 다시 시도하세요."
+    }
   },
   "create": {
     "nameLabel": "오피스 이름",
@@ -750,8 +773,6 @@
       "more": "시간 늘리기",
       "askAdmin": "관리자가 시간을 늘릴 수 있어요."
     },
-    "pin": "고정",
-    "unpin": "고정 해제",
     "others": "외 {count}명",
     "ready": {
       "blocked": "브라우저가 카메라를 허용하지 않았어요",
@@ -785,7 +806,22 @@
       "notNow": "나중에",
       "join": "참여",
       "open": "열기"
-    }
+    },
+    "chat": "채팅",
+    "chatUnread": "{count, plural, other {채팅, 새 메시지 #개}}",
+    "chatEmpty": "이 메시지는 회의 참여자만 볼 수 있으며, 회의가 끝나면 삭제됩니다.",
+    "chatPlaceholder": "모두에게 메시지 보내기",
+    "send": "보내기",
+    "react": "리액션",
+    "reactWith": "{emoji}로 리액션",
+    "morePeople": "외 {count}명",
+    "showPeople": "회의 참여자 보기",
+    "showScreen": "{name}님의 화면 크게 보기",
+    "sharingYourScreen": "화면을 공유 중입니다",
+    "boardOpened": "{name}님이 보드를 열었어요",
+    "boardOpenedYou": "보드를 열었어요",
+    "boardOn": "{count, plural, other {#명 참여 중}}",
+    "boardNobody": "아무도 없어요"
   },
   "help": {
     "title": "도움말",
@@ -1106,9 +1142,13 @@
   },
   "welcome": {
     "title": "{office}에 오신 걸 환영해요",
-    "body": "팀이 일하는 곳이에요. 누구에게든 다가가면 바로 대화할 수 있고, 회의 시간에는 회의실로 들어가세요.",
     "walkIn": "들어가기",
-    "close": "닫기"
+    "close": "닫기",
+    "teamOne": "{name}님이 여기서 일하고 있어요",
+    "teamFew": "{names}님이 여기서 일하고 있어요",
+    "teamMany": "{names}님 외 {count, plural, other {#명} }이 여기서 일하고 있어요",
+    "talk": "누구에게든 다가가면 바로 대화할 수 있어요",
+    "meet": "회의실로 들어가면 회의를 시작할 수 있어요"
   },
   "team": {
     "title": "팀이 이미 여기 있어요",

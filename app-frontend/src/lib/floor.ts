@@ -13,6 +13,8 @@ export interface FloorPerson {
   name: string;
   /** How they look on the floor, for showing them as they are there. */
   character: string;
+  /** Their photo or colour, off the floor (shared-protocol profile.ts). */
+  face?: string;
   status: PlayerStatus;
   /** Their status note, while it lasts. */
   note?: StatusNote | null;
@@ -278,13 +280,16 @@ export const leaningIn = () => leaning;
 const LOOK_EVENT = "floorLook";
 
 /** How you look now, told to the floor you're on (the API has it already): you change over where you are. */
-export function changeLookOnFloor(character: string) {
-  window.dispatchEvent(new CustomEvent(LOOK_EVENT, { detail: { character } }));
+export function changeLookOnFloor(character: string, face?: string) {
+  window.dispatchEvent(new CustomEvent(LOOK_EVENT, { detail: { character, face } }));
 }
 
-/** For the scene: hears a new look of yours. */
-export function onFloorLook(listener: (character: string) => void): () => void {
-  const hear = (event: Event) => listener((event as CustomEvent<{ character: string }>).detail.character);
+/** For the scene: hears a new look of yours, or a new photo or colour. */
+export function onFloorLook(listener: (character: string, face?: string) => void): () => void {
+  const hear = (event: Event) => {
+    const { character, face } = (event as CustomEvent<{ character: string; face?: string }>).detail;
+    listener(character, face);
+  };
   window.addEventListener(LOOK_EVENT, hear);
   return () => window.removeEventListener(LOOK_EVENT, hear);
 }

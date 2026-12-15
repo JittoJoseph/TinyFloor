@@ -3,7 +3,8 @@
 import { memo, useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { Desk, Shirt } from "web-shared/components/ui/icons";
-import { Avatar } from "@/components/character/Avatar";
+import { Avatar, CharacterAvatar } from "@/components/character/Avatar";
+import { openPictureDialog } from "@/components/account/PictureDialog";
 import { openCharacterCreator, warmCharacterCreator } from "@/components/character/creatorOpen";
 import { useAuth } from "@/contexts/AuthContext";
 import { useMyNote, useMyStatus } from "@/lib/floor";
@@ -44,7 +45,7 @@ export function YouKey({ open, onToggle }: { open: boolean; onToggle: () => void
         open ? "bg-foreground/[0.08]" : "hover:bg-foreground/[0.06]",
       )}
     >
-      <Avatar id={user.id} character={user.character} presence={status === "offline" ? "away" : status} size={30} />
+      <CharacterAvatar id={user.id} character={user.character} presence={status === "offline" ? "away" : status} size={30} />
       {/* Playing: the name tag's bars on the corner, as on the rail's avatar; the music is in the panel this opens. */}
       {playing && (
         <span aria-hidden className="absolute -end-0.5 -top-0.5 flex size-4 items-center justify-center rounded-full bg-card ring-2 ring-card">
@@ -69,6 +70,7 @@ function YouPanelBody({ onDone }: { onDone: () => void }) {
   const t = useTranslations("you");
   const tLook = useTranslations("look");
   const tStatus = useTranslations("status");
+  const tPicture = useTranslations("office.picture");
   const { user } = useAuth();
   const status = useMyStatus();
   const note = useMyNote();
@@ -86,7 +88,7 @@ function YouPanelBody({ onDone }: { onDone: () => void }) {
   return (
     <>
       <div className="flex items-center gap-3 px-3 pb-3 pt-3.5">
-        <Avatar id={user.id} character={user.character} presence={presence} size={40} />
+        <CharacterAvatar id={user.id} character={user.character} presence={presence} size={40} />
         <span className="min-w-0 flex-1">
           <span className="block truncate text-[14px] font-semibold leading-snug">{user.displayName}</span>
           <span className="mt-0.5 flex items-center gap-1.5 text-[12px] text-muted-foreground">
@@ -102,6 +104,18 @@ function YouPanelBody({ onDone }: { onDone: () => void }) {
             )}
           </span>
         </span>
+        {/* The picture you show in chat and meetings, beside the character you walk the floor as: a press changes it. */}
+        {!user.guest && (
+          <button
+            type="button"
+            onClick={act(openPictureDialog)}
+            aria-label={tPicture("row")}
+            title={tPicture("row")}
+            className="shrink-0 cursor-pointer rounded-[10px] p-1 outline-none transition-colors hover:bg-foreground/[0.06] focus-visible:ring-2 focus-visible:ring-ring/60"
+          >
+            <Avatar id={user.id} name={user.displayName} face={user.face} size={28} />
+          </button>
+        )}
       </div>
 
       {/* How your team sees you: status and note; then music, which shows on your name tag too. */}

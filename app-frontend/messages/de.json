@@ -292,7 +292,8 @@
       "quote": "Zitat",
       "code": "Code",
       "codeBlock": "Codeblock"
-    }
+    },
+    "meetingBack": "Zurück zum Meeting"
   },
   "proximity": {
     "talk": "Sprechen",
@@ -673,7 +674,29 @@
     "office": "Büro",
     "goneTitle": "Du kannst dieses Büro nicht öffnen",
     "gone": "Du bist noch kein Mitglied, oder es wurde geschlossen. Wenn dich jemand eingeladen hat, öffne den Einladungslink, den du bekommen hast.",
-    "backToOffices": "Zurück zu deinen Büros"
+    "backToOffices": "Zurück zu deinen Büros",
+    "picture": {
+      "title": "Profilbild",
+      "row": "Profilbild",
+      "photo": "Foto",
+      "initials": "Initialen",
+      "change": "Ändern",
+      "shows": "Sichtbar in Chat, Meetings und Personenlisten",
+      "upload": "Foto hochladen",
+      "replace": "Foto ändern",
+      "remove": "Entfernen",
+      "colour": "Farbe",
+      "colourNote": "Hinter deinen Initialen",
+      "colourBehind": "Wird verwendet, wenn kein Foto vorhanden ist",
+      "pickColour": "Diese Farbe verwenden",
+      "character": "Deine Figur",
+      "characterNote": "Läuft für dich über die Fläche",
+      "edit": "Bearbeiten",
+      "done": "Fertig",
+      "close": "Schließen",
+      "tooBig": "Dieses Foto konnte nicht verwendet werden. Versuche ein anderes.",
+      "failed": "Das Speichern hat nicht geklappt. Versuche es erneut."
+    }
   },
   "create": {
     "nameLabel": "Name des Büros",
@@ -750,8 +773,6 @@
       "more": "Mehr Stunden holen",
       "askAdmin": "Ein Admin kann mehr Stunden holen."
     },
-    "pin": "Anheften",
-    "unpin": "Lösen",
     "others": "{count, plural, one {# weitere Person} other {# weitere}}",
     "ready": {
       "blocked": "Der Browser hat die Kamera nicht erlaubt",
@@ -785,7 +806,22 @@
       "notNow": "Nicht jetzt",
       "join": "Beitreten",
       "open": "Öffnen"
-    }
+    },
+    "chat": "Chat",
+    "chatUnread": "{count, plural, one {Chat, # neue Nachricht} other {Chat, # neue Nachrichten}}",
+    "chatEmpty": "Nur Leute in diesem Meeting sehen diese Nachrichten. Sie werden gelöscht, wenn es endet.",
+    "chatPlaceholder": "Allen schreiben",
+    "send": "Senden",
+    "react": "Reaktionen",
+    "reactWith": "Reagieren mit {emoji}",
+    "morePeople": "{count} weitere",
+    "showPeople": "Alle im Meeting anzeigen",
+    "showScreen": "Bildschirm von {name} groß anzeigen",
+    "sharingYourScreen": "Du teilst deinen Bildschirm",
+    "boardOpened": "{name} hat das Board geöffnet",
+    "boardOpenedYou": "Du hast das Board geöffnet",
+    "boardOn": "{count, plural, one {# Person auf dem Board} other {# Personen auf dem Board}}",
+    "boardNobody": "Gerade ist niemand auf dem Board"
   },
   "help": {
     "title": "Hilfe",
@@ -1106,9 +1142,13 @@
   },
   "welcome": {
     "title": "Willkommen bei {office}",
-    "body": "Hier arbeitet das Team. Geh zu jemandem hin, um zu reden, und in einen Meetingraum, wenn es Zeit für ein Meeting ist.",
     "walkIn": "Reingehen",
-    "close": "Schließen"
+    "close": "Schließen",
+    "teamOne": "{name} arbeitet hier",
+    "teamFew": "{names} arbeiten hier",
+    "teamMany": "{names} und {count, plural, one {# weitere Person} other {# weitere Personen}} arbeiten hier",
+    "talk": "Geh zu jemandem hin, um zu reden",
+    "meet": "Geh in einen Meetingraum, um dich zu treffen"
   },
   "team": {
     "title": "Dein Team ist schon da",

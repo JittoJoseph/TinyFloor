@@ -33,6 +33,7 @@ interface AccountRow {
   email: string | null;
   display_name: string;
   character: string;
+  face?: string;
   google_sub: string | null;
   link?: string | null;
   introduced?: number;
@@ -80,7 +81,7 @@ export function googleRoutes(router: Router): void {
 
     const current = await currentUser(env, request, ctx);
     const columns =
-      "id, email, display_name, character, google_sub, link, introduced_at IS NOT NULL AS introduced, time_zone, time_zone_auto";
+      "id, email, display_name, character, face, google_sub, link, introduced_at IS NOT NULL AS introduced, time_zone, time_zone_auto";
 
     let account =
       (await env.DB.prepare(`SELECT ${columns} FROM users WHERE google_sub = ?`).bind(google.sub).first<AccountRow>()) ??
@@ -109,6 +110,7 @@ export function googleRoutes(router: Router): void {
         email: google.email,
         display_name: displayName,
         character: current.character,
+        face: current.face ?? "",
         google_sub: google.sub,
         introduced: 1,
         time_zone: current.timeZone,
@@ -148,6 +150,7 @@ export function googleRoutes(router: Router): void {
       email: account.email,
       displayName: account.display_name,
       character: account.character,
+      face: account.face ?? "",
       isGuest: false,
       hasGoogle: true,
       emailVerified: true,

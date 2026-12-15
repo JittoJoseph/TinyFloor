@@ -334,7 +334,7 @@ export async function closeOffice(env: Env, officeId: string): Promise<void> {
 /** Everyone in an office, oldest member first. */
 export async function membersOf(env: Env, officeId: string) {
   const { results } = await env.DB.prepare(
-    `SELECT u.id, u.display_name, u.character, u.email, m.role, m.joined_at, u.status_icon, u.status_text, u.status_until
+    `SELECT u.id, u.display_name, u.character, u.face, u.email, m.role, m.joined_at, u.status_icon, u.status_text, u.status_until
      FROM memberships m JOIN users u ON u.id = m.user_id
      WHERE m.office_id = ? ORDER BY m.joined_at`,
   )
@@ -343,6 +343,7 @@ export async function membersOf(env: Env, officeId: string) {
       id: string;
       display_name: string;
       character: string;
+      face: string;
       email: string | null;
       role: OfficeRole;
       joined_at: number;
@@ -354,6 +355,7 @@ export async function membersOf(env: Env, officeId: string) {
     id: row.id,
     displayName: row.display_name,
     character: row.character,
+    face: row.face,
     email: row.email,
     role: row.role,
     joinedAt: row.joined_at,

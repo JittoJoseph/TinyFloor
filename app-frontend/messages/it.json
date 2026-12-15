@@ -292,7 +292,8 @@
       "quote": "Citazione",
       "code": "Codice",
       "codeBlock": "Blocco di codice"
-    }
+    },
+    "meetingBack": "Torna alla riunione"
   },
   "proximity": {
     "talk": "Parla",
@@ -673,7 +674,29 @@
     "office": "Ufficio",
     "goneTitle": "Non puoi aprire questo ufficio",
     "gone": "Non ne fai ancora parte, oppure è stato chiuso. Se qualcuno ti ha invitato, apri il link di invito che ti ha mandato.",
-    "backToOffices": "Torna ai tuoi uffici"
+    "backToOffices": "Torna ai tuoi uffici",
+    "picture": {
+      "title": "Foto profilo",
+      "row": "Foto profilo",
+      "photo": "Foto",
+      "initials": "Iniziali",
+      "change": "Cambia",
+      "shows": "Visibile in chat, riunioni ed elenchi persone",
+      "upload": "Carica foto",
+      "replace": "Cambia foto",
+      "remove": "Rimuovi",
+      "colour": "Colore",
+      "colourNote": "Dietro le tue iniziali",
+      "colourBehind": "Usato quando non c'è una foto",
+      "pickColour": "Usa questo colore",
+      "character": "Il tuo personaggio",
+      "characterNote": "Si muove sul piano per te",
+      "edit": "Modifica",
+      "done": "Fatto",
+      "close": "Chiudi",
+      "tooBig": "Impossibile usare questa foto. Provane un'altra.",
+      "failed": "Salvataggio non riuscito. Riprova."
+    }
   },
   "create": {
     "nameLabel": "Nome dell’ufficio",
@@ -750,8 +773,6 @@
       "more": "Prendi più ore",
       "askAdmin": "Un admin può prendere più ore."
     },
-    "pin": "Fissa",
-    "unpin": "Sblocca",
     "others": "{count, plural, one {# altro} other {altri #}}",
     "ready": {
       "blocked": "Il browser non ha consentito la fotocamera",
@@ -785,7 +806,22 @@
       "notNow": "Non ora",
       "join": "Partecipa",
       "open": "Apri"
-    }
+    },
+    "chat": "Chat",
+    "chatUnread": "{count, plural, one {Chat, # nuovo messaggio} other {Chat, # nuovi messaggi}}",
+    "chatEmpty": "Solo le persone in questa riunione vedono questi messaggi. Vengono eliminati al termine.",
+    "chatPlaceholder": "Invia un messaggio a tutti",
+    "send": "Invia",
+    "react": "Reazioni",
+    "reactWith": "Reagisci con {emoji}",
+    "morePeople": "{count} altri",
+    "showPeople": "Mostra tutti i partecipanti",
+    "showScreen": "Mostra lo schermo di {name} in grande",
+    "sharingYourScreen": "Stai condividendo il tuo schermo",
+    "boardOpened": "{name} ha aperto la lavagna",
+    "boardOpenedYou": "Hai aperto la lavagna",
+    "boardOn": "{count, plural, one {# persona sulla lavagna} other {# persone sulla lavagna}}",
+    "boardNobody": "Al momento non c'è nessuno"
   },
   "help": {
     "title": "Aiuto",
@@ -1106,9 +1142,13 @@
   },
   "welcome": {
     "title": "Benvenuto in {office}",
-    "body": "Qui lavora il team. Avvicinati a qualcuno per parlare ed entra in una sala riunioni quando è ora della riunione.",
     "walkIn": "Entra",
-    "close": "Chiudi"
+    "close": "Chiudi",
+    "teamOne": "{name} lavora qui",
+    "teamFew": "{names} lavorano qui",
+    "teamMany": "{names} e {count, plural, one {# altro} other {altri #}} lavorano qui",
+    "talk": "Avvicinati a qualcuno per parlare",
+    "meet": "Entra in una sala riunioni per incontrarsi"
   },
   "team": {
     "title": "Il tuo team è già qui",

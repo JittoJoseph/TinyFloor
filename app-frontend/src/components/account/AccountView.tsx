@@ -13,7 +13,9 @@ import { useErrorMessage } from "@/lib/useErrorMessage";
 import { cn } from "web-shared/lib/utils";
 import { Button } from "@/components/motion/button/base";
 import { Dialog, fieldClass } from "@/components/ui/forms";
-import { Avatar } from "@/components/character/Avatar";
+import { Avatar, CharacterAvatar } from "@/components/character/Avatar";
+import { openPictureDialog } from "@/components/account/PictureDialog";
+import { readFace } from "shared-protocol/profile";
 import { isPreset } from "shared-protocol/character";
 import { openCharacterCreator, warmCharacterCreator } from "@/components/character/creatorOpen";
 import { GoogleButton, googleAvailable } from "web-shared/components/auth/GoogleButton";
@@ -44,6 +46,7 @@ const field =
 export function Profile() {
   const t = useTranslations("office.profile");
   const tLook = useTranslations("look");
+  const tPicture = useTranslations("office.picture");
   const { user, updateProfile } = useAuth();
   const explain = useErrorMessage();
   const [name, setName] = useState<string | null>(null);
@@ -127,8 +130,21 @@ export function Profile() {
 
       <Group>
         {/* You as you walk in, the way the floor shows you, and the creator to change it (CharacterCreator, which saves it). */}
+        {/* How you show in chat, meetings and people lists: a photo, or your initials on a colour (PictureDialog). */}
+        {!user.guest && (
+          <div className="flex items-center gap-3.5 px-(--row-x) py-2.5">
+            <Avatar id={user.id} name={user.displayName} face={user.face} size={40} />
+            <div className="min-w-0 flex-1">
+              <p className="text-[13.5px] font-medium text-foreground">{tPicture("row")}</p>
+              <p className="mt-0.5 truncate text-[12.5px] text-muted-foreground">{readFace(user.face).picture ? tPicture("photo") : tPicture("initials")}</p>
+            </div>
+            <Button type="button" size="sm" variant="secondary" onClick={openPictureDialog} className="h-8 px-3.5 text-[13px]">
+              {tPicture("change")}
+            </Button>
+          </div>
+        )}
         <div className="flex items-center gap-3.5 px-(--row-x) py-2.5">
-          <Avatar id={user.id} character={user.character} size={40} />
+          <CharacterAvatar id={user.id} character={user.character} size={40} />
           <div className="min-w-0 flex-1">
             <p className="text-[13.5px] font-medium text-foreground">{t("character")}</p>
             <p className="mt-0.5 truncate text-[12.5px] text-muted-foreground">{isPreset(user.character) ? user.character : tLook("own")}</p>

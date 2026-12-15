@@ -70,6 +70,7 @@ export interface PresentPerson {
   id: string;
   name: string;
   character: string;
+  face?: string;
   status: PresenceStatus;
 }
 

@@ -292,7 +292,8 @@
       "quote": "Lainaus",
       "code": "Koodi",
       "codeBlock": "Koodilohko"
-    }
+    },
+    "meetingBack": "Takaisin kokoukseen"
   },
   "proximity": {
     "talk": "Puhu",
@@ -673,7 +674,29 @@
     "office": "Toimisto",
     "goneTitle": "Et voi avata tätä toimistoa",
     "gone": "Et ole vielä sen jäsen, tai se on suljettu. Jos joku kutsui sinut, avaa kutsulinkki, jonka hän lähetti.",
-    "backToOffices": "Takaisin toimistoihisi"
+    "backToOffices": "Takaisin toimistoihisi",
+    "picture": {
+      "title": "Profiilikuva",
+      "row": "Profiilikuva",
+      "photo": "Kuva",
+      "initials": "Nimikirjaimet",
+      "change": "Muuta",
+      "shows": "Näkyy chatissa, kokouksissa ja ihmislistoissa",
+      "upload": "Lataa kuva",
+      "replace": "Vaihda kuva",
+      "remove": "Poista",
+      "colour": "Väri",
+      "colourNote": "Nimikirjaintesi taustalla",
+      "colourBehind": "Käytetään, kun kuvaa ei ole",
+      "pickColour": "Käytä tätä väriä",
+      "character": "Sinun hahmosi",
+      "characterNote": "Kävelee toimistossa puolestasi",
+      "edit": "Muokkaa",
+      "done": "Valmis",
+      "close": "Sulje",
+      "tooBig": "Kuvaa ei voitu käyttää. Kokeile toista.",
+      "failed": "Tallennus epäonnistui. Yritä uudelleen."
+    }
   },
   "create": {
     "nameLabel": "Toimiston nimi",
@@ -750,8 +773,6 @@
       "more": "Hanki lisää tunteja",
       "askAdmin": "Ylläpitäjä voi hankkia lisää tunteja."
     },
-    "pin": "Kiinnitä",
-    "unpin": "Irrota",
     "others": "{count, plural, one {# muu} other {# muuta}}",
     "ready": {
       "blocked": "Selain ei sallinut kameraa",
@@ -785,7 +806,22 @@
       "notNow": "Ei nyt",
       "join": "Liity",
       "open": "Avaa"
-    }
+    },
+    "chat": "Chat",
+    "chatUnread": "{count, plural, one {Chat, # uusi viesti} other {Chat, # uutta viestiä}}",
+    "chatEmpty": "Vain kokouksessa olevat näkevät nämä viestit. Ne poistuvat, kun kokous päättyy.",
+    "chatPlaceholder": "Viesti kaikille",
+    "send": "Lähetä",
+    "react": "Reaktiot",
+    "reactWith": "Reagoi {emoji}",
+    "morePeople": "{count} muuta",
+    "showPeople": "Näytä kaikki kokouksessa olevat",
+    "showScreen": "Näytä käyttäjän {name} näyttö suurena",
+    "sharingYourScreen": "Jaat näyttöäsi",
+    "boardOpened": "{name} avasi taulun",
+    "boardOpenedYou": "Avasit taulun",
+    "boardOn": "{count, plural, one {# henkilö taululla} other {# henkilöä taululla}}",
+    "boardNobody": "Ei ketään taululla"
   },
   "help": {
     "title": "Apua",
@@ -1106,9 +1142,13 @@
   },
   "welcome": {
     "title": "Tervetuloa: {office}",
-    "body": "Täällä tiimi tekee töitä. Kävele kenen tahansa luo jutellaksesi, ja astu kokoushuoneeseen, kun on kokouksen aika.",
     "walkIn": "Astu sisään",
-    "close": "Sulje"
+    "close": "Sulje",
+    "teamOne": "{name} työskentelee täällä",
+    "teamFew": "{names} työskentelevät täällä",
+    "teamMany": "{names} ja {count, plural, one {# muu} other {# muuta}} työskentelevät täällä",
+    "talk": "Kävele kenen tahansa luo jutellaksesi",
+    "meet": "Astu kokoushuoneeseen tavataksesi"
   },
   "team": {
     "title": "Tiimisi on jo täällä",

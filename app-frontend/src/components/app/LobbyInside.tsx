@@ -78,7 +78,7 @@ export default function LobbyInside({
   // Left open, the lobby keeps up with deploys that change what its floor has to agree on.
   useAppUpdates();
 
-  const people = useMemo(() => everyone.map((one) => ({ id: one.id, displayName: one.name, character: one.character })), [everyone]);
+  const people = useMemo(() => everyone.map((one) => ({ id: one.id, displayName: one.name, character: one.character, face: one.face })), [everyone]);
 
   const on = (path: string) => pathname.endsWith(path) || pathname.includes(`${path}/`);
   const onChat = on(lobbyChatPath());

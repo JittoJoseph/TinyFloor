@@ -292,7 +292,8 @@
       "quote": "Citaat",
       "code": "Code",
       "codeBlock": "Codeblok"
-    }
+    },
+    "meetingBack": "Terug naar meeting"
   },
   "proximity": {
     "talk": "Praten",
@@ -673,7 +674,29 @@
     "office": "Kantoor",
     "goneTitle": "Je kunt dit kantoor niet openen",
     "gone": "Je bent er nog geen lid van, of het is gesloten. Heeft iemand je uitgenodigd? Open dan de uitnodigingslink die je kreeg.",
-    "backToOffices": "Terug naar je kantoren"
+    "backToOffices": "Terug naar je kantoren",
+    "picture": {
+      "title": "Profielfoto",
+      "row": "Profielfoto",
+      "photo": "Foto",
+      "initials": "Initialen",
+      "change": "Wijzigen",
+      "shows": "Zichtbaar in chat, meetings en lijsten met mensen",
+      "upload": "Foto uploaden",
+      "replace": "Foto wijzigen",
+      "remove": "Verwijderen",
+      "colour": "Kleur",
+      "colourNote": "Achter je initialen",
+      "colourBehind": "Gebruikt als er geen foto is",
+      "pickColour": "Gebruik deze kleur",
+      "character": "Jouw character",
+      "characterNote": "Loopt voor jou over de vloer",
+      "edit": "Bewerken",
+      "done": "Klaar",
+      "close": "Sluiten",
+      "tooBig": "Die foto kon niet worden gebruikt. Probeer een andere.",
+      "failed": "Het opslaan is mislukt. Probeer het opnieuw."
+    }
   },
   "create": {
     "nameLabel": "Naam van het kantoor",
@@ -750,8 +773,6 @@
       "more": "Meer uren",
       "askAdmin": "Een beheerder kan meer uren regelen."
     },
-    "pin": "Vastzetten",
-    "unpin": "Losmaken",
     "others": "{count, plural, one {# ander} other {# anderen}}",
     "ready": {
       "blocked": "De browser stond de camera niet toe",
@@ -785,7 +806,22 @@
       "notNow": "Niet nu",
       "join": "Deelnemen",
       "open": "Openen"
-    }
+    },
+    "chat": "Chat",
+    "chatUnread": "{count, plural, one {Chat, # nieuw bericht} other {Chat, # nieuwe berichten}}",
+    "chatEmpty": "Alleen mensen in deze meeting zien deze berichten. Ze worden verwijderd als de meeting eindigt.",
+    "chatPlaceholder": "Bericht aan iedereen",
+    "send": "Verzenden",
+    "react": "Reacties",
+    "reactWith": "Reageer met {emoji}",
+    "morePeople": "{count} meer",
+    "showPeople": "Toon iedereen in de meeting",
+    "showScreen": "Scherm van {name} groot weergeven",
+    "sharingYourScreen": "Je deelt je scherm",
+    "boardOpened": "{name} heeft het meetingbord geopend",
+    "boardOpenedYou": "Je hebt het meetingbord geopend",
+    "boardOn": "{count, plural, one {# persoon op het bord} other {# personen op het bord}}",
+    "boardNobody": "Er is nu niemand op het bord"
   },
   "help": {
     "title": "Hulp",
@@ -1106,9 +1142,13 @@
   },
   "welcome": {
     "title": "Welkom bij {office}",
-    "body": "Hier werkt het team. Loop naar iemand toe om te praten, en stap een vergaderruimte in als het tijd is om te vergaderen.",
     "walkIn": "Naar binnen",
-    "close": "Sluiten"
+    "close": "Sluiten",
+    "teamOne": "{name} werkt hier",
+    "teamFew": "{names} werken hier",
+    "teamMany": "{names} en {count, plural, one {# ander} other {# anderen}} werken hier",
+    "talk": "Loop naar iemand toe om te praten",
+    "meet": "Stap een vergaderruimte in om te vergaderen"
   },
   "team": {
     "title": "Je team is er al",

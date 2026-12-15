@@ -6,7 +6,7 @@ import { AudioLines, X } from "web-shared/components/ui/icons";
 import { statusColor } from "web-shared/lib/status";
 import { cn } from "web-shared/lib/utils";
 import type { StatusNote } from "shared-protocol/messages";
-import { Avatar } from "@/components/character/Avatar";
+import { CharacterAvatar as Avatar } from "@/components/character/Avatar";
 import { NoteGlyph } from "@/lib/noteIcons";
 import { RING_TIMEOUT_MS, type CallOutcome } from "@/lib/CallManager";
 import { RadarMap, type RadarPerson, type RadarSource } from "./RadarMap";

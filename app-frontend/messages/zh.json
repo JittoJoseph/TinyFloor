@@ -292,7 +292,8 @@
       "quote": "引用",
       "code": "代码",
       "codeBlock": "代码块"
-    }
+    },
+    "meetingBack": "回到会议"
   },
   "proximity": {
     "talk": "说话",
@@ -673,7 +674,29 @@
     "office": "办公室",
     "goneTitle": "无法打开这个办公室",
     "gone": "你还不是它的成员，或者它已关闭。如果有人邀请了你，请打开对方发给你的邀请链接。",
-    "backToOffices": "回到你的办公室"
+    "backToOffices": "回到你的办公室",
+    "picture": {
+      "title": "个人资料照片",
+      "row": "个人资料照片",
+      "photo": "照片",
+      "initials": "首字母",
+      "change": "更改",
+      "shows": "显示在聊天、会议和人员列表中",
+      "upload": "上传照片",
+      "replace": "更改照片",
+      "remove": "移除",
+      "colour": "颜色",
+      "colourNote": "显示在你的首字母后方",
+      "colourBehind": "在没有照片时使用",
+      "pickColour": "使用此颜色",
+      "character": "你的角色",
+      "characterNote": "在楼层上代表你移动",
+      "edit": "编辑",
+      "done": "完成",
+      "close": "关闭",
+      "tooBig": "无法使用该照片。请尝试另一张。",
+      "failed": "保存失败。请重试。"
+    }
   },
   "create": {
     "nameLabel": "办公室名称",
@@ -750,8 +773,6 @@
       "more": "获取更多时长",
       "askAdmin": "管理员可以获取更多时长。"
     },
-    "pin": "固定",
-    "unpin": "取消固定",
     "others": "另外 {count} 人",
     "ready": {
       "blocked": "浏览器未允许使用摄像头",
@@ -785,7 +806,22 @@
       "notNow": "稍后",
       "join": "加入",
       "open": "打开"
-    }
+    },
+    "chat": "聊天",
+    "chatUnread": "{count, plural, one {聊天，# 条新消息} other {聊天，# 条新消息}}",
+    "chatEmpty": "只有会议中的人能看到这些消息。会议结束后消息会被清除。",
+    "chatPlaceholder": "给所有人发消息",
+    "send": "发送",
+    "react": "反应",
+    "reactWith": "使用 {emoji} 反应",
+    "morePeople": "另外 {count} 人",
+    "showPeople": "显示会议中的所有人",
+    "showScreen": "放大 {name} 的屏幕",
+    "sharingYourScreen": "你正在共享屏幕",
+    "boardOpened": "{name} 打开了白板",
+    "boardOpenedYou": "你打开了白板",
+    "boardOn": "{count, plural, other {# 人正在使用}}",
+    "boardNobody": "目前无人使用"
   },
   "help": {
     "title": "帮助",
@@ -1106,9 +1142,13 @@
   },
   "welcome": {
     "title": "欢迎来到{office}",
-    "body": "这里是团队工作的地方。走到任何人身边就能交谈，开会时走进会议室即可。",
     "walkIn": "进入",
-    "close": "关闭"
+    "close": "关闭",
+    "teamOne": "{name} 在这里工作",
+    "teamFew": "{names} 在这里工作",
+    "teamMany": "{names} 和 {count, plural, other {另外 # 人}} 在这里工作",
+    "talk": "走到任何人身边就能交谈",
+    "meet": "走进会议室即可开会"
   },
   "team": {
     "title": "你的团队已经在这里了",

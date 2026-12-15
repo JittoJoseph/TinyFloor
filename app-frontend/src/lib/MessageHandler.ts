@@ -1,3 +1,4 @@
+import { meetingChat } from "./meetingChat";
 import * as Phaser from "phaser";
 import type { ClientMessage, Desk, MeetingUsage, PlayerState, ServerMessage } from "shared-protocol/messages";
 import type { PieceChanges } from "shared-protocol/office";
@@ -150,7 +151,16 @@ export class MessageHandler {
       case "sit_rejected":
         this.seats.rejected(message.seat);
         break;
+      case "meeting_said":
+        meetingChat.said(message.message, this.playerId);
+        break;
+      case "meeting_reacted":
+        meetingChat.reacted(message.id, message.emoji);
+        break;
       case "meeting_joined":
+        meetingChat.joined(message.chat);
+        callManager.handleMeeting(message);
+        break;
       case "meeting_member_joined":
       case "meeting_member_left":
       case "meetings":
@@ -183,7 +193,7 @@ export class MessageHandler {
         this.dispatchPlayerList();
         break;
       case "look":
-        this.playerManager.changeLook(message.id, message.character);
+        this.playerManager.changeLook(message.id, message.character, message.face);
         this.dispatchPlayerList();
         break;
       case "renamed":
@@ -234,6 +244,7 @@ export class MessageHandler {
     // while you decorate leaves it on your desk.
     if (this.cameraFree()) this.scene.cameras.main.centerOn(spawn.x, spawn.y);
     this.animationManager.wear(this.player, self.character);
+    this.playerManager.setFace(self.id, self.face);
     this.animationManager.play(this.player, "idle", "down");
 
     players.forEach((player) => this.addUser(player));
@@ -259,6 +270,7 @@ export class MessageHandler {
 
   private addUser(player: PlayerState) {
     this.playerManager.addPlayer(player.id, player.name, player.x, player.y, player.character, player.status, player.guest);
+    this.playerManager.setFace(player.id, player.face);
     this.playerManager.updatePlayerNote(player.id, player.note, () => this.dispatchPlayerList());
     this.playerManager.updatePlayerCalendar(player.id, player.calendar, () => this.dispatchPlayerList());
     this.playerManager.updatePlayerListening(player.id, !!player.listening);

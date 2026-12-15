@@ -86,7 +86,7 @@ function lastDays(now: number, timeZone: string, count: number): string[] {
 }
 
 /** An account as the admin view lists it. */
-const PERSON = `u.id, u.display_name AS displayName, u.email, u.character, u.country,
+const PERSON = `u.id, u.display_name AS displayName, u.email, u.character, u.face, u.country,
   u.created_at AS createdAt, u.last_active_at AS lastActiveAt, u.google_sub IS NOT NULL AS google, u.is_guest AS guest`;
 
 /** An office as the admin view lists it, with its owner's address and country; this month's usage joined as `um` (bound as ?period). */

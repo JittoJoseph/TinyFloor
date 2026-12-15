@@ -292,7 +292,8 @@
       "quote": "Citat",
       "code": "Kod",
       "codeBlock": "Kodblock"
-    }
+    },
+    "meetingBack": "Tillbaka till mötet"
   },
   "proximity": {
     "talk": "Prata",
@@ -673,7 +674,29 @@
     "office": "Kontor",
     "goneTitle": "Du kan inte öppna det här kontoret",
     "gone": "Du är inte medlem än, eller så har det stängts. Om någon har bjudit in dig, öppna inbjudningslänken du fick.",
-    "backToOffices": "Tillbaka till dina kontor"
+    "backToOffices": "Tillbaka till dina kontor",
+    "picture": {
+      "title": "Profilbild",
+      "row": "Profilbild",
+      "photo": "Foto",
+      "initials": "Initialer",
+      "change": "Ändra",
+      "shows": "Visas i chatt, möten och personlistor",
+      "upload": "Ladda upp foto",
+      "replace": "Byt foto",
+      "remove": "Ta bort",
+      "colour": "Färg",
+      "colourNote": "Bakom dina initialer",
+      "colourBehind": "Används när inget foto finns",
+      "pickColour": "Använd denna färg",
+      "character": "Din karaktär",
+      "characterNote": "Går runt på kontoret för dig",
+      "edit": "Redigera",
+      "done": "Klar",
+      "close": "Stäng",
+      "tooBig": "Fotot kunde inte användas. Prova ett annat.",
+      "failed": "Det sparades inte. Försök igen."
+    }
   },
   "create": {
     "nameLabel": "Kontorets namn",
@@ -750,8 +773,6 @@
       "more": "Fler timmar",
       "askAdmin": "En administratör kan skaffa fler timmar."
     },
-    "pin": "Fäst",
-    "unpin": "Lossa",
     "others": "{count, plural, one {# till} other {# till}}",
     "ready": {
       "blocked": "Webbläsaren tillät inte kameran",
@@ -785,7 +806,22 @@
       "notNow": "Inte nu",
       "join": "Gå med",
       "open": "Öppna"
-    }
+    },
+    "chat": "Chatt",
+    "chatUnread": "{count, plural, one {Chatt, # nytt meddelande} other {Chatt, # nya meddelanden}}",
+    "chatEmpty": "Bara personer i detta möte ser dessa meddelanden. De rensas när mötet avslutas.",
+    "chatPlaceholder": "Skicka meddelande till alla",
+    "send": "Skicka",
+    "react": "Reaktioner",
+    "reactWith": "Reagera med {emoji}",
+    "morePeople": "{count} till",
+    "showPeople": "Visa alla i mötet",
+    "showScreen": "Visa {name}s skärm i stort format",
+    "sharingYourScreen": "Du delar din skärm",
+    "boardOpened": "{name} öppnade tavlan",
+    "boardOpenedYou": "Du öppnade tavlan",
+    "boardOn": "{count, plural, one {# person på tavlan} other {# personer på tavlan}}",
+    "boardNobody": "Ingen på tavlan just nu"
   },
   "help": {
     "title": "Hjälp",
@@ -1106,9 +1142,13 @@
   },
   "welcome": {
     "title": "Välkommen till {office}",
-    "body": "Här jobbar teamet. Gå fram till någon för att prata, och kliv in i ett mötesrum när det är dags för möte.",
     "walkIn": "Gå in",
-    "close": "Stäng"
+    "close": "Stäng",
+    "teamOne": "{name} jobbar här",
+    "teamFew": "{names} jobbar här",
+    "teamMany": "{names} och {count, plural, one {# till} other {# till}} jobbar här",
+    "talk": "Gå fram till någon för att prata",
+    "meet": "Kliv in i ett mötesrum för att mötas"
   },
   "team": {
     "title": "Ditt team är redan här",

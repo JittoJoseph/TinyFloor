@@ -19,6 +19,8 @@ export interface PlacePerson {
   joinedAt?: number;
   /** How they look, for their avatar where they aren't on the floor. */
   character?: string | null;
+  /** Their photo or colour (shared-protocol profile.ts). */
+  face?: string | null;
 }
 
 /** What an office adds, named so the lobby can say which one you reached for. */

@@ -16,6 +16,7 @@ import { spotifyRoutes } from "./spotify";
 import { teamRoutes } from "./team";
 import { waitingRoutes } from "./waiting";
 import { assertSafeUpload, fileRoutes, UPLOAD_PATH } from "./files";
+import { pictureRoutes } from "./pictures";
 import { runRetention } from "./retention";
 import { Router } from "./router";
 
@@ -35,6 +36,7 @@ officeRoutes(router);
 teamRoutes(router);
 waitingRoutes(router);
 fileRoutes(router);
+pictureRoutes(router);
 floorRoutes(router);
 layoutRoutes(router);
 callRoutes(router);

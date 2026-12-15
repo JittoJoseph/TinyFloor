@@ -292,7 +292,8 @@
       "quote": "引用",
       "code": "コード",
       "codeBlock": "コードブロック"
-    }
+    },
+    "meetingBack": "ミーティングに戻る"
   },
   "proximity": {
     "talk": "話す",
@@ -673,7 +674,29 @@
     "office": "オフィス",
     "goneTitle": "このオフィスを開けません",
     "gone": "まだメンバーではないか、オフィスが閉じられています。招待された場合は、届いた招待リンクを開いてください。",
-    "backToOffices": "オフィス一覧へ"
+    "backToOffices": "オフィス一覧へ",
+    "picture": {
+      "title": "プロフィール写真",
+      "row": "プロフィール写真",
+      "photo": "写真",
+      "initials": "イニシャル",
+      "change": "変更",
+      "shows": "チャット、ミーティング、メンバーリストに表示されます",
+      "upload": "写真をアップロード",
+      "replace": "写真を変更",
+      "remove": "削除",
+      "colour": "カラー",
+      "colourNote": "イニシャルの背景色",
+      "colourBehind": "写真がないときに表示されます",
+      "pickColour": "このカラーを使用",
+      "character": "あなたのキャラクター",
+      "characterNote": "フロアであなたとして歩きます",
+      "edit": "編集",
+      "done": "完了",
+      "close": "閉じる",
+      "tooBig": "その写真は使用できませんでした。別の写真を試してください。",
+      "failed": "保存できませんでした。もう一度試してください。"
+    }
   },
   "create": {
     "nameLabel": "オフィス名",
@@ -750,8 +773,6 @@
       "more": "時間を増やす",
       "askAdmin": "管理者が時間を増やせます。"
     },
-    "pin": "固定",
-    "unpin": "固定を解除",
     "others": "ほか {count} 人",
     "ready": {
       "blocked": "ブラウザがカメラを許可しませんでした",
@@ -785,7 +806,22 @@
       "notNow": "後で",
       "join": "参加",
       "open": "開く"
-    }
+    },
+    "chat": "チャット",
+    "chatUnread": "{count, plural, other {チャット、#件の新しいメッセージ}}",
+    "chatEmpty": "このメッセージはミーティング参加者のみに表示されます。ミーティング終了時に削除されます。",
+    "chatPlaceholder": "全員にメッセージを送る",
+    "send": "送信",
+    "react": "リアクション",
+    "reactWith": "{emoji} でリアクション",
+    "morePeople": "ほか {count}人",
+    "showPeople": "ミーティングの参加者を表示",
+    "showScreen": "{name} の画面を大きく表示",
+    "sharingYourScreen": "画面を共有中",
+    "boardOpened": "{name}さんがボードを開きました",
+    "boardOpenedYou": "あなたがボードを開きました",
+    "boardOn": "{count, plural, other {#人がボードにいます}}",
+    "boardNobody": "今は誰もいません"
   },
   "help": {
     "title": "ヘルプ",
@@ -1106,9 +1142,13 @@
   },
   "welcome": {
     "title": "{office}へようこそ",
-    "body": "ここがチームの仕事場です。話したい人のそばまで歩いて行き、会議の時間になったら会議室に入りましょう。",
     "walkIn": "入る",
-    "close": "閉じる"
+    "close": "閉じる",
+    "teamOne": "{name} が働いています",
+    "teamFew": "{names} が働いています",
+    "teamMany": "{names} と {count, plural, other {# 人}} が働いています",
+    "talk": "話したい人のそばまで歩いて行きましょう",
+    "meet": "会議室に入ってミーティングしましょう"
   },
   "team": {
     "title": "チームはもうここにいます",

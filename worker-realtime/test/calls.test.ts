@@ -396,8 +396,12 @@ describe("meetings through the SFU", () => {
     const asked = Date.now();
     await vi.waitFor(() => expect(askedAgain()).toHaveLength(1), { timeout: 15_000, interval: 200 });
     // Not at once: only once the layer has had time to reach the SFU.
-    expect(Date.now() - asked).toBeGreaterThan(7000);
-  }, 20_000);
+    const first = Date.now();
+    expect(first - asked).toBeGreaterThan(7000);
+    // And once more a while later, in case the layer was slower or that request failed.
+    await vi.waitFor(() => expect(askedAgain()).toHaveLength(2), { timeout: 20_000, interval: 200 });
+    expect(Date.now() - first).toBeGreaterThan(12_000);
+  }, 40_000);
 
   it("still asks again for a layer turned back on after the room hibernated", async () => {
     const room = uniqueRoom();

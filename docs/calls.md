@@ -291,6 +291,68 @@ watches sends ~95 kbps instead of ~400, and spends about a tenth of the
 encoding time (122 ms/s against 966). What viewers receive is unchanged, so
 egress is too; the saving is the sender's laptop and upload.
 
+## Big meetings, measured against preview
+
+On 15 December, headless test participants on a separate server joined
+the preview stack (API, realtime worker, Cloudflare's SFU and TURN) in
+one office. They ran the app's own meeting client and stage, played
+Xiph conference clips as cameras and spoke in turns from a scripted
+conversation. Runs used 4 to 16 participants, joining one by one or all at
+once, with everyone on the meeting page or a mix of stage, phone, board
+and hidden views.
+
+- Joining took 0.4–1 s (median) and at most 2.7 s, also when 16 joined at
+  once. The first video arrived after about 2.2 s, or 4.3 s (7.3 s at
+  worst) when everyone joined together.
+- No packets were lost. Freezes stayed at 0.2–0.4% of the time and voice
+  concealment at or below 0.5%, except where the test machine ran out of
+  CPU (up to 2%).
+- Each viewer received about 1.5 Mbps in an eight-person grid, and
+  0.8–1.3 Mbps in the speaker view (nine people or more). The speaker view
+  shows at most four cameras, so what a viewer receives no longer grows
+  with the size of the meeting. A hidden meeting received voices only, at
+  about 0.35 Mbps.
+- A camera sent 0.8–1.3 Mbps while its owner had spoken in the last
+  minute, and about 0.1–0.2 Mbps otherwise.
+- Each participant needed about 0.3 of a CPU core, or about 0.5 with a
+  camera, because the test machine encodes VP8 in software. A shared
+  12-thread server could hold about 12 participants before the senders
+  ran short of CPU and lowered their own quality. Figures from the runs
+  where that happened are left out above.
+
+Fixed after those runs, then measured again on preview (10 people, 3
+cameras, 2 phones and a board):
+
+- In a meeting the grid holds (nine people or fewer), nobody is shown above
+  360p, so a speaker no longer encodes and uploads 720p. They keep 360p for
+  phones and boards. A camera there now sends 160–470 kbps instead of
+  about 1.2 Mbps.
+- When a viewer asks for a layer that is turned off, the SFU gives them the
+  next one it has ("the next available RID in alphabetical priority
+  order") and stays on it after the asked-for layer comes back. Phones
+  asking 360p got 720p for whole runs, and big cards stayed at 180p. Now
+  the room asks the SFU again 10 s after it turns a layer back on, and
+  once more 15 s later (`askAgainLater` in room.ts). The layers each
+  camera was told are saved on its socket, so this survives hibernation.
+  After the fix, phones and boards got the 360p they asked for 97–100% of
+  the time, viewers on the stage got 720p 93–94% of the time, and a new
+  speaker reached the asked-for layer after 2 s (median).
+- The side column ranked people by who spoke most recently, before
+  whether their camera was on, so people who had spoken long ago with
+  their camera off kept cameras that were on out of view. Now people who
+  talked in the last 30 s come first, then cameras, then everyone else.
+  The stage looks again when that 30 s runs out. A phone has room for one
+  person beside the big card: when two people with their cameras off trade
+  words, it shows them and no video, which is intended.
+
+Still open: people who send a camera themselves got the speaker at 720p
+only 10–37% of the time, against 93–94% for everyone else in the same run.
+They mostly got 360p, with their incoming traffic at about 700 kbps. That
+is the SFU lowering the layer on bandwidth (`priorityOrdering:
+"asciibetical"`), and it happened before these changes too. It may come
+from the test machine, where those participants also encode their own
+video in software. That hasn't been tested on real laptops.
+
 ## Voices asked for together
 
 Joining a meeting of twenty-four, the newcomer is told of twenty-three

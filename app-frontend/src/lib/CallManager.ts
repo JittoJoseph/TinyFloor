@@ -1,3 +1,5 @@
+import { meetingChat } from "./meetingChat";
+import { MEETING_CHAT_MAX, type MeetingReaction } from "shared-protocol/messages";
 import { onPrefsChange, prefs } from "./prefs";
 import type { CallKind, MediaFlags, ServerMessage, VideoKind, VideoQuality } from "shared-protocol/messages";
 import type { RoomSocket } from "./RoomSocket";
@@ -17,7 +19,7 @@ import {
 import { SfuMeeting, type MeetingLink, type MeetingPeer } from "./SfuMeeting";
 import { dtxDescription } from "./sdp";
 import { prepareNoiseRemoval, removeNoise, type CleanVoice } from "./noiseFilter";
-import { chooseStage, EMPTY_STAGE, sameStage, type Pin, type Stage, type StageMode } from "./meetingStage";
+import { chooseStage, EMPTY_STAGE, sameStage, type Stage, type StageMode } from "./meetingStage";
 import { meetingsState, setMeetings, setSpeaking, subscribeMeetings, WALK_TO_MEETING_EVENT } from "./meetings";
 import { VoiceActivity } from "./voiceActivity";
 import { playSound, loopSound, stopSound } from "./sounds";
@@ -374,7 +376,7 @@ class CallManager {
   /** Whose video the meeting shows, and where it is being looked at. */
   private stage: Stage = EMPTY_STAGE;
   /** How many views are looking at the meeting in full, by how (lookAt): the Meetings page, and a board's column. */
-  private lookers = { stage: 0, board: 0 };
+  private lookers = { stage: 0, board: 0, boardChat: 0 };
   /** Who we are on this floor, to leave ourselves off the stage. */
   private selfId: string | null = null;
   private stageTimer?: ReturnType<typeof setTimeout>;
@@ -396,8 +398,10 @@ class CallManager {
   private readonly mutedVoice = new VoiceActivity((talking) => talking && this.hintMuted(), { stopAfterMs: 1500, onsetMs: 1000 });
   private restedTimer?: ReturnType<typeof setTimeout>;
   private stageMode: StageMode = "mini";
-  /** What you pinned on the stage, if anything. */
-  private pin: Pin | null = null;
+  /** Fewer grid cards than fit, while the meeting's chat is open beside it (setGridMost). */
+  private gridMost: number | undefined;
+  /** Of several screens shared, the one you chose to see big (pickScreen): whose. */
+  private screenPick: string | null = null;
   private invitation: MeetingInvite | null = null;
   private inviteTimer?: ReturnType<typeof setTimeout>;
   private notice: MeetingNotice | null = null;
@@ -841,7 +845,9 @@ class CallManager {
     this.sfu = null;
     clearTimeout(this.stageTimer);
     this.stage = EMPTY_STAGE;
-    this.pin = null;
+    this.screenPick = null;
+    this.gridMost = undefined;
+    meetingChat.left();
     this.releaseMedia();
     playSound("end");
     this.emit();
@@ -896,11 +902,12 @@ class CallManager {
 
   /**
    * The meeting looked at in full: on the Meetings page (`stage`), or in the
-   * column beside a board (`board`), each with its cards' video while any is
-   * open; a board over the page wins (the page is under it, out of sight);
+   * column beside a board (`board`, or `boardChat` with the meeting's chat
+   * open there), each with its cards' video while any is open; a board over
+   * the page wins (the page is under it, out of sight);
    * the card over the floor once neither is. Returns the letting go.
    */
-  lookAt(how: "stage" | "board"): () => void {
+  lookAt(how: "stage" | "board" | "boardChat"): () => void {
     this.lookers[how]++;
     this.setStageMode(this.lookingMode());
     let done = false;
@@ -917,14 +924,36 @@ class CallManager {
   }
 
   private lookingMode(): Exclude<StageMode, "hidden"> {
-    return this.lookers.board ? "board" : this.lookers.stage ? "stage" : "mini";
+    return this.lookers.boardChat ? "boardChat" : this.lookers.board ? "board" : this.lookers.stage ? "stage" : "mini";
   }
 
-  /** Keeps someone, or a shared screen, big on your stage; null lets the stage choose again. */
-  setPin(pin: Pin | null) {
-    if (pin?.id === this.pin?.id && pin?.kind === this.pin?.kind) return;
-    this.pin = pin;
-    if (pin) note("meeting", "pinned", true);
+  /** Fewer cards in the grid while something takes room beside it (the meeting's chat); undefined for all that fit. */
+  setGridMost(most: number | undefined) {
+    if (most === this.gridMost) return;
+    this.gridMost = most;
+    this.refreshStage();
+  }
+
+  /** Said in the meeting's chat: it shows once the room has it (meetingChat). */
+  say(text: string) {
+    const clean = text.trim();
+    if (!this.meeting || !clean) return;
+    this.ws?.send({ t: "meeting_say", text: clean.slice(0, MEETING_CHAT_MAX) });
+    note("meeting", "chatted", true);
+  }
+
+  /** A reaction over everyone's stage in the meeting, yours included. */
+  react(emoji: MeetingReaction) {
+    if (!this.meeting) return;
+    this.ws?.send({ t: "meeting_react", emoji });
+    note("meeting", "reacted", true);
+  }
+
+  /** Of several screens being shared, shows this one big (by whose it is); it holds until that share ends. */
+  pickScreen(id: string) {
+    if (this.screenPick === id) return;
+    this.screenPick = id;
+    note("meeting", "picked_screen", true);
     this.refreshStage();
     this.emit();
   }
@@ -946,7 +975,7 @@ class CallManager {
     const hidden = videoHidden();
     // On a phone the stage is the phone's own, and a board's strip shows no video at all.
     const small = screenTooSmallForDetail();
-    const mode: StageMode = hidden || (this.stageMode === "board" && small) ? "hidden" : this.stageMode === "stage" && small ? "phone" : this.stageMode;
+    const mode: StageMode = hidden || ((this.stageMode === "board" || this.stageMode === "boardChat") && small) ? "hidden" : this.stageMode === "stage" && small ? "phone" : this.stageMode;
     const { meetings, spokeAt } = meetingsState();
     const members = meetings.find((one) => one.id === this.meeting)?.members ?? [];
     const speaking = new Set(members.filter((member) => member.speaking).map((member) => member.id));
@@ -959,7 +988,9 @@ class CallManager {
           .sort((a, b) => a.since - b.since)
           .map((member) => ({ id: member.id, cameraOn: !!media.get(member.id)?.cameraOn, screen: !!media.get(member.id)?.screen }))
       : sfu.peerList;
-    const stage = chooseStage({ peers: people, speaking, spokeAt, mode, previous: this.stage, pin: this.pin });
+    // A pick ends with its share: someone sharing again later is a new share, and takes the stage as one.
+    if (this.screenPick && !people.some((peer) => peer.id === this.screenPick && peer.screen)) this.screenPick = null;
+    const stage = chooseStage({ peers: people, speaking, spokeAt, mode, previous: this.stage, screenPick: this.screenPick, gridMost: this.gridMost });
     // A change of speaker waiting out its pause: look again then, if nothing else does first.
     clearTimeout(this.stageTimer);
     if (stage.recheckIn !== null) this.stageTimer = setTimeout(() => this.refreshStage(), stage.recheckIn);
@@ -1170,7 +1201,7 @@ class CallManager {
     this.meeting = id;
     clearTimeout(this.stageTimer);
     this.stage = EMPTY_STAGE;
-    this.pin = null;
+    this.screenPick = null;
     this.error = null;
     this.dismissInvite();
     this.dismissNotice();

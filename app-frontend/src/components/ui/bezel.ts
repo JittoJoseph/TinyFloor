@@ -26,3 +26,9 @@ export const ISLAND_RING = "#09090a";
  * surface, its card and hairline, but solid, so the floor doesn't show through.
  */
 export const floorCard = "on-floor squircle border border-border bg-card text-foreground shadow-float [--face-ring:var(--ui-card)]";
+
+/**
+ * The bar under a meeting: the theme's own card, with its hairline and soft
+ * shadow, so it sits in the page in either theme instead of a black slab on a light one.
+ */
+export const dock = "border border-border bg-card text-foreground shadow-float [--face-ring:var(--ui-card)]";

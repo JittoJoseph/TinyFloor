@@ -37,3 +37,12 @@ export const SPRING_LAYOUT = {
   mass: 0.6,
 } as const;
 
+/**
+ * A meeting's cards gliding to new places (MeetingStage): slower than a
+ * pill, since whole cards cross the screen, and settling without a bounce.
+ */
+export const SPRING_STAGE = {
+  type: "spring",
+  visualDuration: 0.42,
+  bounce: 0,
+} as const;

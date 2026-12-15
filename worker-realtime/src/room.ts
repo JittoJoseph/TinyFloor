@@ -389,7 +389,7 @@ export class Room extends DurableObject<Env> {
       return new Response(null, { status: 101, webSocket: client });
     }
 
-    const { arrive, ...spawn } = spawnFrom(request.headers.get(SPAWN_HEADER));
+    const { arrive, ...spawn } = spawnFrom(request.headers.get(SPAWN_HEADER), this.floor);
     const attachment: Attachment = {
       room,
       userId: ticket.sub,
@@ -592,7 +592,7 @@ export class Room extends DurableObject<Env> {
    * quietly; the client sends its final tile when it stops, which catches up.
    */
   private move(socket: WebSocket, me: Attachment, x: number, y: number, d: unknown, r: unknown): void {
-    if (!isInsideMap(x, y)) {
+    if (!isInsideMap(x, y, this.floor)) {
       send(socket, { t: "move_rejected", x: me.x, y: me.y });
       return;
     }
@@ -610,7 +610,7 @@ export class Room extends DurableObject<Env> {
   }
 
   private walkTo(socket: WebSocket, me: Attachment, x: number, y: number, r: unknown, to: unknown): void {
-    if (!this.takeAction(me) || !isInsideMap(x, y)) return;
+    if (!this.takeAction(me) || !isInsideMap(x, y, this.floor)) return;
     this.leaveSeat(me);
     me.x = x;
     me.y = y;
@@ -625,7 +625,7 @@ export class Room extends DurableObject<Env> {
       if (Number.isInteger(seat)) send(socket, { t: "sit_rejected", seat });
       return;
     }
-    if (!Number.isInteger(seat) || seat < 0 || seat > 9999 || !isInsideMap(x, y)) return;
+    if (!Number.isInteger(seat) || seat < 0 || seat >= this.floor.shell.size[0] * this.floor.shell.size[1] || !isInsideMap(x, y, this.floor)) return;
 
     const taken = this.present().some((other) => {
       const them = this.attachmentOf(other);
@@ -648,7 +648,7 @@ export class Room extends DurableObject<Env> {
     // Never dropped for the action limit: a chair kept for someone already up and walking about is a chair nobody can
     // have. Counted all the same, and still within the messages limit.
     this.takeAction(me);
-    if (isInsideMap(x, y)) {
+    if (isInsideMap(x, y, this.floor)) {
       me.x = x;
       me.y = y;
     }
@@ -1784,9 +1784,9 @@ function sendText(socket: WebSocket, text: string): void {
 }
 
 /** Where the client asks to appear, and whether it's arriving (rather than coming back after a dropped connection). */
-function spawnFrom(header: string | null): { x: number; y: number; arrive: boolean } {
+function spawnFrom(header: string | null, floor: Floor): { x: number; y: number; arrive: boolean } {
   const [x, y, arrive] = (header ?? "").split(",").map(Number);
-  return { ...(isInsideMap(x, y) ? { x, y } : DEFAULT_SPAWN), arrive: arrive === 1 };
+  return { ...(isInsideMap(x, y, floor) ? { x, y } : DEFAULT_SPAWN), arrive: arrive === 1 };
 }
 
 /** A change shaped as one: taken away, or an item in its place; nothing else rides along. */

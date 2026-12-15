@@ -5,7 +5,8 @@
 //   drawn:   pieces [{ key, item, x, y, depth, seat?, entry? }]
 //
 // Every piece has a key that stays the same from one load to the next:
-// "wall:15,2/3" is the third thing along the wall that starts at tile 15,2;
+// "wall:hall:3,2,9/3" is the third thing along the hall's wall that starts
+// three tiles in from its left wall;
 // "k3x9/front-1/things/0" the first thing on the near desk of bank k3x9's
 // second desk. Pieces come from three places:
 //
@@ -27,24 +28,51 @@ import { planShell, roomAt } from "../plan.ts";
 
 /** Ground outside the building (grass, paving): walls facing it are the building's outside. */
 const isGround = (cell) => cell.kind === "floor" && GROUNDS.includes(cell.material);
+/**
+ * Where a shell's tiles are in the world (its plan's at): what the floor keeps
+ * by place (a wall's things, a room's sitting area, a patio's benches) is
+ * keyed and seeded by world tiles, so the grounds growing or shrinking round
+ * the building, which moves every tile's place on the grid, changes none of it.
+ */
+const worldOf = (shell) => {
+  const [ox, oy] = shell.plan?.at ?? [0, 0];
+  return { at: (x, y) => `${x + ox},${y + oy}`, rect: ([x0, y0, x1, y1]) => `${x0 + ox},${y0 + oy},${x1 + ox},${y1 + oy}` };
+};
+
+/**
+ * What the floor keeps along a wall is keyed by its room and its place in it
+ * ("hall:3,2"), so it goes with the room wherever it's moved; with no room
+ * (a shell drawn tile by tile), by its place in the world.
+ */
+const wallPlace = (shell, room, x, y) => (room ? `${room.id}:${x - room.rect[0]},${y - room.rect[1]}` : worldOf(shell).at(x, y));
 
 /** All the pieces of an office, in draw order. */
 export function buildFloor(byId, shell, layout) {
-  const seed = layout.seed ?? 0;
   const overrides = layout.overrides ?? {};
-  const placed = [];
-  for (const entry of layout.items) {
-    const pieces = isCluster(byId.get(entry.item))
-      ? expand(byId, entry.item, entry.x, entry.y, entry.choose, { size: entry.size, seed, key: entry.id, salt: entry.salt, overrides })
-      : expand(byId, entry.item, entry.x, entry.y, entry.choose, entry.size ? { size: entry.size } : {}).map((piece, n) => ({ ...piece, key: n ? `${entry.id}/${n}` : entry.id }));
-    for (const piece of pieces) placed.push({ ...piece, entry });
-  }
+  const placed = placedPieces(byId, shell, layout);
   const sitting = sittingAreas(byId, shell, placed);
-  const outside = patioThings(byId, shell);
+  const outside = [...patioThings(byId, shell), ...groundsPlants(byId, shell, placed)];
   const dressing = dressWalls(byId, shell, [...placed, ...sitting], layout.anchors);
   const all = [...dressing, ...sitting, ...outside, ...placed].flatMap((piece) => applyOverride(byId, piece, overrides[piece.key]));
   for (const piece of all) piece.depth = depth(piece, all);
   return all.sort((a, b) => a.depth - b.depth);
+}
+
+/** What's been put down, as pieces: each layout item, unpacked (a desk into its desk, chair and things). */
+function placedPieces(byId, shell, layout) {
+  const seed = layout.seed ?? 0;
+  const overrides = layout.overrides ?? {};
+  const [ox, oy] = shell.plan?.at ?? [0, 0];
+  const origin = [ox * TILE, oy * TILE];
+  const placed = [];
+  // Trees, bushes, flowers and stones only ever grow (groundsPlants): one put down from before, when they could be, isn't drawn.
+  for (const entry of layout.items.filter((one) => !byId.get(one.item)?.givesWay)) {
+    const pieces = isCluster(byId.get(entry.item))
+      ? expand(byId, entry.item, entry.x, entry.y, entry.choose, { size: entry.size, seed, key: entry.id, salt: entry.salt, overrides, origin })
+      : expand(byId, entry.item, entry.x, entry.y, entry.choose, entry.size ? { size: entry.size } : {}).map((piece, n) => ({ ...piece, key: n ? `${entry.id}/${n}` : entry.id }));
+    for (const piece of pieces) placed.push({ ...piece, entry });
+  }
+  return placed;
 }
 
 /** A person's change to one piece: hidden, moved, or swapped for another item. */
@@ -123,10 +151,12 @@ export function sideWalls(shell) {
  * any other.
  *
  * Each wall draws its randomness from one seed every office shares and from
- * the wall's own place and length ("wall:15,2,9"): the same wall in the same
- * place is dressed the same in every office, and a wall moved or resized a
- * tile is dressed afresh. A person's changes to these things are kept by the
- * same keys (a layout's overrides, an office's changes).
+ * the wall's own place in its room and its length ("wall:hall:3,2,9", three
+ * tiles in from the hall's left wall): a room is dressed the same wherever
+ * it's moved, in every office; a wall made longer or shorter is dressed
+ * afresh. A person's changes to these things are kept by the same keys (a
+ * layout's overrides, an office's changes). A shell without rooms keys its
+ * walls by their place on the grid.
  *
  * Along each room's top wall, windows first if it's an outside wall, evenly,
  * as a building has them (some with their blinds part way down), every other
@@ -198,6 +228,7 @@ function dressWalls(byId, shell, placed, anchors = {}) {
   const grid = cells(shell);
   const cell = (x, y) => (x < 0 || y < 0 || x >= sw || y >= sh ? { kind: "void" } : grid[y * sw + x]);
   const plan = shell.plan;
+  const world = worldOf(shell);
   const kindAt = (x, y) => (plan ? (roomAt(plan, x, y)?.kind ?? "open") : "open");
   // An outside wall: nothing of the building beyond its top. A facade: the building's outside, seen from the grounds, which gets windows and nothing else.
   const runs = topWalls(shell).map((run) => {
@@ -213,7 +244,9 @@ function dressWalls(byId, shell, placed, anchors = {}) {
   const kitchenWall = plan ? longest(indoors.filter((run) => run.kind === "kitchen" && run.length >= 8)) : longest(indoors);
 
   for (const run of runs) {
-    const key = `wall:${run.x},${run.y},${run.length}`;
+    // Its room: the one it's the top wall of, or for a facade, the one it's the bottom wall of, seen from outside.
+    const room = plan ? roomAt(plan, run.x, run.facade ? run.y - 3 : run.y) : null;
+    const key = `wall:${wallPlace(shell, room, run.x, run.y)},${run.length}`;
     const rand = random(`${DRESS_SEED}|${key}`);
     const pick = (list) => {
       const options = list.filter((id) => byId.get(id)?.themes.includes(THEME));
@@ -310,7 +343,7 @@ function dressWalls(byId, shell, placed, anchors = {}) {
   const counts = new Map();
   /** Stands it by a side wall with its foot on row ty, when there's room and still a tile to walk past it; how many rows it takes. */
   const stand = (run, item, ty) => {
-    const key = `side:${run.side}:${run.x},${run.y},${run.length}`;
+    const key = `side:${run.side}:${wallPlace(shell, plan ? roomAt(plan, run.x, run.y + 1) : null, run.x, run.y)},${run.length}`;
     const [w, h] = spriteSize(item.sprite);
     const x = run.side === "left" ? run.x * TILE : (run.x + 1) * TILE - w;
     const y = (ty + 1) * TILE - h;
@@ -331,12 +364,12 @@ function dressWalls(byId, shell, placed, anchors = {}) {
     const rooms = plan.rooms.filter((room) => room.kind !== "open");
     const [ax, ay, bx, by] = plan.rooms.reduce(([a, b, c, d], { rect }) => [Math.min(a, rect[0]), Math.min(b, rect[1]), Math.max(c, rect[2]), Math.max(d, rect[3])], [Infinity, Infinity, -Infinity, -Infinity]);
     const away = ({ rect }) => Math.hypot((rect[0] + rect[2]) / 2 - (ax + bx) / 2, (rect[1] + rect[3]) / 2 - (ay + by) / 2);
-    rooms.sort((a, b) => away(b) - away(a)).slice(0, Math.max(1, Math.round(rooms.length * OUTER_LAMPS))).forEach((room) => outer.add(`room:${room.rect}`));
+    rooms.sort((a, b) => away(b) - away(a)).slice(0, Math.max(1, Math.round(rooms.length * OUTER_LAMPS))).forEach((room) => outer.add(`room:${room.id}`));
   }
   for (const first of [true, false]) {
     for (const run of sides) {
       const room = plan ? roomAt(plan, run.x, run.y + 1) : null;
-      const which = room ? `room:${room.rect}` : `side:${run.side}:${run.x},${run.y}`;
+      const which = room ? `room:${room.id}` : `side:${run.side}:${world.at(run.x, run.y)}`;
       const hall = (room?.kind ?? "open") === "open";
       const sidesLit = lit.get(which) ?? new Set();
       if (sidesLit.has(run.side) || sidesLit.size >= (hall ? 2 : 1)) continue;
@@ -353,7 +386,7 @@ function dressWalls(byId, shell, placed, anchors = {}) {
   // Along the rest of each, clear of the corner at the top (the top wall's things are there) and of the run's ends,
   // where doorways are.
   for (const run of sides) {
-    const rand = random(`${DRESS_SEED}|side:${run.side}:${run.x},${run.y},${run.length}`);
+    const rand = random(`${DRESS_SEED}|side:${run.side}:${wallPlace(shell, plan ? roomAt(plan, run.x, run.y + 1) : null, run.x, run.y)},${run.length}`);
     const kinds = (ROOMS[kindAt(run.x, run.y + 1)] ?? ROOMS.open).side;
     let last = null, coolers = 0, plants = 0;
     for (let ty = run.y + 3; ty < run.y + run.length - 1; ) {
@@ -378,8 +411,8 @@ function dressWalls(byId, shell, placed, anchors = {}) {
 
 /**
  * Rooms for sitting in (the hall, a lounge, a library) get a sitting area,
- * worked out like the walls' things, from the room's place and size and the
- * seed every office shares ("room:58,13,65,29"): a rug, a low table on the
+ * worked out like the walls' things, from the room itself and the seed
+ * every office shares ("room:lounge"): a rug, a low table on the
  * middle of it and a chair either side, lined up with each other on the rug;
  * a lounge's is a corner of egg chairs, one of each colour round a low table,
  * two facing you and two with their backs to you.
@@ -437,7 +470,8 @@ function sittingAreas(byId, shell, placed) {
       }
     }
     if (!best) continue;
-    const key = `room:${x0},${y0},${x1},${y1}`;
+    // Keyed by the room, so it's the same sitting area wherever the room is moved.
+    const key = `room:${room.id}`;
     const rand = random(`${DRESS_SEED}|${key}`);
     const pick = (list) => {
       const options = list.filter((id) => byId.get(id)?.themes.includes(THEME));
@@ -498,7 +532,7 @@ function patioThings(byId, shell) {
   const out = [];
   for (const { rect, side } of planShell(shell.plan).patios) {
     const [x0, y0, x1, y1] = rect;
-    const key = `patio:${rect.join(",")}`;
+    const key = `patio:${worldOf(shell).rect(rect)}`;
     const put = (n, item, x, y) => out.push({ key: `${key}/${n}`, item, x: x * TILE, y: y * TILE, generated: "patio" });
     if (side === "top" || side === "bottom") {
       if (x1 - x0 + 1 < 8 || y1 - y0 + 1 < 3) continue;
@@ -515,6 +549,175 @@ function patioThings(byId, shell) {
     let n = 0;
     for (const u of [1, 4]) for (const along of [y0 + 1, y1 - 3]) put(n++, bench, column(u, 2), along);
     if (tree && deep >= 7 && long >= 9) put(n++, tree, column(3, 2), y0 + 3);
+  }
+  return out;
+}
+
+// ---------- the grounds: what grows on them ----------
+
+/**
+ * Everything that grows on the grounds is generated, never put down: one
+ * world, the same for every office on the platform, that each office's
+ * building stands in. Where a plant is and what it is come from the world
+ * alone (its patch's own random, and the groves' noise), so the building
+ * moving or growing never moves or swaps one. The building only decides
+ * which of them are kept: none on it or its paving, and further from it,
+ * more and more (feathered), the tall ones last: a lawn along the walls,
+ * then flowers, bushes and stones, then the woods.
+ *
+ * Each kind: from how far off the building it can grow (tiles from the
+ * walls to its foot), how far beyond that it's all there (the feather),
+ * and the room it needs round it from the next plant.
+ */
+const GROWS = {
+  tree: { clear: 3.5, feather: 7, room: 1.3 },
+  "tree-small": { clear: 2.5, feather: 5, room: 0.9 },
+  bush: { clear: 1.5, feather: 4, room: 0.9 },
+  rocks: { clear: 2, feather: 4, room: 1 },
+  flowers: { clear: 1, feather: 2.5, room: 0.4 },
+  "flowers-pink": { clear: 1, feather: 2.5, room: 0.4 },
+  grass: { clear: 1, feather: 2, room: 0.4 },
+  "rocks-small": { clear: 1, feather: 2.5, room: 0.5 },
+};
+/**
+ * The layers of the world: what stands (trees, bushes, stones), at most one
+ * to a patch this many tiles square; the woods along the grounds' edge, on
+ * patches of their own, kept only near it (EDGE), so every office is framed
+ * by trees on every side; and the ground cover under them (grass, flowers,
+ * pebbles), sparser.
+ */
+const LAYERS = [
+  { name: "grounds", patch: 3, chance: 0.95 },
+  { name: "edge", patch: 3, chance: 0.9 },
+  { name: "cover", patch: 4, chance: 0.6 },
+];
+/** The edge's woods: all there this close to the grounds' edge (tiles, to a foot), thinning out to none this far in. */
+const EDGE = { full: 5, none: 9 };
+/** How far a plant keeps off anything put down, in tiles: what someone placed outside keeps its own space. */
+const KEEP_OFF = 3.5;
+
+/** Smooth noise over the world, 0 to 1, in cells this many tiles across: where the groves are. */
+function groveNoise(wx, wy, cell) {
+  const corner = (cx, cy) => random(`grove:${cx},${cy}`)();
+  const [gx, gy] = [wx / cell, wy / cell];
+  const [ix, iy] = [Math.floor(gx), Math.floor(gy)];
+  const ease = (t) => t * t * (3 - 2 * t);
+  const [fx, fy] = [ease(gx - ix), ease(gy - iy)];
+  const top = corner(ix, iy) * (1 - fx) + corner(ix + 1, iy) * fx;
+  const bottom = corner(ix, iy + 1) * (1 - fx) + corner(ix + 1, iy + 1) * fx;
+  return top * (1 - fy) + bottom * fy;
+}
+
+/** What each layer grows: by how deep in a grove the spot is, 0 (open lawn) to 1 (woods). */
+const GROWS_IN = {
+  grounds: (grove, pick) =>
+    grove > 0.58 ? (pick < 0.55 ? "tree" : pick < 0.85 ? "tree-small" : pick < 0.98 ? "bush" : "rocks")
+    : grove > 0.42 ? (pick < 0.28 ? "tree" : pick < 0.58 ? "tree-small" : pick < 0.95 ? "bush" : "rocks")
+    : pick < 0.14 ? "tree" : pick < 0.38 ? "tree-small" : pick < 0.66 ? "bush" : pick < 0.69 ? "rocks" : null,
+  edge: (grove, pick) => (pick < 0.45 ? "tree" : pick < 0.75 ? "tree-small" : "bush"),
+  cover: (grove, pick) =>
+    grove > 0.58 ? (pick < 0.6 ? "grass" : pick < 0.66 ? "rocks-small" : null)
+    : pick < 0.36 ? "grass" : pick < 0.64 ? "flowers" : pick < 0.92 ? "flowers-pink" : "rocks-small",
+};
+
+/**
+ * The plant a patch of the world would grow in a layer, if any: where (a
+ * world tile), what, how much it wins over its neighbours (rank), and how
+ * far into the feather it still grows (keep). Only the world decides it.
+ */
+function patchPlant(layer, cx, cy) {
+  const rng = random(`${layer.name}:${cx},${cy}`);
+  const [wx, wy] = [cx * layer.patch + Math.floor(rng() * layer.patch), cy * layer.patch + Math.floor(rng() * layer.patch)];
+  // Noise of this kind mostly sits near the middle: spread out, so there are woods and there are lawns.
+  const grove = Math.min(1, Math.max(0, (groveNoise(wx, wy, 13) - 0.5) * 2.4 + 0.5));
+  if (rng() > layer.chance + (layer.name === "grounds" ? 0.5 * (grove - 0.5) : 0)) return null;
+  // The edge's woods are thicker where the world's groves are, so they come and go along it rather than in a hedge.
+  if (layer.name === "edge" && rng() > 0.55 + 0.9 * grove) return null;
+  const kind = GROWS_IN[layer.name](grove, rng());
+  return kind ? { wx, wy, kind, rank: rng(), keep: rng() } : null;
+}
+
+/**
+ * The grounds' plants round the building (see GROWS): each layer's patches
+ * over the grid, a plant giving way to a stronger neighbour too close to it
+ * and, in the cover, to what stands; then the building's own say, by its
+ * feather.
+ */
+function groundsPlants(byId, shell, placed) {
+  const plan = shell.plan;
+  if (!plan) return [];
+  const [w, h] = shell.size;
+  const [ox, oy] = plan.at ?? [0, 0];
+  const built = planShell(plan);
+  const rooms = plan.rooms.map((room) => room.rect);
+  const paved = [...built.patios.map((patio) => patio.rect), ...(plan.paving ?? []).filter((area) => "rect" in area).map((area) => area.rect)];
+  const paths = (plan.paving ?? []).filter((area) => "path" in area);
+  // How far a point (tiles) is from a rect's tiles.
+  const off = (x, y, [x0, y0, x1, y1]) => Math.hypot(Math.max(x0 - x, 0, x - x1 - 1), Math.max(y0 - y, 0, y - y1 - 1));
+  const offPath = (x, y) =>
+    Math.min(
+      Infinity,
+      ...paths.flatMap(({ path, radius }) =>
+        path.slice(1).map(([bx, by], i) => {
+          const [ax, ay] = path[i];
+          const [dx, dy] = [bx - ax, by - ay];
+          const t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1)));
+          return Math.hypot(x - ax - t * dx, y - ay - t * dy) - radius;
+        }),
+      ),
+    );
+  const feet = placed.map((piece) => [(piece.x + spriteSize(piece.item.sprite)[0] / 2) / TILE, (piece.y + piece.item.sortY) / TILE]);
+  const ease = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
+  const out = [];
+  const standing = [];
+  for (const layer of LAYERS) {
+    const plants = new Map();
+    const plantAt = (cx, cy) => {
+      const key = `${cx},${cy}`;
+      if (!plants.has(key)) plants.set(key, patchPlant(layer, cx, cy));
+      return plants.get(key);
+    };
+    const [cx0, cy0] = [Math.floor(ox / layer.patch), Math.floor(oy / layer.patch)];
+    const [cx1, cy1] = [Math.floor((ox + w - 1) / layer.patch), Math.floor((oy + h - 1) / layer.patch)];
+    for (let cy = cy0; cy <= cy1; cy++) {
+      for (let cx = cx0; cx <= cx1; cx++) {
+        const plant = plantAt(cx, cy);
+        if (!plant) continue;
+        const { wx, wy, kind } = plant;
+        const item = byId.get(kind);
+        if (!item) continue;
+        const grows = GROWS[kind];
+        // Too close to a stronger neighbour: it gives way. The world's, not the building's: it's the same wherever that is.
+        let crowded = false;
+        for (let ny = cy - 1; ny <= cy + 1 && !crowded; ny++) {
+          for (let nx = cx - 1; nx <= cx + 1 && !crowded; nx++) {
+            const other = (nx !== cx || ny !== cy) && plantAt(nx, ny);
+            if (other && other.rank > plant.rank && Math.hypot(other.wx - wx, other.wy - wy) < grows.room + GROWS[other.kind].room) crowded = true;
+          }
+        }
+        if (crowded) continue;
+        const [tx, ty] = [wx - ox, wy - oy];
+        // The middle of the tile's bottom edge: where it stands.
+        const [fx, fy] = [tx + 0.5, ty + 1];
+        const [sw, sh] = spriteSize(item.sprite);
+        const [x, y] = [fx * TILE - sw / 2, fy * TILE - item.sortY];
+        const [l, t, r, b] = [x / TILE, y / TILE, (x + sw) / TILE, (y + sh) / TILE];
+        // All of it on the grounds, none of it over the building.
+        if (l < 0 || t < 0 || r > w || b > h) continue;
+        if (rooms.some(([x0, y0, x1, y1]) => l < x1 + 1 && r > x0 && t < y1 + 1 && b > y0)) continue;
+        // The feather: how far it is from the building and its paving, against how far its kind keeps off.
+        const away = Math.min(Infinity, ...rooms.map((rect) => off(fx, fy, rect)), ...paved.map((rect) => off(fx, fy, rect) + 0.5), offPath(fx, fy) + 0.5);
+        // And thickest out at the grounds' edges, the office framed by them: the open land between thinner.
+        const edge = Math.min(fx, fy, w - fx, h - fy);
+        const rim = layer.name === "grounds" ? 0.72 + 0.28 * ease((7 - edge) / 5) : layer.name === "edge" ? ease((EDGE.none - edge) / (EDGE.none - EDGE.full)) : 1;
+        if (plant.keep > ease((away - grows.clear) / grows.feather) * rim) continue;
+        if (feet.some(([px, py]) => Math.hypot(px - fx, py - fy) < KEEP_OFF)) continue;
+        // What comes after what stands keeps its room from it: the edge's woods, and the cover under them all.
+        if (layer.name !== "grounds" && standing.some(([sx, sy, room]) => Math.hypot(sx - fx, sy - fy) < room + grows.room)) continue;
+        if (layer.name !== "cover") standing.push([fx, fy, grows.room]);
+        out.push({ key: `${layer.name}:${wx},${wy}`, item, x, y, generated: "grounds" });
+      }
+    }
   }
   return out;
 }
@@ -566,7 +769,7 @@ export function bake(byId, shell, layout, { version = 1, theme = "startup" } = {
     pieces.push({ key: piece.key, item: piece.item.id, x: piece.x, y: piece.y, ...(piece.host ? { host: piece.host } : {}), ...(desk ? { desk } : {}) });
   }
   // Anchors: the spots the floor keeps for itself (the meeting room, its table, the whiteboard).
-  const template = { id: layout.id, version, name: layout.name || layout.id, theme, shell: { size: shell.size, legend: shell.legend, rows: shell.rows }, anchors: layout.anchors ?? {}, pieces };
+  const template = { id: layout.id, version, name: layout.name || layout.id, theme, shell: { size: shell.size, ...(shell.at ? { at: shell.at } : {}), legend: shell.legend, rows: shell.rows }, anchors: layout.anchors ?? {}, pieces };
   template.seats = seatsWithArrivals(byId, template);
   return template;
 }
@@ -669,7 +872,7 @@ export function checkTemplate(byId, template) {
     if (!Number.isInteger(piece.x) || !Number.isInteger(piece.y) || (piece.size && (piece.x % 16 || piece.y % 16))) say(`${piece.key} is at ${piece.x},${piece.y}, off the grid`);
     // And on whole tiles: everything placed stands on the tile grid, what the office puts on its desks and walls aside.
     // (Startup was laid out before, on half tiles too; its desks are claimed by where they are, so it stays.)
-    else if (template.id !== "startup" && !piece.host && !/^(wall|side|room):/.test(piece.key) && (piece.x % TILE || piece.y % TILE)) say(`${piece.key} is at ${piece.x},${piece.y}, off the tile grid`);
+    else if (template.id !== "startup" && !piece.host && !/^(wall|side|room|grounds|edge|cover):/.test(piece.key) && (piece.x % TILE || piece.y % TILE)) say(`${piece.key} is at ${piece.x},${piece.y}, off the tile grid`);
   }
   const desks = template.seats.filter((seat) => seat.desk);
   if (!desks.length) say("has no desks");

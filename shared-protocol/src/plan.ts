@@ -23,7 +23,7 @@
 // randomness, so a builder can run it as a room is dragged, and the shell it
 // gives is what gets saved and drawn.
 
-import type { ShellMap } from "./shell";
+import { wallProblems, type ShellMap } from "./shell.ts";
 
 /** [x0, y0, x1, y1], in tiles, both ends included. */
 export type Rect = [number, number, number, number];
@@ -55,6 +55,22 @@ export interface Exit {
   patio?: { out: number; along: number };
 }
 
+/**
+ * The grounds kept round the building, in tiles: across (each side), and up
+ * and down, enough above and below for the woods round it to show.
+ */
+export const GROUND_MARGIN: [number, number] = [9, 10];
+/** The most grounds an office can have, in tiles (the floor is drawn as one picture). */
+export const MAX_GROUNDS: [number, number] = [128, 96];
+
+/** Whether the building, with this room in it too, still fits the most grounds there can be with the margin round it. */
+function withinMost(plan: Plan, rect: Rect): boolean {
+  const all = [...plan.rooms.map((room) => room.rect), rect];
+  const w = Math.max(...all.map((r) => r[2])) - Math.min(...all.map((r) => r[0])) + 1 + 2 * GROUND_MARGIN[0];
+  const h = Math.max(...all.map((r) => r[3])) - Math.min(...all.map((r) => r[1])) + 1 + 2 * GROUND_MARGIN[1];
+  return w <= MAX_GROUNDS[0] && h <= MAX_GROUNDS[1];
+}
+
 /** The usual paving off a door out: a patio off a wall down, ten long and seven out; a plaza off a wall across, four out. */
 const PATIO: Record<"across" | "down", { out: number; along: number }> = { down: { out: 7, along: 10 }, across: { out: 4, along: 10 } };
 
@@ -83,6 +99,13 @@ export function exitPatio(rect: Rect, exit: Exit): Rect {
 
 export interface Plan {
   size: [number, number];
+  /**
+   * Where the grid's top left is in the world, in tiles (0, 0 if not said).
+   * The grounds are the building and a margin round it (layout.ts
+   * fitGrounds), so they grow and shrink as rooms are added and moved; the
+   * world stays put, and what's keyed by place (build/floor.js) with it.
+   */
+  at?: [number, number];
   /** The room the others open onto. */
   main: string;
   rooms: PlanRoom[];
@@ -285,7 +308,7 @@ export function planShell(plan: Plan): PlannedShell {
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) if (grid[y][x] === INSIDE && (isGround(at(x, y + 1)) || (at(x, y + 1) === INSIDE && isGround(at(x, y + 2))))) grid[y][x] = OUTSIDE;
   }
-  return { size: [w, h], legend, rows: grid.map((row) => row.join("")), doors, patios, problems };
+  return { size: [w, h], ...(plan.at ? { at: plan.at } : {}), legend, rows: grid.map((row) => row.join("")), doors, patios, problems };
 }
 
 /** Which room a tile's floor belongs to: the room whose floor it's on (not its walls). */
@@ -293,52 +316,114 @@ export function roomAt(plan: Plan, x: number, y: number): PlanRoom | null {
   return plan.rooms.find(({ rect: [x0, y0, x1, y1] }) => x > x0 && x < x1 && y >= y0 + 2 && y <= y1 - 2) ?? null;
 }
 
+/** How many things a plan has wrong: what can't be built, and walls that won't draw right. */
+export function planWrongs(plan: Plan): number {
+  const shell = planShell(plan);
+  return shell.problems.length + wallProblems(shell).length;
+}
+
 /**
- * Where a room of this size goes, held near a tile: against the hall, on
- * whichever side of it is nearest, sharing its wall, slid along that wall to
- * follow the tile but kept overlapping it enough for a doorway, and snapped
- * flush to a room already there when it's within a couple of tiles. Never
- * over another room or in front of a door out. Null when there's no room for
- * it there.
+ * Where a room this size goes, held near a tile: against a wall of the hall
+ * or of any room with a way in, slid along it to follow the tile, sharing at
+ * least four tiles of wall (room for a doorway, a tile clear of each corner),
+ * flush with a room already along that wall when it's close. It has to fit
+ * beside every other room, keep off the paving outside (patios and paths),
+ * and leave the building within the most grounds there can be. Of the places
+ * it could go, the one nearest the tile, if the tile is on it or close by:
+ * a room doesn't jump across the office to somewhere it fits. Rooms being
+ * moved with it (ignore) are left out.
  */
-export function attach(plan: Plan, size: [number, number], [px, py]: [number, number], ignore?: string): Rect | null {
-  const main = plan.rooms.find((room) => room.id === plan.main);
-  if (!main) return null;
+export function attach(plan: Plan, size: [number, number], [px, py]: [number, number], ignore?: string | string[]): Rect | null {
+  const skip = new Set(typeof ignore === "string" ? [ignore] : (ignore ?? []));
+  const rooms = plan.rooms.filter((room) => !skip.has(room.id));
+  const reachable = new Set([plan.main, ...connections({ ...plan, rooms }).keys()]);
   const [w, h] = size;
-  const [mx0, my0, mx1, my1] = main.rect;
-  const others = plan.rooms.filter((room) => room.id !== plan.main && room.id !== ignore);
   const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
-  // Each side of the hall: how far the tile is from a room there, the room slid along it, and how far it can slide and
-  // still share four tiles of wall with the hall (room for a doorway, a tile clear of each corner).
-  type Side = { distance: number; across: boolean; rect: (along: number) => Rect; along: number; lo: number; hi: number; on: (r: Rect) => boolean };
-  const acrossRange = { along: px - Math.floor(w / 2), lo: mx0 - w + 5, hi: mx1 - 5 };
-  const downRange = { along: py - Math.floor(h / 2), lo: my0 - h + 7, hi: my1 - 7 };
-  const sides: Side[] = [
-    { distance: Math.abs(py - (my0 - h / 2)), across: true, rect: (x) => [x, my0 + 1 - h, x + w, my0 + 1], on: (r) => r[3] === my0 + 1, ...acrossRange },
-    { distance: Math.abs(py - (my1 + h / 2)), across: true, rect: (x) => [x, my1 - 1, x + w, my1 - 1 + h], on: (r) => r[1] === my1 - 1, ...acrossRange },
-    { distance: Math.abs(px - (mx0 - w / 2)), across: false, rect: (y) => [mx0 - w, y, mx0, y + h], on: (r) => r[2] === mx0, ...downRange },
-    { distance: Math.abs(px - (mx1 + w / 2)), across: false, rect: (y) => [mx1, y, mx1 + w, y + h], on: (r) => r[0] === mx1, ...downRange },
-  ];
-  const [W, H] = plan.size;
-  // The paving off the doors out: a room put there would shut one.
-  const patios = plan.rooms.filter((room) => room.id !== ignore).flatMap((room) => (room.exits ?? []).map((exit) => exitPatio(room.rect, exit)));
-  // The side the tile is nearest, or one about as near (by a corner): not a jump to the far side of the hall.
-  const nearest = Math.min(...sides.map((side) => side.distance));
-  for (const side of sides.filter((s) => s.distance <= nearest + 3).sort((a, b) => a.distance - b.distance)) {
-    let along = clamp(side.along, side.lo, side.hi);
-    // Flush with a room already on this side when it's close: their walls become one.
-    const probe = side.rect(along);
-    for (const { rect: [ox0, oy0, ox1, oy1] } of others.filter((other) => side.on(other.rect))) {
-      const near = side.across ? [ox1 - probe[0], ox0 - probe[2]] : [oy1 - 1 - probe[1], oy0 + 1 - probe[3]];
-      const shift = near.find((d) => d !== 0 && Math.abs(d) <= 2);
-      if (shift !== undefined) along = clamp(along + shift, side.lo, side.hi);
+  const patios = rooms.flatMap((room) => (room.exits ?? []).map((exit) => exitPatio(room.rect, exit)));
+  type Side = { across: boolean; rect: (along: number) => Rect; along: number; lo: number; hi: number; on: (r: Rect) => boolean };
+  // Every place it could go near the tile, nearest first; then the first of them whose walls all meet.
+  const places: Array<{ rect: Rect; d: number }> = [];
+  for (const base of rooms) {
+    if (!reachable.has(base.id)) continue;
+    const [bx0, by0, bx1, by1] = base.rect;
+    const acrossRange = { along: px - Math.floor(w / 2), lo: bx0 - w + 5, hi: bx1 - 5 };
+    const downRange = { along: py - Math.floor(h / 2), lo: by0 - h + 7, hi: by1 - 7 };
+    const sides: Side[] = [
+      { across: true, rect: (x) => [x, by0 + 1 - h, x + w, by0 + 1], on: (r) => r[3] === by0 + 1, ...acrossRange },
+      { across: true, rect: (x) => [x, by1 - 1, x + w, by1 - 1 + h], on: (r) => r[1] === by1 - 1, ...acrossRange },
+      { across: false, rect: (y) => [bx0 - w, y, bx0, y + h], on: (r) => r[2] === bx0, ...downRange },
+      { across: false, rect: (y) => [bx1, y, bx1 + w, y + h], on: (r) => r[0] === bx1, ...downRange },
+    ];
+    const others = rooms.filter((room) => room.id !== base.id);
+    for (const side of sides) {
+      if (side.hi < side.lo) continue;
+      let along = clamp(side.along, side.lo, side.hi);
+      // Flush with a room already along this wall when it's close: their walls become one.
+      const probe = side.rect(along);
+      for (const { rect: [ox0, oy0, ox1, oy1] } of others.filter((other) => side.on(other.rect))) {
+        const near = side.across ? [ox1 - probe[0], ox0 - probe[2]] : [oy1 - 1 - probe[1], oy0 + 1 - probe[3]];
+        const shift = near.find((d) => d !== 0 && Math.abs(d) <= 2);
+        if (shift !== undefined) along = clamp(along + shift, side.lo, side.hi);
+      }
+      // Slid a tile or two along the wall if it has to be, for its walls to meet the others'.
+      for (const nudge of [0, -1, 1, -2, 2]) {
+        const at = along + nudge;
+        if (at < side.lo || at > side.hi) continue;
+        const rect = side.rect(at);
+        // How far the tile is from the room it would be: none if it's on it.
+        const d = Math.hypot(Math.max(rect[0] - px, 0, px - rect[2]), Math.max(rect[1] - py, 0, py - rect[3]));
+        if (d > 3) continue;
+        // Past the grounds' edge is fine: they grow to keep the margin round it (grounds.ts fitGrounds), up to the most there can be.
+        if (!withinMost({ ...plan, rooms }, rect)) continue;
+        if (patios.some((patio) => overlaps(patio, rect)) || onPath(plan, rect)) continue;
+        if (others.every((other) => fits(rect, other.rect))) places.push({ rect, d: d + Math.abs(nudge) * 0.01 });
+      }
     }
-    const rect = side.rect(along);
-    if (rect[0] < 1 || rect[1] < 1 || rect[2] > W - 2 || rect[3] > H - 2) continue;
-    if (patios.some((patio) => overlaps(patio, rect))) continue;
-    if (others.every((other) => fits(rect, other.rect))) return rect;
+  }
+  places.sort((a, b) => a.d - b.d);
+  // What the plan has wrong already, and what's only because the grounds haven't grown out to it yet, don't count.
+  // On grounds big enough for all of it, as they'll grow to be.
+  const wrong = (rooms: PlanRoom[]) => {
+    const rects = [...rooms.map((room) => room.rect), ...plan.rooms.flatMap((room) => (room.exits ?? []).map((exit) => exitPatio(room.rect, exit)))];
+    const [dx, dy] = [2 - Math.min(0, ...rects.map((r) => r[0])), 2 - Math.min(0, ...rects.map((r) => r[1]))];
+    const size: [number, number] = [Math.max(plan.size[0], ...rects.map((r) => r[2])) + dx + 3, Math.max(plan.size[1], ...rects.map((r) => r[3])) + dy + 3];
+    const move = ([x0, y0, x1, y1]: Rect): Rect => [x0 + dx, y0 + dy, x1 + dx, y1 + dy];
+    const paving = plan.paving?.map((area) => ("rect" in area ? { rect: move(area.rect) } : { ...area, path: area.path.map(([x, y]) => [x + dx, y + dy] as [number, number]) }));
+    const shell = planShell({ ...plan, size, rooms: rooms.map((room) => ({ ...room, rect: move(room.rect) })), ...(paving ? { paving } : {}) });
+    return shell.problems.length + wallProblems(shell).length;
+  };
+  const before = places.length ? wrong(rooms) : 0;
+  // A room being moved is checked as itself, with its doorway and its doors out (they go with it); a new one as a plain room.
+  const first = typeof ignore === "string" ? ignore : ignore?.[0];
+  const moving = plan.rooms.find((room) => room.id === first);
+  const placed = (rect: Rect): PlanRoom => (moving ? { ...moving, rect } : { id: "(placing)", kind: "quiet", floor: "oak", rect });
+  const seen = new Set<string>();
+  for (const { rect } of places) {
+    const key = rect.join(",");
+    if (seen.has(key)) continue;
+    seen.add(key);
+    if (seen.size > 8) break;
+    if (wrong([...rooms, placed(rect)]) <= before) return rect;
   }
   return null;
+}
+
+/** Whether a path out across the grounds runs through this rect (its width round its line). */
+function onPath(plan: Plan, [x0, y0, x1, y1]: Rect): boolean {
+  for (const area of plan.paving ?? []) {
+    if (!("path" in area)) continue;
+    const r = area.radius ?? 1;
+    for (let i = 1; i < area.path.length; i++) {
+      const [ax, ay] = area.path[i - 1];
+      const [bx, by] = area.path[i];
+      const steps = Math.max(1, Math.ceil(Math.hypot(bx - ax, by - ay) * 2));
+      for (let s = 0; s <= steps; s++) {
+        const [x, y] = [ax + ((bx - ax) * s) / steps, ay + ((by - ay) * s) / steps];
+        if (x + r >= x0 && x - r <= x1 && y + r >= y0 && y - r <= y1) return true;
+      }
+    }
+  }
+  return false;
 }
 
 /**

@@ -20,13 +20,10 @@ export function setOfficeFloor(floor: Floor | null): void {
   FLOOR = floor ?? CAMPUS;
 }
 
-/** Every floor is Campus's size: an office arranged its own way keeps its grounds. */
-export const MAP_WIDTH_TILES = CAMPUS.shell.size[0];
-export const MAP_HEIGHT_TILES = CAMPUS.shell.size[1];
-
-/** On this page's floor, short of its edge tiles. */
-export function isValidTile(tileX: number, tileY: number): boolean {
-  return tileX >= 1 && tileX < MAP_WIDTH_TILES - 1 && tileY >= 1 && tileY < MAP_HEIGHT_TILES - 1;
+/** On a floor (this page's), short of its edge tiles. Floors are their own size: an office's grounds grow with it. */
+export function isValidTile(tileX: number, tileY: number, floor: Floor = FLOOR): boolean {
+  const [width, height] = floor.shell.size;
+  return tileX >= 1 && tileX < width - 1 && tileY >= 1 && tileY < height - 1;
 }
 
 export interface Floor {
@@ -123,7 +120,7 @@ export function seatTile(seat: number, floor: Floor = FLOOR): { x: number; y: nu
   return { x: seat % width, y: Math.floor(seat / width) };
 }
 
-/** Inside the office walls. Walkability is the client's job; the server only keeps people on the map. */
-export function isInsideMap(x: number, y: number): boolean {
-  return Number.isInteger(x) && Number.isInteger(y) && x >= 1 && x < MAP_WIDTH_TILES - 1 && y >= 1 && y < MAP_HEIGHT_TILES - 1;
+/** On the office's floor, short of its edge. Walkability is the client's job; the server only keeps people on the map. */
+export function isInsideMap(x: number, y: number, floor: Floor): boolean {
+  return Number.isInteger(x) && Number.isInteger(y) && isValidTile(x, y, floor);
 }

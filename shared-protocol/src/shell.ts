@@ -94,7 +94,8 @@ function hash(x: number, y: number, salt = 0): number {
 /** A ground's tile on the floor sheet for the tile at x, y (1-based, as Tiled numbers them). */
 function groundTile(material: string, x: number, y: number): number {
   const { row, grass, paving } = GROUND_TILES;
-  if (material === "paving") return (row + (y % paving)) * 16 + grass + (x % paving) + 1;
+  const mod = (n: number, m: number) => ((n % m) + m) % m;
+  if (material === "paving") return (row + mod(y, paving)) * 16 + grass + mod(x, paving) + 1;
   return row * 16 + (hash(x, y, 1) % grass) + 1;
 }
 
@@ -109,6 +110,8 @@ export interface ShellCell {
 /** A floor's walls and floors: one character a tile, from its legend. */
 export interface ShellMap {
   size: [number, number];
+  /** Where its top left is in the world, in tiles: the grass's pattern goes by the world, so it stays put as the grounds grow. */
+  at?: [number, number];
   legend: Record<string, ShellCell>;
   rows: string[];
 }
@@ -161,22 +164,29 @@ function wallRoles(shell: ShellMap) {
 /**
  * Where a shell's walls won't draw right, one line each. A face has to line
  * up with the faces either side of it: the short wall above a door, beside a
- * room's wall, shows its face a tile lower, out of step with it. A face needs
- * wall above its lower tile, or it has no top. And a face is one material
- * along its length, or a seam shows.
+ * room's wall, shows its face a tile lower, out of step with it. (Outside,
+ * where two rooms' fronts end a tile apart, that's the building stepping
+ * back, and it draws as one.) A face needs wall above its lower tile, or it
+ * has no top. And a face is one material along its length, or a seam shows.
  */
 export function wallProblems(shell: ShellMap): string[] {
   const [w, h] = shell.size;
   const { at, wall, role } = wallRoles(shell);
   const problems: string[] = [];
   const face = (r: string | null) => r === "upper" || r === "lower";
+  const ground = (x: number, y: number) => {
+    const cell = at(x, y);
+    return cell.kind === "void" || (cell.kind === "floor" && (GROUNDS as readonly string[]).includes(cell.material ?? ""));
+  };
+  // A face out on the grounds: what's in front of its lower tile is outside.
+  const outside = (x: number, y: number, r: string | null) => ground(x, r === "lower" ? y + 1 : y + 2);
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) {
       const r = role(x, y);
       if (!face(r)) continue;
       if (r === "lower" && !wall(x, y - 1)) problems.push(`the wall at ${x},${y} is one tile deep: its face has no top`);
       const right = role(x + 1, y);
-      if (face(right) && right !== r) problems.push(`the walls at ${x},${y} and ${x + 1},${y} show their faces out of step`);
+      if (face(right) && right !== r && !(outside(x, y, r) && outside(x + 1, y, right))) problems.push(`the walls at ${x},${y} and ${x + 1},${y} show their faces out of step`);
       if (face(right) && right === r && at(x + 1, y).material !== at(x, y).material) problems.push(`the wall's face changes material at ${x + 1},${y}`);
     }
   }
@@ -194,6 +204,7 @@ export function paintShell(shell: ShellMap, sheet: Pixels, region?: [number, num
   const [rx0, ry0] = [Math.max(0, region?.[0] ?? 0), Math.max(0, region?.[1] ?? 0)];
   const [rx1, ry1] = [Math.min(w - 1, region?.[2] ?? w - 1), Math.min(h - 1, region?.[3] ?? h - 1)];
   const { at, wall, floor, role } = wallRoles(shell);
+  const [wx, wy] = shell.at ?? [0, 0];
 
   const pixels = sheet.data;
   const columns = sheet.width / TILE;
@@ -255,7 +266,7 @@ export function paintShell(shell: ShellMap, sheet: Pixels, region?: [number, num
       const ground = cell.kind === "floor" && !outdoor ? floorTile(FLOORS[cell.material ?? ""] ?? FLOORS.plank, !pack && wall(x, y - 1), !pack && wall(x - 1, y), !pack && wall(x - 1, y - 1)) : 0;
       const shaded = outdoor || pack;
       const shadeAbove = shaded && wall(x, y - 1), shadeLeft = shaded && wall(x - 1, y);
-      const groundTileHere = outdoor ? groundTile(outdoor, x, y) : 0;
+      const groundTileHere = outdoor ? groundTile(outdoor, x + wx, y + wy) : 0;
       for (let ly = 0; ly < N; ly++) {
         const ay = y * N + ly;
         for (let lx = 0; lx < N; lx++) {

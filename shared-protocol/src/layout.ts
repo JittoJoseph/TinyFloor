@@ -16,6 +16,7 @@ import { bake, buildFloor, checkTemplate } from "./build/floor.js";
 import { compileFloor } from "./build/compile.js";
 import { isStretchy, STRETCH } from "./build/catalog.js";
 import { FLOORS, TILE, WALLS } from "./shell";
+import { MAX_GROUNDS } from "./plan";
 import { planShell, type Exit, type Plan, type PlanRoom, type Rect, type RoomKind, type Side } from "./plan";
 import type { Floor } from "./map";
 
@@ -103,7 +104,8 @@ export function placeable(id: string): boolean {
   const item = CATALOG_BY_ID.get(id);
   if (!item) return false;
   if (DESK_ITEMS.includes(id)) return true;
-  if (item.cluster || item.generated) return false;
+  // Trees, bushes, flowers and stones only ever grow: the grounds generate them round the building (build/floor.js).
+  if (item.cluster || item.generated || item.givesWay) return false;
   return PLACEABLE.has(item.category) && (item.mount === "floor" || item.mount === "rug");
 }
 
@@ -129,6 +131,10 @@ export function layoutPieces(layout: OfficeLayout, shell = layoutShell(layout).s
   return buildFloor(CATALOG_BY_ID, shell, asGenerator(layout));
 }
 
+// ---------- the grounds (grounds.ts) ----------
+
+export { buildingBounds, fitGrounds, GROUND_MARGIN, MAX_GROUNDS } from "./grounds";
+
 /** A layout baked into a template (the lab's, templates/), its version this one. */
 export function layoutTemplate(layout: OfficeLayout, version: number) {
   return bake(CATALOG_BY_ID, layoutShell(layout).shell, asGenerator(layout), { version, theme: "startup" });
@@ -146,6 +152,7 @@ export interface LayoutProblem {
     | "noDesks"
     | "deskBlocked"
     | "deskOverlap"
+    | "onWall"
     | "deskUnreachable"
     | "meetingUnreachable"
     | "closedOff"
@@ -168,18 +175,44 @@ export interface LayoutProblem {
  */
 function stackedDesk(layout: OfficeLayout): string | null {
   const desks = layout.items.filter((item) => DESK_ITEMS.includes(item.item));
-  const box = (item: LayoutItem) => {
-    const frame = `desks-single-${item.item.slice("desk-single-".length)}-1-n4`;
-    const [l, t, r, b] = ART[frame] ?? [0, 0, 32, 32];
-    return { x0: item.x + l, y0: item.y + t, x1: item.x + r, y1: item.y + b };
-  };
-  const boxes = desks.map(box);
-  for (let i = 0; i < desks.length; i++)
-    for (let j = i + 1; j < desks.length; j++) {
-      const a = boxes[i];
-      const b = boxes[j];
-      if (Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0) > 16 && Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0) > 16) return desks[j].id;
-    }
+  const boxes = desks.map(deskBox);
+  for (let i = 0; i < desks.length; i++) for (let j = i + 1; j < desks.length; j++) if (deskOnDesk(boxes[i], boxes[j])) return desks[j].id;
+  return null;
+}
+
+/** A desk's top, where it is: what can't overlap another's. */
+const deskBox = (item: LayoutItem) => {
+  const frame = `desks-single-${item.item.slice("desk-single-".length)}-1-n4`;
+  const [l, t, r, b] = ART[frame] ?? [0, 0, 32, 32];
+  return { x0: item.x + l, y0: item.y + t, x1: item.x + r, y1: item.y + b };
+};
+type Box = ReturnType<typeof deskBox>;
+const deskOnDesk = (a: Box, b: Box) => Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0) > 16 && Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0) > 16;
+
+type Shell = ReturnType<typeof layoutShell>["shell"];
+/** The wall tile a piece stands on, if it does: under its base (its colliders) or where someone would sit in it. */
+function wallUnder(piece: { item: CatalogItem; x: number; y: number }, wall: (x: number, y: number) => boolean): [number, number] | null {
+  const spots: Array<[number, number]> = (piece.item.seats ?? []).map((seat: { x: number; y: number }) => [piece.x + seat.x, piece.y + seat.y]);
+  for (const [cx, cy, w, h] of piece.item.colliders ?? []) {
+    for (let y = cy; y < cy + h; y += 8) for (let x = cx; x < cx + w; x += 8) spots.push([piece.x + x, piece.y + y]);
+  }
+  return spots.map(([x, y]) => [Math.floor(x / TILE), Math.floor(y / TILE)] as [number, number]).find(([x, y]) => wall(x, y)) ?? null;
+}
+const wallsOf = (shell: Shell) => (x: number, y: number) => shell.legend[shell.rows[y]?.[x] ?? ""]?.kind === "wall";
+
+
+/**
+ * Something put down standing on a wall: where its base is solid (its
+ * colliders) or where someone would sit in it, a wall tile. A room made
+ * smaller round its furniture leaves it there. Where the first one is.
+ */
+function onWall(layout: OfficeLayout, shell: Shell): [number, number] | null {
+  const wall = wallsOf(shell);
+  for (const piece of layoutPieces(layout, shell)) {
+    if (!piece.entry || piece.item.mount === "wall") continue;
+    const spot = wallUnder(piece, wall);
+    if (spot) return spot;
+  }
   return null;
 }
 
@@ -191,7 +224,7 @@ const tileIn = (text: string): [number, number] | undefined => {
 /** The plan's problems and the floor's (build/floor.js checkTemplate), each said once, with where. */
 export function layoutProblems(layout: OfficeLayout): LayoutProblem[] {
   const problems: LayoutProblem[] = [];
-  const { problems: plan } = layoutShell(layout);
+  const { problems: plan, shell } = layoutShell(layout);
   for (const text of plan) {
     const room = text.match(/^the ([a-z0-9-]+)/)?.[1];
     if (text.includes("runs off the grounds")) problems.push({ code: "roomOffGrounds", room });
@@ -205,6 +238,8 @@ export function layoutProblems(layout: OfficeLayout): LayoutProblem[] {
   if (problems.length) return problems;
   const stacked = stackedDesk(layout);
   if (stacked) problems.push({ code: "deskOverlap", desk: stacked });
+  const walled = onWall(layout, shell);
+  if (walled) problems.push({ code: "onWall", tile: walled });
   const template = layoutTemplate(layout, 1);
   for (const full of checkTemplate(CATALOG_BY_ID, template)) {
     const text = full.replace(/^template [^:]+: /, "");
@@ -292,9 +327,11 @@ function cleanRoom(value: unknown, w: number, h: number): PlanRoom | null {
  */
 export function cleanLayout(value: unknown): OfficeLayout | null {
   if (!isObject(value) || !isObject(value.plan) || !Array.isArray(value.items) || !isObject(value.anchors)) return null;
-  const [w, h] = CAMPUS_LAYOUT.plan.size;
   const plan = value.plan;
-  if (!Array.isArray(plan.size) || plan.size[0] !== w || plan.size[1] !== h || !isId(plan.main, 32)) return null;
+  // Grounds smaller than the least there are now (MIN_GROUNDS) came from before it: they're taken, and grow on the next change.
+  if (!Array.isArray(plan.size) || !isInt(plan.size[0], 16, MAX_GROUNDS[0]) || !isInt(plan.size[1], 16, MAX_GROUNDS[1]) || !isId(plan.main, 32)) return null;
+  const [w, h] = plan.size as [number, number];
+  if (plan.at !== undefined && (!Array.isArray(plan.at) || plan.at.length !== 2 || !isInt(plan.at[0], -4096, 4096) || !isInt(plan.at[1], -4096, 4096))) return null;
   if (!Array.isArray(plan.rooms) || !plan.rooms.length || plan.rooms.length > MAX_ROOMS) return null;
   const rooms: PlanRoom[] = [];
   for (const one of plan.rooms) {
@@ -324,12 +361,15 @@ export function cleanLayout(value: unknown): OfficeLayout | null {
       else return null;
     }
   }
-  const cleanPlan: Plan = { size: [w, h], main: plan.main, rooms, walls: { inside: walls.inside, outside: "brick" }, ...(paving.length ? { paving } : {}) };
+  const at = Array.isArray(plan.at) && (plan.at[0] || plan.at[1]) ? ([plan.at[0], plan.at[1]] as [number, number]) : null;
+  const cleanPlan: Plan = { size: [w, h], ...(at ? { at } : {}), main: plan.main, rooms, walls: { inside: walls.inside, outside: "brick" }, ...(paving.length ? { paving } : {}) };
 
   if (value.items.length > MAX_ITEMS) return null;
   const items: LayoutItem[] = [];
   const ids = new Set<string>();
   for (const entry of value.items) {
+    // A tree or bush put down from before the grounds grew their own: they do now, so it goes.
+    if (isObject(entry) && typeof entry.item === "string" && CATALOG_BY_ID.get(entry.item)?.givesWay) continue;
     if (!isObject(entry) || !isId(entry.id) || ids.has(entry.id) || typeof entry.item !== "string" || !placeable(entry.item)) return null;
     // A tree by the edge stands off it, its canopy hanging over the grounds.
     if (!isInt(entry.x, -4 * TILE, w * TILE) || !isInt(entry.y, -4 * TILE, h * TILE) || entry.x % TILE || entry.y % TILE) return null;
@@ -365,7 +405,7 @@ export function cleanLayout(value: unknown): OfficeLayout | null {
       const clean: LayoutOverride = {};
       if (change.hidden === true) clean.hidden = true;
       if (change.at !== undefined) {
-        if (!Array.isArray(change.at) || change.at.length !== 2 || !isInt(change.at[0], 0, w * TILE) || !isInt(change.at[1], 0, h * TILE)) return null;
+        if (!Array.isArray(change.at) || change.at.length !== 2 || !isInt(change.at[0], -4 * TILE, w * TILE) || !isInt(change.at[1], -4 * TILE, h * TILE)) return null;
         clean.at = [change.at[0], change.at[1]];
       }
       if (change.item !== undefined) {

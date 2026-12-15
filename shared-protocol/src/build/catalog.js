@@ -312,6 +312,8 @@ function cluster(byId, item, x, y, choose, place) {
   const { cols, sides } = clusterSize(place.size);
   const key = place.key ?? `${x},${y}`;
   const seed = place.seed ?? 0;
+  // Where the grid is in the world, in pixels: a row's look goes by where it is in the world, not on the grid.
+  const [ox, oy] = place.origin ?? [0, 0];
   const overrides = place.overrides ?? {};
   const finish = item.cluster.finish;
   const step = deskStep(item);
@@ -338,7 +340,7 @@ function cluster(byId, item, x, y, choose, place) {
       if (baked) continue;
       if (item.cluster.style === "cubicle") {
         // A single desk, spot by spot; a row of them (one line in one room, about 18 tiles across) shares its accent and its runs.
-        for (const { spot, thing } of singleDesk(things, deskSpots(item, x, y, c, side, sitAt), rand, random(`${seed}|row|${y}|${Math.floor(dx / 576)}`), Math.round(dx / step) + Math.round(y / 160))) {
+        for (const { spot, thing } of singleDesk(things, deskSpots(item, x, y, c, side, sitAt), rand, random(`${seed}|row|${y + oy}|${Math.floor((dx + ox) / 576)}`), Math.round((dx + ox) / step) + Math.round((y + oy) / 160))) {
           const [w] = spriteSize(thing.sprite);
           // Roughly where it stands; the build places it exactly, by its pixels (build.mjs spotted).
           pieces.push({ key: `${key}/${desk}/${spot.id}`, item: thing, x: Math.round(((spot.x[0] + spot.x[1]) / 2 - w / 2) / 2) * 2, y: spot.foot - thing.sortY, host: `${key}/front`, desk });

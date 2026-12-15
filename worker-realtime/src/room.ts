@@ -175,6 +175,8 @@ export class Room extends DurableObject<Env> {
   private readonly layersSent = new Map<string, string>();
   /** When each person last started or stopped talking, in memory only: who the stages are about to show big. */
   private readonly spokeAt = new Map<string, number>();
+  /** A meeting's next look at its layers, once its last speaker stops counting as recent (forgetSpeakerLater). */
+  private readonly speakerTimers = new Map<string, ReturnType<typeof setTimeout>>();
   /** When the room last looked for sockets that went quiet, in memory only. */
   private sweptAt = 0;
   private readonly reporter: Reporter;
@@ -991,6 +993,24 @@ export class Room extends DurableObject<Env> {
     this.spokeAt.set(me.userId, Date.now());
     this.broadcast({ t: "speaking", id: me.userId, on });
     this.syncLayers(me.meeting);
+    if (!on) this.forgetSpeakerLater(me.meeting);
+  }
+
+  /**
+   * Someone stopped talking: once RECENT_SPEAKER_MS has passed, the meeting's
+   * layers are worked out again, so theirs go back to what's watched even if
+   * nothing else happens meanwhile. One timer a meeting, started again by each stop.
+   */
+  private forgetSpeakerLater(meeting: string) {
+    const pending = this.speakerTimers.get(meeting);
+    if (pending !== undefined) clearTimeout(pending);
+    this.speakerTimers.set(
+      meeting,
+      setTimeout(() => {
+        this.speakerTimers.delete(meeting);
+        this.syncLayers(meeting);
+      }, RECENT_SPEAKER_MS + 1000),
+    );
   }
 
   /**
@@ -1022,6 +1042,7 @@ export class Room extends DurableObject<Env> {
     }
     this.broadcastToMeeting(meeting, { t: "meeting_member_left", id: me.userId }, me.userId);
     this.layersSent.delete(`${me.userId}:camera`);
+    this.spokeAt.delete(me.userId);
     this.syncLayers(meeting);
     if (announce) this.announceMeetings(me.room);
   }
@@ -1354,12 +1375,6 @@ export class Room extends DurableObject<Env> {
       (kind === "camera" || kind === "screen") &&
       VIDEO_QUALITIES.includes(message.quality as never);
     if (!valid) return sendSfu(socket, { op: "error", code: "bad_request" });
-    const sub = me.media!.subs?.find((one) => one.mid === message.mid);
-    if (sub) {
-      sub.quality = message.quality as VideoQuality;
-      this.remember(socket, me);
-    }
-
     const result = await this.sfuApi.updateTracks(me.media!.sessionId, [
       {
         location: "remote",
@@ -1369,6 +1384,12 @@ export class Room extends DurableObject<Env> {
         simulcast: simulcast(kind, message.quality, !!publisher!.media!.tracks.find((track) => track.kind === kind)?.ranked),
       },
     ]);
+    // Kept only once the SFU took it: a refused change mustn't switch off the layer still being sent (syncLayers).
+    const sub = me.media?.subs?.find((one) => one.mid === message.mid);
+    if (sub) {
+      sub.quality = message.quality as VideoQuality;
+      this.remember(socket, me);
+    }
     if (result.requiresImmediateRenegotiation && result.sessionDescription) {
       // Not the answer to a request of theirs: said so, so it isn't taken for one (a subscription waiting for its offer).
       sendSfu(socket, { op: "offer", sdp: result.sessionDescription.sdp, tracks: [], renegotiate: true });
@@ -1598,7 +1619,9 @@ export class Room extends DurableObject<Env> {
     for (const socket of members) {
       const me = this.attachmentOf(socket);
       if (!me.media?.tracks.some((track) => track.kind === "camera" && track.ranked)) continue;
-      const talking = me.speaking || now - (this.spokeAt.get(me.userId) ?? -Infinity) < RECENT_SPEAKER_MS;
+      const spoke = this.spokeAt.get(me.userId);
+      if (spoke !== undefined && !me.speaking && now - spoke >= RECENT_SPEAKER_MS) this.spokeAt.delete(me.userId);
+      const talking = me.speaking || (spoke !== undefined && now - spoke < RECENT_SPEAKER_MS);
       const rids = talking ? Object.values(RANKED).sort() : [...new Set([...(watched.get(me.userId) ?? []), RANKED.low])].sort();
       const key = `${me.userId}:camera`;
       if (this.layersSent.get(key) === rids.join("")) continue;

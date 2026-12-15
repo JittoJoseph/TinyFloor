@@ -104,6 +104,10 @@ export class SfuMeeting {
   private screen?: RTCRtpTransceiver;
   /** The camera layers someone watches, as the room last said (the `layers` message); null until it does. */
   private cameraLayers: string[] | null = null;
+  /** A change of layers being made, another wanted once it's done, and how many times in a row one was refused. */
+  private layersBusy = false;
+  private layersAgain = false;
+  private layersTries = 0;
   /** Tracks asked for whose request hasn't gone yet: more join it (subscribe). */
   private waiting: { peer: PeerMedia; kind: MediaKind; quality?: VideoQuality }[] | null = null;
   private local: MediaStream | null = null;
@@ -320,6 +324,11 @@ export class SfuMeeting {
    * was most of a laptop's encoding work and upload.
    */
   private applyLayers() {
+    // One change at a time: the next looks at what the last left, and at the latest rids, once it's done.
+    if (this.layersBusy) {
+      this.layersAgain = true;
+      return;
+    }
     const sender = this.camera?.sender;
     const rids = this.cameraLayers;
     if (!sender || !rids) return;
@@ -332,7 +341,23 @@ export class SfuMeeting {
       encoding.active = active;
       changed = true;
     }
-    if (changed) sender.setParameters(parameters).catch(() => {});
+    if (!changed) return;
+    this.layersBusy = true;
+    sender
+      .setParameters(parameters)
+      .then(
+        () => (this.layersTries = 0),
+        // Refused (mid-negotiation, usually; "stable" sets them again): tried again a few times, a moment later.
+        () => {
+          if (++this.layersTries <= 3) window.setTimeout(() => this.applyLayers(), 1000);
+        },
+      )
+      .finally(() => {
+        this.layersBusy = false;
+        if (!this.layersAgain) return;
+        this.layersAgain = false;
+        this.applyLayers();
+      });
   }
 
   /** Mic or camera switched on or off, or the local stream changed: what fills the slots follows. */

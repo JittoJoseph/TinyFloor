@@ -13,13 +13,15 @@ import { Button } from "@/components/motion/button/base";
 import { useRouter, usePathname } from "@/lib/i18n/navigation";
 import { officeEditPath } from "@/lib/links";
 import { FLOOR_ARRIVED_EVENT, myStatus } from "@/lib/floor";
-import { useHelp } from "@/lib/help";
+import { help, useHelp } from "@/lib/help";
 import { useWide } from "@/lib/hooks/use-wide";
 import { dayOf, itemsFor, whatsNew, useWhatsNew, type WhatsNewId, type WhatsNewItem } from "@/lib/whatsNew";
 import { usePlaceIfAny } from "./place";
 
 /** How long after the floor shows before a change comes up by itself: you've looked around first. */
 const SETTLE_MS = 2500;
+/** How often it looks again while something else has you. */
+const RETRY_MS = 3000;
 
 /** You, in an office: who you are, what's for you there, and when you joined it. Nothing in the lobby. */
 function useReader() {
@@ -90,6 +92,23 @@ export function WhatsNewPanel() {
 
   const open = !!shown && !!reader;
 
+  // It belongs to the office it opened in: leaving it, or moving to another, puts it away.
+  const office = reader?.office;
+  useEffect(() => () => whatsNew.close(), [office]);
+
+  // Opened from the rail, focus goes into it; opened by itself, it's left where it was.
+  const fromRail = shown?.from === "rail";
+  useEffect(() => {
+    if (fromRail) panel.current?.focus();
+  }, [fromRail]);
+
+  // Put away from the keyboard or its close button: focus back to the rail button that opens it.
+  const dismiss = () => {
+    const inside = !!panel.current?.contains(document.activeElement);
+    whatsNew.close();
+    if (inside) document.querySelector<HTMLElement>("[data-whats-new-button]")?.focus();
+  };
+
   // Pressing anywhere else puts it away; the rail button toggles it itself.
   useEffect(() => {
     if (!open) return;
@@ -99,7 +118,7 @@ export function WhatsNewPanel() {
       whatsNew.close();
     };
     const escape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") whatsNew.close();
+      if (event.key === "Escape") dismiss();
     };
     document.addEventListener("pointerdown", away, true);
     document.addEventListener("keydown", escape);
@@ -123,6 +142,7 @@ export function WhatsNewPanel() {
           key="whats-new"
           role="dialog"
           aria-label={t("title")}
+          tabIndex={-1}
           initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.97, y: 8 }}
           animate={{
             opacity: 1,
@@ -138,7 +158,7 @@ export function WhatsNewPanel() {
           }}
           style={{ transformOrigin: "bottom left" }}
           className={cn(
-            "fixed z-[95] flex flex-col overflow-hidden rounded-[10px] border border-border bg-card text-foreground shadow-[0_1px_2px_rgb(0_0_0/0.06),0_16px_40px_-16px_rgb(0_0_0/0.28)] [--face-ring:var(--ui-card)]",
+            "fixed z-[95] flex flex-col overflow-hidden rounded-[10px] outline-none border border-border bg-card text-foreground shadow-[0_1px_2px_rgb(0_0_0/0.06),0_16px_40px_-16px_rgb(0_0_0/0.28)] [--face-ring:var(--ui-card)]",
             wide
               ? "bottom-4 start-20 max-h-[calc(var(--app-height)-32px)] w-[344px]"
               : "inset-x-2 bottom-[calc(env(safe-area-inset-bottom)+72px)] max-h-[calc(var(--app-height)-96px)]",
@@ -149,7 +169,7 @@ export function WhatsNewPanel() {
             <button
               type="button"
               aria-label={tc("close")}
-              onClick={() => whatsNew.close()}
+              onClick={dismiss}
               className="flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-[6px] text-muted-foreground outline-none transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/60 [&_svg]:size-[18px]"
             >
               <X />
@@ -172,6 +192,12 @@ function Contents({ items, only, onAct }: { items: WhatsNewItem[]; only: WhatsNe
   const t = useTranslations("whatsNew");
   const locale = useLocale();
   const [picked, setPicked] = useState<WhatsNewId | null>(null);
+  // Picked from the list: its row goes, so focus moves to its title as it comes up.
+  const focusTitle = useRef(false);
+  const pick = (id: WhatsNewId) => {
+    focusTitle.current = true;
+    setPicked(id);
+  };
   const featured = items.find((item) => item.id === (picked ?? only)) ?? items[0];
   const others = only ? [] : items.filter((item) => item !== featured);
   const date = new Intl.DateTimeFormat(locale, {
@@ -205,7 +231,15 @@ function Contents({ items, only, onAct }: { items: WhatsNewItem[]; only: WhatsNe
             className="aspect-[16/10] w-full rounded-[8px] bg-muted object-cover"
           />
           <p className="mt-3.5 text-[12px] text-muted-foreground tabular-nums">{date.format(dayOf(featured))}</p>
-          <h3 className="mt-0.5 text-[15px] font-semibold leading-snug">{t(`items.${featured.id}.title`)}</h3>
+          <h3
+            tabIndex={-1}
+            ref={(title) => {
+              if (!title || !focusTitle.current) return;
+              focusTitle.current = false;
+              title.focus();
+            }}
+            className="mt-0.5 text-[15px] font-semibold leading-snug outline-none"
+          >{t(`items.${featured.id}.title`)}</h3>
           <p className="mt-1 text-[13.5px] leading-relaxed text-muted-foreground">{t(`items.${featured.id}.body`)}</p>
           <div className="mt-4 flex items-center gap-1">
             {featured.action && (
@@ -238,7 +272,7 @@ function Contents({ items, only, onAct }: { items: WhatsNewItem[]; only: WhatsNe
             <button
               key={item.id}
               type="button"
-              onClick={() => setPicked(item.id)}
+              onClick={() => pick(item.id)}
               className="flex w-full cursor-pointer items-center gap-3 rounded-[8px] px-2 py-1.5 text-start outline-none transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring/60"
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -276,12 +310,20 @@ export function WhatsNewOnArrival() {
 
   useEffect(() => {
     if (!arrived || !reader || !wide || !onFloor) return;
-    const timer = window.setTimeout(() => {
+    let timer = 0;
+    const attempt = () => {
       const item = whatsNew.due(reader.user, reader.items, reader.joinedAt);
       if (!item) return;
-      if (myStatus() === "in_call" || document.querySelector("[role=dialog][aria-modal=true]")) return;
-      whatsNew.announce(reader.user, item.id);
-    }, SETTLE_MS);
+      // Something else has you (a call, a dialog, Help, the panel itself): it waits, and looks again in a moment.
+      const busy =
+        myStatus() === "in_call" ||
+        !!document.querySelector("[role=dialog][aria-modal=true]") ||
+        help.getSnapshot().shown ||
+        !!whatsNew.getSnapshot().shown;
+      if (busy) timer = window.setTimeout(attempt, RETRY_MS);
+      else whatsNew.announce(reader.user, item.id);
+    };
+    timer = window.setTimeout(attempt, SETTLE_MS);
     return () => window.clearTimeout(timer);
   }, [arrived, reader, wide, onFloor]);
 

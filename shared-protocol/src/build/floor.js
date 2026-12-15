@@ -24,7 +24,7 @@
 // small overrides more.
 import { DESK_STEP, clusterSize, deskStep, depthOf, expand, isCluster, isStretchy, random, spriteSize } from "./catalog.js";
 import { GROUNDS, TILE, cells, wallProblems, wallSolids } from "../shell.ts";
-import { planShell, roomAt } from "../plan.ts";
+import { MAX_GROUNDS, planShell, roomAt } from "../plan.ts";
 
 /** Ground outside the building (grass, paving): walls facing it are the building's outside. */
 const isGround = (cell) => cell.kind === "floor" && GROUNDS.includes(cell.material);
@@ -854,8 +854,8 @@ export function checkTemplate(byId, template) {
   const problems = [];
   const say = (text) => problems.push(`template ${template.id}: ${text}`);
   const [w, h] = template.shell?.size ?? [];
-  // Startup's 48×32 at the least; a seat's id is its tile, so the whole floor numbers under 10,000 (what the room accepts).
-  if (!(w >= 48 && h >= 32 && w * h < 10000)) say(`is ${w}×${h}; an office is at least 48×32 and under 10,000 tiles`);
+  // Startup's 48×32 at the least, and the most grounds an office can have at the most (a seat's id is its tile; the room takes any on the floor).
+  if (!(w >= 48 && h >= 32 && w <= MAX_GROUNDS[0] && h <= MAX_GROUNDS[1])) say(`is ${w}×${h}; an office is at least 48×32 and at most ${MAX_GROUNDS[0]}×${MAX_GROUNDS[1]}`);
   if (!template.anchors?.zones?.some((zone) => zone.name === "meeting")) say("has no meeting room");
   if (!template.anchors?.whiteboard) say("has no spot for the whiteboard");
   if (!Number.isInteger(template.version) || template.version < 1) say("has no version");

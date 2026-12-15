@@ -188,11 +188,11 @@ export const AREA_PRESETS: AreaPreset[] = [
     items: [[AREA_DESK, TILE, 0]],
   },
   {
-    // A table for four out in a room, on its own carpet: two chairs behind it, two in front.
+    // A table for four out in a room, on its own carpet: it comes with its chairs, two behind it and two in front.
     key: "table",
     size: [7, 6],
     carpet: "oak",
-    items: [["meeting-table-small", TILE, 2 * TILE], ...[2, 4].flatMap((x): Array<[string, number, number]> => [["chair-black-mesh", x * TILE, TILE], ["chair-black-back", x * TILE, 4 * TILE]])],
+    items: [["meeting-table-small", TILE, 2 * TILE]],
   },
   {
     // A rug, a low table on it, two chairs behind it facing you and two in front with their backs to you.
@@ -561,8 +561,13 @@ function settle(before: OfficeLayout, next: OfficeLayout): OfficeLayout {
     const [l, t, r, b] = [item.x / TILE, item.y / TILE, (item.x + w) / TILE, (item.y + h) / TILE];
     return layout.plan.rooms.some(({ rect: [x0, y0, x1, y1] }) => l < x1 + 1 && r > x0 && t < y1 + 1 && b > y0);
   };
-  // Anything that stood out on the grounds: a tree, or a planter or bench someone put outside.
-  const gone = (item: LayoutItem) => (covered(next, foot(item)) && !covered(before, foot(item))) || (overs(next, item) && !overs(before, item));
+  // Anything that stood out on the grounds: a tree, or a planter or bench someone put outside. Where it stood
+  // before is where it was then (what a room carried went with it, and was indoors), not where it is now.
+  const earlier = new Map(before.items.map((item) => [item.id, item]));
+  const gone = (item: LayoutItem) => {
+    const then = earlier.get(item.id) ?? item;
+    return (covered(next, foot(item)) && !covered(before, foot(then))) || (overs(next, item) && !overs(before, then));
+  };
   const items = next.items.filter((item) => !gone(item));
   return withAnchors({ ...next, ...(paving ? { plan: { ...next.plan, paving } } : {}), items: items.length === next.items.length ? next.items : items });
 }

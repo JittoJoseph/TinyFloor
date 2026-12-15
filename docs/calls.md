@@ -345,13 +345,36 @@ cameras, 2 phones and a board):
   person beside the big card: when two people with their cameras off trade
   words, it shows them and no video, which is intended.
 
-Still open: people who send a camera themselves got the speaker at 720p
-only 10–37% of the time, against 93–94% for everyone else in the same run.
-They mostly got 360p, with their incoming traffic at about 700 kbps. That
-is the SFU lowering the layer on bandwidth (`priorityOrdering:
-"asciibetical"`), and it happened before these changes too. It may come
-from the test machine, where those participants also encode their own
-video in software. That hasn't been tested on real laptops.
+People who send a camera themselves got the speaker at 720p only 10–37%
+of the time, against 93–94% for everyone else in the same run: the SFU
+stepped them down to 360p on its bandwidth estimate (`priorityOrdering:
+"asciibetical"`). With `priorityOrdering: "none"` they got it 90–97% of the
+time, and everyone else 93–98%.
+
+Without the SFU's step-down, a viewer on a weak link would get the layer
+they asked for even when it doesn't fit. So the viewer's browser judges each
+camera it receives once a second (videoStrain.ts): packets lost, the picture
+frozen, or packets arriving with nothing new to show. Three such seconds
+within five step that camera down a layer. Lost packets mean the link is
+short, so no camera is asked for above that layer for 20 s (twice as long if
+it happens again within two minutes, up to 160 s). A picture that only froze
+may be the sender's or this computer's doing, so only that camera is held.
+
+Measured on preview, 10 people, 3 cameras, two viewers relayed through a
+TURN server that carried at most 900 kbps each way:
+
+| two capped viewers | without the check | with it |
+|---|---|---|
+| packets lost | 41–46% | 13–18% |
+| time frozen | 9–15% | 2–3% |
+| big card, frames per second | 8–11 | 15–16.5 |
+| voice concealed | 3% | 0.5–1% |
+
+What loss remains came with every video already at 180p and the lab's nine
+voices taking about 240 kbps (they talk all the time; real meetings send
+little from quiet mics), so that link can't carry the meeting at any layer.
+At 1.5 Mbps the check left 720p alone: 0.7–1.3% loss, one step down in two
+and a half minutes for one viewer and none for the other.
 
 ## Voices asked for together
 

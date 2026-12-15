@@ -1906,7 +1906,8 @@ function simulcast(kind: MediaKind, quality: unknown, ranked: boolean): NonNulla
   const names = ranked ? RANKED : LAYER;
   return {
     preferredRid: names[VIDEO_QUALITIES.includes(quality as VideoQuality) ? (quality as VideoQuality) : "low"],
-    // Trial on preview: cameras keep the asked-for layer too, to see whether the SFU's own step-down is what holds senders at 360p.
+    // The layer asked for, whatever the SFU estimates: its step-down held people who also send a camera at 360p
+    // on links with room to spare. Viewers step a camera down themselves when it strains (videoStrain.ts).
     priorityOrdering: "none",
     ridNotAvailable: kind === "screen" ? "none" : "asciibetical",
   };

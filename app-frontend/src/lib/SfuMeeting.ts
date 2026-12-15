@@ -1,6 +1,7 @@
 import type { MediaFlags, MediaKind, SfuClientMessage, SfuServerMessage, VideoKind, VideoQuality } from "shared-protocol/messages";
 import { simulcastEncodings } from "./media";
 import { withOpusDtx } from "./sdp";
+import { VideoStrain } from "./videoStrain";
 
 export interface MeetingPeer {
   id: string;
@@ -76,6 +77,13 @@ const LAYER_CHECK_MS = 1000;
 const STEP_UP_GRACE_MS = 3000;
 const STEP_UP_BACKOFF_MS = 15_000;
 const SHARPNESS: Record<VideoQuality, number> = { low: 0, medium: 1, high: 2 };
+/** A received camera's running totals (inbound-rtp), to tell what changed in a second. */
+interface ReceivedStats {
+  id: string;
+  frozenS: number;
+  lost: number;
+  received: number;
+}
 
 export type MeetingLink = "connecting" | "connected" | "reconnecting";
 
@@ -126,6 +134,9 @@ export class SfuMeeting {
   /** Cameras stepped up and not yet seen coming through sharper, and those held on their smallest layer until a time. */
   private steppedUp = new Map<string, number>();
   private heldLow = new Map<string, number>();
+  /** Received cameras the connection struggles to carry, stepped down a while (videoStrain.ts), and their last stats. */
+  private readonly strain = new VideoStrain();
+  private lastStats = new Map<string, ReceivedStats>();
   private layerTimer: ReturnType<typeof setInterval>;
 
   constructor(
@@ -441,14 +452,17 @@ export class SfuMeeting {
       const mid = peer.mids[video.kind];
       if (mid) {
         const current = peer.quality[video.kind] ?? "low";
-        if (current === video.quality) continue;
-        const up = SHARPNESS[video.quality] > SHARPNESS[current];
+        // While the connection has struggled to carry cameras, none is asked for sharper (videoStrain.ts).
+        const quality = video.kind === "camera" ? this.strain.allowed(mid, video.quality, Date.now()) : video.quality;
+        if (current === quality) continue;
+        const up = SHARPNESS[quality] > SHARPNESS[current];
         // Down is always safe; a camera goes up only once pictures are coming (LAYER_CHECK_MS).
         if (up && video.kind === "camera" && !this.canStepUp(mid)) continue;
-        peer.quality[video.kind] = video.quality;
+        peer.quality[video.kind] = quality;
         if (up && video.kind === "camera") this.steppedUp.set(mid, Date.now());
         else this.steppedUp.delete(mid);
-        this.send({ op: "quality", userId: peer.id, kind: video.kind, mid, quality: video.quality });
+        if (video.kind === "camera") this.strain.changed(mid, Date.now());
+        this.send({ op: "quality", userId: peer.id, kind: video.kind, mid, quality });
       } else if (!peer.pending.has(video.kind)) {
         add.push({ peer, kind: video.kind, quality: video.kind === "camera" ? "low" : video.quality });
       }
@@ -463,21 +477,29 @@ export class SfuMeeting {
 
   /**
    * Which received cameras have pictures coming in. One stepped up that still
-   * shows nothing new goes back to its smallest layer for a while; the rest
-   * that can go up, do (reconcile).
+   * shows nothing new goes back to its smallest layer for a while; one that
+   * keeps freezing or losing packets goes down a layer (videoStrain.ts); the
+   * rest that can go up, do (reconcile).
    */
   private async checkLayers() {
     const cameras = [...this.byMid].filter(([, owner]) => owner.kind === "camera").map(([mid]) => mid);
-    for (const map of [this.frames, this.steppedUp, this.heldLow]) {
+    for (const map of [this.frames, this.steppedUp, this.heldLow, this.lastStats]) {
       for (const mid of map.keys()) if (!cameras.includes(mid)) map.delete(mid);
     }
+    for (const mid of this.strain.mids()) if (!cameras.includes(mid)) this.strain.forget(mid);
     if (!cameras.length || this.closed) return;
     const decoded = new Map<string, number>();
+    const stats = new Map<string, ReceivedStats>();
     await Promise.all(
       this.pc.getTransceivers().map(async (transceiver) => {
         if (!transceiver.mid || !cameras.includes(transceiver.mid)) return;
         (await transceiver.receiver.getStats()).forEach((report) => {
-          if (report.type === "inbound-rtp") decoded.set(transceiver.mid!, report.framesDecoded ?? 0);
+          if (report.type !== "inbound-rtp") return;
+          // One stream per receiver; should there be more, the one carrying the most.
+          const received = report.packetsReceived ?? 0;
+          if ((stats.get(transceiver.mid!)?.received ?? -1) >= received) return;
+          decoded.set(transceiver.mid!, report.framesDecoded ?? 0);
+          stats.set(transceiver.mid!, { id: report.id, frozenS: report.totalFreezesDuration ?? 0, lost: report.packetsLost ?? 0, received });
         });
       }),
     );
@@ -489,14 +511,40 @@ export class SfuMeeting {
       else this.flowing.delete(mid);
       this.frames.set(mid, frames);
 
+      const owner = this.byMid.get(mid);
+      const peer = owner && this.peers.get(owner.userId);
+      const latest = stats.get(mid);
+      const before = this.lastStats.get(mid);
+      if (latest) this.lastStats.set(mid, latest);
+      const quality = peer?.quality.camera ?? "low";
+      // Judged above the smallest layer, against the same stream a second ago, and not just stepped up (that has its own check).
+      const same = latest && before && latest.id === before.id && latest.received >= before.received;
+      if (peer && latest && before && same && quality !== "low" && !this.steppedUp.has(mid)) {
+        const lower = this.strain.sample(
+          mid,
+          quality,
+          {
+            frozenS: Math.max(0, latest.frozenS - before.frozenS),
+            lost: Math.max(0, latest.lost - before.lost),
+            received: latest.received - before.received,
+            decoded: this.flowing.has(mid),
+          },
+          now,
+        );
+        if (lower) {
+          peer.quality.camera = lower;
+          this.send({ op: "quality", userId: peer.id, kind: "camera", mid, quality: lower });
+          continue;
+        }
+      }
+
       const since = this.steppedUp.get(mid);
       if (since === undefined || now - since < STEP_UP_GRACE_MS) continue;
       this.steppedUp.delete(mid);
       if (this.flowing.has(mid)) continue;
-      const owner = this.byMid.get(mid);
-      const peer = owner && this.peers.get(owner.userId);
       if (!peer) continue;
       this.heldLow.set(mid, now + STEP_UP_BACKOFF_MS);
+      this.strain.changed(mid, now);
       peer.quality.camera = "low";
       this.send({ op: "quality", userId: peer.id, kind: "camera", mid, quality: "low" });
     }

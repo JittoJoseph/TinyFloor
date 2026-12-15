@@ -15,6 +15,8 @@ export interface EditorPiece {
   seat?: true;
   /** The office filled it in by itself (along a wall, a sitting area): it can be taken away or moved, not changed. */
   generated?: true;
+  /** Where something put down stands, from its top left: its base and its seats, every 8 px. None of it can be on a wall. */
+  feet?: Array<[number, number]>;
 }
 
 export type ToWorker =

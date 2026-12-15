@@ -3,36 +3,41 @@
 import { useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { ArrowLeft, Desk, DoorOpen, Search, Sofa, Tree } from "web-shared/components/ui/icons";
+import { ArrowLeft, Desk, DoorOpen, LayoutGrid, Search, Sofa } from "web-shared/components/ui/icons";
+import { TILE } from "shared-protocol/shell";
 import { cn } from "web-shared/lib/utils";
 import { useOffice } from "@/components/app/OfficeShell";
 import { IconButton } from "@/components/ui/IconButton";
 import { EASE_OUT } from "@/lib/ease";
 import {
+  AREA_PRESETS,
   CATALOG_BY_ID,
+  DESK_CARPET,
   DESK_CHAIR,
   DESK_GROUPS,
   DESK_WOODS,
   deskFrame,
+  frameSize,
   groupOffsets,
   isDesk,
   ROOM_PRESETS,
+  SHELVES,
   SHELF_ITEMS,
   type DeskGroup,
   type DeskWood,
   type Shelf,
 } from "@/lib/editor/model";
 import { startPlacing, stopPlacing, useEditor, type Placing } from "@/lib/editor/store";
-import { Sprite } from "./Sprite";
+import { ScenePicture, Thing, thingFit } from "./Sprite";
 
-type Tab = "rooms" | "desks" | "furniture" | "outdoors";
+type Tab = "rooms" | "areas" | "desks" | "furniture";
 const TABS: Array<{ key: Tab; icon: ReactNode }> = [
   { key: "rooms", icon: <DoorOpen /> },
+  { key: "areas", icon: <LayoutGrid /> },
   { key: "desks", icon: <Desk /> },
   { key: "furniture", icon: <Sofa /> },
-  { key: "outdoors", icon: <Tree /> },
 ];
-const FURNITURE: Shelf[] = ["tables", "seating", "storage", "plants", "decor", "kitchen", "tech"];
+const FURNITURE: readonly Shelf[] = SHELVES;
 export const PANEL_WIDTH = 304;
 const SPRING = { type: "spring", stiffness: 520, damping: 40 } as const;
 
@@ -46,8 +51,9 @@ export function useItemName() {
 
 /**
  * The panel down the left: the office's name and the way back, and what can
- * be put on the floor, by kind. Picking one puts it under the pointer, to
- * click down on the map; picking it again (or Esc) lets it go.
+ * be put on the floor, by kind, each with what's in it. Picking one puts it
+ * under the pointer, to click down on the map; picking it again (or Esc)
+ * lets it go.
  */
 export function Library({ onBack }: { onBack: () => void }) {
   const t = useTranslations("editor");
@@ -61,7 +67,7 @@ export function Library({ onBack }: { onBack: () => void }) {
       animate={{ opacity: 1, x: 0 }}
       transition={{ duration: 0.22, ease: EASE_OUT }}
       style={{ width: PANEL_WIDTH }}
-      className="absolute bottom-3 start-3 top-3 z-20 flex flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-[var(--ui-shadow)]"
+      className="relative z-20 flex h-full shrink-0 flex-col overflow-hidden rounded-2xl border border-border bg-card"
       onPointerDown={(event) => event.stopPropagation()}
     >
       <header className="flex h-14 shrink-0 items-center gap-1.5 ps-2 pe-3">
@@ -72,7 +78,7 @@ export function Library({ onBack }: { onBack: () => void }) {
         </div>
       </header>
       <Tabs tab={tab} onTab={setTab} />
-      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 pb-4 pt-1 [scrollbar-gutter:stable]">
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 pb-4 pt-1 [scrollbar-gutter:stable]">
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
             key={tab}
@@ -82,9 +88,9 @@ export function Library({ onBack }: { onBack: () => void }) {
             transition={{ duration: 0.14, ease: EASE_OUT }}
           >
             {tab === "rooms" && <Rooms />}
+            {tab === "areas" && <Areas />}
             {tab === "desks" && <Desks />}
             {tab === "furniture" && <Things shelves={FURNITURE} />}
-            {tab === "outdoors" && <Things shelves={["outside"]} />}
           </motion.div>
         </AnimatePresence>
       </div>
@@ -108,7 +114,7 @@ function Tabs({ tab, onTab }: { tab: Tab; onTab: (tab: Tab) => void }) {
             aria-selected={active}
             onClick={() => onTab(key)}
             className={cn(
-              "relative flex h-[52px] min-w-0 flex-col items-center justify-center gap-1 rounded-[9px] text-[11.5px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring/60",
+              "relative flex h-12 min-w-0 flex-col items-center justify-center gap-1 rounded-[9px] text-[11.5px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring/60",
               active ? "text-foreground" : "text-muted-foreground hover:text-foreground",
             )}
           >
@@ -128,102 +134,123 @@ function Tabs({ tab, onTab }: { tab: Tab; onTab: (tab: Tab) => void }) {
   );
 }
 
-function Lead({ children }: { children: ReactNode }) {
-  return <p className="px-1 pb-3 pt-1 text-[12.5px] leading-snug text-muted-foreground">{children}</p>;
-}
+/** The box a card's picture sits in, inside its padding. */
+const PICTURE: [number, number] = [116, 84];
 
-/** A card to pick something by: its picture over its name. */
-function Card({
-  active,
-  onClick,
-  picture,
-  title,
-  meta,
-  className,
-  wide = false,
-}: {
-  active: boolean;
-  onClick: () => void;
-  picture: ReactNode;
-  title: string;
-  meta?: string;
-  className?: string;
-  wide?: boolean;
-}) {
+/**
+ * One thing to pick, as a card: its picture on a quiet panel, then its name
+ * and what's in it.
+ */
+function Card({ active, onClick, picture, title, note }: { active: boolean; onClick: () => void; picture: ReactNode; title: string; note?: string }) {
   return (
     <button
       type="button"
       onClick={onClick}
       aria-pressed={active}
-      className={cn(
-        "group flex min-w-0 rounded-xl p-1.5 text-start outline-none transition-[background-color,box-shadow,transform] duration-150 focus-visible:ring-2 focus-visible:ring-ring/60 active:scale-[0.98]",
-        wide ? "items-center gap-3" : "flex-col gap-1.5",
-        active ? "bg-muted shadow-[inset_0_0_0_1.5px_var(--ui-foreground)]" : "hover:bg-muted",
-        className,
-      )}
+      className="group flex min-w-0 flex-col rounded-xl p-1 text-start outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
     >
       <span
         className={cn(
-          "relative flex shrink-0 items-center justify-center overflow-hidden rounded-lg bg-[color-mix(in_oklab,var(--ui-muted)_70%,var(--ui-background))] transition-transform duration-200 group-hover:scale-[1.015]",
-          wide ? "h-16 w-[104px]" : "aspect-[4/3] w-full",
+          "relative flex h-[100px] w-full items-center justify-center overflow-hidden rounded-[10px] bg-muted/70 transition-[background-color,box-shadow] duration-150",
+          active ? "bg-muted shadow-[inset_0_0_0_1.5px_var(--ui-foreground)]" : "group-hover:bg-muted",
         )}
       >
-        {picture}
+        <span className="transition-transform duration-200 ease-out group-hover:-translate-y-0.5">{picture}</span>
       </span>
-      <span className={cn("min-w-0", !wide && "px-0.5 pb-0.5")}>
-        <span className="block truncate text-[12.5px] leading-tight text-foreground">{title}</span>
-        {meta && <span className="mt-0.5 block truncate text-[11.5px] tabular-nums leading-tight text-muted-foreground">{meta}</span>}
-      </span>
+      <span className="block truncate px-1 pt-2 text-[13px] leading-tight text-foreground">{title}</span>
+      {note && <span className="line-clamp-2 block px-1 pb-1 pt-0.5 text-[12px] leading-tight text-muted-foreground">{note}</span>}
     </button>
   );
 }
 
+function Cards({ children }: { children: ReactNode }) {
+  return <div className="grid grid-cols-2 gap-x-1 gap-y-2">{children}</div>;
+}
+
+/** Walled rooms, joined onto the office, each with what's in it. */
 function Rooms() {
   const t = useTranslations("editor");
   const placing = useEditor((s) => s.placing);
   const previews = useEditor((s) => s.previews);
   return (
-    <>
-      <Lead>{t("roomsNote")}</Lead>
-      <div className="grid grid-cols-2 gap-1">
-        {ROOM_PRESETS.map((preset) => {
-          const mine: Placing = { kind: "room", preset: preset.key };
-          const active = samePlacing(placing, mine);
-          const src = previews[preset.key];
-          return (
-            <Card
-              key={preset.key}
-              active={active}
-              onClick={() => toggle(active, mine)}
-              title={t(`presets.${preset.key}`)}
-              meta={`${preset.size[0] + 1} × ${preset.size[1] + 1}`}
-              picture={
-                <AnimatePresence initial={false}>
-                  {src ? (
-                    <motion.img
-                      key="room"
-                      src={src}
-                      alt=""
-                      draggable={false}
-                      initial={{ opacity: 0 }}
-                      animate={{ opacity: 1 }}
-                      transition={{ duration: 0.25, ease: EASE_OUT }}
-                      className="absolute inset-2 size-[calc(100%-1rem)] object-contain drop-shadow-[0_1px_1px_rgb(0_0_0/0.12)]"
-                    />
-                  ) : (
-                    <motion.span key="wait" exit={{ opacity: 0 }} className="absolute inset-3 animate-pulse rounded-md bg-foreground/[0.05]" />
-                  )}
-                </AnimatePresence>
-              }
-            />
-          );
-        })}
-      </div>
-    </>
+    <Cards>
+      {ROOM_PRESETS.map((preset) => {
+        const mine: Placing = { kind: "room", preset: preset.key };
+        const active = samePlacing(placing, mine);
+        const src = previews[preset.key];
+        return (
+          <Card
+            key={preset.key}
+            active={active}
+            onClick={() => toggle(active, mine)}
+            title={t(`presets.${preset.key}`)}
+            note={t(`presetNotes.${preset.key}`)}
+            picture={
+              <AnimatePresence initial={false} mode="popLayout">
+                {src ? (
+                  <motion.img
+                    key="room"
+                    src={src}
+                    alt=""
+                    draggable={false}
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    transition={{ duration: 0.25, ease: EASE_OUT }}
+                    style={{ maxWidth: PICTURE[0], maxHeight: PICTURE[1] }}
+                    className="block object-contain drop-shadow-[0_1px_1.5px_rgb(0_0_0/0.14)]"
+                  />
+                ) : (
+                  <motion.span key="wait" exit={{ opacity: 0 }} className="block size-16 rounded-md bg-foreground/[0.05]" />
+                )}
+              </AnimatePresence>
+            }
+          />
+        );
+      })}
+    </Cards>
+  );
+}
+
+/** Furnished corners, put down inside a room: desks on a carpet, a table, somewhere to sit. */
+function Areas() {
+  const t = useTranslations("editor");
+  const placing = useEditor((s) => s.placing);
+  return (
+    <Cards>
+      {AREA_PRESETS.map((preset) => {
+        const mine: Placing = { kind: "area", preset: preset.key };
+        const active = samePlacing(placing, mine);
+        const frames = preset.items.flatMap(([item, x, y]) =>
+          isDesk(item)
+            ? [
+                { frame: deskFrame("maple"), x, y },
+                { frame: DESK_CHAIR.frame, x: x + DESK_CHAIR.x, y: y + DESK_CHAIR.y },
+              ]
+            : [{ frame: item, x, y }],
+        );
+        const [w, h] = preset.size;
+        return (
+          <Card
+            key={preset.key}
+            active={active}
+            onClick={() => toggle(active, mine)}
+            title={t(`areas.${preset.key}`)}
+            note={t(`areaNotes.${preset.key}`)}
+            picture={<ScenePicture frames={frames} size={[w * 32, h * 32]} floor={preset.carpet} box={PICTURE} className="rounded-[3px] shadow-[0_1px_2px_rgb(0_0_0/0.12)]" />}
+          />
+        );
+      })}
+    </Cards>
   );
 }
 
 const WOOD_COLORS: Record<DeskWood, string> = { maple: "#d9b27c", oak: "#a87a4d", beech: "#e3c49a", white: "#f1efe9" };
+
+/** A group of desks' size in pixels, its chairs in. */
+function groupSize(group: DeskGroup): [number, number] {
+  const frames = groupFrames("maple", group);
+  return [Math.max(...frames.map((f) => f.x + frameSize(f.frame)[0])), Math.max(...frames.map((f) => f.y + frameSize(f.frame)[1]))];
+}
 
 function groupFrames(wood: DeskWood, group: DeskGroup) {
   return groupOffsets(group).flatMap(([x, y]) => [
@@ -243,25 +270,27 @@ function Desks() {
   };
   return (
     <>
-      <Lead>{t("desksNote")}</Lead>
-      <div className="flex flex-col gap-1">
+      <Cards>
         {DESK_GROUPS.map(({ key, cols, rows }) => {
           const mine: Placing = { kind: "desks", wood, group: key };
           const active = placing?.kind === "desks" && placing.group === key;
+          // On the carpet desks have on Campus: a tile of it either side and below, as an area of desks has.
+          const [w, h] = groupSize(key);
+          const size: [number, number] = [(Math.ceil(w / TILE) + 2) * TILE, (Math.ceil(h / TILE) + 1) * TILE];
+          const frames = groupFrames(wood, key).map((one) => ({ ...one, x: one.x + TILE }));
           return (
             <Card
               key={key}
-              wide
               active={active}
               onClick={() => toggle(active, mine)}
               title={t(`groups.${key}`)}
-              meta={t("groupCount", { count: cols * rows })}
-              picture={<Sprite size={key === "one" ? 52 : 88} frames={groupFrames(wood, key)} />}
+              note={t("groupCount", { count: cols * rows })}
+              picture={<ScenePicture frames={frames} size={size} floor={DESK_CARPET} box={key === "one" ? [88, 72] : PICTURE} className="rounded-[3px] shadow-[0_1px_2px_rgb(0_0_0/0.12)]" />}
             />
           );
         })}
-      </div>
-      <div className="mt-4 px-1">
+      </Cards>
+      <div className="px-2 pt-1">
         <p className="text-[12px] font-medium text-muted-foreground">{t("wood")}</p>
         <div className="mt-2 grid grid-cols-4 gap-1.5" role="radiogroup" aria-label={t("wood")}>
           {DESK_WOODS.map((one) => (
@@ -298,7 +327,7 @@ function Capacity() {
   const reduce = useReducedMotion();
   if (!layout) return null;
   return (
-    <div className="mx-1 mt-5 rounded-xl border border-border p-3">
+    <div className="mx-2 mt-5 rounded-xl border border-border p-3">
       <div className="flex items-baseline justify-between gap-2">
         <p className="text-[12.5px] text-foreground">{t("tabs.desks")}</p>
         <p className="text-[12px] tabular-nums text-muted-foreground">{t("deskCount", { desks, people })}</p>
@@ -316,73 +345,106 @@ function Capacity() {
   );
 }
 
-function Things({ shelves }: { shelves: Shelf[] }) {
+/**
+ * Furniture, every kind of it in view: a search over it all, each kind to
+ * show on its own, and otherwise all of them, under their names.
+ */
+function Things({ shelves }: { shelves: readonly Shelf[] }) {
   const t = useTranslations("editor");
   const name = useItemName();
-  const placing = useEditor((s) => s.placing);
   const [query, setQuery] = useState("");
   const [shelf, setShelf] = useState<Shelf | "all">("all");
   const q = query.trim().toLowerCase();
-  const shown = shelves.filter((one) => shelf === "all" || one === shelf || !!q);
-  const items = [...new Set(shown.flatMap((one) => SHELF_ITEMS[one]))].filter((id) => !q || name(id).toLowerCase().includes(q));
   const reduce = useReducedMotion();
+  const matches = (id: string) => !q || name(id).toLowerCase().includes(q);
+  // Searching looks through everything; otherwise the kind picked, or each kind under its name.
+  const groups = q
+    ? [{ key: "found", title: undefined, items: [...new Set(shelves.flatMap((one) => SHELF_ITEMS[one]))].filter(matches) }]
+    : shelves.filter((one) => shelf === "all" || one === shelf).map((one) => ({ key: one, title: shelf === "all" ? t(`shelves.${one}`) : undefined, items: SHELF_ITEMS[one] }));
+  const empty = groups.every((group) => !group.items.length);
   return (
     <>
-      <label className="relative mb-2 block">
-        <Search className="pointer-events-none absolute start-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-        <input
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-          onKeyDown={(event) => event.key === "Escape" && (query ? setQuery("") : event.currentTarget.blur())}
-          placeholder={t("search")}
-          className="h-9 w-full rounded-lg border border-border bg-background ps-8 pe-3 text-[13px] text-foreground outline-none transition-[border-color,box-shadow] placeholder:text-muted-foreground focus:border-foreground/35 focus:ring-4 focus:ring-foreground/[0.06]"
-        />
-      </label>
-      {shelves.length > 1 && !q && (
-        <div className="-mx-3 mb-2 flex gap-1 overflow-x-auto px-3 pb-1 [scrollbar-width:none]">
-          {(["all", ...shelves] as const).map((one) => (
-            <button
-              key={one}
-              type="button"
-              aria-pressed={shelf === one}
-              onClick={() => setShelf(one)}
-              className={cn(
-                "relative h-7 shrink-0 rounded-full px-2.5 text-[12px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring/60",
-                shelf === one ? "text-background" : "text-muted-foreground hover:bg-muted hover:text-foreground",
-              )}
-            >
-              {shelf === one && <motion.span layoutId="editor-shelf" className="absolute inset-0 rounded-full bg-foreground" transition={reduce ? { duration: 0 } : SPRING} />}
-              <span className="relative">{one === "all" ? t("all") : t(`shelves.${one}`)}</span>
-            </button>
-          ))}
-        </div>
-      )}
-      {!items.length && <p className="px-1 py-8 text-center text-[13px] text-muted-foreground">{t("noResults", { query })}</p>}
-      <div className="grid grid-cols-3 gap-1">
-        {items.map((id) => {
-          const mine: Placing = { kind: "item", item: id };
-          const active = samePlacing(placing, mine);
-          return (
-            <button
-              key={id}
-              type="button"
-              aria-pressed={active}
-              title={name(id)}
-              onClick={() => toggle(active, mine)}
-              className={cn(
-                "group flex min-w-0 flex-col items-center gap-1 rounded-xl p-1.5 outline-none transition-[background-color,box-shadow,transform] duration-150 focus-visible:ring-2 focus-visible:ring-ring/60 active:scale-[0.97]",
-                active ? "bg-muted shadow-[inset_0_0_0_1.5px_var(--ui-foreground)]" : "hover:bg-muted",
-              )}
-            >
-              <span className="flex aspect-square w-full items-center justify-center rounded-lg bg-[color-mix(in_oklab,var(--ui-muted)_70%,var(--ui-background))]">
-                <Sprite size={48} frames={[{ frame: id }]} className="transition-transform duration-200 group-hover:-translate-y-0.5" />
-              </span>
-              <span className="line-clamp-2 w-full text-center text-[11.5px] leading-tight text-foreground">{name(id)}</span>
-            </button>
-          );
-        })}
+      <div className="px-1">
+        <label className="relative mb-2 block">
+          <Search className="pointer-events-none absolute start-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+          <input
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            onKeyDown={(event) => event.key === "Escape" && (query ? setQuery("") : event.currentTarget.blur())}
+            placeholder={t("search")}
+            className="h-9 w-full rounded-lg border border-border bg-background ps-8 pe-3 text-[13px] text-foreground outline-none transition-[border-color,box-shadow] placeholder:text-muted-foreground focus:border-foreground/35 focus:ring-4 focus:ring-foreground/[0.06]"
+          />
+        </label>
+        {!q && (
+          <div className="mb-1 flex flex-wrap gap-1">
+            {(["all", ...shelves] as const).map((one) => (
+              <button
+                key={one}
+                type="button"
+                aria-pressed={shelf === one}
+                onClick={() => setShelf(one)}
+                className={cn(
+                  "relative h-7 shrink-0 rounded-full px-2.5 text-[12px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring/60",
+                  shelf === one ? "text-background" : "text-muted-foreground hover:bg-muted hover:text-foreground",
+                )}
+              >
+                {shelf === one && <motion.span layoutId="editor-shelf" className="absolute inset-0 rounded-full bg-foreground" transition={reduce ? { duration: 0 } : SPRING} />}
+                <span className="relative">{one === "all" ? t("all") : t(`shelves.${one}`)}</span>
+              </button>
+            ))}
+          </div>
+        )}
       </div>
+      {empty && <p className="px-2 py-8 text-center text-[13px] text-muted-foreground">{t("noResults", { query })}</p>}
+      {groups.map(
+        (group) =>
+          group.items.length > 0 && (
+            <section key={group.key} className="pb-2">
+              {group.title && <h2 className="px-2 pb-1 pt-3 text-[12px] font-medium text-muted-foreground">{group.title}</h2>}
+              <ThingGrid items={group.items} />
+            </section>
+          ),
+      )}
     </>
+  );
+}
+
+/** Columns of the furniture grid, and the room a picture has in one, two or all three of them. */
+const THING_WIDTHS: [number, number, number] = [76, 164, 256];
+const THING_HEIGHT = 92;
+
+function ThingGrid({ items }: { items: string[] }) {
+  const name = useItemName();
+  const placing = useEditor((s) => s.placing);
+  return (
+    <div className="grid grid-flow-dense grid-cols-3 gap-x-1 gap-y-2">
+      {items.map((id) => {
+        const mine: Placing = { kind: "item", item: id };
+        const active = samePlacing(placing, mine);
+        const { scale, span } = thingFit(id, THING_WIDTHS, THING_HEIGHT);
+        return (
+          <button
+            key={id}
+            type="button"
+            aria-pressed={active}
+            title={name(id)}
+            onClick={() => toggle(active, mine)}
+            style={{ gridColumn: `span ${span}` }}
+            className="group flex min-w-0 flex-col rounded-xl p-1 outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
+          >
+            <span
+              className={cn(
+                "flex h-[106px] w-full items-center justify-center rounded-[10px] bg-muted/70 transition-[background-color,box-shadow] duration-150",
+                active ? "bg-muted shadow-[inset_0_0_0_1.5px_var(--ui-foreground)]" : "group-hover:bg-muted",
+              )}
+            >
+              <Thing id={id} scale={scale} className="drop-shadow-[0_1px_1px_rgb(0_0_0/0.12)] transition-transform duration-200 ease-out group-hover:-translate-y-0.5" />
+            </span>
+            <span className="line-clamp-2 w-full px-0.5 pt-1.5 text-center text-[11.5px] leading-tight text-foreground">{name(id)}</span>
+          </button>
+        );
+      })}
+    </div>
   );
 }
 

@@ -3,7 +3,7 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { Desk, DoorOpen, FitScreen, Keyboard, MoreHorizontal, Redo, Sofa, Trash2, Undo } from "web-shared/components/ui/icons";
+import { AlertTriangle, Building2, Check, Desk, DoorOpen, FitScreen, Keyboard, MoreHorizontal, Redo, Sofa, Trash2, Undo } from "web-shared/components/ui/icons";
 import { cn } from "web-shared/lib/utils";
 import { track } from "web-shared/lib/analytics";
 import { useOffice } from "@/components/app/OfficeShell";
@@ -14,28 +14,30 @@ import { Menu, MenuItem, MenuSeparator } from "@/components/ui/Menu";
 import { Modal } from "@/components/ui/Modal";
 import { EASE_OUT } from "@/lib/ease";
 import type { RoomKind } from "shared-protocol/plan";
+import type { LayoutProblem } from "shared-protocol/layout";
 import type { Board } from "@/lib/editor/board";
 import { isDesk, layoutChanges, type LayoutChanges } from "@/lib/editor/model";
-import { discardDraft, draftDesks, hasChanges, loadTheirs, publish, redo, undo, useEditor } from "@/lib/editor/store";
+import { discardDraft, draftDesks, hasChanges, loadTheirs, publish, redo, resetToDefault, undo, useEditor } from "@/lib/editor/store";
 
-/** Up in the corner: undo and redo, where the draft stands, and publishing it. */
+/**
+ * Up in the corner, kept short: undo and redo, what's left to fix if
+ * anything is, and publishing (which says Published once it's out).
+ */
 export function Actions({ board, onShortcuts, onPublish }: { board: Board | null; onShortcuts: () => void; onPublish: () => void }) {
   const t = useTranslations("editor");
   const canUndo = useEditor((s) => s.past.length > 0);
   const canRedo = useEditor((s) => s.future.length > 0);
   const changed = useEditor(hasChanges);
   const ready = useEditor((s) => s.status === "ready");
-  const count = useChangeCount();
   const reduce = useReducedMotion();
   return (
     <div
-      className="absolute end-3 top-3 z-20 flex h-[52px] items-center gap-1 rounded-2xl border border-border bg-card p-1.5 shadow-[var(--ui-shadow)]"
+      className="absolute end-3 top-3 z-20 flex h-12 items-center gap-0.5 rounded-2xl border border-border bg-card p-1.5 shadow-[var(--ui-shadow)]"
       onPointerDown={(event) => event.stopPropagation()}
     >
       <IconButton label={t("undo")} icon={<Undo />} onClick={undo} disabled={!canUndo} side="bottom" size="sm" />
       <IconButton label={t("redo")} icon={<Redo />} onClick={redo} disabled={!canRedo} side="bottom" size="sm" />
-      <span className="mx-1 h-5 w-px bg-border" aria-hidden />
-      {ready && <Status />}
+      {ready && <Problems board={board} />}
       <Menu
         side="bottom"
         align="end"
@@ -58,6 +60,14 @@ export function Actions({ board, onShortcuts, onPublish }: { board: Board | null
           {t("shortcuts")}
         </MenuItem>
         <MenuSeparator />
+        <MenuItem
+          icon={<Building2 />}
+          onSelect={() => {
+            void resetToDefault(t("layoutReset")).then(() => board?.fit());
+          }}
+        >
+          {t("resetLayout")}
+        </MenuItem>
         <MenuItem icon={<Trash2 />} danger disabled={!changed} onSelect={() => discardDraft(t("discarded"))}>
           {t("discard")}
         </MenuItem>
@@ -68,67 +78,75 @@ export function Actions({ board, onShortcuts, onPublish }: { board: Board | null
         disabled={!ready || !changed}
         onClick={onPublish}
         transition={{ type: "spring", stiffness: 520, damping: 38 }}
-        className="ms-1 flex h-9 items-center gap-2 rounded-xl bg-primary px-4 text-[13px] font-medium text-primary-foreground outline-none transition-[background-color,opacity] hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:ring-offset-2 focus-visible:ring-offset-card active:scale-[0.98] disabled:pointer-events-none disabled:opacity-40"
+        className={cn(
+          "ms-1 flex h-9 items-center gap-1.5 rounded-xl px-4 text-[13px] font-medium outline-none transition-[background-color,color,opacity] focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:ring-offset-2 focus-visible:ring-offset-card active:scale-[0.98] disabled:pointer-events-none",
+          changed || !ready ? "bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-40" : "bg-muted text-muted-foreground",
+        )}
       >
-        <motion.span layout={!reduce ? "position" : false}>{t("publish")}</motion.span>
-        <AnimatePresence initial={false}>
-          {changed && count > 0 && (
-            <motion.span
-              key="count"
-              initial={{ opacity: 0, scale: 0.6 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.6 }}
-              transition={{ duration: 0.16, ease: EASE_OUT }}
-              className="flex h-5 min-w-5 items-center justify-center rounded-full bg-primary-foreground/20 px-1.5 text-[11.5px] tabular-nums"
-            >
-              {count}
-            </motion.span>
-          )}
+        <AnimatePresence mode="popLayout" initial={false}>
+          <motion.span
+            key={changed || !ready ? "publish" : "published"}
+            initial={{ opacity: 0, y: 4 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -4 }}
+            transition={{ duration: 0.14, ease: EASE_OUT }}
+            className="flex items-center gap-1.5"
+          >
+            {!changed && ready && <Check className="size-4" />}
+            {changed || !ready ? t("publish") : t("statusPublished")}
+          </motion.span>
         </AnimatePresence>
       </motion.button>
     </div>
   );
 }
 
-/** Where the draft stands, in a word or two. */
-function Status() {
+/** Anything to fix, as a count; open, each one, with the way to it on the map. */
+function Problems({ board }: { board: Board | null }) {
   const t = useTranslations("editor");
-  const changed = useEditor(hasChanges);
   const problems = useEditor((s) => s.problems);
-  const publishedAt = useEditor((s) => s.publishedAt);
-  let text: string;
-  let dot = "bg-muted-foreground/50";
-  let tone = "text-muted-foreground";
-  if (!changed) {
-    text = publishedAt ? t("statusJustPublished") : t("statusPublished");
-    dot = "bg-ok";
-  } else if (problems === null) text = t("statusChecking");
-  else if (problems.length) {
-    text = t("statusProblems", { count: problems.length });
-    dot = "bg-signal";
-    tone = "text-signal";
-  } else {
-    text = t("statusDraft");
-    dot = "bg-foreground";
-    tone = "text-foreground";
-  }
+  // Kept from the last check while the next one runs, so it doesn't flicker as things are moved.
+  const [shown, setShown] = useState<LayoutProblem[]>([]);
+  if (problems && problems !== shown && JSON.stringify(problems) !== JSON.stringify(shown)) setShown(problems);
   return (
-    <span className="flex min-w-0 items-center gap-2 px-2">
-      <motion.span layout className={cn("size-1.5 shrink-0 rounded-full transition-colors", dot)} aria-hidden />
-      <AnimatePresence mode="wait" initial={false}>
-        <motion.span
-          key={text}
-          initial={{ opacity: 0, y: 3 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -3 }}
+    <AnimatePresence initial={false}>
+      {shown.length > 0 && (
+        <motion.div
+          key="problems"
+          initial={{ opacity: 0, scale: 0.9 }}
+          animate={{ opacity: 1, scale: 1 }}
+          exit={{ opacity: 0, scale: 0.9 }}
           transition={{ duration: 0.14, ease: EASE_OUT }}
-          className={cn("whitespace-nowrap text-[12.5px]", tone)}
-          aria-live="polite"
+          className="ms-1"
         >
-          {text}
-        </motion.span>
-      </AnimatePresence>
-    </span>
+          <Menu
+            side="bottom"
+            align="end"
+            width={288}
+            trigger={
+              <button
+                type="button"
+                className="flex h-8 items-center gap-1.5 rounded-full px-2.5 text-[12.5px] font-medium text-signal outline-none transition-colors hover:bg-signal/10 focus-visible:ring-2 focus-visible:ring-ring/60 aria-expanded:bg-signal/10"
+              >
+                <AlertTriangle className="size-4" />
+                <span className="tabular-nums">{shown.length}</span>
+                <span className="sr-only">{t("statusProblems", { count: shown.length })}</span>
+              </button>
+            }
+          >
+            <p className="px-2 pb-1 pt-1.5 text-[12px] font-medium text-muted-foreground">{t("statusProblems", { count: shown.length })}</p>
+            {shown.map((problem, i) => {
+              const box = board?.problemBox(problem);
+              return (
+                <MenuItem key={i} disabled={!box} onSelect={() => box && board?.show(box)}>
+                  {t(`problems.${problem.code}`)}
+                </MenuItem>
+              );
+            })}
+          </Menu>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 }
 
@@ -160,19 +178,6 @@ function useChanges(): LayoutChanges | null {
   const layout = useEditor((s) => s.layout);
   const published = useEditor((s) => s.published);
   return useMemo(() => (layout && published ? layoutChanges(published, layout) : null), [layout, published]);
-}
-
-/** How many changes the draft makes, for the publish button. */
-function useChangeCount() {
-  const changes = useChanges();
-  if (!changes) return 0;
-  const { rooms, desks, things, decorations } = changes;
-  return (
-    rooms.added.length + rooms.removed + rooms.moved + rooms.resized + rooms.restyled +
-    desks.added + desks.removed + desks.moved + desks.restyled +
-    things.added + things.removed + things.moved + things.resized + things.swapped +
-    decorations.removed + decorations.moved + decorations.swapped
-  );
 }
 
 function useLines(): Line[] {

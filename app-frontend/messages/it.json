@@ -1268,8 +1268,6 @@
     "discard": "Scarta modifiche",
     "publish": "Pubblica",
     "statusPublished": "Pubblicato",
-    "statusJustPublished": "Pubblicato proprio ora",
-    "statusDraft": "Modifiche non pubblicate",
     "statusChecking": "Controllo in corso...",
     "statusProblems": "{count, plural, one {# cosa da sistemare} other {# cose da sistemare}}",
     "publishTitle": "Pubblica layout",
@@ -1295,17 +1293,19 @@
       "rooms": "Stanze",
       "desks": "Scrivanie",
       "furniture": "Arredi",
-      "outdoors": "Esterni"
+      "areas": "Aree"
     },
-    "roomsNote": "Scegli una stanza, poi clicca accanto all'ufficio per aggiungerla.",
     "presets": {
-      "meeting": "Sala riunioni",
       "lounge": "Area relax",
       "quiet": "Stanza silenziosa",
       "library": "Biblioteca",
-      "cafe": "Caffetteria"
+      "cafe": "Caffetteria",
+      "office": "Ufficio privato",
+      "empty": "Stanza vuota",
+      "huddle": "Stanza riunioni",
+      "team": "Stanza team",
+      "booth": "Cabina telefonica"
     },
-    "desksNote": "Scegli le scrivanie, poi clicca sul pavimento. Premi Esc quando hai finito.",
     "woods": {
       "maple": "Acero",
       "oak": "Rovere",
@@ -1325,9 +1325,9 @@
       "tech": "Tecnologia",
       "outside": "Esterni"
     },
-    "hint": "Clicca per selezionare. Trascina per spostare. Tieni premuto Spazio e trascina per guardarti intorno.",
+    "hint": "Clicca per selezionare. Trascina per spostare. Trascina col tasto destro o tieni premuto Spazio per guardarti intorno.",
     "placingHint": "Clicca per posizionare. Esc per terminare.",
-    "placingRoomHint": "Clicca vicino alla stanza principale. Esc per annullare.",
+    "placingRoomHint": "Clicca vicino a una stanza. Esc per annullare.",
     "zoomIn": "Ingrandisci",
     "zoomOut": "Rimpicciolisci",
     "fit": "Adatta allo schermo",
@@ -1335,7 +1335,7 @@
     "meetingRoom": "Sala riunioni",
     "kinds": {
       "open": "Area aperta",
-      "meeting": "Sala riunioni",
+      "meeting": "Stanza riunioni",
       "kitchen": "Cucina",
       "lounge": "Area relax",
       "library": "Biblioteca",
@@ -1366,7 +1366,8 @@
       "roomTooSmall": "Una stanza è troppo piccola.",
       "doorOut": "Una porta verso l'esterno è bloccata.",
       "walls": "Due pareti non si incontrano.",
-      "other": "Qualcosa non va. Annulla l'ultima modifica."
+      "other": "Qualcosa non va. Annulla l'ultima modifica.",
+      "onWall": "Qualcosa è posizionato su una parete."
     },
     "items": {
       "mini-fridge": "Frigorifero bibite",
@@ -1507,6 +1508,50 @@
       "dragKey": "Trascina",
       "scrollKey": "Scorri",
       "spaceKey": "Spazio"
+    },
+    "resetLayout": "Ripristina layout predefinito",
+    "layoutReset": "Layout ripristinato al predefinito",
+    "areas": {
+      "team": "Team da 4",
+      "sitting": "Area relax",
+      "desk": "Scrivania singola",
+      "pair": "Due scrivanie",
+      "team6": "Team da 6",
+      "table": "Tavolo per 4"
+    },
+    "carpet": "Tappeto",
+    "presetNotes": {
+      "huddle": "Tavolo per 4",
+      "team": "4 scrivanie",
+      "office": "Una scrivania, con porta",
+      "booth": "Una sedia, per chiamate",
+      "lounge": "Poltrone attorno a un tavolo",
+      "quiet": "Un divano, lontano dalle scrivanie",
+      "library": "Poltrone attorno a un tavolino",
+      "cafe": "Cucina e 2 tavoli",
+      "empty": "Muri e pavimento"
+    },
+    "areaNotes": {
+      "pair": "Affiancate su tappeto",
+      "team": "Due file da due",
+      "team6": "Due file da tre",
+      "desk": "Su tappeto dedicato",
+      "table": "Quattro sedie, su tappeto",
+      "sitting": "Poltrone attorno a un tavolino"
+    },
+    "floors": {
+      "cream": "Crema",
+      "oak": "Rovere",
+      "sage": "Salvia",
+      "rose": "Rosa",
+      "plank": "Grigio chiaro",
+      "plank-light": "Assi grigie",
+      "graphite": "Antracite",
+      "tile": "Antracite a motivi",
+      "olive": "Oliva",
+      "olive-tile": "Oliva a motivi",
+      "maroon": "Prugna",
+      "mauve": "Prugna a motivi"
     }
   }
 }

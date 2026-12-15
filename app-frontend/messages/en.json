@@ -1268,8 +1268,6 @@
     "discard": "Discard changes",
     "publish": "Publish",
     "statusPublished": "Published",
-    "statusJustPublished": "Published just now",
-    "statusDraft": "Unpublished changes",
     "statusChecking": "Checking…",
     "statusProblems": "{count, plural, one {# thing to fix} other {# things to fix}}",
     "publishTitle": "Publish layout",
@@ -1295,17 +1293,27 @@
       "rooms": "Rooms",
       "desks": "Desks",
       "furniture": "Furniture",
-      "outdoors": "Outdoors"
+      "areas": "Areas"
     },
-    "roomsNote": "Pick a room, then click beside the office to add it.",
     "presets": {
-      "meeting": "Meeting room",
+      "huddle": "Huddle room",
+      "team": "Team room",
+      "office": "Private office",
+      "booth": "Phone booth",
       "lounge": "Lounge",
       "quiet": "Quiet room",
       "library": "Library",
-      "cafe": "Café"
+      "cafe": "Café",
+      "empty": "Empty room"
     },
-    "desksNote": "Pick desks, then click the floor. Press Esc when you're done.",
+    "areas": {
+      "pair": "Two desks",
+      "team": "Team of 4",
+      "team6": "Team of 6",
+      "desk": "Single desk",
+      "table": "Table for 4",
+      "sitting": "Sitting area"
+    },
     "woods": {
       "maple": "Maple",
       "oak": "Oak",
@@ -1325,9 +1333,9 @@
       "tech": "Tech",
       "outside": "Outdoors"
     },
-    "hint": "Click to select. Drag to move. Hold Space and drag to look around.",
+    "hint": "Click to select. Drag to move. Right-drag or hold Space to look around.",
     "placingHint": "Click to place. Esc to stop.",
-    "placingRoomHint": "Click next to the main room. Esc to cancel.",
+    "placingRoomHint": "Click next to a room. Esc to cancel.",
     "zoomIn": "Zoom in",
     "zoomOut": "Zoom out",
     "fit": "Fit to screen",
@@ -1335,7 +1343,7 @@
     "meetingRoom": "Meeting room",
     "kinds": {
       "open": "Open area",
-      "meeting": "Meeting room",
+      "meeting": "Huddle room",
       "kitchen": "Kitchen",
       "lounge": "Lounge",
       "library": "Library",
@@ -1357,6 +1365,7 @@
       "noDesks": "Add at least one desk.",
       "deskBlocked": "A desk has no room to sit at.",
       "deskOverlap": "Two desks are on top of each other.",
+      "onWall": "Something is standing on a wall.",
       "deskUnreachable": "A desk can't be walked to.",
       "meetingUnreachable": "The meeting room can't be walked into.",
       "closedOff": "Part of the floor is closed off.",
@@ -1445,6 +1454,8 @@
     "more": "More",
     "shortcuts": "Keyboard shortcuts",
     "discarded": "Changes discarded",
+    "resetLayout": "Reset to default layout",
+    "layoutReset": "Layout reset to default",
     "close": "Close",
     "cancel": "Cancel",
     "leave": "Leave",
@@ -1507,6 +1518,40 @@
       "dragKey": "Drag",
       "scrollKey": "Scroll",
       "spaceKey": "Space"
+    },
+    "carpet": "Carpet",
+    "presetNotes": {
+      "huddle": "Table for 4",
+      "team": "4 desks",
+      "office": "One desk, with a door",
+      "booth": "One chair, for calls",
+      "lounge": "Egg chairs round a table",
+      "quiet": "A sofa, away from the desks",
+      "library": "Armchairs round a low table",
+      "cafe": "Kitchen and 2 tables",
+      "empty": "Walls and a floor"
+    },
+    "areaNotes": {
+      "pair": "Side by side on a carpet",
+      "team": "Two rows of two",
+      "team6": "Two rows of three",
+      "desk": "On its own carpet",
+      "table": "Four chairs, on a carpet",
+      "sitting": "Egg chairs round a low table"
+    },
+    "floors": {
+      "cream": "Cream",
+      "oak": "Oak",
+      "sage": "Sage",
+      "rose": "Rose",
+      "plank": "Pale grey",
+      "plank-light": "Grey boards",
+      "graphite": "Charcoal",
+      "tile": "Charcoal pattern",
+      "olive": "Olive",
+      "olive-tile": "Olive pattern",
+      "maroon": "Plum",
+      "mauve": "Plum pattern"
     }
   }
 }

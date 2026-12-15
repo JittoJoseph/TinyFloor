@@ -27,10 +27,28 @@ function loadSheet(url: string) {
   return sheet;
 }
 
+type Built = {
+  key: string;
+  item: { id: string; mount?: string; seats?: Array<{ x: number; y: number }>; colliders?: Array<[number, number, number, number]> };
+  x: number;
+  y: number;
+  depth: number;
+  entry?: { id: string };
+  seat?: unknown;
+  generated?: boolean;
+};
+
+/** Where something put down stands: its base (its colliders) and its seats, every 8 px, from its top left. */
+function feet({ item }: Built): Array<[number, number]> {
+  const spots: Array<[number, number]> = (item.seats ?? []).map((seat) => [seat.x, seat.y]);
+  for (const [cx, cy, w, h] of item.colliders ?? []) for (let y = cy; y < cy + h; y += 8) for (let x = cx; x < cx + w; x += 8) spots.push([x, y]);
+  return spots;
+}
+
 function build(layout: OfficeLayout) {
   const { shell } = layoutShell(layout);
   const pieces: EditorPiece[] = layoutPieces(layout, shell).map(
-    (piece: { key: string; item: { id: string }; x: number; y: number; depth: number; entry?: { id: string }; seat?: unknown; generated?: boolean }) => ({
+    (piece: Built) => ({
       key: piece.key,
       frame: piece.item.id,
       x: piece.x,
@@ -39,6 +57,7 @@ function build(layout: OfficeLayout) {
       ...(piece.entry ? { entry: piece.entry.id } : {}),
       ...(piece.seat ? { seat: true } : {}),
       ...(piece.generated ? { generated: true } : {}),
+      ...(piece.entry && piece.item.mount !== "wall" ? { feet: feet(piece) } : {}),
     }),
   );
   pieces.sort((a, b) => a.depth - b.depth);
@@ -60,7 +79,7 @@ async function previews(sheetUrl: string): Promise<RoomPreview[]> {
   const middle = Math.floor((mx0 + mx1) / 2);
   const out: RoomPreview[] = [];
   for (const preset of ROOM_PRESETS) {
-    const tries: Array<[number, number]> = [[middle, my1 + 40], [middle, my0 - 40], [mx0 - 40, Math.floor((my0 + my1) / 2)], [mx1 + 40, Math.floor((my0 + my1) / 2)]];
+    const tries: Array<[number, number]> = [[middle, my1 + 6], [middle, my0 - 6], [mx0 - 6, Math.floor((my0 + my1) / 2)], [mx1 + 6, Math.floor((my0 + my1) / 2)]];
     let rect = null;
     for (const at of tries) if ((rect = attach(bare.plan, preset.size, at))) break;
     if (!rect) continue;

@@ -1268,8 +1268,6 @@
     "discard": "変更を破棄",
     "publish": "公開",
     "statusPublished": "公開済み",
-    "statusJustPublished": "たった今公開されました",
-    "statusDraft": "未公開の変更",
     "statusChecking": "確認中…",
     "statusProblems": "{count, plural, other {# か所の修正が必要です}}",
     "publishTitle": "レイアウトを公開",
@@ -1295,17 +1293,19 @@
       "rooms": "部屋",
       "desks": "デスク",
       "furniture": "家具",
-      "outdoors": "屋外"
+      "areas": "エリア"
     },
-    "roomsNote": "部屋を選択し、オフィスの隣をクリックして追加します",
     "presets": {
-      "meeting": "会議室",
       "lounge": "ラウンジ",
       "quiet": "静かな部屋",
       "library": "図書室",
-      "cafe": "カフェ"
+      "cafe": "カフェ",
+      "office": "個室",
+      "empty": "空の部屋",
+      "huddle": "ハドルルーム",
+      "team": "チームルーム",
+      "booth": "電話ブース"
     },
-    "desksNote": "デスクを選択し、フロアをクリックして配置します。完了したらEscを押してください",
     "woods": {
       "maple": "メープル",
       "oak": "オーク",
@@ -1325,9 +1325,9 @@
       "tech": "テクノロジー",
       "outside": "屋外"
     },
-    "hint": "クリックで選択、ドラッグで移動します。スペースキーを押しながらドラッグで視点移動します。",
+    "hint": "クリックで選択、ドラッグで移動します。右ドラッグまたはスペースキーを押しながらドラッグで視点移動します。",
     "placingHint": "クリックで配置、Escで終了します。",
-    "placingRoomHint": "メインルームの隣をクリックしてください。Escでキャンセルします。",
+    "placingRoomHint": "部屋の隣をクリックしてください。Escでキャンセルします。",
     "zoomIn": "拡大",
     "zoomOut": "縮小",
     "fit": "画面に合わせる",
@@ -1335,7 +1335,7 @@
     "meetingRoom": "会議室",
     "kinds": {
       "open": "オープンスペース",
-      "meeting": "会議室",
+      "meeting": "ハドルルーム",
       "kitchen": "キッチン",
       "lounge": "ラウンジ",
       "library": "図書室",
@@ -1366,7 +1366,8 @@
       "roomTooSmall": "部屋が小さすぎます。",
       "doorOut": "屋外へのドアが塞がれています。",
       "walls": "壁同士が接続されていません。",
-      "other": "配置が正しくありません。最後の変更を元に戻してください。"
+      "other": "配置が正しくありません。最後の変更を元に戻してください。",
+      "onWall": "壁の上に何かが置かれています。"
     },
     "items": {
       "mini-fridge": "小型冷蔵庫",
@@ -1507,6 +1508,50 @@
       "dragKey": "Drag",
       "scrollKey": "Scroll",
       "spaceKey": "Space"
+    },
+    "resetLayout": "デフォルトのレイアウトにリセット",
+    "layoutReset": "レイアウトをデフォルトにリセットしました",
+    "areas": {
+      "team": "4人チーム",
+      "sitting": "休憩エリア",
+      "desk": "シングルデスク",
+      "pair": "2人用デスク",
+      "team6": "6人チーム",
+      "table": "4人用テーブル"
+    },
+    "carpet": "カーペット",
+    "presetNotes": {
+      "huddle": "4人用テーブル",
+      "team": "デスク4台",
+      "office": "デスク1台、ドア付き",
+      "booth": "椅子1脚、通話用",
+      "lounge": "テーブルを囲むエッグチェア",
+      "quiet": "デスクから離れたソファ",
+      "library": "ローテーブルを囲むアームチェア",
+      "cafe": "キッチンとテーブル2台",
+      "empty": "壁と床のみ"
+    },
+    "areaNotes": {
+      "pair": "カーペット上に並列",
+      "team": "2列の2人掛け",
+      "team6": "2列の3人掛け",
+      "desk": "専用カーペット付き",
+      "table": "カーペット上の椅子4脚",
+      "sitting": "ローテーブルを囲むエッグチェア"
+    },
+    "floors": {
+      "cream": "クリーム",
+      "oak": "オーク",
+      "sage": "セージ",
+      "rose": "ローズ",
+      "plank": "ペールグレー",
+      "plank-light": "グレーボード",
+      "graphite": "チャコール",
+      "tile": "チャコールパターン",
+      "olive": "オリーブ",
+      "olive-tile": "オリーブパターン",
+      "maroon": "プラム",
+      "mauve": "プラムパターン"
     }
   }
 }

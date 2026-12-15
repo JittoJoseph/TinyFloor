@@ -11,12 +11,15 @@ import { IconButton } from "@/components/ui/IconButton";
 import { Menu, MenuItem, useCloseMenu } from "@/components/ui/Menu";
 import type { BoardView } from "@/lib/editor/board";
 import {
+  carpetRect,
+  deleteCarpet,
+  setCarpetFloor,
   deleteItems,
   deleteRoom,
   deskKey,
   DESK_WOODS,
   duplicateItems,
-  FLOOR_COLORS,
+  FLOOR_ORDER,
   hidePiece,
   isDesk,
   MEETING,
@@ -31,10 +34,9 @@ import {
 } from "@/lib/editor/model";
 import { change, notify, useEditor } from "@/lib/editor/store";
 import { useItemName } from "./Library";
-import { Sprite } from "./Sprite";
+import { FloorTile, Sprite } from "./Sprite";
 
 const ROOM_KINDS: RoomKind[] = ["meeting", "kitchen", "lounge", "library", "quiet"];
-const ROOM_FLOORS = Object.keys(FLOOR_COLORS);
 const WOOD_COLORS: Record<DeskWood, string> = { maple: "#d9b27c", oak: "#a87a4d", beech: "#e3c49a", white: "#f1efe9" };
 
 /** What can be done to what's selected, floating over it (under it when there's no room above). */
@@ -109,24 +111,7 @@ function Body() {
           {x1 - x0 + 1} × {y1 - y0 + 1}
         </span>
         <Divider />
-        <Menu
-          side="bottom"
-          align="start"
-          width={212}
-          trigger={
-            <Pick label={t("floor")}>
-              <span className="size-4 rounded-full border border-black/20 shadow-[inset_0_-2px_0_rgb(0_0_0/0.1)]" style={{ background: FLOOR_COLORS[room.floor] }} />
-              {t("floor")}
-            </Pick>
-          }
-        >
-          <p className="px-2 pb-1 pt-1.5 text-[12px] font-medium text-muted-foreground">{t("floor")}</p>
-          <div className="grid grid-cols-6 gap-1.5 p-2 pt-1">
-            {ROOM_FLOORS.map((floor) => (
-              <FloorSwatch key={floor} color={FLOOR_COLORS[floor]} active={room.floor === floor} onPick={() => change(setRoom(layout, room.id, { floor }))} label={floor} />
-            ))}
-          </div>
-        </Menu>
+        <FloorMenu floor={room.floor} onPick={(floor) => change(setRoom(layout, room.id, { floor }))} />
         {!kept && (
           <Menu
             side="bottom"
@@ -159,6 +144,25 @@ function Body() {
             />
           </>
         )}
+      </>
+    );
+  }
+
+  if (selection.kind === "carpet") {
+    const room = roomOf(layout, selection.room);
+    const rect = room && carpetRect(room, selection.index);
+    const floor = room?.carpets?.[selection.index]?.[4];
+    if (!room || !rect || !floor) return null;
+    return (
+      <>
+        <Title>{t("carpet")}</Title>
+        <span className="pe-2 text-[12px] tabular-nums text-muted-foreground">
+          {rect[2] - rect[0] + 1} × {rect[3] - rect[1] + 1}
+        </span>
+        <Divider />
+        <FloorMenu floor={floor} onPick={(one) => change(setCarpetFloor(layout, room.id, selection.index, one))} />
+        <Divider />
+        <IconButton label={t("remove")} icon={<Trash2 />} size="sm" onClick={() => change(deleteCarpet(layout, room.id, selection.index), null)} />
       </>
     );
   }
@@ -274,6 +278,47 @@ function FloorSwatch({ color, active, onPick, label, small = false }: { color: s
       )}
       style={{ background: color }}
     />
+  );
+}
+
+/** A floor, picked from the floors as they're laid, each under its name. */
+function FloorMenu({ floor, onPick }: { floor: string; onPick: (floor: string) => void }) {
+  const t = useTranslations("editor");
+  const [hover, setHover] = useState<string | null>(null);
+  return (
+    <Menu
+      side="bottom"
+      align="start"
+      width={232}
+      trigger={
+        <Pick label={t("floor")}>
+          <FloorTile floor={floor} tile={8} className="size-4 rounded-[5px] shadow-[inset_0_0_0_1px_rgb(0_0_0/0.18)]" />
+          {t(`floors.${floor}` as never)}
+        </Pick>
+      }
+    >
+      <p className="truncate px-2 pb-1 pt-1.5 text-[12px] font-medium text-muted-foreground">{t(`floors.${hover ?? floor}` as never)}</p>
+      <div className="grid grid-cols-4 gap-1.5 p-2 pt-1" role="radiogroup" aria-label={t("floor")} onPointerLeave={() => setHover(null)}>
+        {FLOOR_ORDER.map((one) => (
+          <button
+            key={one}
+            type="button"
+            role="radio"
+            aria-checked={floor === one}
+            aria-label={t(`floors.${one}` as never)}
+            onClick={() => onPick(one)}
+            onPointerEnter={() => setHover(one)}
+            onFocus={() => setHover(one)}
+            className={cn(
+              "rounded-lg outline-none ring-offset-2 ring-offset-popover transition-[box-shadow,transform] duration-150 hover:scale-[1.04] focus-visible:ring-2 focus-visible:ring-ring/60",
+              floor === one && "ring-2 ring-foreground",
+            )}
+          >
+            <FloorTile floor={one} tile={16} className="aspect-square w-full rounded-lg shadow-[inset_0_0_0_1px_rgb(0_0_0/0.15)]" />
+          </button>
+        ))}
+      </div>
+    </Menu>
   );
 }
 

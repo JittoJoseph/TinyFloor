@@ -1268,8 +1268,6 @@
     "discard": "放弃更改",
     "publish": "发布",
     "statusPublished": "已发布",
-    "statusJustPublished": "刚刚发布",
-    "statusDraft": "未发布的更改",
     "statusChecking": "正在检查…",
     "statusProblems": "{count, plural, other {# 个问题待修复}}",
     "publishTitle": "发布布局",
@@ -1295,17 +1293,19 @@
       "rooms": "房间",
       "desks": "工位",
       "furniture": "家具",
-      "outdoors": "户外"
+      "areas": "区域"
     },
-    "roomsNote": "选择一个房间，然后点击办公室旁边以添加它。",
     "presets": {
-      "meeting": "会议室",
       "lounge": "休息室",
       "quiet": "静音室",
       "library": "图书室",
-      "cafe": "咖啡厅"
+      "cafe": "咖啡厅",
+      "office": "独立办公室",
+      "empty": "空房间",
+      "huddle": "小型会议室",
+      "team": "团队室",
+      "booth": "电话亭"
     },
-    "desksNote": "选择桌子，然后点击地面。完成后按 Esc 键。",
     "woods": {
       "maple": "枫木",
       "oak": "橡木",
@@ -1325,9 +1325,9 @@
       "tech": "科技",
       "outside": "户外"
     },
-    "hint": "点击以选择。拖动以移动。按住空格键并拖动以查看四周。",
+    "hint": "点击以选择。拖动以移动。右键拖动或按住空格键以查看四周。",
     "placingHint": "点击以放置。按 Esc 键停止。",
-    "placingRoomHint": "点击主房间旁边。按 Esc 键取消。",
+    "placingRoomHint": "点击房间旁边。按 Esc 键取消。",
     "zoomIn": "放大",
     "zoomOut": "缩小",
     "fit": "适应屏幕",
@@ -1335,7 +1335,7 @@
     "meetingRoom": "会议室",
     "kinds": {
       "open": "开放区域",
-      "meeting": "会议室",
+      "meeting": "小型会议室",
       "kitchen": "厨房",
       "lounge": "休息室",
       "library": "图书室",
@@ -1366,7 +1366,8 @@
       "roomTooSmall": "房间太小了。",
       "doorOut": "通往户外的门被挡住了。",
       "walls": "两面墙未连接。",
-      "other": "放置不当。请撤销上一步操作。"
+      "other": "放置不当。请撤销上一步操作。",
+      "onWall": "有物体挡在墙上了。"
     },
     "items": {
       "mini-fridge": "饮料冰箱",
@@ -1507,6 +1508,50 @@
       "dragKey": "拖拽",
       "scrollKey": "滚动",
       "spaceKey": "空格"
+    },
+    "resetLayout": "重置为默认布局",
+    "layoutReset": "布局已重置为默认",
+    "areas": {
+      "team": "4人团队",
+      "sitting": "休息区域",
+      "desk": "单人工位",
+      "pair": "双人工位",
+      "team6": "6人团队",
+      "table": "4人桌"
+    },
+    "carpet": "地毯",
+    "presetNotes": {
+      "huddle": "4人桌",
+      "team": "4个工位",
+      "office": "单人办公桌，带门",
+      "booth": "单人椅，用于通话",
+      "lounge": "桌边蛋椅",
+      "quiet": "远离工位的沙发",
+      "library": "低桌配扶手椅",
+      "cafe": "厨房和2张桌子",
+      "empty": "墙壁和地面"
+    },
+    "areaNotes": {
+      "pair": "地毯上的并排工位",
+      "team": "两排各两个",
+      "team6": "两排各三个",
+      "desk": "独立地毯",
+      "table": "地毯上的四把椅子",
+      "sitting": "矮桌配蛋椅"
+    },
+    "floors": {
+      "cream": "奶油色",
+      "oak": "橡木色",
+      "sage": "鼠尾草绿",
+      "rose": "玫瑰色",
+      "plank": "浅灰色",
+      "plank-light": "灰色木板",
+      "graphite": "炭灰色",
+      "tile": "炭灰色纹理",
+      "olive": "橄榄绿",
+      "olive-tile": "橄榄绿纹理",
+      "maroon": "李子色",
+      "mauve": "李子色纹理"
     }
   }
 }

@@ -1268,8 +1268,6 @@
     "discard": "Wijzigingen negeren",
     "publish": "Publiceren",
     "statusPublished": "Gepubliceerd",
-    "statusJustPublished": "Zojuist gepubliceerd",
-    "statusDraft": "Niet-gepubliceerde wijzigingen",
     "statusChecking": "Controleren…",
     "statusProblems": "{count, plural, one {# punt om op te lossen} other {# punten om op te lossen}}",
     "publishTitle": "Indeling publiceren",
@@ -1295,17 +1293,19 @@
       "rooms": "Kamers",
       "desks": "Bureaus",
       "furniture": "Meubels",
-      "outdoors": "Buiten"
+      "areas": "Zones"
     },
-    "roomsNote": "Kies een kamer en klik naast het kantoor om deze toe te voegen.",
     "presets": {
-      "meeting": "Vergaderruimte",
       "lounge": "Lounge",
       "quiet": "Stille ruimte",
       "library": "Bibliotheek",
-      "cafe": "Café"
+      "cafe": "Café",
+      "office": "Privékantoor",
+      "empty": "Lege kamer",
+      "huddle": "Overlegruimte",
+      "team": "Teamruimte",
+      "booth": "Belcel"
     },
-    "desksNote": "Kies bureaus en klik op de vloer. Druk op Esc als je klaar bent.",
     "woods": {
       "maple": "Esdoorn",
       "oak": "Eiken",
@@ -1325,9 +1325,9 @@
       "tech": "Techniek",
       "outside": "Buiten"
     },
-    "hint": "Klik om te selecteren. Sleep om te verplaatsen. Houd Spatie ingedrukt en sleep om rond te kijken.",
+    "hint": "Klik om te selecteren. Sleep om te verplaatsen. Sleep met rechts of houd Spatie ingedrukt om rond te kijken.",
     "placingHint": "Klik om te plaatsen. Esc om te stoppen.",
-    "placingRoomHint": "Klik naast de hoofdruimte. Esc om te annuleren.",
+    "placingRoomHint": "Klik naast een kamer. Esc om te annuleren.",
     "zoomIn": "Inzoomen",
     "zoomOut": "Uitzoomen",
     "fit": "Passend maken",
@@ -1335,7 +1335,7 @@
     "meetingRoom": "Vergaderruimte",
     "kinds": {
       "open": "Open ruimte",
-      "meeting": "Vergaderruimte",
+      "meeting": "Overlegruimte",
       "kitchen": "Keuken",
       "lounge": "Lounge",
       "library": "Bibliotheek",
@@ -1366,7 +1366,8 @@
       "roomTooSmall": "Een kamer is te klein.",
       "doorOut": "Een deur naar buiten is geblokkeerd.",
       "walls": "Twee muren sluiten niet op elkaar aan.",
-      "other": "Iets past niet. Maak de laatste wijziging ongedaan."
+      "other": "Iets past niet. Maak de laatste wijziging ongedaan.",
+      "onWall": "Er staat iets op een muur."
     },
     "items": {
       "mini-fridge": "Koelkastje",
@@ -1507,6 +1508,50 @@
       "dragKey": "Sleep",
       "scrollKey": "Scroll",
       "spaceKey": "Spatie"
+    },
+    "resetLayout": "Standaardindeling herstellen",
+    "layoutReset": "Indeling hersteld naar standaard",
+    "areas": {
+      "team": "Team van 4",
+      "sitting": "Zithoek",
+      "desk": "Enkel bureau",
+      "pair": "Twee bureaus",
+      "team6": "Team van 6",
+      "table": "Tafel voor 4"
+    },
+    "carpet": "Tapijt",
+    "presetNotes": {
+      "huddle": "Tafel voor 4",
+      "team": "4 bureaus",
+      "office": "Eén bureau, met deur",
+      "booth": "Eén stoel, voor gesprekken",
+      "lounge": "Eivormige stoelen rond een tafel",
+      "quiet": "Een bank, weg van de bureaus",
+      "library": "Fauteuils rond een lage tafel",
+      "cafe": "Keuken en 2 tafels",
+      "empty": "Muren en een vloer"
+    },
+    "areaNotes": {
+      "pair": "Naast elkaar op een tapijt",
+      "team": "Twee rijen van twee",
+      "team6": "Twee rijen van drie",
+      "desk": "Op een eigen tapijt",
+      "table": "Vier stoelen, op een tapijt",
+      "sitting": "Eivormige stoelen rond een lage tafel"
+    },
+    "floors": {
+      "cream": "Crème",
+      "oak": "Eiken",
+      "sage": "Salie",
+      "rose": "Roze",
+      "plank": "Lichtgrijs",
+      "plank-light": "Grijze planken",
+      "graphite": "Houtskool",
+      "tile": "Houtskool patroon",
+      "olive": "Olijf",
+      "olive-tile": "Olijf patroon",
+      "maroon": "Pruim",
+      "mauve": "Pruim patroon"
     }
   }
 }

@@ -1268,8 +1268,6 @@
     "discard": "Förkasta ändringar",
     "publish": "Publicera",
     "statusPublished": "Publicerad",
-    "statusJustPublished": "Publicerad nyss",
-    "statusDraft": "Opublicerade ändringar",
     "statusChecking": "Kontrollerar…",
     "statusProblems": "{count, plural, one {# sak att fixa} other {# saker att fixa}}",
     "publishTitle": "Publicera layout",
@@ -1295,17 +1293,19 @@
       "rooms": "Rum",
       "desks": "Skrivbord",
       "furniture": "Inredning",
-      "outdoors": "Utomhus"
+      "areas": "Områden"
     },
-    "roomsNote": "Välj ett rum och klicka sedan bredvid kontoret för att lägga till det.",
     "presets": {
-      "meeting": "Mötesrum",
       "lounge": "Lounge",
       "quiet": "Tyst rum",
       "library": "Bibliotek",
-      "cafe": "Café"
+      "cafe": "Café",
+      "office": "Privat kontor",
+      "empty": "Tomt rum",
+      "huddle": "Huddle-rum",
+      "team": "Teamrum",
+      "booth": "Telefonbås"
     },
-    "desksNote": "Välj skrivbord och klicka sedan på golvet. Tryck på Esc när du är klar.",
     "woods": {
       "maple": "Lönn",
       "oak": "Ek",
@@ -1325,9 +1325,9 @@
       "tech": "Teknik",
       "outside": "Utomhus"
     },
-    "hint": "Klicka för att välja. Dra för att flytta. Håll ner mellanslag och dra för att se dig omkring.",
+    "hint": "Klicka för att välja. Dra för att flytta. Högerklicka och dra eller håll ner mellanslag för att se dig omkring.",
     "placingHint": "Klicka för att placera. Esc för att avbryta.",
-    "placingRoomHint": "Klicka bredvid huvudrummet. Esc för att avbryta.",
+    "placingRoomHint": "Klicka bredvid ett rum. Esc för att avbryta.",
     "zoomIn": "Zooma in",
     "zoomOut": "Zooma ut",
     "fit": "Anpassa till skärmen",
@@ -1335,7 +1335,7 @@
     "meetingRoom": "Mötesrum",
     "kinds": {
       "open": "Öppen yta",
-      "meeting": "Mötesrum",
+      "meeting": "Huddle-rum",
       "kitchen": "Kök",
       "lounge": "Lounge",
       "library": "Bibliotek",
@@ -1366,7 +1366,8 @@
       "roomTooSmall": "Ett rum är för litet.",
       "doorOut": "En dörr utåt är blockerad.",
       "walls": "Två väggar möts inte.",
-      "other": "Något passar inte. Ångra den senaste ändringen."
+      "other": "Något passar inte. Ångra den senaste ändringen.",
+      "onWall": "Något står på en vägg."
     },
     "items": {
       "mini-fridge": "Dryckeskyl",
@@ -1507,6 +1508,50 @@
       "dragKey": "Dra",
       "scrollKey": "Scrolla",
       "spaceKey": "Mellanslag"
+    },
+    "resetLayout": "Återställ till standardlayout",
+    "layoutReset": "Layouten har återställts till standard",
+    "areas": {
+      "team": "Team om 4",
+      "sitting": "Sittområde",
+      "desk": "Enskilt skrivbord",
+      "pair": "Två skrivbord",
+      "team6": "Team om 6",
+      "table": "Bord för 4"
+    },
+    "carpet": "Matta",
+    "presetNotes": {
+      "huddle": "Bord för 4",
+      "team": "4 skrivbord",
+      "office": "Ett skrivbord, med dörr",
+      "booth": "En stol, för samtal",
+      "lounge": "Äggstolar runt ett bord",
+      "quiet": "En soffa, bort från skrivborden",
+      "library": "Fåtöljer runt ett lågt bord",
+      "cafe": "Kök och 2 bord",
+      "empty": "Väggar och ett golv"
+    },
+    "areaNotes": {
+      "pair": "Sida vid sida på en matta",
+      "team": "Två rader om två",
+      "team6": "Två rader om tre",
+      "desk": "På en egen matta",
+      "table": "Fyra stolar, på en matta",
+      "sitting": "Äggstolar runt ett lågt bord"
+    },
+    "floors": {
+      "cream": "Gräddvit",
+      "oak": "Ek",
+      "sage": "Salvia",
+      "rose": "Ros",
+      "plank": "Ljusgrå",
+      "plank-light": "Grå plankor",
+      "graphite": "Träkol",
+      "tile": "Träkol mönster",
+      "olive": "Oliv",
+      "olive-tile": "Oliv mönster",
+      "maroon": "Plommon",
+      "mauve": "Plommon mönster"
     }
   }
 }

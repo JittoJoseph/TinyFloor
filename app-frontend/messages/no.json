@@ -1268,8 +1268,6 @@
     "discard": "Forkast endringer",
     "publish": "Publiser",
     "statusPublished": "Publisert",
-    "statusJustPublished": "Publisert nettopp",
-    "statusDraft": "Ikke-publiserte endringer",
     "statusChecking": "Kontrollerer…",
     "statusProblems": "{count, plural, one {# ting å fikse} other {# ting å fikse}}",
     "publishTitle": "Publiser layout",
@@ -1295,17 +1293,19 @@
       "rooms": "Rom",
       "desks": "Pulter",
       "furniture": "Møbler",
-      "outdoors": "Ute"
+      "areas": "Områder"
     },
-    "roomsNote": "Velg et rom, og klikk ved siden av kontoret for å legge det til.",
     "presets": {
-      "meeting": "Møterom",
       "lounge": "Lounge",
       "quiet": "Stillerom",
       "library": "Bibliotek",
-      "cafe": "Café"
+      "cafe": "Café",
+      "office": "Privat kontor",
+      "empty": "Tomt rom",
+      "huddle": "Møterom for smågrupper",
+      "team": "Teamrom",
+      "booth": "Telefonkiosk"
     },
-    "desksNote": "Velg skrivebord, og klikk på gulvet. Trykk Esc når du er ferdig.",
     "woods": {
       "maple": "Lønn",
       "oak": "Eik",
@@ -1325,9 +1325,9 @@
       "tech": "Teknologi",
       "outside": "Utendørs"
     },
-    "hint": "Klikk for å velge. Dra for å flytte. Hold inne mellomrom og dra for å se deg rundt.",
+    "hint": "Klikk for å velge. Dra for å flytte. Høyreklikk og dra eller hold inne mellomrom for å se deg rundt.",
     "placingHint": "Klikk for å plassere. Esc for å stoppe.",
-    "placingRoomHint": "Klikk ved siden av hovedrommet. Esc for å avbryte.",
+    "placingRoomHint": "Klikk ved siden av et rom. Esc for å avbryte.",
     "zoomIn": "Zoom inn",
     "zoomOut": "Zoom ut",
     "fit": "Tilpass til skjerm",
@@ -1335,7 +1335,7 @@
     "meetingRoom": "Møterom",
     "kinds": {
       "open": "Åpent område",
-      "meeting": "Møterom",
+      "meeting": "Møterom for smågrupper",
       "kitchen": "Kjøkken",
       "lounge": "Lounge",
       "library": "Bibliotek",
@@ -1366,7 +1366,8 @@
       "roomTooSmall": "Et rom er for lite.",
       "doorOut": "En dør ut er blokkert.",
       "walls": "To vegger møtes ikke.",
-      "other": "Noe passer ikke. Angre den siste endringen."
+      "other": "Noe passer ikke. Angre den siste endringen.",
+      "onWall": "Noe står oppå en vegg."
     },
     "items": {
       "mini-fridge": "Minikjøleskap",
@@ -1507,6 +1508,50 @@
       "dragKey": "Dra",
       "scrollKey": "Rull",
       "spaceKey": "Mellomrom"
+    },
+    "resetLayout": "Tilbakestill til standardoppsett",
+    "layoutReset": "Oppsett tilbakestilt til standard",
+    "areas": {
+      "team": "Team på 4",
+      "sitting": "Sitteområde",
+      "desk": "Enkeltpult",
+      "pair": "To pulter",
+      "team6": "Team på 6",
+      "table": "Bord for 4"
+    },
+    "carpet": "Teppe",
+    "presetNotes": {
+      "huddle": "Bord for 4",
+      "team": "4 pulter",
+      "office": "Én pult, med dør",
+      "booth": "Én stol, for samtaler",
+      "lounge": "Eggstoler rundt et bord",
+      "quiet": "En sofa, unna pultene",
+      "library": "Lenestoler rundt et lavt bord",
+      "cafe": "Kjøkken og 2 bord",
+      "empty": "Vegger og gulv"
+    },
+    "areaNotes": {
+      "pair": "Side om side på et teppe",
+      "team": "To rader med to",
+      "team6": "To rader med tre",
+      "desk": "På eget teppe",
+      "table": "Fire stoler, på et teppe",
+      "sitting": "Eggstoler rundt et lavt bord"
+    },
+    "floors": {
+      "cream": "Krem",
+      "oak": "Eik",
+      "sage": "Salvie",
+      "rose": "Rose",
+      "plank": "Lys grå",
+      "plank-light": "Grå bord",
+      "graphite": "Kull",
+      "tile": "Kullmønster",
+      "olive": "Oliven",
+      "olive-tile": "Olivenmønster",
+      "maroon": "Plomme",
+      "mauve": "Plommemønster"
     }
   }
 }

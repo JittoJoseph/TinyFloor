@@ -7,6 +7,7 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import type { OfficeLayout } from "shared-protocol/layout";
 import { ArrowLeft, FitScreen, Minus, Plus } from "web-shared/components/ui/icons";
 import { track } from "web-shared/lib/analytics";
+import { holdLight } from "web-shared/lib/theme";
 import { useRouter } from "@/lib/i18n/navigation";
 import { officePath } from "@/lib/links";
 import { useOffice } from "@/components/app/OfficeShell";
@@ -15,7 +16,7 @@ import { Button } from "@/components/motion/button/base";
 import { Loader } from "@/components/motion/loader";
 import { EASE_OUT } from "@/lib/ease";
 import { Board, type BoardView } from "@/lib/editor/board";
-import { deleteItems, deleteRoom, duplicateItems, hidePiece, MEETING, moveItems, roomOf, TILE } from "@/lib/editor/model";
+import { carpetCanGo, carpetRect, deleteCarpet, deleteItems, deleteRoom, duplicateItems, hidePiece, MEETING, moveCarpet, moveItems, roomOf, TILE } from "@/lib/editor/model";
 import {
   change,
   closeEditor,
@@ -32,7 +33,7 @@ import {
   undo,
   useEditor,
 } from "@/lib/editor/store";
-import { Library, PANEL_WIDTH } from "./Library";
+import { Library } from "./Library";
 import { Actions, LeaveDialog, PublishDialog, ShortcutsDialog } from "./Publish";
 import { SelectionBar } from "./SelectionBar";
 
@@ -60,6 +61,9 @@ export function OfficeEditor() {
     window.addEventListener("resize", check);
     return () => window.removeEventListener("resize", check);
   }, []);
+
+  // The editor is light, whatever the app's theme: the floor's colours read true on it.
+  useEffect(() => holdLight(), []);
 
   useEffect(() => {
     if (!admin) return;
@@ -110,14 +114,9 @@ function Workspace({ onBack }: { onBack: () => void }) {
     return () => watcher.disconnect();
   }, []);
 
-  const left = PANEL_WIDTH + GAP * 2;
-  // The panel sits at the start: the right in right-to-left languages.
-  const rtl = typeof document !== "undefined" && document.documentElement.dir === "rtl";
-  // Fitting and showing keep clear of the panels over the map.
-  useEffect(
-    () => board?.setInsets(rtl ? { left: GAP, top: 64 + GAP, right: left, bottom: 56 } : { left, top: 64 + GAP, right: GAP, bottom: 56 }),
-    [board, left, rtl],
-  );
+  // The library has its own column; the map is all of the rest. Fitting keeps clear of what floats over the map.
+  const left = 0;
+  useEffect(() => board?.setInsets({ left: GAP * 2, top: 64 + GAP, right: GAP * 2, bottom: 56 }), [board]);
 
   const leave = () => {
     if (hasChanges(editor.get())) setDialog("leave");
@@ -128,26 +127,28 @@ function Workspace({ onBack }: { onBack: () => void }) {
   useShortcuts(board, dialog === null, help);
 
   return (
-    <div ref={areaRef} className="relative min-h-0 flex-1 overflow-hidden bg-[color-mix(in_oklab,var(--ui-background)_70%,var(--ui-muted))]">
-      {status === "ready" && <Canvas onBoard={setBoard} onView={setView} />}
-      <AnimatePresence>
-        {status === "loading" && (
-          <motion.div key="loading" className="absolute inset-0 flex items-center justify-center" style={{ paddingInlineStart: left }} exit={{ opacity: 0 }}>
-            <Loader variant="dots" size={22} />
-          </motion.div>
-        )}
-      </AnimatePresence>
-      {status === "failed" && <Failed />}
-      {status === "ready" && (
-        <>
-          <SelectionBar view={view} area={{ ...area, left: rtl ? 0 : left, right: rtl ? left : 0 }} />
-          <Zoom board={board} zoom={view.zoom} />
-          <Foot busy={view.busy} left={left} />
-          <StaleDraft left={left} />
-        </>
-      )}
+    <div className="flex min-h-0 flex-1 gap-3 bg-[color-mix(in_oklab,var(--ui-background)_70%,var(--ui-muted))] p-3">
       <Library onBack={leave} />
-      <Actions board={board} onShortcuts={help} onPublish={() => setDialog("publish")} />
+      <div ref={areaRef} className="relative min-w-0 flex-1 overflow-hidden rounded-2xl border border-border bg-[color-mix(in_oklab,var(--ui-background)_55%,var(--ui-muted))]">
+        {status === "ready" && <Canvas onBoard={setBoard} onView={setView} />}
+        <AnimatePresence>
+          {status === "loading" && (
+            <motion.div key="loading" className="absolute inset-0 flex items-center justify-center" style={{ paddingInlineStart: left }} exit={{ opacity: 0 }}>
+              <Loader variant="dots" size={22} />
+            </motion.div>
+          )}
+        </AnimatePresence>
+        {status === "failed" && <Failed />}
+        {status === "ready" && (
+          <>
+            <SelectionBar view={view} area={{ ...area, left: 0, right: 0 }} />
+            <Zoom board={board} zoom={view.zoom} />
+            <Foot busy={view.busy} left={left} />
+            <StaleDraft left={left} />
+          </>
+        )}
+        <Actions board={board} onShortcuts={help} onPublish={() => setDialog("publish")} />
+      </div>
       <PublishDialog open={dialog === "publish"} onClose={() => setDialog(null)} onLeave={onBack} board={board} />
       <LeaveDialog open={dialog === "leave"} onStay={() => setDialog(null)} onLeave={onBack} />
       <ShortcutsDialog open={dialog === "shortcuts"} onClose={() => setDialog(null)} />
@@ -353,6 +354,7 @@ function useShortcuts(board: Board | null, active: boolean, onHelp: () => void) 
           change(deleteItems(layout, selection.ids), null);
           if (selection.ids.length > 1) notify(t("itemsDeleted", { count: selection.ids.length }), true);
         } else if (selection.kind === "piece") change(hidePiece(layout, selection.key), null);
+        else if (selection.kind === "carpet") change(deleteCarpet(layout, selection.room, selection.index), null);
         else if (selection.kind === "room") {
           const room = roomOf(layout, selection.id);
           if (!room || room.id === layout.plan.main || room.id === MEETING) return;
@@ -378,6 +380,16 @@ function useShortcuts(board: Board | null, active: boolean, onHelp: () => void) 
         const step = (event.shiftKey ? 4 : 1) * TILE;
         const [dx, dy] = arrows[event.key];
         change(nudge(layout, selection.ids, dx * step, dy * step));
+        return;
+      }
+      if (arrows[event.key] && selection?.kind === "carpet") {
+        event.preventDefault();
+        const step = event.shiftKey ? 4 : 1;
+        const [dx, dy] = arrows[event.key];
+        const room = roomOf(layout, selection.room);
+        const rect = room && carpetRect(room, selection.index);
+        const to = rect && ([rect[0] + dx * step, rect[1] + dy * step, rect[2] + dx * step, rect[3] + dy * step] as typeof rect);
+        if (to && carpetCanGo(layout, selection.room, selection.index, to)) change(moveCarpet(layout, selection.room, selection.index, dx * step, dy * step));
         return;
       }
       if (!mod && (event.key === "=" || event.key === "+")) board?.zoomBy(1.25);

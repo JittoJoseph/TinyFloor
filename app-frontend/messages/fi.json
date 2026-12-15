@@ -1268,8 +1268,6 @@
     "discard": "Hylkää muutokset",
     "publish": "Julkaise",
     "statusPublished": "Julkaistu",
-    "statusJustPublished": "Juuri julkaistu",
-    "statusDraft": "Julkaisemattomia muutoksia",
     "statusChecking": "Tarkistetaan...",
     "statusProblems": "{count, plural, one {# korjattava asia} other {# korjattavaa asiaa}}",
     "publishTitle": "Julkaise pohjapiirros",
@@ -1295,17 +1293,19 @@
       "rooms": "Huoneet",
       "desks": "Pöydät",
       "furniture": "Kalusteet",
-      "outdoors": "Ulkoilu"
+      "areas": "Alueet"
     },
-    "roomsNote": "Valitse huone ja lisää se napsauttamalla toimiston vierestä.",
     "presets": {
-      "meeting": "Kokoushuone",
       "lounge": "Oleskelutila",
       "quiet": "Hiljainen huone",
       "library": "Kirjasto",
-      "cafe": "Kahvila"
+      "cafe": "Kahvila",
+      "office": "Yksityinen toimisto",
+      "empty": "Tyhjä huone",
+      "huddle": "Palaverihuone",
+      "team": "Tiimihuone",
+      "booth": "Puhelinkoppi"
     },
-    "desksNote": "Valitse työpöytiä ja napsauta lattiaa. Paina Esc kun olet valmis.",
     "woods": {
       "maple": "Vaahtera",
       "oak": "Tammi",
@@ -1325,9 +1325,9 @@
       "tech": "Tekniikka",
       "outside": "Ulkoalueet"
     },
-    "hint": "Valitse klikkaamalla. Siirrä raahaamalla. Katsele ympäri pitämällä välilyöntiä pohjassa ja raahaamalla.",
+    "hint": "Valitse klikkaamalla. Siirrä raahaamalla. Katsele ympäri raahaamalla hiiren oikealla painikkeella tai pitämällä välilyöntiä pohjassa.",
     "placingHint": "Aseta klikkaamalla. Lopeta painamalla Esc.",
-    "placingRoomHint": "Klikkaa päähuoneen vierestä. Peruuta painamalla Esc.",
+    "placingRoomHint": "Klikkaa huoneen vierestä. Peruuta painamalla Esc.",
     "zoomIn": "Lähennä",
     "zoomOut": "Loitonna",
     "fit": "Sovita näytölle",
@@ -1335,7 +1335,7 @@
     "meetingRoom": "Kokoushuone",
     "kinds": {
       "open": "Avoin tila",
-      "meeting": "Kokoushuone",
+      "meeting": "Palaverihuone",
       "kitchen": "Keittiö",
       "lounge": "Oleskelutila",
       "library": "Kirjasto",
@@ -1366,7 +1366,8 @@
       "roomTooSmall": "Huone on liian pieni.",
       "doorOut": "Ulko-ovi on tukossa.",
       "walls": "Kaksi seinää eivät kohtaa.",
-      "other": "Jokin ei sovi. Kumoa viimeisin muutos."
+      "other": "Jokin ei sovi. Kumoa viimeisin muutos.",
+      "onWall": "Jokin esine on seinän päällä."
     },
     "items": {
       "mini-fridge": "Juomakaappi",
@@ -1507,6 +1508,50 @@
       "dragKey": "Raahaa",
       "scrollKey": "Rullaa",
       "spaceKey": "Välilyönti"
+    },
+    "resetLayout": "Palauta oletuspohjapiirros",
+    "layoutReset": "Pohjapiirros palautettu oletukseksi",
+    "areas": {
+      "team": "4 hengen tiimi",
+      "sitting": "Oleskelualue",
+      "desk": "Yksittäinen työpöytä",
+      "pair": "Kaksi työpöytää",
+      "team6": "6 hengen tiimi",
+      "table": "Pöytä 4 hengelle"
+    },
+    "carpet": "Matto",
+    "presetNotes": {
+      "huddle": "Pöytä 4 hengelle",
+      "team": "4 työpöytää",
+      "office": "Yksi työpöytä ja ovi",
+      "booth": "Yksi tuoli puheluita varten",
+      "lounge": "Munatuolit pöydän ympärillä",
+      "quiet": "Sohva kaukana työpöydistä",
+      "library": "Nojatuoleja matalan pöydän ympärillä",
+      "cafe": "Keittiö ja 2 pöytää",
+      "empty": "Seinät ja lattia"
+    },
+    "areaNotes": {
+      "pair": "Vierekkäin matolla",
+      "team": "Kaksi kahden pöydän riviä",
+      "team6": "Kaksi kolmen pöydän riviä",
+      "desk": "Omalla matolla",
+      "table": "Neljä tuolia matolla",
+      "sitting": "Munatuolit matalan pöydän ympärillä"
+    },
+    "floors": {
+      "cream": "Kermanvärinen",
+      "oak": "Tammi",
+      "sage": "Salvia",
+      "rose": "Ruusu",
+      "plank": "Vaaleanharmaa",
+      "plank-light": "Harmaat laudat",
+      "graphite": "Hiili",
+      "tile": "Hiilikuvio",
+      "olive": "Oliivi",
+      "olive-tile": "Oliivikuvio",
+      "maroon": "Luumu",
+      "mauve": "Luumukuvio"
     }
   }
 }

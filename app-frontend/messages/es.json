@@ -1268,8 +1268,6 @@
     "discard": "Descartar cambios",
     "publish": "Publicar",
     "statusPublished": "Publicado",
-    "statusJustPublished": "Publicado hace un momento",
-    "statusDraft": "Cambios sin publicar",
     "statusChecking": "Comprobando...",
     "statusProblems": "{count, plural, one {# elemento por corregir} other {# elementos por corregir}}",
     "publishTitle": "Publicar diseño",
@@ -1295,17 +1293,19 @@
       "rooms": "Salas",
       "desks": "Mesas",
       "furniture": "Muebles",
-      "outdoors": "Exterior"
+      "areas": "Áreas"
     },
-    "roomsNote": "Elige una sala y haz clic junto a la oficina para añadirla.",
     "presets": {
-      "meeting": "Sala de reuniones",
       "lounge": "Sala de estar",
       "quiet": "Sala de silencio",
       "library": "Biblioteca",
-      "cafe": "Cafetería"
+      "cafe": "Cafetería",
+      "office": "Oficina privada",
+      "empty": "Sala vacía",
+      "huddle": "Sala de reuniones pequeña",
+      "team": "Sala de equipo",
+      "booth": "Cabina telefónica"
     },
-    "desksNote": "Elige escritorios y haz clic en el suelo. Pulsa Esc al terminar.",
     "woods": {
       "maple": "Arce",
       "oak": "Roble",
@@ -1325,9 +1325,9 @@
       "tech": "Tecnología",
       "outside": "Exterior"
     },
-    "hint": "Haz clic para seleccionar. Arrastra para mover. Mantén Espacio y arrastra para mirar alrededor.",
+    "hint": "Haz clic para seleccionar. Arrastra para mover. Arrastra con el botón derecho o mantén Espacio para mirar alrededor.",
     "placingHint": "Haz clic para colocar. Esc para detener.",
-    "placingRoomHint": "Haz clic junto a la sala principal. Esc para cancelar.",
+    "placingRoomHint": "Haz clic junto a una sala. Esc para cancelar.",
     "zoomIn": "Acercar",
     "zoomOut": "Alejar",
     "fit": "Ajustar a la pantalla",
@@ -1335,7 +1335,7 @@
     "meetingRoom": "Sala de reuniones",
     "kinds": {
       "open": "Área abierta",
-      "meeting": "Sala de reuniones",
+      "meeting": "Sala de reuniones pequeña",
       "kitchen": "Cocina",
       "lounge": "Sala de estar",
       "library": "Biblioteca",
@@ -1366,7 +1366,8 @@
       "roomTooSmall": "Una habitación es demasiado pequeña.",
       "doorOut": "Una puerta al exterior está bloqueada.",
       "walls": "Dos paredes no se encuentran.",
-      "other": "Algo no encaja. Deshaz el último cambio."
+      "other": "Algo no encaja. Deshaz el último cambio.",
+      "onWall": "Hay algo sobre una pared."
     },
     "items": {
       "mini-fridge": "Mininevera",
@@ -1507,6 +1508,50 @@
       "dragKey": "Arrastrar",
       "scrollKey": "Desplazar",
       "spaceKey": "Espacio"
+    },
+    "resetLayout": "Restablecer al diseño predeterminado",
+    "layoutReset": "Diseño restablecido al predeterminado",
+    "areas": {
+      "team": "Equipo de 4",
+      "sitting": "Área de descanso",
+      "desk": "Escritorio individual",
+      "pair": "Dos escritorios",
+      "team6": "Equipo de 6",
+      "table": "Mesa para 4"
+    },
+    "carpet": "Alfombra",
+    "presetNotes": {
+      "huddle": "Mesa para 4",
+      "team": "4 escritorios",
+      "office": "Un escritorio, con puerta",
+      "booth": "Una silla, para llamadas",
+      "lounge": "Sillas huevo alrededor de una mesa",
+      "quiet": "Un sofá, lejos de los escritorios",
+      "library": "Sillones alrededor de una mesa baja",
+      "cafe": "Cocina y 2 mesas",
+      "empty": "Paredes y suelo"
+    },
+    "areaNotes": {
+      "pair": "Lado a lado sobre una alfombra",
+      "team": "Dos filas de dos",
+      "team6": "Dos filas de tres",
+      "desk": "Sobre su propia alfombra",
+      "table": "Cuatro sillas, sobre una alfombra",
+      "sitting": "Sillas huevo alrededor de una mesa baja"
+    },
+    "floors": {
+      "cream": "Crema",
+      "oak": "Roble",
+      "sage": "Salvia",
+      "rose": "Rosa",
+      "plank": "Gris claro",
+      "plank-light": "Tablas grises",
+      "graphite": "Carbón",
+      "tile": "Patrón carbón",
+      "olive": "Oliva",
+      "olive-tile": "Patrón oliva",
+      "maroon": "Ciruela",
+      "mauve": "Patrón ciruela"
     }
   }
 }

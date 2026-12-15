@@ -1,8 +1,9 @@
 import atlas from "shared-protocol/catalog/atlas.json";
 import artJson from "shared-protocol/catalog/art.json";
-import { attach, planShell, roomAt, type Rect } from "shared-protocol/plan";
+import { attach, planWrongs, roomAt, type Rect } from "shared-protocol/plan";
 import { artOf, frameOf, stretched } from "shared-protocol/frames";
-import type { OfficeLayout } from "shared-protocol/layout";
+import type { LayoutItem, OfficeLayout } from "shared-protocol/layout";
+import { fitGrounds } from "shared-protocol/grounds";
 import type { EditorPiece } from "./protocol";
 import {
   addItem,
@@ -20,7 +21,18 @@ import {
   itemsIn,
   MEETING,
   moveItems,
+  ownerOf,
+  withChairs,
   movePiece,
+  piecesWithRug,
+  withWhatsOnRugs,
+  addArea,
+  AREA_PRESETS,
+  areaSpot,
+  carpetCanGo,
+  carpetRect,
+  itemsOnCarpet,
+  moveCarpet,
   moveRoom,
   resizeRoom,
   ROOM_PRESETS,
@@ -31,8 +43,14 @@ import {
   CATALOG_BY_ID,
   deskRun,
   extendDesks,
+  hangingOff,
+  fitsIn,
+  givesWay,
+  resizeCarpet,
+  roomLimit,
   isTable,
   resizeTable,
+  tableChairs,
   tableCols,
   TABLE_LIMITS,
   type Side,
@@ -49,6 +67,10 @@ const FRAMES = atlas.frames as unknown as Record<string, [number, number, number
 const ART = artJson as unknown as Record<string, [number, number, number, number]>;
 const ITEMS_IMAGE = `/${atlas.image}`;
 const MIN_ZOOM = 0.2;
+/** How far past the grounds the editor looks, in tiles: land the building can grow onto. */
+const LAND = 24;
+/** How far something on the floor can hang off the grounds' edge (a tree's canopy), in pixels: the floor's picture takes it in. */
+const OVERHANG = 4 * TILE;
 const MAX_ZOOM = 4;
 /** How far a press moves before it's a drag, in screen pixels. */
 const SLOP = 4;
@@ -58,21 +80,34 @@ type Handle = "n" | "s" | "e" | "w" | "ne" | "nw" | "se" | "sw";
 const HANDLES: Handle[] = ["nw", "n", "ne", "e", "se", "s", "sw", "w"];
 const CURSORS: Record<Handle, string> = { n: "ns-resize", s: "ns-resize", e: "ew-resize", w: "ew-resize", ne: "nesw-resize", sw: "nesw-resize", nw: "nwse-resize", se: "nwse-resize" };
 
-type Hit = { kind: "handle"; handle: Handle } | { kind: "entry"; id: string } | { kind: "piece"; key: string } | { kind: "room"; id: string } | { kind: "ground" };
+type Hit =
+  | { kind: "handle"; handle: Handle }
+  | { kind: "entry"; id: string }
+  | { kind: "piece"; key: string }
+  | { kind: "carpet"; room: string; index: number }
+  | { kind: "room"; id: string }
+  | { kind: "ground" };
+
+/** A carpet being moved: where it was and where it's going, its picture to carry, and what stands on it. */
+type CarpetMove = { room: string; index: number; from: Rect; to: Rect; cut: HTMLCanvasElement | null; floor: string; items: Set<string> };
+/** A carpet made bigger or smaller: the room's floor where it no longer is, its own pattern where it now is. */
+type CarpetSize = { room: string; index: number; from: Rect; rect: Rect; tile: CanvasPattern | null; floor: string };
 
 type Drag =
   | { kind: "press"; hit: Hit; sx: number; sy: number; wx: number; wy: number; shift: boolean; pan: boolean }
   | { kind: "pan"; sx: number; sy: number; camX: number; camY: number }
-  | { kind: "items"; ids: string[]; wx: number; wy: number; dx: number; dy: number }
-  | { kind: "piece"; key: string; wx: number; wy: number; dx: number; dy: number }
-  | { kind: "room"; id: string; from: Rect; grab: [number, number]; rect: Rect | null; cut: HTMLCanvasElement | null; items: Set<string> }
+  | { kind: "items"; ids: string[]; wx: number; wy: number; dx: number; dy: number; ok: boolean; at?: string }
+  | { kind: "piece"; key: string; keys: string[]; wx: number; wy: number; dx: number; dy: number }
+  | { kind: "room"; id: string; from: Rect; grab: [number, number]; rect: Rect | null; cut: HTMLCanvasElement | null; items: Set<string>; span: Rect; with: string[]; checked?: { key: string; ok: boolean } }
   | { kind: "resize"; id: string; handle: Handle; from: Rect; rect: Rect; valid: boolean; wx: number; wy: number }
   | { kind: "marquee"; x0: number; y0: number; x1: number; y1: number }
   | { kind: "extend"; ids: string[]; side: Side; steps: number; wx: number; wy: number; run: ReturnType<typeof deskRun>; ok: boolean }
-  | { kind: "stretch"; id: string; side: "e" | "w"; from: number; cols: number; wx: number; ok: boolean };
+  | { kind: "stretch"; id: string; side: "e" | "w"; from: number; cols: number; wx: number; ok: boolean }
+  | ({ kind: "carpet"; wx: number; wy: number } & CarpetMove)
+  | ({ kind: "carpetSize"; handle: Handle; wx: number; wy: number } & CarpetSize);
 
 /** What the selection can be pulled out by, and where. A room is resized; desks get more beside them; a table gets longer. */
-type Grips = { box: Box; handles: Handle[]; kind: "room" | "desks" | "table" };
+type Grips = { box: Box; handles: Handle[]; kind: "room" | "desks" | "table" | "carpet" };
 
 /** A line two things are lined up on, while one is dragged: x or y, and how far it runs. */
 type Guide = { axis: "x" | "y"; at: number; from: number; to: number };
@@ -81,8 +116,10 @@ type Guide = { axis: "x" | "y"; at: number; from: number; to: number };
 type Pending = {
   layout: OfficeLayout;
   items?: { ids: Set<string>; dx: number; dy: number };
-  piece?: { key: string; dx: number; dy: number };
-  room?: { from: Rect; to: Rect; cut: HTMLCanvasElement | null; items: Set<string> };
+  piece?: { keys: string[]; dx: number; dy: number };
+  room?: { from: Rect; to: Rect; cut: HTMLCanvasElement | null; items: Set<string>; span: Rect };
+  carpet?: CarpetMove;
+  carpetSize?: CarpetSize;
   /** Things not drawn until the floor arrives (desks taken off a run, a table made longer), and what's drawn instead. */
   hide?: Set<string>;
   ghosts?: Array<{ frame: string; x: number; y: number }>;
@@ -133,6 +170,28 @@ function tableParts(item: string, x: number, y: number, cols: number): Array<{ f
   return stretched(entry, x, y, cols).map((part) => ({ frame: part.item.id as string, x: part.x, y: part.y }));
 }
 
+/**
+ * A table being made longer or shorter, with its chairs following it, as
+ * frames in the order they're drawn (the chairs behind it, the table, the
+ * chairs in front), and the things on the floor they stand in for.
+ */
+function stretchedTable(layout: OfficeLayout, id: string, cols: number, dx: number): { hide: string[]; ghosts: Array<{ frame: string; x: number; y: number }> } {
+  const entry = layout.items.find((item) => item.id === id);
+  if (!entry) return { hide: [], ghosts: [] };
+  const next = resizeTable(layout, id, cols, dx);
+  const table = next.items.find((item) => item.id === id) ?? entry;
+  const chairs = tableChairs(next, table).flat();
+  const frame = (chair: LayoutItem) => ({ frame: chair.item, x: chair.x, y: chair.y });
+  return {
+    hide: [id, ...tableChairs(layout, entry).flat().map((chair) => chair.id)],
+    ghosts: [
+      ...chairs.filter((chair) => chair.y < table.y).map(frame),
+      ...tableParts(entry.item, table.x, table.y, cols),
+      ...chairs.filter((chair) => chair.y >= table.y).map(frame),
+    ],
+  };
+}
+
 export class Board {
   private ctx: CanvasRenderingContext2D;
   private dpr = 1;
@@ -144,7 +203,9 @@ export class Board {
   private imageReady = false;
   /** What's drawn: the latest worked-out draft whose walls are painted too. */
   private shown: { layout: OfficeLayout; pieces: EditorPiece[]; byKey: Map<string, EditorPiece>; walls: HTMLCanvasElement; built: object } | null = null;
-  private oldWalls: { canvas: HTMLCanvasElement; at: number } | null = null;
+  private oldWalls: { canvas: HTMLCanvasElement; at: number; dx: number; dy: number } | null = null;
+  /** The grass past the grounds, as a pattern: taken from the grounds' own corner. */
+  private land: { pattern: CanvasPattern; walls: HTMLCanvasElement } | null = null;
   private motion = new Map<string, { fromX: number; fromY: number; at: number; kind: "drop" | "slide" | "hop" }>();
   private leaving: Array<{ piece: EditorPiece; at: number }> = [];
   private drag: Drag | null = null;
@@ -201,6 +262,7 @@ export class Board {
     canvas.addEventListener("pointerleave", this.leave);
     canvas.addEventListener("wheel", this.wheel, { passive: false });
     canvas.addEventListener("dblclick", this.doubleClick);
+    canvas.addEventListener("contextmenu", this.noMenu);
     window.addEventListener("keydown", this.keys);
     window.addEventListener("keyup", this.keys);
     this.sync();
@@ -217,6 +279,7 @@ export class Board {
     this.canvas.removeEventListener("pointerleave", this.leave);
     this.canvas.removeEventListener("wheel", this.wheel);
     this.canvas.removeEventListener("dblclick", this.doubleClick);
+    this.canvas.removeEventListener("contextmenu", this.noMenu);
     window.removeEventListener("keydown", this.keys);
     window.removeEventListener("keyup", this.keys);
   }
@@ -263,21 +326,30 @@ export class Board {
     return layout ? [layout.plan.size[0] * TILE, layout.plan.size[1] * TILE] : null;
   }
 
-  /** As far out as the grounds still fill the whole view. */
-  private minZoom() {
+  /** What the editor can look at: the grounds and the land round them, [x, y, w, h] in pixels. */
+  private lookable(): [number, number, number, number] | null {
     const grounds = this.grounds();
-    if (!grounds || !this.width || !this.height) return MIN_ZOOM;
-    return Math.min(MAX_ZOOM, Math.max(this.width / grounds[0], this.height / grounds[1]));
+    if (!grounds) return null;
+    const pad = LAND * TILE;
+    return [-pad, -pad, grounds[0] + 2 * pad, grounds[1] + 2 * pad];
   }
 
-  /** A camera kept on the grounds: zoomed in enough to fill the view, and never past their edges. */
+  /** As far out as the grounds and the land round them still fill the whole view. */
+  private minZoom() {
+    const box = this.lookable();
+    if (!box || !this.width || !this.height) return MIN_ZOOM;
+    return Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, this.width / box[2], this.height / box[3]));
+  }
+
+  /** A camera kept over the grounds and the land round them: zoomed in enough to fill the view, never past their edge. */
   private clampCam(next: Camera): Camera {
-    const grounds = this.grounds();
-    if (!grounds || !this.width || !this.height) return next;
+    const box = this.lookable();
+    if (!box || !this.width || !this.height) return next;
     const zoom = Math.min(MAX_ZOOM, Math.max(this.minZoom(), next.zoom));
     const [vw, vh] = [this.width / zoom, this.height / zoom];
-    const x = vw >= grounds[0] ? (grounds[0] - vw) / 2 : Math.min(Math.max(next.x, 0), grounds[0] - vw);
-    const y = vh >= grounds[1] ? (grounds[1] - vh) / 2 : Math.min(Math.max(next.y, 0), grounds[1] - vh);
+    const [bx, by, bw, bh] = box;
+    const x = vw >= bw ? bx + (bw - vw) / 2 : Math.min(Math.max(next.x, bx), bx + bw - vw);
+    const y = vh >= bh ? by + (bh - vh) / 2 : Math.min(Math.max(next.y, by), by + bh - vh);
     return { x, y, zoom };
   }
 
@@ -357,7 +429,22 @@ export class Board {
     const before = this.shown;
     const animate = !!before && !reduced();
     const pending = this.pending;
-    if (before && before.walls !== walls && animate) this.oldWalls = { canvas: before.walls, at: now };
+    // The grounds grew or gave land back, so the grid starts somewhere else in the world: what was drawn, and the
+    // camera, move with it, so nothing on screen jumps.
+    const [ax, ay] = before?.layout.plan.at ?? [0, 0];
+    const [bx, by] = built.layout.plan.at ?? [0, 0];
+    const [sx, sy] = [(ax - bx) * TILE, (ay - by) * TILE];
+    if (sx || sy) {
+      this.cam = { ...this.cam, x: this.cam.x + sx, y: this.cam.y + sy };
+      if (this.camTween) {
+        const { from, to } = this.camTween;
+        this.camTween = { ...this.camTween, from: { ...from, x: from.x + sx, y: from.y + sy }, to: { ...to, x: to.x + sx, y: to.y + sy } };
+      }
+      for (const motion of this.motion.values()) [motion.fromX, motion.fromY] = [motion.fromX + sx, motion.fromY + sy];
+      for (const one of this.leaving) one.piece = { ...one.piece, x: one.piece.x + sx, y: one.piece.y + sy };
+    }
+    const moved = (piece: EditorPiece): EditorPiece => (sx || sy ? { ...piece, x: piece.x + sx, y: piece.y + sy } : piece);
+    if (before && before.walls !== walls && animate) this.oldWalls = { canvas: before.walls, at: now, dx: sx, dy: sy };
     const byKey = new Map(built.pieces.map((piece) => [piece.key, piece]));
     if (before && animate) {
       for (const piece of built.pieces) {
@@ -368,11 +455,11 @@ export class Board {
           this.motion.set(piece.key, { fromX: piece.x, fromY: piece.y - 10, at: now, kind: "drop" });
           continue;
         }
-        const drawn = this.offsetOf(old, pending);
+        const drawn = moved(this.offsetOf(old, pending));
         if (drawn.x !== piece.x || drawn.y !== piece.y) this.motion.set(piece.key, { fromX: drawn.x, fromY: drawn.y, at: now, kind: "slide" });
         else if (old.frame !== piece.frame) this.motion.set(piece.key, { fromX: piece.x, fromY: piece.y - 4, at: now, kind: "hop" });
       }
-      for (const old of before.pieces) if (!byKey.has(old.key) && !(old.entry && pending?.hide?.has(old.entry))) this.leaving.push({ piece: this.offsetOf(old, pending), at: now });
+      for (const old of before.pieces) if (!byKey.has(old.key) && !(old.entry && pending?.hide?.has(old.entry))) this.leaving.push({ piece: moved(this.offsetOf(old, pending)), at: now });
     }
     this.shown = { layout: built.layout, pieces: built.pieces, byKey, walls, built };
     if (pending && (built.layout === pending.layout || built.layout === state.layout)) this.pending = null;
@@ -383,7 +470,7 @@ export class Board {
   private offsetOf(piece: EditorPiece, pending: Pending | null = this.pending): EditorPiece {
     if (!pending) return piece;
     if (pending.items && piece.entry && pending.items.ids.has(piece.entry)) return { ...piece, x: piece.x + pending.items.dx, y: piece.y + pending.items.dy };
-    if (pending.piece && piece.key === pending.piece.key) return { ...piece, x: piece.x + pending.piece.dx, y: piece.y + pending.piece.dy };
+    if (pending.piece && pending.piece.keys.includes(piece.key)) return { ...piece, x: piece.x + pending.piece.dx, y: piece.y + pending.piece.dy };
     if (pending.room && piece.entry && pending.room.items.has(piece.entry)) {
       const [dx, dy] = [(pending.room.to[0] - pending.room.from[0]) * TILE, (pending.room.to[1] - pending.room.from[1]) * TILE];
       return { ...piece, x: piece.x + dx, y: piece.y + dy };
@@ -409,6 +496,15 @@ export class Board {
       return room ? rectBox(room.rect) : null;
     }
     if (selection.kind === "items") return union(selection.ids.map((id) => this.entryBox(id)).filter((box): box is Box => !!box));
+    if (selection.kind === "carpet") {
+      const drag = this.drag;
+      if (drag?.kind === "carpet") return rectBox(drag.to);
+      if (drag?.kind === "carpetSize") return rectBox(drag.rect);
+      if (this.pending?.carpetSize) return rectBox(this.pending.carpetSize.rect);
+      const room = state.layout && roomOf(state.layout, selection.room);
+      const rect = room && carpetRect(room, selection.index);
+      return rect ? rectBox(rect) : null;
+    }
     const piece = this.shown.byKey.get(selection.key);
     return piece ? pieceBox(this.offsetOf(piece)) : null;
   }
@@ -425,6 +521,10 @@ export class Board {
     if (selection.kind === "room") {
       const room = roomOf(layout, selection.id);
       return room ? { box: rectBox(room.rect), handles: HANDLES, kind: "room" } : null;
+    }
+    if (selection.kind === "carpet") {
+      const box = this.selectionBox(state);
+      return box ? { box, handles: HANDLES, kind: "carpet" } : null;
     }
     if (selection.kind !== "items") return null;
     const chosen = layout.items.filter((item) => selection.ids.includes(item.id));
@@ -523,7 +623,12 @@ export class Board {
   /** What an entry or a piece is drawn as, where it's drawn. */
   private partsOf(hit: { kind: "entry"; id: string } | { kind: "piece"; key: string }, dx = 0, dy = 0): Array<{ frame: string; x: number; y: number }> {
     if (!this.shown) return [];
-    const pieces = hit.kind === "entry" ? this.shown.pieces.filter((piece) => piece.entry === hit.id) : [this.shown.byKey.get(hit.key)].filter((piece) => !!piece);
+    // A table is drawn round with its chairs: they're one thing.
+    const shown = this.shown;
+    const pieces =
+      hit.kind === "entry"
+        ? ((entries) => shown.pieces.filter((piece) => piece.entry && entries.has(piece.entry)))(new Set(withChairs(shown.layout, [hit.id])))
+        : [shown.byKey.get(hit.key)].filter((piece) => !!piece);
     return pieces.map((piece) => {
       const at = this.offsetOf(piece);
       return { frame: piece.frame, x: at.x + dx, y: at.y + dy };
@@ -541,11 +646,17 @@ export class Board {
       const piece = this.offsetOf(this.shown.pieces[i]);
       if (!within(pieceBox(piece), x, y, 3 / this.cam.zoom)) continue;
       if (!this.solidAt(piece.frame, x - piece.x, y - piece.y)) continue;
-      return piece.entry ? { kind: "entry", id: piece.entry } : { kind: "piece", key: piece.key };
+      return piece.entry ? { kind: "entry", id: ownerOf(layout, piece.entry) } : { kind: "piece", key: piece.key };
     }
     const tx = Math.floor(x / TILE);
     const ty = Math.floor(y / TILE);
     const room = roomAt(layout.plan, tx, ty) ?? layout.plan.rooms.find(({ rect: [x0, y0, x1, y1] }) => tx >= x0 && tx <= x1 && ty >= y0 && ty <= y1);
+    // A carpet on the floor, under what stands on it: the last one put down first.
+    const carpets = room?.carpets ?? [];
+    for (let i = carpets.length - 1; room && i >= 0; i--) {
+      const rect = carpetRect(room, i)!;
+      if (tx >= rect[0] && tx <= rect[2] && ty >= rect[1] && ty <= rect[3]) return { kind: "carpet", room: room.id, index: i };
+    }
     return room ? { kind: "room", id: room.id } : { kind: "ground" };
   }
 
@@ -556,15 +667,19 @@ export class Board {
     return { sx: event.clientX - box.left, sy: event.clientY - box.top };
   }
 
+  /** The right button pans the floor: no menu over it. */
+  private noMenu = (event: MouseEvent) => event.preventDefault();
+
   private down = (event: PointerEvent) => {
-    if (event.button !== 0 && event.button !== 1) return;
+    if (event.button !== 0 && event.button !== 1 && event.button !== 2) return;
     this.canvas.setPointerCapture(event.pointerId);
     this.glide = null;
     this.panTrail = [];
     const { sx, sy } = this.local(event);
     const { x, y } = this.toWorld(sx, sy);
     const state = editor.get();
-    if (event.button === 1 || this.spaceHeld) {
+    // The middle or right button, or Space held: the floor moves with the pointer.
+    if (event.button === 1 || event.button === 2 || this.spaceHeld) {
       this.drag = { kind: "pan", sx, sy, camX: this.cam.x, camY: this.cam.y };
       this.cursor();
       return;
@@ -607,6 +722,12 @@ export class Board {
         this.drag = { kind: "resize", id: room.id, handle: hit.handle, from: room.rect, rect: room.rect, valid: true, wx: press.wx, wy: press.wy };
       } else if (grips?.kind === "desks" && selection?.kind === "items") {
         this.drag = { kind: "extend", ids: selection.ids, side: hit.handle as Side, steps: 0, wx: press.wx, wy: press.wy, run: { add: [], remove: [] }, ok: true };
+      } else if (grips?.kind === "carpet" && selection?.kind === "carpet") {
+        const room = roomOf(layout, selection.room);
+        const rect = room && carpetRect(room, selection.index);
+        if (room && rect) {
+          this.drag = { kind: "carpetSize", handle: hit.handle, room: room.id, index: selection.index, from: rect, rect, tile: this.carpetTile(rect), floor: room.floor, wx: press.wx, wy: press.wy };
+        }
       } else if (grips?.kind === "table" && selection?.kind === "items") {
         const entry = layout.items.find((item) => item.id === selection.ids[0]);
         if (entry) this.drag = { kind: "stretch", id: entry.id, side: hit.handle === "w" ? "w" : "e", from: tableCols(entry), cols: tableCols(entry), wx: press.wx, ok: true };
@@ -616,21 +737,38 @@ export class Board {
     if (hit.kind === "entry") {
       const selected = selection?.kind === "items" && selection.ids.includes(hit.id) ? selection.ids : [hit.id];
       if (!(selection?.kind === "items" && selection.ids.includes(hit.id))) select({ kind: "items", ids: selected });
-      this.drag = { kind: "items", ids: selected, wx: press.wx, wy: press.wy, dx: 0, dy: 0 };
-      this.alignTo = this.alignBoxes(new Set(selected), null);
+      // A rug carries what stands on it; what's selected stays just what was picked.
+      const carried = withWhatsOnRugs(layout, withChairs(layout, selected));
+      this.drag = { kind: "items", ids: carried, wx: press.wx, wy: press.wy, dx: 0, dy: 0, ok: true };
+      this.alignTo = this.alignBoxes(new Set(carried), null);
       return;
     }
     if (hit.kind === "piece") {
       select({ kind: "piece", key: hit.key });
-      this.drag = { kind: "piece", key: hit.key, wx: press.wx, wy: press.wy, dx: 0, dy: 0 };
+      const keys = piecesWithRug(this.shown?.pieces.map((piece) => piece.key) ?? [], hit.key);
+      this.drag = { kind: "piece", key: hit.key, keys, wx: press.wx, wy: press.wy, dx: 0, dy: 0 };
       this.alignTo = this.alignBoxes(new Set(), hit.key);
+      return;
+    }
+    if (hit.kind === "carpet" && !press.shift) {
+      const room = roomOf(layout, hit.room);
+      const rect = room && carpetRect(room, hit.index);
+      if (!room || !rect) return;
+      select({ kind: "carpet", room: hit.room, index: hit.index });
+      const items = new Set(itemsOnCarpet(layout, rect));
+      this.drag = { kind: "carpet", room: hit.room, index: hit.index, from: rect, to: rect, cut: this.cutRoom(rect), floor: room.floor, items, wx: press.wx, wy: press.wy };
       return;
     }
     if (hit.kind === "room" && hit.id !== layout.plan.main && !press.shift) {
       const room = roomOf(layout, hit.id)!;
       select({ kind: "room", id: room.id });
       const grab: [number, number] = [Math.floor(press.wx / TILE) - room.rect[0], Math.floor(press.wy / TILE) - room.rect[1]];
-      this.drag = { kind: "room", id: room.id, from: room.rect, grab, rect: room.rect, cut: this.cutRoom(room.rect), items: new Set(itemsIn(layout, room.rect).map((item) => item.id)) };
+      // The rooms hanging off it go with it: carried as one picture, the room and them.
+      const hanging = hangingOff(layout.plan, room.id);
+      const rects = [room.rect, ...layout.plan.rooms.filter((one) => hanging.includes(one.id)).map((one) => one.rect)];
+      const span: Rect = [Math.min(...rects.map((r) => r[0])), Math.min(...rects.map((r) => r[1])), Math.max(...rects.map((r) => r[2])), Math.max(...rects.map((r) => r[3]))];
+      const items = new Set(rects.flatMap((rect) => itemsIn(layout, rect).map((item) => item.id)));
+      this.drag = { kind: "room", id: room.id, from: room.rect, grab, rect: room.rect, cut: this.cutRooms(rects, span), items, span, with: hanging };
       return;
     }
     if (press.shift) {
@@ -640,6 +778,34 @@ export class Board {
     this.drag = { kind: "pan", sx: press.sx, sy: press.sy, camX: this.cam.x, camY: this.cam.y };
     void sx;
     void sy;
+  }
+
+  /** Rooms' pictures off the walls, in one the size of their span, to carry while they're dragged. */
+  private cutRooms(rects: Rect[], span: Rect): HTMLCanvasElement | null {
+    const walls = this.shown?.walls;
+    if (!walls) return null;
+    const all = rectBox(span);
+    const cut = document.createElement("canvas");
+    [cut.width, cut.height] = [all.w, all.h];
+    const ctx = cut.getContext("2d")!;
+    for (const rect of rects) {
+      const box = rectBox(rect);
+      ctx.drawImage(walls, box.x, box.y, box.w, box.h, box.x - all.x, box.y - all.y, box.w, box.h);
+    }
+    return cut;
+  }
+
+  /** A carpet's pattern off the walls, from its top left, to lay over a carpet being made bigger. */
+  private carpetTile(rect: Rect): CanvasPattern | null {
+    const walls = this.shown?.walls;
+    if (!walls) return null;
+    const box = rectBox(rect);
+    // The floor sheet's carpets repeat every three tiles across and two down.
+    const [w, h] = [Math.min(box.w, 3 * TILE), Math.min(box.h, 2 * TILE)];
+    const cut = document.createElement("canvas");
+    [cut.width, cut.height] = [w, h];
+    cut.getContext("2d")!.drawImage(walls, box.x, box.y, w, h, 0, 0, w, h);
+    return cut.getContext("2d")!.createPattern(cut, "repeat");
   }
 
   /** The room's picture off the walls, to carry while it's dragged. */
@@ -706,18 +872,31 @@ export class Board {
       const boxes =
         drag.kind === "items"
           ? drag.ids.map((id) => layout.items.find((item) => item.id === id)).filter((item) => !!item)
-          : [this.shown?.byKey.get(drag.key)].filter((piece) => !!piece);
+          : drag.keys.map((key) => this.shown?.byKey.get(key)).filter((piece) => !!piece);
       for (const one of boxes) {
         const [w, h] = "item" in one ? footprint(one) : [frameOf(FRAMES, one.frame)?.[2] ?? TILE, frameOf(FRAMES, one.frame)?.[3] ?? TILE];
         drag.dx = Math.min(Math.max(drag.dx, -one.x), W * TILE - w - one.x);
         drag.dy = Math.min(Math.max(drag.dy, -one.y), H * TILE - h - one.y);
       }
       this.guides = this.lineUp(drag.dx, drag.dy);
+      // Whether it can stand there: worked out again only when it's moved a tile.
+      if (drag.kind === "items" && drag.at !== `${drag.dx},${drag.dy}`) {
+        drag.at = `${drag.dx},${drag.dy}`;
+        drag.ok = !this.standsWrong(layout, drag.ids, drag.dx, drag.dy);
+      }
     } else if (drag.kind === "room") {
       const [x0, y0, x1, y1] = drag.from;
       const size: [number, number] = [x1 - x0, y1 - y0];
       const tile: [number, number] = [Math.floor(wx / TILE) - drag.grab[0] + Math.floor(size[0] / 2), Math.floor(wy / TILE) - drag.grab[1] + Math.floor(size[1] / 2)];
-      drag.rect = attach(layout.plan, size, tile, drag.id);
+      drag.rect = attach(layout.plan, size, tile, [drag.id, ...drag.with]);
+      // What hangs off it has to fit where it lands too.
+      if (drag.rect && drag.with.length) {
+        const key = drag.rect.join(",");
+        if (drag.checked?.key !== key) {
+          drag.checked = { key, ok: planWrongs(fitGrounds(moveRoom(layout, drag.id, drag.rect)).plan) <= planWrongs(layout.plan) };
+        }
+        if (!drag.checked.ok) drag.rect = null;
+      }
     } else if (drag.kind === "resize") {
       const dx = Math.round((wx - drag.wx) / TILE);
       const dy = Math.round((wy - drag.wy) / TILE);
@@ -728,27 +907,89 @@ export class Board {
       if (drag.handle.includes("e")) x1 = Math.max(x1 + dx, x0 + minW);
       if (drag.handle.includes("n")) y0 = Math.min(y0 + dy, y1 - minH);
       if (drag.handle.includes("s")) y1 = Math.max(y1 + dy, y0 + minH);
-      const rect: Rect = [Math.max(1, x0), Math.max(1, y0), Math.min(W - 2, x1), Math.min(H - 2, y1)];
+      // Its walls stop at what stands in it: nothing ends up on a wall.
+      // (The walls being pulled, and only so far as where they started: one already over something stays where it is.)
+      const limit = roomLimit(layout, drag.id);
+      if (limit) {
+        const [fx0, fy0, fx1, fy1] = drag.from;
+        if (drag.handle.includes("w")) x0 = Math.min(x0, Math.max(limit[0], fx0));
+        if (drag.handle.includes("n")) y0 = Math.min(y0, Math.max(limit[1], fy0));
+        if (drag.handle.includes("e")) x1 = Math.max(x1, Math.min(limit[2], fx1));
+        if (drag.handle.includes("s")) y1 = Math.max(y1, Math.min(limit[3], fy1));
+      }
+      // Out past the grounds' edge is fine: they grow with it (fitGrounds), as far as canResize says.
+      const rect: Rect = [x0, y0, x1, y1];
       if (rect.some((n, i) => n !== drag.rect[i])) {
         drag.rect = rect;
         drag.valid = this.canResize(layout, drag.id, drag.from, rect);
       }
+    } else if (drag.kind === "carpetSize") {
+      // A tile at a time, at least two across, kept on its room's floor and off its other carpets: where it last could go, if not here.
+      const dx = Math.round((wx - drag.wx) / TILE);
+      const dy = Math.round((wy - drag.wy) / TILE);
+      let [x0, y0, x1, y1] = drag.from;
+      if (drag.handle.includes("w")) x0 = Math.min(x0 + dx, x1 - 1);
+      if (drag.handle.includes("e")) x1 = Math.max(x1 + dx, x0 + 1);
+      if (drag.handle.includes("n")) y0 = Math.min(y0 + dy, y1 - 1);
+      if (drag.handle.includes("s")) y1 = Math.max(y1 + dy, y0 + 1);
+      const rect: Rect = [x0, y0, x1, y1];
+      if (carpetCanGo(layout, drag.room, drag.index, rect)) drag.rect = rect;
+    } else if (drag.kind === "carpet") {
+      // A tile at a time, kept on its room's floor and off its other carpets: where it last could go, if not here.
+      const dx = Math.round((wx - drag.wx) / TILE);
+      const dy = Math.round((wy - drag.wy) / TILE);
+      const [x0, y0, x1, y1] = drag.from;
+      const rect: Rect = [x0 + dx, y0 + dy, x1 + dx, y1 + dy];
+      if (carpetCanGo(layout, drag.room, drag.index, rect)) drag.to = rect;
     } else if (drag.kind === "marquee") {
       drag.x1 = wx;
       drag.y1 = wy;
     }
   }
 
+  /**
+   * Whether things being dragged this far would stand where they can't: on a
+   * wall, or a desk on another desk. Let go there, they go back.
+   */
+  private standsWrong(layout: OfficeLayout, ids: string[], dx: number, dy: number): boolean {
+    const shell = editor.get().built?.shell;
+    const shown = this.shown;
+    if (!shell || !shown) return false;
+    const chosen = new Set(ids);
+    const wall = (x: number, y: number) => shell.legend[shell.rows[y]?.[x] ?? ""]?.kind === "wall";
+    for (const piece of shown.pieces) {
+      if (!piece.entry || !chosen.has(piece.entry) || !piece.feet) continue;
+      if (piece.feet.some(([fx, fy]) => wall(Math.floor((piece.x + dx + fx) / TILE), Math.floor((piece.y + dy + fy) / TILE)))) return true;
+    }
+    // Desks as they're put down: never closer than a desk's width across, or one behind the other.
+    const others = layout.items.filter((one) => isDesk(one.item) && !chosen.has(one.id));
+    return layout.items
+      .filter((one) => isDesk(one.item) && chosen.has(one.id))
+      .some((desk) => others.some((one) => Math.abs(one.x - (desk.x + dx)) < DESK_STEP[0] - 16 && Math.abs(one.y - (desk.y + dy)) < DESK_STEP[1] - 64));
+  }
+
+  /** Whether something put down here would stand on a wall: its base or a seat on a wall tile. */
+  private onWall(id: string, x: number, y: number): boolean {
+    const item = CATALOG_BY_ID.get(id);
+    const shell = editor.get().built?.shell;
+    if (!item || !shell) return false;
+    const wall = (wx: number, wy: number) => shell.legend[shell.rows[Math.floor(wy / TILE)]?.[Math.floor(wx / TILE)] ?? ""]?.kind === "wall";
+    if ((item.seats ?? []).some((seat) => wall(x + seat.x, y + seat.y))) return true;
+    for (const [cx, cy, w, h] of item.colliders ?? []) {
+      for (let py = cy; py < cy + h; py += 8) for (let px = cx; px < cx + w; px += 8) if (wall(x + px, y + py)) return true;
+    }
+    return false;
+  }
+
   /** A room can be this size: it still makes an office, and keeps everything in it inside it. */
   private canResize(layout: OfficeLayout, id: string, from: Rect, rect: Rect): boolean {
-    const before = planShell(layout.plan).problems.length;
-    const next = resizeRoom(layout, id, rect);
-    if (planShell(next.plan).problems.length > before) return false;
-    if (id === layout.plan.main) return true;
-    const [x0, y0, x1, y1] = interior(rect);
+    const next = fitGrounds(resizeRoom(layout, id, rect));
+    if (planWrongs(next.plan) > planWrongs(layout.plan)) return false;
+    // What stood inside its walls still does (what was already on one is no worse for it).
     return itemsIn(layout, from).every((item) => {
-      const [w, h] = footprint(item.item);
-      return item.x >= x0 * TILE && item.y + h / 2 >= y0 * TILE && item.x + w <= (x1 + 1) * TILE && item.y + h <= (y1 + 1) * TILE + TILE;
+      if (givesWay(item.item)) return true;
+      const [w, h] = footprint(item);
+      return fitsIn(rect, item.x, item.y, w, h) || !fitsIn(from, item.x, item.y, w, h);
     });
   }
 
@@ -762,8 +1003,7 @@ export class Board {
 
   /** Whether something this size stands inside a room's walls (its top may lean on the back wall, as desks do). */
   private inRoom(room: { rect: Rect }, x: number, y: number, w: number, h: number) {
-    const [x0, y0, x1, y1] = interior(room.rect);
-    return x >= x0 * TILE && y + h / 2 >= y0 * TILE && x + w <= (x1 + 1) * TILE && y + h <= (y1 + 1) * TILE + TILE;
+    return fitsIn(room.rect, x, y, w, h);
   }
 
   /** How far a table's left end moves: it grows to the left from its left handle. */
@@ -844,21 +1084,39 @@ export class Board {
     }
     if (!drag || !layout) return;
     if (drag.kind === "press") this.click(drag);
-    else if (drag.kind === "items" && (drag.dx || drag.dy)) {
+    else if (drag.kind === "items" && (drag.dx || drag.dy) && drag.ok) {
       const next = moveItems(layout, drag.ids, drag.dx, drag.dy);
       this.pending = { layout: next, items: { ids: new Set(drag.ids), dx: drag.dx, dy: drag.dy } };
       change(next);
     } else if (drag.kind === "piece" && (drag.dx || drag.dy)) {
-      const piece = this.shown?.byKey.get(drag.key);
-      if (piece) {
-        const next = movePiece(layout, drag.key, piece.x + drag.dx, piece.y + drag.dy);
-        this.pending = { layout: next, piece: { key: drag.key, dx: drag.dx, dy: drag.dy } };
+      let next = layout;
+      for (const key of drag.keys) {
+        const piece = this.shown?.byKey.get(key);
+        if (piece) next = movePiece(next, key, piece.x + drag.dx, piece.y + drag.dy);
+      }
+      if (next !== layout) {
+        this.pending = { layout: next, piece: { keys: drag.keys, dx: drag.dx, dy: drag.dy } };
+        change(next);
+      }
+    } else if (drag.kind === "carpetSize") {
+      if (drag.rect.some((n, i) => n !== drag.from[i])) {
+        const next = resizeCarpet(layout, drag.room, drag.index, drag.rect);
+        const { room, index, from, rect, tile, floor } = drag;
+        this.pending = { layout: next, carpetSize: { room, index, from, rect, tile, floor } };
+        change(next, { kind: "carpet", room, index });
+      }
+    } else if (drag.kind === "carpet") {
+      const [dx, dy] = [drag.to[0] - drag.from[0], drag.to[1] - drag.from[1]];
+      if (dx || dy) {
+        const next = moveCarpet(layout, drag.room, drag.index, dx, dy);
+        const move: CarpetMove = { room: drag.room, index: drag.index, from: drag.from, to: drag.to, cut: drag.cut, floor: drag.floor, items: drag.items };
+        this.pending = { layout: next, items: { ids: drag.items, dx: dx * TILE, dy: dy * TILE }, carpet: move };
         change(next);
       }
     } else if (drag.kind === "room") {
       if (drag.rect && drag.rect.some((n, i) => n !== drag.from[i])) {
         const next = moveRoom(layout, drag.id, drag.rect);
-        this.pending = { layout: next, room: { from: drag.from, to: drag.rect, cut: drag.cut, items: drag.items } };
+        this.pending = { layout: next, room: { from: drag.from, to: drag.rect, cut: drag.cut, items: drag.items, span: drag.span } };
         change(next);
       } else if (!drag.rect) this.springBack(drag);
     } else if (drag.kind === "resize") {
@@ -875,7 +1133,8 @@ export class Board {
       if (entry && drag.ok && drag.cols !== drag.from) {
         const dx = this.stretchShift(drag);
         const next = resizeTable(layout, drag.id, drag.cols, dx);
-        this.pending = { layout: next, hide: new Set([drag.id]), ghosts: tableParts(entry.item, entry.x + dx, entry.y, drag.cols) };
+        const shown = stretchedTable(layout, drag.id, drag.cols, dx);
+        this.pending = { layout: next, hide: new Set(shown.hide), ghosts: shown.ghosts };
         change(next);
       }
     } else if (drag.kind === "marquee") {
@@ -884,7 +1143,7 @@ export class Board {
       for (const piece of this.shown?.pieces ?? []) {
         if (!piece.entry) continue;
         const b = pieceBox(piece);
-        if (b.x < box.x + box.w && b.x + b.w > box.x && b.y < box.y + box.h && b.y + b.h > box.y) ids.add(piece.entry);
+        if (b.x < box.x + box.w && b.x + b.w > box.x && b.y < box.y + box.h && b.y + b.h > box.y) ids.add(this.shown ? ownerOf(this.shown.layout, piece.entry) : piece.entry);
       }
       const before = state.selection?.kind === "items" ? state.selection.ids : [];
       const all = [...new Set([...before, ...ids])];
@@ -912,8 +1171,9 @@ export class Board {
   private springBack(drag: Extract<Drag, { kind: "room" }>) {
     const pointer = this.pointer;
     if (!pointer) return;
-    const box = rectBox(drag.from);
-    const from = { ...box, x: pointer.x - drag.grab[0] * TILE - TILE / 2, y: pointer.y - drag.grab[1] * TILE - TILE / 2 };
+    const box = rectBox(drag.span);
+    const [lx, ly] = [(drag.span[0] - drag.from[0]) * TILE, (drag.span[1] - drag.from[1]) * TILE];
+    const from = { ...box, x: pointer.x - drag.grab[0] * TILE - TILE / 2 + lx, y: pointer.y - drag.grab[1] * TILE - TILE / 2 + ly };
     this.springs.push({ cut: drag.cut, from, to: box, at: performance.now() });
   }
 
@@ -926,6 +1186,7 @@ export class Board {
         select(ids.length ? { kind: "items", ids } : null);
       } else select({ kind: "items", ids: [hit.id] });
     } else if (hit.kind === "piece") select({ kind: "piece", key: hit.key });
+    else if (hit.kind === "carpet") select({ kind: "carpet", room: hit.room, index: hit.index });
     else if (hit.kind === "room") select({ kind: "room", id: hit.id });
     else if (hit.kind === "ground") select(null);
   }
@@ -956,6 +1217,15 @@ export class Board {
       stopPlacing();
       return;
     }
+    if (placing.kind === "area") {
+      const preset = AREA_PRESETS.find((one) => one.key === placing.preset);
+      const spot = preset && areaSpot(layout, preset, this.areaAt(preset, wx, wy));
+      if (!preset || !spot) return;
+      const made = addArea(layout, preset, spot);
+      change(made.layout, made.carpet !== null ? { kind: "carpet", room: spot.room, index: made.carpet } : { kind: "items", ids: made.ids });
+      if (!keepGoing) stopPlacing();
+      return;
+    }
     if (placing.kind === "desks") {
       const group = this.deskSpots(layout, placing, wx, wy);
       if (!group?.ok) return;
@@ -970,6 +1240,11 @@ export class Board {
       change(next, { kind: "items", ids: [id] });
       stopPlacing();
     }
+  }
+
+  /** An area's top left tile, with its middle under the pointer. */
+  private areaAt(preset: { size: [number, number] }, wx: number, wy: number): [number, number] {
+    return [Math.round(wx / TILE - preset.size[0] / 2), Math.round(wy / TILE - preset.size[1] / 2)];
   }
 
   private presetRect(layout: OfficeLayout, size: [number, number], wx: number, wy: number): Rect | null {
@@ -988,7 +1263,7 @@ export class Board {
     const on = (x: number, y: number) => x >= 0 && y >= 0 && x + w <= W * TILE && y + h <= H * TILE;
     const x = Math.round((wx - w / 2) / TILE) * TILE;
     const y = Math.round((wy - h / 2) / TILE) * TILE;
-    if (!isDesk(item)) return on(x, y) ? { x, y } : null;
+    if (!isDesk(item)) return on(x, y) && !this.onWall(item, x, y) ? { x, y } : null;
     const desks = layout.items.filter((one) => isDesk(one.item));
     const stacked = (cx: number, cy: number) => desks.some((one) => Math.abs(one.x - cx) < DESK_STEP[0] - 16 && Math.abs(one.y - cy) < DESK_STEP[1] - 64);
     const slots: Array<{ x: number; y: number; d: number }> = [];
@@ -1085,7 +1360,7 @@ export class Board {
     if (drag?.kind === "pan" || (this.spaceHeld && drag)) cursor = "grabbing";
     else if (this.spaceHeld) cursor = "grab";
     else if (drag?.kind === "items" || drag?.kind === "piece" || drag?.kind === "room") cursor = "grabbing";
-    else if (drag?.kind === "resize") cursor = CURSORS[drag.handle];
+    else if (drag?.kind === "resize" || drag?.kind === "carpetSize") cursor = CURSORS[drag.handle];
     else if (drag?.kind === "extend" || drag?.kind === "stretch") cursor = CURSORS[drag.side];
     else if (state.placing) cursor = "copy";
     else if (this.hover?.kind === "handle") cursor = CURSORS[this.hover.handle];
@@ -1168,9 +1443,11 @@ export class Board {
       !this.oldWalls &&
       !this.motion.size &&
       !this.leaving.length &&
-      !(drag && (drag.kind === "items" || drag.kind === "piece" || drag.kind === "room" || drag.kind === "extend" || drag.kind === "stretch"));
+      !(drag && (drag.kind === "items" || drag.kind === "piece" || drag.kind === "room" || drag.kind === "extend" || drag.kind === "stretch" || drag.kind === "carpet" || drag.kind === "carpetSize"));
+    this.paintLand(shown);
     if (still && this.imageReady) {
-      ctx.drawImage(this.sceneOf(shown), 0, 0);
+      ctx.drawImage(this.sceneOf(shown), -OVERHANG, -OVERHANG);
+      this.paintEdge(shown);
       return this.paintOver(state, moving);
     }
 
@@ -1179,7 +1456,7 @@ export class Board {
       const t = (now - this.oldWalls.at) / 220;
       if (t >= 1) this.oldWalls = null;
       else {
-        ctx.drawImage(this.oldWalls.canvas, 0, 0);
+        ctx.drawImage(this.oldWalls.canvas, this.oldWalls.dx, this.oldWalls.dy);
         ctx.globalAlpha = ease(t);
         moving = true;
       }
@@ -1188,20 +1465,47 @@ export class Board {
     ctx.globalAlpha = 1;
 
     // A room being moved, or just let go: where it was is veiled, and it's carried, lifted, where it's going.
-    const carried = drag?.kind === "room" ? { from: drag.from, to: drag.rect, cut: drag.cut, items: drag.items } : this.pending?.room;
+    const carried = drag?.kind === "room" ? { from: drag.from, to: drag.rect, cut: drag.cut, items: drag.items, span: drag.span } : this.pending?.room;
     if (carried) {
-      const from = rectBox(carried.from);
+      const from = rectBox(carried.span);
       ctx.fillStyle = this.colors.paper;
       ctx.globalAlpha = 0.55;
       ctx.fillRect(from.x, from.y, from.w, from.h);
       ctx.globalAlpha = 1;
     }
 
+    // A carpet being moved, or just let go: the room's floor where it was, the carpet where it's going.
+    const carpet = drag?.kind === "carpet" ? drag : this.pending?.carpet;
+    if (carpet && carpet.to.some((n, i) => n !== carpet.from[i])) {
+      const from = rectBox(carpet.from);
+      ctx.fillStyle = FLOOR_COLORS[carpet.floor] ?? this.colors.paper;
+      ctx.fillRect(from.x, from.y, from.w, from.h);
+      const to = rectBox(carpet.to);
+      if (carpet.cut) ctx.drawImage(carpet.cut, to.x, to.y);
+    }
+
+    // A carpet being made bigger or smaller, or just let go: the room's floor where it was, its pattern where it now is.
+    const sized = drag?.kind === "carpetSize" ? drag : this.pending?.carpetSize;
+    if (sized && sized.rect.some((n, i) => n !== sized.from[i])) {
+      const from = rectBox(sized.from);
+      ctx.fillStyle = FLOOR_COLORS[sized.floor] ?? this.colors.paper;
+      ctx.fillRect(from.x, from.y, from.w, from.h);
+      const to = rectBox(sized.rect);
+      if (sized.tile) {
+        ctx.save();
+        ctx.translate(from.x, from.y);
+        ctx.fillStyle = sized.tile;
+        ctx.fillRect(to.x - from.x, to.y - from.y, to.w, to.h);
+        ctx.restore();
+      }
+    }
+
     // Everything on the floor, in the order it overlaps.
     const offset = (piece: EditorPiece): EditorPiece => {
       const d = this.drag;
       if (d?.kind === "items" && piece.entry && d.ids.includes(piece.entry)) return { ...piece, x: piece.x + d.dx, y: piece.y + d.dy };
-      if (d?.kind === "piece" && piece.key === d.key) return { ...piece, x: piece.x + d.dx, y: piece.y + d.dy };
+      if (d?.kind === "carpet" && piece.entry && d.items.has(piece.entry)) return { ...piece, x: piece.x + (d.to[0] - d.from[0]) * TILE, y: piece.y + (d.to[1] - d.from[1]) * TILE };
+      if (d?.kind === "piece" && d.keys.includes(piece.key)) return { ...piece, x: piece.x + d.dx, y: piece.y + d.dy };
       if (d?.kind === "room" && piece.entry && d.items.has(piece.entry)) return d.rect ? { ...piece, x: piece.x + (d.rect[0] - d.from[0]) * TILE, y: piece.y + (d.rect[1] - d.from[1]) * TILE } : piece;
       return this.offsetOf(piece);
     };
@@ -1219,16 +1523,18 @@ export class Board {
       ghosts = this.deskGhosts(drag.run.add);
       ghostsOk = drag.ok;
     } else if (drag?.kind === "stretch") {
-      const entry = state.layout?.items.find((item) => item.id === drag.id);
-      if (entry) {
-        hide.add(drag.id);
-        ghosts = tableParts(entry.item, entry.x + this.stretchShift(drag), entry.y, drag.cols);
+      if (state.layout) {
+        const shown = stretchedTable(state.layout, drag.id, drag.cols, this.stretchShift(drag));
+        for (const id of shown.hide) hide.add(id);
+        ghosts = shown.ghosts;
         ghostsOk = drag.ok;
       }
     }
     for (const piece of shown.pieces) {
       if (carriedKeys.has(piece.key) || (piece.entry && hide.has(piece.entry))) continue;
       if (piece.entry && fade.has(piece.entry)) ctx.globalAlpha = 0.28;
+      // Dragged somewhere it can't stand: faded, and it goes back if it's let go there.
+      else if (drag?.kind === "items" && !drag.ok && piece.entry && drag.ids.includes(piece.entry)) ctx.globalAlpha = 0.5;
       moving = this.drawPiece(piece, offset(piece), now) || moving;
       ctx.globalAlpha = 1;
     }
@@ -1239,6 +1545,8 @@ export class Board {
     }
     if (carried?.cut && carried.to) {
       const to = rectBox(carried.to);
+      to.x += (carried.span[0] - carried.from[0]) * TILE;
+      to.y += (carried.span[1] - carried.from[1]) * TILE;
       ctx.save();
       ctx.shadowColor = "rgba(0,0,0,0.28)";
       ctx.shadowBlur = 18 / zoom;
@@ -1249,7 +1557,7 @@ export class Board {
     } else if (drag?.kind === "room" && !drag.rect && drag.cut && this.pointer) {
       // Nowhere it can go: it follows the pointer, faded, until it's let go and goes back.
       ctx.globalAlpha = 0.5;
-      ctx.drawImage(drag.cut, this.pointer.x - drag.grab[0] * TILE - TILE / 2, this.pointer.y - drag.grab[1] * TILE - TILE / 2);
+      ctx.drawImage(drag.cut, this.pointer.x - (drag.grab[0] + drag.from[0] - drag.span[0]) * TILE - TILE / 2, this.pointer.y - (drag.grab[1] + drag.from[1] - drag.span[1]) * TILE - TILE / 2);
       ctx.globalAlpha = 1;
     }
     // Gone: lifting off.
@@ -1283,6 +1591,7 @@ export class Board {
       return true;
     });
 
+    this.paintEdge(shown);
     return this.paintOver(state, moving);
   }
 
@@ -1305,11 +1614,13 @@ export class Board {
     const scene = this.scene;
     if (scene && scene.built === shown.built && scene.walls === shown.walls) return scene.canvas;
     const canvas = scene?.canvas ?? document.createElement("canvas");
-    if (canvas.width !== shown.walls.width || canvas.height !== shown.walls.height) [canvas.width, canvas.height] = [shown.walls.width, shown.walls.height];
+    // With room round it for what hangs off the edge (the trees by it), so the picture doesn't cut them off.
+    const [w, h] = [shown.walls.width + 2 * OVERHANG, shown.walls.height + 2 * OVERHANG];
+    if (canvas.width !== w || canvas.height !== h) [canvas.width, canvas.height] = [w, h];
     const g = canvas.getContext("2d")!;
-    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.setTransform(1, 0, 0, 1, OVERHANG, OVERHANG);
     g.imageSmoothingEnabled = false;
-    g.clearRect(0, 0, canvas.width, canvas.height);
+    g.clearRect(-OVERHANG, -OVERHANG, w, h);
     g.drawImage(shown.walls, 0, 0);
     for (const piece of shown.pieces) {
       const f = frameOf(FRAMES, piece.frame);
@@ -1317,6 +1628,51 @@ export class Board {
     }
     this.scene = { canvas, built: shown.built, walls: shown.walls };
     return canvas;
+  }
+
+  /**
+   * The land past the grounds: the grounds' own grass, washed pale, so it
+   * reads as somewhere the building can grow onto but nobody walks yet. Under
+   * the grounds, which cover it.
+   */
+  private paintLand(shown: NonNullable<Board["shown"]>) {
+    const ctx = this.ctx;
+    if (this.land?.walls !== shown.walls) {
+      // Four tiles of plain grass, from the grounds' top left corner (the margin's: nothing of the building is there).
+      const tile = document.createElement("canvas");
+      [tile.width, tile.height] = [4 * TILE, 4 * TILE];
+      tile.getContext("2d")!.drawImage(shown.walls, 0, 0, 4 * TILE, 4 * TILE, 0, 0, 4 * TILE, 4 * TILE);
+      const pattern = ctx.createPattern(tile, "repeat");
+      if (!pattern) return;
+      this.land = { pattern, walls: shown.walls };
+    }
+    const view = { x: this.cam.x, y: this.cam.y, w: this.width / this.cam.zoom, h: this.height / this.cam.zoom };
+    const [gw, gh] = [shown.walls.width, shown.walls.height];
+    // Only where the view goes past the grounds.
+    if (view.x >= 0 && view.y >= 0 && view.x + view.w <= gw && view.y + view.h <= gh) return;
+    const [x, y, w, h] = [view.x - TILE, view.y - TILE, view.w + 2 * TILE, view.h + 2 * TILE];
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(x, y, w, h);
+    ctx.rect(0, 0, gw, gh);
+    ctx.clip("evenodd");
+    ctx.fillStyle = this.land.pattern;
+    ctx.fillRect(x, y, w, h);
+    ctx.globalAlpha = 0.62;
+    ctx.fillStyle = this.colors.paper;
+    ctx.fillRect(x, y, w, h);
+    ctx.restore();
+  }
+
+  /** Where the grounds end: a quiet line, so it's clear how far the office reaches. */
+  private paintEdge(shown: NonNullable<Board["shown"]>) {
+    const ctx = this.ctx;
+    ctx.save();
+    ctx.strokeStyle = this.colors.paper;
+    ctx.globalAlpha = 0.9;
+    ctx.lineWidth = 1.5 / this.cam.zoom;
+    ctx.strokeRect(0, 0, shown.walls.width, shown.walls.height);
+    ctx.restore();
   }
 
   private blit(frame: string, x: number, y: number) {
@@ -1371,6 +1727,32 @@ export class Board {
         this.blit(item, (rect[0] + tx) * TILE, (rect[1] + ty) * TILE);
         ctx.globalAlpha = 1;
       }
+      return;
+    }
+    if (placing.kind === "area") {
+      const preset = AREA_PRESETS.find((one) => one.key === placing.preset);
+      if (!preset) return;
+      const at = this.areaAt(preset, pointer.x, pointer.y);
+      const spot = areaSpot(layout, preset, at);
+      const box = { x: at[0] * TILE, y: at[1] * TILE, w: preset.size[0] * TILE, h: preset.size[1] * TILE };
+      if (preset.carpet) {
+        ctx.globalAlpha = spot ? 0.85 : 0.3;
+        ctx.fillStyle = FLOOR_COLORS[preset.carpet] ?? this.colors.ground;
+        ctx.fillRect(box.x, box.y, box.w, box.h);
+      }
+      ctx.globalAlpha = spot ? 0.85 : 0.35;
+      for (const [item, px, py] of preset.items) {
+        if (isDesk(item)) {
+          this.blit(deskFrame(woodOf(item)), box.x + px, box.y + py);
+          this.blit(DESK_CHAIR.frame, box.x + px + DESK_CHAIR.x, box.y + py + DESK_CHAIR.y);
+        } else this.blit(item, box.x + px, box.y + py);
+      }
+      ctx.globalAlpha = 1;
+      ctx.setLineDash([6 / zoom, 4 / zoom]);
+      ctx.strokeStyle = spot ? this.colors.ink : this.colors.signal;
+      ctx.lineWidth = 1.5 / zoom;
+      ctx.strokeRect(box.x, box.y, box.w, box.h);
+      ctx.setLineDash([]);
       return;
     }
     if (placing.kind === "desks") {
@@ -1498,9 +1880,14 @@ export class Board {
       const same =
         (hover.kind === "entry" && selected?.kind === "items" && selected.ids.includes(hover.id)) ||
         (hover.kind === "room" && selected?.kind === "room" && selected.id === hover.id) ||
-        (hover.kind === "piece" && selected?.kind === "piece" && selected.key === hover.key);
+        (hover.kind === "piece" && selected?.kind === "piece" && selected.key === hover.key) ||
+        (hover.kind === "carpet" && selected?.kind === "carpet" && selected.room === hover.room && selected.index === hover.index);
       if (!same) {
-        if (hover.kind === "room") {
+        if (hover.kind === "carpet") {
+          const room = state.layout && roomOf(state.layout, hover.room);
+          const rect = room && carpetRect(room, hover.index);
+          if (rect) this.outline(rectBox(rect), 1, 0.4);
+        } else if (hover.kind === "room") {
           const room = hover.id !== state.layout?.plan.main && state.layout ? roomOf(state.layout, hover.id) : null;
           if (room) this.outline(rectBox(room.rect), 1, 0.4);
         } else this.ring(this.partsOf(hover), [{ radius: 2.5, color: this.colors.paper, alpha: 0.85 }]);
@@ -1524,6 +1911,15 @@ export class Board {
     }
     if (!selected) return;
 
+    // A carpet: its edge, and what stands on it carried with it.
+    if (selected.kind === "carpet") {
+      const box = this.selectionBox(state);
+      if (box) this.outline(box, 1.5, 1);
+      // Its corners and edges pull it bigger or smaller; not while it's being carried.
+      if (box && drag?.kind !== "carpet") for (const [handle, point] of this.handlePoints(box)) this.handle(handle, point, false, this.hover?.kind === "handle" && this.hover.handle === handle);
+      return;
+    }
+
     // Something on the floor: a line round its own shape, a light edge outside it so it reads on any floor.
     if (selected.kind !== "room") {
       const moved = drag?.kind === "items" || drag?.kind === "piece" ? drag : null;
@@ -1531,7 +1927,7 @@ export class Board {
         selected.kind === "items"
           ? selected.ids.flatMap((id) => this.partsOf({ kind: "entry", id }, moved?.dx, moved?.dy))
           : this.partsOf({ kind: "piece", key: selected.key }, moved?.dx, moved?.dy);
-      let ok = true;
+      let ok = drag?.kind === "items" ? drag.ok : true;
       if (drag?.kind === "extend") {
         const gone = new Set(drag.run.remove);
         parts = [...drag.ids.filter((id) => !gone.has(id)).flatMap((id) => this.partsOf({ kind: "entry", id })), ...this.deskGhosts(drag.run.add)];

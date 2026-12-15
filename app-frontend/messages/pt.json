@@ -1268,8 +1268,6 @@
     "discard": "Descartar alterações",
     "publish": "Publicar",
     "statusPublished": "Publicado",
-    "statusJustPublished": "Publicado agora mesmo",
-    "statusDraft": "Alterações não publicadas",
     "statusChecking": "Verificando...",
     "statusProblems": "{count, plural, one {# item para corrigir} other {# itens para corrigir}}",
     "publishTitle": "Publicar layout",
@@ -1295,17 +1293,19 @@
       "rooms": "Salas",
       "desks": "Mesas",
       "furniture": "Móveis",
-      "outdoors": "Externo"
+      "areas": "Áreas"
     },
-    "roomsNote": "Escolha uma sala e clique ao lado do escritório para adicioná-la.",
     "presets": {
-      "meeting": "Sala de reunião",
       "lounge": "Área de convivência",
       "quiet": "Sala silenciosa",
       "library": "Biblioteca",
-      "cafe": "Café"
+      "cafe": "Café",
+      "office": "Sala privativa",
+      "empty": "Sala vazia",
+      "huddle": "Sala de reunião rápida",
+      "team": "Sala de equipe",
+      "booth": "Cabine telefônica"
     },
-    "desksNote": "Escolha as mesas e clique no chão. Pressione Esc quando terminar.",
     "woods": {
       "maple": "Bordo",
       "oak": "Carvalho",
@@ -1325,9 +1325,9 @@
       "tech": "Tecnologia",
       "outside": "Área externa"
     },
-    "hint": "Clique para selecionar. Arraste para mover. Segure Espaço e arraste para olhar ao redor.",
+    "hint": "Clique para selecionar. Arraste para mover. Arraste com o botão direito ou segure Espaço para olhar ao redor.",
     "placingHint": "Clique para posicionar. Esc para parar.",
-    "placingRoomHint": "Clique próximo à sala principal. Esc para cancelar.",
+    "placingRoomHint": "Clique próximo a uma sala. Esc para cancelar.",
     "zoomIn": "Aumentar zoom",
     "zoomOut": "Diminuir zoom",
     "fit": "Ajustar à tela",
@@ -1335,7 +1335,7 @@
     "meetingRoom": "Sala de reunião",
     "kinds": {
       "open": "Área aberta",
-      "meeting": "Sala de reunião",
+      "meeting": "Sala de reunião rápida",
       "kitchen": "Cozinha",
       "lounge": "Área de convivência",
       "library": "Biblioteca",
@@ -1366,7 +1366,8 @@
       "roomTooSmall": "Uma sala é pequena demais.",
       "doorOut": "Uma porta externa está bloqueada.",
       "walls": "Duas paredes não se encontram.",
-      "other": "Algo não se encaixa. Desfaça a última alteração."
+      "other": "Algo não se encaixa. Desfaça a última alteração.",
+      "onWall": "Há algo sobre uma parede."
     },
     "items": {
       "mini-fridge": "Frigobar",
@@ -1507,6 +1508,50 @@
       "dragKey": "Drag",
       "scrollKey": "Scroll",
       "spaceKey": "Space"
+    },
+    "resetLayout": "Redefinir para o layout padrão",
+    "layoutReset": "Layout redefinido para o padrão",
+    "areas": {
+      "team": "Equipe de 4",
+      "sitting": "Área de convivência",
+      "desk": "Mesa individual",
+      "pair": "Duas mesas",
+      "team6": "Equipe de 6",
+      "table": "Mesa para 4"
+    },
+    "carpet": "Tapete",
+    "presetNotes": {
+      "huddle": "Mesa para 4",
+      "team": "4 mesas",
+      "office": "Uma mesa, com porta",
+      "booth": "Uma cadeira, para chamadas",
+      "lounge": "Poltronas ao redor de uma mesa",
+      "quiet": "Um sofá, longe das mesas",
+      "library": "Poltronas ao redor de uma mesa baixa",
+      "cafe": "Cozinha e 2 mesas",
+      "empty": "Paredes e chão"
+    },
+    "areaNotes": {
+      "pair": "Lado a lado em um tapete",
+      "team": "Duas fileiras de duas",
+      "team6": "Duas fileiras de três",
+      "desk": "Em seu próprio tapete",
+      "table": "Quatro cadeiras, em um tapete",
+      "sitting": "Poltronas ao redor de uma mesa baixa"
+    },
+    "floors": {
+      "cream": "Creme",
+      "oak": "Carvalho",
+      "sage": "Sálvia",
+      "rose": "Rosa",
+      "plank": "Cinza claro",
+      "plank-light": "Tábuas cinzas",
+      "graphite": "Carvão",
+      "tile": "Carvão estampado",
+      "olive": "Oliva",
+      "olive-tile": "Oliva estampado",
+      "maroon": "Ameixa",
+      "mauve": "Ameixa estampado"
     }
   }
 }

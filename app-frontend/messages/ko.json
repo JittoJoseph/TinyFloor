@@ -1268,8 +1268,6 @@
     "discard": "변경사항 버리기",
     "publish": "게시",
     "statusPublished": "게시됨",
-    "statusJustPublished": "방금 게시됨",
-    "statusDraft": "게시되지 않은 변경사항",
     "statusChecking": "확인 중…",
     "statusProblems": "{count, plural, other {#개의 수정할 항목}}",
     "publishTitle": "레이아웃 게시",
@@ -1295,17 +1293,19 @@
       "rooms": "방",
       "desks": "책상",
       "furniture": "가구",
-      "outdoors": "야외"
+      "areas": "구역"
     },
-    "roomsNote": "방을 선택한 후 사무실 옆을 클릭하여 추가하세요.",
     "presets": {
-      "meeting": "회의실",
       "lounge": "라운지",
       "quiet": "조용한 방",
       "library": "도서관",
-      "cafe": "카페"
+      "cafe": "카페",
+      "office": "개인 사무실",
+      "empty": "빈 방",
+      "huddle": "소회의실",
+      "team": "팀룸",
+      "booth": "폰 부스"
     },
-    "desksNote": "책상을 선택한 후 바닥을 클릭하세요. 완료하려면 Esc를 누르세요.",
     "woods": {
       "maple": "단풍나무",
       "oak": "참나무",
@@ -1325,9 +1325,9 @@
       "tech": "기술",
       "outside": "야외"
     },
-    "hint": "클릭하여 선택하세요. 드래그하여 이동하세요. 스페이스바를 누른 채 드래그하면 화면을 둘러볼 수 있습니다.",
+    "hint": "클릭하여 선택하세요. 드래그하여 이동하세요. 우클릭 드래그 또는 스페이스바를 누른 채 드래그하여 화면을 둘러볼 수 있습니다.",
     "placingHint": "클릭하여 배치하세요. Esc를 누르면 중단됩니다.",
-    "placingRoomHint": "메인 공간 옆을 클릭하세요. Esc를 누르면 취소됩니다.",
+    "placingRoomHint": "방 옆을 클릭하세요. Esc를 누르면 취소됩니다.",
     "zoomIn": "확대",
     "zoomOut": "축소",
     "fit": "화면에 맞춤",
@@ -1366,7 +1366,8 @@
       "roomTooSmall": "방이 너무 작습니다.",
       "doorOut": "외부 문이 막혀 있습니다.",
       "walls": "벽 두 개가 이어지지 않았습니다.",
-      "other": "맞지 않는 항목이 있습니다. 마지막 변경사항을 취소하세요."
+      "other": "맞지 않는 항목이 있습니다. 마지막 변경사항을 취소하세요.",
+      "onWall": "벽 위에 물건이 놓여 있습니다."
     },
     "items": {
       "mini-fridge": "음료 냉장고",
@@ -1507,6 +1508,50 @@
       "dragKey": "Drag",
       "scrollKey": "Scroll",
       "spaceKey": "Space"
+    },
+    "resetLayout": "기본 레이아웃으로 초기화",
+    "layoutReset": "레이아웃이 기본값으로 초기화됨",
+    "areas": {
+      "team": "4인용 팀",
+      "sitting": "휴식 구역",
+      "desk": "1인용 책상",
+      "pair": "2인용 책상",
+      "team6": "6인용 팀",
+      "table": "4인용 테이블"
+    },
+    "carpet": "카펫",
+    "presetNotes": {
+      "huddle": "4인용 테이블",
+      "team": "책상 4개",
+      "office": "책상 1개, 문 포함",
+      "booth": "의자 1개, 통화용",
+      "lounge": "테이블 주변 에그 체어",
+      "quiet": "책상과 떨어진 소파",
+      "library": "낮은 테이블을 둘러싼 안락의자",
+      "cafe": "주방과 테이블 2개",
+      "empty": "벽과 바닥"
+    },
+    "areaNotes": {
+      "pair": "카펫 위 나란히 배치",
+      "team": "2열 2행",
+      "team6": "2열 3행",
+      "desk": "전용 카펫 위",
+      "table": "카펫 위 의자 4개",
+      "sitting": "낮은 테이블 주변 에그 체어"
+    },
+    "floors": {
+      "cream": "크림",
+      "oak": "참나무",
+      "sage": "세이지",
+      "rose": "로즈",
+      "plank": "연회색",
+      "plank-light": "회색 판자",
+      "graphite": "차콜",
+      "tile": "차콜 패턴",
+      "olive": "올리브",
+      "olive-tile": "올리브 패턴",
+      "maroon": "플럼",
+      "mauve": "플럼 패턴"
     }
   }
 }

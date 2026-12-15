@@ -1268,8 +1268,6 @@
     "discard": "Abandonner les modifications",
     "publish": "Publier",
     "statusPublished": "Publié",
-    "statusJustPublished": "Publié à l'instant",
-    "statusDraft": "Modifications non publiées",
     "statusChecking": "Vérification…",
     "statusProblems": "{count, plural, one {# élément à corriger} other {# éléments à corriger}}",
     "publishTitle": "Publier la disposition",
@@ -1295,17 +1293,19 @@
       "rooms": "Pièces",
       "desks": "Bureaux",
       "furniture": "Mobilier",
-      "outdoors": "Extérieur"
+      "areas": "Zones"
     },
-    "roomsNote": "Choisissez une pièce, puis cliquez à côté du bureau pour l'ajouter.",
     "presets": {
-      "meeting": "Salle de réunion",
       "lounge": "Espace détente",
       "quiet": "Salle calme",
       "library": "Bibliothèque",
-      "cafe": "Café"
+      "cafe": "Café",
+      "office": "Bureau privé",
+      "empty": "Pièce vide",
+      "huddle": "Espace de discussion",
+      "team": "Salle d'équipe",
+      "booth": "Cabine téléphonique"
     },
-    "desksNote": "Choisissez des bureaux, puis cliquez sur le sol. Appuyez sur Esc quand vous avez terminé.",
     "woods": {
       "maple": "Érable",
       "oak": "Chêne",
@@ -1325,9 +1325,9 @@
       "tech": "Technologie",
       "outside": "Extérieur"
     },
-    "hint": "Cliquez pour sélectionner. Faites glisser pour déplacer. Maintenez Espace et faites glisser pour explorer.",
+    "hint": "Cliquez pour sélectionner. Faites glisser pour déplacer. Faites glisser avec le bouton droit ou maintenez Espace pour explorer.",
     "placingHint": "Cliquez pour placer. Échap pour arrêter.",
-    "placingRoomHint": "Cliquez à côté de la pièce principale. Échap pour annuler.",
+    "placingRoomHint": "Cliquez à côté d'une pièce. Échap pour annuler.",
     "zoomIn": "Zoom avant",
     "zoomOut": "Zoom arrière",
     "fit": "Adapter à l'écran",
@@ -1335,7 +1335,7 @@
     "meetingRoom": "Salle de réunion",
     "kinds": {
       "open": "Espace ouvert",
-      "meeting": "Salle de réunion",
+      "meeting": "Espace de discussion",
       "kitchen": "Cuisine",
       "lounge": "Espace détente",
       "library": "Bibliothèque",
@@ -1366,7 +1366,8 @@
       "roomTooSmall": "Une pièce est trop petite.",
       "doorOut": "Une porte vers l'extérieur est bloquée.",
       "walls": "Deux murs ne se rejoignent pas.",
-      "other": "Quelque chose ne convient pas. Annulez la dernière modification."
+      "other": "Quelque chose ne convient pas. Annulez la dernière modification.",
+      "onWall": "Un élément est placé sur un mur."
     },
     "items": {
       "mini-fridge": "Mini-réfrigérateur",
@@ -1507,6 +1508,50 @@
       "dragKey": "Glisser",
       "scrollKey": "Molette",
       "spaceKey": "Espace"
+    },
+    "resetLayout": "Réinitialiser vers l'agencement par défaut",
+    "layoutReset": "Agencement réinitialisé vers celui par défaut",
+    "areas": {
+      "team": "Équipe de 4",
+      "sitting": "Coin salon",
+      "desk": "Bureau individuel",
+      "pair": "Deux bureaux",
+      "team6": "Équipe de 6",
+      "table": "Table pour 4"
+    },
+    "carpet": "Tapis",
+    "presetNotes": {
+      "huddle": "Table pour 4",
+      "team": "4 bureaux",
+      "office": "Un bureau, avec porte",
+      "booth": "Une chaise, pour les appels",
+      "lounge": "Fauteuils autour d'une table",
+      "quiet": "Un canapé, loin des bureaux",
+      "library": "Fauteuils autour d'une table basse",
+      "cafe": "Cuisine et 2 tables",
+      "empty": "Murs et sol"
+    },
+    "areaNotes": {
+      "pair": "Côte à côte sur un tapis",
+      "team": "Deux rangées de deux",
+      "team6": "Deux rangées de trois",
+      "desk": "Sur son propre tapis",
+      "table": "Quatre chaises, sur un tapis",
+      "sitting": "Fauteuils autour d'une table basse"
+    },
+    "floors": {
+      "cream": "Crème",
+      "oak": "Chêne",
+      "sage": "Sauge",
+      "rose": "Rose",
+      "plank": "Gris clair",
+      "plank-light": "Planches grises",
+      "graphite": "Charbon",
+      "tile": "Charbon à motifs",
+      "olive": "Olive",
+      "olive-tile": "Olive à motifs",
+      "maroon": "Prune",
+      "mauve": "Prune à motifs"
     }
   }
 }

@@ -1,16 +1,28 @@
 import { useSyncExternalStore } from "react";
 import atlas from "shared-protocol/catalog/atlas.json";
 import type { LayoutProblem, OfficeLayout } from "shared-protocol/layout";
+import { fitGrounds } from "shared-protocol/grounds";
 import type { ShellMap } from "shared-protocol/shell";
 import { api, ApiError } from "web-shared/lib/api";
 import type { EditorPiece, RoomPreview, ToEditor, ToWorker } from "./protocol";
-import { deskKey, isDesk, withAnchors, type DeskGroup, type DeskWood } from "./model";
+import { deskKey, isDesk, ROOM_PRESETS, withAnchors, withoutGrowth, type DeskGroup, type DeskWood } from "./model";
 
 /** What's selected: a room (its floor or walls), things put down (a desk is its chair and things too), or one the office filled in. */
-export type Selection = { kind: "room"; id: string } | { kind: "items"; ids: string[] } | { kind: "piece"; key: string } | null;
+export type Selection =
+  | { kind: "room"; id: string }
+  | { kind: "items"; ids: string[] }
+  | { kind: "piece"; key: string }
+  /** A carpet on a room's floor, by its place in the room's list. */
+  | { kind: "carpet"; room: string; index: number }
+  | null;
 
 /** Putting something down: a room from the panel, desks, or a thing; it follows the pointer until it's put down or let go. */
-export type Placing = { kind: "room"; preset: string } | { kind: "desks"; wood: DeskWood; group: DeskGroup } | { kind: "item"; item: string } | null;
+export type Placing =
+  | { kind: "room"; preset: string }
+  | { kind: "area"; preset: string }
+  | { kind: "desks"; wood: DeskWood; group: DeskGroup }
+  | { kind: "item"; item: string }
+  | null;
 
 /** A short note at the foot of the map, about something just done: undoable when it says so. */
 export interface Note {
@@ -154,7 +166,8 @@ function heard(message: ToEditor) {
 
 // ---------- the panel's room pictures ----------
 
-const PREVIEWS_KEY = `tinyfloor:room-previews:${atlas.image}:${atlas.sheet}`;
+// Which rooms are offered is in the key too: a new one gets its picture drawn.
+const PREVIEWS_KEY = `tinyfloor:room-previews:${atlas.image}:${atlas.sheet}:${ROOM_PRESETS.map((preset) => preset.key).join(",")}`;
 let previewsAsked = false;
 
 /** The panel's room pictures: kept on this device once drawn, drawn in the worker the first time. */
@@ -226,9 +239,13 @@ function rebuild(layout: OfficeLayout) {
 }
 
 function keepDraft(layout: OfficeLayout) {
-  if (!office) return;
+  // Only once the office's layout is in: before then there's nothing to say what the draft was made from.
+  if (!office || state.status !== "ready" || !state.published) return;
   try {
-    if (same(layout, state.published)) localStorage.removeItem(draftKey(office));
+    if (same(layout, state.published)) {
+      // A draft made from an older version is the person's to take back or let go (staleDraft), never cleared by opening.
+      if (!state.staleDraft) localStorage.removeItem(draftKey(office));
+    }
     else localStorage.setItem(draftKey(office), JSON.stringify({ base: state.base, layout }));
   } catch {
     // Storage full or off: the draft lives as long as the page.
@@ -246,15 +263,22 @@ export async function openEditor(officeId: string) {
   try {
     const answer = await api.officeLayout(officeId);
     if (office !== officeId) return;
-    const published = withAnchors(answer.layout as OfficeLayout);
+    // On the grounds it needs, as every change is: going back to it is then no change at all.
+    const published = fitGrounds(withAnchors(withoutGrowth(answer.layout as OfficeLayout)));
     let layout = published;
     let staleDraft: EditorState["staleDraft"] = null;
     try {
       const kept = JSON.parse(localStorage.getItem(draftKey(officeId)) ?? "null") as { base: number; layout: OfficeLayout } | null;
-      if (kept?.layout && kept.base === answer.version) layout = kept.layout;
+      if (kept?.layout && kept.base === answer.version) layout = fitGrounds(withoutGrowth(kept.layout));
       else if (kept?.layout) staleDraft = kept;
     } catch {
-      // A draft that can't be read is no draft.
+      // A draft that can't be read is put aside, not lost: the next change would write over it.
+      try {
+        const raw = localStorage.getItem(draftKey(officeId));
+        if (raw) localStorage.setItem(`${draftKey(officeId)}:unread`, raw);
+      } catch {
+        // Nothing more to keep it in.
+      }
     }
     set({ status: "ready", base: answer.version, published, layout, claims: answer.desks, limits: answer.limits, staleDraft });
     rebuild(layout);
@@ -281,6 +305,8 @@ export function closeEditor() {
 export function change(next: OfficeLayout, select?: Selection) {
   const now = state.layout;
   if (!now || next === now) return;
+  // On the grounds it needs: they grow as the building goes further out, and give back empty land.
+  next = fitGrounds(next);
   set({
     layout: next,
     past: [...state.past.slice(-(HISTORY - 1)), now],
@@ -299,6 +325,7 @@ function valid(selection: Selection, layout: OfficeLayout): Selection {
     const ids = selection.ids.filter((id) => layout.items.some((item) => item.id === id));
     return ids.length ? { kind: "items", ids } : null;
   }
+  if (selection.kind === "carpet") return layout.plan.rooms.find((room) => room.id === selection.room)?.carpets?.[selection.index] ? selection : null;
   return selection;
 }
 
@@ -326,6 +353,15 @@ export function discardDraft(text: string) {
   if (!state.published) return;
   change(state.published, null);
   set({ staleDraft: null });
+  notify(text, true);
+}
+
+/** The draft made the office every office starts as (Campus), with the land it needs: undo brings back what was there. */
+export async function resetToDefault(text: string) {
+  if (!state.layout) return;
+  // Only here: the generator's module, which has Campus, is big, and the editor doesn't otherwise load it.
+  const { CAMPUS_LAYOUT } = await import("shared-protocol/layout");
+  change(withAnchors(CAMPUS_LAYOUT), null);
   notify(text, true);
 }
 

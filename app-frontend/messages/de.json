@@ -1268,8 +1268,6 @@
     "discard": "Änderungen verwerfen",
     "publish": "Veröffentlichen",
     "statusPublished": "Veröffentlicht",
-    "statusJustPublished": "Gerade veröffentlicht",
-    "statusDraft": "Nicht veröffentlichte Änderungen",
     "statusChecking": "Überprüfung läuft…",
     "statusProblems": "{count, plural, one {# Punkt muss korrigiert werden} other {# Punkte müssen korrigiert werden}}",
     "publishTitle": "Layout veröffentlichen",
@@ -1295,17 +1293,19 @@
       "rooms": "Räume",
       "desks": "Tische",
       "furniture": "Möbel",
-      "outdoors": "Außen"
+      "areas": "Bereiche"
     },
-    "roomsNote": "Wähle einen Raum und klicke neben das Büro, um ihn hinzuzufügen.",
     "presets": {
-      "meeting": "Besprechungsraum",
       "lounge": "Lounge",
       "quiet": "Ruheraum",
       "library": "Bibliothek",
-      "cafe": "Café"
+      "cafe": "Café",
+      "office": "Privates Büro",
+      "empty": "Leerer Raum",
+      "huddle": "Huddle-Raum",
+      "team": "Teamraum",
+      "booth": "Telefonzelle"
     },
-    "desksNote": "Wähle Schreibtische und klicke auf den Boden. Drücke Esc, wenn du fertig bist.",
     "woods": {
       "maple": "Ahorn",
       "oak": "Eiche",
@@ -1325,9 +1325,9 @@
       "tech": "Technik",
       "outside": "Außenbereich"
     },
-    "hint": "Klicken zum Auswählen. Ziehen zum Verschieben. Leertaste gedrückt halten und ziehen zum Umsehen.",
+    "hint": "Klicken zum Auswählen. Ziehen zum Verschieben. Rechtsklick-Ziehen oder Leertaste gedrückt halten zum Umsehen.",
     "placingHint": "Klicken zum Platzieren. Esc zum Beenden.",
-    "placingRoomHint": "Klicke neben den Hauptraum. Esc zum Abbrechen.",
+    "placingRoomHint": "Klicke neben einen Raum. Esc zum Abbrechen.",
     "zoomIn": "Hineinzoomen",
     "zoomOut": "Herauszoomen",
     "fit": "An Bildschirm anpassen",
@@ -1335,7 +1335,7 @@
     "meetingRoom": "Besprechungsraum",
     "kinds": {
       "open": "Offener Bereich",
-      "meeting": "Besprechungsraum",
+      "meeting": "Huddle-Raum",
       "kitchen": "Küche",
       "lounge": "Lounge",
       "library": "Bibliothek",
@@ -1366,7 +1366,8 @@
       "roomTooSmall": "Ein Raum ist zu klein.",
       "doorOut": "Eine Tür nach draußen ist blockiert.",
       "walls": "Zwei Wände treffen nicht aufeinander.",
-      "other": "Etwas passt nicht. Mache die letzte Änderung rückgängig."
+      "other": "Etwas passt nicht. Mache die letzte Änderung rückgängig.",
+      "onWall": "Etwas steht auf einer Wand."
     },
     "items": {
       "mini-fridge": "Getränkekühlschrank",
@@ -1507,6 +1508,50 @@
       "dragKey": "Ziehen",
       "scrollKey": "Scrollen",
       "spaceKey": "Leertaste"
+    },
+    "resetLayout": "Auf Standardlayout zurücksetzen",
+    "layoutReset": "Layout auf Standard zurückgesetzt",
+    "areas": {
+      "team": "Team zu 4",
+      "sitting": "Sitzbereich",
+      "desk": "Einzelner Schreibtisch",
+      "pair": "Zwei Schreibtische",
+      "team6": "Team zu 6",
+      "table": "Tisch für 4"
+    },
+    "carpet": "Teppich",
+    "presetNotes": {
+      "huddle": "Tisch für 4",
+      "team": "4 Schreibtische",
+      "office": "Ein Schreibtisch, mit Tür",
+      "booth": "Ein Stuhl, für Anrufe",
+      "lounge": "Sessel um einen Tisch",
+      "quiet": "Ein Sofa, abseits der Tische",
+      "library": "Sessel um einen niedrigen Tisch",
+      "cafe": "Küche und 2 Tische",
+      "empty": "Wände und ein Boden"
+    },
+    "areaNotes": {
+      "pair": "Nebeneinander auf einem Teppich",
+      "team": "Zwei Reihen zu zweit",
+      "team6": "Zwei Reihen zu dritt",
+      "desk": "Auf eigenem Teppich",
+      "table": "Vier Stühle, auf einem Teppich",
+      "sitting": "Sessel um einen niedrigen Tisch"
+    },
+    "floors": {
+      "cream": "Cremefarben",
+      "oak": "Eiche",
+      "sage": "Salbei",
+      "rose": "Rosé",
+      "plank": "Hellgrau",
+      "plank-light": "Graue Dielen",
+      "graphite": "Anthrazit",
+      "tile": "Anthrazit gemustert",
+      "olive": "Oliv",
+      "olive-tile": "Oliv gemustert",
+      "maroon": "Pflaume",
+      "mauve": "Pflaume gemustert"
     }
   }
 }

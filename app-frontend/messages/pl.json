@@ -1268,8 +1268,6 @@
     "discard": "Odrzuć zmiany",
     "publish": "Opublikuj",
     "statusPublished": "Opublikowano",
-    "statusJustPublished": "Opublikowano przed chwilą",
-    "statusDraft": "Nieopublikowane zmiany",
     "statusChecking": "Sprawdzanie…",
     "statusProblems": "{count, plural, one {# rzecz do poprawy} few {# rzeczy do poprawy} many {# rzeczy do poprawy} other {# rzeczy do poprawy}}",
     "publishTitle": "Opublikuj układ",
@@ -1295,17 +1293,19 @@
       "rooms": "Pokoje",
       "desks": "Biurka",
       "furniture": "Meble",
-      "outdoors": "Zewnątrz"
+      "areas": "Strefy"
     },
-    "roomsNote": "Wybierz pokój, a następnie kliknij obok biura, aby go dodać.",
     "presets": {
-      "meeting": "Sala spotkań",
       "lounge": "Strefa relaksu",
       "quiet": "Pokój wyciszenia",
       "library": "Biblioteka",
-      "cafe": "Kawiarnia"
+      "cafe": "Kawiarnia",
+      "office": "Prywatne biuro",
+      "empty": "Pusty pokój",
+      "huddle": "Pokój spotkań",
+      "team": "Pokój zespołu",
+      "booth": "Budka telefoniczna"
     },
-    "desksNote": "Wybierz biurka, a następnie kliknij na podłogę. Naciśnij Esc, gdy skończysz.",
     "woods": {
       "maple": "Klon",
       "oak": "Dąb",
@@ -1325,9 +1325,9 @@
       "tech": "Technologia",
       "outside": "Na zewnątrz"
     },
-    "hint": "Kliknij, aby wybrać. Przeciągnij, aby przesunąć. Przytrzymaj spację i przeciągnij, aby rozejrzeć się po okolicy.",
+    "hint": "Kliknij, aby wybrać. Przeciągnij, aby przesunąć. Przeciągnij prawym przyciskiem lub przytrzymaj spację, aby rozejrzeć się po okolicy.",
     "placingHint": "Kliknij, aby umieścić. Esc, aby zatrzymać.",
-    "placingRoomHint": "Kliknij obok głównego pomieszczenia. Esc, aby anulować.",
+    "placingRoomHint": "Kliknij obok pokoju. Esc, aby anulować.",
     "zoomIn": "Przybliż",
     "zoomOut": "Oddal",
     "fit": "Dopasuj do ekranu",
@@ -1335,7 +1335,7 @@
     "meetingRoom": "Sala spotkań",
     "kinds": {
       "open": "Otwarta przestrzeń",
-      "meeting": "Sala spotkań",
+      "meeting": "Pokój spotkań",
       "kitchen": "Kuchnia",
       "lounge": "Strefa relaksu",
       "library": "Biblioteka",
@@ -1366,7 +1366,8 @@
       "roomTooSmall": "Pokój jest za mały.",
       "doorOut": "Drzwi na zewnątrz są zablokowane.",
       "walls": "Dwie ściany nie stykają się.",
-      "other": "Coś nie pasuje. Cofnij ostatnią zmianę."
+      "other": "Coś nie pasuje. Cofnij ostatnią zmianę.",
+      "onWall": "Coś stoi na ścianie."
     },
     "items": {
       "mini-fridge": "Lodówka na napoje",
@@ -1507,6 +1508,50 @@
       "dragKey": "Przeciągnij",
       "scrollKey": "Przewiń",
       "spaceKey": "Spacja"
+    },
+    "resetLayout": "Przywróć układ domyślny",
+    "layoutReset": "Układ przywrócony do domyślnego",
+    "areas": {
+      "team": "Zespół 4 osób",
+      "sitting": "Strefa wypoczynkowa",
+      "desk": "Pojedyncze biurko",
+      "pair": "Dwa biurka",
+      "team6": "Zespół 6 osób",
+      "table": "Stół dla 4 osób"
+    },
+    "carpet": "Dywan",
+    "presetNotes": {
+      "huddle": "Stół dla 4 osób",
+      "team": "4 biurka",
+      "office": "Jedno biurko, z drzwiami",
+      "booth": "Jedno krzesło, do rozmów",
+      "lounge": "Fotele wokół stołu",
+      "quiet": "Sofa, z dala od biurek",
+      "library": "Fotele wokół niskiego stolika",
+      "cafe": "Kuchnia i 2 stoły",
+      "empty": "Ściany i podłoga"
+    },
+    "areaNotes": {
+      "pair": "Obok siebie na dywanie",
+      "team": "Dwa rzędy po dwa",
+      "team6": "Dwa rzędy po trzy",
+      "desk": "Na własnym dywanie",
+      "table": "Cztery krzesła na dywanie",
+      "sitting": "Fotele wokół niskiego stołu"
+    },
+    "floors": {
+      "cream": "Kremowa",
+      "oak": "Dąb",
+      "sage": "Szałwiowa",
+      "rose": "Różana",
+      "plank": "Jasnoszara",
+      "plank-light": "Szare deski",
+      "graphite": "Węglowa",
+      "tile": "Węglowy wzór",
+      "olive": "Oliwkowa",
+      "olive-tile": "Oliwkowy wzór",
+      "maroon": "Śliwkowa",
+      "mauve": "Śliwkowy wzór"
     }
   }
 }

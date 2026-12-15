@@ -312,7 +312,7 @@ describe("meetings through the SFU", () => {
     ben.send({ t: "sfu", op: "subscribe", tracks: [{ userId: avaId, kind: "camera", quality: "medium" }] });
     await ben.next("sfu");
     const subscribe = sfuRequests.find((request) => request.path === "/sessions/session-2/tracks/new");
-    expect((subscribe?.body?.tracks as { simulcast: unknown }[])[0].simulcast).toEqual({ preferredRid: "b", priorityOrdering: "asciibetical", ridNotAvailable: "asciibetical" });
+    expect((subscribe?.body?.tracks as { simulcast: unknown }[])[0].simulcast).toEqual({ preferredRid: "b", priorityOrdering: "none", ridNotAvailable: "asciibetical" });
 
     ben.send({ t: "sfu", op: "answer", sdp: "client-answer" });
     ben.send({ t: "sfu", op: "quality", userId: avaId, kind: "camera", mid: "0", quality: "high" });

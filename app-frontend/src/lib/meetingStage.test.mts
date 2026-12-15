@@ -93,3 +93,15 @@ test("the column holds its place against a newcomer who spoke at about the same 
   const later = choose(peers, { speaking: new Set(["p9"]), spokeAt: new Map([...spokeAt, ["p4", now - 10_000]]), now, previous });
   assert.deepEqual(later.side, ["p3", "p4"]);
 });
+
+test("the stage looks again when someone in the column stops counting as having talked lately", () => {
+  const peers = people(10, 4);
+  const now = 200_000;
+  const spokeAt = new Map([["p9", now - 2000], ["p5", now - 10_000]]);
+  const stage = choose(peers, { speaking: new Set(["p9"]), spokeAt, now });
+  assert.deepEqual(stage.side, ["p5", "p0"]);
+  assert.equal(stage.recheckIn, 20_000);
+  // Then, with nothing else changed, p5 gives way to a camera.
+  const later = choose(peers, { speaking: new Set(["p9"]), spokeAt, now: now + 20_000, previous: stage });
+  assert.deepEqual(later.side, ["p0", "p1"]);
+});

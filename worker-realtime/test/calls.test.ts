@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { env, runInDurableObject } from "cloudflare:test";
 import { Client, settle, uniqueRoom } from "./client";
 
 async function pair(room = uniqueRoom()) {
@@ -395,6 +396,40 @@ describe("meetings through the SFU", () => {
     const asked = Date.now();
     await vi.waitFor(() => expect(askedAgain()).toHaveLength(1), { timeout: 15_000, interval: 200 });
     // Not at once: only once the layer has had time to reach the SFU.
+    expect(Date.now() - asked).toBeGreaterThan(7000);
+  }, 20_000);
+
+  it("still asks again for a layer turned back on after the room hibernated", async () => {
+    const room = uniqueRoom();
+    const { ava, avaId, ben } = await seated(room);
+    const layers = () =>
+      ava.messages
+        .filter((message) => message.t === "sfu" && message.op === "layers")
+        .map((message) => (message as { rids: string[] }).rids.join(""))
+        .at(-1);
+    ava.send({ t: "sfu", op: "publish", sdp: "o", tracks: [{ mid: "0", kind: "camera", ranked: true }] });
+    await vi.waitFor(() => expect(layers()).toBe("c"));
+    ben.send({ t: "sfu", op: "subscribe", tracks: [{ userId: avaId, kind: "camera", quality: "low" }] });
+    await ben.next("sfu");
+    ben.send({ t: "sfu", op: "answer", sdp: "client-answer" });
+    await settle();
+    // What the room held in memory is gone, as after hibernating; the sockets keep what was saved on them.
+    await runInDurableObject(env.ROOM.getByName(room), (instance) => {
+      const memory = instance as unknown as { layersSent: Map<string, string>; attachments: WeakMap<object, unknown> };
+      memory.layersSent.clear();
+      memory.attachments = new WeakMap();
+    });
+    const asked = Date.now();
+    ben.send({ t: "sfu", op: "quality", userId: avaId, kind: "camera", mid: "0", quality: "medium" });
+    await vi.waitFor(() => expect(layers()).toBe("bc"));
+    const askedAgain = () =>
+      sfuRequests.filter(
+        (request) =>
+          request.path === "/sessions/session-2/tracks/update" &&
+          (request.body?.tracks as { mid: string; simulcast?: { preferredRid: string } }[])?.some((track) => track.mid === "0" && track.simulcast?.preferredRid === "b"),
+      );
+    // The quality change itself, then the same request again once the layer has had time to come back.
+    await vi.waitFor(() => expect(askedAgain()).toHaveLength(2), { timeout: 15_000, interval: 200 });
     expect(Date.now() - asked).toBeGreaterThan(7000);
   }, 20_000);
 

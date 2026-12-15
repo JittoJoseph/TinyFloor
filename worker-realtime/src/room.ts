@@ -137,6 +137,8 @@ interface Attachment {
     /** `ranked`: the video's layers are named a, b, c from sharpest down (simulcast). */
     tracks: { mid: string; kind: MediaKind; ranked?: true }[];
     subs?: { mid: string; userId: string; kind: MediaKind; quality?: VideoQuality }[];
+    /** The camera layers they were last told someone watches (syncLayers), kept through hibernation. */
+    layers?: string;
   } | null;
   /** What this person says is on in their meeting: mic, camera, screen. */
   flags: MediaFlags | null;
@@ -1271,9 +1273,12 @@ export class Room extends DurableObject<Env> {
     }
     const kinds = taken.map((track) => track.kind);
     me.media!.tracks = me.media!.tracks.filter((track) => !kinds.includes(track.kind)).concat(taken);
-    this.remember(socket, me);
     // A camera published anew sends every layer until it is told otherwise (syncLayers, after this step).
-    if (kinds.includes("camera")) this.layersSent.delete(`${me.userId}:camera`);
+    if (kinds.includes("camera")) {
+      this.layersSent.delete(`${me.userId}:camera`);
+      delete me.media!.layers;
+    }
+    this.remember(socket, me);
 
     sendSfu(socket, { op: "published", sdp: result.sessionDescription?.sdp ?? "" });
     if (me.meeting) this.broadcastToMeeting(me.meeting, { t: "sfu", op: "tracks", userId: me.userId, kinds }, me.userId);
@@ -1636,9 +1641,15 @@ export class Room extends DurableObject<Env> {
       const talking = me.speaking || (spoke !== undefined && now - spoke < RECENT_SPEAKER_MS);
       const rids = [...new Set([...(watched.get(me.userId) ?? []), ...(talking ? speakerLayers : [RANKED.low])])].sort();
       const key = `${me.userId}:camera`;
-      const before = this.layersSent.get(key);
-      if (before === rids.join("")) continue;
+      // In memory, or from the socket after the room hibernated (the camera kept what it was last told).
+      const before = this.layersSent.get(key) ?? me.media.layers;
+      if (before === rids.join("")) {
+        this.layersSent.set(key, before);
+        continue;
+      }
       this.layersSent.set(key, rids.join(""));
+      me.media.layers = rids.join("");
+      this.remember(socket, me);
       sendSfu(socket, { op: "layers", kind: "camera", rids });
       // Before the first word, the camera sends every layer it publishes: nothing comes back on.
       const back = before === undefined ? [] : rids.filter((rid) => !before.includes(rid));
@@ -1651,20 +1662,25 @@ export class Room extends DurableObject<Env> {
    * Until then, a viewer who asked for it gets the next one the SFU has (the
    * 720p layer for a phone asking 360p, the 180p one for the big card), and
    * the SFU stays on that one after the asked-for layer arrives. So once it
-   * has had time to, those viewers ask for it again (one timer a camera,
-   * started again by each layer turned back on).
+   * has had time to, those viewers ask for it again, and once more a little
+   * later in case the layer was slower or the request failed (one timer a
+   * camera, started again by each layer turned back on).
    */
-  private askAgainLater(meeting: string, userId: string, rids: string[]): void {
+  private askAgainLater(meeting: string, userId: string, rids: Iterable<string>, round = 1): void {
     const key = `${userId}:camera`;
     const pending = this.layersUp.get(key);
     if (pending) clearTimeout(pending.timer);
     const back = new Set([...(pending?.rids ?? []), ...rids]);
     this.layersUp.set(key, {
       rids: back,
-      timer: setTimeout(() => {
-        this.layersUp.delete(key);
-        this.askAgain(meeting, userId, back);
-      }, LAYER_BACK_MS),
+      timer: setTimeout(
+        () => {
+          this.layersUp.delete(key);
+          this.askAgain(meeting, userId, back);
+          if (round < LAYER_BACK_ROUNDS) this.askAgainLater(meeting, userId, back, round + 1);
+        },
+        round === 1 ? LAYER_BACK_MS : LAYER_BACK_AGAIN_MS,
+      ),
     });
   }
 
@@ -1876,6 +1892,9 @@ const RECENT_SPEAKER_MS = 60_000;
 const GRID_PEOPLE = 9;
 /** How long after a layer is turned back on its viewers ask for it again (askAgainLater): the SFU forwards it some 8 s later. */
 const LAYER_BACK_MS = 10_000;
+/** ...and how long after that they ask once more, in case it was slower or the first request failed. */
+const LAYER_BACK_AGAIN_MS = 15_000;
+const LAYER_BACK_ROUNDS = 2;
 
 /**
  * Which simulcast layer to forward: the quality asked for, or low when it isn't one.

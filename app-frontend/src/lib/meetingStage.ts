@@ -183,6 +183,14 @@ export function chooseStage({
   // Newcomers join at the end, so the ones already there don't move.
   const side = [...previous.side.filter((id) => chosen.includes(id)), ...chosen.filter((id) => !previous.side.includes(id))];
   const more = candidates.length - side.length;
+  // Someone in the column only for having talked lately, with a camera left out: look again when that runs out.
+  if (!grid && side.some((id) => !camera.has(id)) && candidates.some((id) => camera.has(id) && !side.includes(id))) {
+    for (const id of side) {
+      if (camera.has(id) || speaking.has(id) || now - heard(id) >= TALKED_MS) continue;
+      const left = Math.max(TALKED_MS - (now - heard(id)), 50);
+      recheckIn = recheckIn === null ? left : Math.min(recheckIn, left);
+    }
+  }
 
   const quality = QUALITY[mode];
   const videos: VideoWant[] = [];

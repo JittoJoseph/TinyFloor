@@ -136,7 +136,7 @@ interface Attachment {
     sessionId: string;
     /** `ranked`: the video's layers are named a, b, c from sharpest down (simulcast). */
     tracks: { mid: string; kind: MediaKind; ranked?: true }[];
-    subs?: { mid: string; userId: string; kind: MediaKind }[];
+    subs?: { mid: string; userId: string; kind: MediaKind; quality?: VideoQuality }[];
   } | null;
   /** What this person says is on in their meeting: mic, camera, screen. */
   flags: MediaFlags | null;
@@ -171,6 +171,10 @@ export class Room extends DurableObject<Env> {
   private readonly sfuQueues = new WeakMap<WebSocket, Promise<void>>();
   /** When each meeting was last left (by anyone): one left empty is kept a moment (REJOIN_GRACE_MS). */
   private readonly emptiedAt = new Map<string, number>();
+  /** The camera layers each person was last told someone watches (syncLayers), in memory only. */
+  private readonly layersSent = new Map<string, string>();
+  /** When each person last started or stopped talking, in memory only: who the stages are about to show big. */
+  private readonly spokeAt = new Map<string, number>();
   /** When the room last looked for sockets that went quiet, in memory only. */
   private sweptAt = 0;
   private readonly reporter: Reporter;
@@ -946,6 +950,8 @@ export class Room extends DurableObject<Env> {
     this.remember(socket, me);
     send(socket, { t: "meeting_joined", meeting, members });
     this.broadcastToMeeting(meeting, { t: "meeting_member_joined", ...memberOf(me) }, me.userId);
+    // A camera published while getting ready is told what this meeting watches of it.
+    this.syncLayers(meeting);
     // Connected ahead of joining: the others can take your voice straight away.
     if (me.media?.tracks.length) {
       this.broadcastToMeeting(meeting, { t: "sfu", op: "tracks", userId: me.userId, kinds: me.media.tracks.map((track) => track.kind) }, me.userId);
@@ -982,7 +988,9 @@ export class Room extends DurableObject<Env> {
     me.speakingOps = (me.speakingOps ?? 0) + 1;
     if (me.speakingOps > LIMITS.speakingPerSecond || !me.meeting || typeof on !== "boolean" || me.speaking === on) return;
     me.speaking = on;
+    this.spokeAt.set(me.userId, Date.now());
     this.broadcast({ t: "speaking", id: me.userId, on });
+    this.syncLayers(me.meeting);
   }
 
   /**
@@ -1013,6 +1021,8 @@ export class Room extends DurableObject<Env> {
       this.remember(socket, them);
     }
     this.broadcastToMeeting(meeting, { t: "meeting_member_left", id: me.userId }, me.userId);
+    this.layersSent.delete(`${me.userId}:camera`);
+    this.syncLayers(meeting);
     if (announce) this.announceMeetings(me.room);
   }
 
@@ -1193,6 +1203,8 @@ export class Room extends DurableObject<Env> {
     } catch (error) {
       if (!(error instanceof SfuError)) throw error;
       sendSfu(socket, { op: "error", code: error.code });
+    } finally {
+      if (joined) this.syncLayers(joined);
     }
   }
 
@@ -1237,6 +1249,8 @@ export class Room extends DurableObject<Env> {
     const kinds = taken.map((track) => track.kind);
     me.media!.tracks = me.media!.tracks.filter((track) => !kinds.includes(track.kind)).concat(taken);
     this.remember(socket, me);
+    // A camera published anew sends every layer until it is told otherwise (syncLayers, after this step).
+    if (kinds.includes("camera")) this.layersSent.delete(`${me.userId}:camera`);
 
     sendSfu(socket, { op: "published", sdp: result.sessionDescription?.sdp ?? "" });
     if (me.meeting) this.broadcastToMeeting(me.meeting, { t: "sfu", op: "tracks", userId: me.userId, kinds }, me.userId);
@@ -1262,7 +1276,7 @@ export class Room extends DurableObject<Env> {
       ? (message.tracks as { userId?: unknown; kind?: unknown; quality?: unknown }[]).slice(0, 30)
       : [];
     const me = this.attachmentOf(socket);
-    const found: { userId: string; kind: MediaKind; track: SfuTrack }[] = [];
+    const found: { userId: string; kind: MediaKind; quality?: VideoQuality; track: SfuTrack }[] = [];
     for (const want of wanted) {
       if (typeof want.userId !== "string" || want.userId === me.userId) continue;
       const publisher = this.publisher(meeting, want.userId);
@@ -1272,6 +1286,7 @@ export class Room extends DurableObject<Env> {
       found.push({
         userId: want.userId,
         kind,
+        ...(kind === "mic" ? {} : { quality: qualityOf(want.quality) }),
         track: {
           location: "remote",
           sessionId: publisher.media.sessionId,
@@ -1315,7 +1330,7 @@ export class Room extends DurableObject<Env> {
       return;
     }
     if (!given.length && !sdp) return sendSfu(socket, { op: "error", code: failed[0]?.code ?? "sfu_error" });
-    subscriber.media.subs = [...(subscriber.media.subs ?? []), ...given.map(({ mid, userId, kind }) => ({ mid, userId, kind }))];
+    subscriber.media.subs = [...(subscriber.media.subs ?? []), ...given.map(({ mid, userId, kind, quality }) => ({ mid, userId, kind, ...(quality ? { quality } : {}) }))];
     this.remember(socket, subscriber);
     sendSfu(socket, {
       op: "offer",
@@ -1339,6 +1354,11 @@ export class Room extends DurableObject<Env> {
       (kind === "camera" || kind === "screen") &&
       VIDEO_QUALITIES.includes(message.quality as never);
     if (!valid) return sendSfu(socket, { op: "error", code: "bad_request" });
+    const sub = me.media!.subs?.find((one) => one.mid === message.mid);
+    if (sub) {
+      sub.quality = message.quality as VideoQuality;
+      this.remember(socket, me);
+    }
 
     const result = await this.sfuApi.updateTracks(me.media!.sessionId, [
       {
@@ -1533,12 +1553,14 @@ export class Room extends DurableObject<Env> {
 
   /** The allowance ran out: every meeting stops receiving cameras and screens; voices carry on. */
   private pauseVideo(): void {
+    const meetings = new Set<string>();
     for (const socket of this.present()) {
       const them = this.attachmentOf(socket);
       const video = (them.media?.subs ?? []).filter((sub) => sub.kind !== "mic");
       if (!them.media || !video.length) continue;
       them.media.subs = (them.media.subs ?? []).filter((sub) => sub.kind === "mic");
       this.remember(socket, them);
+      if (them.meeting) meetings.add(them.meeting);
       this.ctx.waitUntil(
         this.sfuApi
           .closeTracks(
@@ -1547,6 +1569,41 @@ export class Room extends DurableObject<Env> {
           )
           .catch(() => undefined),
       );
+    }
+    meetings.forEach((meeting) => this.syncLayers(meeting));
+  }
+
+  /**
+   * Tells each camera in the meeting which of its layers anyone watches, so it
+   * stops encoding and sending the rest (SfuMeeting turns them off). Twenty
+   * people with the meeting in a background tab watch nobody: their cameras
+   * send the 180p layer alone, not 720p, 360p and 180p. The lowest layer is
+   * always kept, so a new viewer is shown something at once and the SFU has a
+   * layer to step down to. Whoever is talking, or talked in the last
+   * RECENT_SPEAKER_MS, keeps every layer: the stages put them in front, and a
+   * layer turned back on is forwarded by the SFU only some 8 s later.
+   */
+  private syncLayers(meeting: string): void {
+    const members = this.meetingMembers(meeting);
+    const watched = new Map<string, Set<string>>();
+    for (const socket of members) {
+      for (const sub of this.attachmentOf(socket).media?.subs ?? []) {
+        if (sub.kind !== "camera") continue;
+        const rids = watched.get(sub.userId) ?? new Set<string>();
+        rids.add(RANKED[sub.quality ?? "low"]);
+        watched.set(sub.userId, rids);
+      }
+    }
+    const now = Date.now();
+    for (const socket of members) {
+      const me = this.attachmentOf(socket);
+      if (!me.media?.tracks.some((track) => track.kind === "camera" && track.ranked)) continue;
+      const talking = me.speaking || now - (this.spokeAt.get(me.userId) ?? -Infinity) < RECENT_SPEAKER_MS;
+      const rids = talking ? Object.values(RANKED).sort() : [...new Set([...(watched.get(me.userId) ?? []), RANKED.low])].sort();
+      const key = `${me.userId}:camera`;
+      if (this.layersSent.get(key) === rids.join("")) continue;
+      this.layersSent.set(key, rids.join(""));
+      sendSfu(socket, { op: "layers", kind: "camera", rids });
     }
   }
 
@@ -1728,6 +1785,8 @@ const LAYER: Record<VideoQuality, string> = { high: "h", medium: "m", low: "l" }
 /** What can be asked of the SFU before joining a meeting: setting up the connection ahead (sfuPublish). */
 const READY_OPS = new Set(["publish", "answer", "drop"]);
 const RANKED: Record<VideoQuality, string> = { high: "a", medium: "b", low: "c" };
+/** How long after talking someone's camera keeps every layer (syncLayers). */
+const RECENT_SPEAKER_MS = 60_000;
 
 /**
  * Which simulcast layer to forward: the quality asked for, or low when it isn't one.
@@ -1742,6 +1801,10 @@ function simulcast(kind: MediaKind, quality: unknown, ranked: boolean): NonNulla
     priorityOrdering: kind === "screen" ? "none" : "asciibetical",
     ridNotAvailable: kind === "screen" ? "none" : "asciibetical",
   };
+}
+
+function qualityOf(quality: unknown): VideoQuality {
+  return VIDEO_QUALITIES.includes(quality as VideoQuality) ? (quality as VideoQuality) : "low";
 }
 
 function stringList(value: unknown, max: number): string[] | null {

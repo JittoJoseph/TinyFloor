@@ -281,6 +281,8 @@ export type SfuServerMessage =
   | { op: "untracks"; userId: string; kinds: MediaKind[] }
   | { op: "gone"; userId: string }
   | ({ op: "media"; userId: string } & MediaFlags)
+  /** The layers of your camera anyone watches (a, b, c): send those, turn the others off. */
+  | { op: "layers"; kind: "camera"; rids: string[] }
   | { op: "error"; code: string };
 
 export type ClientMessage =

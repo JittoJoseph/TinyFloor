@@ -266,6 +266,55 @@ by name, a before z. Named h, m, l, a camera went from 720p straight to
 180p, skipping 360p. The layers are now a, b, c, sharpest first; clients
 still on h, m, l keep working (the room asks each in its own names).
 
+## Layers nobody watches are not sent
+
+Every camera sends three layers (720p, 360p, 180p), and the SFU forwards
+each viewer the one it asked for. In a meeting of twenty-four, most people
+have it in a background tab and watch no video, so most layers went nowhere.
+The room knows what everyone watches, and now tells each camera which of its
+layers anyone does; the others are turned off at the sender
+(`syncLayers` in room.ts, `applyLayers` in SfuMeeting.ts).
+
+- The 180p layer always stays on: a new viewer sees something at once, and
+  the SFU has a layer to step down to.
+- Whoever is talking, or talked in the last minute, keeps all three. A layer
+  turned back on reaches the viewer only about 8 s later: the sender has it
+  running within a second, the SFU waits before forwarding it, and asking
+  again doesn't hurry it. Speakers are who the stages put in front, so their
+  sharp layers are already running when a viewer asks.
+- Layers set while a negotiation is under way can come back on when it
+  completes; they are set again once the connection is stable.
+
+Measured on 15 December, twenty-four test participants from one machine,
+cameras playing conference footage (Xiph's test clips): a camera nobody
+watches sends ~95 kbps instead of ~400, and spends about a tenth of the
+encoding time (122 ms/s against 966). What viewers receive is unchanged, so
+egress is too; the saving is the sender's laptop and upload.
+
+## Voices asked for together
+
+Joining a meeting of twenty-four, the newcomer is told of twenty-three
+voices one by one, and asked for each on its own: twenty-three requests to
+the SFU, each with an offer to answer. Now voices asked for while a request
+is still going go out together in the next one (up to 30). Joining
+twenty-four people, the requests fell from 694 to 307, and the last to
+join heard everyone within 2–10 s.
+
+## A session the SFU stopped answering
+
+With many people joining at once, a request to the SFU that took longer than
+the room waits (8 s) could still have gone through: the SFU's session then
+waited for an answer the browser never got the offer for, and refused every
+request after it (`invalid_session_description`, then `session_error`). The
+client kept asking, and the person stayed unheard until the connection
+dropped about 30 s later. Those two errors now count as a lost connection,
+and a new one is made at once (`BROKEN_SESSION`). In the same twenty-four
+person joins, 4–9 sessions broke before the voices were asked for together;
+none after.
+
+The slow replies came from the local worker running next to twenty-four
+browsers: Cloudflare's API itself answered 24 requests at once in ~200 ms.
+
 ## Screen sharing
 
 Measured by sharing a real browser tab (an editor with code and a document

@@ -52,6 +52,15 @@ const SUBSCRIBE_RETRY_GROWTH = 1.5;
 const SUBSCRIBE_RETRY_MAX_MS = 4000;
 /** Refusals that asking again won't change. */
 const FINAL_ERRORS = new Set(["video_paused", "too_much_video", "no_tracks", "bad_request"]);
+/**
+ * The SFU's word for a session that no longer takes requests: one it answered
+ * after the room had given up waiting (a slow reply while many people join)
+ * waits for an answer nobody sends. Asking again only fails again; a new
+ * connection is made instead (`lost`).
+ */
+const BROKEN_SESSION = new Set(["invalid_session_description", "session_error"]);
+/** The most tracks the room takes in one subscription. */
+const SUBSCRIBE_BATCH = 30;
 /** Disconnected this long without coming back, and the connection counts as lost (Chrome takes far longer to call it failed). */
 const LOST_AFTER_MS = 8_000;
 /**
@@ -93,6 +102,10 @@ export class SfuMeeting {
   private mic?: RTCRtpTransceiver;
   private camera?: RTCRtpTransceiver;
   private screen?: RTCRtpTransceiver;
+  /** The camera layers someone watches, as the room last said (the `layers` message); null until it does. */
+  private cameraLayers: string[] | null = null;
+  /** Tracks asked for whose request hasn't gone yet: more join it (subscribe). */
+  private waiting: { peer: PeerMedia; kind: MediaKind; quality?: VideoQuality }[] | null = null;
   private local: MediaStream | null = null;
   private flags: MediaFlags = { mic: false, camera: false, screen: false };
   private wanted: VideoWant[] = [];
@@ -119,6 +132,10 @@ export class SfuMeeting {
   ) {
     this.pc = new RTCPeerConnection({ iceServers, bundlePolicy: "max-bundle" });
     this.pc.ontrack = ({ track, transceiver }) => this.receive(track, transceiver.mid);
+    // Layers turned off mid-negotiation can come back on when it completes: set again once it has.
+    this.pc.onsignalingstatechange = () => {
+      if (this.pc.signalingState === "stable") this.applyLayers();
+    };
     this.pc.onconnectionstatechange = () => {
       const state = this.pc.connectionState;
       const connected = state === "connected";
@@ -239,6 +256,7 @@ export class SfuMeeting {
         }
         break;
       case "error":
+        if (BROKEN_SESSION.has(message.code)) this.lost();
         if (this.waiter) {
           const waiter = this.waiter;
           this.waiter = null;
@@ -289,7 +307,32 @@ export class SfuMeeting {
       case "gone":
         this.removeMember(message.userId);
         break;
+      case "layers":
+        this.cameraLayers = message.rids;
+        this.applyLayers();
+        break;
     }
+  }
+
+  /**
+   * Only the camera layers someone watches are encoded and sent: in a big
+   * meeting most people see a small card or none, and 720p nobody looks at
+   * was most of a laptop's encoding work and upload.
+   */
+  private applyLayers() {
+    const sender = this.camera?.sender;
+    const rids = this.cameraLayers;
+    if (!sender || !rids) return;
+    const parameters = sender.getParameters();
+    if (!parameters.encodings?.length) return;
+    let changed = false;
+    for (const encoding of parameters.encodings) {
+      const active = !encoding.rid || rids.includes(encoding.rid);
+      if ((encoding.active ?? true) === active) continue;
+      encoding.active = active;
+      changed = true;
+    }
+    if (changed) sender.setParameters(parameters).catch(() => {});
   }
 
   /** Mic or camera switched on or off, or the local stream changed: what fills the slots follows. */
@@ -467,9 +510,22 @@ export class SfuMeeting {
     });
   }
 
+  /**
+   * Asks for tracks, together with any others asked for while the request
+   * before was still going: someone joining a meeting of twenty-four is told
+   * of twenty-three voices one by one, and asked for one at a time they took
+   * twenty-three round trips to the SFU (and as many of its offers to answer)
+   * before everyone could be heard.
+   */
   private subscribe(items: { peer: PeerMedia; kind: MediaKind; quality?: VideoQuality }[], attempt = 0) {
     items.forEach(({ peer, kind }) => peer.pending.add(kind));
+    if (attempt === 0 && this.waiting && this.waiting.length + items.length <= SUBSCRIBE_BATCH) {
+      this.waiting.push(...items);
+      return;
+    }
+    if (attempt === 0) this.waiting = items = [...items];
     this.enqueue(async () => {
+      if (this.waiting === items) this.waiting = null;
       const still = items.filter(({ peer }) => this.peers.has(peer.id));
       const clear = () => items.forEach(({ peer, kind }) => peer.pending.delete(kind));
       if (!still.length) return clear();

@@ -322,6 +322,36 @@ describe("meetings through the SFU", () => {
     }, { timeout: 5000 });
   });
 
+  it("tells a camera which of its layers anyone watches, and keeps them all for someone talking", async () => {
+    const { ava, avaId, ben } = await seated();
+    const layers = () =>
+      ava.messages
+        .filter((message) => message.t === "sfu" && message.op === "layers")
+        .map((message) => (message as { rids: string[] }).rids.join(""))
+        .at(-1);
+    ava.send({ t: "sfu", op: "publish", sdp: "o", tracks: [{ mid: "0", kind: "camera", ranked: true }] });
+    await vi.waitFor(() => expect(layers()).toBe("c"));
+
+    ben.send({ t: "sfu", op: "subscribe", tracks: [{ userId: avaId, kind: "camera", quality: "medium" }] });
+    await vi.waitFor(() => expect(layers()).toBe("bc"));
+    ben.send({ t: "sfu", op: "answer", sdp: "client-answer" });
+    ben.send({ t: "sfu", op: "quality", userId: avaId, kind: "camera", mid: "0", quality: "high" });
+    await vi.waitFor(() => expect(layers()).toBe("ac"));
+    ben.send({ t: "sfu", op: "unsubscribe", mids: ["0"] });
+    await vi.waitFor(() => expect(layers()).toBe("c"));
+
+    ava.send({ t: "speaking", on: true });
+    await vi.waitFor(() => expect(layers()).toBe("abc"));
+    // Stopped talking, they keep every layer a while: the stages are about to put them in front.
+    ava.send({ t: "speaking", on: false });
+    ben.messages.length = 0;
+    ben.send({ t: "sfu", op: "subscribe", tracks: [{ userId: avaId, kind: "camera", quality: "low" }] });
+    await ben.next("sfu");
+    ben.send({ t: "sfu", op: "answer", sdp: "client-answer" });
+    await vi.waitFor(() => expect(answered.length).toBeGreaterThan(1));
+    expect(layers()).toBe("abc");
+  });
+
   it("keeps a shared screen on the layer asked for, whatever the SFU thinks of the bandwidth", async () => {
     const { ava, avaId, ben } = await seated();
     ava.send({ t: "sfu", op: "publish", sdp: "o", tracks: [{ mid: "0", kind: "screen", ranked: true }] });

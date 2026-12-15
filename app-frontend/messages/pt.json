@@ -1553,5 +1553,30 @@
       "maroon": "Ameixa",
       "mauve": "Ameixa estampado"
     }
+  },
+  "whatsNew": {
+    "title": "Novidades",
+    "readMore": "Ler mais",
+    "actions": {
+      "arrange": "Organizar o escritório"
+    },
+    "items": {
+      "arrange": {
+        "title": "Organize seu escritório",
+        "body": "Mova salas, mesas e móveis, e redimensione salas. Quando estiver pronto, publique e o escritório mudará para todos ao mesmo tempo."
+      },
+      "boards": {
+        "title": "Quadros compartilhados",
+        "body": "Desenhe, escreva e adicione notas adesivas em conjunto, com a chamada ao lado do quadro. Há um para o escritório, um em cada reunião e um em qualquer chamada."
+      },
+      "floorChat": {
+        "title": "Chat no escritório",
+        "body": "Envie mensagens para alguém ao seu lado e a conversa abrirá em uma pequena janela sobre o escritório, com respostas, reações, arquivos e mensagens de voz."
+      },
+      "desk": {
+        "title": "Decore sua mesa",
+        "body": "Uma tela, um livro ou uma máquina de escrever no centro, plantas e luminárias nas laterais, e a cadeira em uma nova cor. Todos veem conforme você altera."
+      }
+    }
   }
 }

@@ -1553,5 +1553,30 @@
       "maroon": "Ciruela",
       "mauve": "Patrón ciruela"
     }
+  },
+  "whatsNew": {
+    "title": "Novedades",
+    "readMore": "Leer más",
+    "actions": {
+      "arrange": "Organizar la oficina"
+    },
+    "items": {
+      "arrange": {
+        "title": "Organiza tu oficina",
+        "body": "Mueve salas, escritorios y muebles, y cambia el tamaño de las salas. Cuando todo esté listo, publica el diseño y la oficina cambiará para todos al instante."
+      },
+      "boards": {
+        "title": "Pizarras compartidas",
+        "body": "Dibujen, escriban y añadan notas adhesivas juntos, con la llamada al lado de la pizarra. Hay una para la oficina, una en cada reunión y una en cualquier llamada."
+      },
+      "floorChat": {
+        "title": "Chat en la oficina",
+        "body": "Envía un mensaje a alguien desde su lado y la conversación se abrirá en una pequeña ventana sobre la oficina, con respuestas, reacciones, archivos y mensajes de voz."
+      },
+      "desk": {
+        "title": "Decora tu escritorio",
+        "body": "Una pantalla, un libro o una máquina de escribir en el centro, plantas y lámparas a los lados, y la silla en un nuevo color. Todos verán los cambios a medida que los hagas."
+      }
+    }
   }
 }

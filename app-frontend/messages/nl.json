@@ -1553,5 +1553,30 @@
       "maroon": "Pruim",
       "mauve": "Pruim patroon"
     }
+  },
+  "whatsNew": {
+    "title": "Wat is er nieuw",
+    "readMore": "Lees meer",
+    "actions": {
+      "arrange": "Kantoor indelen"
+    },
+    "items": {
+      "arrange": {
+        "title": "Je kantoor indelen",
+        "body": "Verplaats kamers, bureaus en meubels, en pas de grootte van kamers aan. Als het naar wens is, kun je het publiceren en verandert het kantoor direct voor iedereen."
+      },
+      "boards": {
+        "title": "Gedeelde borden",
+        "body": "Teken, schrijf en voeg samen plakbriefjes toe, met het gesprek naast het bord. Er is er een voor het kantoor, een in elke meeting en een in elk gesprek."
+      },
+      "floorChat": {
+        "title": "Chat op de vloer",
+        "body": "Stuur iemand een bericht vanaf je plek en de conversatie opent in een klein venster over de vloer, met antwoorden, reacties, bestanden en spraakberichten."
+      },
+      "desk": {
+        "title": "Je bureau inrichten",
+        "body": "Een scherm, een boek of een typemachine in het midden, planten en lampen aan de zijkanten, en de stoel in een nieuwe kleur. Iedereen ziet het terwijl je het aanpast."
+      }
+    }
   }
 }

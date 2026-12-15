@@ -1553,5 +1553,30 @@
       "maroon": "Plommon",
       "mauve": "Plommon mönster"
     }
+  },
+  "whatsNew": {
+    "title": "Nyheter",
+    "readMore": "Läs mer",
+    "actions": {
+      "arrange": "Ordna kontoret"
+    },
+    "items": {
+      "arrange": {
+        "title": "Ordna ditt kontor",
+        "body": "Flytta rum, skrivbord och möbler, och ändra storlek på rum. När det ser bra ut, publicera det så ändras kontoret för alla på en gång."
+      },
+      "boards": {
+        "title": "Delade tavlor",
+        "body": "Rita, skriv och lägg till post-its tillsammans, med samtalet bredvid tavlan. Det finns en för kontoret, en i varje möte och en i varje samtal."
+      },
+      "floorChat": {
+        "title": "Chatta på golvet",
+        "body": "Skicka meddelande till någon bredvid dig så öppnas konversationen i ett litet fönster över golvet, med svar, reaktioner, filer och röstmeddelanden."
+      },
+      "desk": {
+        "title": "Inred ditt skrivbord",
+        "body": "En skärm, en bok eller en skrivmaskin i mitten, växter och lampor på sidorna, och stolen i en ny färg. Alla ser det när du ändrar."
+      }
+    }
   }
 }

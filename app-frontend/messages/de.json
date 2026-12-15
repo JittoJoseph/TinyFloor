@@ -1553,5 +1553,30 @@
       "maroon": "Pflaume",
       "mauve": "Pflaume gemustert"
     }
+  },
+  "whatsNew": {
+    "title": "Neuigkeiten",
+    "readMore": "Mehr erfahren",
+    "actions": {
+      "arrange": "Büro anordnen"
+    },
+    "items": {
+      "arrange": {
+        "title": "Büro anordnen",
+        "body": "Verschiebe Räume, Schreibtische und Möbel und ändere die Größe von Räumen. Wenn alles passt, veröffentliche es und das Büro ändert sich für alle gleichzeitig."
+      },
+      "boards": {
+        "title": "Geteilte Boards",
+        "body": "Zeichne, schreibe und füge gemeinsam Haftnotizen hinzu, während der Call neben dem Board läuft. Es gibt eines für das Büro, eines in jedem Meeting und eines in jedem Call."
+      },
+      "floorChat": {
+        "title": "Chat auf der Fläche",
+        "body": "Schreibe jemandem von nebenan und die Unterhaltung öffnet sich in einem kleinen Fenster über der Fläche, mit Antworten, Reaktionen, Dateien und Sprachnachrichten."
+      },
+      "desk": {
+        "title": "Schreibtisch dekorieren",
+        "body": "Ein Bildschirm, ein Buch oder eine Schreibmaschine in der Mitte, Pflanzen und Lampen an den Seiten und der Stuhl in einer neuen Farbe. Jeder sieht die Änderungen sofort."
+      }
+    }
   }
 }

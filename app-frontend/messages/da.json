@@ -1553,5 +1553,30 @@
       "maroon": "Blomme",
       "mauve": "Blommefarvet mønster"
     }
+  },
+  "whatsNew": {
+    "title": "Nyheder",
+    "readMore": "Læs mere",
+    "actions": {
+      "arrange": "Indret kontoret"
+    },
+    "items": {
+      "arrange": {
+        "title": "Indret dit kontor",
+        "body": "Flyt rum, skriveborde og møbler, og ændr størrelsen på rum. Når det ser rigtigt ud, så udgiv det, og kontoret ændrer sig for alle med det samme."
+      },
+      "boards": {
+        "title": "Delte tavler",
+        "body": "Tegn, skriv og tilføj huskesedler sammen, mens I taler ved siden af tavlen. Der er én til kontoret, én i hvert møde og én i ethvert opkald."
+      },
+      "floorChat": {
+        "title": "Chat på kontoret",
+        "body": "Send en besked til en person ved siden af dig, og samtalen åbner i et lille vindue over kontoret med svar, reaktioner, filer og talebeskeder."
+      },
+      "desk": {
+        "title": "Indret dit skrivebord",
+        "body": "En skærm, en bog eller en skrivemaskine i midten, planter og lamper i siderne, og stolen i en ny farve. Alle ser det, mens du ændrer det."
+      }
+    }
   }
 }

@@ -1553,5 +1553,30 @@
       "maroon": "Śliwkowa",
       "mauve": "Śliwkowy wzór"
     }
+  },
+  "whatsNew": {
+    "title": "Co nowego",
+    "readMore": "Czytaj więcej",
+    "actions": {
+      "arrange": "Ułóż biuro"
+    },
+    "items": {
+      "arrange": {
+        "title": "Ułóż swoje biuro",
+        "body": "Przesuwaj pokoje, biurka i meble oraz zmieniaj rozmiar pokoi. Gdy wszystko będzie gotowe, opublikuj zmiany, a biuro zmieni się dla wszystkich jednocześnie."
+      },
+      "boards": {
+        "title": "Wspólne tablice",
+        "body": "Rysuj, pisz i dodawaj karteczki razem z innymi, rozmawiając obok tablicy. Jedna jest dostępna dla biura, jedna w każdym spotkaniu i jedna w każdej rozmowie."
+      },
+      "floorChat": {
+        "title": "Czat na piętrze",
+        "body": "Napisz do kogoś, będąc obok, a rozmowa otworzy się w małym oknie nad piętrem, z obsługą odpowiedzi, reakcji, plików i wiadomości głosowych."
+      },
+      "desk": {
+        "title": "Udekoruj swoje biurko",
+        "body": "Ekran, książka lub maszyna do pisania na środku, rośliny i lampy po bokach oraz krzesło w nowym kolorze. Wszyscy widzą zmiany w czasie rzeczywistym."
+      }
+    }
   }
 }

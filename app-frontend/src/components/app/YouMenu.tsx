@@ -2,7 +2,7 @@
 
 import { useState, type ReactElement, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
-import { Bell, ChevronRight, DoorOpen, Headphones, HelpCircle, LayoutGrid, Monitor, MonitorDown, Moon, Settings2, Sun, UserPlus } from "web-shared/components/ui/icons";
+import { Bell, ChevronRight, DoorOpen, Gift, Headphones, HelpCircle, LayoutGrid, Monitor, MonitorDown, Moon, Settings2, Sun, UserPlus } from "web-shared/components/ui/icons";
 import { useRouter } from "@/lib/i18n/navigation";
 import { useAuth } from "@/contexts/AuthContext";
 import { useShellFrame } from "./AppShell";
@@ -15,6 +15,7 @@ import { cn } from "web-shared/lib/utils";
 import { useWide } from "@/lib/hooks/use-wide";
 import { help } from "@/lib/help";
 import { goTo, openSettings } from "@/lib/links";
+import { whatsNew } from "@/lib/whatsNew";
 import type { SettingsSection } from "@/lib/settingsDialog";
 import { install, useCanInstall } from "@/lib/install";
 import { setTheme, useTheme, type ThemeChoice } from "web-shared/lib/theme";
@@ -70,6 +71,7 @@ export function YouMenu({
   const t = useTranslations("shell");
   const tSettings = useTranslations("settings");
   const tHelp = useTranslations("help");
+  const tNew = useTranslations("whatsNew");
   const tApps = useTranslations("shell.apps");
   const router = useRouter();
   const { user, isGuest } = useAuth();
@@ -227,6 +229,11 @@ export function YouMenu({
       {!wide && !bar && (
         <MenuItem icon={<HelpCircle />} onSelect={() => help.open("you_menu")}>
           {tHelp("title")}
+        </MenuItem>
+      )}
+      {office && !wide && !user.guest && (
+        <MenuItem icon={<Gift />} onSelect={() => whatsNew.open(user.id)}>
+          {tNew("title")}
         </MenuItem>
       )}
       {/* Only when the browser can install it, and it isn't already. */}

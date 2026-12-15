@@ -1553,5 +1553,30 @@
       "maroon": "Luumu",
       "mauve": "Luumukuvio"
     }
+  },
+  "whatsNew": {
+    "title": "Uutta TinyFloorissa",
+    "readMore": "Lue lisää",
+    "actions": {
+      "arrange": "Järjestä toimisto"
+    },
+    "items": {
+      "arrange": {
+        "title": "Järjestä toimistosi",
+        "body": "Siirrä huoneita, työpöytiä ja kalusteita sekä muuta huoneiden kokoa. Kun lopputulos näyttää hyvältä, julkaise se, niin toimisto muuttuu kaikille kerralla."
+      },
+      "boards": {
+        "title": "Jaetut taulut",
+        "body": "Piirrä, kirjoita ja lisää muistilappuja yhdessä puhelun ollessa taulun vieressä. Käytössäsi on toimiston taulu, kokouksen taulu ja taulu jokaisessa puhelussa."
+      },
+      "floorChat": {
+        "title": "Keskustelu toimistossa",
+        "body": "Lähetä viesti vieressäsi olevalle, niin keskustelu avautuu pieneen ikkunaan toimiston päälle. Voit käyttää vastauksia, reaktioita, tiedostoja ja ääniviestejä."
+      },
+      "desk": {
+        "title": "Koristele työpöytäsi",
+        "body": "Lisää näyttö, kirja tai kirjoituskone keskelle, kasveja ja lamppuja sivuille sekä vaihda tuolin väriä. Muutokset näkyvät kaikille heti."
+      }
+    }
   }
 }

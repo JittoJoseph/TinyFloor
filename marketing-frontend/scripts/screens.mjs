@@ -159,6 +159,13 @@ const SHOTS = {
     tone: "coral",
     radius: 0,
   },
+  // Arranging the office, as an admin: the editor, with a room picked and its handles out (CLICK=x,y picks one).
+  "office-editor": {
+    url: `/office/${OFFICE}/edit`,
+    steps: [["wait", 4000], ...(process.env.CLICK ? [["click", ...process.env.CLICK.split(",").map(Number)]] : []), ["move", 1430, 890]],
+    tone: "sun",
+    radius: 0,
+  },
   meetings: { file: "home/meeting-room.webp", tone: "blurple", radius: 0 },
   campus: { file: "home/floor-still.webp", tone: "mint", radius: 0 },
 };

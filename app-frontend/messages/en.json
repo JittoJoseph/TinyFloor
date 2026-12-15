@@ -1553,5 +1553,30 @@
       "maroon": "Plum",
       "mauve": "Plum pattern"
     }
+  },
+  "whatsNew": {
+    "title": "What's new",
+    "readMore": "Read more",
+    "actions": {
+      "arrange": "Arrange the office"
+    },
+    "items": {
+      "arrange": {
+        "title": "Arrange your office",
+        "body": "Move rooms, desks and furniture, and resize rooms. When it looks right, publish it and the office changes for everyone at once."
+      },
+      "boards": {
+        "title": "Shared boards",
+        "body": "Draw, write and add sticky notes together, with the call beside the board. There's one for the office, one in every meeting, and one in any call."
+      },
+      "floorChat": {
+        "title": "Chat on the floor",
+        "body": "Message someone from beside them and the conversation opens in a small window over the floor, with replies, reactions, files and voice messages."
+      },
+      "desk": {
+        "title": "Decorate your desk",
+        "body": "A screen, a book or a typewriter in the middle, plants and lamps on the sides, and the chair in a new colour. Everyone sees it as you change it."
+      }
+    }
   }
 }

@@ -1553,5 +1553,30 @@
       "maroon": "Plomme",
       "mauve": "Plommemønster"
     }
+  },
+  "whatsNew": {
+    "title": "Nyheter",
+    "readMore": "Les mer",
+    "actions": {
+      "arrange": "Organiser kontoret"
+    },
+    "items": {
+      "arrange": {
+        "title": "Organiser kontoret",
+        "body": "Flytt rom, pulter og møbler, og endre størrelse på rom. Når det ser bra ut, publiser det og kontoret endres for alle med en gang."
+      },
+      "boards": {
+        "title": "Delte tavler",
+        "body": "Tegn, skriv og legg til lapper sammen, med samtalen ved siden av tavlen. Det finnes én for kontoret, én i hvert møte og én i enhver samtale."
+      },
+      "floorChat": {
+        "title": "Chat på kontoret",
+        "body": "Send melding til noen ved siden av deg, så åpnes samtalen i et lite vindu over kontoret, med svar, reaksjoner, filer og talemeldinger."
+      },
+      "desk": {
+        "title": "Dekorer pulten din",
+        "body": "En skjerm, en bok eller en skrivemaskin i midten, planter og lamper på sidene, og stolen i en ny farge. Alle ser det etter hvert som du endrer det."
+      }
+    }
   }
 }

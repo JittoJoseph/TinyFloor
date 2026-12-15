@@ -1553,5 +1553,30 @@
       "maroon": "Prugna",
       "mauve": "Prugna a motivi"
     }
+  },
+  "whatsNew": {
+    "title": "Novità",
+    "readMore": "Leggi tutto",
+    "actions": {
+      "arrange": "Organizza l'ufficio"
+    },
+    "items": {
+      "arrange": {
+        "title": "Organizza il tuo ufficio",
+        "body": "Sposta stanze, scrivanie e mobili, e ridimensiona le stanze. Quando il risultato ti soddisfa, pubblica e l'ufficio cambierà per tutti istantaneamente."
+      },
+      "boards": {
+        "title": "Lavagne condivise",
+        "body": "Disegna, scrivi e aggiungi post-it insieme, con la chiamata accanto alla lavagna. Ce n'è una per l'ufficio, una in ogni riunione e una in ogni chiamata."
+      },
+      "floorChat": {
+        "title": "Chat sul piano",
+        "body": "Invia un messaggio a qualcuno standogli accanto e la conversazione si aprirà in una piccola finestra sopra il piano, con risposte, reazioni, file e messaggi vocali."
+      },
+      "desk": {
+        "title": "Decora la tua scrivania",
+        "body": "Uno schermo, un libro o una macchina da scrivere al centro, piante e lampade ai lati, e la sedia di un nuovo colore. Tutti vedono le modifiche mentre le apporti."
+      }
+    }
   }
 }

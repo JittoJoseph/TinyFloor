@@ -25,6 +25,7 @@ import { help, useHelp } from "@/lib/help";
 import { setFloorShown } from "@/lib/floor";
 import { HelpSync } from "./HelpSync";
 import { HelpPanel } from "./HelpPanel";
+import { WhatsNewPanel, WhatsNewRailButton } from "./WhatsNew";
 import { SettingsDialog } from "./SettingsView";
 import { settingsDialog, useSettingsDialog } from "@/lib/settingsDialog";
 
@@ -64,6 +65,7 @@ export function AppShell({
   floor,
   notice,
   help = true,
+  whatsNew = false,
   children,
 }: {
   /** The top of the rail: the office (a switcher) or the lobby. */
@@ -82,6 +84,8 @@ export function AppShell({
   notice?: ReactNode;
   /** The way to the TinyFloor team at the rail's foot; the team's own admin view has none. */
   help?: boolean;
+  /** What's new, curated (lib/whatsNew), above settings: in an office, where there's someone to tell. */
+  whatsNew?: boolean;
   children?: ReactNode;
 }) {
   useDesktopSiteZoom();
@@ -115,6 +119,7 @@ export function AppShell({
                   quiet
                 />
               )}
+              {whatsNew && <WhatsNewRailButton Icon={Icon} />}
               {settings && <SettingsRailButton label={settings.label} icon={settings.icon} />}
             </div>
           </nav>
@@ -141,6 +146,7 @@ export function AppShell({
       </FrameContext.Provider>
       {help && <HelpSync />}
       {help && <HelpPanel />}
+      {whatsNew && <WhatsNewPanel />}
       {settings && <SettingsDialog />}
     </>
   );

@@ -20,6 +20,7 @@ import { InviteProvider } from "./Invite";
 import { Introduce } from "@/components/entry/Introduce";
 import { RoomView } from "@/components/room/RoomView";
 import { AppShell } from "./AppShell";
+import { WhatsNewOnArrival } from "./WhatsNew";
 import { PlanBar } from "./PlanBar";
 import { YouMenu } from "./YouMenu";
 import { OfficeSwitcher } from "./OfficeSwitcher";
@@ -339,6 +340,7 @@ function Office({ officeId, children }: { officeId: string; children: React.Reac
             ]}
             apps={RAIL_APPS.length > 0 && <AddAppsButton />}
             settings={{ label: ts("settings"), icon: RailIcons.settings }}
+            whatsNew
             you={<YouMenu settingsHref={settingsPath} />}
             notice={<PlanBar />}
             floor={
@@ -359,6 +361,7 @@ function Office({ officeId, children }: { officeId: string; children: React.Reac
                   seatWaits={office.role === "admin" ? { people, office: office.name } : null}
                 />
                 <WelcomeNote />
+                <WhatsNewOnArrival />
               </>
             }
           >

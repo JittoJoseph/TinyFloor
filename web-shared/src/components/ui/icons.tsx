@@ -5,6 +5,7 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import {
   AccessibilityIcon,
   NewReleasesIcon,
+  GiftIcon,
   RssIcon,
   AtIcon,
   Attachment01Icon,
@@ -213,6 +214,7 @@ export const ArrowUpRight = icon(ArrowUpRight01Icon, "ArrowUpRight");
 export const AudioLines = icon(AudioWave01Icon, "AudioLines");
 export const Bell = icon(Notification01Icon, "Bell");
 export const NewReleases = icon(NewReleasesIcon, "NewReleases");
+export const Gift = icon(GiftIcon, "Gift");
 export const Rss = icon(RssIcon, "Rss");
 export const Calendar = icon(Calendar03Icon, "Calendar");
 export const BookOpen = icon(BookOpen01Icon, "BookOpen");

@@ -1553,5 +1553,30 @@
       "maroon": "Prune",
       "mauve": "Prune à motifs"
     }
+  },
+  "whatsNew": {
+    "title": "Nouveautés",
+    "readMore": "En savoir plus",
+    "actions": {
+      "arrange": "Agencer le bureau"
+    },
+    "items": {
+      "arrange": {
+        "title": "Agencez votre bureau",
+        "body": "Déplacez les pièces, les bureaux et le mobilier, et redimensionnez les pièces. Une fois satisfait, publiez et le bureau change pour tout le monde instantanément."
+      },
+      "boards": {
+        "title": "Tableaux partagés",
+        "body": "Dessinez, écrivez et ajoutez des notes adhésives ensemble, avec l'appel à côté du tableau. Il y en a un pour le bureau, un dans chaque réunion et un dans chaque appel."
+      },
+      "floorChat": {
+        "title": "Chat sur le plateau",
+        "body": "Envoyez un message à quelqu'un depuis votre position et la conversation s'ouvre dans une petite fenêtre sur le plateau, avec réponses, réactions, fichiers et messages vocaux."
+      },
+      "desk": {
+        "title": "Décorez votre bureau",
+        "body": "Un écran, un livre ou une machine à écrire au centre, des plantes et des lampes sur les côtés, et la chaise dans une nouvelle couleur. Tout le monde voit les changements en temps réel."
+      }
+    }
   }
 }

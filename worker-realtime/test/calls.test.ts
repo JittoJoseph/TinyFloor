@@ -139,7 +139,7 @@ describe("meetings through the SFU", () => {
         location: "remote",
         sessionId: "session-1",
         trackName: "camera",
-        simulcast: { preferredRid: "l", priorityOrdering: "asciibetical", ridNotAvailable: "asciibetical" },
+        simulcast: { preferredRid: "l", priorityOrdering: "none", ridNotAvailable: "asciibetical" },
       },
     ]);
 

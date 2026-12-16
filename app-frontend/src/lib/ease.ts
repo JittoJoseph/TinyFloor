@@ -46,3 +46,19 @@ export const SPRING_STAGE = {
   visualDuration: 0.42,
   bounce: 0,
 } as const;
+
+/**
+ * SPRING_STAGE as a CSS easing, for cards the browser moves itself (Element.animate): the same
+ * spring (no bounce, critically damped: 1 - (1 + wt)e^-wt, with w from its visual duration), sampled.
+ */
+const STAGE_W = (2 * Math.PI) / (SPRING_STAGE.visualDuration * 1.2);
+export const STAGE_GLIDE_MS = Math.round((9 / STAGE_W) * 1000);
+export const STAGE_GLIDE_EASE =
+  typeof CSS !== "undefined" && CSS.supports("transition-timing-function", "linear(0, 1)")
+    ? `linear(${Array.from({ length: 33 }, (_, i) => {
+        const t = (i / 32) * (STAGE_GLIDE_MS / 1000);
+        return Number((1 - (1 + STAGE_W * t) * Math.exp(-STAGE_W * t)).toFixed(4));
+      })
+        .map((v, i, all) => (i === all.length - 1 ? 1 : v))
+        .join(", ")})`
+    : "cubic-bezier(0.2, 0.8, 0.2, 1)";

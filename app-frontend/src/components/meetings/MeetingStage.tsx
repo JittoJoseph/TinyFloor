@@ -2,7 +2,7 @@
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion, usePresence, useReducedMotion } from "motion/react";
 import {
   HeadphoneOff,
   Maximize2,
@@ -24,7 +24,7 @@ import { callManager } from "@/lib/CallManager";
 import { useCall } from "@/lib/useCall";
 import { useAuth } from "@/contexts/AuthContext";
 import { usePrefs } from "@/lib/prefs";
-import { SPRING_STAGE } from "@/lib/ease";
+import { SPRING_STAGE, STAGE_GLIDE_EASE, STAGE_GLIDE_MS } from "@/lib/ease";
 import type { Stage } from "@/lib/meetingStage";
 import { featuredLayout, gridLayout, type Box } from "@/lib/stageLayout";
 import { AvatarStack } from "@/components/character/Avatar";
@@ -127,9 +127,9 @@ function Key({
         {!!badge && (
           <motion.span
             key="badge"
-            initial={{ scale: 0.4, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            exit={{ scale: 0.4, opacity: 0 }}
+            initial={{ transform: "scale(0.4)", opacity: 0 }}
+            animate={{ transform: "scale(1)", opacity: 1 }}
+            exit={{ transform: "scale(0.4)", opacity: 0 }}
             transition={{ duration: 0.18, ease: [0.2, 0.8, 0.2, 1] }}
             className="absolute -end-1 -top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-foreground px-1 text-[10.5px] font-semibold tabular-nums text-background ring-2 ring-card"
           >
@@ -146,6 +146,102 @@ interface Card {
   key: string;
   box: Box;
   node: (compact: boolean) => ReactNode;
+}
+
+const EASE_OUT = "cubic-bezier(0.2, 0.8, 0.2, 1)";
+const EASE_IN = "cubic-bezier(0.4, 0, 1, 1)";
+const placed = (box: Box) => `translate(${box.x}px, ${box.y}px) scale(1, 1)`;
+// A touch smaller, about its middle (the card scales from its top left corner).
+const shrunk = (box: Box) => `translate(${box.x + box.width * 0.03}px, ${box.y + box.height * 0.03}px) scale(0.94, 0.94)`;
+
+/**
+ * A card on the stage, at its box. It moves by transform alone, which the browser animates
+ * itself: the card takes its new size at once and is drawn from where it showed (at the size it
+ * showed) to its new place, so a glide costs no layout or script per frame however many cards
+ * move. A glide cut short starts the next from wherever the card is.
+ */
+function StageCard({ box, delay, reduce, children }: { box: Box; delay: number; reduce: boolean; children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const shown = useRef<Box | null>(null);
+  const move = useRef<Animation | null>(null);
+  const leaving = useRef<Animation[]>([]);
+  const [present, safeToRemove] = usePresence();
+  const { x, y, width, height } = box;
+
+  useLayoutEffect(() => {
+    const element = ref.current;
+    if (!element) return;
+    const next = { x, y, width, height };
+    const before = shown.current;
+    shown.current = next;
+    if (before && before.x === x && before.y === y && before.width === width && before.height === height) return;
+    // Where it shows now, read before it changes (mid-glide, that's the glide's own value).
+    const now = before ? new DOMMatrixReadOnly(getComputedStyle(element).transform) : null;
+    move.current?.cancel();
+    element.style.transform = placed(next);
+    if (reduce) return;
+    if (!before || !now) {
+      element.animate({ opacity: [0, 1] }, { duration: 280, delay, easing: EASE_OUT, fill: "backwards" });
+      move.current = element.animate({ transform: [shrunk(next), placed(next)] }, { duration: 360, delay, easing: EASE_OUT, fill: "backwards" });
+      return;
+    }
+    const from = `translate(${now.e}px, ${now.f}px) scale(${(now.a * before.width) / width}, ${(now.d * before.height) / height})`;
+    move.current = element.animate({ transform: [from, placed(next)] }, { duration: STAGE_GLIDE_MS, easing: STAGE_GLIDE_EASE });
+  }, [x, y, width, height, delay, reduce]);
+
+  // Leaving, it fades where it was; back before it's gone, it comes back from there.
+  useEffect(() => {
+    const element = ref.current;
+    if (!element) return;
+    if (present) {
+      if (!leaving.current.length) return;
+      const opacity = getComputedStyle(element).opacity;
+      for (const one of leaving.current) one.cancel();
+      leaving.current = [];
+      element.animate({ opacity: [opacity, "1"] }, { duration: 200, easing: EASE_OUT });
+      return;
+    }
+    if (reduce || !shown.current) return void safeToRemove?.();
+    const now = getComputedStyle(element);
+    const at = new DOMMatrixReadOnly(now.transform);
+    move.current?.cancel();
+    const options = { duration: 200, easing: EASE_IN, fill: "forwards" } as const;
+    const fade = element.animate({ opacity: [now.opacity, "0"] }, options);
+    leaving.current = [fade, element.animate({ transform: [`translate(${at.e}px, ${at.f}px) scale(${at.a}, ${at.d})`, shrunk(shown.current)] }, options)];
+    fade.onfinish = () => safeToRemove?.();
+    return () => {
+      fade.onfinish = null;
+    };
+  }, [present, reduce, safeToRemove]);
+
+  return (
+    <div ref={ref} className="absolute left-0 top-0 origin-top-left" style={{ width, height }}>
+      {children}
+    </div>
+  );
+}
+
+/**
+ * What sits over the stage (reactions, notes, hints), as wide as the part of the stage you can
+ * see. When a panel opens or closes it takes its new width at once, and what's centred in it
+ * slides from the old middle to the new one (by transform, so nothing is laid out per frame).
+ */
+function OverStage({ width, rtl, reduce, children }: { width: number; rtl: boolean; reduce: boolean; children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const was = useRef(width);
+  useLayoutEffect(() => {
+    const element = ref.current;
+    const before = was.current;
+    was.current = width;
+    if (!element || reduce || !before || !width || before === width) return;
+    const shift = ((before - width) / 2) * (rtl ? -1 : 1);
+    element.animate({ transform: [`translateX(${shift}px)`, "translateX(0px)"] }, { duration: STAGE_GLIDE_MS, easing: STAGE_GLIDE_EASE });
+  }, [width, rtl, reduce]);
+  return (
+    <div ref={ref} className="pointer-events-none absolute inset-y-0 start-0" style={{ width: width || undefined }}>
+      {children}
+    </div>
+  );
 }
 
 /**
@@ -423,39 +519,16 @@ export function MeetingStageView({
       <div className="relative min-h-0 flex-1">
         <div ref={layerRef} className="absolute inset-x-3 bottom-0 top-3 overflow-hidden sm:inset-x-5 sm:top-5">
           <AnimatePresence initial>
-            {cards.map((card, index) => {
-              const at = place(card.box);
-              return (
-                <motion.div
-                  key={card.key}
-                  // Placed from the left in both directions: `place` already mirrors the boxes right to left.
-                  className="absolute left-0 top-0"
-                  initial={{ ...at, opacity: 0, scale: 0.94 }}
-                  animate={{ ...at, opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.94, transition: { duration: reduce ? 0 : 0.2, ease: [0.4, 0, 1, 1] } }}
-                  transition={
-                    reduce
-                      ? { duration: 0 }
-                      : {
-                          ...SPRING_STAGE,
-                          opacity: { duration: 0.28, ease: [0.2, 0.8, 0.2, 1], delay: entered ? 0.06 : index * 0.045 },
-                          scale: { duration: 0.36, ease: [0.2, 0.8, 0.2, 1], delay: entered ? 0.06 : index * 0.045 },
-                        }
-                  }
-                >
-                  {card.node(card.box.width < 300)}
-                </motion.div>
-              );
-            })}
+            {cards.map((card, index) => (
+              // Placed from the left in both directions: `place` already mirrors the boxes right to left.
+              <StageCard key={card.key} box={place(card.box)} delay={entered ? 60 : index * 45} reduce={!!reduce}>
+                {card.node(card.box.width < 300)}
+              </StageCard>
+            ))}
           </AnimatePresence>
 
           {/* Over the stage, sized to it (not under a panel beside it): reactions, notes, hints. */}
-          <motion.div
-            className="pointer-events-none absolute inset-y-0 start-0"
-            initial={false}
-            animate={stageArea}
-            transition={glide}
-          >
+          <OverStage width={stageArea.width} rtl={rtl} reduce={!!reduce}>
             <FloatingReactions meeting={meeting} selfId={selfId} />
             <div className="pointer-events-auto absolute inset-x-0 top-0 z-10 mx-auto flex w-fit max-w-[calc(100%-1.5rem)] flex-col items-center gap-2">
               {/* Your own screen isn't drawn on your stage: said here, with the way to stop. */}
@@ -463,9 +536,9 @@ export function MeetingStageView({
                 {self.sharing && (
                   <motion.p
                     key="sharing"
-                    initial={{ opacity: 0, y: -6 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -6 }}
+                    initial={{ opacity: 0, transform: "translateY(-6px)" }}
+                    animate={{ opacity: 1, transform: "translateY(0px)" }}
+                    exit={{ opacity: 0, transform: "translateY(-6px)" }}
                     transition={{ duration: 0.2, ease: [0.2, 0.8, 0.2, 1] }}
                     className={cn(dock, "squircle flex h-10 items-center gap-2.5 rounded-[14px] ps-3.5 pe-1.5 text-[13px] text-foreground")}
                   >
@@ -484,16 +557,16 @@ export function MeetingStageView({
               {notes}
             </div>
             <div className="pointer-events-auto absolute inset-x-0 bottom-2 z-10 mx-auto flex w-fit max-w-[calc(100%-1.5rem)] flex-col items-center gap-2">{hints}</div>
-          </motion.div>
+          </OverStage>
 
           {/* A panel beside the stage: it slides in from the edge as the cards make room. */}
           <AnimatePresence initial={false}>
             {panelView && roomBeside && (
               <motion.div
                 key="beside"
-                initial={{ x: rtl ? -PANEL : PANEL }}
-                animate={{ x: 0 }}
-                exit={{ x: rtl ? -PANEL : PANEL }}
+                initial={{ transform: `translateX(${rtl ? -PANEL : PANEL}px)` }}
+                animate={{ transform: "translateX(0px)" }}
+                exit={{ transform: `translateX(${rtl ? -PANEL : PANEL}px)` }}
                 transition={glide}
                 className="absolute inset-y-0 end-0 w-[340px]"
               >
@@ -519,9 +592,9 @@ export function MeetingStageView({
           {panelView && !roomBeside && (
             <motion.div
               key="over"
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: 16 }}
+              initial={{ opacity: 0, transform: "translateY(16px)" }}
+              animate={{ opacity: 1, transform: "translateY(0px)" }}
+              exit={{ opacity: 0, transform: "translateY(16px)" }}
               transition={glide}
               className="absolute inset-y-3 end-3 z-30 w-[min(400px,calc(100%-1.5rem))] rounded-[24px] shadow-float sm:inset-y-5 sm:end-5"
             >

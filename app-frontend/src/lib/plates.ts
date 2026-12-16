@@ -26,11 +26,22 @@ const matrix = new Phaser.GameObjects.Components.TransformMatrix();
  */
 class PlateLayer {
   private readonly root: HTMLDivElement;
+  /**
+   * The labels sit in floor coordinates inside this, and it alone follows the camera: a glide moves one
+   * element, not every label on screen, so only a label that itself moved is written (and restyled).
+   */
+  private readonly world: HTMLDivElement;
+  private worldLast = "";
   private readonly items = new Set<Item>();
 
   constructor(private readonly scene: Phaser.Scene) {
     this.root = document.createElement("div");
-    this.root.className = "plates";
+    // Left out of session recordings (ph-no-capture): its plates move every frame anyone walks, and the
+    // recorder serialized each move, costing more than drawing the floor. Replays show the floor's frames.
+    this.root.className = "plates ph-no-capture";
+    this.world = document.createElement("div");
+    this.world.className = "plates-world";
+    this.root.appendChild(this.world);
     scene.game.canvas.parentElement?.appendChild(this.root);
     const camera = scene.cameras.main;
     camera.on(Phaser.Cameras.Scene2D.Events.POST_RENDER, this.sync, this);
@@ -52,7 +63,7 @@ class PlateLayer {
   add(object: Phaser.GameObjects.Container, element: HTMLElement, anchor: Item["anchor"] = "center") {
     const item: Item = { object, element, anchor, last: "" };
     this.items.add(item);
-    this.root.appendChild(element);
+    this.world.appendChild(element);
     return () => {
       this.items.delete(item);
       element.remove();
@@ -61,6 +72,20 @@ class PlateLayer {
 
   private sync() {
     const zoom = cssZoom(this.scene);
+    // The camera's part of toCss, once for the whole layer; each label adds its own floor point times the zoom.
+    const camera = this.scene.cameras.main;
+    const ratio = this.scene.scale.zoom;
+    const kx = camera.zoomX * ratio;
+    const ky = camera.zoomY * ratio;
+    const originX = camera.width * camera.originX;
+    const originY = camera.height * camera.originY;
+    const shiftX = (Math.floor(camera.x + originX + 0.5) - (camera.scrollX + originX) * camera.zoomX) * ratio;
+    const shiftY = (Math.floor(camera.y + originY + 0.5) - (camera.scrollY + originY) * camera.zoomY) * ratio;
+    const world = `translate3d(${shiftX.toFixed(2)}px, ${shiftY.toFixed(2)}px, 0)`;
+    if (world !== this.worldLast) {
+      this.world.style.transform = world;
+      this.worldLast = world;
+    }
     for (const item of this.items) {
       const { object, element, anchor } = item;
       let alpha = 1;
@@ -77,7 +102,8 @@ class PlateLayer {
         continue;
       }
       object.getWorldTransformMatrix(matrix);
-      const { x, y } = toCss(this.scene, matrix.tx, matrix.ty);
+      const x = matrix.tx * kx;
+      const y = matrix.ty * ky;
       const scale = Math.hypot(matrix.a, matrix.b) * zoom;
       const lift = anchor === "bottom" ? "-100%" : anchor === "top" ? "0%" : "-50%";
       const transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(-50%, ${lift}) scale(${scale.toFixed(3)})`;

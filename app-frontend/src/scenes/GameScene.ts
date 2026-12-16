@@ -462,8 +462,19 @@ class GameScene extends Phaser.Scene {
     this.listen("chatFocused", () => this.movementManager.setInputEnabled(false));
     this.listen("chatBlurred", () => this.movementManager.setInputEnabled(!this.deskDecorator?.active()));
 
-    // Under a view the floor isn't seen, so it isn't drawn; it keeps running.
-    this.unsubscribeShown = onFloorShown((shown) => this.sys.setVisible(shown));
+    // Under a view the floor isn't seen, so it isn't drawn; it keeps running. Phaser's own headless step
+    // runs the room without the canvas's clear and draw each frame, which a hidden scene still cost.
+    const loop = this.game.loop as unknown as { callback: (time: number, delta: number) => void };
+    const drawn = loop.callback;
+    const unseen = this.game.headlessStep.bind(this.game);
+    const unsubscribeShown = onFloorShown((shown) => {
+      this.sys.setVisible(shown);
+      loop.callback = shown ? drawn : unseen;
+    });
+    this.unsubscribeShown = () => {
+      unsubscribeShown();
+      loop.callback = drawn;
+    };
     this.unsubscribeRename = onFloorRename((name) => {
       this.wsManager.send({ t: "rename", name });
       this.playerManager.renamePlayer(this.playerId, name);

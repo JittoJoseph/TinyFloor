@@ -21,6 +21,14 @@
   -webkit-user-select: none;
 }
 
+/* Follows the camera for every label in it (lib/plates): a point the labels are placed from, in floor coordinates. */
+.plates-world {
+  position: absolute;
+  left: 0;
+  top: 0;
+  will-change: transform;
+}
+
 .plate {
   position: absolute;
   left: 0;

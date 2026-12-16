@@ -50,7 +50,8 @@ export class Snowfall {
 
   constructor(private scene: Phaser.Scene) {
     this.canvas = document.createElement("canvas");
-    this.canvas.className = "snowfall";
+    // Not recorded (ph-no-capture): a second canvas for the recorder to copy, and only weather.
+    this.canvas.className = "snowfall ph-no-capture";
     this.canvas.setAttribute("aria-hidden", "true");
     // Over everything on the floor, the focus around a desk being decorated too (DeskDecorator): snow falls on all of it.
     Object.assign(this.canvas.style, { position: "absolute", inset: "0", width: "100%", height: "100%", pointerEvents: "none", zIndex: "2" });

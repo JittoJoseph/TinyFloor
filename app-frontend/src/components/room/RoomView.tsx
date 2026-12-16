@@ -15,7 +15,8 @@ import BoardHost from "@/board/BoardHost";
 import { FloorChat } from "@/components/app/chat/FloorChat";
 import { MeetingAudio } from "@/components/meetings/MeetingAudio";
 import { MeetingMini } from "@/components/meetings/MeetingMini";
-import { PopOutKey } from "@/components/radar/PopOutKey";
+import { FloorKeys, PopOutKey } from "@/components/radar/PopOutKey";
+import { ChatKey } from "@/components/app/chat/ChatKey";
 import { PipHost } from "@/components/calls/PipHost";
 import { MeetingRoomPrompt } from "@/components/meetings/MeetingRoomPrompt";
 import { EntryHeader, EntryIconMark, EntryShell } from "@/components/entry/EntryShell";
@@ -204,8 +205,11 @@ export function RoomView({ user, ticketFor, onInvite, inviteChip = false, leaveH
       <div className="pointer-events-none absolute end-3 top-14 z-40 flex justify-end sm:top-3">
         <FloorHint />
       </div>
-      {/* The office in a window on top, from the floor's corner, level with the dock. */}
-      <PopOutKey />
+      {/* The chat window and the office in a window on top, from the floor's corner, level with the dock. */}
+      <FloorKeys>
+        <ChatKey />
+        <PopOutKey />
+      </FloorKeys>
       <Joystick />
       <ProximityOverlay />
       <DeskCard />

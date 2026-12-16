@@ -293,7 +293,11 @@
       "code": "Kod",
       "codeBlock": "Kodblock"
     },
-    "meetingBack": "Tillbaka till mötet"
+    "meetingBack": "Tillbaka till mötet",
+    "switchPerson": "Meddela någon annan",
+    "findPerson": "Hitta någon",
+    "recent": "Senaste",
+    "everyoneElse": "Alla andra"
   },
   "proximity": {
     "talk": "Prata",

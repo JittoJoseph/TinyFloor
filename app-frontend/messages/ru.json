@@ -293,7 +293,11 @@
       "code": "Код",
       "codeBlock": "Блок кода"
     },
-    "meetingBack": "Вернуться к встрече"
+    "meetingBack": "Вернуться к встрече",
+    "switchPerson": "Написать другому",
+    "findPerson": "Найти человека",
+    "recent": "Недавние",
+    "everyoneElse": "Остальные"
   },
   "proximity": {
     "talk": "Поговорить",

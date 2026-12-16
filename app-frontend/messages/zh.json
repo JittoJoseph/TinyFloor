@@ -293,7 +293,11 @@
       "code": "代码",
       "codeBlock": "代码块"
     },
-    "meetingBack": "回到会议"
+    "meetingBack": "回到会议",
+    "switchPerson": "给其他人发消息",
+    "findPerson": "查找成员",
+    "recent": "最近联系",
+    "everyoneElse": "其他成员"
   },
   "proximity": {
     "talk": "说话",

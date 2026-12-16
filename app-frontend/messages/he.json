@@ -293,7 +293,11 @@
       "code": "קוד",
       "codeBlock": "בלוק קוד"
     },
-    "meetingBack": "חזרה לפגישה"
+    "meetingBack": "חזרה לפגישה",
+    "switchPerson": "שליחת הודעה למישהו אחר",
+    "findPerson": "חיפוש אדם",
+    "recent": "לאחרונה",
+    "everyoneElse": "כל השאר"
   },
   "proximity": {
     "talk": "לדבר",

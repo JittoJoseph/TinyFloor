@@ -293,7 +293,11 @@
       "code": "Koodi",
       "codeBlock": "Koodilohko"
     },
-    "meetingBack": "Takaisin kokoukseen"
+    "meetingBack": "Takaisin kokoukseen",
+    "switchPerson": "Viesti jollekin muulle",
+    "findPerson": "Etsi henkilöä",
+    "recent": "Viimeisimmät",
+    "everyoneElse": "Kaikki muut"
   },
   "proximity": {
     "talk": "Puhu",

@@ -293,7 +293,11 @@
       "code": "Code",
       "codeBlock": "Codeblok"
     },
-    "meetingBack": "Terug naar meeting"
+    "meetingBack": "Terug naar meeting",
+    "switchPerson": "Iemand anders berichten",
+    "findPerson": "Zoek iemand",
+    "recent": "Recent",
+    "everyoneElse": "Iedereen anders"
   },
   "proximity": {
     "talk": "Praten",

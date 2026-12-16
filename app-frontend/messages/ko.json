@@ -293,7 +293,11 @@
       "code": "코드",
       "codeBlock": "코드 블록"
     },
-    "meetingBack": "회의로 돌아가기"
+    "meetingBack": "회의로 돌아가기",
+    "switchPerson": "다른 사람에게 메시지",
+    "findPerson": "사람 찾기",
+    "recent": "최근 대화",
+    "everyoneElse": "그 외 멤버"
   },
   "proximity": {
     "talk": "대화",

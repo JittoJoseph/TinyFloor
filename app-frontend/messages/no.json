@@ -293,7 +293,11 @@
       "code": "Kode",
       "codeBlock": "Kodeblokk"
     },
-    "meetingBack": "Tilbake til møtet"
+    "meetingBack": "Tilbake til møtet",
+    "switchPerson": "Send melding til andre",
+    "findPerson": "Finn noen",
+    "recent": "Nylige",
+    "everyoneElse": "Alle andre"
   },
   "proximity": {
     "talk": "Snakk",

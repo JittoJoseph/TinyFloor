@@ -64,7 +64,9 @@ function MeetingsLobby({ office }: { office: string }) {
       <div className="mx-auto flex min-h-full w-full max-w-5xl flex-col px-5 sm:px-10">
         <VideoPausedNote className="mx-auto mt-5 w-fit max-w-full" />
 
-        <main className="flex flex-1 flex-col justify-center py-10">
+        {/* The way in stays where it is, a little above the middle of the screen, whoever's below it:
+            centring the whole page moved it up as the office filled and the list under it grew. */}
+        <main className="flex flex-1 flex-col pb-10 pt-10 lg:pt-[clamp(2.5rem,calc(45vh-10rem),16rem)]">
           <div className={cn(COLUMNS, "items-center")}>
             <JoinPreview />
             <JoinMain meeting={main} office={office} known={known} onNew={() => setStarting(true)} />

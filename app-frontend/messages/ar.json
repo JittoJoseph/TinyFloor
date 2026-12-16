@@ -293,7 +293,11 @@
       "code": "رمز",
       "codeBlock": "كتلة رمز"
     },
-    "meetingBack": "العودة إلى الاجتماع"
+    "meetingBack": "العودة إلى الاجتماع",
+    "switchPerson": "مراسلة شخص آخر",
+    "findPerson": "ابحث عن شخص",
+    "recent": "الأحدث",
+    "everyoneElse": "بقية الفريق"
   },
   "proximity": {
     "talk": "تحدّث",

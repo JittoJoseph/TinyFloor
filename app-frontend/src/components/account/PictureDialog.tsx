@@ -151,7 +151,7 @@ function PictureDialog({ open, onClose }: { open: boolean; onClose: () => void }
                   onClick={() => pick(index)}
                   className={cn(
                     // Each colour as it would be behind your initials: round.
-                    "flex aspect-square w-full max-w-9 cursor-pointer items-center justify-center rounded-full text-white outline-none transition-transform active:scale-95 focus-visible:ring-2 focus-visible:ring-ring/60 [&_svg]:size-4",
+                    "flex aspect-square w-full max-w-9 cursor-pointer items-center justify-center squircle rounded-[11px] text-white outline-none transition-transform active:scale-95 focus-visible:ring-2 focus-visible:ring-ring/60 [&_svg]:size-4",
                   )}
                   style={{ background: tone, boxShadow: on ? "0 0 0 2px var(--ui-card), 0 0 0 4px var(--ui-foreground)" : undefined }}
                 >

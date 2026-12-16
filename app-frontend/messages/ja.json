@@ -293,7 +293,11 @@
       "code": "コード",
       "codeBlock": "コードブロック"
     },
-    "meetingBack": "ミーティングに戻る"
+    "meetingBack": "ミーティングに戻る",
+    "switchPerson": "他のメンバーにメッセージ",
+    "findPerson": "メンバーを検索",
+    "recent": "最近の会話",
+    "everyoneElse": "その他のメンバー"
   },
   "proximity": {
     "talk": "話す",

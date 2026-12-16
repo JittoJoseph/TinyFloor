@@ -34,7 +34,6 @@ import { type Presence } from "web-shared/components/ui/Face";
 import { IconButton, Kbd } from "@/components/ui/IconButton";
 import { Menu, MenuHeader, MenuItem } from "@/components/ui/Menu";
 import { Chip } from "@/components/ui/Empty";
-import { SPRING_LAYOUT } from "@/lib/ease";
 import { cn } from "web-shared/lib/utils";
 import { track } from "web-shared/lib/analytics";
 import { ShellView } from "./AppShell";
@@ -93,7 +92,11 @@ export function ChatView({ channel }: { channel?: string }) {
           }),
     [channel, wide, place.id, place.people, lobby, me, state.ready, state.channels],
   );
-  const open = channel ?? remembered ?? GENERAL_CHANNEL;
+  // A conversation picked in the list opens at once, before the address has caught up: the list and the
+  // conversation move together, however long the route takes. Only for the address it was picked from.
+  const [pick, setPick] = useState<{ id: string; from: string | undefined } | null>(null);
+  const pickedNow = pick && pick.from === channel ? pick.id : null;
+  const open = pickedNow ?? channel ?? remembered ?? GENERAL_CHANNEL;
   const support = open === SUPPORT_CHANNEL;
   const people = place.people;
   const personById = useMemo(() => new Map(people.map((one) => [one.id, one])), [people]);
@@ -167,7 +170,10 @@ export function ChatView({ channel }: { channel?: string }) {
 
   const title = pair ? (other?.displayName ?? summary?.name ?? "") : (summary?.name ?? open);
   useWindowDetail(support ? undefined : pair ? title : `#${title}`);
-  const go = (id: string) => router.push(place.paths.chat(id));
+  const go = (id: string) => {
+    setPick({ id, from: channel });
+    router.push(place.paths.chat(id));
+  };
   const message = (id: string) => go(dmChannelId(me, id));
   const walkTo = useWalkTo();
 
@@ -266,7 +272,7 @@ export function ChatView({ channel }: { channel?: string }) {
 
   return (
     <ShellView
-      showDetail={!!channel}
+      showDetail={!!channel || !!pickedNow}
       column={
         <>
           <header className="flex h-14 shrink-0 items-center gap-2 px-4">
@@ -305,6 +311,7 @@ export function ChatView({ channel }: { channel?: string }) {
                 <Row
                   key={one.id}
                   href={place.paths.chat(one.id)}
+                  onPick={() => setPick({ id: one.id, from: channel })}
                   warm={one.id}
                   active={one.id === open}
                   unread={one.unread}
@@ -329,6 +336,7 @@ export function ChatView({ channel }: { channel?: string }) {
                 <Row
                   key={person.id}
                   href={place.paths.chat(dmChannelId(me, person.id))}
+                  onPick={() => setPick({ id: dmChannelId(me, person.id), from: channel })}
                   warm={lobby ? undefined : dmChannelId(me, person.id)}
                   active={open === dmChannelId(me, person.id)}
                   unread={dm?.unread ?? 0}
@@ -569,6 +577,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 
 function Row({
   href,
+  onPick,
   warm,
   onClick,
   active,
@@ -579,6 +588,8 @@ function Row({
   trailing,
 }: {
   href?: string;
+  /** Picked with a plain click: the conversation opens now, ahead of the address. */
+  onPick?: () => void;
   /** The conversation it opens, fetched as the pointer rests on it so it opens with its messages. */
   warm?: string;
   onClick?: () => void;
@@ -594,8 +605,9 @@ function Row({
   const reduce = useReducedMotion();
   const className = cn(
     "relative flex h-8 w-full cursor-pointer items-center gap-2.5 squircle rounded-[11px] px-2.5 text-start text-[13.5px] transition-colors",
+    // The pill glides in under the picked row, which keeps its hover until it's there.
     active
-      ? "text-foreground [--face-ring:var(--ui-muted)]"
+      ? "text-foreground hover:bg-foreground/[0.05] [--face-ring:var(--ui-muted)]"
       : unread
         ? "font-semibold text-foreground hover:bg-foreground/[0.05]"
         : "text-muted-foreground hover:bg-foreground/[0.05] hover:text-foreground",
@@ -605,7 +617,7 @@ function Row({
       {active && (
         <motion.span
           layoutId="chat-row"
-          transition={reduce ? { duration: 0 } : SPRING_LAYOUT}
+          transition={reduce ? { duration: 0 } : ROW_GLIDE}
           className="absolute inset-0 squircle rounded-[11px] bg-muted"
         />
       )}
@@ -623,7 +635,11 @@ function Row({
     <Link
       href={href}
       aria-current={active ? "page" : undefined}
-      onClick={active ? focusComposer : undefined}
+      onClick={(event) => {
+        if (active) return focusComposer();
+        // A click to open it elsewhere (a new tab or window) leaves this one as it is.
+        if (event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) onPick?.();
+      }}
       onPointerEnter={warm ? () => chat.warm(warm) : undefined}
       onFocus={warm ? () => chat.warm(warm) : undefined}
       className={className}
@@ -636,6 +652,9 @@ function Row({
     </button>
   );
 }
+
+/** The selected row's pill, between rows: quick and without a bounce, however far it goes. */
+const ROW_GLIDE = { type: "spring", visualDuration: 0.2, bounce: 0 } as const;
 
 const addRowClass =
   "flex h-8 w-full cursor-pointer items-center gap-2.5 squircle rounded-[11px] px-2.5 text-[13.5px] text-muted-foreground transition-colors hover:bg-foreground/[0.05] hover:text-foreground";

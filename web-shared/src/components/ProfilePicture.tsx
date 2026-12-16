@@ -46,7 +46,7 @@ export const ProfilePicture = memo(function ProfilePicture({
   presence,
   ring,
   speaking = false,
-  round = true,
+  round = false,
   title,
   className,
 }: {
@@ -58,7 +58,7 @@ export const ProfilePicture = memo(function ProfilePicture({
   /** The colour of a thin ring round it, to sit apart from its neighbours: usually the surface it's on. */
   ring?: string;
   speaking?: boolean;
-  /** A circle, as people are everywhere; false for a squircle. */
+  /** A squircle, as people are everywhere; true for a circle. */
   round?: boolean;
   title?: string;
   className?: string;

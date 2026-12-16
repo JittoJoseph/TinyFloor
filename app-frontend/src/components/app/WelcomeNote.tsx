@@ -108,7 +108,7 @@ export function WelcomeNote() {
             ))}
             {more > 0 && (
               <span
-                className="relative flex size-14 items-center justify-center rounded-full text-[14px] font-medium tabular-nums text-muted-foreground"
+                className="relative flex size-14 items-center justify-center squircle rounded-[17px] text-[14px] font-medium tabular-nums text-muted-foreground"
                 style={{
                   marginInlineStart: -OVERLAP,
                   background: "color-mix(in oklab, var(--ui-foreground) 9%, var(--ui-card))",

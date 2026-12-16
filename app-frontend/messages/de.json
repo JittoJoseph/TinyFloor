@@ -293,7 +293,11 @@
       "code": "Code",
       "codeBlock": "Codeblock"
     },
-    "meetingBack": "Zurück zum Meeting"
+    "meetingBack": "Zurück zum Meeting",
+    "switchPerson": "Jemand anderem schreiben",
+    "findPerson": "Jemanden finden",
+    "recent": "Kürzlich",
+    "everyoneElse": "Alle anderen"
   },
   "proximity": {
     "talk": "Sprechen",

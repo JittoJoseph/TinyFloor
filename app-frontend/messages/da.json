@@ -293,7 +293,11 @@
       "code": "Kode",
       "codeBlock": "Kodeblok"
     },
-    "meetingBack": "Tilbage til mødet"
+    "meetingBack": "Tilbage til mødet",
+    "switchPerson": "Send besked til en anden",
+    "findPerson": "Find person",
+    "recent": "Seneste",
+    "everyoneElse": "Alle andre"
   },
   "proximity": {
     "talk": "Snak",

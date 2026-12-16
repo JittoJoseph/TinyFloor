@@ -1,12 +1,14 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
-import { faceTint } from "web-shared/components/ui/Face";
-import { Mic, MicOff, MonitorUp, MonitorX, PhoneOff, Video, Volume2, VolumeX } from "web-shared/components/ui/icons";
+import { MeetingTile, TILE_SURFACE } from "@/components/meetings/MeetingTile";
+import { MeetingChat } from "@/components/meetings/MeetingChat";
+import { useMeetingChat } from "@/lib/meetingChat";
+import { MessageSquare, Mic, MicOff, MonitorUp, MonitorX, PhoneOff, Video, Volume2, VolumeX } from "web-shared/components/ui/icons";
 import { cn } from "web-shared/lib/utils";
 import { CallStream } from "@/components/CallStream";
-import { Avatar, AvatarOf, AvatarStack } from "@/components/character/Avatar";
+import { Avatar, AvatarStack } from "@/components/character/Avatar";
 import { usePlace } from "@/components/app/place";
 import { clock, useElapsed, useMeetingName, useMyMeeting } from "@/components/meetings/hooks";
 import { MicMutedHint } from "@/components/meetings/MicMutedHint";
@@ -29,6 +31,10 @@ interface Person {
   self?: boolean;
   /** Their character, as the meeting knows it (someone not on this floor has none to look up). */
   character?: string;
+  /** Their photo or colour, as the meeting knows it. */
+  face?: string;
+  /** Their own name, for their initials (yours is shown as "You"). */
+  fullName?: string;
   /** Talking, as the room says (a meeting's): the ring follows it as the stage's does. */
   talking?: boolean;
 }
@@ -65,8 +71,12 @@ export function CallAside() {
   const place = usePlace();
   const nameOf = useMeetingName();
   const { spokeAt } = useMeetings();
-  // A meeting's column has its people's video while the board is open: exactly the cards it shows (the stage's `board`).
-  useEffect(() => (meeting ? callManager.lookAt("board") : undefined), [meeting]);
+  // The meeting's chat, open in the column in place of all but one card.
+  const [chatOpen, setChatOpen] = useState(false);
+  const { unread } = useMeetingChat();
+  // A meeting's column has its people's video while the board is open: exactly the cards it shows (the stage's
+  // `board`), or with the chat open only the one (`boardChat`).
+  useEffect(() => (meeting ? callManager.lookAt(chatOpen ? "boardChat" : "board") : undefined), [meeting, chatOpen]);
   const members = new Map((mine?.members ?? []).map((one) => [one.id, one]));
   let others: Person[] = meeting
     ? meetingPeers.map((peer) => ({
@@ -77,6 +87,7 @@ export function CallAside() {
         mic: peer.mic,
         camera: peer.cameraOn && !!peer.camera,
         character: members.get(peer.id)?.character,
+        face: members.get(peer.id)?.face,
         talking: !!members.get(peer.id)?.speaking,
       }))
     : peers.map((peer) => ({ key: peer.id, name: peer.name, voice: peer.stream, video: peer.stream, mic: peer.mic, camera: peer.camera }));
@@ -110,6 +121,8 @@ export function CallAside() {
     camera: cameraEnabled,
     self: true,
     character: user?.character ?? undefined,
+    face: user?.face,
+    fullName: user?.displayName,
     talking: !!(user && members.get(user.id)?.speaking),
   };
   // What you're in and for how long, at the head of the call's keys: the meeting's name and its clock, or the
@@ -176,7 +189,57 @@ export function CallAside() {
         {hangUp}
       </div>
 
-      {/* Anywhere wider: a column beside the board. */}
+      {/* Anywhere wider, in a meeting: its cards as the stage draws them, its chat, and the call's keys. */}
+      {meeting && mine ? (
+        <MeetingColumn
+          meeting={mine}
+          title={title}
+          time={time}
+          selfId={user?.id}
+          others={others}
+          hidden={hidden}
+          self={self}
+          chatOpen={chatOpen}
+          setChatOpen={setChatOpen}
+          keys={
+            <>
+              {mute}
+              {camera}
+              {canShareScreen && (
+                <IconButton
+                  label={screenStream ? t("stopSharing") : t("shareScreen")}
+                  tone={screenStream ? "solid" : "ghost"}
+                  className={KEY}
+                  aria-pressed={!!screenStream}
+                  onClick={() => callManager.setScreen(!screenStream)}
+                  icon={screenStream ? <MonitorX /> : <MonitorUp />}
+                />
+              )}
+              <IconButton
+                label={unread && !chatOpen ? tMeetings("chatUnread", { count: unread }) : tMeetings("chat")}
+                tone={chatOpen ? "solid" : "ghost"}
+                className={cn(KEY, "relative")}
+                aria-pressed={chatOpen}
+                onClick={() => setChatOpen(!chatOpen)}
+                icon={<MessageSquare />}
+                mark={
+                  unread && !chatOpen ? (
+                    <span className="absolute -end-1 -top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-foreground px-1 text-[10.5px] font-semibold tabular-nums text-background ring-2 ring-card">
+                      {unread > 9 ? "9+" : unread}
+                    </span>
+                  ) : undefined
+                }
+              />
+              {/* Your speakers off: said, with the way back; on, no key for it (as on the stage). */}
+              {!speakerEnabled && (
+                <IconButton label={t("unmuteSpeaker")} tone="off" className={KEY} aria-pressed onClick={() => callManager.setSpeaker(true)} icon={<VolumeX />} />
+              )}
+              <span className="flex-1" />
+              {hangUp}
+            </>
+          }
+        />
+      ) : (
       <aside className="flex w-[clamp(14rem,22vw,19rem)] flex-col gap-2 max-sm:hidden">
         {/* The cards from the top, each the shape of a camera's picture: one or two never stretched to the
             column's height, more sharing it (each no taller than that shape) so the column ends with the board. */}
@@ -193,7 +256,7 @@ export function CallAside() {
               className={cn("flex h-12 shrink-0 items-center gap-2.5 bg-muted px-2.5 text-muted-foreground shadow-[inset_0_0_0_1px_var(--ui-border)]", squircle)}
               style={{ borderRadius: RADIUS - 6 }}
             >
-              <AvatarStack people={hidden.map((one) => ({ id: one.key, character: one.character }))} size={28} max={3} ring="var(--ui-muted)" />
+              <AvatarStack people={hidden.map((one) => ({ id: one.key, name: one.fullName ?? one.name, face: one.face }))} size={28} max={3} ring="var(--ui-muted)" />
               <span className="truncate text-[12.5px] font-medium">{tMeetings("others", { count: hidden.length })}</span>
             </li>
           )}
@@ -240,7 +303,104 @@ export function CallAside() {
           </div>
         </div>
       </aside>
+      )}
     </>
+  );
+}
+
+/**
+ * A meeting beside its board: the cards the stage would show here, drawn as
+ * its tiles are (the person talking, one more, you, then how many others),
+ * or with the chat open only the person talking above the chat, so the
+ * column asks for one video rather than three. The call's keys at its foot.
+ */
+function MeetingColumn({
+  meeting,
+  title,
+  time,
+  selfId,
+  others,
+  hidden,
+  self,
+  chatOpen,
+  setChatOpen,
+  keys,
+}: {
+  meeting: NonNullable<ReturnType<typeof useMyMeeting>>;
+  title: string;
+  time: string | null;
+  selfId?: string;
+  others: Person[];
+  hidden: Person[];
+  self: Person;
+  chatOpen: boolean;
+  setChatOpen: (open: boolean) => void;
+  keys: ReactNode;
+}) {
+  const tMeetings = useTranslations("meetings");
+  const tRoom = useTranslations("room");
+  const { mirrorVideo } = usePrefs();
+  const { meetingPeers } = useCall();
+  const connecting = new Set(meetingPeers.filter((peer) => peer.mic && !peer.audio).map((peer) => peer.id));
+  const alone = !others.length;
+  // With the chat open: only the one talking (or, alone, nobody: the chat says who's here).
+  const cards = chatOpen ? others.slice(0, 1) : [...others, self];
+  const tile = (person: Person) => (
+    <MeetingTile
+      id={person.key}
+      name={person.fullName ?? person.name}
+      label={person.self ? tMeetings("you") : undefined}
+      face={person.face}
+      video={person.camera ? person.video : null}
+      speaking={!!person.talking}
+      micOff={!person.mic}
+      mirror={!!person.self && mirrorVideo}
+      connecting={!person.self && connecting.has(person.key) ? tRoom("connecting") : undefined}
+      caption={person.self && alone && !chatOpen ? tMeetings("aloneShort") : undefined}
+      compact
+      className="size-full"
+    />
+  );
+  return (
+    <aside className="flex w-[clamp(16rem,24vw,21rem)] flex-col gap-2 max-sm:hidden">
+      {/* Each card the shape of a camera's picture; more than fit share the height, none taller than that. */}
+      <ul className={cn("flex min-h-0 flex-col gap-2 overflow-hidden", !chatOpen && "flex-1")}>
+        {cards.map((person) => (
+          <li key={person.key} className="aspect-video min-h-0 w-full shrink">
+            {tile(person)}
+          </li>
+        ))}
+        {!chatOpen && hidden.length > 0 && (
+          <li
+            className={cn("flex h-11 shrink-0 items-center gap-2.5 rounded-[16px] px-2.5 text-foreground/80 ring-1 ring-inset ring-foreground/[0.05]", squircle)}
+            style={{ background: TILE_SURFACE }}
+          >
+            <AvatarStack people={hidden.map((one) => ({ id: one.key, name: one.fullName ?? one.name, face: one.face }))} size={24} max={3} ring={TILE_SURFACE} />
+            <span className="truncate text-[12.5px] font-medium">{tMeetings("others", { count: hidden.length })}</span>
+          </li>
+        )}
+      </ul>
+      {chatOpen && (
+        <MeetingChat meeting={meeting} selfId={selfId} onSay={(text) => callManager.say(text)} onClose={() => setChatOpen(false)} className="min-h-0 flex-1" />
+      )}
+      {/* The call's keys, as the floor's dock has them, under what you're in and for how long. */}
+      <div className="relative shrink-0">
+        <div className="absolute inset-x-0 bottom-full mb-2 flex justify-center">
+          <MicMutedHint />
+        </div>
+        <div
+          className={cn("on-floor border border-border bg-card/95 p-1.5 text-foreground shadow-float backdrop-blur-md [--face-ring:var(--ui-card)]", squircle)}
+          style={{ borderRadius: DOCK_RADIUS }}
+        >
+          <p className="flex h-7 items-center gap-2 px-1.5 text-[12.5px]">
+            <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-ok" />
+            <span className="min-w-0 flex-1 truncate font-medium">{title}</span>
+            {time && <span className="shrink-0 tabular-nums text-muted-foreground">{time}</span>}
+          </p>
+          <div className="mt-1 flex items-center gap-1">{keys}</div>
+        </div>
+      </div>
+    </aside>
   );
 }
 
@@ -250,13 +410,9 @@ function Face({ person, size }: { person: Person; size: number }) {
   return <Who person={person} size={size} speaking={speaking} ring="var(--ui-card)" />;
 }
 
-/** Their avatar: the character the meeting knows for them, else the one on the floor. */
+/** Their picture: the photo or colour the meeting knows for them, else what's known of them here. */
 function Who({ person, size, speaking, ring }: { person: Person; size: number; speaking: boolean; ring?: string }) {
-  return person.character ? (
-    <Avatar id={person.key} character={person.character} size={size} speaking={speaking} ring={ring} />
-  ) : (
-    <AvatarOf id={person.key} size={size} speaking={speaking} ring={ring} />
-  );
+  return <Avatar id={person.key} name={person.fullName ?? person.name} face={person.face} size={size} speaking={speaking} ring={ring} />;
 }
 
 /** One person beside the board: their camera, or their colour with their face, and their name. */
@@ -272,7 +428,7 @@ function PersonCard({ person, large }: { person: Person; large: boolean }) {
         "relative aspect-[4/3] min-h-0 w-full shrink overflow-hidden bg-muted shadow-[inset_0_0_0_1px_var(--ui-border)]",
         squircle,
       )}
-      style={{ borderRadius: RADIUS, background: video ? undefined : faceTint(person.key) }}
+      style={{ borderRadius: RADIUS, background: video ? undefined : TILE_SURFACE }}
     >
       {video ? (
         // Only the picture: their voice already plays where the call keeps it.
@@ -284,10 +440,10 @@ function PersonCard({ person, large }: { person: Person; large: boolean }) {
       )}
       {/* Talking with a camera on: the card itself is ringed, as a meeting's tile is. */}
       {video && speaking && (
-        <span aria-hidden className={cn("pointer-events-none absolute inset-0 shadow-[inset_0_0_0_2px_var(--ui-brand)]", squircle)} style={{ borderRadius: RADIUS }} />
+        <span aria-hidden className={cn("pointer-events-none absolute inset-0 shadow-[inset_0_0_0_2px_var(--ui-foreground)]", squircle)} style={{ borderRadius: RADIUS }} />
       )}
       <span className={cn("squircle absolute bottom-2.5 start-2.5 flex h-6 max-w-[calc(100%-1.25rem)] items-center gap-1 rounded-[9px] px-2 text-[12px] font-medium", chip)}>
-        {!person.mic && <MicOff className={cn("size-3.5 shrink-0", !video && "text-brand")} />}
+        {!person.mic && <MicOff className="size-3.5 shrink-0" />}
         <span className="truncate">{person.name}</span>
       </span>
     </li>

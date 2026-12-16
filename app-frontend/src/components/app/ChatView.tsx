@@ -1,7 +1,7 @@
 "use client";
 
 import { plainMessage } from "shared-protocol/chatFormat";
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import {
   ArrowLeft,
@@ -177,17 +177,15 @@ export function ChatView({ channel }: { channel?: string }) {
   const message = (id: string) => go(dmChannelId(me, id));
   const walkTo = useWalkTo();
 
-  const personCard = (id: string, name: string, trigger: ReactNode) => (
-    <PersonCard
-      id={id}
-      name={personById.get(id)?.displayName ?? name}
-      role={personById.get(id)?.role}
-      presence={presenceOf(id)}
-      isMe={id === me}
-      onMessage={() => message(id)}
-      onWalk={presenceOf(id) && id !== me ? () => walkTo(id) : undefined}
-      trigger={trigger}
-    />
+  // The same function every render, so messages that didn't change don't draw again (Conversation): the
+  // card reads who they are and where, live, as it opens; what it does is always this render's.
+  const cardActions = useRef({ message, walkTo });
+  useLayoutEffect(() => {
+    cardActions.current = { message, walkTo };
+  });
+  const personCard = useCallback(
+    (id: string, name: string, trigger: ReactNode) => <PersonCard id={id} name={name} me={me} actions={cardActions} trigger={trigger} />,
+    [me],
   );
 
   /** Jump to, used: which kind of row (channel, dm, floor, people, a found message). */
@@ -713,27 +711,44 @@ function NewChannel({ onMade, trigger }: { onMade: (id: string) => void; trigger
 function PersonCard({
   id,
   name,
-  role,
-  presence,
-  isMe,
-  onMessage,
-  onWalk,
+  me,
+  actions,
   trigger,
 }: {
   id: string;
   name: string;
-  role?: string;
-  presence: Presence;
-  isMe: boolean;
-  onMessage?: () => void;
-  /** Present when they are on the floor: walk over to them. */
-  onWalk?: () => void;
+  me: string;
+  actions: RefObject<{ message: (id: string) => void; walkTo: (id: string) => void }>;
   trigger: ReactNode;
+}) {
+  return (
+    <Menu align="start" width={264} trigger={trigger as React.ReactElement}>
+      <PersonCardBody id={id} name={name} me={me} actions={actions} />
+    </Menu>
+  );
+}
+
+/** What the card says, drawn only while it's open: who they are now, and whether they're on the floor. */
+function PersonCardBody({
+  id,
+  name: given,
+  me,
+  actions,
+}: {
+  id: string;
+  name: string;
+  me: string;
+  actions: RefObject<{ message: (id: string) => void; walkTo: (id: string) => void }>;
 }) {
   const t = useTranslations("shell");
   const tr = useTranslations("office.roles");
+  const person = usePlace().people.find((one) => one.id === id);
+  const presence: Presence = useFloorStatus().get(id) ?? null;
+  const name = person?.displayName ?? given;
+  const role = person?.role;
+  const isMe = id === me;
   return (
-    <Menu align="start" width={264} trigger={trigger as React.ReactElement}>
+    <>
       <MenuHeader>
         <AvatarOf id={id} size={56} presence={presence} className="[--face-ring:var(--ui-popover)]" />
         <p className="mt-3 truncate text-[15px] font-semibold text-foreground">{name}</p>
@@ -744,17 +759,17 @@ function PersonCard({
         </p>
         <Profile id={id} name={name} />
       </MenuHeader>
-      {!isMe && onMessage && (
-        <MenuItem icon={<MessageSquare />} onSelect={onMessage}>
+      {!isMe && (
+        <MenuItem icon={<MessageSquare />} onSelect={() => actions.current.message(id)}>
           {t("message")}
         </MenuItem>
       )}
-      {!isMe && onWalk && (
-        <MenuItem icon={<Footprints />} onSelect={onWalk}>
+      {!isMe && presence && (
+        <MenuItem icon={<Footprints />} onSelect={() => actions.current.walkTo(id)}>
           {t("walkTo")}
         </MenuItem>
       )}
-    </Menu>
+    </>
   );
 }
 

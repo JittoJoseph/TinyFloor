@@ -136,11 +136,29 @@ export function plateLayer(scene: Phaser.Scene): PlateLayer {
 }
 
 let measurer: CanvasRenderingContext2D | null = null;
+/**
+ * Widths already measured, by font and text: the floor asks for every tag's width several times a
+ * second, and a name's width only changes with the name. Forgotten when a font finishes loading, so
+ * nothing keeps a width measured in the fallback font.
+ */
+const widths = new Map<string, number>();
+let watchingFonts = false;
 
 /** A label's text width in the layer's own units, for laying tags out before they're drawn. */
 export function measure(text: string, font: string): number {
+  const key = `${font}|${text}`;
+  const known = widths.get(key);
+  if (known !== undefined) return known;
   measurer ??= document.createElement("canvas").getContext("2d");
   if (!measurer) return text.length * 6;
+  if (!watchingFonts && document.fonts) {
+    watchingFonts = true;
+    document.fonts.addEventListener("loadingdone", () => widths.clear());
+  }
   measurer.font = font;
-  return measurer.measureText(text).width;
+  const width = measurer.measureText(text).width;
+  // Names come and go over a day; a bounded cache never grows past a busy floor's worth.
+  if (widths.size > 2000) widths.clear();
+  widths.set(key, width);
+  return width;
 }

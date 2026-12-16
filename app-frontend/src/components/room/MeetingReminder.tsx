@@ -28,10 +28,19 @@ export function MeetingReminder({ onShown }: { onShown: (shown: boolean) => void
   const { meeting } = useCall();
   const [dismissed, setDismissed] = useState<string[]>([]);
   const [now, setNow] = useState(() => Date.now());
+  // The clock only runs while there's an online meeting it could remind you of.
+  const watching = status === "on" && !meeting && events.some((event) => event.link && !event.allDay);
   useEffect(() => {
-    const timer = setInterval(() => setNow(Date.now()), 10_000);
-    return () => clearInterval(timer);
-  }, []);
+    if (!watching) return;
+    const tick = () => setNow(Date.now());
+    // Its time again as it starts watching: the clock may have stood still since.
+    const first = setTimeout(tick, 0);
+    const timer = setInterval(tick, 10_000);
+    return () => {
+      clearTimeout(first);
+      clearInterval(timer);
+    };
+  }, [watching]);
 
   const due =
     status === "on" && !meeting
@@ -51,7 +60,7 @@ export function MeetingReminder({ onShown }: { onShown: (shown: boolean) => void
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={reduce ? { opacity: 0 } : { opacity: 0, y: 6, scale: 0.98 }}
           transition={{ duration: 0.2, ease: EASE_OUT }}
-          className="pointer-events-auto flex max-w-[min(30rem,calc(100vw-1.5rem))] items-center gap-3 rounded-2xl border border-border bg-card/95 py-2 pe-2 ps-3 shadow-float backdrop-blur-md"
+          className="pointer-events-auto flex max-w-[min(30rem,calc(100vw-1.5rem))] items-center gap-3 rounded-2xl border border-border bg-card py-2 pe-2 ps-3 shadow-float"
         >
           <Calendar className="size-4 shrink-0 text-muted-foreground" />
           <div className="min-w-0 flex-1">

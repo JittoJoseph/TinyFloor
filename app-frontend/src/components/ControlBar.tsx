@@ -296,7 +296,7 @@ export default function ControlBar({
         animate={keys.width ? { width: (shown ? openWidth : keys.width) + BORDER, borderRadius: shown ? RADIUS_OPEN : RADIUS } : undefined}
         transition={widthMove}
         style={{ borderRadius: RADIUS }}
-        className="relative max-w-full border border-border bg-card/95 text-foreground shadow-float backdrop-blur-md [--face-ring:var(--ui-card)]"
+        className="relative max-w-full border border-border bg-card text-foreground shadow-float [--face-ring:var(--ui-card)]"
       >
         <div className="overflow-hidden rounded-[inherit]">
           {/* The panel's room, sprung to its height; the panel inside at its own width, centred, uncovered as the dock grows. */}

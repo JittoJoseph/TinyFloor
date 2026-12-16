@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { Fragment, memo, useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { useFormatter, useLocale, useNow, useTranslations } from "next-intl";
 import { AlertCircle, ArrowDown, Check, Copy, Download, FileText, ImagePlus, Pencil, Reply, SmilePlus, Trash2 } from "web-shared/components/ui/icons";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
@@ -126,10 +126,12 @@ export function Conversation({
     // eslint-disable-next-line react-hooks/set-state-in-effect
     if (lastMine) setEditing(lastMine.id);
   }, [editLast, lastMine]);
-  const doneEditing = () => {
+  // Opening or closing one message's edit; the same function for every row, so rows stay memoized.
+  const onEditing = useCallback((id: string, on: boolean) => {
+    if (on) return setEditing(id);
     setEditing(null);
     focusComposer();
-  };
+  }, []);
   const box = useRef<HTMLDivElement>(null);
   const atEnd = useRef(true);
   const [behind, setBehind] = useState(false);
@@ -188,15 +190,21 @@ export function Conversation({
   }, [lit]);
 
   // A reply's quote: the message it answers, brought into view and lit; asked for first if it isn't loaded.
-  const openReply = (id: string) => {
+  const askOlder = useRef(onOpenReply);
+  const calm = useRef(reduce);
+  useLayoutEffect(() => {
+    askOlder.current = onOpenReply;
+    calm.current = reduce;
+  });
+  const openReply = useCallback((id: string) => {
     const row = box.current?.querySelector<HTMLElement>(`[data-line="${CSS.escape(id)}"]`);
-    if (!row) return onOpenReply?.(id);
-    row.scrollIntoView({ block: "center", behavior: reduce ? "auto" : "smooth" });
+    if (!row) return askOlder.current?.(id);
+    row.scrollIntoView({ block: "center", behavior: calm.current ? "auto" : "smooth" });
     atEnd.current = false;
     // Lit again even if it was the last one lit.
     setLit(null);
     requestAnimationFrame(() => setLit(id));
-  };
+  }, []);
 
   // Nearing the top asks for the page before it, a screen or two ahead, so scrolling up doesn't stop for it.
   const top = useRef<HTMLDivElement>(null);
@@ -297,7 +305,7 @@ export function Conversation({
                           onOpenReply={openReply}
                           personCard={personCard}
                           editing={editing === line.id}
-                          onEditing={(on) => (on ? setEditing(line.id) : doneEditing())}
+                          onEditing={onEditing}
                           names={names}
                           lit={lit === line.id}
                         />
@@ -380,7 +388,11 @@ function Quote({ reply, onOpen }: { reply: NonNullable<Line["reply"]>; onOpen?: 
 function Arrive({ fresh, children }: { fresh: boolean; children: ReactNode }) {
   if (!fresh) return children;
   return (
-    <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2, ease: EASE_OUT }}>
+    <motion.div
+      initial={{ opacity: 0, transform: "translateY(8px)" }}
+      animate={{ opacity: 1, transform: "translateY(0px)" }}
+      transition={{ duration: 0.2, ease: EASE_OUT }}
+    >
       {children}
     </motion.div>
   );
@@ -452,7 +464,8 @@ function NewLine({ label }: { label: string }) {
   );
 }
 
-function Message({
+/** One message; drawn again only when it, or how it sits among the rest, changed. */
+const Message = memo(function Message({
   line,
   grouped,
   me,
@@ -479,7 +492,7 @@ function Message({
   onOpenReply?: (id: string) => void;
   personCard?: (id: string, name: string, trigger: ReactNode) => ReactNode;
   editing: boolean;
-  onEditing: (on: boolean) => void;
+  onEditing: (id: string, on: boolean) => void;
   names?: Map<string, string>;
   lit?: boolean;
   onResend?: (line: Line) => void;
@@ -497,9 +510,9 @@ function Message({
   }
   const editing = isEditing ? draft : null;
   const setEditing = (value: string | null) => {
-    if (value === null) return onEditing(false);
+    if (value === null) return onEditing(line.id, false);
     setDraft(value);
-    if (!isEditing) onEditing(true);
+    if (!isEditing) onEditing(line.id, true);
   };
   const [confirming, setConfirming] = useState(false);
   const time = format.dateTime(new Date(line.at), { hour: "numeric", minute: "2-digit" });
@@ -719,7 +732,7 @@ function Message({
       </div>
     </div>
   );
-}
+});
 
 /** The biggest a single picture is drawn in a message; its own shape decides the rest. */
 const PICTURE = { width: 360, height: 280 };

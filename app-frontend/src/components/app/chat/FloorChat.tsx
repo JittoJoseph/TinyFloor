@@ -11,7 +11,6 @@ import { cn } from "web-shared/lib/utils";
 import { Avatar } from "@/components/character/Avatar";
 import { IconButton } from "@/components/ui/IconButton";
 import { Chip } from "@/components/ui/Empty";
-import { surface } from "@/components/room/ui";
 import { useAuth } from "@/contexts/AuthContext";
 import { chat } from "@/lib/ChatSocket";
 import { useFloor } from "@/lib/floor";
@@ -33,8 +32,15 @@ const RADIUS = 28;
 const FULL = 560;
 /** Its height while it's only the start of a conversation. */
 const START = 440;
-/** How it grows once something's been said. */
-const MORPH = { type: "spring", stiffness: 420, damping: 38, mass: 0.9 } as const;
+/** How it grows once something's been said: a short ease, no spring tail. */
+const MORPH = { duration: 0.24, ease: [0.2, 0, 0, 1] } as const;
+/**
+ * How it comes and goes: a short rise from its corner. Only opacity and a whole transform, so the
+ * browser runs it off the main thread, smooth even while the floor draws and the conversation mounts.
+ */
+const SHOWN = { opacity: 1, transform: "translateY(0px) scale(1)" };
+const ENTER = { opacity: 0, transform: "translateY(8px) scale(0.98)" };
+const LEAVE = { opacity: 0, transform: "translateY(4px) scale(0.99)" };
 
 /**
  * A conversation with someone, in a small window in the floor's corner, opened
@@ -76,13 +82,14 @@ export function FloorChat() {
       {id && wide && (
         <motion.section
           key="floor-chat"
-          initial={reduce ? { opacity: 0 } : { opacity: 0, y: 16, scale: 0.96 }}
-          animate={{ opacity: 1, y: 0, scale: 1, transition: { type: "spring", stiffness: 460, damping: 36, mass: 0.8 } }}
-          exit={reduce ? { opacity: 0, transition: { duration: 0.1 } } : { opacity: 0, y: 10, scale: 0.97, transition: { duration: 0.16, ease: [0.4, 0, 1, 1] } }}
+          initial={reduce ? { opacity: 0 } : ENTER}
+          animate={{ ...(reduce ? { opacity: 1 } : SHOWN), transition: { duration: reduce ? 0.12 : 0.2, ease: [0.2, 0, 0, 1] } }}
+          exit={{ ...(reduce ? { opacity: 0 } : LEAVE), transition: { duration: reduce ? 0.1 : 0.12, ease: [0.4, 0, 1, 1] } }}
           style={{ borderRadius: RADIUS, transformOrigin: "bottom right" }}
+          // Solid, so nothing behind it needs blurring as the floor moves; contained, so its growing
+          // lays out only itself.
           className={cn(
-            surface,
-            "squircle pointer-events-auto absolute bottom-2 end-2 start-2 z-[45] overflow-hidden bg-card",
+            "squircle pointer-events-auto absolute bottom-2 end-2 start-2 z-[45] overflow-hidden border border-border bg-card shadow-float [contain:layout_paint] [--face-ring:var(--ui-card)]",
             "sm:bottom-4 sm:end-4 sm:start-auto sm:w-[25rem]",
           )}
         >

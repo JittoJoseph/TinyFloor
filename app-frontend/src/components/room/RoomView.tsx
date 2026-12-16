@@ -189,7 +189,7 @@ export function RoomView({ user, ticketFor, onInvite, inviteChip = false, leaveH
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             role="status"
-            className="pointer-events-none absolute left-1/2 top-3 z-20 flex h-8 -translate-x-1/2 items-center gap-2 rounded-full border border-border bg-card/90 px-3 text-[12.5px] font-medium text-foreground shadow-float backdrop-blur-md"
+            className="pointer-events-none absolute left-1/2 top-3 z-20 flex h-8 -translate-x-1/2 items-center gap-2 rounded-full border border-border bg-card px-3 text-[12.5px] font-medium text-foreground shadow-float"
           >
             <span aria-hidden className="size-2 animate-pulse rounded-full bg-warn" />
             {t("reconnecting")}

@@ -32,6 +32,10 @@ const LEFT_BEHIND = 6;
 export class WalkSpot {
   private mark: Phaser.GameObjects.Graphics | null = null;
   private tile: { x: number; y: number } | null = null;
+  // Where the canvas is on the page, read again only after it or the window changed size, not every frame.
+  private box: DOMRect | null = null;
+  private watch: ResizeObserver | null = null;
+  private resized = () => (this.box = null);
   /** Asked to show: when no tile could be found (the view too small, you somewhere tight), it keeps looking now and then. */
   private wanted = false;
   private triedAt = 0;
@@ -102,7 +106,7 @@ export class WalkSpot {
     }
     const at = tileToPixel(this.tile.x, this.tile.y);
     const css = toCss(this.scene, at.x, at.y);
-    const rect = this.scene.game.canvas.getBoundingClientRect();
+    const rect = this.canvasBox();
     const me = this.you();
     return { x: rect.left + css.x, y: rect.top + css.y, size: TILE_SIZE * cssZoom(this.scene), youLeft: !!me && me.x < at.x };
   }
@@ -118,8 +122,21 @@ export class WalkSpot {
     return at.x < view.x || at.x > view.right || at.y < view.y || at.y > view.bottom;
   }
 
+  private canvasBox(): DOMRect {
+    const canvas = this.scene.game.canvas;
+    if (!this.watch && typeof ResizeObserver !== "undefined") {
+      this.watch = new ResizeObserver(this.resized);
+      this.watch.observe(canvas);
+      window.addEventListener("resize", this.resized);
+    }
+    return (this.box ??= canvas.getBoundingClientRect());
+  }
+
   destroy() {
     this.mark?.destroy();
     this.mark = null;
+    this.watch?.disconnect();
+    this.watch = null;
+    window.removeEventListener("resize", this.resized);
   }
 }

@@ -40,6 +40,13 @@ export class Snowfall {
   private ratio = 1;
   /** Where the camera was last frame, and at what zoom: a pan since then carries the flakes; a zoom doesn't. */
   private last: { x: number; y: number; zoom: number } | null = null;
+  /**
+   * Whether the floor changed size since it was measured. Measured only then: reading its size every
+   * frame, after the nameplates and overlays have moved, made the browser lay the page out every frame.
+   */
+  private stale = true;
+  private watch: ResizeObserver | null = null;
+  private shown: boolean | null = null;
 
   constructor(private scene: Phaser.Scene) {
     this.canvas = document.createElement("canvas");
@@ -50,13 +57,23 @@ export class Snowfall {
     const game = scene.game.canvas;
     game.insertAdjacentElement("afterend", this.canvas);
     this.context = this.canvas.getContext("2d");
+    if (this.canvas.parentElement) {
+      this.watch = new ResizeObserver(() => (this.stale = true));
+      this.watch.observe(this.canvas.parentElement);
+    }
+    window.addEventListener("resize", this.resized);
     this.fit();
   }
 
+  /** A new screen density (a window moved to another display) is a new size too. */
+  private resized = () => (this.stale = true);
+
   /** The canvas as big as the floor, sharp at the screen's density, with flakes enough for its size. */
   private fit() {
+    if (!this.stale) return;
     const parent = this.canvas.parentElement;
     if (!parent) return;
+    this.stale = false;
     const width = parent.clientWidth;
     const height = parent.clientHeight;
     const ratio = Math.min(window.devicePixelRatio || 1, 2);
@@ -92,7 +109,12 @@ export class Snowfall {
     if (!context) return;
     // Under a view the floor isn't shown, so neither is its snow.
     const shown = this.scene.sys.settings.visible;
-    this.canvas.style.display = shown ? "" : "none";
+    if (shown !== this.shown) {
+      this.shown = shown;
+      this.canvas.style.display = shown ? "" : "none";
+      // Shown again: the floor may have changed size while it was hidden.
+      if (shown) this.stale = true;
+    }
     if (!shown) return;
     this.fit();
     const { width, height } = this;
@@ -125,6 +147,8 @@ export class Snowfall {
   }
 
   destroy() {
+    this.watch?.disconnect();
+    window.removeEventListener("resize", this.resized);
     this.canvas.remove();
     this.flakes = [];
     this.context = null;

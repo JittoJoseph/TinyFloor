@@ -390,7 +390,7 @@ function CallChip({ tile, muted, micOff, connecting }: { tile: Tile; muted: bool
     if (audio.current && audio.current.srcObject !== tile.stream) audio.current.srcObject = tile.stream;
   }, [tile.stream]);
   return (
-    <li className="flex h-11 items-center gap-2 rounded-full border border-border bg-card/92 py-1 pe-3.5 ps-1 shadow-float backdrop-blur-md [--face-ring:var(--ui-card)]">
+    <li className="flex h-11 items-center gap-2 rounded-full border border-border bg-card py-1 pe-3.5 ps-1 shadow-float [--face-ring:var(--ui-card)]">
       {!tile.self && <audio ref={audio} autoPlay muted={muted} />}
       <AvatarOf id={tile.id ?? tile.key} size={34} speaking={speaking} className={tile.connected ? undefined : "opacity-50"} />
       <span className="max-w-[9rem] truncate text-[13px] font-semibold text-foreground">{tile.name}</span>

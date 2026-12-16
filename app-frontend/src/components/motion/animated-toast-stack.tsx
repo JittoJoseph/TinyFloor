@@ -348,12 +348,12 @@ const ToastItem = memo(function ToastItem({
       initial={
         reduce
           ? { opacity: 0 }
-          : { opacity: 0, y: 22, scale: 0.96, filter: "blur(10px)" }
+          : { opacity: 0, y: 22, scale: 0.96 }
       }
       animate={
         reduce
           ? { opacity: 1 }
-          : { opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }
+          : { opacity: 1, y: 0, scale: 1 }
       }
       exit={
         reduce
@@ -362,7 +362,6 @@ const ToastItem = memo(function ToastItem({
               opacity: 0,
               x: 32,
               scale: 0.96,
-              filter: "blur(8px)",
               transition: { duration: 0.18, ease: EASE_OUT },
             }
       }
@@ -381,7 +380,7 @@ const ToastItem = memo(function ToastItem({
     >
       <div
         className={cn(
-          "relative overflow-hidden rounded-2xl border border-border bg-card/95 p-3 shadow-2xl backdrop-blur-xl",
+          "relative overflow-hidden rounded-2xl border border-border bg-card p-3 shadow-2xl",
           classNames?.surface,
         )}
       >
@@ -404,17 +403,17 @@ const ToastItem = memo(function ToastItem({
                   initial={
                     reduce
                       ? { opacity: 0 }
-                      : { opacity: 0, y: 8, scale: 0.8, filter: "blur(6px)" }
+                      : { opacity: 0, y: 8, scale: 0.8 }
                   }
                   animate={
                     reduce
                       ? { opacity: 1 }
-                      : { opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }
+                      : { opacity: 1, y: 0, scale: 1 }
                   }
                   exit={
                     reduce
                       ? { opacity: 0 }
-                      : { opacity: 0, y: -8, scale: 0.9, filter: "blur(6px)" }
+                      : { opacity: 0, y: -8, scale: 0.9 }
                   }
                   transition={CONTENT_TRANSITION}
                   className="inline-flex"
@@ -435,17 +434,17 @@ const ToastItem = memo(function ToastItem({
                   initial={
                     reduce
                       ? { opacity: 0 }
-                      : { opacity: 0, y: 8, filter: "blur(6px)" }
+                      : { opacity: 0, y: 8 }
                   }
                   animate={
                     reduce
                       ? { opacity: 1 }
-                      : { opacity: 1, y: 0, filter: "blur(0px)" }
+                      : { opacity: 1, y: 0 }
                   }
                   exit={
                     reduce
                       ? { opacity: 0 }
-                      : { opacity: 0, y: -8, filter: "blur(6px)" }
+                      : { opacity: 0, y: -8 }
                   }
                   transition={CONTENT_TRANSITION}
                 >

@@ -904,3 +904,25 @@ button.cal-event:hover {
     animation: none;
   }
 }
+
+/* The loader's dots (components/motion/loader): a lift and a brighten, each dot a beat after the last. */
+@keyframes loader-dot {
+  0%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.5;
+  }
+  50% {
+    transform: translateY(var(--lift));
+    opacity: 1;
+  }
+}
+@keyframes loader-dot-calm {
+  0%,
+  100% {
+    opacity: 0.4;
+  }
+  50% {
+    opacity: 1;
+  }
+}

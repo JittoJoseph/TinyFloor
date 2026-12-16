@@ -292,11 +292,17 @@ function WalkSpotTarget() {
     const spot = getFloorSpot();
     spot?.show(true);
     let frame = 0;
+    // What was last written: a frame where nothing moved writes nothing, so the page isn't restyled for it.
+    let was = "";
     const place = () => {
       frame = requestAnimationFrame(place);
       const at = getFloorSpot()?.where();
       const element = box.current;
       if (!element) return;
+      const size = at ? Math.round(at.size) : 0;
+      const now = at ? `${at.youLeft} ${size} ${Math.round(at.x - at.size / 2)} ${Math.round(at.y - at.size / 2)}` : "none";
+      if (now === was) return;
+      was = now;
       if (!at) {
         element.style.display = "none";
         return;
@@ -304,7 +310,7 @@ function WalkSpotTarget() {
       element.style.display = "";
       // The pointer's words go on the side away from you, not over you.
       element.dataset.settleLabel = at.youLeft ? "right" : "left";
-      element.style.width = element.style.height = `${Math.round(at.size)}px`;
+      element.style.width = element.style.height = `${size}px`;
       element.style.transform = `translate3d(${Math.round(at.x - at.size / 2)}px, ${Math.round(at.y - at.size / 2)}px, 0)`;
     };
     place();

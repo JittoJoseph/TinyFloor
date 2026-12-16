@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { ImagePlus } from "web-shared/components/ui/icons";
-import { dmMembers } from "shared-protocol/chat";
+import { dmMembers, type ChatMessage } from "shared-protocol/chat";
 import { chat } from "@/lib/ChatSocket";
 import { useChat, useTyping } from "@/lib/useChat";
 import { useAuth } from "@/contexts/AuthContext";
@@ -14,6 +14,9 @@ import { usePlace } from "../place";
 import { Conversation, type Line } from "./Conversation";
 import { Held } from "./Held";
 import { addToComposer, Composer, focusComposer } from "./Composer";
+
+/** Each message's row, kept with the message itself (the store replaces a message when it changes). */
+const rows = new WeakMap<ChatMessage, Line>();
 
 /**
  * One conversation, read and written: its messages and the box under them,
@@ -78,29 +81,39 @@ export function ConversationPane({
     addToComposer(files);
   };
 
-  const lines: Line[] = (history ?? []).map((message) => ({
-    id: String(message.seq),
-    key: message.nonce,
-    author: message.author,
-    authorName: personById.get(message.author)?.displayName ?? message.authorName,
-    body: message.body,
-    at: message.at,
-    files: message.files,
-    mentions: message.mentions,
-    reactions: message.reactions,
-    edited: message.edited,
-    meeting: message.meeting,
-    talk: message.talk,
-    reply: message.reply && {
-      id: String(message.reply.seq),
-      author: message.reply.author,
-      authorName: (message.reply.author && personById.get(message.reply.author)?.displayName) || message.reply.authorName,
-      body: message.reply.body,
-      files: message.reply.files,
-      gone: message.reply.gone,
-      held: message.reply.held,
-    },
-  }));
+  // Each message's row is kept while the message and the names in it are the same, so a new message, a
+  // reaction or someone typing draws only the rows that changed (Conversation's rows are memoized).
+  const lines: Line[] = (history ?? []).map((message) => {
+    const authorName = personById.get(message.author)?.displayName ?? message.authorName;
+    const replyName = message.reply && ((message.reply.author && personById.get(message.reply.author)?.displayName) || message.reply.authorName);
+    const kept = rows.get(message);
+    if (kept && kept.authorName === authorName && kept.reply?.authorName === replyName) return kept;
+    const line: Line = {
+      id: String(message.seq),
+      key: message.nonce,
+      author: message.author,
+      authorName,
+      body: message.body,
+      at: message.at,
+      files: message.files,
+      mentions: message.mentions,
+      reactions: message.reactions,
+      edited: message.edited,
+      meeting: message.meeting,
+      talk: message.talk,
+      reply: message.reply && {
+        id: String(message.reply.seq),
+        author: message.reply.author,
+        authorName: replyName,
+        body: message.reply.body,
+        files: message.reply.files,
+        gone: message.reply.gone,
+        held: message.reply.held,
+      },
+    };
+    rows.set(message, line);
+    return line;
+  });
 
   // What you said that's still on its way, after the rest, in the place it will take.
   const myName = personById.get(me)?.displayName ?? user?.displayName ?? "";
@@ -152,6 +165,31 @@ export function ConversationPane({
   const empty = !!history && history.length === 0 && !(state.more[open] ?? false);
   const named = pair ? title : `#${title}`;
 
+  // What a message's buttons do: the same functions every render, so the rows can skip drawing again;
+  // each reads this render's conversation and people when it's used.
+  const now = useRef({ open, mentionable, me, onTarget });
+  useLayoutEffect(() => {
+    now.current = { open, mentionable, me, onTarget };
+  });
+  const acts = useMemo(
+    () => ({
+      react: (line: Line, emoji: string, on: boolean) => chat.react(Number(line.id), emoji, on, now.current.open),
+      edit: (line: Line, body: string) => {
+        const { open, mentionable, me } = now.current;
+        chat.edit(Number(line.id), body, open, mentionsIn(body, mentionable, me));
+      },
+      remove: (line: Line) => chat.remove(Number(line.id), now.current.open),
+      reply: (line: Line) => {
+        setReplyingTo({ channel: now.current.open, line });
+        focusComposer();
+      },
+      openReply: (id: string) => now.current.onTarget?.(Number(id)),
+      resend: (line: Line) => line.key && chat.resend(now.current.open, line.key),
+      discard: (line: Line) => line.key && chat.discard(now.current.open, line.key),
+    }),
+    [],
+  );
+
   return (
     /* The whole conversation takes a dropped file, the way any chat does. */
     <div
@@ -189,20 +227,17 @@ export function ConversationPane({
             onOlder={() => chat.older(open)}
             firstUnread={firstUnread.channel === open ? firstUnread.id : null}
             editLast={editLast}
-            onReact={(line, emoji, on) => chat.react(Number(line.id), emoji, on, open)}
-            onEdit={(line, body) => chat.edit(Number(line.id), body, open, mentionsIn(body, mentionable, me))}
+            onReact={acts.react}
+            onEdit={acts.edit}
             names={names}
             target={target}
             // A lobby direct message is never stored, so there's nothing to wait for.
             loading={!history && !(lobby && pair)}
-            onDelete={(line) => chat.remove(Number(line.id), open)}
-            onReply={(line) => {
-              setReplyingTo({ channel: open, line });
-              focusComposer();
-            }}
-            onOpenReply={onTarget ? (id) => onTarget(Number(id)) : undefined}
-            onResend={(line) => line.key && chat.resend(open, line.key)}
-            onDiscard={(line) => line.key && chat.discard(open, line.key)}
+            onDelete={acts.remove}
+            onReply={acts.reply}
+            onOpenReply={onTarget ? acts.openReply : undefined}
+            onResend={acts.resend}
+            onDiscard={acts.discard}
             personCard={personCard}
             intro={intro(empty)}
             compact={compact}

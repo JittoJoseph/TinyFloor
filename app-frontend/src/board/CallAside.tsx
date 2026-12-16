@@ -166,7 +166,7 @@ export function CallAside() {
     <>
       {/* A phone: one strip under the board, as the floor's dock: who, how long, and the keys that matter. */}
       <div
-        className={cn("on-floor flex w-full items-center gap-2 border border-border bg-card/95 p-1.5 text-foreground shadow-float backdrop-blur-md sm:hidden", squircle)}
+        className={cn("on-floor flex w-full items-center gap-2 border border-border bg-card p-1.5 text-foreground shadow-float sm:hidden", squircle)}
         style={{ borderRadius: DOCK_RADIUS }}
       >
         {/* Who's in it: a few faces, ringed while they talk, and how many in all once that's more than the two of you. */}
@@ -267,7 +267,7 @@ export function CallAside() {
             <MicMutedHint />
           </div>
           <div
-            className={cn("on-floor border border-border bg-card/95 p-1.5 text-foreground shadow-float backdrop-blur-md [--face-ring:var(--ui-card)]", squircle)}
+            className={cn("on-floor border border-border bg-card p-1.5 text-foreground shadow-float [--face-ring:var(--ui-card)]", squircle)}
             style={{ borderRadius: DOCK_RADIUS }}
           >
             <p className="flex h-7 items-center gap-2 px-1.5 text-[12.5px]">
@@ -389,7 +389,7 @@ function MeetingColumn({
           <MicMutedHint />
         </div>
         <div
-          className={cn("on-floor border border-border bg-card/95 p-1.5 text-foreground shadow-float backdrop-blur-md [--face-ring:var(--ui-card)]", squircle)}
+          className={cn("on-floor border border-border bg-card p-1.5 text-foreground shadow-float [--face-ring:var(--ui-card)]", squircle)}
           style={{ borderRadius: DOCK_RADIUS }}
         >
           <p className="flex h-7 items-center gap-2 px-1.5 text-[12.5px]">

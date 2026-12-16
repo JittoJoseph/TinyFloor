@@ -11,7 +11,7 @@ import React from "react";
 
 /** A panel resting on top of the room. */
 export const surface =
-  "bg-card/92 backdrop-blur-md border border-border shadow-float [--face-ring:var(--ui-card)]";
+  "bg-card border border-border shadow-float [--face-ring:var(--ui-card)]";
 
 /** Anything with words in it: never shouted, never smaller than 12px. */
 export const label = "text-[13px] font-medium";

@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { PictureInPicture } from "web-shared/components/ui/icons";
 import { IconButton } from "@/components/ui/IconButton";
 import { useDecorate } from "@/lib/decorate";
+import { useFloorChat } from "@/lib/floorChat";
 import { pip } from "@/lib/pip";
 import { cn } from "web-shared/lib/utils";
 import { floorCard } from "@/components/ui/bezel";
@@ -43,7 +44,9 @@ export function PopOutKey() {
  * pop-out. Out of the way while you decorate, as the dock is.
  */
 export function FloorKeys({ children }: { children: ReactNode }) {
-  const away = !!useDecorate().desk;
+  // Decorating, or with the chat window open over this corner, the keys step away.
+  const chatting = !!useFloorChat();
+  const away = !!useDecorate().desk || chatting;
   return (
     <div
       aria-hidden={away || undefined}

@@ -4,7 +4,7 @@ import { RailIcons } from "@/components/app/railIcons";
 import { calendarAvailable, syncCalendar } from "@/lib/calendar";
 import { RAIL_APPS, useRailApps } from "@/lib/railApps";
 import { AddAppsButton, AppsDialogHost } from "./AppsDialog";
-import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Link, useRouter } from "@/lib/i18n/navigation";
@@ -12,7 +12,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { api, ApiError, type Office, type OfficeOverview, type SeatWait } from "web-shared/lib/api";
 import { homePath, leftPath, officeChatPath, officeMeetingsPath, officeCalendarPath, officePath, officePeoplePath, officeSettingsPath } from "@/lib/links";
 import { chat } from "@/lib/ChatSocket";
-import { useChat } from "@/lib/useChat";
+import { useChatUnread } from "@/lib/useChat";
 import { useHelp } from "@/lib/help";
 import { clearMeetings, usePeopleInMeetings } from "@/lib/meetings";
 import { clearFloor } from "@/lib/floor";
@@ -95,7 +95,7 @@ function Office({ officeId, children }: { officeId: string; children: React.Reac
   // Not a member yet: waiting for a seat here (WaitingRoom).
   const [waitingFor, setWaitingFor] = useState<SeatWait | null>(null);
   // Inviting from the floor shares the office's one link.
-  const { unread } = useChat();
+  const unread = useChatUnread();
   // The ticket with the TinyFloor team lives in Chat, so what's new in it counts there too.
   const helpUnread = useHelp().ticket?.unread ?? 0;
   const inMeetings = usePeopleInMeetings();
@@ -238,6 +238,34 @@ function Office({ officeId, children }: { officeId: string; children: React.Reac
     };
   }, [office?.id]);
 
+  // What the screens in the shell read about the office, and the place they're in: the same objects
+  // until the office itself changes, so a re-render here (a presence or unread change) doesn't redraw them all.
+  const officeValue = useMemo(
+    () => (read && office ? { office, overview: read.overview, readAt: read.at, refresh } : null),
+    [read, office, refresh],
+  );
+  const place = useMemo<Place | null>(
+    () =>
+      office && overview
+        ? {
+            kind: "office",
+            id: office.id,
+            name: office.name,
+            role: office.role,
+            people: overview.members,
+            plan: office.plan,
+            owner: office.owner,
+            paths: {
+              floor: officePath(office.id),
+              chat: (channel) => officeChatPath(office.id, channel),
+              people: officePeoplePath(office.id),
+              settings: officeSettingsPath(office.id),
+              meetings: officeMeetingsPath(office.id),
+            },
+          }
+        : null,
+    [office, overview],
+  );
 
   if (gone) {
     return (
@@ -258,7 +286,9 @@ function Office({ officeId, children }: { officeId: string; children: React.Reac
 
   if (waitingFor) return <WaitingRoom wait={waitingFor} onIn={walkIn} />;
 
-  if (!read || !office || !user) return <Entering />;
+  // officeValue holds refresh, whose load reads a ref only when it's called, never while drawing.
+  // eslint-disable-next-line react-hooks/refs
+  if (!read || !office || !user || !officeValue || !place) return <Entering />;
 
   const floor = officePath(office.id);
   const chatPath = officeChatPath(office.id);
@@ -276,29 +306,12 @@ function Office({ officeId, children }: { officeId: string; children: React.Reac
   const onMeetings = on(meetings);
   const onCalendar = on(calendar);
 
-  const place: Place = {
-    kind: "office",
-    id: office.id,
-    name: office.name,
-    role: office.role,
-    people: members,
-    plan: office.plan,
-    owner: office.owner,
-    paths: {
-      floor,
-      chat: (channel) => officeChatPath(office.id, channel),
-      people,
-      settings: settingsPath,
-      meetings,
-    },
-  };
-
   // An office is home: there's no button out of it, only the switcher to another. Where the
   // room itself sends you out (open elsewhere, removed), it's on to another office, or to making one.
   const door = leftPath(office.id);
 
   return (
-    <Context.Provider value={{ office, overview: read.overview, readAt: read.at, refresh }}>
+    <Context.Provider value={officeValue}>
       <InviteProvider>
         <PlaceProvider value={place}>
           <AppShell

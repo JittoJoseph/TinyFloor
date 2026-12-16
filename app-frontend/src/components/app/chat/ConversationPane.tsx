@@ -81,63 +81,68 @@ export function ConversationPane({
     addToComposer(files);
   };
 
+  const myName = personById.get(me)?.displayName ?? user?.displayName ?? "";
+  const pendingHere = state.pending[open];
+  // Built again only when this conversation (or the names in it) changed, not on another channel's traffic.
   // Each message's row is kept while the message and the names in it are the same, so a new message, a
   // reaction or someone typing draws only the rows that changed (Conversation's rows are memoized).
-  const lines: Line[] = (history ?? []).map((message) => {
-    const authorName = personById.get(message.author)?.displayName ?? message.authorName;
-    const replyName = message.reply && ((message.reply.author && personById.get(message.reply.author)?.displayName) || message.reply.authorName);
-    const kept = rows.get(message);
-    if (kept && kept.authorName === authorName && kept.reply?.authorName === replyName) return kept;
-    const line: Line = {
-      id: String(message.seq),
-      key: message.nonce,
-      author: message.author,
-      authorName,
-      body: message.body,
-      at: message.at,
-      files: message.files,
-      mentions: message.mentions,
-      reactions: message.reactions,
-      edited: message.edited,
-      meeting: message.meeting,
-      talk: message.talk,
-      reply: message.reply && {
-        id: String(message.reply.seq),
-        author: message.reply.author,
-        authorName: replyName,
-        body: message.reply.body,
-        files: message.reply.files,
-        gone: message.reply.gone,
-        held: message.reply.held,
-      },
-    };
-    rows.set(message, line);
-    return line;
-  });
-
-  // What you said that's still on its way, after the rest, in the place it will take.
-  const myName = personById.get(me)?.displayName ?? user?.displayName ?? "";
-  for (const pending of state.pending[open] ?? []) {
-    const answered = pending.replyTo !== undefined ? history?.find((one) => one.seq === pending.replyTo) : undefined;
-    lines.push({
-      id: `pending:${pending.nonce}`,
-      key: pending.nonce,
-      sending: pending.failed ? "failed" : "sending",
-      author: me,
-      authorName: myName,
-      body: pending.body,
-      at: pending.at,
-      files: pending.files,
-      mentions: pending.mentions,
-      reply: answered && {
-        id: String(answered.seq),
-        author: answered.author,
-        authorName: personById.get(answered.author)?.displayName ?? answered.authorName,
-        body: answered.body,
-        files: answered.files?.length,
-      },
+  const lines = useMemo(() => {
+    const lines: Line[] = (history ?? []).map((message) => {
+      const authorName = personById.get(message.author)?.displayName ?? message.authorName;
+      const replyName = message.reply && ((message.reply.author && personById.get(message.reply.author)?.displayName) || message.reply.authorName);
+      const kept = rows.get(message);
+      if (kept && kept.authorName === authorName && kept.reply?.authorName === replyName) return kept;
+      const line: Line = {
+        id: String(message.seq),
+        key: message.nonce,
+        author: message.author,
+        authorName,
+        body: message.body,
+        at: message.at,
+        files: message.files,
+        mentions: message.mentions,
+        reactions: message.reactions,
+        edited: message.edited,
+        meeting: message.meeting,
+        talk: message.talk,
+        reply: message.reply && {
+          id: String(message.reply.seq),
+          author: message.reply.author,
+          authorName: replyName,
+          body: message.reply.body,
+          files: message.reply.files,
+          gone: message.reply.gone,
+          held: message.reply.held,
+        },
+      };
+      rows.set(message, line);
+      return line;
     });
-  }
+
+    // What you said that's still on its way, after the rest, in the place it will take.
+    for (const pending of pendingHere ?? []) {
+      const answered = pending.replyTo !== undefined ? history?.find((one) => one.seq === pending.replyTo) : undefined;
+      lines.push({
+        id: `pending:${pending.nonce}`,
+        key: pending.nonce,
+        sending: pending.failed ? "failed" : "sending",
+        author: me,
+        authorName: myName,
+        body: pending.body,
+        at: pending.at,
+        files: pending.files,
+        mentions: pending.mentions,
+        reply: answered && {
+          id: String(answered.seq),
+          author: answered.author,
+          authorName: personById.get(answered.author)?.displayName ?? answered.authorName,
+          body: answered.body,
+          files: answered.files?.length,
+        },
+      });
+    }
+    return lines;
+  }, [history, pendingHere, personById, me, myName]);
 
   // Who else is writing here: one or two by name, more as "several".
   const typists = [...useTyping(open).entries()].filter(([id]) => id !== me).map(([id, one]) => personById.get(id)?.displayName ?? one.name);
@@ -184,6 +189,7 @@ export function ConversationPane({
         focusComposer();
       },
       openReply: (id: string) => now.current.onTarget?.(Number(id)),
+      older: () => chat.older(now.current.open),
       resend: (line: Line) => line.key && chat.resend(now.current.open, line.key),
       discard: (line: Line) => line.key && chat.discard(now.current.open, line.key),
     }),
@@ -224,7 +230,7 @@ export function ConversationPane({
             me={me}
             more={state.more[open] ?? false}
             held={state.held[open] ? <Held days={state.held[open]} href={`${place.paths.settings}#plan`} /> : undefined}
-            onOlder={() => chat.older(open)}
+            onOlder={acts.older}
             firstUnread={firstUnread.channel === open ? firstUnread.id : null}
             editLast={editLast}
             onReact={acts.react}

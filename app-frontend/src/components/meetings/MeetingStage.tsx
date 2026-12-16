@@ -37,7 +37,8 @@ import { MeetingPeople } from "./MeetingPeople";
 import { MeetingChat } from "./MeetingChat";
 import { FloatingReactions, ReactionPicker } from "./MeetingReactions";
 import { useMeetingChat } from "@/lib/meetingChat";
-import { clock, useElapsed, useMeetingName } from "./hooks";
+import { useMeetingName } from "./hooks";
+import { Clock } from "./Clock";
 import { VideoPausedNote } from "./MeetingHours";
 import { CameraRested } from "./CameraRested";
 import { MicMutedHint } from "./MicMutedHint";
@@ -222,7 +223,6 @@ export function MeetingStageView({
   const reduce = useReducedMotion();
   const { unread } = useMeetingChat();
   const { gridMost } = actions;
-  const elapsed = useElapsed(meeting.startedAt);
   const [ownPanel, setOwnPanel] = useState<MeetingPanel>(null);
   const panel = shownPanel !== undefined ? shownPanel : ownPanel;
   const [reacting, setReacting] = useState(false);
@@ -415,7 +415,7 @@ export function MeetingStageView({
     <div className="absolute inset-0 z-[60] flex flex-col bg-background">
       {/* On a phone the bar has no room for which meeting and how long, so they sit above. */}
       <p className="flex items-center gap-2 px-4 pt-3 text-[13px] sm:hidden">
-        <span className="font-medium tabular-nums text-foreground">{clock(elapsed)}</span>
+        <span className="font-medium tabular-nums text-foreground"><Clock since={meeting.startedAt} /></span>
         <span className="h-3.5 w-px bg-border" aria-hidden />
         <span className="truncate text-muted-foreground">{title}</span>
       </p>
@@ -533,7 +533,7 @@ export function MeetingStageView({
 
       <footer className="relative flex items-center justify-center gap-3 px-3 pb-[max(env(safe-area-inset-bottom),1rem)] pt-4 sm:px-5">
         <p className="absolute start-5 hidden max-w-[calc(50%-17rem)] items-center gap-3 text-[14px] lg:flex">
-          <span className="font-medium tabular-nums text-foreground">{clock(elapsed)}</span>
+          <span className="font-medium tabular-nums text-foreground"><Clock since={meeting.startedAt} /></span>
           <span className="h-4 w-px shrink-0 bg-border" aria-hidden />
           <span className="truncate text-muted-foreground">{title}</span>
         </p>

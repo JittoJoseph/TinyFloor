@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, memo, useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { Fragment, memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useFormatter, useLocale, useNow, useTranslations } from "next-intl";
 import { AlertCircle, ArrowDown, Check, Copy, Download, FileText, ImagePlus, Pencil, Reply, SmilePlus, Trash2 } from "web-shared/components/ui/icons";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
@@ -118,7 +118,7 @@ export function Conversation({
   const t = useTranslations("chat");
   // One message is edited at a time, so Up in the box can open the right one.
   const [editing, setEditing] = useState<string | null>(null);
-  const lastMine = onEdit ? [...lines].reverse().find((line) => line.author === me && line.body) : undefined;
+  const lastMine = onEdit ? lines.findLast((line) => line.author === me && line.body) : undefined;
   const asked = useRef(editLast);
   useEffect(() => {
     if (editLast === asked.current) return;
@@ -223,7 +223,7 @@ export function Conversation({
     return () => observer.disconnect();
   }, [more, onOlder, firstId]);
 
-  const days = byDay(lines);
+  const days = useMemo(() => byDay(lines), [lines]);
 
   return (
     <div className={cn("relative min-h-0 flex-1", compact ? "[--chat-gutter:1rem]" : "[--chat-gutter:1.25rem] sm:[--chat-gutter:1.5rem]")}>

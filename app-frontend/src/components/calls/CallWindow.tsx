@@ -14,7 +14,8 @@ import { useRouter } from "@/lib/i18n/navigation";
 import { IconButton } from "@/components/ui/IconButton";
 import { bezel, onBezel } from "@/components/ui/bezel";
 import { MeetingTile } from "@/components/meetings/MeetingTile";
-import { clock, useElapsed, useMeetingName, useMyMeeting } from "@/components/meetings/hooks";
+import { useMeetingName, useMyMeeting } from "@/components/meetings/hooks";
+import { Clock } from "@/components/meetings/Clock";
 import { cn } from "web-shared/lib/utils";
 import { BoardRow } from "@/board/BoardActivity";
 
@@ -55,7 +56,6 @@ export function CallWindow({ variant }: { variant: "floor" | "window" }) {
   const { mirrorVideo } = usePrefs();
   const place = usePlace();
   const router = useRouter();
-  const elapsed = useElapsed(showing?.since ?? null);
   const floor = variant === "floor";
   if (!showing) return null;
 
@@ -109,7 +109,7 @@ export function CallWindow({ variant }: { variant: "floor" | "window" }) {
             {showing.others.length > 0 && <AvatarStack people={showing.others.map((id) => ({ id }))} size={18} max={3} ring="var(--ui-card)" />}
             <span className="truncate text-[12.5px] font-medium text-foreground">{showing.title}</span>
           </p>
-          {showing.since !== null && <p className="mt-0.5 text-[11.5px] tabular-nums text-muted-foreground">{clock(elapsed)}</p>}
+          {showing.since !== null && <p className="mt-0.5 text-[11.5px] tabular-nums text-muted-foreground"><Clock since={showing.since} /></p>}
         </div>
         {floor ? null : (
           <div className="flex shrink-0 items-center gap-1">

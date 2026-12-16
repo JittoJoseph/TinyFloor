@@ -9,7 +9,8 @@ import { useMyNote, useMyStatus } from "@/lib/floor";
 import { NoteText } from "./StatusNote";
 import { IconButton } from "@/components/ui/IconButton";
 import { cn } from "web-shared/lib/utils";
-import { clock, useElapsed, useMeetingName, useMyMeeting } from "@/components/meetings/hooks";
+import { useMeetingName, useMyMeeting } from "@/components/meetings/hooks";
+import { Clock } from "@/components/meetings/Clock";
 import { usePlaceIfAny } from "./place";
 import { useRouter } from "@/lib/i18n/navigation";
 import { YouMenu } from "./YouMenu";
@@ -40,7 +41,6 @@ export function PresenceDock({ place, settingsHref }: { place: string; settingsH
   const myMeeting = useMyMeeting();
   const nameOf = useMeetingName();
   const since = meeting ? (myMeeting?.startedAt ?? null) : (peers[0]?.since ?? null);
-  const elapsed = useElapsed(since);
   if (!user) return null;
   const inCall = peers.length > 0 || !!meeting;
   // A call shows as on only once you can hear each other; until then, connecting.
@@ -75,7 +75,7 @@ export function PresenceDock({ place, settingsHref }: { place: string; settingsH
                   <span aria-hidden className={cn("size-1.5 shrink-0 rounded-full", ready ? "bg-ok" : "bg-faint")} />
                   <span className="truncate">
                     {ready ? (meeting ? t("inMeeting") : t("inCall")) : tCall("connecting")}
-                    {ready && since !== null && <span className="tabular-nums"> · {clock(elapsed)}</span>}
+                    {ready && since !== null && <span className="tabular-nums"> · <Clock since={since} /></span>}
                   </span>
                 </span>
               </span>

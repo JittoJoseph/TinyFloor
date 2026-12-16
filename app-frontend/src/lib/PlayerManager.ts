@@ -877,7 +877,7 @@ export class PlayerManager {
    * around it make room as the actions grow.
    */
   holdTag(id: string | null, width = 0) {
-    if (this.held?.id === id && (!id || Math.abs(this.held.width - width) < 1)) return;
+    if ((this.held?.id ?? null) === id && (!id || Math.abs((this.held?.width ?? 0) - width) < 1)) return;
     const before = this.held?.id;
     this.held = id ? { id, width } : null;
     if (before && before !== id) this.nameTags.get(before)?.setCrowded(false);

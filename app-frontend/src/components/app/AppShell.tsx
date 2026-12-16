@@ -192,7 +192,7 @@ function RailItem({
       >
         <Icon icon={icon} active={active} />
         {!!badge && (
-          <span className="absolute -end-1.5 -top-1.5 min-w-[18px] rounded-full bg-brand px-1 text-center text-[10px] font-semibold leading-[18px] text-brand-foreground tabular-nums ring-2 ring-rail">
+          <span className="absolute -end-1 -top-0.5 min-w-[18px] rounded-full bg-brand px-1 text-center text-[10px] font-semibold leading-[18px] text-brand-foreground tabular-nums ring-2 ring-rail">
             {badge > 99 ? "99+" : badge}
           </span>
         )}

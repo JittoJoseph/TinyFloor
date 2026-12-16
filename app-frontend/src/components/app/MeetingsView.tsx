@@ -66,16 +66,22 @@ function MeetingsLobby({ office }: { office: string }) {
 
         {/* The way in stays where it is, a little above the middle of the screen, whoever's below it:
             centring the whole page moved it up as the office filled and the list under it grew. */}
-        <main className="flex flex-1 flex-col pb-10 pt-10 lg:pt-[clamp(2.5rem,calc(45vh-10rem),16rem)]">
-          <div className={cn(COLUMNS, "items-center")}>
-            <JoinPreview />
-            <JoinMain meeting={main} office={office} known={known} onNew={() => setStarting(true)} />
-          </div>
-
-          {/* What else is on, and who could be: under the way in, on its columns. */}
-          <div className={cn(COLUMNS, "mt-12 items-start empty:hidden")}>
-            {others.length > 0 ? (
-              <section className="[--face-ring:var(--ui-card)]">
+        <main className="flex flex-1 flex-col pb-10 pt-10 lg:pt-[clamp(2.5rem,calc(40vh-12rem),14rem)]">
+          {/* The camera on the left; on the right the way in, then who's free and your day, straight down
+              from it (no row to wait for under the camera). Other meetings under the camera. */}
+          <div className={cn(COLUMNS, "items-start lg:grid-rows-[auto_1fr]")}>
+            <div className="lg:col-start-1 lg:row-start-1">
+              <JoinPreview />
+            </div>
+            <div className="flex min-w-0 flex-col gap-10 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:pt-8">
+              <JoinMain meeting={main} office={office} known={known} onNew={() => setStarting(true)} />
+              <div className="flex min-w-0 flex-col gap-8">
+                <FreeToTalk />
+                <YourDay />
+              </div>
+            </div>
+            {others.length > 0 && (
+              <section className="mt-4 [--face-ring:var(--ui-card)] lg:col-start-1 lg:row-start-2">
                 <h2 className="mb-2 text-[12.5px] font-medium text-muted-foreground">{t("alsoOn")}</h2>
                 <ul className="-mx-2">
                   {others.map((one) => (
@@ -83,13 +89,7 @@ function MeetingsLobby({ office }: { office: string }) {
                   ))}
                 </ul>
               </section>
-            ) : (
-              <span className="max-lg:hidden" />
             )}
-            <div className="flex min-w-0 flex-col gap-8">
-              <FreeToTalk />
-              <YourDay />
-            </div>
           </div>
         </main>
 

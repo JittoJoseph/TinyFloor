@@ -135,7 +135,7 @@ describe("a new look", () => {
     await ben.next("welcome");
 
     ben.send({ t: "look", character: LOOK });
-    expect(await ava.next("look")).toEqual({ t: "look", id: "ben", character: LOOK });
+    expect(await ava.next("look")).toEqual({ t: "look", id: "ben", character: LOOK, face: "" });
 
     const cy = await Client.open(room, { sub: "cy" });
     const welcome = await cy.next("welcome");

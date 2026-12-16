@@ -221,6 +221,36 @@ describe("boards", () => {
     expect((await ava.next("board_ticket")).ticket).toBeTruthy();
   });
 
+  it("says in a meeting's chat who opened its board, once while it stays in use", async () => {
+    const { room, ava, avaId, ben } = await floor();
+    for (const one of [ava, ben]) {
+      one.send({ t: "meeting_join", meeting: "main" });
+      await one.next("meeting_joined");
+    }
+    ben.messages.length = 0;
+    const a = await BoardClient.open(room, ava, "meeting-main");
+    await a.next("hello");
+    await settle();
+    const said = ben.messages.filter((message) => message.t === "meeting_said");
+    expect(said).toHaveLength(1);
+    expect(said[0]).toMatchObject({ message: { from: avaId, name: "Ava", kind: "board" } });
+
+    // Left and opened again soon after: not said again.
+    a.socket.close(1000);
+    await settle();
+    const again = await BoardClient.open(room, ava, "meeting-main");
+    await again.next("hello");
+    await settle();
+    expect(ben.messages.filter((message) => message.t === "meeting_said")).toHaveLength(1);
+
+    // Joining late, it's in what was said so far.
+    const cara = await Client.open(room, { name: "Cara" });
+    await cara.next("welcome");
+    cara.send({ t: "meeting_join", meeting: "main" });
+    const { chat } = await cara.next("meeting_joined");
+    expect(chat.filter((message) => message.kind === "board")).toHaveLength(1);
+  });
+
   it("gives a call's board only to the two it's named for", async () => {
     const { room, ava, avaId, benId } = await floor();
     const doc = callBoard(avaId, benId);

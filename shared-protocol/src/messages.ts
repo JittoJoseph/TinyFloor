@@ -138,6 +138,8 @@ export interface PlayerState {
   id: string;
   name: string;
   character: string;
+  /** Their photo or colour, off the floor (profile.ts). */
+  face?: string;
   x: number;
   y: number;
   status: PresenceStatus;
@@ -172,6 +174,33 @@ export interface MeetingMember {
  */
 export const MAIN_MEETING = "main";
 export const MEETING_NAME_MAX = 40;
+
+/**
+ * A meeting's own chat: said to whoever is in it, kept by the room while the
+ * meeting lasts (someone joining late reads what was said), and let go once
+ * it has been empty a while. Not the office's chat: nothing here is kept after.
+ */
+export interface MeetingChatMessage {
+  id: string;
+  from: string;
+  name: string;
+  text: string;
+  /** Server milliseconds. */
+  at: number;
+  /**
+   * Not something said: the meeting's board, opened by `from` when nobody was
+   * on it (its `text` is a plain line for apps from before this).
+   */
+  kind?: "board";
+}
+export const MEETING_CHAT_MAX = 1000;
+/** Messages a meeting keeps, oldest let go first. */
+export const MEETING_CHAT_KEPT = 200;
+
+/** The reactions a meeting offers: a fixed few, so they're quick to reach and drawn the same everywhere. */
+export const MEETING_REACTIONS = ["👍", "👏", "❤️", "😂", "😮", "🎉", "🙏", "👋"] as const;
+export type MeetingReaction = (typeof MEETING_REACTIONS)[number];
+export const isMeetingReaction = (value: unknown): value is MeetingReaction => MEETING_REACTIONS.includes(value as MeetingReaction);
 /** Ad hoc meetings are named `m-` and eight letters or digits. */
 export const MEETING_ID = /^(main|m-[a-z0-9]{8})$/;
 
@@ -180,6 +209,7 @@ export interface MeetingPerson {
   id: string;
   name: string;
   character: string;
+  face?: string;
   /** When they joined, in server milliseconds. */
   since: number;
   speaking: boolean;
@@ -311,7 +341,7 @@ export type ClientMessage =
    */
   | { t: "rename"; name: string }
   /** You changed how you look (the API keeps it; this tells the floor): a premade or a look (look.ts). */
-  | { t: "look"; character: string }
+  | { t: "look"; character: string; face?: string }
   /** A ticket to a board (board.ts): the office's, or the meeting's or call's you're in. */
   | { t: "board_ticket"; doc: BoardDoc }
   | { t: "call"; kind: CallKind; to: string; data?: unknown }
@@ -320,6 +350,10 @@ export type ClientMessage =
   /** Start a meeting of your own and join it, asking these people in. */
   | { t: "meeting_start"; name?: string; invite?: string[] }
   | { t: "meeting_leave" }
+  /** Said in the meeting's chat (MeetingChatMessage). */
+  | { t: "meeting_say"; text: string }
+  /** A reaction, floating up over everyone's stage in the meeting. */
+  | { t: "meeting_react"; emoji: string }
   /** Ask people into the meeting you are in. */
   | { t: "meeting_invite"; to: string[] }
   /** Whether you are talking, while in a meeting; sent when it changes. */
@@ -389,7 +423,9 @@ export type ServerMessage =
   | { t: "sat"; id: string; seat: number; x: number; y: number }
   | { t: "stood"; id: string }
   | { t: "sit_rejected"; seat: number }
-  | { t: "meeting_joined"; meeting: string; members: MeetingMember[] }
+  | { t: "meeting_joined"; meeting: string; members: MeetingMember[]; chat?: MeetingChatMessage[] }
+  | { t: "meeting_said"; message: MeetingChatMessage }
+  | { t: "meeting_reacted"; id: string; emoji: MeetingReaction }
   | ({ t: "meeting_member_joined" } & MeetingMember)
   | { t: "meeting_member_left"; id: string }
   /** The meetings in the room, whole, whenever anyone joins, leaves or starts one. */
@@ -403,7 +439,7 @@ export type ServerMessage =
   | { t: "listening"; id: string; on: boolean }
   | { t: "calendar"; id: string; busy: CalendarBusy | null }
   | { t: "renamed"; id: string; name: string }
-  | { t: "look"; id: string; character: string }
+  | { t: "look"; id: string; character: string; face?: string }
   /** A ticket to a board, as asked for, and where on the realtime host it is; null when it isn't yours to open. */
   | { t: "board_ticket"; doc: BoardDoc; ticket: string | null; path?: string }
   /** Who is at each board now, whole, whenever someone opens or closes one. */

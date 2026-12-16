@@ -205,6 +205,7 @@ export interface BoardPerson {
   id: string;
   name: string;
   character: string;
+  face?: string;
 }
 
 /** A stroke being drawn: who, how, and the points since the last of these (on the board, not from the stroke's origin). */

@@ -76,10 +76,22 @@ export function MeetingCard({ meeting, latest }: { meeting: ChatMeeting; latest:
           </div>
           {live &&
             (inIt ? (
-              <span className="flex h-8 shrink-0 items-center gap-1.5 px-1.5 text-[12.5px] font-medium text-muted-foreground">
-                <Check className="size-3.5" strokeWidth={2.4} />
-                {t("meetingYoureIn")}
-              </span>
+              // You're in it, on another screen: the way back to it.
+              place.paths.meetings ? (
+                <button
+                  type="button"
+                  onClick={() => router.push(place.paths.meetings!)}
+                  className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-[13px] bg-muted px-3.5 text-[12.5px] font-semibold text-foreground outline-none transition-[background-color,transform] [corner-shape:squircle] hover:bg-foreground/[0.09] focus-visible:ring-2 focus-visible:ring-ring/60 active:scale-[0.97]"
+                >
+                  <Video className="size-3.5" strokeWidth={2.25} />
+                  {t("meetingBack")}
+                </button>
+              ) : (
+                <span className="flex h-8 shrink-0 items-center gap-1.5 px-1.5 text-[12.5px] font-medium text-muted-foreground">
+                  <Check className="size-3.5" strokeWidth={2.4} />
+                  {t("meetingYoureIn")}
+                </span>
+              )
             ) : (
               <button
                 type="button"

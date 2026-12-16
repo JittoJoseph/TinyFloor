@@ -11,6 +11,11 @@ import {
   cleanBusy,
   cleanNote,
   isCharacter,
+  isFace,
+  isMeetingReaction,
+  MEETING_CHAT_KEPT,
+  MEETING_CHAT_MAX,
+  type MeetingChatMessage,
   liveBusy,
   liveNote,
   type CalendarBusy,
@@ -108,6 +113,8 @@ interface Attachment {
   userId: string;
   name: string;
   character: string;
+  /** Their photo or colour, off the floor (shared-protocol profile.ts). */
+  face?: string;
   guest: boolean;
   role: RoomRole;
   x: number;
@@ -211,6 +218,19 @@ export class Room extends DurableObject<Env> {
     );
     // The boards ever opened here (a ticket asked for), and who is at each now (as the board's own object says).
     this.ctx.storage.sql.exec("CREATE TABLE IF NOT EXISTS boards (doc TEXT PRIMARY KEY, people TEXT NOT NULL DEFAULT '[]')");
+    // What was said in each meeting while it lasts (MeetingChatMessage): let go once it's over (clearMeetingChat).
+    this.ctx.storage.sql.exec(
+      "CREATE TABLE IF NOT EXISTS meeting_chat (id TEXT PRIMARY KEY, meeting TEXT NOT NULL, sender TEXT NOT NULL, name TEXT NOT NULL, text TEXT NOT NULL, at INTEGER NOT NULL)",
+    );
+    this.ctx.storage.sql.exec("CREATE INDEX IF NOT EXISTS meeting_chat_by_meeting ON meeting_chat (meeting, at)");
+    // Entries that aren't something said (the board opened): their kind. Added later, so to tables made before.
+    try {
+      this.ctx.storage.sql.exec("ALTER TABLE meeting_chat ADD COLUMN kind TEXT");
+    } catch {
+      // There already.
+    }
+    // A meeting nobody has been in for a day said all it will.
+    this.ctx.storage.sql.exec("DELETE FROM meeting_chat WHERE at < ?", Date.now() - 24 * 60 * 60 * 1000);
     // The old whiteboard kept its strokes here; boards have their own objects now (board.ts) and what was drawn before is let go.
     this.ctx.storage.sql.exec("DROP TABLE IF EXISTS board_strokes");
     this.usage = new Usage(this.ctx.storage.sql, this.env.DB);
@@ -296,8 +316,8 @@ export class Room extends DurableObject<Env> {
   presentPeople(limit = 8): PresentPerson[] {
     const seen = new Map<string, PresentPerson>();
     for (const socket of this.present()) {
-      const { userId, name, character, status } = this.attachmentOf(socket);
-      if (!seen.has(userId)) seen.set(userId, { id: userId, name, character, status });
+      const { userId, name, character, face, status } = this.attachmentOf(socket);
+      if (!seen.has(userId)) seen.set(userId, { id: userId, name, character, face: face ?? "", status });
       if (seen.size >= limit) break;
     }
     return [...seen.values()];
@@ -405,6 +425,7 @@ export class Room extends DurableObject<Env> {
       userId: ticket.sub,
       name: ticket.name,
       character: ticket.character,
+      face: isFace(ticket.face) ? ticket.face : "",
       guest: ticket.role === "guest",
       role: ticket.role,
       ...spawn,
@@ -527,7 +548,7 @@ export class Room extends DurableObject<Env> {
         this.rename(socket, me, message.name);
         break;
       case "look":
-        this.changeLook(socket, me, message.character);
+        this.changeLook(socket, me, message.character, message.face);
         break;
       case "board_ticket":
         if (this.takeAction(me)) await this.boardTicket(socket, me, message.doc);
@@ -543,6 +564,12 @@ export class Room extends DurableObject<Env> {
         break;
       case "meeting_leave":
         if (this.takeAction(me)) this.leaveMeeting(me);
+        break;
+      case "meeting_say":
+        this.sayInMeeting(me, message.text);
+        break;
+      case "meeting_react":
+        this.reactInMeeting(me, message.emoji);
         break;
       case "meeting_invite":
         this.invite(me, message.to);
@@ -804,11 +831,14 @@ export class Room extends DurableObject<Env> {
   }
 
   /** How you look changed: kept through hibernation, for whoever arrives next, and shown to everyone here. */
-  private changeLook(socket: WebSocket, me: Attachment, character: unknown): void {
-    if (!this.takeAction(me) || !isCharacter(character) || character === me.character) return;
+  private changeLook(socket: WebSocket, me: Attachment, character: unknown, face: unknown): void {
+    const nextFace = face === undefined ? (me.face ?? "") : face;
+    if (!this.takeAction(me) || !isCharacter(character) || !isFace(nextFace)) return;
+    if (character === me.character && nextFace === (me.face ?? "")) return;
     me.character = character;
+    me.face = nextFace;
     this.remember(socket, me);
-    this.broadcast({ t: "look", id: me.userId, character });
+    this.broadcast({ t: "look", id: me.userId, character, face: nextFace });
   }
 
   /**
@@ -836,6 +866,7 @@ export class Room extends DurableObject<Env> {
         sub: me.userId,
         name: me.name,
         character: me.character,
+        face: me.face ?? "",
         role: me.role,
         cap: 50,
         exp: Date.now() + TICKET_LIFETIME_MS,
@@ -849,6 +880,8 @@ export class Room extends DurableObject<Env> {
   async boardPeople(doc: BoardDoc, people: string[]): Promise<void> {
     if (!isBoardDoc(doc) || !Array.isArray(people)) return;
     const ids = people.filter((id) => typeof id === "string").slice(0, 50);
+    const before = this.ctx.storage.sql.exec<{ people: string }>("SELECT people FROM boards WHERE doc = ?", doc).toArray()[0]?.people;
+    this.boardOpenedInMeeting(doc, before ? (JSON.parse(before) as string[]) : [], ids);
     this.ctx.storage.sql.exec(
       "INSERT INTO boards (doc, people) VALUES (?, ?) ON CONFLICT (doc) DO UPDATE SET people = excluded.people",
       doc,
@@ -950,11 +983,13 @@ export class Room extends DurableObject<Env> {
     // Out of the old meeting quietly: the list goes out once, with both changes.
     this.leaveMeeting(me, false);
     const members = this.meetingMembers(meeting).map((other) => memberOf(this.attachmentOf(other)));
+    // The first in, once the last meeting here has been over a while: it starts with nothing said.
+    if (!members.length && Date.now() - (this.emptiedAt.get(meeting) ?? 0) > REJOIN_GRACE_MS) this.clearMeetingChat(meeting);
     me.meeting = meeting;
     me.meetingSince = Date.now();
     me.speaking = false;
     this.remember(socket, me);
-    send(socket, { t: "meeting_joined", meeting, members });
+    send(socket, { t: "meeting_joined", meeting, members, chat: this.meetingChat(meeting) });
     this.broadcastToMeeting(meeting, { t: "meeting_member_joined", ...memberOf(me) }, me.userId);
     // A camera published while getting ready is told what this meeting watches of it.
     this.syncLayers(meeting);
@@ -972,6 +1007,77 @@ export class Room extends DurableObject<Env> {
     }
     this.announceMeetings(me.room);
     this.meetingCounted(me.room, meeting);
+  }
+
+  /** What's been said in a meeting so far, oldest first. */
+  private meetingChat(meeting: string): MeetingChatMessage[] {
+    return this.ctx.storage.sql
+      .exec<{ id: string; sender: string; name: string; text: string; at: number; kind: string | null }>(
+        "SELECT id, sender, name, text, at, kind FROM meeting_chat WHERE meeting = ? ORDER BY at DESC LIMIT ?",
+        meeting,
+        MEETING_CHAT_KEPT,
+      )
+      .toArray()
+      .reverse()
+      .map((row) => ({ id: row.id, from: row.sender, name: row.name, text: row.text, at: row.at, ...(row.kind === "board" ? { kind: "board" as const } : {}) }));
+  }
+
+  private clearMeetingChat(meeting: string): void {
+    this.ctx.storage.sql.exec("DELETE FROM meeting_chat WHERE meeting = ?", meeting);
+  }
+
+  /** Said in the meeting you're in: kept while it lasts, and told to everyone in it, you too (so it shows when it's in). */
+  private sayInMeeting(me: Attachment, text: unknown): void {
+    if (!me.meeting || !this.takeAction(me) || typeof text !== "string") return;
+    const clean = text.replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, "").trim().slice(0, MEETING_CHAT_MAX);
+    if (!clean) return;
+    this.postInMeeting(me.meeting, { id: randomId(12), from: me.userId, name: me.name, text: clean, at: Date.now() });
+  }
+
+  /** Into a meeting's chat: kept while it lasts (only the newest), and told to everyone in it. */
+  private postInMeeting(meeting: string, message: MeetingChatMessage): void {
+    this.ctx.storage.sql.exec(
+      "INSERT INTO meeting_chat (id, meeting, sender, name, text, at, kind) VALUES (?, ?, ?, ?, ?, ?, ?)",
+      message.id,
+      meeting,
+      message.from,
+      message.name,
+      message.text,
+      message.at,
+      message.kind ?? null,
+    );
+    this.ctx.storage.sql.exec(
+      "DELETE FROM meeting_chat WHERE meeting = ? AND id NOT IN (SELECT id FROM meeting_chat WHERE meeting = ? ORDER BY at DESC LIMIT ?)",
+      meeting,
+      meeting,
+      MEETING_CHAT_KEPT,
+    );
+    this.broadcastToMeeting(meeting, { t: "meeting_said", message }, "");
+  }
+
+  /**
+   * A meeting's board opened when nobody was on it: said in its chat, as who
+   * opened it, so everyone in the meeting can follow them there. Not again
+   * for someone stepping off it and back within a couple of minutes.
+   */
+  private boardOpenedInMeeting(doc: BoardDoc, before: string[], now: string[]): void {
+    if (!doc.startsWith("meeting-") || before.length || !now.length) return;
+    const meeting = doc.slice("meeting-".length);
+    const opener = this.meetingMembers(meeting)
+      .map((socket) => this.attachmentOf(socket))
+      .find((one) => one.userId === now[0]);
+    if (!opener) return;
+    const last = this.ctx.storage.sql
+      .exec<{ at: number }>("SELECT at FROM meeting_chat WHERE meeting = ? AND kind = 'board' ORDER BY at DESC LIMIT 1", meeting)
+      .toArray()[0]?.at;
+    if (last && Date.now() - last < BOARD_NOTE_AGAIN_MS) return;
+    this.postInMeeting(meeting, { id: randomId(12), from: opener.userId, name: opener.name, text: "Opened the board", at: Date.now(), kind: "board" });
+  }
+
+  /** A reaction from someone in a meeting, to everyone in it: nothing is kept. */
+  private reactInMeeting(me: Attachment, emoji: unknown): void {
+    if (!me.meeting || !isMeetingReaction(emoji) || !this.takeAction(me)) return;
+    this.broadcastToMeeting(me.meeting, { t: "meeting_reacted", id: me.userId, emoji }, "");
   }
 
   /** Asks people into the meeting you are in: each hears who, and which meeting. */
@@ -1085,6 +1191,7 @@ export class Room extends DurableObject<Env> {
           id: them.userId,
           name: them.name,
           character: them.character,
+          face: them.face ?? "",
           since: them.meetingSince ?? 0,
           speaking: them.speaking,
         });
@@ -1105,6 +1212,7 @@ export class Room extends DurableObject<Env> {
     const empty = started.filter((row) => !members.has(row.id) && now - (this.emptiedAt.get(row.id) ?? 0) > REJOIN_GRACE_MS);
     for (const row of empty) {
       this.ctx.storage.sql.exec("DELETE FROM meetings WHERE id = ?", row.id);
+      this.clearMeetingChat(row.id);
       this.emptiedAt.delete(row.id);
       this.forgetBoard(`meeting-${row.id}`);
     }
@@ -1860,6 +1968,7 @@ function playerState(attachment: Attachment): PlayerState {
     id: attachment.userId,
     name: attachment.name,
     character: attachment.character,
+    face: attachment.face ?? "",
     x: attachment.x,
     y: attachment.y,
     status: attachment.status,
@@ -1895,6 +2004,8 @@ const LAYER_BACK_MS = 10_000;
 /** ...and how long after that they ask once more, in case it was slower or the first request failed. */
 const LAYER_BACK_AGAIN_MS = 15_000;
 const LAYER_BACK_ROUNDS = 2;
+/** A meeting's board noted in its chat once in this long, however often it's left and opened again. */
+const BOARD_NOTE_AGAIN_MS = 2 * 60 * 1000;
 
 /**
  * Which simulcast layer to forward: the quality asked for, or low when it isn't one.

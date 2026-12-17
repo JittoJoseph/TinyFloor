@@ -770,8 +770,6 @@
       "month": "이번 달 회의 시간",
       "today": "오늘 회의 시간",
       "of": "/ {allowance}시간",
-      "resets": "{date}에 초기화",
-      "resetsTomorrow": "내일 초기화",
       "pausedMonth": "다 썼어요: {date}까지 영상 일시 중지",
       "pausedToday": "다 썼어요: 내일까지 영상 일시 중지",
       "more": "시간 늘리기",

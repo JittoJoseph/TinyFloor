@@ -25,7 +25,7 @@ export function MeetingReminder({ onShown }: { onShown: (shown: boolean) => void
   const t = useTranslations("meetings.reminder");
   const reduce = useReducedMotion();
   const { status, events } = useCalendar();
-  const { meeting } = useCall();
+  const { meeting } = useCall("meeting");
   const [dismissed, setDismissed] = useState<string[]>([]);
   const [now, setNow] = useState(() => Date.now());
   // The clock only runs while there's an online meeting it could remind you of.

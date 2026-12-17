@@ -770,8 +770,6 @@
       "month": "本月会议时长",
       "today": "今日会议时长",
       "of": "/ {allowance} 小时",
-      "resets": "{date} 重置",
-      "resetsTomorrow": "明天重置",
       "pausedMonth": "已用完：视频暂停至 {date}",
       "pausedToday": "已用完：视频暂停至明天",
       "more": "获取更多时长",

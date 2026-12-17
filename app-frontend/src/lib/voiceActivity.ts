@@ -1,7 +1,6 @@
 import { listenTo, type AudioLevel } from "./audioLevel";
 import { SpeechDetector, type SpeechTimings } from "./speech";
 
-/** How often the microphone's level is read. */
 const SAMPLE_EVERY_MS = 50;
 /** Talking stops after this long quiet, so pauses between words don't flicker. */
 const STOP_AFTER_MS = 1500;
@@ -26,7 +25,6 @@ export class VoiceActivity {
     this.detector = new SpeechDetector(timings);
   }
 
-  /** Listens to this track, or stops listening (and reports silence) when there is none. */
   listen(track: MediaStreamTrack | null) {
     if (track && this.track === track) return;
     this.stop();

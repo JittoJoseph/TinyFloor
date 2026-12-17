@@ -17,7 +17,7 @@ const NUDGE_MS = 12_000;
  */
 export function RadarWindow() {
   const people = useFloor();
-  const { incoming, outgoing, outcome } = useCall();
+  const { incoming, outgoing, outcome } = useCall("incoming", "outgoing", "outcome");
   const [nudge, setNudge] = useNudge();
   const moment: RadarMoment = { incoming, outgoing, outcome, nudge };
   // Answering a wave, or how an ask went (a wave, a poke, or talking), answers it: it goes from the foot.

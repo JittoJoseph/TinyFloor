@@ -770,8 +770,6 @@
       "month": "Horas de reunión este mes",
       "today": "Horas de reunión hoy",
       "of": "de {allowance} h",
-      "resets": "Se renuevan el {date}",
-      "resetsTomorrow": "Se renuevan mañana",
       "pausedMonth": "Agotadas: el vídeo está en pausa hasta el {date}",
       "pausedToday": "Agotadas: el vídeo está en pausa hasta mañana",
       "more": "Conseguir más horas",

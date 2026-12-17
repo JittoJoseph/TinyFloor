@@ -61,7 +61,6 @@ export interface CallPeer {
   since?: number;
 }
 
-/** Someone asking you into their meeting. */
 export interface MeetingInvite {
   from: string;
   fromName: string;
@@ -80,16 +79,12 @@ export interface CallSnapshot {
   outgoing: { id: string; name: string } | null;
   /** Who you are on a one-to-one call with (a call is two people; more is a meeting). */
   peers: CallPeer[];
-  /** Everyone else in your meeting, with their voice and, when shown, their video. */
   meetingPeers: MeetingPeer[];
-  /** Whose video the meeting shows right now, and whose screen. */
   stage: Stage;
-  /** A meeting you were just asked into. */
   invite: MeetingInvite | null;
   notice: MeetingNotice | null;
   /** Whether you are the only one in your meeting, so nobody hears or sees you yet. */
   alone: boolean;
-  /** How your meeting's connection is: being made, up, or dropped and coming back; null outside one. */
   meetingLink: MeetingLink | null;
   localStream: MediaStream | null;
   screenStream: MediaStream | null;
@@ -135,7 +130,6 @@ interface PeerEntry extends CallPeer {
   heard?: boolean;
   /** Linked, but nothing heard from them for a while: shown as connected anyway. */
   heardTimer?: ReturnType<typeof setTimeout>;
-  /** What they asked us for, and what we last asked them for. */
   wants: Wants;
   asked?: string;
   offerer?: boolean;
@@ -171,7 +165,6 @@ const QUIET_REST_MS = 10 * 60_000;
 const RETURN_GRACE_MS = 12_000;
 /** The longest a crossed call shows as calling while it connects, before the call shows anyway. */
 const CROSSED_SHOW_MS = 6000;
-/** How often a call with a camera on listens for talk. */
 const LISTEN_EVERY_MS = 20_000;
 /** Sound energy over one listen that counts as talk: about a second of speech, well above a quiet room. */
 const TALK_ENERGY = 0.002;
@@ -210,12 +203,12 @@ const UDP_GRACE_MS = 2000;
  * UDP takes under a second when it works). Was 10 s, which some calls waited out.
  */
 const UDP_SLOW_MS = 4500;
-/** Credentials are refreshed this long before they expire. */
 const ICE_REFRESH_MARGIN_MS = 15 * 60 * 1000;
 /** How long the connection made ahead outlasts that screen, for a quick look elsewhere and back. */
 const READY_LINGER_MS = 5000;
+/** A meeting's lost media is joined again at most this often, so a network that can't hold a connection doesn't spin. */
+const RECOVER_EVERY_MS = 20_000;
 const RING_TIMEOUT = 30000;
-/** How long a meeting invitation waits for an answer. */
 const INVITE_TIMEOUT = 30000;
 /** How long an ask waits, for the card that shows it running down (CallRing). */
 export const RING_TIMEOUT_MS = RING_TIMEOUT;
@@ -234,7 +227,6 @@ function audioConstraints(): MediaTrackConstraints {
   return { echoCancellation, noiseSuppression, autoGainControl: true, ...isolation };
 }
 
-/** What the open microphone was opened with: the voice settings and the microphone picked. */
 function voiceKey(): string {
   return JSON.stringify({ ...audioConstraints(), device: savedDevices().audio ?? "" });
 }
@@ -291,6 +283,13 @@ const MIC_ON = typeof window === "undefined" ? true : micPreference();
  */
 const canCall = () => typeof RTCPeerConnection !== "undefined";
 
+function removeCamera(stream: MediaStream | null) {
+  stream?.getVideoTracks().forEach((track) => {
+    stream.removeTrack(track);
+    track.stop();
+  });
+}
+
 /**
  * A call is two people, on one WebRTC connection through the TURN relay (see
  * RELAY_ONLY), over UDP unless the network blocks it (widenRelay), with the
@@ -309,7 +308,7 @@ const canCall = () => typeof RTCPeerConnection !== "undefined";
 /** Whether no video of the call is on screen: the tab hidden, and no picture-in-picture window of it open. */
 const videoHidden = () => typeof document !== "undefined" && document.visibilityState === "hidden" && !pip.container;
 
-class CallManager {
+export class CallManager {
   private ws: RoomSocket | null = null;
   private peers = new Map<string, PeerEntry>();
   private sfu: SfuMeeting | null = null;
@@ -337,8 +336,9 @@ class CallManager {
   private microphone: MediaStreamTrack | null = null;
   /** Counts the call's media let go (releaseMedia): what was asked for in one (a screen picked) isn't for the next. */
   private mediaSession = 0;
-  /** When the meeting's media was last found lost and joined again (recoverMeeting). */
+  /** When the meeting's media was last found lost and joined again, and the next try waiting out the pause (recoverMeeting). */
   private meetingLostAt = 0;
+  private recoverTimer?: ReturnType<typeof setTimeout>;
   /** The microphone being opened, so a call and a meeting starting together share one. */
   private opening: Promise<boolean> | null = null;
   /** Whether you last asked for your camera on: one that opens after you said off, or after the call ended, stops again. */
@@ -369,15 +369,16 @@ class CallManager {
   private cameraEnabled = false;
   /** The camera, chosen before joining (the Meetings page, as Meet asks): on for the next meeting you go into. */
   private cameraOnJoin = false;
+  /** The join screen's camera, already open (lendCamera), and the one joining took over from it. */
+  private lentCamera: MediaStreamTrack | null = null;
+  private tookCamera: MediaStreamTrack | null = null;
   private meeting: string | null = null;
-  /** Where the meeting being joined was joined from, for analytics, and how many are in yours. */
   private joiningFrom: MeetingFrom | "started" | null = null;
-  private meetingSize = 0;
-  /** Whose video the meeting shows, and where it is being looked at. */
+  /** The meeting last asked to join, so a refusal can be told from one about the meeting you're in. */
+  private askedMeeting: string | null = null;
   private stage: Stage = EMPTY_STAGE;
   /** How many views are looking at the meeting in full, by how (lookAt): the Meetings page, and a board's column. */
   private lookers = { stage: 0, board: 0, boardChat: 0 };
-  /** Who we are on this floor, to leave ourselves off the stage. */
   private selfId: string | null = null;
   private stageTimer?: ReturnType<typeof setTimeout>;
   /** What the room was last told about our call on the floor (reportCall). */
@@ -432,27 +433,26 @@ class CallManager {
         if (this.peers.size || this.sfu) this.shareMedia();
       }, MEDIA_RESEND_MS);
     }
-    // Who is talking changes whose video is worth receiving.
+    // Who is in the meeting and who is talking change whose video is worth receiving; the meeting hours don't.
+    let seen = meetingsState();
     subscribeMeetings(() => {
-      if (this.sfu) this.refreshStage();
+      const now = meetingsState();
+      const moved = now.meetings !== seen.meetings || now.spokeAt !== seen.spokeAt;
+      seen = now;
+      if (moved && this.sfu) this.refreshStage();
     });
     // A phone turned sideways, or a window resized past the phone width.
     if (typeof window !== "undefined") {
-      window.matchMedia("(max-width: 767px)").addEventListener("change", () => {
-        this.shareQuality();
-        this.refreshStage();
-      });
+      window.matchMedia("(max-width: 767px)").addEventListener("change", () => this.viewChanged());
       // A tab in the background shows nothing, so it receives no video: in a
       // meeting the SFU stops sending it, on a call the other side pauses theirs.
       document.addEventListener("visibilitychange", () => {
-        this.refreshStage();
-        this.shareQuality();
+        this.viewChanged();
         this.emit();
       });
       // The call's own window (picture in picture) shows video with the tab hidden: opening or closing it counts too.
       pip.subscribe(() => {
-        this.refreshStage();
-        this.shareQuality();
+        this.viewChanged();
         this.reportCall();
       });
       // Voice settings reach the call that is already open, not only the next.
@@ -476,13 +476,11 @@ class CallManager {
   detach() {
     this.leaveMeeting(false);
     this.hangUp();
+    this.dismissInvite();
+    this.dismissNotice();
     // Off the floor, nothing is getting ready to join: the room has gone with the socket.
-    cancelAnimationFrame(this.readyFrame);
-    clearTimeout(this.readyTimer);
-    this.ready?.close();
-    this.ready = null;
-    if (!this.peers.size) this.releaseMedia();
-    stopSound("ring");
+    this.takeReady()?.close();
+    this.releaseIfIdle();
     clearTimeout(this.iceTimer);
     this.ws = null;
   }
@@ -534,8 +532,7 @@ class CallManager {
     if (!call) return;
     if (!this.callsWork()) return this.decline();
 
-    this.clearRing();
-    stopSound("ring");
+    this.stopRinging();
     this.incoming = null;
     track("call_answered", { answer: "accepted" });
 
@@ -584,17 +581,22 @@ class CallManager {
     const peer = this.ringPeer;
     if (!peer || (id && peer.id !== id)) return;
     this.ringPeer = null;
+    this.disposePeer(peer);
+    this.releaseIfIdle();
+  }
+
+  /** A connection's timers, the connection itself and what it received. */
+  private disposePeer(peer: PeerEntry) {
     clearTimeout(peer.fallback);
     clearTimeout(peer.heardTimer);
     peer.pc?.close();
-    if (!this.peers.size && !this.meeting && !this.incoming && !this.outgoing && !this.ready) this.releaseMedia();
+    peer.stream.getTracks().forEach((track) => track.stop());
   }
 
   /** Turns the ring down; left to ring out, it counts as missed on both ends. */
   decline(reason: "declined" | "missed" = "declined") {
     if (!this.incoming) return;
-    this.clearRing();
-    stopSound("ring");
+    this.stopRinging();
     this.dropRing(this.incoming.id);
     this.send("decline", this.incoming.id, { reason });
     track("call_answered", { answer: reason });
@@ -603,7 +605,6 @@ class CallManager {
     this.emit();
   }
 
-  /** Puts the last word on the screen for a moment, then takes it away. */
   dismissOutcome() {
     clearTimeout(this.outcomeTimer);
     this.outcome = null;
@@ -622,14 +623,8 @@ class CallManager {
     // A crossed call still showing as calling: it's already connecting, so it ends.
     if (!this.outgoing && this.joining) return this.hangUp(this.joining.id);
     if (!this.outgoing) return;
-    this.crossed = null;
-    this.clearRing();
-    stopSound("ring");
     this.send("end", this.outgoing.id);
-    const id = this.outgoing.id;
-    this.outgoing = null;
-    this.dropRing(id);
-    this.emit();
+    this.cancelOutgoing();
   }
 
   hangUp(id?: string) {
@@ -667,10 +662,14 @@ class CallManager {
     clearTimeout(this.returning.get(id));
     this.returning.delete(id);
     const peer = this.peers.get(id);
-    if (peer) {
-      this.shareMedia(peer);
-      this.shareQuality();
-    }
+    if (peer) this.retell(peer);
+  }
+
+  /** What we have on and what we want of theirs, told again: either may have been lost while one of us was away. */
+  private retell(peer: PeerEntry, back = false) {
+    this.shareMedia(peer, back);
+    peer.asked = undefined;
+    this.shareQuality();
   }
 
   /**
@@ -681,24 +680,18 @@ class CallManager {
   onFloorNow(ids: ReadonlySet<string>) {
     for (const id of [...this.returning.keys()]) if (ids.has(id)) this.backOnFloor(id);
     // Back ourselves: what we changed while away may not have reached them, nor theirs us: both told again.
-    for (const [id, peer] of this.peers) if (ids.has(id)) this.shareMedia(peer, true);
+    for (const [id, peer] of this.peers) if (ids.has(id)) this.retell(peer, true);
     for (const id of [...this.peers.keys()]) if (!ids.has(id) && !this.returning.has(id)) this.leftFloor(id);
   }
 
   dropPeer(id: string) {
-    clearTimeout(this.returning.get(id));
-    this.returning.delete(id);
     if (this.incoming?.id === id) {
       // They gave up before we answered.
-      this.clearRing();
-      stopSound("ring");
+      this.stopRinging();
       this.tell({ ...this.incoming, kind: "missed" });
       this.incoming = null;
     }
-    if (this.outgoing?.id === id) {
-      this.clearRing();
-      this.outgoing = null;
-    }
+    if (this.outgoing?.id === id) this.cancelOutgoing();
     this.dropRing(id);
     this.closePeer(id);
     this.sfu?.removeMember(id);
@@ -736,16 +729,16 @@ class CallManager {
   handleMeeting(message: MeetingMessage) {
     switch (message.t) {
       case "meeting_joined":
+        this.askedMeeting = null;
         void this.enterMeeting(message.meeting, message.members);
         break;
       case "meeting_member_joined":
-        this.sfu?.addMember(message.id, message.name);
-        this.meetingSize += 1;
-        peak("meeting", "most_people", this.meetingSize);
+        if (!this.sfu) break;
+        this.sfu.addMembers([message]);
+        peak("meeting", "most_people", this.sfu.size);
         break;
       case "meeting_member_left":
         this.sfu?.removeMember(message.id);
-        this.meetingSize = Math.max(1, this.meetingSize - 1);
         break;
       case "meetings":
         setMeetings(message.meetings);
@@ -760,9 +753,11 @@ class CallManager {
         break;
       case "meeting_error":
         if (message.code === "not_found") {
-          // Coming back to one that ended meanwhile (welcomed): out of it here too.
-          if (this.meeting) this.leaveMeeting(false);
-          this.tellMeeting({ kind: "ended", meeting: "" });
+          // Coming back to one that ended meanwhile (welcomed): out of it here too. A move to
+          // another that ended leaves you where you are: the room checks before it moves you.
+          const asked = this.askedMeeting ?? "";
+          if (this.meeting && this.meeting === asked) this.leaveMeeting(false);
+          this.tellMeeting({ kind: "ended", meeting: asked });
         }
         break;
       case "sfu":
@@ -771,7 +766,10 @@ class CallManager {
     }
   }
 
-  /** The id of the meeting you are in, if any. */
+  private meetingMembers() {
+    return meetingsState().meetings.find((one) => one.id === this.meeting)?.members ?? [];
+  }
+
   currentMeeting(): string | null {
     return this.meeting;
   }
@@ -786,7 +784,18 @@ class CallManager {
     this.dismissInvite();
     if (this.peers.size) this.hangUp();
     this.prepareVoice();
-    this.ws.send({ t: "meeting_join", meeting: id });
+    this.join(id);
+  }
+
+  private join(meeting: string) {
+    this.askedMeeting = meeting;
+    this.ws?.send({ t: "meeting_join", meeting });
+  }
+
+  /** Back into the meeting you are in, as a move: the same microphone, camera and screen, no sounds. */
+  private rejoin(meeting: string) {
+    this.cameraOnJoin = this.cameraEnabled;
+    this.join(meeting);
   }
 
   /** Starts a meeting of your own, asking these people in: a call becoming a meeting asks its other half. */
@@ -840,12 +849,7 @@ class CallManager {
     if (!this.meeting) return;
     if (tell) this.ws?.send({ t: "meeting_leave" });
     this.meeting = null;
-    this.voice.stop();
-    this.sfu?.close();
-    this.sfu = null;
-    clearTimeout(this.stageTimer);
-    this.stage = EMPTY_STAGE;
-    this.screenPick = null;
+    this.closeSfu();
     this.gridMost = undefined;
     meetingChat.left();
     this.releaseMedia();
@@ -869,9 +873,9 @@ class CallManager {
     this.callReport = "";
     this.reportCall();
     // A connection made ready on the old socket: the room has forgotten it.
-    if (this.ready) {
-      this.ready.close();
-      this.ready = null;
+    const stale = this.takeReady();
+    if (stale) {
+      stale.close();
       if (this.readyHolds) this.buildReady();
     }
     const meeting = this.meeting;
@@ -886,14 +890,10 @@ class CallManager {
     // sounds, only the meeting's connection new. Left and joined afresh, a
     // room that restarted mid-meeting (it drops every socket at once) turned
     // off everyone's screen and camera and played its leave and join sounds.
-    this.sfu?.close();
-    this.sfu = null;
-    this.voice.stop();
-    this.cameraOnJoin = this.cameraEnabled;
-    this.ws?.send({ t: "meeting_join", meeting });
+    this.closeSfu();
+    this.rejoin(meeting);
   }
 
-  /** Where the meeting is being looked at: the Meetings page, the floor, or a phone. */
   setStageMode(mode: Exclude<StageMode, "hidden">) {
     if (mode === this.stageMode) return;
     this.stageMode = mode;
@@ -917,10 +917,6 @@ class CallManager {
       this.lookers[how] = Math.max(0, this.lookers[how] - 1);
       this.setStageMode(this.lookingMode());
     };
-  }
-
-  lookAtStage(): () => void {
-    return this.lookAt("stage");
   }
 
   private lookingMode(): Exclude<StageMode, "hidden"> {
@@ -958,7 +954,6 @@ class CallManager {
     this.emit();
   }
 
-  /** From the room: past the meeting hours, or back within them. */
   setVideoPaused(paused: boolean) {
     if (this.videoPaused === paused) return;
     this.videoPaused = paused;
@@ -968,16 +963,16 @@ class CallManager {
     this.emit();
   }
 
-  /** Whose video to receive now, and how sharp; the SFU is asked for exactly that. */
-  private refreshStage() {
+  /** Whether the stage changed. */
+  private refreshStage(): boolean {
     const sfu = this.sfu;
-    if (!sfu) return;
+    if (!sfu) return false;
     const hidden = videoHidden();
     // On a phone the stage is the phone's own, and a board's strip shows no video at all.
     const small = screenTooSmallForDetail();
     const mode: StageMode = hidden || ((this.stageMode === "board" || this.stageMode === "boardChat") && small) ? "hidden" : this.stageMode === "stage" && small ? "phone" : this.stageMode;
-    const { meetings, spokeAt } = meetingsState();
-    const members = meetings.find((one) => one.id === this.meeting)?.members ?? [];
+    const { spokeAt } = meetingsState();
+    const members = this.meetingMembers();
     const speaking = new Set(members.filter((member) => member.speaking).map((member) => member.id));
     // Everyone the room says is in the meeting, whether or not their media has arrived yet,
     // in the order they came; the SFU says what each of them is sending.
@@ -994,11 +989,11 @@ class CallManager {
     // A change of speaker waiting out its pause: look again then, if nothing else does first.
     clearTimeout(this.stageTimer);
     if (stage.recheckIn !== null) this.stageTimer = setTimeout(() => this.refreshStage(), stage.recheckIn);
-    const same = sameStage(stage, this.stage);
+    if (sameStage(stage, this.stage)) return false;
     this.stage = stage;
-    if (same) return;
     sfu.want(stage.videos);
     this.emit();
+    return true;
   }
 
   private onMeetingInvite(invite: MeetingInvite) {
@@ -1031,7 +1026,12 @@ class CallManager {
     this.shareQuality();
   }
 
-  /** Asks the person on the call for what our cards can show. */
+  /** How much of the call's or meeting's video can be seen changed: what's received follows. */
+  private viewChanged() {
+    this.refreshStage();
+    this.shareQuality();
+  }
+
   private shareQuality() {
     const wanted = (id: string, kind: VideoKind): VideoQuality =>
       this.focus?.id === id && this.focus.kind === kind && (kind === "screen" || !screenTooSmallForDetail()) ? "high" : "low";
@@ -1050,7 +1050,6 @@ class CallManager {
     });
   }
 
-  /** Where a toggle happened, for analytics: in a meeting, on a call, or on the floor. */
   private where(): "meeting" | "call" | "floor" {
     return this.meeting ? "meeting" : this.peers.size ? "call" : "floor";
   }
@@ -1068,7 +1067,6 @@ class CallManager {
     this.emit();
   }
 
-  /** Your talking is reported only in a meeting, with someone to hear it and your mic on. */
   /**
    * While your microphone is off on a call or in a meeting, a copy of it is
    * listened to on this device, and talking into it is pointed out
@@ -1113,12 +1111,23 @@ class CallManager {
     this.watchMuted();
   }
 
-  /** Whether the next meeting you go into opens with your camera on. */
   setCameraOnJoin(on: boolean) {
     this.cameraOnJoin = on;
   }
 
-  /** Your camera, on the call you are in: there is nothing to turn on outside one. */
+  /**
+   * The join screen's camera, open while you get ready: joining takes it over
+   * instead of opening the camera a second time (some cameras can't be open
+   * twice). Whether joining took this track, so the screen leaves it running.
+   */
+  lendCamera(track: MediaStreamTrack | null) {
+    this.lentCamera = track;
+  }
+
+  ownsCamera(track: MediaStreamTrack): boolean {
+    return this.tookCamera === track;
+  }
+
   /** `auto` when it's switched off for you (unplugged, resting in a quiet meeting): not counted as a toggle. */
   async setCamera(enabled: boolean, auto = false) {
     if (!this.local) return;
@@ -1127,12 +1136,7 @@ class CallManager {
     if (enabled) this.clearRested();
     if (enabled && !this.local.getVideoTracks().length) {
       if (!(await this.addCamera())) return this.emit();
-    } else if (!enabled && this.local) {
-      this.local.getVideoTracks().forEach((track) => {
-        this.local!.removeTrack(track);
-        track.stop();
-      });
-    }
+    } else if (!enabled) removeCamera(this.local);
 
     this.cameraEnabled = enabled;
     if (enabled) note(this.meeting ? "meeting" : "call", "camera", true);
@@ -1195,29 +1199,26 @@ class CallManager {
     const moving = this.meeting !== null;
     const withCamera = this.cameraOnJoin && !this.videoPaused;
     this.cameraOnJoin = false;
+    // Taken now, before the join screen goes and stops it.
+    const lent = withCamera && this.lentCamera?.readyState === "live" ? this.lentCamera : null;
+    this.lentCamera = null;
+    this.tookCamera = lent;
     this.hangUp();
-    this.sfu?.close();
-    this.voice.stop();
+    this.closeSfu();
     this.meeting = id;
-    clearTimeout(this.stageTimer);
-    this.stage = EMPTY_STAGE;
-    this.screenPick = null;
     this.error = null;
     this.dismissInvite();
     this.dismissNotice();
     // Connected ahead while you got ready, or connecting now. Ready straight
     // away, so it hears who is already sharing while media opens.
     // One that has since failed is dropped first, so the room forgets it before the new one publishes.
-    const ready = this.ready;
-    this.ready = null;
-    clearTimeout(this.readyTimer);
+    const ready = this.takeReady();
     const usable = !!ready && !moving && ready.usable;
     if (ready && !usable) this.dropReadyConnection(ready);
     const sfu = usable ? ready! : this.newSfu();
     this.sfu = sfu;
     sfu.pauseVideo(this.videoPaused);
-    members.forEach((member) => sfu.addMember(member.id, member.name));
-    this.meetingSize = members.length;
+    sfu.addMembers(members);
     if (!moving) {
       playSound("connect");
       const from = this.joiningFrom ?? "elsewhere";
@@ -1236,9 +1237,10 @@ class CallManager {
     // Back in after a dropped connection with a screen shared: shared again on the new one.
     if (this.screen) sfu.setScreen(this.screen);
     const opened = await this.openMedia();
+    if (this.sfu !== sfu || !opened) lent?.stop();
     if (this.sfu !== sfu) return;
     this.cameraWanted = withCamera;
-    if (opened && withCamera && (await this.addCamera())) {
+    if (opened && withCamera && (await this.addCamera(lent))) {
       if (this.sfu !== sfu) return;
       this.cameraEnabled = true;
     }
@@ -1248,6 +1250,17 @@ class CallManager {
     this.emit();
   }
 
+  /** The meeting's connection and what it showed go; the meeting itself (this.meeting) is the caller's to change. */
+  private closeSfu() {
+    this.voice.stop();
+    this.sfu?.close();
+    this.sfu = null;
+    clearTimeout(this.stageTimer);
+    clearTimeout(this.recoverTimer);
+    this.stage = EMPTY_STAGE;
+    this.screenPick = null;
+  }
+
   /** A meeting's connection to the SFU, joined or getting ready to (getReady). */
   private newSfu(): SfuMeeting {
     const sfu: SfuMeeting = new SfuMeeting(
@@ -1255,8 +1268,7 @@ class CallManager {
       () => {
         if (this.sfu !== sfu) return;
         this.listenForVoice();
-        this.refreshStage();
-        this.emit();
+        if (!this.refreshStage()) this.emit();
       },
       this.iceServers,
       () => {
@@ -1314,12 +1326,19 @@ class CallManager {
 
   /** Not joining after all: the connection made ahead goes, and the microphone if nothing else has it. */
   private dropReady() {
+    const ready = this.takeReady();
+    if (ready) this.dropReadyConnection(ready);
+    this.releaseIfIdle();
+    this.emit();
+  }
+
+  /** The connection made ahead, out of `ready`, with anything waiting to make or drop it called off. */
+  private takeReady(): SfuMeeting | null {
+    cancelAnimationFrame(this.readyFrame);
     clearTimeout(this.readyTimer);
     const ready = this.ready;
     this.ready = null;
-    if (ready) this.dropReadyConnection(ready);
-    if (!this.peers.size && !this.meeting && !this.ringPeer && !this.incoming && !this.outgoing) this.releaseMedia();
-    this.emit();
+    return ready;
   }
 
   private dropReadyConnection(ready: SfuMeeting) {
@@ -1337,11 +1356,17 @@ class CallManager {
    */
   private recoverMeeting(sfu: SfuMeeting) {
     const meeting = this.meeting;
-    if (this.sfu !== sfu || !meeting || !this.ws || Date.now() - this.meetingLostAt < 20_000) return;
+    if (this.sfu !== sfu || !meeting || !this.ws) return;
+    // Lost again within the pause: tried once it's over, rather than left without media.
+    const wait = this.meetingLostAt + RECOVER_EVERY_MS - Date.now();
+    clearTimeout(this.recoverTimer);
+    if (wait > 0) {
+      this.recoverTimer = setTimeout(() => this.recoverMeeting(sfu), wait);
+      return;
+    }
     this.meetingLostAt = Date.now();
-    this.cameraOnJoin = this.cameraEnabled;
     this.ws.send({ t: "meeting_leave" });
-    this.ws.send({ t: "meeting_join", meeting });
+    this.rejoin(meeting);
   }
 
   private async startCall(id: string) {
@@ -1349,7 +1374,6 @@ class CallManager {
     else this.hangUp(id);
   }
 
-  /** Puts our mic, camera and screen on every connection and tells each peer what is on. */
   private shareTracks() {
     this.watchMuted();
     this.peers.forEach((peer) => this.syncTracks(peer));
@@ -1365,9 +1389,10 @@ class CallManager {
     peer.pc?.getTransceivers().forEach((transceiver, slot) => {
       if (transceiver.direction !== "sendrecv") transceiver.direction = "sendrecv";
       const kind = SLOT_KIND[slot];
-      transceiver.sender
-        .replaceTrack(tracks[slot] ?? null)
-        .then(() => kind && sendAtQuality(transceiver.sender, kind, peer.wants[kind], !peer.wants.paused))
+      const { sender } = transceiver;
+      const track = tracks[slot] ?? null;
+      (sender.track === track ? Promise.resolve() : sender.replaceTrack(track))
+        .then(() => kind && sendAtQuality(sender, kind, peer.wants[kind], !peer.wants.paused))
         .catch(() => {});
     });
   }
@@ -1435,10 +1460,8 @@ class CallManager {
     }
     this.clearRing();
     this.outgoing = null;
-    this.incoming = { id, name };
     this.dropRing(id);
     this.ringPeer = this.buildPeer(id, name, false);
-    this.incoming = null;
     this.startJoining(id, name);
     this.answered(id, name, false);
     this.send("accept", id, { early: true });
@@ -1478,8 +1501,7 @@ class CallManager {
   }
 
   private cancelOutgoing() {
-    this.clearRing();
-    stopSound("ring");
+    this.stopRinging();
     this.crossed = null;
     const id = this.outgoing?.id;
     this.outgoing = null;
@@ -1649,7 +1671,7 @@ class CallManager {
         peer.camera = signal.media.camera;
         peer.screen = !!signal.media.screen;
         // They're back after a dropped connection: what we changed while they were away is told again.
-        if (signal.back) this.shareMedia(peer);
+        if (signal.back) this.retell(peer);
         this.emit();
       } else if (signal.candidate) {
         await pc.addIceCandidate(signal.candidate).catch(() => {});
@@ -1687,16 +1709,13 @@ class CallManager {
   private closePeer(id: string) {
     const peer = this.peers.get(id);
     if (!peer) return;
-
-    clearTimeout(peer.fallback);
-    clearTimeout(peer.heardTimer);
-    peer.pc?.close();
-    peer.stream.getTracks().forEach((track) => track.stop());
+    this.disposePeer(peer);
+    clearTimeout(this.returning.get(id));
+    this.returning.delete(id);
     this.peers.delete(id);
     if (this.joining?.id === id) this.endJoining();
     playSound("end");
-
-    if (!this.peers.size && !this.meeting && !this.ready) this.releaseMedia();
+    this.releaseIfIdle();
   }
 
   /** The microphone, for a call starting. The camera joins only when it is switched on (addCamera). */
@@ -1719,9 +1738,8 @@ class CallManager {
       this.error = "media";
       return false;
     }
-    // The call or meeting ended while the browser asked: nothing needs the microphone now.
-    const ended = () => !this.peers.size && !this.meeting && !this.ringPeer && !this.ready;
-    if (ended()) {
+    // The call or meeting ended while the browser asked.
+    if (!this.mediaNeeded()) {
       stream.getTracks().forEach((track) => track.stop());
       return false;
     }
@@ -1735,22 +1753,26 @@ class CallManager {
     return true;
   }
 
-  /** Turns the camera on in the call's stream; whether it is on afterwards. */
-  private async addCamera(): Promise<boolean> {
-    if (!this.local) return false;
-    if (this.local.getVideoTracks().length) return true;
+  private async addCamera(open: MediaStreamTrack | null = null): Promise<boolean> {
+    if (!this.local || this.local.getVideoTracks().length) {
+      open?.stop();
+      return !!this.local;
+    }
+    const session = this.mediaSession;
 
     let track: MediaStreamTrack;
-    try {
-      const stream = await openPicked("video", CAMERA_CAPTURE, savedDevices().video);
-      track = stream.getVideoTracks()[0];
-    } catch {
-      this.error = "camera";
-      return false;
-    }
+    if (open?.readyState === "live") track = open;
+    else
+      try {
+        const stream = await openPicked("video", CAMERA_CAPTURE, savedDevices().video);
+        track = stream.getVideoTracks()[0];
+      } catch {
+        this.error = "camera";
+        return false;
+      }
     // While it opened the call may have ended, you may have switched it off,
     // or a second press may have opened it already: then this one stops.
-    const local = this.local;
+    const local = this.mediaSession === session ? this.local : null;
     if (!local || !this.cameraWanted || local.getVideoTracks().length) {
       track.stop();
       return !!local && this.cameraWanted && local.getVideoTracks().length > 0;
@@ -1815,7 +1837,6 @@ class CallManager {
     if (prefs().noiseSuppression) prepareNoiseRemoval();
   }
 
-  /** The microphone the call now has, watched for being unplugged. */
   private useMicrophone(microphone: MediaStreamTrack | null) {
     this.stopVoice();
     this.microphone = microphone;
@@ -1881,7 +1902,6 @@ class CallManager {
     if (!this.local) return;
     const inputs = (await navigator.mediaDevices.enumerateDevices().catch(() => [])).filter((device) => device.kind === "audioinput");
     if (!inputs.length) return;
-    // The call lost its microphone and one has come back: open it.
     if (!microphone || microphone.readyState === "ended") {
       if (!this.local.getAudioTracks().some((track) => track.readyState === "live")) await this.applyVoicePrefs(true);
       return;
@@ -1898,12 +1918,12 @@ class CallManager {
     if (!same) await this.applyVoicePrefs(true);
   }
 
-  /** The camera picked in settings, swapped in while the camera is on. */
   private async switchCamera() {
     const local = this.local;
     const current = local?.getVideoTracks()[0];
     const picked = savedDevices().video;
     if (!local || !current || current.getSettings().deviceId === picked) return;
+    const session = this.mediaSession;
     let track: MediaStreamTrack;
     try {
       // The old camera stops first: some cameras can't be open twice.
@@ -1911,22 +1931,21 @@ class CallManager {
       const stream = await openPicked("video", CAMERA_CAPTURE, picked);
       track = stream.getVideoTracks()[0];
     } catch {
-      this.local?.getVideoTracks().forEach((old) => this.local?.removeTrack(old));
+      // The call it was for has ended: the next one's camera is its own.
+      if (this.mediaSession !== session) return;
+      removeCamera(this.local);
       this.cameraEnabled = false;
       this.error = "camera";
       return this.shareTracks();
     }
     // The call's stream as it is now (a microphone change may have made a new one meanwhile), or none.
-    const now = this.local;
+    const now = this.mediaSession === session ? this.local : null;
     if (!now || !this.cameraWanted) {
       track.stop();
       return;
     }
     // Whatever camera it has now goes, so only ever one is open and sent.
-    now.getVideoTracks().forEach((old) => {
-      now.removeTrack(old);
-      old.stop();
-    });
+    removeCamera(now);
     this.watchCamera(track);
     now.addTrack(track);
     this.shareTracks();
@@ -1937,6 +1956,14 @@ class CallManager {
     track.addEventListener("ended", () => {
       if (this.local?.getVideoTracks()[0] === track) void this.setCamera(false, true);
     });
+  }
+
+  private mediaNeeded(): boolean {
+    return this.peers.size > 0 || !!this.meeting || !!this.ringPeer || !!this.ready || !!this.incoming || !!this.outgoing;
+  }
+
+  private releaseIfIdle() {
+    if (!this.mediaNeeded()) this.releaseMedia();
   }
 
   /** The call is over: everything stops, and the camera is off again for the next one. */
@@ -1958,8 +1985,11 @@ class CallManager {
   /** Cloudflare TURN credentials from the API, refreshed before they run out. */
   private async loadIceServers() {
     clearTimeout(this.iceTimer);
+    const ws = this.ws;
     try {
       const { iceServers, expiresAt } = await api.iceServers();
+      // Off the floor, or on it again with its own refresh, meanwhile.
+      if (this.ws !== ws || !ws) return;
       this.iceServers = iceServers;
       // Every connection gets the new credentials, and gathers again through them: one that started before the
       // first came has nothing to relay through yet, and one on the old ones would be cut off when they run out
@@ -1977,19 +2007,25 @@ class CallManager {
       const refreshIn = Math.max(60_000, expiresAt - Date.now() - ICE_REFRESH_MARGIN_MS);
       this.iceTimer = setTimeout(() => void this.loadIceServers(), refreshIn);
     } catch {
+      if (this.ws !== ws || !ws) return;
       // No relay, no call: try again soon, sooner while there are none at all.
       this.iceTimer = setTimeout(() => void this.loadIceServers(), this.iceServers.length ? 60_000 : 5_000);
     }
   }
 
-  private ring(onTimeout: () => void, delay: number = RING_TIMEOUT) {
+  private ring(onTimeout: () => void) {
     this.clearRing();
-    this.ringTimer = setTimeout(onTimeout, delay);
+    this.ringTimer = setTimeout(onTimeout, RING_TIMEOUT);
   }
 
   private clearRing() {
     clearTimeout(this.ringTimer);
     this.ringTimer = undefined;
+  }
+
+  private stopRinging() {
+    this.clearRing();
+    stopSound("ring");
   }
 
   private send(kind: CallKind, to: string, data?: Record<string, unknown>) {
@@ -2049,9 +2085,8 @@ class CallManager {
    */
   private async heardTalk(now: number): Promise<boolean> {
     if (this.meeting) {
-      const { meetings, spokeAt } = meetingsState();
-      const members = meetings.find((one) => one.id === this.meeting)?.members ?? [];
-      if (members.some((member) => member.speaking || now - (spokeAt.get(member.id) ?? 0) < LISTEN_EVERY_MS * 1.5)) return true;
+      const { spokeAt } = meetingsState();
+      if (this.meetingMembers().some((member) => member.speaking || now - (spokeAt.get(member.id) ?? 0) < LISTEN_EVERY_MS * 1.5)) return true;
     }
     let heard = false;
     for (const peer of this.peers.values()) {
@@ -2068,21 +2103,39 @@ class CallManager {
     return heard;
   }
 
+  /** The peers as shown, the same array while nothing shown of them changed. */
+  private shownPeers(): CallPeer[] {
+    // A crossed call connecting (joining) still shows as calling, and not yet as a call.
+    const shown = [...this.peers.values()].filter((peer) => peer.id !== this.joining?.id);
+    const before = this.snap.peers;
+    const views = shown.map((peer, index): CallPeer => {
+      const view: CallPeer = {
+        id: peer.id,
+        name: peer.name,
+        stream: peer.stream,
+        connected: peer.connected,
+        mic: peer.mic,
+        camera: peer.camera,
+        screen: peer.screen,
+        screenStream: peer.screenStream,
+        since: peer.since,
+      };
+      const old = before[index];
+      return old && (Object.keys(view) as (keyof CallPeer)[]).every((key) => old[key] === view[key]) ? old : view;
+    });
+    return views.length === before.length && views.every((view, index) => view === before[index]) ? before : views;
+  }
+
   private emit() {
     this.reportCall();
     this.watchQuiet();
-    // A crossed call connecting (joining) still shows as calling, and not yet as a call.
-    const joining = this.joining;
-    const peers = [...this.peers.values()].filter((peer) => peer.id !== joining?.id).map((peer) => ({ ...peer, pc: undefined }));
-    const calling = this.outgoing ?? joining;
-    this.snap = {
+    const calling = this.outgoing ?? this.joining;
+    const before = this.snap;
+    const next: CallSnapshot = {
       incoming: this.incoming,
-      outgoing: calling && {
-        id: calling.id,
-        name: calling.name,
-      },
-      peers,
-      meetingPeers: this.sfu?.peerList ?? [],
+      outgoing: calling && (before.outgoing?.id === calling.id && before.outgoing.name === calling.name ? before.outgoing : { id: calling.id, name: calling.name }),
+      peers: this.shownPeers(),
+      meetingPeers: this.sfu?.peerList ?? EMPTY.meetingPeers,
       stage: this.stage,
       invite: this.invitation,
       notice: this.notice,
@@ -2101,6 +2154,8 @@ class CallManager {
       cameraRested: this.cameraRested,
       talkingMuted: this.talkingMuted,
     };
+    if ((Object.keys(next) as (keyof CallSnapshot)[]).every((key) => next[key] === before[key])) return;
+    this.snap = next;
     this.listeners.forEach((listener) => listener());
   }
 }

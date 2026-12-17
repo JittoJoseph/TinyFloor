@@ -44,7 +44,6 @@ import { CameraRested } from "./CameraRested";
 import { MicMutedHint } from "./MicMutedHint";
 import { MeetingLinkNote } from "./MeetingLinkNote";
 
-/** A side panel's width (people, chat), with the gap before it. */
 const PANEL = 340 + 12;
 /**
  * Others in the grid while a panel takes room beside it: fewer, and no
@@ -68,7 +67,6 @@ export interface StagePeer {
   screenStream: MediaStream | null;
 }
 
-/** The size of a box, as it changes. */
 function useBox<T extends HTMLElement>() {
   const ref = useRef<T>(null);
   const [box, setBox] = useState({ width: 0, height: 0 });
@@ -100,7 +98,6 @@ function Key({
   label: string;
   tone?: "soft" | "lit" | "off";
   pressed?: boolean;
-  /** A count in the corner (unread messages). */
   badge?: number;
   onClick?: () => void;
   className?: string;
@@ -141,7 +138,6 @@ function Key({
   );
 }
 
-/** One card on the stage: where it goes, and what's in it at the size it's drawn. */
 interface Card {
   key: string;
   box: Box;
@@ -286,7 +282,6 @@ export function MeetingStageView({
   selfId?: string;
   peers: ReadonlyMap<string, StagePeer>;
   stage: Stage;
-  /** Your own side: your camera, and what you have on. */
   self: { stream: MediaStream | null; mic: boolean; camera: boolean; speaker: boolean; sharing: boolean; mirror: boolean };
   canShareScreen: boolean;
   /** The panel open, when the caller keeps it; otherwise the stage does. */
@@ -302,14 +297,11 @@ export function MeetingStageView({
     /** Fewer grid cards (a panel beside it), or as many as fit (undefined). */
     gridMost: (most: number | undefined) => void;
     react: (emoji: MeetingReaction) => void;
-    /** The meeting's own board, when it has one. */
     openBoard?: () => void;
   };
   people: (close: () => void) => ReactNode;
   chat: (close: () => void) => ReactNode;
-  /** Over the top of the stage: the meeting link, video paused. */
   notes?: ReactNode;
-  /** Over its foot: your mic muted while you talk, your camera rested, someone on the board. */
   hints?: ReactNode;
 }) {
   const t = useTranslations("meetings");
@@ -317,7 +309,7 @@ export function MeetingStageView({
   const tControls = useTranslations("controls");
   const rtl = RTL.has(useLocale());
   const reduce = useReducedMotion();
-  const { unread } = useMeetingChat();
+  const unread = useMeetingChat((chat) => chat.unread);
   const { gridMost } = actions;
   const [ownPanel, setOwnPanel] = useState<MeetingPanel>(null);
   const panel = shownPanel !== undefined ? shownPanel : ownPanel;
@@ -352,12 +344,19 @@ export function MeetingStageView({
     const timer = setTimeout(() => setEntered(true), 600);
     return () => clearTimeout(timer);
   }, [full.width]);
-
-  // Shared screens' shapes, as their video says: the big card takes its screen's shape.
   const [shapes, setShapes] = useState<Record<string, number>>({});
-  const shapeOf = (id: string) => (width: number, height: number) => {
-    const aspect = Math.round((width / height) * 100) / 100;
-    setShapes((now) => (now[id] === aspect ? now : { ...now, [id]: aspect }));
+  // One callback per screen for good, so a screen's tile isn't drawn again each time someone starts talking.
+  const [sizers] = useState(() => new Map<string, (width: number, height: number) => void>());
+  const shapeOf = (id: string) => {
+    let sizer = sizers.get(id);
+    if (!sizer) {
+      sizer = (width, height) => {
+        const aspect = Math.round((width / height) * 100) / 100;
+        setShapes((now) => (now[id] === aspect ? now : { ...now, [id]: aspect }));
+      };
+      sizers.set(id, sizer);
+    }
+    return sizer;
   };
 
   const member = new Map(meeting.members.map((one) => [one.id, one]));
@@ -365,8 +364,6 @@ export function MeetingStageView({
   const alone = !stage.focus;
   const featured = stage.focus?.kind === "screen" ? stage.focus.id : null;
   const board = actions.openBoard;
-
-  // Someone's card: their camera when it's on and received, else their picture.
   const person = (one: MeetingPerson) =>
     function personCard(compact: boolean) {
     const peer = peers.get(one.id);
@@ -385,8 +382,6 @@ export function MeetingStageView({
       />
     );
   };
-
-  // Your own card, from your own camera: nothing to receive.
   const mine = (caption?: string) =>
     function myCard(compact: boolean) {
       if (!me) return null;
@@ -406,8 +401,6 @@ export function MeetingStageView({
       />
       );
     };
-
-  // "+n more": the people not on the stage, a few of their pictures, and the way to see them all.
   const moreCard = (count: number, shown: ReadonlySet<string>) =>
     function moreCard(compact: boolean) {
     const rest = meeting.members.filter((one) => one.id !== selfId && !shown.has(one.id));
@@ -427,8 +420,6 @@ export function MeetingStageView({
       </button>
     );
   };
-
-  // A shared screen: big, or small in the column, where a press makes it the big one.
   const screenCard = (id: string, small: boolean) =>
     function screenCard(compact: boolean) {
     const name = t("screenOf", { name: member.get(id)?.name ?? "" });
@@ -470,12 +461,9 @@ export function MeetingStageView({
       const one = member.get(id);
       return one ? [one] : [];
     });
-
-  // Every card on the stage and its box.
   const cards: Card[] = [];
   if (full.width > 0) {
     if (featured) {
-      // The screen big; beside it the other screens, the people who spoke last, you, then "n more".
       const others = known(stage.side);
       const column = [
         ...stage.screens.map((id) => ({ key: `screen:${id}`, node: screenCard(id, true) })),
@@ -487,7 +475,6 @@ export function MeetingStageView({
       cards.push({ key: `screen:${featured}`, box: big, node: screenCard(featured, false) });
       column.forEach((card, index) => cards.push({ ...card, box: boxes[index] }));
     } else {
-      // The grid: the others as they took their places, you, and "+n more" last. Alone, you, waiting.
       const others = alone ? [] : known(stage.grid ?? []);
       const grid = [
         ...others.map((one) => ({ key: one.id, node: person(one) })),
@@ -734,7 +721,7 @@ export function MeetingStageView({
 export function MeetingStage({ meeting, office }: { meeting: MeetingInfo; office: string }) {
   const { user } = useAuth();
   const { mirrorVideo } = usePrefs();
-  const { meetingPeers, stage, localStream, micEnabled, cameraEnabled, speakerEnabled, screenStream } = useCall();
+  const { meetingPeers, stage, localStream, micEnabled, cameraEnabled, speakerEnabled, screenStream } = useCall("meetingPeers", "stage", "localStream", "micEnabled", "cameraEnabled", "speakerEnabled", "screenStream");
   const nameOf = useMeetingName();
   const peers = useMemo(() => new Map(meetingPeers.map((peer) => [peer.id, peer])), [meetingPeers]);
   const board = boards.forCall({ meeting: meeting.id, peers: [] });
@@ -742,7 +729,7 @@ export function MeetingStage({ meeting, office }: { meeting: MeetingInfo; office
   const boardOpen = useSyncExternalStore(boards.subscribe, () => !!board && boards.getSnapshot().open === board, () => false);
 
   // The stage wants its cards' video; leaving it, the floor's card wants one small.
-  useEffect(() => callManager.lookAtStage(), []);
+  useEffect(() => callManager.lookAt("stage"), []);
   useEffect(() => () => callManager.setGridMost(undefined), []);
 
   const actions = useMemo(

@@ -43,7 +43,6 @@ export class Usage {
     this.write(pending);
   }
 
-  /** Someone's time in a call on the floor, `videoMs` of it with video coming in. */
   called(ms: number, videoMs: number, now: number): void {
     if (ms <= 0) return;
     const pending = this.read(now);
@@ -52,7 +51,6 @@ export class Usage {
     this.write(pending);
   }
 
-  /** Whether it is time to write: the room is empty, or it has been a while. */
   due(present: number, now: number): boolean {
     const pending = this.peek();
     if (!pending || (pending.personMs === 0 && pending.sfuMs === 0 && !pending.callMs && pending.peak === 0)) return false;
@@ -66,12 +64,21 @@ export class Usage {
   async flush(room: string, present: number, now: number): Promise<void> {
     const pending = this.peek();
     if (!pending) return;
-    this.write({ peak: present, personMs: 0, sfuMs: 0, since: now });
-
-    const personMinutes = Math.round(pending.personMs / 60_000);
-    const sfuMinutes = Math.round(pending.sfuMs / 60_000);
-    const callMinutes = Math.round((pending.callMs ?? 0) / 60_000);
-    const callVideoMinutes = Math.round((pending.callVideoMs ?? 0) / 60_000);
+    // Whole minutes are written; what's left over waits for the next write, so short visits add up instead of rounding away.
+    const minutes = (ms = 0) => Math.floor(ms / 60_000);
+    const personMinutes = minutes(pending.personMs);
+    const sfuMinutes = minutes(pending.sfuMs);
+    const callMinutes = minutes(pending.callMs);
+    const callVideoMinutes = minutes(pending.callVideoMs);
+    const left = (ms = 0) => ms - minutes(ms) * 60_000;
+    this.write({
+      peak: present,
+      personMs: left(pending.personMs),
+      sfuMs: left(pending.sfuMs),
+      callMs: left(pending.callMs),
+      callVideoMs: left(pending.callVideoMs),
+      since: now,
+    });
     try {
       await this.db.batch([
         this.db
@@ -90,13 +97,14 @@ export class Usage {
         markActive(this.db, room, now),
       ]);
     } catch (error) {
+      // Only the whole minutes left pending: what was over them is still there.
       const current = this.read(now);
       this.write({
         peak: Math.max(current.peak, pending.peak),
-        personMs: current.personMs + pending.personMs,
-        sfuMs: current.sfuMs + pending.sfuMs,
-        callMs: (current.callMs ?? 0) + (pending.callMs ?? 0),
-        callVideoMs: (current.callVideoMs ?? 0) + (pending.callVideoMs ?? 0),
+        personMs: current.personMs + personMinutes * 60_000,
+        sfuMs: current.sfuMs + sfuMinutes * 60_000,
+        callMs: (current.callMs ?? 0) + callMinutes * 60_000,
+        callVideoMs: (current.callVideoMs ?? 0) + callVideoMinutes * 60_000,
         since: pending.since,
       });
       console.error("usage write failed", room, error);

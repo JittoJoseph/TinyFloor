@@ -108,7 +108,7 @@ export default function ControlBar({
 }) {
   const t = useTranslations("controls");
   const tShell = useTranslations("shell");
-  const { peers, meeting, micEnabled, cameraEnabled, speakerEnabled, screenStream } = useCall();
+  const { peers, meeting, micEnabled, cameraEnabled, speakerEnabled, screenStream } = useCall("peers", "meeting", "micEnabled", "cameraEnabled", "speakerEnabled", "screenStream");
   const inCall = peers.length > 0 || !!meeting;
   // Phones and some browsers cannot share a screen, so the button only exists where it works.
   const canShareScreen = inCall && typeof navigator !== "undefined" && !!navigator.mediaDevices?.getDisplayMedia;

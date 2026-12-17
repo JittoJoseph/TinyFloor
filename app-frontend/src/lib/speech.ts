@@ -39,7 +39,6 @@ const ONSET_MS = 300;
 const CLICK_CREST_DB = 19;
 
 export interface SpeechTimings {
-  /** Talking stops after this long quiet. */
   stopAfterMs: number;
   /** Loud this long, within twice as long, before talking starts (300 ms when not given). */
   onsetMs?: number;

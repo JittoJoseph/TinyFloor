@@ -52,7 +52,7 @@ interface Showing {
 export function CallWindow({ variant }: { variant: "floor" | "window" }) {
   const t = useTranslations("controls");
   const showing = useShowing();
-  const { localStream, cameraEnabled, micEnabled } = useCall();
+  const { localStream, cameraEnabled, micEnabled } = useCall("localStream", "cameraEnabled", "micEnabled");
   const { mirrorVideo } = usePrefs();
   const place = usePlace();
   const router = useRouter();
@@ -147,7 +147,6 @@ export function CallWindow({ variant }: { variant: "floor" | "window" }) {
   );
 }
 
-/** Nobody else in the meeting yet. */
 function Alone() {
   const t = useTranslations("meetings");
   const { user } = useAuth();
@@ -157,7 +156,6 @@ function Alone() {
   );
 }
 
-/** Your own camera, small in the corner, as a mirror shows you. */
 function Mirror({ stream, mirror, small }: { stream: MediaStream; mirror: boolean; small: boolean }) {
   const ref = useRef<HTMLVideoElement>(null);
   useEffect(() => {
@@ -186,7 +184,7 @@ function useShowing(): Showing | null {
   const place = usePlace();
   const nameOf = useMeetingName();
   const meeting = useMyMeeting();
-  const { peers, meetingPeers, stage } = useCall();
+  const { peers, meetingPeers, stage } = useCall("peers", "meetingPeers", "stage");
   const peer = peers[0];
   const speaking = useSpeaking(peer?.stream ?? null, !!peer?.mic && !!peer?.connected);
 

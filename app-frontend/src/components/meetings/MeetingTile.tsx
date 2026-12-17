@@ -37,15 +37,11 @@ export const MeetingTile = memo(function MeetingTile({
   style,
 }: {
   id: string;
-  /** Their name, for their initials. */
   name: string;
   /** What the corner says, when it isn't their name ("You"). */
   label?: string;
   /** Their photo or colour; looked up by id when it isn't given. */
   face?: string | null;
-  /** Taken and ignored: a meeting shows people by their picture. */
-  character?: string | null;
-  /** A stream with the video to show, when there is one. */
   video: MediaStream | null;
   speaking: boolean;
   micOff: boolean;
@@ -54,7 +50,6 @@ export const MeetingTile = memo(function MeetingTile({
    * and this under it, so you don't start talking before you can hear each other.
    */
   connecting?: string;
-  /** Your own camera, the way a mirror shows it. */
   mirror?: boolean;
   /** A shared screen: letterboxed, never cropped. */
   screen?: boolean;
@@ -100,7 +95,6 @@ export const MeetingTile = memo(function MeetingTile({
       setReady(false);
     }
     if (!video) return;
-    // A frame decoded and sized: the camera is really here.
     const shown = () => {
       if (!element.videoWidth) return;
       setReady(true);
@@ -199,7 +193,6 @@ export const MeetingTile = memo(function MeetingTile({
   );
 });
 
-/** Someone's voice, as three small bars that rise and fall. */
 function Bars() {
   return (
     <span className="flex h-3 items-center gap-[2px]">

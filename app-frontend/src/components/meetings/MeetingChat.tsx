@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+import { Fragment, memo, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { ArrowUp, Check, Whiteboard, X } from "web-shared/components/ui/icons";
 import type { MeetingChatMessage, MeetingInfo } from "shared-protocol/messages";
@@ -56,20 +56,16 @@ export function MeetingChat({
 }) {
   const t = useTranslations("meetings");
   const tc = useTranslations("common");
-  const locale = useLocale();
-  const { messages } = useMeetingChat();
-  const [draft, setDraft] = useState("");
+  const messages = useMeetingChat((chat) => chat.messages);
   const list = useRef<HTMLDivElement>(null);
-  const field = useRef<HTMLTextAreaElement>(null);
   const stuck = useRef(true);
-  const faces = new Map(meeting.members.map((one) => [one.id, one.face]));
-  const time = new Intl.DateTimeFormat(locale, { hour: "numeric", minute: "2-digit" });
+  // The members change with every word of who's talking; their faces don't.
+  const facesKey = JSON.stringify(meeting.members.map((one) => [one.id, one.face ?? ""]));
+  const faces = useMemo(() => new Map(JSON.parse(facesKey) as [string, string][]), [facesKey]);
 
-  // Open, nothing here is unread; and the field is ready to type in.
   useEffect(() => {
     if (covered) return;
     meetingChat.setReading(true);
-    field.current?.focus({ preventScroll: true });
     return () => meetingChat.setReading(false);
   }, [covered]);
 
@@ -78,21 +74,6 @@ export function MeetingChat({
     const element = list.current;
     if (element && stuck.current) element.scrollTop = element.scrollHeight;
   }, [messages.length]);
-
-  // The field grows with what's typed, up to a few lines.
-  useLayoutEffect(() => {
-    const element = field.current;
-    if (!element) return;
-    element.style.height = "0px";
-    element.style.height = `${Math.min(element.scrollHeight, 132)}px`;
-  }, [draft]);
-
-  const send = () => {
-    if (!draft.trim()) return;
-    onSay(draft);
-    setDraft("");
-    stuck.current = true;
-  };
 
   return (
     <aside
@@ -114,44 +95,92 @@ export function MeetingChat({
         }}
         className="min-h-0 flex-1 overflow-y-auto px-4 pb-2"
       >
-        {messages.length === 0 ? (
-          <p className="mx-auto mt-6 max-w-[240px] text-center text-[13px] leading-relaxed text-muted-foreground">{t("chatEmpty")}</p>
-        ) : (
-          <ol className="flex flex-col">
-            {messages.map((message, index) => {
-              const before: MeetingChatMessage | undefined = messages[index - 1];
-              const mine = message.from === selfId;
-              if (message.kind === "board")
-                return (
-                  <li key={message.id} className={index ? "mt-4" : "mt-1"}>
-                    <BoardNote meeting={meeting.id} by={mine ? null : message.name} at={time.format(message.at)} />
-                  </li>
-                );
-              const grouped = before?.from === message.from && !before.kind && message.at - before.at < GROUP_MS;
-              return (
-                <li key={message.id} className={cn("flex gap-3", grouped ? "mt-0.5" : index ? "mt-4" : "mt-1")}>
-                  <span className="w-8 shrink-0">
-                    {!grouped && <Avatar id={message.from} name={message.name} face={faces.get(message.from)} size={32} />}
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    {!grouped && (
-                      <p className="flex items-baseline gap-2 leading-tight">
-                        <span className="truncate text-[13.5px] font-medium">{mine ? t("you") : message.name}</span>
-                        <span className="shrink-0 text-[11.5px] tabular-nums text-muted-foreground">{time.format(message.at)}</span>
-                      </p>
-                    )}
-                    <p className={cn("whitespace-pre-wrap break-words text-[14px] leading-[1.45] text-foreground/90", !grouped && "mt-0.5")}>
-                      <Linked text={message.text} />
-                    </p>
-                  </div>
-                </li>
-              );
-            })}
-          </ol>
-        )}
+        <History messages={messages} meeting={meeting.id} selfId={selfId} faces={faces} />
       </div>
 
-      <form
+      <Composer onSay={onSay} focus={!covered} onSent={() => (stuck.current = true)} />
+    </aside>
+  );
+}
+
+/** What was said, drawn again only when a message comes, not while you type. */
+const History = memo(function History({
+  messages,
+  meeting,
+  selfId,
+  faces,
+}: {
+  messages: MeetingChatMessage[];
+  meeting: string;
+  selfId?: string;
+  faces: ReadonlyMap<string, string>;
+}) {
+  const t = useTranslations("meetings");
+  const locale = useLocale();
+  const time = useMemo(() => new Intl.DateTimeFormat(locale, { hour: "numeric", minute: "2-digit" }), [locale]);
+  return messages.length === 0 ? (
+      <p className="mx-auto mt-6 max-w-[240px] text-center text-[13px] leading-relaxed text-muted-foreground">{t("chatEmpty")}</p>
+    ) : (
+      <ol className="flex flex-col">
+        {messages.map((message, index) => {
+          const before: MeetingChatMessage | undefined = messages[index - 1];
+          const mine = message.from === selfId;
+          if (message.kind === "board")
+            return (
+              <li key={message.id} className={index ? "mt-4" : "mt-1"}>
+                <BoardNote meeting={meeting} by={mine ? null : message.name} at={time.format(message.at)} />
+              </li>
+            );
+          const grouped = before?.from === message.from && !before.kind && message.at - before.at < GROUP_MS;
+          return (
+            <li key={message.id} className={cn("flex gap-3", grouped ? "mt-0.5" : index ? "mt-4" : "mt-1")}>
+              <span className="w-8 shrink-0">
+                {!grouped && <Avatar id={message.from} name={message.name} face={faces.get(message.from) || undefined} size={32} />}
+              </span>
+              <div className="min-w-0 flex-1">
+                {!grouped && (
+                  <p className="flex items-baseline gap-2 leading-tight">
+                    <span className="truncate text-[13.5px] font-medium">{mine ? t("you") : message.name}</span>
+                    <span className="shrink-0 text-[11.5px] tabular-nums text-muted-foreground">{time.format(message.at)}</span>
+                  </p>
+                )}
+                <p className={cn("whitespace-pre-wrap break-words text-[14px] leading-[1.45] text-foreground/90", !grouped && "mt-0.5")}>
+                  <Linked text={message.text} />
+                </p>
+              </div>
+            </li>
+          );
+        })}
+      </ol>
+    );
+});
+
+/** The field: Enter sends, Shift+Enter starts a new line. Typing redraws only this. */
+function Composer({ onSay, focus, onSent }: { onSay: (text: string) => void; focus: boolean; onSent: () => void }) {
+  const t = useTranslations("meetings");
+  const [draft, setDraft] = useState("");
+  const field = useRef<HTMLTextAreaElement>(null);
+
+  useEffect(() => {
+    if (focus) field.current?.focus({ preventScroll: true });
+  }, [focus]);
+
+  useLayoutEffect(() => {
+    const element = field.current;
+    if (!element) return;
+    element.style.height = "0px";
+    element.style.height = `${Math.min(element.scrollHeight, 132)}px`;
+  }, [draft]);
+
+  const send = () => {
+    if (!draft.trim()) return;
+    onSay(draft);
+    setDraft("");
+    onSent();
+  };
+
+  return (
+    <form
         className="shrink-0 p-3"
         onSubmit={(event) => {
           event.preventDefault();
@@ -186,7 +215,6 @@ export function MeetingChat({
           </button>
         </div>
       </form>
-    </aside>
   );
 }
 

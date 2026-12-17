@@ -22,7 +22,7 @@ import { cn } from "web-shared/lib/utils";
  */
 export function MeetingPeople({ meeting, onClose, className }: { meeting: MeetingInfo; onClose: () => void; className?: string }) {
   const { user } = useAuth();
-  const { meetingPeers, micEnabled } = useCall();
+  const { meetingPeers, micEnabled } = useCall("meetingPeers", "micEnabled");
   // An office's members, or in the lobby whoever is on its floor.
   const { people: members } = usePlace();
   const floor = useFloor();

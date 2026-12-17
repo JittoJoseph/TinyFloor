@@ -770,8 +770,6 @@
       "month": "Kokoustunnit tässä kuussa",
       "today": "Kokoustunnit tänään",
       "of": "/ {allowance} h",
-      "resets": "Nollautuu {date}",
-      "resetsTomorrow": "Nollautuu huomenna",
       "pausedMonth": "Käytetty: video on tauolla {date} asti",
       "pausedToday": "Käytetty: video on tauolla huomiseen",
       "more": "Hanki lisää tunteja",

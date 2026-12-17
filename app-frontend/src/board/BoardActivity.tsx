@@ -22,7 +22,7 @@ export interface BoardActivity {
 
 export function useBoardActivity(): BoardActivity | null {
   const t = useTranslations("board");
-  const { meeting, peers, meetingPeers } = useCall();
+  const { meeting, peers, meetingPeers } = useCall("meeting", "peers", "meetingPeers");
   const snapshot = useSyncExternalStore(boards.subscribe, boards.getSnapshot, boards.getServerSnapshot);
   const doc = boards.forCall({ meeting, peers });
   if (!doc || snapshot.open === doc) return null;

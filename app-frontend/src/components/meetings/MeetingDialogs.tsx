@@ -8,7 +8,7 @@ import { MEETING_NAME_MAX } from "shared-protocol/messages";
 import { Dialog } from "@/components/ui/Dialog";
 import { Button } from "@/components/motion/button/base";
 import { useFloor } from "@/lib/floor";
-import { meetingOf, useMeetings } from "@/lib/meetings";
+import { meetingOf, useMeetingRoster } from "@/lib/meetings";
 import { useAuth } from "@/contexts/AuthContext";
 import { callManager } from "@/lib/CallManager";
 import { cn } from "web-shared/lib/utils";
@@ -33,7 +33,7 @@ function PeoplePicker({
   const { people: members } = usePlace();
   const { user } = useAuth();
   const floor = useFloor();
-  const { meetings } = useMeetings();
+  const meetings = useMeetingRoster();
   const here = new Set(floor.map((one) => one.id));
   const people = members
     .filter((member) => member.id !== user?.id && here.has(member.id))

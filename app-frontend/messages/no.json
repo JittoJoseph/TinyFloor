@@ -770,8 +770,6 @@
       "month": "Møtetimer denne måneden",
       "today": "Møtetimer i dag",
       "of": "av {allowance} t",
-      "resets": "Nullstilles {date}",
-      "resetsTomorrow": "Nullstilles i morgen",
       "pausedMonth": "Brukt opp: video er satt på pause til {date}",
       "pausedToday": "Brukt opp: video er satt på pause til i morgen",
       "more": "Få flere timer",

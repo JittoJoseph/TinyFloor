@@ -27,7 +27,7 @@ import { cn } from "web-shared/lib/utils";
  * were doing.
  */
 export function CallRing() {
-  const { incoming, outgoing, outcome, invite, notice } = useCall();
+  const { incoming, outgoing, outcome, invite, notice } = useCall("incoming", "outgoing", "outcome", "invite", "notice");
   // Only in the browser: the portal needs the page's body.
   const mounted = useSyncExternalStore(
     () => () => {},

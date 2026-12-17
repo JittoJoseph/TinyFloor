@@ -16,7 +16,6 @@ export interface Box {
   height: number;
 }
 
-/** Between cards. */
 export const GAP = 10;
 /** Cards are video-shaped, whether there's video in them or a picture. */
 export const ASPECT = 16 / 9;
@@ -111,8 +110,10 @@ export function featuredLayout(area: Size, count: number, narrow: boolean, aspec
       column: Array.from({ length: count }, (_, index) => ({ x: Math.round(left + index * (cardWidth + GAP)), y: top + big.height + GAP, width: cardWidth, height: cardHeight })),
     };
   }
-  const cardWidth = Math.round(Math.min(272, Math.max(168, ((height - (COLUMN - 1) * GAP) / COLUMN) * ASPECT)));
-  const cardHeight = Math.round(cardWidth / ASPECT);
+  // Smaller than its least only when the column wouldn't fit the height otherwise: a card cut off is worse.
+  const fitsHeight = count ? Math.max(0, ((height - (count - 1) * GAP) / count) * ASPECT) : Infinity;
+  const cardWidth = Math.floor(Math.min(272, Math.max(168, ((height - (COLUMN - 1) * GAP) / COLUMN) * ASPECT), fitsHeight));
+  const cardHeight = Math.floor(cardWidth / ASPECT);
   const side = count ? GAP + cardWidth : 0;
   const big = fit({ width: Math.max(0, width - side), height });
   const left = Math.round((width - big.width - side) / 2);

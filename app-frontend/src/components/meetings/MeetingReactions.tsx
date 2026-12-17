@@ -13,7 +13,7 @@ import { REACTION_MS, useMeetingChat } from "@/lib/meetingChat";
  */
 export function FloatingReactions({ meeting, selfId }: { meeting: MeetingInfo; selfId?: string }) {
   const t = useTranslations("meetings");
-  const { reactions } = useMeetingChat();
+  const reactions = useMeetingChat((chat) => chat.reactions);
   const reduce = useReducedMotion();
   const names = new Map(meeting.members.map((one) => [one.id, one.name.split(" ")[0]]));
   const seconds = REACTION_MS / 1000;

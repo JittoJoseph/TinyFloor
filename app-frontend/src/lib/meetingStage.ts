@@ -1,7 +1,6 @@
 import type { VideoQuality } from "shared-protocol/messages";
 import type { VideoWant } from "./SfuMeeting";
 
-/** Someone else in the meeting, as far as the stage cares: whether there's a camera or a screen to show. */
 export interface StagePerson {
   id: string;
   cameraOn: boolean;
@@ -122,9 +121,7 @@ export function chooseStage({
 }: {
   /** Everyone else in the meeting, in the order they came. */
   peers: StagePerson[];
-  /** Who is talking right now. */
   speaking: ReadonlySet<string>;
-  /** When each person last started or stopped talking. */
   spokeAt: ReadonlyMap<string, number>;
   mode: StageMode;
   previous: Stage;
@@ -293,7 +290,6 @@ function talkedRunsOut(
 
 const soonest = (a: number | null, b: number | null) => (a === null ? b : b === null ? a : Math.min(a, b));
 
-/** Whether two stages show the same thing, so nothing needs redrawing or asking for. */
 export function sameStage(a: Stage, b: Stage): boolean {
   return (
     a.focus?.id === b.focus?.id &&

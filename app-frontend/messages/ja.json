@@ -770,8 +770,6 @@
       "month": "今月のミーティング時間",
       "today": "今日のミーティング時間",
       "of": "/ {allowance} 時間",
-      "resets": "{date} にリセット",
-      "resetsTomorrow": "明日リセット",
       "pausedMonth": "使い切りました：{date} までビデオは停止中",
       "pausedToday": "使い切りました：明日までビデオは停止中",
       "more": "時間を増やす",

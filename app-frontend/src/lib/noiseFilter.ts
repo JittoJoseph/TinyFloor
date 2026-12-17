@@ -32,7 +32,6 @@ const HEARD = 0.003;
 export interface CleanVoice {
   /** The microphone with the noise taken out, to send in its place. */
   track: MediaStreamTrack;
-  /** The filter and the microphone under it. */
   stop(): void;
   /** The filter alone: the microphone goes on, for a call still sending it. */
   release(): void;
@@ -61,7 +60,6 @@ export function prepareNoiseRemoval(): void {
   void fetch(WORKLET).catch(() => {});
 }
 
-/** Whether this browser can run the filter at all. */
 export function canRemoveNoise(): boolean {
   return typeof AudioContext !== "undefined" && typeof AudioWorkletNode !== "undefined" && typeof WebAssembly !== "undefined";
 }
@@ -98,7 +96,6 @@ export async function removeNoise(microphone: MediaStreamTrack, onFailed: () => 
     const track = output.stream.getAudioTracks()[0];
     const ctx = context;
     let released = false;
-    // Watching it: what goes in, what comes out.
     const heardIn = context.createAnalyser();
     const heardOut = context.createAnalyser();
     heardIn.fftSize = heardOut.fftSize = 2048;
@@ -156,7 +153,6 @@ export async function removeNoise(microphone: MediaStreamTrack, onFailed: () => 
   }
 }
 
-/** Starts the context, and says whether it is running within the timeout. */
 async function running(context: AudioContext): Promise<boolean> {
   if (context.state === "running") return true;
   await Promise.race([context.resume().catch(() => {}), new Promise((resolve) => setTimeout(resolve, START_TIMEOUT_MS))]);

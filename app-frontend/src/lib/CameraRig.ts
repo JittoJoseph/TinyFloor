@@ -52,7 +52,6 @@ export class CameraRig {
   private press: { x: number; y: number; button: number; id: number } | null = null;
   private drag: { x: number; y: number; scrollX: number; scrollY: number; moves: Array<{ t: number; x: number; y: number }> } | null = null;
   private fling: Point | null = null;
-  /** Where a drag, or the coast after one, is taking the view: the camera eases there a frame at a time. */
   private goal: Point | null = null;
   private zooming: Phaser.Tweens.Tween | null = null;
   private lerp: number;
@@ -82,7 +81,6 @@ export class CameraRig {
     return 1 / this.scene.scale.zoom;
   }
 
-  /** Whether the view is looking round, away from you. */
   lookingAway(): boolean {
     return !this.following;
   }
@@ -115,12 +113,10 @@ export class CameraRig {
     // Another pointer's press under way (and that pointer still down): this one is no part of it.
     const owner = this.press?.id;
     if (owner !== undefined && owner !== pointer.id && this.scene.input.manager.pointers.some((one) => one.id === owner && one.isDown)) return;
-    // A press stops a coast where it is.
     this.fling = null;
     this.goal = null;
     if (!this.canDrag()) return;
     this.press = { x: pointer.x, y: pointer.y, button: pointer.button, id: pointer.id };
-    // A right or middle press is only ever a drag.
     if (pointer.button !== 0) this.startDrag(pointer);
   }
 
@@ -180,7 +176,6 @@ export class CameraRig {
   update(delta: number) {
     const camera = this.camera;
     if (this.fling && this.goal) {
-      // Coasting: where the view is headed moves on, slowing; the view eases after it as it did the pointer.
       const { x, y } = this.fling;
       const nx = camera.clampX(this.goal.x + x * delta);
       const ny = camera.clampY(this.goal.y + y * delta);
@@ -195,7 +190,6 @@ export class CameraRig {
       const nx = camera.scrollX + (this.goal.x - camera.scrollX) * share;
       const ny = camera.scrollY + (this.goal.y - camera.scrollY) * share;
       camera.setScroll(nx, ny);
-      // There, and nothing moving it on: done.
       if (!this.drag && !this.fling && Math.hypot(this.goal.x - nx, this.goal.y - ny) * camera.zoom < 0.5) {
         camera.setScroll(this.goal.x, this.goal.y);
         this.goal = null;
@@ -234,7 +228,6 @@ export class CameraRig {
     if (this.drag) Object.assign(this.drag, { scrollX: camera.scrollX, scrollY: camera.scrollY, x: this.lastPointer.x, y: this.lastPointer.y, moves: [] });
     const from = { z: camera.zoom };
     const ox = camera.width / 2, oy = camera.height / 2;
-    // The floor point kept still, and where on screen it is.
     const screen = this.following || this.returning ? { x: ox + camera.zoom * (this.target.x - camera.scrollX - ox), y: oy + camera.zoom * (this.target.y - camera.scrollY - oy) } : (anchor ?? { x: ox, y: oy });
     const world = { x: (screen.x - ox) / camera.zoom + camera.scrollX + ox, y: (screen.y - oy) / camera.zoom + camera.scrollY + oy };
     this.zooming = this.scene.tweens.add({

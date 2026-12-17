@@ -28,19 +28,16 @@ const HOLD_MOST_MS = 160_000;
 const STRIKES_FOR_MS = 120_000;
 
 const LOWER: Record<VideoQuality, VideoQuality | null> = { high: "medium", medium: "low", low: null };
-const SHARPNESS: Record<VideoQuality, number> = { low: 0, medium: 1, high: 2 };
+export const SHARPNESS: Record<VideoQuality, number> = { low: 0, medium: 1, high: 2 };
 
-/** One second of a received camera. */
 export interface StrainSample {
   /** Seconds of freezing added this second. */
   frozenS: number;
   lost: number;
   received: number;
-  /** Whether new pictures were decoded. */
   decoded: boolean;
 }
 
-/** What went wrong in a second: packets lost, the picture stuck, or nothing. */
 export function strained(sample: StrainSample): "lost" | "stuck" | null {
   const total = sample.lost + sample.received;
   if (total >= MIN_PACKETS && sample.lost / total > LOST_SHARE) return "lost";
@@ -61,7 +58,6 @@ interface Watch {
   hold: Hold | null;
 }
 
-/** A hold at `lower` from now, stricter and longer if the last one was recent. */
 function holdAt(previous: Hold | null, lower: VideoQuality, now: number): Hold {
   const strikes = previous && now - previous.at < STRIKES_FOR_MS ? previous.strikes + 1 : 0;
   const ceiling = previous && now < previous.until && SHARPNESS[previous.ceiling] < SHARPNESS[lower] ? previous.ceiling : lower;
@@ -92,10 +88,6 @@ export class VideoStrain {
     watch.settleUntil = now + SETTLE_MS;
   }
 
-  /**
-   * A second of the camera at the layer it is on. Returns the layer to step
-   * down to when it has been strained, else null.
-   */
   sample(mid: string, quality: VideoQuality, sample: StrainSample, now: number): VideoQuality | null {
     const watch = this.watch(mid, now);
     if (now < watch.settleUntil) return null;
@@ -110,7 +102,6 @@ export class VideoStrain {
     return lower;
   }
 
-  /** The sharpest the camera may be asked for now: the quality wanted, or less while held down. */
   allowed(mid: string, wanted: VideoQuality, now: number): VideoQuality {
     return below(below(wanted, this.hold, now), this.watches.get(mid)?.hold ?? null, now);
   }

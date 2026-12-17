@@ -28,7 +28,7 @@ export default function BoardHost() {
     was.current = path;
   }, [path]);
   const { open } = useSyncExternalStore(boards.subscribe, boards.getSnapshot, boards.getServerSnapshot);
-  const { meeting, peers } = useCall();
+  const { meeting, peers } = useCall("meeting", "peers");
   // A call's or a meeting's own board goes once that call or meeting is over for you. A dropped connection
   // isn't that: the call waits for its way back (CallManager.leftFloor) and the board reconnects by itself.
   const ours = boards.forCall({ meeting, peers });

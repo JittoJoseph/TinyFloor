@@ -9,7 +9,7 @@ import { useCall } from "@/lib/useCall";
  * switching views never drops or doubles a voice.
  */
 export function MeetingAudio() {
-  const { meetingPeers, speakerEnabled } = useCall();
+  const { meetingPeers, speakerEnabled } = useCall("meetingPeers", "speakerEnabled");
   return (
     <>
       {meetingPeers.map((peer) => (

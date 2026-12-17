@@ -770,8 +770,6 @@
       "month": "Vergaderuren deze maand",
       "today": "Vergaderuren vandaag",
       "of": "van {allowance} u",
-      "resets": "Begint opnieuw op {date}",
-      "resetsTomorrow": "Begint morgen opnieuw",
       "pausedMonth": "Op: video is gepauzeerd tot {date}",
       "pausedToday": "Op: video is gepauzeerd tot morgen",
       "more": "Meer uren",

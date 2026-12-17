@@ -1,11 +1,10 @@
-import type { VideoKind, VideoQuality } from "shared-protocol/messages";
+import { LAYER_RID, type VideoKind, type VideoQuality } from "shared-protocol/messages";
 
 /**
- * Everything about video quality lives here: what we capture, the qualities we
- * send, and who gets which. Egress is the whole bill (docs/calls.md), so
- * each viewer is sent only what its tile can show: 720p for a speaker filling
- * the stage, 360p for two or three side by side, 180p for small tiles, the
- * floor and phones.
+ * Egress is the whole bill (docs/calls.md), so
+ * each viewer is sent only what its tile can show: up to 720p for a camera,
+ * 360p for a phone's speaker, 180p for small tiles and the floor.
+ * Shared screens can use 1080p, including on phones, so their text is readable.
  */
 const PROFILES: Record<VideoKind, Record<VideoQuality, RTCRtpEncodingParameters>> = {
   camera: {
@@ -49,21 +48,22 @@ export const SCREEN_SHARE = {
 } as DisplayMediaStreamOptions;
 
 /**
- * Every quality at once for the SFU, which forwards only the one each viewer
- * asked for. Sending to the SFU costs nothing; what it sends on is the bill.
- * The layers are named a, b, c, sharpest first: the SFU steps down through
- * them in that order when a viewer's bandwidth runs short (the room's RANKED).
+ * Sending to the SFU costs nothing; what it sends on is the bill.
+ * Camera layers are a, b, c (high, medium, low); screens use a and c.
+ * SfuMeeting turns unwatched camera layers off. Viewers step cameras down
+ * when reception strains (videoStrain.ts); the SFU falls back to an available
+ * layer when the requested camera layer is missing (room.ts).
  */
 export function simulcastEncodings(kind: VideoKind): RTCRtpEncodingParameters[] {
   return kind === "camera"
     ? [
-        { rid: "a", ...PROFILES.camera.high },
-        { rid: "b", ...PROFILES.camera.medium },
-        { rid: "c", ...PROFILES.camera.low },
+        { rid: LAYER_RID.high, ...PROFILES.camera.high },
+        { rid: LAYER_RID.medium, ...PROFILES.camera.medium },
+        { rid: LAYER_RID.low, ...PROFILES.camera.low },
       ]
     : [
-        { rid: "a", ...PROFILES.screen.high },
-        { rid: "c", ...PROFILES.screen.low },
+        { rid: LAYER_RID.high, ...PROFILES.screen.high },
+        { rid: LAYER_RID.low, ...PROFILES.screen.low },
       ];
 }
 
@@ -91,7 +91,7 @@ export function sendAtQuality(sender: RTCRtpSender, kind: VideoKind, quality: Vi
   sender.setParameters(parameters).catch(() => {});
 }
 
-/** On a phone even the enlarged card is small, so nothing there needs the high quality. */
+/** On a phone even the enlarged camera card is small; shared screens still need high quality for text. */
 export function screenTooSmallForDetail(): boolean {
   return typeof window !== "undefined" && window.matchMedia("(max-width: 767px)").matches;
 }
@@ -103,7 +103,6 @@ export interface DevicePreferences {
   video?: string;
 }
 
-/** The microphone and camera someone picked in settings. */
 export function savedDevices(): DevicePreferences {
   try {
     return JSON.parse(localStorage.getItem(DEVICES_KEY) ?? "{}") ?? {};
@@ -181,8 +180,7 @@ export function preferRedundantAudio(transceiver: RTCRtpTransceiver) {
 }
 
 /**
- * Puts the given video codecs first, best first, for what this transceiver
- * sends. A browser that can't decode one leaves it out of its answer, and the
+ * A browser that can't decode one leaves it out of its answer, and the
  * next is used.
  */
 export function preferVideoCodecs(transceiver: RTCRtpTransceiver, order: string[]) {

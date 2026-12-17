@@ -770,8 +770,6 @@
       "month": "Meeting hours this month",
       "today": "Meeting hours today",
       "of": "of {allowance} h",
-      "resets": "Resets {date}",
-      "resetsTomorrow": "Resets tomorrow",
       "pausedMonth": "Used up: video is paused until {date}",
       "pausedToday": "Used up: video is paused until tomorrow",
       "more": "Get more hours",

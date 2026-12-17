@@ -7,12 +7,13 @@ import { Plus } from "web-shared/components/ui/icons";
 import { MAIN_MEETING, type MeetingInfo, type MeetingPerson } from "shared-protocol/messages";
 import { callManager } from "@/lib/CallManager";
 import { useCall } from "@/lib/useCall";
-import { useMeetings } from "@/lib/meetings";
+import { useMeetingRoster } from "@/lib/meetings";
 import { Button } from "@/components/motion/button/base";
 import { cn } from "web-shared/lib/utils";
 import { MeetingStage } from "@/components/meetings/MeetingStage";
 import { NewMeetingDialog } from "@/components/meetings/MeetingDialogs";
-import { clock, useElapsed, useMeetingName, useMyMeeting } from "@/components/meetings/hooks";
+import { useMeetingName, useMyMeeting } from "@/components/meetings/hooks";
+import { Clock } from "@/components/meetings/Clock";
 import { MeetingUsageLine, VideoPausedNote } from "@/components/meetings/MeetingHours";
 import { FreeToTalk, JoinPreview } from "@/components/meetings/BeforeJoining";
 import { YourDay } from "@/components/meetings/YourDay";
@@ -35,7 +36,7 @@ const PILL_GAP = 8;
 export function MeetingsView() {
   const place = usePlace();
   const mine = useMyMeeting();
-  const { meeting } = useCall();
+  const { meeting } = useCall("meeting");
   // Just joined, before the room's list has caught up: the stage waits a beat.
   if (meeting && mine) return <MeetingStage meeting={mine} office={place.name} />;
   return <MeetingsLobby office={place.name} />;
@@ -46,7 +47,7 @@ const COLUMNS = "grid gap-x-12 gap-y-8 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1
 
 function MeetingsLobby({ office }: { office: string }) {
   const t = useTranslations("meetings");
-  const { meetings } = useMeetings();
+  const meetings = useMeetingRoster();
   const [starting, setStarting] = useState(false);
   const main = meetings.find((one) => one.id === MAIN_MEETING) ?? {
     id: MAIN_MEETING,
@@ -102,11 +103,6 @@ function MeetingsLobby({ office }: { office: string }) {
   );
 }
 
-/** How long a meeting has been going. */
-function Elapsed({ meeting }: { meeting: MeetingInfo }) {
-  const elapsed = useElapsed(meeting.startedAt);
-  return <span className="tabular-nums">{clock(elapsed)}</span>;
-}
 
 /**
  * The office's own meeting: its name, how long it's been on and how many are
@@ -127,7 +123,7 @@ function JoinMain({ meeting, office, known, onNew }: { meeting: MeetingInfo; off
       <div className="mt-2.5 flex min-h-5 items-center gap-2 text-[13.5px] text-muted-foreground">
         {live ? (
           <>
-            <Elapsed meeting={meeting} />
+            <span className="tabular-nums"><Clock since={meeting.startedAt} /></span>
             <span aria-hidden>·</span>
             {t("people", { count: meeting.members.length })}
           </>
@@ -172,7 +168,7 @@ function OtherMeeting({ meeting, office }: { meeting: MeetingInfo; office: strin
       <div className="min-w-0 flex-1">
         <p className="truncate text-[13.5px] font-medium text-foreground">{nameOf(meeting, office)}</p>
         <p className="text-[12px] text-muted-foreground">
-          <Elapsed meeting={meeting} /> · {t("people", { count: meeting.members.length })}
+          <span className="tabular-nums"><Clock since={meeting.startedAt} /></span> · {t("people", { count: meeting.members.length })}
         </p>
       </div>
       <button
@@ -187,7 +183,6 @@ function OtherMeeting({ meeting, office }: { meeting: MeetingInfo; office: strin
 }
 
 /**
- * Who is in a meeting, on one line: as many names as fit, then how many others.
  * A hidden copy of every pill is measured to know where the line runs out.
  */
 function PeopleLine({ people, className }: { people: MeetingPerson[]; className?: string }) {
@@ -208,7 +203,6 @@ function PeopleLine({ people, className }: { people: MeetingPerson[]; className?
       for (const [index, width] of widths.entries()) {
         const last = index === widths.length - 1;
         const next = used + (index ? PILL_GAP : 0) + width;
-        // Room for this name, and for the count after it unless it's the last.
         if (next + (last ? 0 : PILL_GAP + others) > room) break;
         used = next;
         count++;

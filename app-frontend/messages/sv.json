@@ -770,8 +770,6 @@
       "month": "Mötestimmar den här månaden",
       "today": "Mötestimmar i dag",
       "of": "av {allowance} h",
-      "resets": "Börjar om {date}",
-      "resetsTomorrow": "Börjar om i morgon",
       "pausedMonth": "Slut: video är pausad till {date}",
       "pausedToday": "Slut: video är pausad till i morgon",
       "more": "Fler timmar",

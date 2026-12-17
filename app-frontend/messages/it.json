@@ -770,8 +770,6 @@
       "month": "Ore di riunione questo mese",
       "today": "Ore di riunione oggi",
       "of": "su {allowance} h",
-      "resets": "Si azzera il {date}",
-      "resetsTomorrow": "Si azzera domani",
       "pausedMonth": "Esaurite: video in pausa fino al {date}",
       "pausedToday": "Esaurite: video in pausa fino a domani",
       "more": "Prendi più ore",

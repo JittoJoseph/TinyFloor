@@ -11,15 +11,15 @@ import { type MeetingInfo, type MeetingUsage } from "shared-protocol/messages";
  */
 interface MeetingsState {
   meetings: MeetingInfo[];
+  /** The same meetings, replaced only when someone joins, leaves or starts one: its `speaking` is as of then. */
+  roster: MeetingInfo[];
   /** When each person last started or stopped talking, for choosing whose video to show. */
   spokeAt: ReadonlyMap<string, number>;
   /** The place's meeting hours this period (docs/pricing.md), as the room last said. */
   usage: MeetingUsage | null;
-  /** When it said so, for counting on from there. */
-  usageAt: number;
 }
 
-const EMPTY: MeetingsState = { meetings: [], spokeAt: new Map(), usage: null, usageAt: 0 };
+const EMPTY: MeetingsState = { meetings: [], roster: [], spokeAt: new Map(), usage: null };
 let state: MeetingsState = EMPTY;
 const listeners = new Set<() => void>();
 
@@ -35,15 +35,14 @@ export function setMeetings(meetings: MeetingInfo[]) {
   for (const meeting of meetings) {
     for (const member of meeting.members) if (member.speaking) spokeAt.set(member.id, now);
   }
-  set({ ...state, meetings, spokeAt });
+  set({ ...state, meetings, roster: meetings, spokeAt });
 }
 
 /** The meeting hours, on arriving and whenever a meeting starts or stops counting. */
 export function setMeetingUsage(usage: MeetingUsage) {
-  set({ ...state, usage, usageAt: Date.now() });
+  set({ ...state, usage });
 }
 
-/** Someone started or stopped talking in their meeting. */
 export function setSpeaking(id: string, on: boolean) {
   const meetings = state.meetings.map((meeting) =>
     meeting.members.some((member) => member.id === id)
@@ -55,7 +54,6 @@ export function setSpeaking(id: string, on: boolean) {
   set({ ...state, meetings, spokeAt });
 }
 
-/** The floor has gone: nothing is known about its meetings. */
 export function clearMeetings() {
   set(EMPTY);
 }
@@ -73,12 +71,20 @@ export function useMeetings(): MeetingsState {
   return useSyncExternalStore(subscribeMeetings, () => state, () => EMPTY);
 }
 
-/** Which meeting someone is in, if any. */
+/** Who is in which meeting, waking only when that changes, not when someone talks. */
+export function useMeetingRoster(): MeetingInfo[] {
+  return useSyncExternalStore(subscribeMeetings, () => state.roster, () => EMPTY.roster);
+}
+
+/** The meeting hours, waking only when they change. */
+export function useMeetingUsage(): MeetingUsage | null {
+  return useSyncExternalStore(subscribeMeetings, () => state.usage, () => null);
+}
+
 export function meetingOf(id: string, meetings: MeetingInfo[] = state.meetings): MeetingInfo | undefined {
   return meetings.find((meeting) => meeting.members.some((member) => member.id === id));
 }
 
-/** Everyone in any meeting, for the rail and the table's tag. */
 export function peopleInMeetings(meetings: MeetingInfo[]): number {
   return meetings.reduce((sum, meeting) => sum + meeting.members.length, 0);
 }

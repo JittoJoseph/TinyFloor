@@ -1,24 +1,22 @@
-import type { MediaFlags, MediaKind, SfuClientMessage, SfuServerMessage, VideoKind, VideoQuality } from "shared-protocol/messages";
+import { SUBSCRIBE_BATCH, type MediaFlags, type MediaKind, type SfuClientMessage, type SfuServerMessage, type VideoKind, type VideoQuality } from "shared-protocol/messages";
 import { simulcastEncodings } from "./media";
 import { withOpusDtx } from "./sdp";
-import { VideoStrain } from "./videoStrain";
+import { SHARPNESS, VideoStrain } from "./videoStrain";
 
 export interface MeetingPeer {
   id: string;
   name: string;
-  /** Their voice. Everyone's is received: audio is cheap, and muted mics send nothing. */
+  /** Everyone's voice is received: audio is cheap, and a muted mic sends nothing. */
   audio: MediaStream | null;
-  /** Their camera, only while we are receiving it (see `want`). */
+  /** Only while it's received (`want`). */
   camera: MediaStream | null;
   screenStream: MediaStream | null;
   connected: boolean;
-  /** What they have on, as they announce it. */
   mic: boolean;
   cameraOn: boolean;
   screen: boolean;
 }
 
-/** One video we want to receive, and how sharp. */
 export interface VideoWant {
   userId: string;
   kind: VideoKind;
@@ -26,26 +24,24 @@ export interface VideoWant {
 }
 
 interface PeerMedia extends MeetingPeer {
-  /** What they publish, as announced by the room. */
+  /** What they publish, as the room announces it. */
   published: Set<MediaKind>;
-  /** Our receiving transceivers for their tracks, by kind. */
+  /** Our receiving transceivers for their tracks. */
   mids: Partial<Record<MediaKind, string>>;
   tracks: Partial<Record<MediaKind, MediaStreamTrack>>;
-  /** The quality we asked for, per video kind we receive. */
   quality: Partial<Record<VideoKind, VideoQuality>>;
-  /** Asked for and not answered yet, so it isn't asked for twice. */
   pending: Set<MediaKind>;
 }
 
-type Waiter = { op: "published" | "offer"; resolve: (message: SfuServerMessage) => void; reject: (error: Error) => void };
+type Item = { peer: PeerMedia; kind: MediaKind; quality?: VideoQuality };
+type Waiter = { op: "published" | "offer"; ref: number; resolve: (message: SfuServerMessage) => void; reject: (error: Error) => void };
 
 const RESPONSE_TIMEOUT_MS = 15_000;
 /**
- * A track asked for too soon (its publisher still connecting to the SFU, two
- * people joining at once, a microphone still opening) isn't found until its
- * first packets arrive: it is asked for again, half as long again each time
- * from 0.3 s, up to 4 s apart, for about a minute. Five tries, doubling from
- * 0.5 s, once left someone slow to connect unheard for the rest of the meeting.
+ * A track asked for too soon (its sender still connecting, a microphone still
+ * opening) isn't found until its first packets arrive: it is asked for again,
+ * from 0.3 s, half as long again each time, up to 4 s apart, for about a
+ * minute. Five tries once left someone slow to connect unheard all meeting.
  */
 const SUBSCRIBE_RETRIES = 20;
 const SUBSCRIBE_RETRY_MS = 300;
@@ -53,31 +49,21 @@ const SUBSCRIBE_RETRY_GROWTH = 1.5;
 const SUBSCRIBE_RETRY_MAX_MS = 4000;
 /** Refusals that asking again won't change. */
 const FINAL_ERRORS = new Set(["video_paused", "too_much_video", "no_tracks", "bad_request"]);
-/**
- * The SFU's word for a session that no longer takes requests: one it answered
- * after the room had given up waiting (a slow reply while many people join)
- * waits for an answer nobody sends. Asking again only fails again; a new
- * connection is made instead (`lost`).
- */
+/** The SFU's word for a session that no longer takes requests: a new connection is made instead (`lost`). */
 const BROKEN_SESSION = new Set(["invalid_session_description", "session_error"]);
-/** The most tracks the room takes in one subscription. */
-const SUBSCRIBE_BATCH = 30;
-/** Disconnected this long without coming back, and the connection counts as lost (Chrome takes far longer to call it failed). */
+/** Disconnected this long, and the connection counts as lost: Chrome takes far longer to call it failed. */
 const LOST_AFTER_MS = 8_000;
 /**
- * A camera starts on its smallest layer, the one a browser sends from the
- * first moment, and is stepped up to the sharpness its tile wants once
- * pictures are coming in. Asked for the sharpest straight away, it showed
- * nothing at all while the sender's browser hadn't started that layer (it
- * holds the bigger ones back until it knows there's bandwidth), sometimes for
- * 20 s; the SFU didn't fall back to the layers it had. Stepped up and still no
- * new picture after STEP_UP_GRACE_MS, it goes back down for a while.
+ * A camera starts on its smallest layer, which a browser sends from the first
+ * moment, and steps up once pictures are coming in. Asked for the sharpest
+ * straight away, it showed nothing while the sender's browser held that layer
+ * back (until it knows there's bandwidth), sometimes for 20 s: the SFU didn't
+ * fall back. Stepped up and no new picture after STEP_UP_GRACE_MS, it goes
+ * back down for STEP_UP_BACKOFF_MS.
  */
 const LAYER_CHECK_MS = 1000;
 const STEP_UP_GRACE_MS = 3000;
 const STEP_UP_BACKOFF_MS = 15_000;
-const SHARPNESS: Record<VideoQuality, number> = { low: 0, medium: 1, high: 2 };
-/** A received camera's running totals (inbound-rtp), to tell what changed in a second. */
 interface ReceivedStats {
   id: string;
   frozenS: number;
@@ -89,54 +75,58 @@ export type MeetingLink = "connecting" | "connected" | "reconnecting";
 
 /**
  * A meeting's media through Cloudflare's SFU, brokered by the room. One peer
- * connection sends our mic, our camera in three qualities and a shared screen,
- * and receives the others. Egress is the bill, so:
- *
- * - everyone's mic is received, and only the video the stage shows (`want`);
- * - no video is sent while we are alone, and no voice while our mic is muted
- *   (what reaches the SFU costs nothing, only what it forwards, but there is
- *   no reason to send video nobody sees);
- * - the SFU forwards each viewer only the quality its tile needs;
- * - our voice is sent only while there is something to hear (withOpusDtx on
- *   the SFU's descriptions, which set how our encoder sends).
+ * connection sends our mic, our camera in three layers and a shared screen,
+ * and receives the others. What the SFU forwards is the bill, so everyone's
+ * voice is received but only the video the stage shows (`want`), each at the
+ * layer its card needs; no video is sent while we're alone; and our voice is
+ * sent only while there is something to hear (withOpusDtx).
  *
  * Negotiation steps run one at a time. A connection lost for good is said so
- * (`lost`), and the meeting is joined again with a new one (recoverMeeting).
+ * (`lost`), and the meeting is joined again with a new one.
  */
 export class SfuMeeting {
   private readonly pc: RTCPeerConnection;
   private readonly peers = new Map<string, PeerMedia>();
   private readonly byMid = new Map<string, { userId: string; kind: MediaKind }>();
+  private list: MeetingPeer[] = [];
+  private fresh = true;
   private mic?: RTCRtpTransceiver;
   private camera?: RTCRtpTransceiver;
   private screen?: RTCRtpTransceiver;
-  /** The camera layers someone watches, as the room last said (the `layers` message); null until it does. */
+  private screenTrack: MediaStreamTrack | null = null;
+  /** The camera layers anyone watches, as the room last said; null until it does. */
   private cameraLayers: string[] | null = null;
-  /** A change of layers being made, another wanted once it's done, and how many times in a row one was refused. */
   private layersBusy = false;
   private layersAgain = false;
   private layersTries = 0;
-  /** Tracks asked for whose request hasn't gone yet: more join it (subscribe). */
-  private waiting: { peer: PeerMedia; kind: MediaKind; quality?: VideoQuality }[] | null = null;
+  /** Tracks asked for whose request hasn't gone yet: more join it. */
+  private waiting: Item[] | null = null;
   private local: MediaStream | null = null;
   private flags: MediaFlags = { mic: false, camera: false, screen: false };
   private wanted: VideoWant[] = [];
-  /** Past the meeting hours: no video either way, voices only (docs/pricing.md). */
+  /** Past the meeting hours: voices only (docs/pricing.md). */
   private videoPaused = false;
   private chain: Promise<unknown> = Promise.resolve();
+  /** One answer at a time: one can go ahead of the queue (handle). */
+  private answering: Promise<unknown> = Promise.resolve();
   private waiter: Waiter | null = null;
+  private nextRef = 1;
+  /** Whether the room sends refs back: a room deployed before them doesn't. */
+  private roomRefs = false;
+  /** The last quality asked for each received video (by mid), to go back to if the room refuses it. */
+  private asked = new Map<string, { ref: number; before: VideoQuality }>();
   private closed = false;
   private lostTimer?: ReturnType<typeof setTimeout>;
   private wasConnected = false;
-  /** Per received camera (by mid): pictures decoded at the last check, and whether that number grew. */
+  /** Per received camera (by mid): pictures decoded at the last check, and whether that grew. */
   private frames = new Map<string, number>();
   private flowing = new Set<string>();
-  /** Cameras stepped up and not yet seen coming through sharper, and those held on their smallest layer until a time. */
+  /** Cameras stepped up and not yet seen sharper, and those held on their smallest layer until a time. */
   private steppedUp = new Map<string, number>();
   private heldLow = new Map<string, number>();
-  /** Received cameras the connection struggles to carry, stepped down a while (videoStrain.ts), and their last stats. */
   private readonly strain = new VideoStrain();
   private lastStats = new Map<string, ReceivedStats>();
+  private checking = false;
   private layerTimer: ReturnType<typeof setInterval>;
 
   constructor(
@@ -147,7 +137,7 @@ export class SfuMeeting {
   ) {
     this.pc = new RTCPeerConnection({ iceServers, bundlePolicy: "max-bundle" });
     this.pc.ontrack = ({ track, transceiver }) => this.receive(track, transceiver.mid);
-    // Layers turned off mid-negotiation can come back on when it completes: set again once it has.
+    // Layers turned off mid-negotiation can come back on when it completes.
     this.pc.onsignalingstatechange = () => {
       if (this.pc.signalingState === "stable") this.applyLayers();
     };
@@ -156,46 +146,51 @@ export class SfuMeeting {
       const connected = state === "connected";
       if (connected) this.wasConnected = true;
       this.peers.forEach((peer) => (peer.connected = connected && peer.published.size > 0));
-      // A moment's drop comes back by itself; failed, or gone for longer, it won't.
+      // A moment's drop comes back by itself.
       clearTimeout(this.lostTimer);
       if (state === "failed") this.lost();
       else if (state === "disconnected") this.lostTimer = setTimeout(() => !this.closed && this.lost(), LOST_AFTER_MS);
-      this.changed();
+      this.notify();
     };
     this.layerTimer = setInterval(() => void this.checkLayers(), LAYER_CHECK_MS);
   }
 
+  /** Everyone's view; a person's object, and the array, stay the same while nothing of them changed. */
   get peerList(): MeetingPeer[] {
-    return [...this.peers.values()].map(({ id, name, audio, camera, screenStream, connected, mic, cameraOn, screen }) => ({
-      id,
-      name,
-      audio,
-      camera,
-      screenStream,
-      connected,
-      mic,
-      cameraOn,
-      screen,
-    }));
+    if (this.fresh) return this.list;
+    this.fresh = true;
+    const before = new Map(this.list.map((view) => [view.id, view]));
+    const list = [...this.peers.values()].map(({ id, name, audio, camera, screenStream, connected, mic, cameraOn, screen }): MeetingPeer => {
+      const view = { id, name, audio, camera, screenStream, connected, mic, cameraOn, screen };
+      const old = before.get(id);
+      return old && (Object.keys(view) as (keyof MeetingPeer)[]).every((key) => old[key] === view[key]) ? old : view;
+    });
+    if (list.length !== this.list.length || list.some((view, index) => view !== this.list[index])) this.list = list;
+    return this.list;
   }
 
-  /** How the connection to the SFU is: still being made, up, or dropped and coming back. */
   get link(): MeetingLink {
     if (this.pc.connectionState === "connected") return "connected";
     return this.wasConnected ? "reconnecting" : "connecting";
   }
 
-  /** Whether anyone else is in the meeting: until someone is, nobody hears you and no video is sent. */
+  /** Until someone else is here, nobody hears you and no video is sent. */
   get alone(): boolean {
     return this.peers.size === 0;
   }
 
+  get size(): number {
+    return this.peers.size;
+  }
+
+  get usable(): boolean {
+    return !this.closed && !["failed", "closed", "disconnected"].includes(this.pc.connectionState);
+  }
+
   /**
-   * Opens our mic and camera slots, empty until there is someone to hear and
-   * see them, and with them the connection to the SFU. Called while you are
-   * getting ready to join (CallManager.getReady), or on joining before the
-   * microphone has opened (updateLocal fills it in), so the connection is set
-   * up meanwhile instead of after. Called again with the slots open, it only
+   * Opens our mic and camera slots, and with them the connection to the SFU:
+   * called while getting ready to join, or on joining before the microphone
+   * has opened, so the connection is made meanwhile. Called again, it only
    * fills them.
    */
   publishLocal(local: MediaStream | null, flags: MediaFlags, announce = true) {
@@ -213,14 +208,10 @@ export class SfuMeeting {
     if (announce) this.send({ op: "media", ...flags });
   }
 
-  /** Whether the connection is still good to join on: not closed, failed or dropping. */
-  get usable(): boolean {
-    return !this.closed && !["failed", "closed", "disconnected"].includes(this.pc.connectionState);
-  }
-
-  addMember(id: string, name = "Someone") {
-    if (this.peers.has(id)) return;
-    this.peers.set(id, {
+  addMembers(members: readonly { id: string; name?: string }[]) {
+    const fresh = members.filter((member) => !this.peers.has(member.id));
+    if (!fresh.length) return;
+    for (const { id, name = "Someone" } of fresh) this.peers.set(id, {
       id,
       name,
       audio: null,
@@ -237,7 +228,7 @@ export class SfuMeeting {
       pending: new Set(),
     });
     this.fillSlots();
-    this.changed();
+    this.notify();
   }
 
   removeMember(id: string) {
@@ -245,38 +236,34 @@ export class SfuMeeting {
     if (!peer) return;
     const mids = Object.values(peer.mids).filter(Boolean) as string[];
     if (mids.length) this.send({ op: "unsubscribe", mids });
-    mids.forEach((mid) => this.byMid.delete(mid));
+    mids.forEach((mid) => this.forgetMid(mid));
     this.peers.delete(id);
     this.fillSlots();
-    this.changed();
+    this.notify();
   }
 
   handle(message: SfuServerMessage) {
     if (this.closed) return;
+    if ("ref" in message && message.ref !== undefined) this.roomRefs = true;
     switch (message.op) {
       case "published":
       case "offer":
-        // A renegotiation of the SFU's own (a quality change) is answered by itself, never taken for a reply awaited.
+        // The SFU renegotiating by itself (a layer change). While a subscription waits for its offer, the room holds
+        // that offer until this one is answered: queued behind it, each would wait for the other.
         if (message.op === "offer" && message.renegotiate) {
-          if (message.sdp) this.enqueue(() => this.answer(message.sdp));
+          if (!message.sdp) break;
+          if (this.waiter?.op === "offer") void this.answer(message.sdp).catch((error) => console.warn("Meeting media step failed", error));
+          else this.enqueue(() => this.answer(message.sdp));
           break;
         }
-        if (this.waiter?.op === message.op) {
-          const waiter = this.waiter;
-          this.waiter = null;
-          waiter.resolve(message);
-        } else if (message.op === "offer" && message.sdp) {
-          // The SFU asked to renegotiate on its own (after a layer change).
-          this.enqueue(() => this.answer(message.sdp));
-        }
+        if (this.waiter?.op === message.op && this.mine(message.ref)) this.settle(message);
+        // A room without refs renegotiating on its own.
+        else if (message.op === "offer" && message.ref === undefined && message.sdp) this.enqueue(() => this.answer(message.sdp));
         break;
       case "error":
         if (BROKEN_SESSION.has(message.code)) this.lost();
-        if (this.waiter) {
-          const waiter = this.waiter;
-          this.waiter = null;
-          waiter.reject(new Error(message.code));
-        }
+        if (this.waiter && this.mine(message.ref)) this.settle(message);
+        else if (message.ref !== undefined) this.refused(message.ref);
         break;
       case "tracks": {
         const peer = this.peers.get(message.userId);
@@ -285,7 +272,7 @@ export class SfuMeeting {
         // Voices always; video only when the stage asks for it.
         if (message.kinds.includes("mic") && !peer.mids.mic && !peer.pending.has("mic")) this.subscribe([{ peer, kind: "mic" }]);
         this.reconcile();
-        this.changed();
+        this.notify();
         break;
       }
       case "untracks": {
@@ -295,16 +282,11 @@ export class SfuMeeting {
         message.kinds.forEach((kind) => {
           peer.published.delete(kind);
           const mid = peer.mids[kind];
-          if (mid) {
-            mids.push(mid);
-            this.byMid.delete(mid);
-          }
-          delete peer.mids[kind];
-          delete peer.tracks[kind];
-          if (kind !== "mic") delete peer.quality[kind];
+          if (mid) mids.push(mid);
+          this.release(peer, kind);
         });
         if (mids.length) this.send({ op: "unsubscribe", mids });
-        this.rebuild(peer);
+        this.notify();
         break;
       }
       case "media": {
@@ -314,9 +296,9 @@ export class SfuMeeting {
         peer.mic = message.mic;
         peer.cameraOn = message.camera;
         peer.screen = message.screen;
-        // Muted since they came, their voice may have been asked for until the tries ran out: asked for again.
+        // Muted since they came, their voice may have been asked for until the tries ran out.
         if (unmuted && peer.published.has("mic") && !peer.mids.mic && !peer.pending.has("mic")) this.subscribe([{ peer, kind: "mic" }]);
-        this.changed();
+        this.notify();
         break;
       }
       case "gone":
@@ -329,13 +311,37 @@ export class SfuMeeting {
     }
   }
 
+  /** Whether a reply is to the request awaited. From a room without refs, any reply of its kind is. */
+  private mine(ref: number | undefined): boolean {
+    return ref === undefined ? !this.roomRefs : ref === this.waiter?.ref;
+  }
+
+  private settle(message: SfuServerMessage) {
+    const waiter = this.waiter!;
+    this.waiter = null;
+    if (message.op === "error") waiter.reject(new Error(message.code));
+    else waiter.resolve(message);
+  }
+
+  /** A quality change the room refused: back to what it had, so the next look asks again. */
+  private refused(ref: number) {
+    for (const [mid, asked] of this.asked) {
+      if (asked.ref !== ref) continue;
+      this.asked.delete(mid);
+      const owner = this.byMid.get(mid);
+      const peer = owner && this.peers.get(owner.userId);
+      if (peer && owner.kind !== "mic") peer.quality[owner.kind] = asked.before;
+      return;
+    }
+  }
+
   /**
    * Only the camera layers someone watches are encoded and sent: in a big
-   * meeting most people see a small card or none, and 720p nobody looks at
-   * was most of a laptop's encoding work and upload.
+   * meeting most people see a small card or none, and 720p nobody looks at was
+   * most of a laptop's encoding work and upload.
    */
   private applyLayers() {
-    // One change at a time: the next looks at what the last left, and at the latest rids, once it's done.
+    // One change at a time; the next looks at the latest rids once it's done.
     if (this.layersBusy) {
       this.layersAgain = true;
       return;
@@ -358,7 +364,7 @@ export class SfuMeeting {
       .setParameters(parameters)
       .then(
         () => (this.layersTries = 0),
-        // Refused (mid-negotiation, usually; "stable" sets them again): tried again a few times, a moment later.
+        // Refused mid-negotiation, usually ("stable" sets them again): tried a few more times.
         () => {
           if (++this.layersTries <= 3) window.setTimeout(() => this.applyLayers(), 1000);
         },
@@ -371,7 +377,6 @@ export class SfuMeeting {
       });
   }
 
-  /** Mic or camera switched on or off, or the local stream changed: what fills the slots follows. */
   updateLocal(local: MediaStream | null, flags: MediaFlags) {
     this.local = local;
     this.flags = flags;
@@ -380,45 +385,44 @@ export class SfuMeeting {
   }
 
   /**
-   * The mic's slot carries our voice while it is on, alone too, and the
-   * camera's only when someone else is here to see it: an empty slot sends
-   * nothing at all, where a muted track would still send silence. A voice that
-   * started at the moment someone joined, while the connection was being
-   * renegotiated for theirs, was never found by the SFU: they didn't hear us at
-   * all. Sent all along, it is there when they ask for it.
+   * The mic's slot carries our voice while it's on, alone too: a voice started
+   * while the connection was renegotiated for someone joining was never found
+   * by the SFU, and they didn't hear us. Camera and screen are sent only to
+   * company, and not while video is paused. An empty slot sends nothing at
+   * all, where a muted track would still send silence.
    */
   private fillSlots() {
     if (!this.mic || !this.camera) return;
-    const company = !this.alone;
+    const video = !this.alone && !this.videoPaused;
     const voice = this.flags.mic ? (this.local?.getAudioTracks()[0] ?? null) : null;
-    const face = company && this.flags.camera && !this.videoPaused ? (this.local?.getVideoTracks()[0] ?? null) : null;
+    const face = video && this.flags.camera ? (this.local?.getVideoTracks()[0] ?? null) : null;
+    const screen = video ? this.screenTrack : null;
     if (this.mic.sender.track !== voice) void this.mic.sender.replaceTrack(voice).catch(() => {});
     if (this.camera.sender.track !== face) void this.camera.sender.replaceTrack(face).catch(() => {});
+    if (this.screen && this.screen.sender.track !== screen) void this.screen.sender.replaceTrack(screen).catch(() => {});
   }
 
-  /** Starting a screen share publishes it as a new track; stopping it closes the track. */
   setScreen(stream: MediaStream | null) {
-    const track = stream?.getVideoTracks()[0];
+    const track = stream?.getVideoTracks()[0] ?? null;
+    this.screenTrack = track;
     if (track && !this.screen) {
-      this.screen = this.pc.addTransceiver(track, { direction: "sendonly", sendEncodings: simulcastEncodings("screen") });
+      this.screen = this.pc.addTransceiver("video", { direction: "sendonly", sendEncodings: simulcastEncodings("screen") });
+      this.fillSlots();
       this.publish([{ transceiver: this.screen, kind: "screen" }]);
     } else if (!track && this.screen) {
       void this.screen.sender.replaceTrack(null).catch(() => {});
       this.screen = undefined;
-      this.send({ op: "unpublish", kinds: ["screen"] });
+      // In the queue, so it can't overtake a publish of the share still waiting there.
+      this.enqueue(async () => this.send({ op: "unpublish", kinds: ["screen"] }));
     }
   }
 
-  /**
-   * The video the stage shows, and how sharp: everything else is let go.
-   * Letting go comes first, so the room's cap on video is never crossed on the way.
-   */
+  /** The video the stage shows, and how sharp: everything else is let go first, so the room's cap is never crossed. */
   want(videos: VideoWant[]) {
     this.wanted = videos;
     this.reconcile();
   }
 
-  /** The room paused video, or lifted the pause: our camera and everyone's video follow. */
   pauseVideo(paused: boolean) {
     if (this.videoPaused === paused) return;
     this.videoPaused = paused;
@@ -436,39 +440,43 @@ export class SfuMeeting {
         const mid = peer.mids[kind];
         if (!mid || wanted.has(`${peer.id}:${kind}`)) continue;
         drop.push(mid);
-        this.byMid.delete(mid);
-        delete peer.mids[kind];
-        delete peer.tracks[kind];
-        delete peer.quality[kind];
-        this.rebuild(peer, false);
+        this.release(peer, kind);
       }
     }
     if (drop.length) this.send({ op: "unsubscribe", mids: drop });
 
-    const add: { peer: PeerMedia; kind: MediaKind; quality: VideoQuality }[] = [];
+    const add: Item[] = [];
+    const now = Date.now();
     for (const video of wanted.values()) {
       const peer = this.peers.get(video.userId);
       if (!peer || !peer.published.has(video.kind)) continue;
       const mid = peer.mids[video.kind];
-      if (mid) {
-        const current = peer.quality[video.kind] ?? "low";
-        // While the connection has struggled to carry cameras, none is asked for sharper (videoStrain.ts).
-        const quality = video.kind === "camera" ? this.strain.allowed(mid, video.quality, Date.now()) : video.quality;
-        if (current === quality) continue;
-        const up = SHARPNESS[quality] > SHARPNESS[current];
-        // Down is always safe; a camera goes up only once pictures are coming (LAYER_CHECK_MS).
-        if (up && video.kind === "camera" && !this.canStepUp(mid)) continue;
-        peer.quality[video.kind] = quality;
-        if (up && video.kind === "camera") this.steppedUp.set(mid, Date.now());
-        else this.steppedUp.delete(mid);
-        if (video.kind === "camera") this.strain.changed(mid, Date.now());
-        this.send({ op: "quality", userId: peer.id, kind: video.kind, mid, quality });
-      } else if (!peer.pending.has(video.kind)) {
-        add.push({ peer, kind: video.kind, quality: video.kind === "camera" ? "low" : video.quality });
+      if (!mid) {
+        if (!peer.pending.has(video.kind)) add.push({ peer, kind: video.kind, quality: video.kind === "camera" ? "low" : video.quality });
+        continue;
       }
+      const camera = video.kind === "camera";
+      const current = peer.quality[video.kind] ?? "low";
+      // No camera goes sharper while the connection struggles to carry it (videoStrain.ts).
+      const quality = camera ? this.strain.allowed(mid, video.quality, now) : video.quality;
+      if (current === quality) continue;
+      const up = SHARPNESS[quality] > SHARPNESS[current];
+      // Down is always safe; a camera goes up only once pictures are coming.
+      if (up && camera && !this.canStepUp(mid)) continue;
+      if (up && camera) this.steppedUp.set(mid, now);
+      else this.steppedUp.delete(mid);
+      if (camera) this.strain.changed(mid, now);
+      this.askQuality(peer, video.kind, mid, quality);
     }
     if (add.length) this.subscribe(add);
-    if (drop.length) this.changed();
+    if (drop.length) this.notify();
+  }
+
+  private askQuality(peer: PeerMedia, kind: VideoKind, mid: string, quality: VideoQuality) {
+    const ref = this.nextRef++;
+    this.asked.set(mid, { ref, before: peer.quality[kind] ?? "low" });
+    peer.quality[kind] = quality;
+    this.send({ op: "quality", ref, userId: peer.id, kind, mid, quality });
   }
 
   private canStepUp(mid: string): boolean {
@@ -482,27 +490,36 @@ export class SfuMeeting {
    * rest that can go up, do (reconcile).
    */
   private async checkLayers() {
-    const cameras = [...this.byMid].filter(([, owner]) => owner.kind === "camera").map(([mid]) => mid);
+    if (this.checking || this.closed) return;
+    const cameras = new Set<string>();
+    for (const [mid, owner] of this.byMid) if (owner.kind === "camera") cameras.add(mid);
     for (const map of [this.frames, this.steppedUp, this.heldLow, this.lastStats]) {
-      for (const mid of map.keys()) if (!cameras.includes(mid)) map.delete(mid);
+      for (const mid of map.keys()) if (!cameras.has(mid)) map.delete(mid);
     }
-    for (const mid of this.strain.mids()) if (!cameras.includes(mid)) this.strain.forget(mid);
-    if (!cameras.length || this.closed) return;
+    for (const mid of this.strain.mids()) if (!cameras.has(mid)) this.strain.forget(mid);
+    if (!cameras.size) return;
+    this.checking = true;
     const decoded = new Map<string, number>();
     const stats = new Map<string, ReceivedStats>();
-    await Promise.all(
-      this.pc.getTransceivers().map(async (transceiver) => {
-        if (!transceiver.mid || !cameras.includes(transceiver.mid)) return;
-        (await transceiver.receiver.getStats()).forEach((report) => {
-          if (report.type !== "inbound-rtp") return;
-          // One stream per receiver; should there be more, the one carrying the most.
-          const received = report.packetsReceived ?? 0;
-          if ((stats.get(transceiver.mid!)?.received ?? -1) >= received) return;
-          decoded.set(transceiver.mid!, report.framesDecoded ?? 0);
-          stats.set(transceiver.mid!, { id: report.id, frozenS: report.totalFreezesDuration ?? 0, lost: report.packetsLost ?? 0, received });
-        });
-      }),
-    );
+    try {
+      await Promise.all(
+        this.pc.getTransceivers().map(async ({ mid, receiver }) => {
+          if (!mid || !cameras.has(mid)) return;
+          (await receiver.getStats()).forEach((report) => {
+            if (report.type !== "inbound-rtp") return;
+            // One stream per receiver; should there be more, the one carrying the most.
+            const received = report.packetsReceived ?? 0;
+            if ((stats.get(mid)?.received ?? -1) >= received) return;
+            decoded.set(mid, report.framesDecoded ?? 0);
+            stats.set(mid, { id: report.id, frozenS: report.totalFreezesDuration ?? 0, lost: report.packetsLost ?? 0, received });
+          });
+        }),
+      );
+    } catch {
+      return;
+    } finally {
+      this.checking = false;
+    }
     if (this.closed) return;
     const now = Date.now();
     for (const mid of cameras) {
@@ -513,13 +530,13 @@ export class SfuMeeting {
 
       const owner = this.byMid.get(mid);
       const peer = owner && this.peers.get(owner.userId);
+      if (!peer) continue;
       const latest = stats.get(mid);
       const before = this.lastStats.get(mid);
       if (latest) this.lastStats.set(mid, latest);
-      const quality = peer?.quality.camera ?? "low";
-      // Judged above the smallest layer, against the same stream a second ago, and not just stepped up (that has its own check).
-      const same = latest && before && latest.id === before.id && latest.received >= before.received;
-      if (peer && latest && before && same && quality !== "low" && !this.steppedUp.has(mid)) {
+      const quality = peer.quality.camera ?? "low";
+      // Judged above the smallest layer, against the same stream a second ago, and not just stepped up (its own check below).
+      if (latest && before && latest.id === before.id && latest.received >= before.received && quality !== "low" && !this.steppedUp.has(mid)) {
         const lower = this.strain.sample(
           mid,
           quality,
@@ -532,8 +549,7 @@ export class SfuMeeting {
           now,
         );
         if (lower) {
-          peer.quality.camera = lower;
-          this.send({ op: "quality", userId: peer.id, kind: "camera", mid, quality: lower });
+          this.askQuality(peer, "camera", mid, lower);
           continue;
         }
       }
@@ -542,11 +558,9 @@ export class SfuMeeting {
       if (since === undefined || now - since < STEP_UP_GRACE_MS) continue;
       this.steppedUp.delete(mid);
       if (this.flowing.has(mid)) continue;
-      if (!peer) continue;
       this.heldLow.set(mid, now + STEP_UP_BACKOFF_MS);
       this.strain.changed(mid, now);
-      peer.quality.camera = "low";
-      this.send({ op: "quality", userId: peer.id, kind: "camera", mid, quality: "low" });
+      this.askQuality(peer, "camera", mid, "low");
     }
     this.reconcile();
   }
@@ -559,24 +573,25 @@ export class SfuMeeting {
     this.waiter = null;
     this.pc.close();
     this.peers.clear();
+    this.fresh = false;
   }
 
   private publish(slots: { transceiver: RTCRtpTransceiver; kind: MediaKind }[]) {
     this.enqueue(async () => {
+      // A share stopped before its turn came isn't published.
+      const live = slots.filter(({ transceiver, kind }) => kind !== "screen" || transceiver === this.screen);
+      if (!live.length) return;
       try {
         await this.pc.setLocalDescription(await this.pc.createOffer());
-        const published = this.wait("published");
-        this.send({
-          op: "publish",
-          sdp: this.pc.localDescription!.sdp,
-          // Video layers named a, b, c (simulcastEncodings), so the room asks for them by those names.
-          tracks: slots.map(({ transceiver, kind }) => ({ mid: transceiver.mid!, kind, ...(kind === "mic" ? {} : { ranked: true }) })),
-        });
-        const answer = await published;
-        if (answer.op === "published") await this.pc.setRemoteDescription({ type: "answer", sdp: withOpusDtx(answer.sdp) });
+        const { ref, reply } = this.wait("published");
+        this.send({ op: "publish", ref, sdp: this.pc.localDescription!.sdp, tracks: live.map(({ transceiver, kind }) => ({ mid: transceiver.mid!, kind })) });
+        const answer = await reply;
+        if (answer.op !== "published") return;
+        await this.pc.setRemoteDescription({ type: "answer", sdp: withOpusDtx(answer.sdp) });
+        // Something the SFU didn't take would never reach anyone: a new connection is made.
+        if (answer.failed?.length) this.lost();
       } catch (error) {
-        // The first publish failed (refused, or no answer): the connection was never set up and never will be by
-        // itself (it stays "new", which no state change reports). It's lost, and made again (CallManager.recoverMeeting).
+        // The first publish failed: the connection stays "new", which no state change reports, so it's said here.
         if (!this.closed && !this.pc.remoteDescription) this.lost();
         throw error;
       }
@@ -584,13 +599,13 @@ export class SfuMeeting {
   }
 
   /**
-   * Asks for tracks, together with any others asked for while the request
+   * Asks for tracks together with any others asked for while the request
    * before was still going: someone joining a meeting of twenty-four is told
    * of twenty-three voices one by one, and asked for one at a time they took
-   * twenty-three round trips to the SFU (and as many of its offers to answer)
-   * before everyone could be heard.
+   * twenty-three round trips (and as many offers to answer) before everyone
+   * could be heard.
    */
-  private subscribe(items: { peer: PeerMedia; kind: MediaKind; quality?: VideoQuality }[], attempt = 0) {
+  private subscribe(items: Item[], attempt = 0) {
     items.forEach(({ peer, kind }) => peer.pending.add(kind));
     if (attempt === 0 && this.waiting && this.waiting.length + items.length <= SUBSCRIBE_BATCH) {
       this.waiting.push(...items);
@@ -599,12 +614,14 @@ export class SfuMeeting {
     if (attempt === 0) this.waiting = items = [...items];
     this.enqueue(async () => {
       if (this.waiting === items) this.waiting = null;
-      const still = items.filter(({ peer }) => this.peers.has(peer.id));
       const clear = () => items.forEach(({ peer, kind }) => peer.pending.delete(kind));
+      // Someone who left and came back meanwhile is a new peer, asked for on their own.
+      const still = items.filter(({ peer, kind }) => this.peers.get(peer.id) === peer && peer.published.has(kind));
       if (!still.length) return clear();
-      const offered = this.wait("offer");
+      const { ref, reply } = this.wait("offer");
       this.send({
         op: "subscribe",
+        ref,
         tracks: still.map(({ peer, kind, quality }) => ({
           userId: peer.id,
           kind,
@@ -613,7 +630,7 @@ export class SfuMeeting {
       });
       let offer: SfuServerMessage;
       try {
-        offer = await offered;
+        offer = await reply;
       } catch (error) {
         if (!FINAL_ERRORS.has((error as Error).message)) this.retry(still, attempt);
         throw error;
@@ -621,26 +638,26 @@ export class SfuMeeting {
         clear();
       }
       if (offer.op !== "offer") return;
-      // Tracks of this request the SFU couldn't give yet: asked for again, on their own.
       const failed = (offer.failed ?? []).filter(({ code }) => !FINAL_ERRORS.has(code));
       if (failed.length) this.retry(still.filter(({ peer, kind }) => failed.some((one) => one.userId === peer.id && one.kind === kind)), attempt);
-      offer.tracks.forEach(({ userId, kind, mid }) => {
-        if (!mid) return;
-        this.byMid.set(mid, { userId, kind });
-        const target = this.peers.get(userId);
-        if (target) target.mids[kind] = mid;
-      });
+      const stale: string[] = [];
+      for (const { userId, kind, mid } of offer.tracks) {
+        if (!mid) continue;
+        const peer = this.peers.get(userId);
+        if (peer && still.some((item) => item.peer === peer && item.kind === kind)) {
+          this.byMid.set(mid, { userId, kind });
+          peer.mids[kind] = mid;
+        } else stale.push(mid);
+      }
       if (offer.sdp) await this.answer(offer.sdp);
-      // The stage may have moved on while this was being answered.
+      if (stale.length) this.send({ op: "unsubscribe", mids: stale });
+      // The stage may have moved on meanwhile.
       this.reconcile();
     });
   }
 
-  /**
-   * Asks again for tracks the SFU couldn't give yet, those still published by
-   * someone still here and still not received, until it can or the tries run out.
-   */
-  private retry(items: { peer: PeerMedia; kind: MediaKind; quality?: VideoQuality }[], attempt: number) {
+  /** Asks again, while they still publish it, are still here and it's still not received, until the tries run out. */
+  private retry(items: Item[], attempt: number) {
     if (attempt >= SUBSCRIBE_RETRIES) return;
     setTimeout(() => {
       if (this.closed) return;
@@ -656,10 +673,14 @@ export class SfuMeeting {
     }, Math.min(SUBSCRIBE_RETRY_MAX_MS, SUBSCRIBE_RETRY_MS * SUBSCRIBE_RETRY_GROWTH ** attempt));
   }
 
-  private async answer(sdp: string) {
-    await this.pc.setRemoteDescription({ type: "offer", sdp: withOpusDtx(sdp) });
-    await this.pc.setLocalDescription(await this.pc.createAnswer());
-    this.send({ op: "answer", sdp: this.pc.localDescription!.sdp });
+  private answer(sdp: string): Promise<void> {
+    const run = this.answering.then(async () => {
+      await this.pc.setRemoteDescription({ type: "offer", sdp: withOpusDtx(sdp) });
+      await this.pc.setLocalDescription(await this.pc.createAnswer());
+      this.send({ op: "answer", sdp: this.pc.localDescription!.sdp });
+    });
+    this.answering = run.catch(() => {});
+    return run;
   }
 
   private receive(track: MediaStreamTrack, mid: string | null) {
@@ -668,15 +689,40 @@ export class SfuMeeting {
     if (!owner || !peer) return;
     peer.tracks[owner.kind] = track;
     peer.connected = true;
-    this.rebuild(peer);
+    this.rebuild(peer, owner.kind);
+    this.notify();
   }
 
-  /** New stream objects, so the video and audio elements pick up the change. */
-  private rebuild(peer: PeerMedia, announce = true) {
-    peer.audio = peer.tracks.mic ? new MediaStream([peer.tracks.mic]) : null;
-    peer.camera = peer.tracks.camera ? new MediaStream([peer.tracks.camera]) : null;
-    peer.screenStream = peer.tracks.screen ? new MediaStream([peer.tracks.screen]) : null;
-    if (announce) this.changed();
+  private release(peer: PeerMedia, kind: MediaKind) {
+    const mid = peer.mids[kind];
+    if (mid) this.forgetMid(mid);
+    delete peer.mids[kind];
+    delete peer.tracks[kind];
+    if (kind !== "mic") delete peer.quality[kind];
+    this.rebuild(peer, kind);
+  }
+
+  private forgetMid(mid: string) {
+    this.byMid.delete(mid);
+    this.asked.delete(mid);
+  }
+
+  /**
+   * A new stream object for the kind that changed, so its element picks it up.
+   * Only that one: given a new stream, an audio element starts over, and a
+   * voice cut out each time that person's video came or went.
+   */
+  private rebuild(peer: PeerMedia, kind: MediaKind) {
+    const track = peer.tracks[kind] ?? null;
+    const stream = track ? new MediaStream([track]) : null;
+    if (kind === "mic") peer.audio = peer.audio?.getTracks()[0] === track ? peer.audio : stream;
+    else if (kind === "camera") peer.camera = peer.camera?.getTracks()[0] === track ? peer.camera : stream;
+    else peer.screenStream = peer.screenStream?.getTracks()[0] === track ? peer.screenStream : stream;
+  }
+
+  private notify() {
+    this.fresh = false;
+    this.changed();
   }
 
   private enqueue(task: () => Promise<void>) {
@@ -687,24 +733,26 @@ export class SfuMeeting {
       });
   }
 
-  private wait(op: Waiter["op"]): Promise<SfuServerMessage> {
-    return new Promise((resolve, reject) => {
+  private wait(op: Waiter["op"]): { ref: number; reply: Promise<SfuServerMessage> } {
+    const ref = this.nextRef++;
+    const reply = new Promise<SfuServerMessage>((resolve, reject) => {
       const timer = setTimeout(() => {
-        if (this.waiter?.resolve === done) this.waiter = null;
+        if (this.waiter?.ref === ref) this.waiter = null;
         reject(new Error(`no ${op} from the room`));
       }, RESPONSE_TIMEOUT_MS);
-      const done = (message: SfuServerMessage) => {
-        clearTimeout(timer);
-        resolve(message);
-      };
       this.waiter = {
         op,
-        resolve: done,
+        ref,
+        resolve: (message) => {
+          clearTimeout(timer);
+          resolve(message);
+        },
         reject: (error) => {
           clearTimeout(timer);
           reject(error);
         },
       };
     });
+    return { ref, reply };
   }
 }

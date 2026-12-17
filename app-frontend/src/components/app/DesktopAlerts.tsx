@@ -37,7 +37,7 @@ export function DesktopAlerts({
   const tCall = useTranslations("call");
   const tMeetings = useTranslations("meetings");
   const router = useRouter();
-  const { incoming, invite } = useCall();
+  const { incoming, invite } = useCall("incoming", "invite");
   // The path changes with every render of the shell; the subscription should not.
   const open = useEffectEvent((channel: string) => router.push(chatPath(channel)));
 

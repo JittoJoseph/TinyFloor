@@ -770,8 +770,6 @@
       "month": "Meeting-Stunden diesen Monat",
       "today": "Meeting-Stunden heute",
       "of": "von {allowance} Std.",
-      "resets": "Neu ab {date}",
-      "resetsTomorrow": "Neu ab morgen",
       "pausedMonth": "Aufgebraucht: Video pausiert bis {date}",
       "pausedToday": "Aufgebraucht: Video pausiert bis morgen",
       "more": "Mehr Stunden holen",

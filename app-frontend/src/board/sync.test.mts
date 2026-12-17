@@ -120,7 +120,7 @@ test("a pile of changes from others is taken in as one, once a frame", async () 
   let changes = 0;
   store.listen(() => changes++, { source: "remote", scope: "document" });
   for (let i = 0; i < 20; i++) socket.say({ t: "ops", by: "ben", ops: [{ o: "put", shape: ink(`many${i}`) }], clock: 2 + i });
-  await wait(20);
+  await wait();
   assert.equal(store.allRecords().length, 20);
   assert.equal(changes, 1);
   sync.stop();

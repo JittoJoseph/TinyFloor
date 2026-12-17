@@ -19,7 +19,7 @@ export const KEY = "squircle size-8 rounded-[12px] bg-foreground/[0.05] text-mut
  */
 export function PersonKeys({ id, name, from, rule = true }: { id: string; name: string; from: CallFrom; rule?: boolean }) {
   const t = useTranslations("proximity");
-  const { peers, outgoing } = useCall();
+  const { peers, outgoing } = useCall("peers", "outgoing");
   const onFloor = useFloor().find((one) => one.id === id);
   const free = !!onFloor && onFloor.status !== "in_call";
   const canTalk = free && peers.length === 0;

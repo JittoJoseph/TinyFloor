@@ -770,8 +770,6 @@
       "month": "Godziny spotkań w tym miesiącu",
       "today": "Godziny spotkań dzisiaj",
       "of": "z {allowance} godz.",
-      "resets": "Odnawia się {date}",
-      "resetsTomorrow": "Odnawia się jutro",
       "pausedMonth": "Wykorzystane: wideo wstrzymane do {date}",
       "pausedToday": "Wykorzystane: wideo wstrzymane do jutra",
       "more": "Więcej godzin",

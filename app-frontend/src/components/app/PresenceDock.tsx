@@ -37,7 +37,7 @@ export function PresenceDock({ place, settingsHref }: { place: string; settingsH
   const status = useMyStatus();
   const note = useMyNote();
   const music = useMusic();
-  const { peers, meeting, micEnabled, cameraEnabled, speakerEnabled, screenStream } = useCall();
+  const { peers, meeting, micEnabled, cameraEnabled, speakerEnabled, screenStream } = useCall("peers", "meeting", "micEnabled", "cameraEnabled", "speakerEnabled", "screenStream");
   const myMeeting = useMyMeeting();
   const nameOf = useMeetingName();
   const since = meeting ? (myMeeting?.startedAt ?? null) : (peers[0]?.since ?? null);

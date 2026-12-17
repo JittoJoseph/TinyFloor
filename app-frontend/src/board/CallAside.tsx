@@ -10,7 +10,8 @@ import { cn } from "web-shared/lib/utils";
 import { CallStream } from "@/components/CallStream";
 import { Avatar, AvatarStack } from "@/components/character/Avatar";
 import { usePlace } from "@/components/app/place";
-import { clock, useElapsed, useMeetingName, useMyMeeting } from "@/components/meetings/hooks";
+import { useMeetingName, useMyMeeting } from "@/components/meetings/hooks";
+import { Clock } from "@/components/meetings/Clock";
 import { MicMutedHint } from "@/components/meetings/MicMutedHint";
 import { IconButton } from "@/components/ui/IconButton";
 import { useMeetings } from "@/lib/meetings";
@@ -31,7 +32,6 @@ interface Person {
   self?: boolean;
   /** Their character, as the meeting knows it (someone not on this floor has none to look up). */
   character?: string;
-  /** Their photo or colour, as the meeting knows it. */
   face?: string;
   /** Their own name, for their initials (yours is shown as "You"). */
   fullName?: string;
@@ -66,14 +66,13 @@ export function CallAside() {
   const tCall = useTranslations("call");
   const { user } = useAuth();
   const tMeetings = useTranslations("meetings");
-  const { meeting, peers, meetingPeers, stage, localStream, screenStream, micEnabled, cameraEnabled, speakerEnabled } = useCall();
+  const { meeting, peers, meetingPeers, stage, localStream, screenStream, micEnabled, cameraEnabled, speakerEnabled } = useCall("meeting", "peers", "meetingPeers", "stage", "localStream", "screenStream", "micEnabled", "cameraEnabled", "speakerEnabled");
   const mine = useMyMeeting();
   const place = usePlace();
   const nameOf = useMeetingName();
   const { spokeAt } = useMeetings();
-  // The meeting's chat, open in the column in place of all but one card.
   const [chatOpen, setChatOpen] = useState(false);
-  const { unread } = useMeetingChat();
+  const unread = useMeetingChat((chat) => chat.unread);
   // A meeting's column has its people's video while the board is open: exactly the cards it shows (the stage's
   // `board`), or with the chat open only the one (`boardChat`).
   useEffect(() => (meeting ? callManager.lookAt(chatOpen ? "boardChat" : "board") : undefined), [meeting, chatOpen]);
@@ -129,10 +128,9 @@ export function CallAside() {
   // call's. A call whose connection dropped and is being made again says so instead, as its card on the floor does.
   const reconnecting = !meeting && !!peers[0] && !peers[0].connected;
   const since = meeting ? (mine?.startedAt ?? null) : reconnecting ? null : (peers[0]?.since ?? null);
-  const elapsed = useElapsed(since);
   if (!meeting && !others.length) return null;
   const title = meeting && mine ? nameOf(mine, place.name) : tCall("onCall");
-  const time = reconnecting ? tCall("connecting") : since === null ? null : clock(elapsed);
+  const time = reconnecting ? tCall("connecting") : since === null ? null : <Clock since={since} />;
   const people = [...others, self];
   const canShareScreen = typeof navigator !== "undefined" && !!navigator.mediaDevices?.getDisplayMedia;
 
@@ -328,7 +326,7 @@ function MeetingColumn({
 }: {
   meeting: NonNullable<ReturnType<typeof useMyMeeting>>;
   title: string;
-  time: string | null;
+  time: ReactNode;
   selfId?: string;
   others: Person[];
   hidden: Person[];
@@ -340,7 +338,7 @@ function MeetingColumn({
   const tMeetings = useTranslations("meetings");
   const tRoom = useTranslations("room");
   const { mirrorVideo } = usePrefs();
-  const { meetingPeers } = useCall();
+  const { meetingPeers } = useCall("meetingPeers");
   const connecting = new Set(meetingPeers.filter((peer) => peer.mic && !peer.audio).map((peer) => peer.id));
   const alone = !others.length;
   // With the chat open: only the one talking (or, alone, nobody: the chat says who's here).
@@ -410,17 +408,14 @@ function Face({ person, size }: { person: Person; size: number }) {
   return <Who person={person} size={size} speaking={speaking} ring="var(--ui-card)" />;
 }
 
-/** Their picture: the photo or colour the meeting knows for them, else what's known of them here. */
 function Who({ person, size, speaking, ring }: { person: Person; size: number; speaking: boolean; ring?: string }) {
   return <Avatar id={person.key} name={person.fullName ?? person.name} face={person.face} size={size} speaking={speaking} ring={ring} />;
 }
 
-/** One person beside the board: their camera, or their colour with their face, and their name. */
 function PersonCard({ person, large }: { person: Person; large: boolean }) {
   const { mirrorVideo } = usePrefs();
   const speaking = useSpeaking(person.voice, person.mic) || !!person.talking;
   const video = person.camera && !!person.video?.getVideoTracks().length;
-  // On a camera, the meeting tiles' own badge; on their colour, the card's.
   const chip = video ? "bg-black/45 text-white backdrop-blur-sm" : "bg-card text-foreground shadow-sm";
   return (
     <li

@@ -14,7 +14,7 @@ import { cn } from "web-shared/lib/utils";
  */
 export function CameraRested({ className }: { className?: string }) {
   const t = useTranslations("controls");
-  const { cameraRested } = useCall();
+  const { cameraRested } = useCall("cameraRested");
   return (
     <AnimatePresence>
       {cameraRested && (

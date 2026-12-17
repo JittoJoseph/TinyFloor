@@ -74,7 +74,7 @@ export const ProximityActions = memo(function ProximityActions({
   const tSpotify = useTranslations("spotify");
   const router = useRouter();
   const place = usePlace();
-  const { peers, outgoing } = useCall();
+  const { peers, outgoing } = useCall("peers", "outgoing");
   // Asked them already: the button says so until they answer, or it rings out.
   const asking = outgoing?.id === player.id;
   // Already talking to someone else: a third person makes it a meeting, in offices.

@@ -1,31 +1,22 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { listenTo } from "./audioLevel";
-import { SpeechDetector } from "./speech";
+import { VoiceActivity } from "./voiceActivity";
 
-const SAMPLE_EVERY = 50;
 /** Held this long after the voice stops, so the outline doesn't flicker between words. */
 const HOLD_MS = 400;
 
-/** True while a stream carries voice (SpeechDetector), held briefly so the outline does not flicker between words. */
+/** True while a stream carries voice (SpeechDetector), held briefly between words. */
 export function useSpeaking(stream: MediaStream | null, enabled: boolean) {
   const [speaking, setSpeaking] = useState(false);
-  const tracks = stream?.getAudioTracks().length ?? 0;
+  const track = (enabled && stream?.getAudioTracks()[0]) || null;
 
   useEffect(() => {
-    const level = stream && enabled && tracks ? listenTo(stream) : null;
-    if (!level) return;
+    if (!track) return;
+    const voice = new VoiceActivity(setSpeaking, { stopAfterMs: HOLD_MS });
+    voice.listen(track);
+    return () => voice.stop();
+  }, [track]);
 
-    const detector = new SpeechDetector({ stopAfterMs: HOLD_MS });
-    const timer = setInterval(() => setSpeaking(detector.push(level.level(), performance.now())), SAMPLE_EVERY);
-
-    return () => {
-      clearInterval(timer);
-      level.stop();
-      setSpeaking(false);
-    };
-  }, [stream, enabled, tracks]);
-
-  return speaking && enabled && tracks > 0;
+  return speaking && !!track;
 }

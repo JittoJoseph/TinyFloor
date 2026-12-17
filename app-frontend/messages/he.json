@@ -770,8 +770,6 @@
       "month": "שעות פגישה החודש",
       "today": "שעות פגישה היום",
       "of": "מתוך {allowance} שע׳",
-      "resets": "מתאפס ב-{date}",
-      "resetsTomorrow": "מתאפס מחר",
       "pausedMonth": "נגמר: הווידאו מושהה עד {date}",
       "pausedToday": "נגמר: הווידאו מושהה עד מחר",
       "more": "עוד שעות",

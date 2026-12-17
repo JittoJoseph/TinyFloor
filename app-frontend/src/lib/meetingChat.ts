@@ -17,7 +17,6 @@ export interface FloatingReaction {
 
 interface ChatState {
   messages: MeetingChatMessage[];
-  /** Said by others since you last had the chat open. */
   unread: number;
   reactions: FloatingReaction[];
 }
@@ -35,11 +34,9 @@ function set(change: Partial<ChatState>) {
   listeners.forEach((listener) => listener());
 }
 
-/** How long a reaction takes to float up and fade. */
 export const REACTION_MS = 3200;
 
 export const meetingChat = {
-  /** Joined a meeting: what was said in it so far, all of it read. */
   joined(chat: MeetingChatMessage[] = []) {
     set({ messages: chat, unread: 0, reactions: [] });
   },
@@ -75,6 +72,7 @@ function subscribe(listener: () => void) {
   return () => listeners.delete(listener);
 }
 
-export function useMeetingChat(): ChatState {
-  return useSyncExternalStore(subscribe, () => state, () => EMPTY);
+/** One part of the chat: a view that shows the unread count isn't redrawn for every reaction. */
+export function useMeetingChat<T>(select: (chat: ChatState) => T): T {
+  return useSyncExternalStore(subscribe, () => select(state), () => select(EMPTY));
 }

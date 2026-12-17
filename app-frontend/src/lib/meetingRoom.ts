@@ -4,7 +4,6 @@ import { pixelToTile, tileToPixel, TILE_SIZE } from "web-shared/lib/types";
 
 export const MEETING_ZONE = "meeting";
 
-/** Whether a point on the floor is inside the meeting room. */
 export function inZone(zone: MapAnchor | undefined, x: number, y: number): boolean {
   return !!zone && x >= zone.x && x < zone.x + zone.width && y >= zone.y && y < zone.y + zone.height;
 }
@@ -28,7 +27,6 @@ export function standingSpot({
   table?: MapAnchor;
   nav: NavGrid;
   chairs: ChairSpec[];
-  /** Tiles other people stand on. */
   taken: Array<{ tileX: number; tileY: number }>;
   seed: string;
 }): { x: number; y: number } | null {

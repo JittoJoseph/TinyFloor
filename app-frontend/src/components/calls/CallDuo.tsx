@@ -6,7 +6,6 @@ import { ExpandDiagonal, MicOff, ShrinkDiagonal } from "web-shared/components/ui
 import { cn } from "web-shared/lib/utils";
 import { AvatarOf } from "@/components/character/Avatar";
 
-/** One end of a call, as the card shows them. */
 export interface DuoPerson {
   id: string;
   name: string;
@@ -64,7 +63,7 @@ export function DuoHalf({
 }: {
   person: DuoPerson;
   label: string;
-  note?: string;
+  note?: ReactNode;
   dim?: boolean;
   /** A camera can be seen large: pressed, it is. */
   open?: { label: string; onOpen: () => void; tile?: string };
@@ -128,11 +127,10 @@ export function DuoLarge({
   insets,
   rows,
 }: {
-  /** The picture, filling it. */
   children: ReactNode;
   label: ReactNode;
   micOff?: boolean;
-  note?: string;
+  note?: ReactNode;
   shrink: { label: string; onShrink: () => void };
   insets?: ReactNode;
   rows?: ReactNode;

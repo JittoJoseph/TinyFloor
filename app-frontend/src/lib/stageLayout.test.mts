@@ -66,3 +66,13 @@ test("a screen whose shape is known gets a card of that shape, set in the middle
   assert.equal(wide.x, 0);
   assert.ok(Math.abs(wide.y - (room.height - wide.height - wide.y)) <= 1);
 });
+
+test("on a short stage the column's cards shrink to fit rather than run off it", () => {
+  const short = { width: 1200, height: 300 };
+  const { column } = featuredLayout(short, 4, false);
+  assert.ok(column[0].y >= 0, `the first card starts at ${column[0].y}`);
+  const last = column[column.length - 1];
+  assert.ok(last.y + last.height <= short.height, `the last card ends at ${last.y + last.height}`);
+  // Where they fit, they keep their usual size.
+  assert.equal(featuredLayout(room, 4, false).column[0].width, featuredLayout(room, 1, false).column[0].width);
+});

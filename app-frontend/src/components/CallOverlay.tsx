@@ -9,7 +9,7 @@ import { CallRing } from "./CallRing";
 /** Everything about a call over the floor: who is on it, the ring on both ends, and the "that didn't work". */
 export default function CallOverlay() {
   const t = useTranslations("call");
-  const { error } = useCall();
+  const { error } = useCall("error");
 
   return (
     <>

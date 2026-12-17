@@ -16,6 +16,11 @@ export interface TracksResponse {
   tracks?: { mid?: string; trackName?: string; errorCode?: string; errorDescription?: string }[];
 }
 
+function timedOut(error: unknown): never {
+  if (error instanceof Error && (error.name === "TimeoutError" || error.name === "AbortError")) throw new SfuError("sfu_timeout");
+  throw error;
+}
+
 export class SfuError extends Error {
   constructor(readonly code: string) {
     super(code);
@@ -82,11 +87,12 @@ export class SfuApi {
       headers: { Authorization: `Bearer ${this.secret}`, "Content-Type": "application/json" },
       body: body === undefined ? undefined : JSON.stringify(body),
       signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
-    }).catch((error: unknown) => {
-      if (error instanceof Error && (error.name === "TimeoutError" || error.name === "AbortError")) throw new SfuError("sfu_timeout");
-      throw error;
-    });
-    const result = (await response.json().catch(() => ({}))) as T & { errorCode?: string; errorDescription?: string };
+    }).catch(timedOut);
+    // The body is read under the same timeout: one that stalls after the headers is a timeout too, not an empty success.
+    const result = (await response.json().catch((error: unknown) => (error instanceof SyntaxError ? {} : timedOut(error)))) as T & {
+      errorCode?: string;
+      errorDescription?: string;
+    };
     const trackError = (result as TracksResponse).tracks?.find((track) => track.errorCode);
     if (!response.ok || result.errorCode || trackError) {
       // Each refusal in the worker's logs, by what was asked and why, so a meeting that

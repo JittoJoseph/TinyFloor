@@ -43,7 +43,6 @@ export class MeetingClock {
     return row?.hours ?? null;
   }
 
-  /** The plan's hours, from a ticket or the API. True when it changed. */
   setAllowance(hours: number): boolean {
     if (this.period === "day" || this.allowanceHours() === hours) return false;
     this.sql.exec(
@@ -98,7 +97,6 @@ export class MeetingClock {
     return false;
   }
 
-  /** Moves the time counted so far into the period's total, so nothing waits in `since` for long. */
   settle(now: number): void {
     for (const { meeting, since } of this.live()) {
       this.addSpan(since, now);
@@ -124,9 +122,14 @@ export class MeetingClock {
   }
 
   /** This period's settled total, for the API's copy in D1. */
-  periodTotal(now: number): { key: string; seconds: number } {
-    const { key } = periodOf(now, this.period);
-    return { key, seconds: Math.round(this.settledSeconds(key)) };
+  /**
+   * This period's total and the one before's: a meeting running over the
+   * boundary settles its last minutes into the old period after the new one
+   * has begun, so both are written.
+   */
+  periodTotals(now: number): { key: string; seconds: number }[] {
+    const { startsAt } = periodOf(now, this.period);
+    return [periodOf(startsAt - 1, this.period).key, periodOf(now, this.period).key].map((key) => ({ key, seconds: Math.round(this.settledSeconds(key)) }));
   }
 
   /**

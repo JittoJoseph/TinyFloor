@@ -9,11 +9,12 @@ import { MAIN_MEETING, type MeetingInfo } from "shared-protocol/messages";
 import { useRouter } from "@/lib/i18n/navigation";
 import { callManager } from "@/lib/CallManager";
 import { useCall } from "@/lib/useCall";
-import { useInMeetingRoom, useMeetings } from "@/lib/meetings";
+import { useInMeetingRoom, useMeetingRoster } from "@/lib/meetings";
 import { usePlace } from "@/components/app/place";
 import { floorCard } from "@/components/ui/bezel";
 import { cn } from "web-shared/lib/utils";
-import { clock, useElapsed, useMeetingName } from "./hooks";
+import { useMeetingName } from "./hooks";
+import { Clock } from "./Clock";
 
 /**
  * Walking into the meeting room yourself doesn't put you in a meeting: it
@@ -22,7 +23,7 @@ import { clock, useElapsed, useMeetingName } from "./hooks";
  */
 export function MeetingRoomPrompt() {
   const inRoom = useInMeetingRoom();
-  const { meeting } = useCall();
+  const { meeting } = useCall("meeting");
   // Closed once, it stays closed until you walk out and back in.
   const [closedFor, setClosedFor] = useState(false);
   const [wasInRoom, setWasInRoom] = useState(inRoom);
@@ -53,10 +54,6 @@ function useRise() {
   };
 }
 
-/**
- * The meeting worth offering: the busiest one going, the main one first
- * among equals; while none is, the main one, to start.
- */
 function offered(meetings: MeetingInfo[]): MeetingInfo {
   const going = meetings
     .filter((one) => one.members.length > 0)
@@ -72,11 +69,10 @@ function RoomPrompt({ onClose }: { onClose: () => void }) {
   const rise = useRise();
   const router = useRouter();
   const place = usePlace();
-  const { meetings } = useMeetings();
+  const meetings = useMeetingRoster();
   const nameOf = useMeetingName();
   const meeting = offered(meetings);
   const live = meeting.members.length > 0;
-  const elapsed = useElapsed(live ? meeting.startedAt : null);
   // Standing at the door: connected ahead, so going in is quick. The microphone opens on joining.
   useEffect(() => callManager.getReady(false), []);
 
@@ -97,7 +93,13 @@ function RoomPrompt({ onClose }: { onClose: () => void }) {
       <span className="flex min-w-0 flex-col pe-1">
         <span className="truncate text-[13.5px] font-semibold leading-[18px] text-foreground">{nameOf(meeting, place.name)}</span>
         <span className="truncate text-[12px] tabular-nums leading-4 text-muted-foreground">
-          {live ? `${t("people", { count: meeting.members.length })} · ${clock(elapsed)}` : t("emptyRoom")}
+          {live ? (
+            <>
+              {t("people", { count: meeting.members.length })} · <Clock since={meeting.startedAt} />
+            </>
+          ) : (
+            t("emptyRoom")
+          )}
         </span>
       </span>
       <span className="flex shrink-0 items-center gap-1">

@@ -2,8 +2,9 @@
 
 import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
-import { Check, Minus, Plus } from "web-shared/components/ui/icons";
+import { Check } from "web-shared/components/ui/icons";
 import type { Plan, PlanId, PlanSize } from "web-shared/lib/api";
+import { dollars } from "web-shared/lib/billing";
 import { cn } from "web-shared/lib/utils";
 
 /** Plan names stay in English everywhere, like on the pricing page. */
@@ -50,53 +51,112 @@ export function PlanIncludes({ plans, className, compact }: { plans: Plan[]; cla
 }
 
 /**
- * The office's size, a step of 5 at a time: Pro is one price for the team, and
- * the size is the small print, so it's a stepper beside a line of text, not a
- * row of prices. A step down that leaves someone without a seat can't be taken.
- * `children` is the line on its left.
+ * A price a month, the figure large and the rest of the phrase quiet ("$49 a month"), from the
+ * same translated phrase as everywhere else, so the words stay in each language's own order.
  */
-export function SizePicker({
+export function MonthlyPrice({ cents, className }: { cents: number; className?: string }) {
+  const t = useTranslations("billing.page");
+  const MARK = "\u0000";
+  const [before, after] = t("priceLine", { price: MARK }).split(MARK);
+  return (
+    <p className={cn("whitespace-nowrap text-[13px] text-muted-foreground", className)}>
+      {before}
+      <span dir="ltr" className="text-[24px] font-semibold tabular-nums tracking-tight text-foreground">
+        {dollars(cents)}
+      </span>
+      {after}
+    </p>
+  );
+}
+
+/**
+ * Pro's seats as one row of the plan card: what Pro's price covers, then the extra seats picked
+ * from tabs (none, or 5 more at a time for the same few dollars each), with what they add on the
+ * right. Steps that would leave someone without a seat aren't offered (the current one always is).
+ * Picking only reports the size it makes: the page decides what that does.
+ */
+export function SeatsRow({
   sizes,
   value,
   members,
   disabled,
   onPick,
-  children,
-  className,
 }: {
   sizes: PlanSize[];
   value: number;
   members: number;
   disabled?: boolean;
   onPick: (seats: number) => void;
-  children: ReactNode;
-  className?: string;
 }) {
   const t = useTranslations("billing.page");
-  const at = sizes.findIndex((size) => size.seats === value);
-  const down = at > 0 ? sizes[at - 1] : null;
-  const up = at >= 0 && at < sizes.length - 1 ? sizes[at + 1] : null;
-  const tooSmall = !!down && down.seats < members;
-  const step = "grid size-8 cursor-pointer place-items-center text-muted-foreground transition-colors hover:text-foreground disabled:cursor-default disabled:opacity-35 disabled:hover:text-muted-foreground";
+  const base = sizes[0];
+  const next = sizes[1];
+  if (!base || !next) return null;
+  const step = next.seats - base.seats;
+  const stepPrice = next.price - base.price;
+  const current = sizes.find((size) => size.seats === value) ?? base;
+  const extra = ((current.seats - base.seats) / step) * stepPrice;
+  const offered = sizes.filter((size) => size.seats >= members || size.seats === value);
+  const shown = offered.length ? offered : sizes.slice(-1);
   return (
-    <div className={cn("flex items-center justify-between gap-3", className)}>
-      <div className="min-w-0 text-[13px] text-foreground">{children}</div>
-      <div role="group" aria-label={t("size")} className="flex shrink-0 items-center rounded-full border border-border">
-        <button
-          type="button"
-          aria-label={t("removeSeats")}
-          title={tooSmall ? t("tooSmall", { members }) : undefined}
-          disabled={disabled || !down || tooSmall}
-          onClick={() => down && onPick(down.seats)}
-          className={step}
-        >
-          <Minus className="size-3.5" />
-        </button>
-        <span className="min-w-7 text-center text-[13px] font-medium tabular-nums text-foreground">{value}</span>
-        <button type="button" aria-label={t("addSeats")} disabled={disabled || !up} onClick={() => up && onPick(up.seats)} className={step}>
-          <Plus className="size-3.5" />
-        </button>
+    <div className="px-4 py-4">
+      <div className="flex items-baseline justify-between gap-4">
+        <div className="min-w-0">
+          <p className="text-[13.5px] font-medium text-foreground">{t("extraSeats")}</p>
+          <p className="mt-0.5 text-[12.5px] text-muted-foreground">
+            {t("seatsNote", { price: dollars(base.price), seats: base.seats, step, stepPrice: dollars(stepPrice) })}
+          </p>
+        </div>
+        <span dir="ltr" className={cn("shrink-0 text-[13.5px] tabular-nums", extra ? "text-foreground" : "text-muted-foreground")}>
+          +{dollars(extra)}
+        </span>
       </div>
+      <div
+        role="group"
+        aria-label={t("extraSeats")}
+        className="mt-3 grid gap-1 rounded-[12px] bg-foreground/[0.05] p-1"
+        style={{ gridTemplateColumns: `repeat(${shown.length}, minmax(0, 1fr))` }}
+      >
+        {shown.map((size) => {
+          const on = size.seats === value;
+          const more = size.seats - base.seats;
+          return (
+            <button
+              key={size.seats}
+              type="button"
+              aria-pressed={on}
+              disabled={disabled}
+              onClick={() => !on && onPick(size.seats)}
+              className={cn(
+                "squircle h-9 cursor-pointer rounded-[9px] text-[13px] font-medium tabular-nums outline-none transition-[background-color,color,box-shadow] duration-150 focus-visible:ring-2 focus-visible:ring-ring/60 disabled:cursor-default",
+                on ? "bg-card text-foreground shadow-[0_1px_2px_rgb(0_0_0/0.08),0_0_0_1px_var(--color-border)]" : "text-muted-foreground hover:text-foreground",
+              )}
+            >
+              {more ? <span dir="ltr">+{more}</span> : t("noExtra")}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+/**
+ * The plan card's last row: what it comes to a month, large, with how many people that holds,
+ * and the action beside it. `note` is the small print under both.
+ */
+export function TotalRow({ cents, seats, action, note }: { cents: number; seats: number; action?: ReactNode; note?: ReactNode }) {
+  const t = useTranslations("billing.page");
+  return (
+    <div className="bg-foreground/[0.025] px-4 py-4">
+      <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
+        <div className="min-w-0">
+          <p className="text-[12.5px] text-muted-foreground">{t("freeSeats", { seats })}</p>
+          <MonthlyPrice cents={cents} className="mt-0.5" />
+        </div>
+        {action && <div className="ms-auto flex shrink-0 items-center gap-1">{action}</div>}
+      </div>
+      {note}
     </div>
   );
 }

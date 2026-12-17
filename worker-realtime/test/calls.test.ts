@@ -306,6 +306,38 @@ describe("meetings through the SFU", () => {
     expect(await ben.next("meeting_member_left")).toEqual({ t: "meeting_member_left", id: avaId });
   });
 
+  it("lets a stop in talking through however often they've just started and stopped", async () => {
+    const { ava, avaId, ben } = await seated();
+    for (const on of [true, false, true, true, false]) ava.send({ t: "speaking", on });
+    await settle();
+    const said = ben.messages.filter((message) => message.t === "speaking" && message.id === avaId);
+    expect(said.at(-1)).toEqual({ t: "speaking", id: avaId, on: false });
+  });
+
+  it("refuses SFU requests past the limit out loud, and never an answer or a letting go", async () => {
+    const { ava } = await seated();
+    for (let ref = 1; ref <= 11; ref++) ava.send({ t: "sfu", op: "quality", ref } as never);
+    ava.send({ t: "sfu", op: "unsubscribe", mids: ["9"] } as never);
+    const errors = () => ava.messages.flatMap((message) => (message.t === "sfu" && message.op === "error" ? [[message.ref, message.code]] : []));
+    await vi.waitFor(() => expect(errors()).toHaveLength(12), { timeout: 5000 });
+    const codes = errors();
+    expect(codes.filter(([, code]) => code === "too_many")).toEqual([[11, "too_many"]]);
+    expect(codes.filter(([, code]) => code === "bad_request")).toHaveLength(11);
+  });
+
+  it("closes a connection made ready ahead of joining when its person connects again", async () => {
+    const room = uniqueRoom();
+    const ava = await Client.open(room, { sub: "ready-ahead" });
+    await ava.next("welcome");
+    ava.send({ t: "sfu", op: "publish", sdp: "o", tracks: [{ mid: "0", kind: "mic" }, { mid: "1", kind: "camera" }] });
+    await ava.next("sfu");
+    const again = await Client.open(room, { sub: "ready-ahead" });
+    await again.next("welcome");
+    await settle();
+    const closes = sfuRequests.filter((request) => request.path.endsWith("/tracks/close"));
+    expect(closes.map((request) => request.body)).toEqual([{ tracks: [{ mid: "0" }, { mid: "1" }], force: true }]);
+  });
+
   it("asks for layers by their names, a, b, c, so the SFU steps down through them in order", async () => {
     const { ava, avaId, ben } = await seated();
     ava.send({ t: "sfu", op: "publish", sdp: "o", tracks: [{ mid: "0", kind: "camera" }] });

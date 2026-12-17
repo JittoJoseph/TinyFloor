@@ -1,6 +1,7 @@
 /** Longer than this for an answer from the SFU, and the request fails. */
 const REQUEST_TIMEOUT_MS = 8_000;
 const API_BASE = "https://rtc.live.cloudflare.com/v1";
+const CLOSE_RETRY_MS = 1_000;
 
 export interface SfuTrack {
   location: "local" | "remote";
@@ -72,9 +73,13 @@ export class SfuApi {
   /** Stops the tracks' data straight away, without renegotiating the connection. */
   async closeTracks(sessionId: string, mids: string[]): Promise<void> {
     if (!mids.length) return;
-    await this.request("PUT", `/sessions/${sessionId}/tracks/close`, {
-      tracks: mids.map((mid) => ({ mid })),
-      force: true,
+    const close = () => this.request("PUT", `/sessions/${sessionId}/tracks/close`, { tracks: mids.map((mid) => ({ mid })), force: true });
+    // Tried again once when the SFU didn't answer or failed itself: a track the room has let go of but left
+    // open keeps sending, and nothing else will close it.
+    await close().catch(async (error: unknown) => {
+      if (!(error instanceof SfuError) || !(error.code === "sfu_timeout" || error.code.startsWith("sfu_http_5"))) throw error;
+      await new Promise((resolve) => setTimeout(resolve, CLOSE_RETRY_MS));
+      await close();
     });
   }
 

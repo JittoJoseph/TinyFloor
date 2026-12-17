@@ -1,3 +1,5 @@
+import { runInDurableObject } from "cloudflare:test";
+import { env } from "cloudflare:workers";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Client, uniqueRoom } from "./client";
 
@@ -46,6 +48,15 @@ describe("meeting hours", () => {
       period: "month",
       paused: false,
       resetsAt: Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1),
+    });
+  });
+
+  it("stops counting a meeting whose people went without leaving it, as a restart lets them go", async () => {
+    const { room } = await pair(uniqueRoom(), 30);
+    await runInDurableObject(env.ROOM.getByName(room), async (instance, state) => {
+      state.storage.sql.exec("INSERT INTO meeting_live (meeting, since) VALUES ('left-behind', ?)", Date.now() - 60_000);
+      await (instance as unknown as { alarm(): Promise<void> }).alarm();
+      expect(state.storage.sql.exec("SELECT meeting FROM meeting_live").toArray()).toEqual([]);
     });
   });
 

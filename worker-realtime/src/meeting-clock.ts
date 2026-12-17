@@ -52,6 +52,11 @@ export class MeetingClock {
     return true;
   }
 
+  /** The meetings counting now. */
+  counting(): string[] {
+    return this.live().map((one) => one.meeting);
+  }
+
   private live(): { meeting: string; since: number }[] {
     return this.sql.exec<{ meeting: string; since: number }>("SELECT meeting, since FROM meeting_live").toArray();
   }
@@ -121,7 +126,6 @@ export class MeetingClock {
     };
   }
 
-  /** This period's settled total, for the API's copy in D1. */
   /**
    * This period's total and the one before's: a meeting running over the
    * boundary settles its last minutes into the old period after the new one

@@ -178,6 +178,8 @@ export class Room extends DurableObject<Env> {
   private readonly sockets = new WeakMap<Attachment, WebSocket>();
   /** Each person's SFU work so far, so the next waits for it (queueSfu). */
   private readonly sfuQueues = new WeakMap<WebSocket, Promise<void>>();
+  /** Each person's own SFU requests not yet done (SFU_BACKLOG). */
+  private readonly sfuBacklog = new WeakMap<WebSocket, number>();
   /** An offer sent to someone and not answered yet (offered). */
   private readonly unanswered = new WeakMap<WebSocket, OfferGate>();
   /** When each meeting was last left (by anyone): one left empty is kept a moment (REJOIN_GRACE_MS). */
@@ -357,7 +359,7 @@ export class Room extends DurableObject<Env> {
     const sockets = this.present();
     for (const socket of sockets) {
       const attachment = this.attachmentOf(socket);
-      this.leaveMeeting(attachment);
+      this.letGo(attachment);
       this.closeQuietly(socket, CloseCode.RoomClosed, "room_closed", attachment);
     }
     if (sockets.length) await this.headcountChanged(this.attachmentOf(sockets[0]).room);
@@ -421,7 +423,7 @@ export class Room extends DurableObject<Env> {
     // because the new one arrives as player_joined for the same id.
     for (const previous of this.ctx.getWebSockets(userTag(ticket.sub))) {
       const old = this.attachmentOf(previous);
-      if (!old.leaving) this.leaveMeeting(old);
+      if (!old.leaving) this.letGo(old);
       this.closeQuietly(previous, CloseCode.Replaced, "replaced");
     }
 
@@ -611,13 +613,27 @@ export class Room extends DurableObject<Env> {
         if (this.takeAction(me) && (!me.guest || lobbyCopyNumber(me.room) !== null) && mine !== null) this.resetDesk(mine);
         break;
       }
-      case "sfu":
+      case "sfu": {
+        const request = message as unknown as Record<string, unknown>;
+        // An answer or a letting go is never refused: refused, an offer stays unanswered (and the SFU refuses
+        // the session after it), or media let go of keeps coming. The rest is refused out loud, so what waits on it moves on.
+        const freeing = FREEING_OPS.has(request.op as string);
+        if (!freeing) me.sfuOps++;
         // SFU calls wait on the network, and other messages from this person may
         // be handled meanwhile, so save first and let the handler re-read.
-        me.sfuOps++;
         this.remember(socket, me);
-        if (me.sfuOps <= LIMITS.sfuOpsPerSecond) await this.sfu(socket, message as unknown as Record<string, unknown>);
+        const backlog = this.sfuBacklog.get(socket) ?? 0;
+        if (!freeing && (me.sfuOps > LIMITS.sfuOpsPerSecond || backlog >= SFU_BACKLOG)) {
+          return sendSfu(socket, { op: "error", code: "too_many", ...refOf(request) });
+        }
+        this.sfuBacklog.set(socket, backlog + 1);
+        try {
+          await this.sfu(socket, request);
+        } finally {
+          this.sfuBacklog.set(socket, (this.sfuBacklog.get(socket) ?? 1) - 1);
+        }
         return;
+      }
       default:
         send(socket, { t: "error", code: "bad_message" });
     }
@@ -1107,7 +1123,8 @@ export class Room extends DurableObject<Env> {
   /** Talking or not, in a meeting: everyone in the room hears it, so the meeting shows who is talking to anyone looking. */
   private setSpeaking(me: Attachment, on: unknown): void {
     me.speakingOps = (me.speakingOps ?? 0) + 1;
-    if (me.speakingOps > LIMITS.speakingPerSecond || !me.meeting || typeof on !== "boolean" || me.speaking === on) return;
+    // A stop is never refused: refused, they'd be shown talking until they next spoke.
+    if ((on === true && me.speakingOps > LIMITS.speakingPerSecond) || !me.meeting || typeof on !== "boolean" || me.speaking === on) return;
     me.speaking = on;
     this.spokeAt.set(me.userId, Date.now());
     this.broadcast({ t: "speaking", id: me.userId, on });
@@ -1166,6 +1183,12 @@ export class Room extends DurableObject<Env> {
    * what they receive. Left open, what they receive kept coming to a client
    * that kept its connection, out of a meeting the room says they've left.
    */
+  /** Out of their meeting, and what they had open at the SFU closed, a connection made ready ahead of joining too. */
+  private letGo(me: Attachment): void {
+    this.leaveMeeting(me);
+    this.closeMedia(me);
+  }
+
   private closeMedia(me: Attachment): void {
     if (!me.media) return;
     const { sessionId, tracks, subs } = me.media;
@@ -1297,6 +1320,8 @@ export class Room extends DurableObject<Env> {
   /** Meeting media through the SFU. The room decides who may publish and watch what, and how much. */
   private async sfuStep(socket: WebSocket, message: Record<string, unknown>): Promise<void> {
     const me = this.attachmentOf(socket);
+    // Gone while it waited its turn: what it set up would belong to no one.
+    if (me.leaving) return;
     const joined = me.meeting;
     const ref = refOf(message);
     // Getting ready to join, only the connection can be set up.
@@ -1430,11 +1455,14 @@ export class Room extends DurableObject<Env> {
     const ref = refOf(message);
     const sessions = this.meetingSessions(meeting);
     const found: { userId: string; kind: MediaKind; quality?: VideoQuality; track: SfuTrack & { sessionId: string } }[] = [];
+    // Once each: what they already receive, or ask for twice in one go, isn't opened again.
+    const taken = new Set((me.media?.subs ?? []).map((sub) => `${sub.userId}:${sub.kind}`));
     for (const want of wanted) {
       if (typeof want.userId !== "string" || want.userId === me.userId) continue;
       const kind = want.kind as MediaKind;
       const publisher = sessions.get(want.userId);
-      if (!publisher?.tracks.some((track) => track.kind === kind)) continue;
+      if (!publisher?.tracks.some((track) => track.kind === kind) || taken.has(`${want.userId}:${kind}`)) continue;
+      taken.add(`${want.userId}:${kind}`);
       found.push({
         userId: want.userId,
         kind,
@@ -1514,10 +1542,11 @@ export class Room extends DurableObject<Env> {
     if (!valid) return sendSfu(socket, { op: "error", code: "bad_request", ...refOf(message) });
     await this.askForLayer(socket, me.media!, publisher!.media!, kind, message.mid as string, message.quality);
     // Kept only once the SFU took it: a refused change mustn't switch off the layer still being sent (syncLayers).
-    const sub = me.media?.subs?.find((one) => one.mid === message.mid);
+    const fresh = this.attachmentOf(socket);
+    const sub = fresh.media?.subs?.find((one) => one.mid === message.mid);
     if (sub) {
       sub.quality = message.quality as VideoQuality;
-      this.remember(socket, me);
+      this.remember(socket, fresh);
     }
   }
 
@@ -1532,6 +1561,9 @@ export class Room extends DurableObject<Env> {
         simulcast: simulcast(kind, quality),
       },
     ]);
+    // Out of the meeting, or onto a new connection, while the SFU answered: its offer is for a session no longer theirs.
+    const current = this.attachmentOf(socket);
+    if (current.leaving || current.media?.sessionId !== viewer.sessionId) return;
     if (result.requiresImmediateRenegotiation && result.sessionDescription) {
       this.offered(socket);
       sendSfu(socket, { op: "offer", sdp: result.sessionDescription.sdp, tracks: [], renegotiate: true });
@@ -1674,9 +1706,7 @@ export class Room extends DurableObject<Env> {
 
   /** Tells everyone else this person has gone. Leaving the room also leaves their meeting. */
   private depart(attachment: Attachment): void {
-    this.leaveMeeting(attachment);
-    // A connection made ready ahead of joining (no meeting yet) is closed too.
-    this.closeMedia(attachment);
+    this.letGo(attachment);
     this.broadcast({ t: "player_left", id: attachment.userId }, undefined, attachment.userId);
     // Off the floor is off its boards, as the floor shows them.
     if (this.ctx.storage.sql.exec("SELECT 1 FROM boards WHERE instr(people, ?) > 0", JSON.stringify(attachment.userId)).toArray().length) {
@@ -1897,6 +1927,8 @@ export class Room extends DurableObject<Env> {
     }
     const clock = this.clock();
     if (clock) {
+      // A restart lets go of every socket without their departures: a meeting no one is in any more stops counting.
+      for (const meeting of clock.counting()) clock.update(meeting, this.meetingMembers(meeting).length, now);
       clock.settle(now);
       this.clockChanged(room, now);
     } else this.rearm(now);
@@ -2035,6 +2067,9 @@ function sendSfu(socket: WebSocket, message: SfuServerMessage): void {
 
 /** What can be asked of the SFU before joining a meeting: setting up the connection ahead (sfuPublish). */
 const READY_OPS = new Set(["publish", "answer", "drop"]);
+const FREEING_OPS = new Set(["answer", "drop", "unpublish", "unsubscribe"]);
+/** Someone's SFU requests still waiting their turn, at most: past it, the rest are refused until the SFU catches up. */
+const SFU_BACKLOG = 16;
 /** Requests that change what is sent or watched, after which the meeting's camera layers are worked out again. */
 const LAYER_OPS = new Set(["publish", "drop", "unpublish", "subscribe", "unsubscribe", "quality"]);
 /** Layers named a, b, c: the SFU steps down through them in that order, where h, m, l went from 720p straight to 180p. */

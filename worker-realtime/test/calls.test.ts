@@ -316,13 +316,13 @@ describe("meetings through the SFU", () => {
 
   it("refuses SFU requests past the limit out loud, and never an answer or a letting go", async () => {
     const { ava } = await seated();
-    for (let ref = 1; ref <= 11; ref++) ava.send({ t: "sfu", op: "quality", ref } as never);
+    for (let ref = 1; ref <= 17; ref++) ava.send({ t: "sfu", op: "quality", ref } as never);
     ava.send({ t: "sfu", op: "unsubscribe", mids: ["9"] } as never);
     const errors = () => ava.messages.flatMap((message) => (message.t === "sfu" && message.op === "error" ? [[message.ref, message.code]] : []));
-    await vi.waitFor(() => expect(errors()).toHaveLength(12), { timeout: 5000 });
+    await vi.waitFor(() => expect(errors()).toHaveLength(18), { timeout: 8000 });
     const codes = errors();
-    expect(codes.filter(([, code]) => code === "too_many")).toEqual([[11, "too_many"]]);
-    expect(codes.filter(([, code]) => code === "bad_request")).toHaveLength(11);
+    expect(codes.filter(([, code]) => code === "too_many")).toEqual([[17, "too_many"]]);
+    expect(codes.filter(([, code]) => code === "bad_request")).toHaveLength(17);
   });
 
   it("closes a connection made ready ahead of joining when its person connects again", async () => {

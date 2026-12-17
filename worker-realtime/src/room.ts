@@ -103,7 +103,9 @@ const LIMITS = {
   // Walking crosses about 4 tiles a second, 6 on a diagonal; this leaves headroom.
   movesPerSecond: 12,
   actionsPerSecond: 4,
-  sfuOpsPerSecond: 10,
+  // A whole stage relaid at once: a quality change for each of the videos it shows (MAX_VIDEO_SUBSCRIPTIONS), a
+  // subscribe and a media note, with room to spare. Answers and letting go aren't counted (FREEING_OPS).
+  sfuOpsPerSecond: 16,
   // Talking starts and stops a few times a second at most; the client holds it longer.
   speakingPerSecond: 4,
   messagesPerSecond: 60,
@@ -2069,7 +2071,7 @@ function sendSfu(socket: WebSocket, message: SfuServerMessage): void {
 const READY_OPS = new Set(["publish", "answer", "drop"]);
 const FREEING_OPS = new Set(["answer", "drop", "unpublish", "unsubscribe"]);
 /** Someone's SFU requests still waiting their turn, at most: past it, the rest are refused until the SFU catches up. */
-const SFU_BACKLOG = 16;
+const SFU_BACKLOG = 32;
 /** Requests that change what is sent or watched, after which the meeting's camera layers are worked out again. */
 const LAYER_OPS = new Set(["publish", "drop", "unpublish", "subscribe", "unsubscribe", "quality"]);
 /** Layers named a, b, c: the SFU steps down through them in that order, where h, m, l went from 720p straight to 180p. */

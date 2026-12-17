@@ -1603,9 +1603,13 @@
         "title": "Chat on the floor",
         "body": "Message someone from beside them and the conversation opens in a small window over the floor, with replies, reactions, files and voice messages."
       },
-      "desk": {
-        "title": "Decorate your desk",
-        "body": "A screen, a book or a typewriter in the middle, plants and lamps on the sides, and the chair in a new colour. Everyone sees it as you change it."
+      "meetings": {
+        "title": "Meetings with chat and reactions",
+        "body": "Meetings have their own chat and reactions, the grid moves smoothly as people come and go, and the board opens with everyone beside it."
+      },
+      "photo": {
+        "title": "Profile pictures",
+        "body": "Add a photo, or keep your initials on a colour you pick. It shows in chat, meetings and people lists."
       }
     }
   }

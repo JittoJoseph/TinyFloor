@@ -1603,9 +1603,13 @@
         "title": "Chat på kontoret",
         "body": "Send melding til noen ved siden av deg, så åpnes samtalen i et lite vindu over kontoret, med svar, reaksjoner, filer og talemeldinger."
       },
-      "desk": {
-        "title": "Dekorer pulten din",
-        "body": "En skjerm, en bok eller en skrivemaskin i midten, planter og lamper på sidene, og stolen i en ny farge. Alle ser det etter hvert som du endrer det."
+      "meetings": {
+        "title": "Møter med chat og reaksjoner",
+        "body": "Møter har nå egen chat og reaksjoner, rutenettet flytter seg sømløst når folk kommer og går, og tavlen åpnes med alle ved siden av."
+      },
+      "photo": {
+        "title": "Profilbilder",
+        "body": "Legg til et bilde, eller behold initialene dine på en farge du velger selv. Det vises i chat, møter og i lister over personer."
       }
     }
   }

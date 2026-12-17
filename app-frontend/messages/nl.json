@@ -1603,9 +1603,13 @@
         "title": "Chat op de vloer",
         "body": "Stuur iemand een bericht vanaf je plek en de conversatie opent in een klein venster over de vloer, met antwoorden, reacties, bestanden en spraakberichten."
       },
-      "desk": {
-        "title": "Je bureau inrichten",
-        "body": "Een scherm, een boek of een typemachine in het midden, planten en lampen aan de zijkanten, en de stoel in een nieuwe kleur. Iedereen ziet het terwijl je het aanpast."
+      "meetings": {
+        "title": "Meetings met chat en reacties",
+        "body": "Meetings hebben hun eigen chat en reacties, het raster beweegt soepel als mensen komen en gaan, en het bord opent met iedereen ernaast."
+      },
+      "photo": {
+        "title": "Profielfoto's",
+        "body": "Voeg een foto toe of houd je initialen op een kleur naar keuze. Dit is zichtbaar in de chat, meetings en personenlijsten."
       }
     }
   }

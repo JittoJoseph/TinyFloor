@@ -1603,9 +1603,13 @@
         "title": "Chat auf der Fläche",
         "body": "Schreibe jemandem von nebenan und die Unterhaltung öffnet sich in einem kleinen Fenster über der Fläche, mit Antworten, Reaktionen, Dateien und Sprachnachrichten."
       },
-      "desk": {
-        "title": "Schreibtisch dekorieren",
-        "body": "Ein Bildschirm, ein Buch oder eine Schreibmaschine in der Mitte, Pflanzen und Lampen an den Seiten und der Stuhl in einer neuen Farbe. Jeder sieht die Änderungen sofort."
+      "meetings": {
+        "title": "Meetings mit Chat und Reaktionen",
+        "body": "Meetings haben jetzt einen eigenen Chat und Reaktionen, die Kachelansicht passt sich flüssig an und das Board öffnet sich direkt neben allen Teilnehmern."
+      },
+      "photo": {
+        "title": "Profilbilder",
+        "body": "Füge ein Foto hinzu oder verwende deine Initialen auf einer Farbe deiner Wahl, die in Chats, Meetings und Personenlisten angezeigt wird."
       }
     }
   }

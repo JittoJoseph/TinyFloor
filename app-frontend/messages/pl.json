@@ -1603,9 +1603,13 @@
         "title": "Czat na piętrze",
         "body": "Napisz do kogoś, będąc obok, a rozmowa otworzy się w małym oknie nad piętrem, z obsługą odpowiedzi, reakcji, plików i wiadomości głosowych."
       },
-      "desk": {
-        "title": "Udekoruj swoje biurko",
-        "body": "Ekran, książka lub maszyna do pisania na środku, rośliny i lampy po bokach oraz krzesło w nowym kolorze. Wszyscy widzą zmiany w czasie rzeczywistym."
+      "meetings": {
+        "title": "Spotkania z czatem i reakcjami",
+        "body": "Spotkania mają własny czat i reakcje, siatka wideo płynnie się zmienia, gdy ludzie dołączają lub wychodzą, a tablica otwiera się obok wszystkich uczestników."
+      },
+      "photo": {
+        "title": "Zdjęcia profilowe",
+        "body": "Dodaj zdjęcie lub zostaw swoje inicjały na wybranym kolorze, które będą widoczne na czacie, podczas spotkań i na listach osób."
       }
     }
   }

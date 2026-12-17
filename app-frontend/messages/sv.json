@@ -1603,9 +1603,13 @@
         "title": "Chatta på golvet",
         "body": "Skicka meddelande till någon bredvid dig så öppnas konversationen i ett litet fönster över golvet, med svar, reaktioner, filer och röstmeddelanden."
       },
-      "desk": {
-        "title": "Inred ditt skrivbord",
-        "body": "En skärm, en bok eller en skrivmaskin i mitten, växter och lampor på sidorna, och stolen i en ny färg. Alla ser det när du ändrar."
+      "meetings": {
+        "title": "Möten med chatt och reaktioner",
+        "body": "Möten har egen chatt och reaktioner, rutnätet flyttas smidigt när folk kommer och går, och tavlan öppnas med alla bredvid sig."
+      },
+      "photo": {
+        "title": "Profilbilder",
+        "body": "Lägg till ett foto eller behåll dina initialer på en färg du väljer. Den visas i chatt, möten och personlistor."
       }
     }
   }

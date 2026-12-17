@@ -1603,9 +1603,13 @@
         "title": "Chat en la oficina",
         "body": "Envía un mensaje a alguien desde su lado y la conversación se abrirá en una pequeña ventana sobre la oficina, con respuestas, reacciones, archivos y mensajes de voz."
       },
-      "desk": {
-        "title": "Decora tu escritorio",
-        "body": "Una pantalla, un libro o una máquina de escribir en el centro, plantas y lámparas a los lados, y la silla en un nuevo color. Todos verán los cambios a medida que los hagas."
+      "meetings": {
+        "title": "Reuniones con chat y reacciones",
+        "body": "Las reuniones tienen su propio chat y reacciones, la cuadrícula se ajusta al entrar y salir gente, y la pizarra se abre con todos al lado."
+      },
+      "photo": {
+        "title": "Fotos de perfil",
+        "body": "Añade una foto o mantén tus iniciales sobre un color a tu elección. Aparecerá en el chat, las reuniones y las listas de personas."
       }
     }
   }

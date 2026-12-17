@@ -1603,9 +1603,13 @@
         "title": "Chat sur le plateau",
         "body": "Envoyez un message à quelqu'un depuis votre position et la conversation s'ouvre dans une petite fenêtre sur le plateau, avec réponses, réactions, fichiers et messages vocaux."
       },
-      "desk": {
-        "title": "Décorez votre bureau",
-        "body": "Un écran, un livre ou une machine à écrire au centre, des plantes et des lampes sur les côtés, et la chaise dans une nouvelle couleur. Tout le monde voit les changements en temps réel."
+      "meetings": {
+        "title": "Réunions avec chat et réactions",
+        "body": "Les réunions disposent de leur propre chat et de réactions, la grille s'ajuste fluidement au fil des arrivées et départs, et le tableau s'ouvre avec tout le monde à côté."
+      },
+      "photo": {
+        "title": "Photos de profil",
+        "body": "Ajoutez une photo ou gardez vos initiales sur la couleur de votre choix. Elles apparaissent dans le chat, les réunions et les listes de personnes."
       }
     }
   }

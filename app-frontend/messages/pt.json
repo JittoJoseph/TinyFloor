@@ -1603,9 +1603,13 @@
         "title": "Chat no escritório",
         "body": "Envie mensagens para alguém ao seu lado e a conversa abrirá em uma pequena janela sobre o escritório, com respostas, reações, arquivos e mensagens de voz."
       },
-      "desk": {
-        "title": "Decore sua mesa",
-        "body": "Uma tela, um livro ou uma máquina de escrever no centro, plantas e luminárias nas laterais, e a cadeira em uma nova cor. Todos veem conforme você altera."
+      "meetings": {
+        "title": "Reuniões com chat e reações",
+        "body": "As reuniões têm seu próprio chat e reações, a grade se ajusta conforme as pessoas entram e saem, e o quadro abre com todos ao lado dele."
+      },
+      "photo": {
+        "title": "Fotos de perfil",
+        "body": "Adicione uma foto ou mantenha suas iniciais em uma cor de sua escolha. Ela aparece no chat, nas reuniões e nas listas de pessoas."
       }
     }
   }

@@ -1603,9 +1603,13 @@
         "title": "Keskustelu toimistossa",
         "body": "Lähetä viesti vieressäsi olevalle, niin keskustelu avautuu pieneen ikkunaan toimiston päälle. Voit käyttää vastauksia, reaktioita, tiedostoja ja ääniviestejä."
       },
-      "desk": {
-        "title": "Koristele työpöytäsi",
-        "body": "Lisää näyttö, kirja tai kirjoituskone keskelle, kasveja ja lamppuja sivuille sekä vaihda tuolin väriä. Muutokset näkyvät kaikille heti."
+      "meetings": {
+        "title": "Kokoukset chatilla ja reaktioilla",
+        "body": "Kokouksissa on nyt oma chat ja reaktiot, videoruudukko mukautuu sujuvasti osallistujien mukaan ja taulu avautuu kaikkien viereen."
+      },
+      "photo": {
+        "title": "Profiilikuvat",
+        "body": "Lisää valokuva tai käytä nimikirjaimiasi valitsemallasi taustavärillä. Se näkyy chatissa, kokouksissa ja ihmislistoissa."
       }
     }
   }

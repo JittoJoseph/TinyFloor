@@ -18,7 +18,7 @@ import { help } from "@/lib/help";
  * after never knew it any other way, so it isn't news to them.
  */
 /** Each one's words are whatsNew.items.<id> in messages. */
-export type WhatsNewId = "arrange" | "boards" | "floorChat" | "desk";
+export type WhatsNewId = "arrange" | "meetings" | "photo" | "boards" | "floorChat";
 
 export interface WhatsNewItem {
   id: WhatsNewId;
@@ -37,10 +37,11 @@ export interface WhatsNewItem {
 }
 
 export const WHATS_NEW: WhatsNewItem[] = [
-  { id: "arrange", date: "2026-12-15", image: "arrange", admins: true, opens: true, action: "arrange" },
+  { id: "arrange", date: "2026-12-17", image: "arrange", changelog: "office-editor", admins: true, opens: true, action: "arrange" },
+  { id: "meetings", date: "2026-12-17", image: "meetings" },
+  { id: "photo", date: "2026-12-17", image: "photo" },
   { id: "boards", date: "2026-12-03", image: "board", changelog: "shared-boards" },
   { id: "floorChat", date: "2026-12-03", image: "floor-chat", changelog: "floor-chat" },
-  { id: "desk", date: "2026-11-27", image: "desk", changelog: "decorate-your-desk" },
 ];
 
 /** The day a change went live, as a moment (its start, in UTC), to write it in the reader's language. */

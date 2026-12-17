@@ -1603,9 +1603,13 @@
         "title": "Chat sul piano",
         "body": "Invia un messaggio a qualcuno standogli accanto e la conversazione si aprirà in una piccola finestra sopra il piano, con risposte, reazioni, file e messaggi vocali."
       },
-      "desk": {
-        "title": "Decora la tua scrivania",
-        "body": "Uno schermo, un libro o una macchina da scrivere al centro, piante e lampade ai lati, e la sedia di un nuovo colore. Tutti vedono le modifiche mentre le apporti."
+      "meetings": {
+        "title": "Riunioni con chat e reazioni",
+        "body": "Le riunioni hanno chat e reazioni dedicate, la griglia si adatta fluidamente all'ingresso e all'uscita dei partecipanti e la lavagna si apre con tutti accanto."
+      },
+      "photo": {
+        "title": "Immagini del profilo",
+        "body": "Aggiungi una foto o tieni le tue iniziali su un colore a tua scelta, visibili in chat, nelle riunioni e negli elenchi delle persone."
       }
     }
   }

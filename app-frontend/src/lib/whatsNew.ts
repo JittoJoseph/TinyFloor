@@ -131,7 +131,10 @@ class WhatsNew {
   }
 
   close() {
-    if (this.state.shown) this.set({ shown: null });
+    const shown = this.state.shown;
+    if (!shown) return;
+    this.set({ shown: null });
+    track("whats_new_closed", { from: shown.from, ...(shown.from === "auto" ? { item: shown.id } : {}) });
   }
 
   /** Anything that's news to you: the rail's dot. */

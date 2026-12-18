@@ -63,12 +63,16 @@ export function Actions({ board, onShortcuts, onPublish }: { board: Board | null
         <MenuItem
           icon={<Building2 />}
           onSelect={() => {
+            track("layout_reset");
             void resetToDefault(t("layoutReset")).then(() => board?.fit());
           }}
         >
           {t("resetLayout")}
         </MenuItem>
-        <MenuItem icon={<Trash2 />} danger disabled={!changed} onSelect={() => discardDraft(t("discarded"))}>
+        <MenuItem icon={<Trash2 />} danger disabled={!changed} onSelect={() => {
+            track("layout_discarded");
+            discardDraft(t("discarded"));
+          }}>
           {t("discard")}
         </MenuItem>
       </Menu>
@@ -268,7 +272,15 @@ function Review({ board, onClose, onDone }: { board: Board | null; onClose: () =
     setFailed(false);
     const result = await publish(force);
     if (result === "published") {
-      track("layout_published", { desks: layout ? layout.items.filter((item) => isDesk(item.item)).length : 0, changes: lines.length });
+      track("layout_published", {
+        desks: layout ? layout.items.filter((item) => isDesk(item.item)).length : 0,
+        items: layout?.items.length ?? 0,
+        rooms: layout?.plan.rooms.length ?? 0,
+        changes: lines.length,
+        desks_lost: losing.length,
+        people_moved: moving.length,
+        replaced_theirs: force,
+      });
       onDone();
     } else if (result === "failed") setFailed(true);
   };

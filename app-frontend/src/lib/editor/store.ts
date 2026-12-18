@@ -4,6 +4,7 @@ import type { LayoutProblem, OfficeLayout } from "shared-protocol/layout";
 import { fitGrounds } from "shared-protocol/grounds";
 import type { ShellMap } from "shared-protocol/shell";
 import { api, ApiError } from "web-shared/lib/api";
+import { track } from "web-shared/lib/analytics";
 import type { EditorPiece, RoomPreview, ToEditor, ToWorker } from "./protocol";
 import { deskKey, isDesk, ROOM_PRESETS, withAnchors, withoutGrowth, type DeskGroup, type DeskWood } from "./model";
 
@@ -95,6 +96,10 @@ const initial: EditorState = {
 
 let state = initial;
 let office: string | null = null;
+/** Opened by the team from the admin panel: the office is reached through the staff routes. */
+let staff = false;
+/** Only looked at (the admin panel's preview): the published layout, and nothing kept on this device. */
+let viewing = false;
 const listeners = new Set<() => void>();
 
 function set(change: Partial<EditorState>) {
@@ -240,7 +245,7 @@ function rebuild(layout: OfficeLayout) {
 
 function keepDraft(layout: OfficeLayout) {
   // Only once the office's layout is in: before then there's nothing to say what the draft was made from.
-  if (!office || state.status !== "ready" || !state.published) return;
+  if (!office || viewing || state.status !== "ready" || !state.published) return;
   try {
     if (same(layout, state.published)) {
       // A draft made from an older version is the person's to take back or let go (staleDraft), never cleared by opening.
@@ -256,18 +261,20 @@ const same = (a: OfficeLayout | null, b: OfficeLayout | null) => !!a && !!b && J
 
 // ---------- opening ----------
 
-export async function openEditor(officeId: string) {
+export async function openEditor(officeId: string, asStaff = false, view = false) {
   office = officeId;
+  staff = asStaff;
+  viewing = view;
   state = { ...initial, previews: state.previews };
   set({ status: "loading" });
   try {
-    const answer = await api.officeLayout(officeId);
+    const answer = await api.officeLayout(officeId, staff);
     if (office !== officeId) return;
     // On the grounds it needs, as every change is: going back to it is then no change at all.
     const published = fitGrounds(withAnchors(withoutGrowth(answer.layout as OfficeLayout)));
     let layout = published;
     let staleDraft: EditorState["staleDraft"] = null;
-    try {
+    if (!view) try {
       const kept = JSON.parse(localStorage.getItem(draftKey(officeId)) ?? "null") as { base: number; layout: OfficeLayout } | null;
       if (kept?.layout && kept.base === answer.version) layout = fitGrounds(withoutGrowth(kept.layout));
       else if (kept?.layout) staleDraft = kept;
@@ -290,6 +297,8 @@ export async function openEditor(officeId: string) {
 
 export function closeEditor() {
   office = null;
+  staff = false;
+  viewing = false;
   worker?.terminate();
   worker = null;
   if (!Object.keys(state.previews).length) previewsAsked = false;
@@ -405,11 +414,11 @@ export async function publish(force = false): Promise<"published" | "problems" |
   const base = force && state.conflict !== null ? state.conflict : state.base;
   set({ publishing: true });
   try {
-    const { version } = await api.publishLayout(office, layout, base);
+    const { version } = await api.publishLayout(office, layout, base, staff);
     set({ publishing: false, base: version, published: layout, conflict: null, publishedAt: version, staleDraft: null });
     keepDraft(layout);
     // Whose desk is whose now, on the new floor.
-    api.officeLayout(office).then((answer) => set({ claims: answer.desks }), () => {});
+    api.officeLayout(office, staff).then((answer) => set({ claims: answer.desks }), () => {});
     return "published";
   } catch (error) {
     set({ publishing: false });
@@ -418,9 +427,13 @@ export async function publish(force = false): Promise<"published" | "problems" |
       return "conflict";
     }
     if (error instanceof ApiError && error.status === 422) {
-      set({ problems: (error.body?.problems as LayoutProblem[]) ?? [{ code: "other" }] });
+      const problems = (error.body?.problems as LayoutProblem[]) ?? [{ code: "other" }];
+      // The editor's own check let it through and publishing didn't: worth knowing which.
+      track("layout_publish_refused", { problems: problems.map((problem) => problem.code).join(","), staff });
+      set({ problems });
       return "problems";
     }
+    track("layout_publish_failed", { status: error instanceof ApiError ? error.status : 0, staff });
     return "failed";
   }
 }
@@ -434,5 +447,5 @@ export async function loadTheirs() {
   } catch {
     // Nothing kept.
   }
-  await openEditor(id);
+  await openEditor(id, staff);
 }

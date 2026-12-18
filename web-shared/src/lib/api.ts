@@ -627,10 +627,14 @@ export const api = {
   /** The floor an office is on: its own (layout.ts), or none for Campus. */
   officeFloor: (officeId: string) => get<{ version: number; floor?: unknown }>(`/offices/${id(officeId)}/floor`),
   /** The office's layout for its editor (admins): its own or Campus, the version it's at, and whose desk is whose by desk. */
-  officeLayout: (officeId: string) =>
-    get<{ layout: unknown; version: number; desks: Array<{ desk: string; userId: string; name: string }>; limits: { items: number } }>(`/offices/${id(officeId)}/layout`),
+  /** `staff`: the team's, from the admin panel, for any office. */
+  officeLayout: (officeId: string, staff = false) =>
+    get<{ layout: unknown; version: number; desks: Array<{ desk: string; userId: string; name: string }>; limits: { items: number } }>(
+      `${staff ? "/admin" : ""}/offices/${id(officeId)}/layout`,
+    ),
   /** Publishing a layout made from version `base`: 409 (body.version) when someone published since, 422 (body.problems) when it can't be an office. */
-  publishLayout: (officeId: string, layout: unknown, base: number) => put<{ version: number }>(`/offices/${id(officeId)}/layout`, { layout, base }),
+  publishLayout: (officeId: string, layout: unknown, base: number, staff = false) =>
+    put<{ version: number }>(`${staff ? "/admin" : ""}/offices/${id(officeId)}/layout`, { layout, base }),
   renameOffice: (officeId: string, name: string) => patch<{ office: Office }>(`/offices/${id(officeId)}`, { name }),
   /** An admin's changes to the office: who can invite. */
   updateOffice: (officeId: string, changes: { invitePolicy?: InvitePolicy; domainJoin?: DomainAccess }) =>

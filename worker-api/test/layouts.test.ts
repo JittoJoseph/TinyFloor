@@ -1,4 +1,4 @@
-import { exports } from "cloudflare:workers";
+import { env, exports } from "cloudflare:workers";
 import { describe, expect, it } from "vitest";
 import { CAMPUS_LAYOUT, type OfficeLayout } from "shared-protocol/layout";
 import { call, fakeRealtime, makeUser, SITE, type TestUser } from "./helpers";
@@ -90,5 +90,45 @@ describe("an office's own layout", () => {
     expect((await call(admin, "PUT", `/v1/offices/${id}/layout`, { layout: offGrid, base: 0 })).status).toBe(400);
     expect((await call(admin, "PUT", `/v1/offices/${id}/layout`, { layout: "campus", base: 0 })).status).toBe(400);
     expect((await call(admin, "PUT", `/v1/offices/${id}/layout`, { layout: CAMPUS_LAYOUT })).status).toBe(400);
+  });
+
+  it("says where two seats are on one tile, as a problem to fix, and publishes nothing", async () => {
+    const { admin, id } = await officeWithMember();
+    const stacked = copy(CAMPUS_LAYOUT);
+    const chair = stacked.items.find((entry) => entry.item === "chair-black-mesh")!;
+    stacked.items.push({ id: "armchair-1", item: "armchair", x: chair.x, y: chair.y });
+    const refused = await call<{ problems: Array<{ code: string; tile?: [number, number] }> }>(admin, "PUT", `/v1/offices/${id}/layout`, { layout: stacked, base: 0 });
+    expect(refused.status).toBe(422);
+    expect(refused.body.problems).toEqual([{ code: "seatOverlap", tile: expect.any(Array) }]);
+    expect((await call<{ version: number }>(admin, "GET", `/v1/offices/${id}/layout`)).body.version).toBe(0);
+  });
+});
+
+describe("an office's layout, arranged by the team from the admin panel", () => {
+  async function boss() {
+    const user = await makeUser("Boss", { email: "boss@example.com" });
+    await env.DB.prepare("UPDATE users SET email_verified = 1 WHERE id = ?").bind(user.id).run();
+    return user;
+  }
+
+  it("opens and publishes any office's layout for the team, as its admins would, and isn't there for anyone else", async () => {
+    const { admin, member, id } = await officeWithMember();
+    const staff = await boss();
+    const opened = await call<{ layout: OfficeLayout; version: number }>(staff, "GET", `/v1/admin/offices/${id}/layout`);
+    expect(opened.status).toBe(200);
+    expect(opened.body.version).toBe(0);
+
+    const published = await call<{ version: number }>(staff, "PUT", `/v1/admin/offices/${id}/layout`, { layout: deskMoved(), base: 0 });
+    expect(published.status).toBe(200);
+    expect(published.body.version).toBe(1);
+    expect((await floorOf(member, id)).body?.version).toBe(1);
+    // The office's own admin carries on from it; a stale copy on either side is told it moved on.
+    expect((await call<{ version: number }>(admin, "GET", `/v1/offices/${id}/layout`)).body.version).toBe(1);
+    expect((await call(staff, "PUT", `/v1/admin/offices/${id}/layout`, { layout: CAMPUS_LAYOUT, base: 0 })).status).toBe(409);
+
+    // Not for the office's own admin, nor anyone else, and nothing for an office that isn't there.
+    expect((await call(admin, "GET", `/v1/admin/offices/${id}/layout`)).status).toBe(404);
+    expect((await call(member, "PUT", `/v1/admin/offices/${id}/layout`, { layout: CAMPUS_LAYOUT, base: 1 })).status).toBe(404);
+    expect((await call(staff, "GET", `/v1/admin/offices/${crypto.randomUUID()}/layout`)).status).toBe(404);
   });
 });

@@ -6,7 +6,7 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { AlertTriangle, Building2, Check, Desk, DoorOpen, FitScreen, Keyboard, MoreHorizontal, Redo, Sofa, Trash2, Undo } from "web-shared/components/ui/icons";
 import { cn } from "web-shared/lib/utils";
 import { track } from "web-shared/lib/analytics";
-import { useOffice } from "@/components/app/OfficeShell";
+import { useEditorHost } from "./host";
 import { IconButton } from "@/components/ui/IconButton";
 import { Button } from "@/components/motion/button/base";
 import { Loader } from "@/components/motion/loader";
@@ -247,7 +247,7 @@ export function PublishDialog({ open, onClose, onLeave, board }: { open: boolean
 
 function Review({ board, onClose, onDone }: { board: Board | null; onClose: () => void; onDone: () => void }) {
   const t = useTranslations("editor");
-  const { office } = useOffice();
+  const { officeName } = useEditorHost();
   const layout = useEditor((s) => s.layout);
   const published = useEditor((s) => s.published);
   const claims = useEditor((s) => s.claims);
@@ -289,7 +289,7 @@ function Review({ board, onClose, onDone }: { board: Board | null; onClose: () =
     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.1 } }} transition={{ duration: 0.16, ease: EASE_OUT }}>
       <div className="px-6 pb-4 pt-6 pe-14">
         <h2 className="text-[17px] font-semibold tracking-tight text-foreground">{t("publishTitle")}</h2>
-        <p className="mt-1 text-[13px] leading-5 text-muted-foreground">{t("publishNote", { office: office.name })}</p>
+        <p className="mt-1 text-[13px] leading-5 text-muted-foreground">{t("publishNote", { office: officeName })}</p>
       </div>
       <div className="flex flex-col gap-3 px-6">
         {lines.length > 0 && (
@@ -394,7 +394,7 @@ function Review({ board, onClose, onDone }: { board: Board | null; onClose: () =
 
 function Done({ onClose, onLeave }: { onClose: () => void; onLeave: () => void }) {
   const t = useTranslations("editor");
-  const { office } = useOffice();
+  const { officeName } = useEditorHost();
   const reduce = useReducedMotion();
   return (
     <motion.div
@@ -414,7 +414,7 @@ function Done({ onClose, onLeave }: { onClose: () => void; onLeave: () => void }
         </svg>
       </motion.span>
       <h2 className="mt-4 text-[17px] font-semibold tracking-tight text-foreground">{t("publishedTitle")}</h2>
-      <p className="mt-1 max-w-[300px] text-[13px] leading-5 text-muted-foreground">{t("publishedNote", { office: office.name })}</p>
+      <p className="mt-1 max-w-[300px] text-[13px] leading-5 text-muted-foreground">{t("publishedNote", { office: officeName })}</p>
       <div className="mt-6 flex w-full gap-2">
         <Button variant="secondary" size="md" className="h-9 flex-1 text-[13px]" onClick={onClose}>
           {t("keepEditing")}

@@ -874,6 +874,21 @@ export function checkTemplate(byId, template) {
     // (Startup was laid out before, on half tiles too; its desks are claimed by where they are, so it stays.)
     else if (template.id !== "startup" && !piece.host && !/^(wall|side|room|grounds|edge|cover):/.test(piece.key) && (piece.x % TILE || piece.y % TILE)) say(`${piece.key} is at ${piece.x},${piece.y}, off the tile grid`);
   }
+  // One seat to a tile: a seat is known by its tile, so a chair put down on another one leaves nowhere to sit.
+  const [width] = template.shell?.size ?? [];
+  if (width) {
+    const sat = new Set();
+    const said = new Set();
+    for (const seat of seatsOf(officeFloor(byId, template))) {
+      const [tx, ty] = [Math.floor(seat.x / TILE), Math.floor(seat.y / TILE)];
+      const tile = ty * width + tx;
+      if (sat.has(tile) && !said.has(tile)) {
+        said.add(tile);
+        say(`tile ${tx},${ty} has two seats`);
+      }
+      sat.add(tile);
+    }
+  }
   const desks = template.seats.filter((seat) => seat.desk);
   if (!desks.length) say("has no desks");
   for (const seat of desks) if (!seat.arrival) say(`desk ${seat.desk} has nowhere to arrive`);

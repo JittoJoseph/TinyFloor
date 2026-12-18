@@ -1385,6 +1385,7 @@
       "noDesks": "请至少添加一张桌子。",
       "deskBlocked": "桌子周围没有空间入座。",
       "deskOverlap": "两张桌子重叠了。",
+      "seatOverlap": "有两个工位重叠了",
       "deskUnreachable": "无法走到这张桌子。",
       "meetingUnreachable": "无法进入会议室。",
       "closedOff": "部分地面被封闭了。",

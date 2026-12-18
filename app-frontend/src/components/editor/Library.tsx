@@ -6,7 +6,7 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ArrowLeft, Desk, DoorOpen, LayoutGrid, Search, Sofa } from "web-shared/components/ui/icons";
 import { TILE } from "shared-protocol/shell";
 import { cn } from "web-shared/lib/utils";
-import { useOffice } from "@/components/app/OfficeShell";
+import { useEditorHost } from "./host";
 import { IconButton } from "@/components/ui/IconButton";
 import { EASE_OUT } from "@/lib/ease";
 import {
@@ -57,7 +57,7 @@ export function useItemName() {
  */
 export function Library({ onBack }: { onBack: () => void }) {
   const t = useTranslations("editor");
-  const { office } = useOffice();
+  const host = useEditorHost();
   const [tab, setTab] = useState<Tab>("rooms");
   const reduce = useReducedMotion();
 
@@ -74,7 +74,7 @@ export function Library({ onBack }: { onBack: () => void }) {
         <IconButton label={t("back")} icon={<ArrowLeft />} onClick={onBack} side="bottom" size="sm" />
         <div className="min-w-0 flex-1 ps-0.5">
           <h1 className="truncate text-[14px] font-medium leading-tight text-foreground">{t("title")}</h1>
-          <p className="truncate text-[12px] leading-tight text-muted-foreground">{office.name}</p>
+          <p className="truncate text-[12px] leading-tight text-muted-foreground">{host.officeName}</p>
         </div>
       </header>
       <Tabs tab={tab} onTab={setTab} />
@@ -320,9 +320,9 @@ function Desks() {
 function Capacity() {
   const t = useTranslations("editor");
   const layout = useEditor((s) => s.layout);
-  const { overview } = useOffice();
+  const host = useEditorHost();
   const desks = layout ? layout.items.filter((item) => isDesk(item.item)).length : 0;
-  const people = Math.max(1, overview.members.length);
+  const people = Math.max(1, host.people);
   const short = Math.max(0, people - desks);
   const reduce = useReducedMotion();
   if (!layout) return null;

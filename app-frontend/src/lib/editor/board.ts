@@ -192,6 +192,9 @@ function stretchedTable(layout: OfficeLayout, id: string, cols: number, dx: numb
   };
 }
 
+/** The tile a point in the world is on, as a key. */
+const tileKey = (x: number, y: number) => `${Math.floor(x / TILE)},${Math.floor(y / TILE)}`;
+
 export class Board {
   private ctx: CanvasRenderingContext2D;
   private dpr = 1;
@@ -242,6 +245,8 @@ export class Board {
   constructor(
     private canvas: HTMLCanvasElement,
     private onView: (view: BoardView) => void,
+    /** Only shown (a preview): nothing to click, drag or press, and always the whole building. */
+    private still = false,
   ) {
     this.ctx = canvas.getContext("2d")!;
     this.image.onload = () => {
@@ -255,6 +260,12 @@ export class Board {
     this.resize = new ResizeObserver(() => this.measure());
     this.resize.observe(canvas);
     this.measure();
+    if (!still) this.listen();
+    this.sync();
+  }
+
+  private listen() {
+    const canvas = this.canvas;
     canvas.addEventListener("pointerdown", this.down);
     canvas.addEventListener("pointermove", this.move);
     canvas.addEventListener("pointerup", this.up);
@@ -265,7 +276,6 @@ export class Board {
     canvas.addEventListener("contextmenu", this.noMenu);
     window.addEventListener("keydown", this.keys);
     window.addEventListener("keyup", this.keys);
-    this.sync();
   }
 
   destroy() {
@@ -307,7 +317,7 @@ export class Board {
     this.height = box.height;
     this.canvas.width = Math.round(box.width * this.dpr);
     this.canvas.height = Math.round(box.height * this.dpr);
-    if (!this.fitted && this.shown) this.fit(false);
+    if ((!this.fitted || this.still) && this.shown) this.fit(false);
     else this.cam = this.clampCam(this.cam);
     this.invalidate();
   }
@@ -949,7 +959,7 @@ export class Board {
 
   /**
    * Whether things being dragged this far would stand where they can't: on a
-   * wall, or a desk on another desk. Let go there, they go back.
+   * wall, a seat on another seat, or a desk on another desk. Let go there, they go back.
    */
   private standsWrong(layout: OfficeLayout, ids: string[], dx: number, dy: number): boolean {
     const shell = editor.get().built?.shell;
@@ -961,11 +971,34 @@ export class Board {
       if (!piece.entry || !chosen.has(piece.entry) || !piece.feet) continue;
       if (piece.feet.some(([fx, fy]) => wall(Math.floor((piece.x + dx + fx) / TILE), Math.floor((piece.y + dy + fy) / TILE)))) return true;
     }
+    const taken = this.seatTiles(chosen);
+    for (const piece of shown.pieces) {
+      if (!piece.entry || !chosen.has(piece.entry) || !piece.sits) continue;
+      if (piece.sits.some(([sx, sy]) => taken.has(tileKey(piece.x + dx + sx, piece.y + dy + sy)))) return true;
+    }
     // Desks as they're put down: never closer than a desk's width across, or one behind the other.
     const others = layout.items.filter((one) => isDesk(one.item) && !chosen.has(one.id));
     return layout.items
       .filter((one) => isDesk(one.item) && chosen.has(one.id))
       .some((desk) => others.some((one) => Math.abs(one.x - (desk.x + dx)) < DESK_STEP[0] - 16 && Math.abs(one.y - (desk.y + dy)) < DESK_STEP[1] - 64));
+  }
+
+  /** The tiles someone sits on, but in what's put down with these ids (what's being moved): one seat to a tile. */
+  private seatTiles(except: Set<string> = new Set()): Set<string> {
+    const taken = new Set<string>();
+    for (const piece of this.shown?.pieces ?? []) {
+      if (!piece.entry || except.has(piece.entry) || !piece.sits) continue;
+      for (const [sx, sy] of piece.sits) taken.add(tileKey(piece.x + sx, piece.y + sy));
+    }
+    return taken;
+  }
+
+  /** Whether something put down here would have a seat on a tile someone already sits on. */
+  private onSeat(id: string, x: number, y: number): boolean {
+    const seats = CATALOG_BY_ID.get(id)?.seats ?? [];
+    if (!seats.length) return false;
+    const taken = this.seatTiles();
+    return seats.some((seat) => taken.has(tileKey(x + seat.x, y + seat.y)));
   }
 
   /** Whether something put down here would stand on a wall: its base or a seat on a wall tile. */
@@ -1263,7 +1296,7 @@ export class Board {
     const on = (x: number, y: number) => x >= 0 && y >= 0 && x + w <= W * TILE && y + h <= H * TILE;
     const x = Math.round((wx - w / 2) / TILE) * TILE;
     const y = Math.round((wy - h / 2) / TILE) * TILE;
-    if (!isDesk(item)) return on(x, y) && !this.onWall(item, x, y) ? { x, y } : null;
+    if (!isDesk(item)) return on(x, y) && !this.onWall(item, x, y) && !this.onSeat(item, x, y) ? { x, y } : null;
     const desks = layout.items.filter((one) => isDesk(one.item));
     const stacked = (cx: number, cy: number) => desks.some((one) => Math.abs(one.x - cx) < DESK_STEP[0] - 16 && Math.abs(one.y - cy) < DESK_STEP[1] - 64);
     const slots: Array<{ x: number; y: number; d: number }> = [];

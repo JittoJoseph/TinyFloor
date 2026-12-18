@@ -1,6 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import dynamic from "next/dynamic";
+import { Link } from "@/lib/i18n/navigation";
 import { Calendar, Chats, CreditCard, MoreHorizontal, Office as OfficeIcon, Pencil, Trash2, X } from "web-shared/components/ui/icons";
 import { IconButton } from "@/components/ui/IconButton";
 import { Face } from "web-shared/components/ui/Face";
@@ -40,6 +42,9 @@ import {
 } from "./pieces";
 import { CloseTicket, Messages, Reply, useTicket } from "./Thread";
 import type { ViewProps } from "./views";
+
+// The editor's drawing, loaded only when an office is opened here.
+const LayoutPreview = dynamic(() => import("@/components/editor/LayoutPreview").then((module) => module.LayoutPreview), { ssr: false });
 
 type Filter = "all" | AdminStanding;
 
@@ -284,6 +289,20 @@ function Office({
                   </Property>
                 )}
               </Properties>
+            </Section>
+
+            <Section
+              title="Layout"
+              aside={
+                <Link
+                  href={`/admin/office-layout?${new URLSearchParams({ office: office.id })}`}
+                  className="inline-flex h-7 items-center gap-1.5 rounded-[9px] bg-muted px-2.5 text-[12.5px] font-medium text-foreground transition-colors hover:bg-foreground/[0.08] [&_svg]:size-3.5"
+                >
+                  <Pencil /> Edit layout
+                </Link>
+              }
+            >
+              <LayoutPreview key={office.id} officeId={office.id} />
             </Section>
 
             <Section title="People" aside={members.length}>

@@ -1385,6 +1385,7 @@
       "noDesks": "Voeg ten minste één bureau toe.",
       "deskBlocked": "Een bureau heeft geen ruimte om aan te zitten.",
       "deskOverlap": "Twee bureaus staan op dezelfde plek.",
+      "seatOverlap": "Twee stoelen staan op dezelfde plek.",
       "deskUnreachable": "Een bureau is niet bereikbaar.",
       "meetingUnreachable": "De vergaderruimte is niet bereikbaar.",
       "closedOff": "Een deel van de vloer is afgesloten.",

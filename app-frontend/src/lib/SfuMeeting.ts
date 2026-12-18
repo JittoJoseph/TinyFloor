@@ -118,6 +118,60 @@ const STEP_UP_BACKOFF_MS = 15_000;
  * again once it's had time to, and once more a little later.
  */
 const LAYER_BACK_MS = [10_000, 25_000];
+/**
+ * What a sending slot carries when it has nothing to send: Cloudflare drops a
+ * published track that gets no packets for 30 s, and everything pulled of it
+ * with it: a camera turned on after a while alone was never seen, a voice
+ * unmuted after a while never heard. A tone at -120 dB (never the microphone;
+ * exact silence sends no packets at all, and DTX keeps this to ~1 kbps) and a
+ * black frame a second, which the stage never shows (cameraOn).
+ */
+class StandIn {
+  private audio?: { context: AudioContext; track: MediaStreamTrack };
+  private video?: { tracks: Partial<Record<"camera" | "screen", MediaStreamTrack>>; source: CanvasCaptureMediaStreamTrack; timer: ReturnType<typeof setInterval> };
+
+  voice(): MediaStreamTrack | null {
+    if (!this.audio) {
+      if (typeof AudioContext === "undefined") return null;
+      const context = new AudioContext();
+      void context.resume().catch(() => {});
+      const out = context.createMediaStreamDestination();
+      const hum = context.createOscillator();
+      const gain = context.createGain();
+      gain.gain.value = 1e-6;
+      hum.connect(gain).connect(out);
+      hum.start();
+      this.audio = { context, track: out.stream.getAudioTracks()[0] };
+    }
+    return this.audio.track;
+  }
+
+  picture(kind: "camera" | "screen"): MediaStreamTrack | null {
+    if (!this.video) {
+      if (typeof document === "undefined") return null;
+      const canvas = Object.assign(document.createElement("canvas"), { width: 320, height: 180 });
+      canvas.getContext("2d")?.fillRect(0, 0, 320, 180);
+      const source = canvas.captureStream(0).getVideoTracks()[0] as CanvasCaptureMediaStreamTrack;
+      this.video = { tracks: {}, source, timer: setInterval(() => source.requestFrame(), 1000) };
+    }
+    // One track to a sender: the screen's slot gets its own copy.
+    return (this.video.tracks[kind] ??= kind === "camera" ? this.video.source : this.video.source.clone());
+  }
+
+  stop() {
+    if (this.audio) {
+      this.audio.track.stop();
+      void this.audio.context.close().catch(() => {});
+    }
+    if (this.video) {
+      clearInterval(this.video.timer);
+      this.video.tracks.screen?.stop();
+      this.video.source.stop();
+    }
+    this.audio = this.video = undefined;
+  }
+}
+
 interface ReceivedStats {
   id: string;
   frozenS: number;
@@ -134,8 +188,9 @@ interface ReceivedStats {
  * One peer connection sends our mic, our camera in three layers and a shared
  * screen; another receives the others. What the SFU forwards is the bill, so
  * everyone's voice is received but only the video the stage shows (`want`),
- * each at the layer its card needs; no video is sent while we're alone; and
- * our voice is sent only while there is something to hear (withOpusDtx).
+ * each at the layer its card needs; no video is sent while we're alone (a
+ * stand-in keeps the slot, StandIn); and our voice is sent only while there
+ * is something to hear (withOpusDtx).
  *
  * Each connection's requests run one at a time, from the request to the
  * answer to the SFU's offer: the SFU takes nothing else meanwhile. The
@@ -178,6 +233,7 @@ export class SfuMeeting {
   private camera?: RTCRtpTransceiver;
   private screen?: RTCRtpTransceiver;
   private screenTrack: MediaStreamTrack | null = null;
+  private readonly standIn = new StandIn();
   /** The camera layers anyone watches, as the room last said; null until it does. */
   private cameraLayers: string[] | null = null;
   private layersBusy = false;
@@ -534,15 +590,14 @@ export class SfuMeeting {
    * The mic's slot carries our voice while it's on, alone too: a voice started
    * while the connection was renegotiated for someone joining was never found
    * by the SFU, and they didn't hear us. Camera and screen are sent only to
-   * company, and not while video is paused. An empty slot sends nothing at
-   * all, where a muted track would still send silence.
+   * company, and not while video is paused. A slot with nothing carries a stand-in.
    */
   private fillSlots() {
     if (!this.mic || !this.camera) return;
     const video = !this.alone && !this.videoPaused;
-    const voice = this.flags.mic ? (this.local?.getAudioTracks()[0] ?? null) : null;
-    const face = video && this.flags.camera ? (this.local?.getVideoTracks()[0] ?? null) : null;
-    const screen = video ? this.screenTrack : null;
+    const voice = (this.flags.mic ? this.local?.getAudioTracks()[0] : null) ?? this.standIn.voice();
+    const face = (video && this.flags.camera ? this.local?.getVideoTracks()[0] : null) ?? this.standIn.picture("camera");
+    const screen = this.screenTrack && ((video ? this.screenTrack : null) ?? this.standIn.picture("screen"));
     if (this.mic.sender.track !== voice) void this.mic.sender.replaceTrack(voice).catch(() => {});
     if (this.camera.sender.track !== face) void this.camera.sender.replaceTrack(face).catch(() => {});
     if (this.screen && this.screen.sender.track !== screen) void this.screen.sender.replaceTrack(screen).catch(() => {});
@@ -761,6 +816,7 @@ export class SfuMeeting {
     this.departed.clear();
     this.sendPc.close();
     this.recvPc.close();
+    this.standIn.stop();
     this.peers.clear();
     this.fresh = false;
   }

@@ -163,7 +163,7 @@ function PictureDialog({ open, onClose }: { open: boolean; onClose: () => void }
         </div>
 
         <div className="mt-6 flex items-center gap-3 rounded-[16px] bg-muted p-3">
-          <CharacterAvatar id={user.id} character={user.character} size={40} />
+          <CharacterAvatar id={user.id} character={user.character} face={user.face ?? null} size={40} />
           <div className="min-w-0 flex-1">
             <p className="text-[13.5px] font-medium text-foreground">{t("character")}</p>
             <p className="text-[12.5px] text-muted-foreground">{t("characterNote")}</p>

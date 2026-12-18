@@ -144,7 +144,7 @@ export function Profile() {
           </div>
         )}
         <div className="flex items-center gap-3.5 px-(--row-x) py-2.5">
-          <CharacterAvatar id={user.id} character={user.character} size={40} />
+          <CharacterAvatar id={user.id} character={user.character} face={user.face ?? null} size={40} />
           <div className="min-w-0 flex-1">
             <p className="text-[13.5px] font-medium text-foreground">{t("character")}</p>
             <p className="mt-0.5 truncate text-[12.5px] text-muted-foreground">{isPreset(user.character) ? user.character : tLook("own")}</p>

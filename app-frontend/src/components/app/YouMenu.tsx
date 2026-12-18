@@ -18,7 +18,7 @@ import { help } from "@/lib/help";
 import { goTo, openSettings } from "@/lib/links";
 import { whatsNew } from "@/lib/whatsNew";
 import type { SettingsSection } from "@/lib/settingsDialog";
-import { install, useCanInstall } from "@/lib/install";
+import { useInstall } from "@/lib/install";
 import { setTheme, useTheme, type ThemeChoice } from "web-shared/lib/theme";
 import { useMusic } from "@/lib/music";
 import { MusicOptions, MusicRow } from "./Music";
@@ -84,7 +84,7 @@ export function YouMenu({
   const playing = !!music.item && music.playing;
   const wide = useWide();
   const frame = useShellFrame();
-  const canInstall = useCanInstall();
+  const install = useInstall("you_menu");
   const theme = useTheme();
   const office = useOfficeMaybe()?.office ?? null;
   const { others, load } = useOtherOffices(office?.id ?? "");
@@ -238,9 +238,9 @@ export function YouMenu({
           {tNew("title")}
         </MenuItem>
       )}
-      {/* Only when the browser can install it, and it isn't already. */}
-      {canInstall && (
-        <MenuItem icon={<MonitorDown />} onSelect={() => void install()}>
+      {/* The download page, from a browser on a computer. */}
+      {install && (
+        <MenuItem icon={<MonitorDown />} onSelect={install}>
           {t("installApp")}
         </MenuItem>
       )}

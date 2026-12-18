@@ -1385,6 +1385,7 @@
       "noDesks": "デスクを少なくとも1台追加してください。",
       "deskBlocked": "座るスペースがないデスクがあります。",
       "deskOverlap": "デスクが重なっています。",
+      "seatOverlap": "座席が重なっています",
       "deskUnreachable": "たどり着けないデスクがあります。",
       "meetingUnreachable": "会議室に入れません。",
       "closedOff": "床の一部が閉鎖されています。",

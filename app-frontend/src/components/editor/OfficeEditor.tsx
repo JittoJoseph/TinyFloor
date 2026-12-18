@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useTranslations } from "next-intl";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
@@ -11,6 +11,7 @@ import { holdLight } from "web-shared/lib/theme";
 import { useRouter } from "@/lib/i18n/navigation";
 import { officePath } from "@/lib/links";
 import { useOffice } from "@/components/app/OfficeShell";
+import { EditorHostProvider, useEditorHost, type EditorHost } from "./host";
 import { IconButton } from "@/components/ui/IconButton";
 import { Button } from "@/components/motion/button/base";
 import { Loader } from "@/components/motion/loader";
@@ -49,11 +50,10 @@ const GAP = 12;
  */
 export function OfficeEditor() {
   const t = useTranslations("editor");
-  const { office } = useOffice();
-  const router = useRouter();
-  const admin = office.role === "admin";
+  const host = useEditorHost();
+  const admin = host.canEdit;
   const [narrow, setNarrow] = useState(false);
-  const back = useCallback(() => router.push(officePath(office.id)), [router, office.id]);
+  const back = host.back;
 
   useEffect(() => {
     const check = () => setNarrow(window.innerWidth < NARROW);
@@ -67,10 +67,10 @@ export function OfficeEditor() {
 
   useEffect(() => {
     if (!admin) return;
-    void openEditor(office.id);
-    track("layout_editor_opened");
+    void openEditor(host.officeId, host.staff);
+    track("layout_editor_opened", { staff: host.staff });
     return () => closeEditor();
-  }, [admin, office.id]);
+  }, [admin, host.officeId, host.staff]);
 
   const content = (
     <motion.div
@@ -158,11 +158,11 @@ function Workspace({ onBack }: { onBack: () => void }) {
 
 function Failed() {
   const t = useTranslations("editor");
-  const { office } = useOffice();
+  const host = useEditorHost();
   return (
     <div className="absolute inset-0 flex flex-col items-center justify-center gap-4">
       <p className="text-[14px] text-muted-foreground">{t("loadFailed")}</p>
-      <Button variant="secondary" size="sm" onClick={() => void openEditor(office.id)}>
+      <Button variant="secondary" size="sm" onClick={() => void openEditor(host.officeId, host.staff)}>
         {t("retry")}
       </Button>
     </div>
@@ -261,7 +261,7 @@ function Zoom({ board, zoom }: { board: Board | null; zoom: number }) {
       className="absolute bottom-3 end-3 z-10 flex h-11 items-center gap-0.5 rounded-xl border border-border bg-card p-1 shadow-[var(--ui-shadow)]"
       onPointerDown={(event) => event.stopPropagation()}
     >
-      <IconButton label={t("zoomOut")} icon={<Minus />} size="sm" onClick={() => board?.zoomBy(1 / 1.25)} />
+      <IconButton label={t("zoomOut")} icon={<Minus />} size="sm" onClick={() => board?.zoomBy(1 / 1.5)} />
       <button
         type="button"
         title={t("fit")}
@@ -270,7 +270,7 @@ function Zoom({ board, zoom }: { board: Board | null; zoom: number }) {
       >
         {Math.round(zoom * 100)}%
       </button>
-      <IconButton label={t("zoomIn")} icon={<Plus />} size="sm" onClick={() => board?.zoomBy(1.25)} />
+      <IconButton label={t("zoomIn")} icon={<Plus />} size="sm" onClick={() => board?.zoomBy(1.5)} />
       <span className="mx-0.5 h-5 w-px bg-border" aria-hidden />
       <IconButton label={t("fit")} icon={<FitScreen />} size="sm" onClick={() => board?.fit()} />
     </div>
@@ -407,4 +407,20 @@ function nudge(layout: OfficeLayout, ids: string[], dx: number, dy: number): Off
   const chosen = layout.items.filter((item) => ids.includes(item.id));
   const fits = chosen.every((item) => item.x + dx >= 0 && item.y + dy >= 0 && item.x + dx < W * TILE && item.y + dy < H * TILE);
   return fits ? moveItems(layout, ids, dx, dy) : layout;
+}
+
+/** The editor from inside the office, for its admins: Back goes to the office. */
+export function OfficeEditorInOffice() {
+  const { office, overview } = useOffice();
+  const router = useRouter();
+  const back = useCallback(() => router.push(officePath(office.id)), [router, office.id]);
+  const host = useMemo<EditorHost>(
+    () => ({ officeId: office.id, officeName: office.name, people: overview.members.length, canEdit: office.role === "admin", staff: false, back }),
+    [office.id, office.name, overview.members.length, office.role, back],
+  );
+  return (
+    <EditorHostProvider value={host}>
+      <OfficeEditor />
+    </EditorHostProvider>
+  );
 }

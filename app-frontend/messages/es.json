@@ -1385,6 +1385,7 @@
       "noDesks": "Añade al menos un escritorio.",
       "deskBlocked": "Un escritorio no tiene espacio para sentarse.",
       "deskOverlap": "Hay dos escritorios superpuestos.",
+      "seatOverlap": "Hay dos asientos superpuestos.",
       "deskUnreachable": "No se puede llegar a un escritorio.",
       "meetingUnreachable": "No se puede entrar a la sala de reuniones.",
       "closedOff": "Parte del suelo está bloqueada.",

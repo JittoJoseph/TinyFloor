@@ -1385,6 +1385,7 @@
       "noDesks": "Ajoutez au moins un bureau.",
       "deskBlocked": "Un bureau n'a pas d'espace pour s'asseoir.",
       "deskOverlap": "Deux bureaux sont superposés.",
+      "seatOverlap": "Deux sièges se chevauchent.",
       "deskUnreachable": "Un bureau est inaccessible.",
       "meetingUnreachable": "La salle de réunion est inaccessible.",
       "closedOff": "Une partie du sol est isolée.",

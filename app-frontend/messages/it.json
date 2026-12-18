@@ -1385,6 +1385,7 @@
       "noDesks": "Aggiungi almeno una scrivania.",
       "deskBlocked": "Una scrivania non ha spazio per sedersi.",
       "deskOverlap": "Due scrivanie sono sovrapposte.",
+      "seatOverlap": "Due postazioni si sovrappongono.",
       "deskUnreachable": "Non è possibile raggiungere una scrivania.",
       "meetingUnreachable": "Non è possibile entrare nella sala riunioni.",
       "closedOff": "Parte del pavimento è isolata.",

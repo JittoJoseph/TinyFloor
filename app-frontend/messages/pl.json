@@ -1385,6 +1385,7 @@
       "noDesks": "Dodaj przynajmniej jedno biurko.",
       "deskBlocked": "Biurko nie ma miejsca, aby przy nim usiąść.",
       "deskOverlap": "Dwa biurka znajdują się w tym samym miejscu.",
+      "seatOverlap": "Dwa miejsca nakładają się na siebie.",
       "deskUnreachable": "Do biurka nie da się dojść.",
       "meetingUnreachable": "Do sali spotkań nie da się wejść.",
       "closedOff": "Część podłogi jest odcięta.",

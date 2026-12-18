@@ -1385,6 +1385,7 @@
       "noDesks": "책상을 하나 이상 추가하세요.",
       "deskBlocked": "책상에 앉을 공간이 없습니다.",
       "deskOverlap": "책상 두 개가 겹쳐 있습니다.",
+      "seatOverlap": "좌석 두 개가 겹쳐 있습니다.",
       "deskUnreachable": "책상으로 이동할 수 없습니다.",
       "meetingUnreachable": "회의실로 이동할 수 없습니다.",
       "closedOff": "바닥 일부가 막혀 있습니다.",

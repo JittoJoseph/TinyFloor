@@ -1393,6 +1393,7 @@
       "noDesks": "Add at least one desk.",
       "deskBlocked": "A desk has no room to sit at.",
       "deskOverlap": "Two desks are on top of each other.",
+      "seatOverlap": "Two seats are on top of each other.",
       "onWall": "Something is standing on a wall.",
       "deskUnreachable": "A desk can't be walked to.",
       "meetingUnreachable": "The meeting room can't be walked into.",

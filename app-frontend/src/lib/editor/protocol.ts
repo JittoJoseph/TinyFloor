@@ -17,6 +17,8 @@ export interface EditorPiece {
   generated?: true;
   /** Where something put down stands, from its top left: its base and its seats, every 8 px. None of it can be on a wall. */
   feet?: Array<[number, number]>;
+  /** Where someone sits in it, from its top left: no two seats can share a tile. */
+  sits?: Array<[number, number]>;
 }
 
 export type ToWorker =

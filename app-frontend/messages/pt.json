@@ -1385,6 +1385,7 @@
       "noDesks": "Adicione pelo menos uma mesa.",
       "deskBlocked": "Uma mesa não tem espaço para sentar.",
       "deskOverlap": "Duas mesas estão sobrepostas.",
+      "seatOverlap": "Duas cadeiras estão sobrepostas.",
       "deskUnreachable": "Não é possível chegar a uma mesa.",
       "meetingUnreachable": "Não é possível entrar na sala de reunião.",
       "closedOff": "Parte do chão está bloqueada.",

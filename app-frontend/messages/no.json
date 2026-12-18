@@ -1385,6 +1385,7 @@
       "noDesks": "Legg til minst ett skrivebord.",
       "deskBlocked": "Et skrivebord har ikke plass til å sitte.",
       "deskOverlap": "To skrivebord står oppå hverandre.",
+      "seatOverlap": "To plasser ligger oppå hverandre.",
       "deskUnreachable": "Et skrivebord er ikke tilgjengelig.",
       "meetingUnreachable": "Møterommet er ikke tilgjengelig.",
       "closedOff": "En del av gulvet er avstengt.",

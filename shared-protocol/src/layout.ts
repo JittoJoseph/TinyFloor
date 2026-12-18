@@ -152,6 +152,7 @@ export interface LayoutProblem {
     | "noDesks"
     | "deskBlocked"
     | "deskOverlap"
+    | "seatOverlap"
     | "onWall"
     | "deskUnreachable"
     | "meetingUnreachable"
@@ -244,7 +245,8 @@ export function layoutProblems(layout: OfficeLayout): LayoutProblem[] {
   for (const full of checkTemplate(CATALOG_BY_ID, template)) {
     const text = full.replace(/^template [^:]+: /, "");
     const desk = text.match(/^desk (\S+)/)?.[1];
-    if (text.includes("no meeting room") || text.includes("whiteboard")) problems.push({ code: "noMeeting" });
+    if (text.includes("has two seats")) problems.push({ code: "seatOverlap", tile: tileIn(text) });
+    else if (text.includes("no meeting room") || text.includes("whiteboard")) problems.push({ code: "noMeeting" });
     else if (text === "has no desks") problems.push({ code: "noDesks" });
     else if (desk && text.includes("nowhere to arrive")) problems.push({ code: "deskBlocked", desk });
     else if (desk && text.includes("can't be walked to")) problems.push({ code: "deskUnreachable", desk });

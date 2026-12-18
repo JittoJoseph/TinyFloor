@@ -58,6 +58,7 @@ function build(layout: OfficeLayout) {
       ...(piece.seat ? { seat: true } : {}),
       ...(piece.generated ? { generated: true } : {}),
       ...(piece.entry && piece.item.mount !== "wall" ? { feet: feet(piece) } : {}),
+      ...(piece.entry && piece.item.seats?.length ? { sits: piece.item.seats.map((seat): [number, number] => [seat.x, seat.y]) } : {}),
     }),
   );
   pieces.sort((a, b) => a.depth - b.depth);

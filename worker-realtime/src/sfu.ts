@@ -1,42 +1,27 @@
+import { LAYER_RID, VIDEO_QUALITIES, type MediaKind, type VideoQuality } from "shared-protocol";
+
 /**
  * Longer than this for an answer from the SFU, and the request fails. Closing
- * tracks and changing a layer give up sooner: nothing in them is lost by
- * that (a close is tried again, a layer asked for again), and each one held
- * up everything else that person asked for while the SFU was slow.
+ * tracks and changing a layer give up sooner: nothing in them is lost by that
+ * (a close is tried again, a layer asked for again).
  */
 const REQUEST_TIMEOUT_MS = 8_000;
 const SMALL_REQUEST_TIMEOUT_MS = 4_000;
 const API_BASE = "https://rtc.live.cloudflare.com/v1";
-/** A close tried again after a moment, spread so a room's worth don't all go at once. */
+/** A close tried again after a moment, spread so many at once don't all go again at once. */
 const CLOSE_RETRY_MS = 500;
 const CLOSE_RETRY_SPREAD_MS = 1_000;
 /**
- * At most this many requests out at once, room-wide. Workers let six wait for
- * response headers at once and queue the rest, and an SFU request has none
- * until it's done: queued there, a request's timeout ran out before it was
- * even sent, and the room took a session nothing had happened to for broken.
- * Queued here instead, its timeout starts when it goes.
+ * At most this many requests out at once from one SfuApi. Workers let six
+ * wait for response headers at once and queue the rest, and an SFU request
+ * has none until it's done: queued there, its timeout ran out before it was
+ * even sent. Queued here instead, its timeout starts when it goes. A route
+ * request makes two at most; a room closing what several people left behind
+ * makes more.
  */
 const MAX_IN_FLIGHT = 5;
-/**
- * Waited this long for its turn, a request isn't sent (sfu_busy): unlike a
- * timeout, nothing changed at the SFU. Two turns and two requests at most
- * (a new session, then its tracks) still answer the client inside its 20 s.
- */
-const TURN_WAIT_MS = 3_000;
-/** A close that never went is tried again until it does: what it would stop keeps coming. */
-const BUSY_CLOSE_TRIES = 5;
-/** Taking longer than this, a request is logged, with how many others were out. */
+/** Taking longer than this, a request is logged. */
 const SLOW_MS = 2_000;
-/**
- * Lower goes first: an answer (the session waits on it), a publish (a voice
- * everyone waits on) and a close (it frees what's being sent), then new
- * sessions and subscriptions, then layer changes.
- */
-type Priority = 0 | 1 | 2;
-/** This many timeouts within the window, and the SFU is struggling: closes aren't tried again on top. */
-const STRUGGLING_TIMEOUTS = 3;
-const STRUGGLING_WINDOW_MS = 10_000;
 
 export interface SfuTrack {
   location: "local" | "remote";
@@ -60,13 +45,12 @@ export class SfuError extends Error {
 
 /**
  * Cloudflare Realtime SFU over HTTPS. The SFU has no rooms, only sessions (one
- * peer connection each) and named tracks; the Room object decides who may see what.
+ * peer connection each) and named tracks. Each browser's requests come through
+ * the route (sfu-route.ts) with grants from its room, which decides who may see what.
  */
 export class SfuApi {
-  /** When requests last timed out, for `struggling`. */
-  private timeouts: number[] = [];
   private inFlight = 0;
-  private readonly waiting: { priority: Priority; go: () => void }[] = [];
+  private readonly waiting: (() => void)[] = [];
 
   constructor(
     private readonly appId: string | undefined,
@@ -74,7 +58,7 @@ export class SfuApi {
   ) {}
 
   async newSession(): Promise<string> {
-    const result = await this.request<{ sessionId: string }>("POST", "/sessions/new", undefined, { timeout: SMALL_REQUEST_TIMEOUT_MS, priority: 1 });
+    const result = await this.request<{ sessionId: string }>("POST", "/sessions/new", undefined, { timeout: SMALL_REQUEST_TIMEOUT_MS });
     return result.sessionId;
   }
 
@@ -91,106 +75,56 @@ export class SfuApi {
         ...(offerSdp ? { sessionDescription: { type: "offer", sdp: offerSdp } } : {}),
         tracks,
       },
-      { partial: true, priority: offerSdp ? 0 : 1 },
+      { partial: true },
     );
   }
 
   async renegotiate(sessionId: string, answerSdp: string): Promise<void> {
-    await this.request("PUT", `/sessions/${sessionId}/renegotiate`, { sessionDescription: { type: "answer", sdp: answerSdp } }, { priority: 0 });
+    await this.request("PUT", `/sessions/${sessionId}/renegotiate`, { sessionDescription: { type: "answer", sdp: answerSdp } });
   }
 
   updateTracks(sessionId: string, tracks: SfuTrack[]): Promise<TracksResponse> {
-    return this.request("PUT", `/sessions/${sessionId}/tracks/update`, { tracks }, { timeout: SMALL_REQUEST_TIMEOUT_MS, priority: 2 });
+    return this.request("PUT", `/sessions/${sessionId}/tracks/update`, { tracks }, { timeout: SMALL_REQUEST_TIMEOUT_MS });
   }
 
   /** Stops the tracks' data straight away, without renegotiating the connection. */
   async closeTracks(sessionId: string, mids: string[]): Promise<void> {
     if (!mids.length) return;
     const close = () =>
-      this.request(
-        "PUT",
-        `/sessions/${sessionId}/tracks/close`,
-        { tracks: mids.map((mid) => ({ mid })), force: true },
-        { timeout: SMALL_REQUEST_TIMEOUT_MS, priority: 0 },
-      );
-    // A track the room has let go of but left open keeps sending until that person's connection closes. Tried
-    // again once when the SFU didn't answer or failed itself, but not while it's struggling: every client's
-    // retries on top were what kept it there.
-    for (let busy = 0, failed = false; ; ) {
-      try {
-        await close();
-        return;
-      } catch (error) {
-        if (!(error instanceof SfuError)) throw error;
-        if (error.code === "sfu_busy") {
-          if (++busy >= BUSY_CLOSE_TRIES) throw error;
-        } else if (failed || this.struggling() || !(error.code === "sfu_timeout" || error.code.startsWith("sfu_http_5"))) {
-          throw error;
-        } else {
-          failed = true;
-        }
-        await new Promise((resolve) => setTimeout(resolve, CLOSE_RETRY_MS + Math.random() * CLOSE_RETRY_SPREAD_MS));
-      }
+      this.request("PUT", `/sessions/${sessionId}/tracks/close`, { tracks: mids.map((mid) => ({ mid })), force: true }, { timeout: SMALL_REQUEST_TIMEOUT_MS });
+    // Left open, a track keeps sending until that person's connection closes: tried once more when the SFU didn't
+    // answer or failed itself.
+    try {
+      await close();
+    } catch (error) {
+      if (!(error instanceof SfuError) || !(error.code === "sfu_timeout" || error.code.startsWith("sfu_http_5"))) throw error;
+      await new Promise((resolve) => setTimeout(resolve, CLOSE_RETRY_MS + Math.random() * CLOSE_RETRY_SPREAD_MS));
+      await close();
     }
-  }
-
-  private struggling(): boolean {
-    const since = Date.now() - STRUGGLING_WINDOW_MS;
-    this.timeouts = this.timeouts.filter((at) => at > since);
-    return this.timeouts.length >= STRUGGLING_TIMEOUTS;
-  }
-
-  /** Resolves once a request may go; after TURN_WAIT_MS of waiting, fails without it having gone. */
-  private turn(priority: Priority): Promise<void> {
-    if (this.inFlight < MAX_IN_FLIGHT) {
-      this.inFlight++;
-      return Promise.resolve();
-    }
-    return new Promise((resolve, reject) => {
-      const entry = {
-        priority,
-        go: () => {
-          clearTimeout(timer);
-          this.inFlight++;
-          resolve();
-        },
-      };
-      const timer = setTimeout(() => {
-        this.waiting.splice(this.waiting.indexOf(entry), 1);
-        reject(new SfuError("sfu_busy"));
-      }, TURN_WAIT_MS);
-      // Behind those of its priority and above, ahead of the rest.
-      const behind = this.waiting.findIndex((other) => other.priority > priority);
-      this.waiting.splice(behind === -1 ? this.waiting.length : behind, 0, entry);
-    });
-  }
-
-  private done(): void {
-    this.inFlight--;
-    this.waiting.shift()?.go();
   }
 
   private async request<T>(
     method: string,
     path: string,
     body: unknown,
-    { partial = false, timeout = REQUEST_TIMEOUT_MS, priority }: { partial?: boolean; timeout?: number; priority: Priority },
+    { partial = false, timeout = REQUEST_TIMEOUT_MS }: { partial?: boolean; timeout?: number } = {},
   ): Promise<T> {
     if (!this.appId || !this.secret) throw new SfuError("sfu_unavailable");
-    await this.turn(priority);
+    if (this.inFlight >= MAX_IN_FLIGHT) await new Promise<void>((resolve) => this.waiting.push(resolve));
+    this.inFlight++;
     const started = Date.now();
     try {
       return await this.send<T>(method, path, body, partial, timeout);
     } finally {
       const ms = Date.now() - started;
-      if (ms > SLOW_MS) console.warn("sfu request slow", { path: shortPath(path), ms, inFlight: this.inFlight, waiting: this.waiting.length });
-      this.done();
+      if (ms > SLOW_MS) console.warn("sfu request slow", { path: shortPath(path), ms });
+      this.inFlight--;
+      this.waiting.shift()?.();
     }
   }
 
   private async send<T>(method: string, path: string, body: unknown, partial: boolean, timeout: number): Promise<T> {
-    // A request that hangs fails on its own (sfu_timeout), so the room's queue of someone's requests moves on only
-    // once it has: two at once on one session is what the queue is there to stop (room.ts sfu).
+    // A request that hangs fails on its own (sfu_timeout).
     const response = await fetch(`${API_BASE}/apps/${this.appId}${path}`, {
       method,
       headers: { Authorization: `Bearer ${this.secret}`, "Content-Type": "application/json" },
@@ -220,10 +154,7 @@ export class SfuApi {
   }
 
   private timedOut(error: unknown): never {
-    if (error instanceof Error && (error.name === "TimeoutError" || error.name === "AbortError")) {
-      this.timeouts.push(Date.now());
-      throw new SfuError("sfu_timeout");
-    }
+    if (error instanceof Error && (error.name === "TimeoutError" || error.name === "AbortError")) throw new SfuError("sfu_timeout");
     throw error;
   }
 }
@@ -231,4 +162,23 @@ export class SfuApi {
 /** The session's id left out, for the logs. */
 function shortPath(path: string): string {
   return path.replace(/^\/sessions\/[^/]+/, "/sessions/:id");
+}
+
+/**
+ * A camera whose layer is missing falls back to another. A screen doesn't:
+ * a still screen sends next to nothing, so the SFU's estimate stays low and it
+ * would keep forwarding the thumbnail to a viewer who has the screen full size.
+ */
+export function simulcast(kind: MediaKind, quality: unknown): NonNullable<SfuTrack["simulcast"]> {
+  return {
+    preferredRid: LAYER_RID[qualityOf(quality)],
+    // The layer asked for, whatever the SFU estimates: its step-down held people who also send a camera at 360p
+    // on links with room to spare. Viewers step a camera down themselves when it strains (videoStrain.ts).
+    priorityOrdering: "none",
+    ridNotAvailable: kind === "screen" ? "none" : "asciibetical",
+  };
+}
+
+export function qualityOf(quality: unknown): VideoQuality {
+  return VIDEO_QUALITIES.includes(quality as VideoQuality) ? (quality as VideoQuality) : "low";
 }

@@ -1,7 +1,7 @@
 import { meetingChat } from "./meetingChat";
 import { MEETING_CHAT_MAX, type MeetingReaction } from "shared-protocol/messages";
 import { onPrefsChange, prefs } from "./prefs";
-import type { CallKind, MediaFlags, ServerMessage, VideoKind, VideoQuality } from "shared-protocol/messages";
+import type { CallKind, MediaFlags, ServerMessage, SfuClientMessage, VideoKind, VideoQuality } from "shared-protocol/messages";
 import type { RoomSocket } from "./RoomSocket";
 import { api } from "web-shared/lib/api";
 import {
@@ -17,6 +17,7 @@ import {
   udpRelay,
 } from "./media";
 import { SfuMeeting, type MeetingLink, type MeetingPeer } from "./SfuMeeting";
+
 import { dtxDescription } from "./sdp";
 import { prepareNoiseRemoval, removeNoise, type CleanVoice } from "./noiseFilter";
 import { chooseStage, EMPTY_STAGE, sameStage, type Stage, type StageMode } from "./meetingStage";
@@ -210,6 +211,8 @@ const READY_LINGER_MS = 5000;
 const RECOVER_EVERY_MS = 20_000;
 /** And spread over this, so a meeting the SFU let down all at once doesn't join again all at once. */
 const RECOVER_SPREAD_MS = 2_000;
+/** Back in a meeting after the room connection came back (resume): whoever isn't back by then has left. */
+const RESUME_GRACE_MS = 20_000;
 const RING_TIMEOUT = 30000;
 const INVITE_TIMEOUT = 30000;
 /** How long an ask waits, for the card that shows it running down (CallRing). */
@@ -416,8 +419,9 @@ export class CallManager {
   private ringTimer?: ReturnType<typeof setTimeout>;
   /** Cloudflare TURN credentials, fetched on the floor; empty until they arrive. */
   private iceServers: RTCIceServer[] = [];
-  /** The room takes a meeting's receiving connection apart from the sending one (SfuMeeting). */
-  private sfuRecv = false;
+  /** The meeting being joined again with its media carried on (resume), and the later look at who came back. */
+  private resuming: string | null = null;
+  private resumeTimer?: ReturnType<typeof setTimeout>;
   private focus: Focus | null = null;
   private iceTimer?: ReturnType<typeof setTimeout>;
   private listeners = new Set<() => void>();
@@ -865,29 +869,27 @@ export class CallManager {
    * The room welcomed us, arriving or back after a reconnect. Back, the room
    * has told everyone we left: rings with us ended, and a call with us waits
    * for us a moment (leftFloor), so ours goes on. It knows nothing of our
-   * meeting, so we rejoin it as a move if it is still going (the main one
-   * always is), and what we're on is told again.
+   * meeting, so we rejoin it (the main one always is), and the meeting's media
+   * carries on: its SFU sessions are ours, and the room is only told again
+   * what we have.
    */
-  welcomed(selfId: string, sfuRecv = false) {
+  welcomed(selfId: string) {
     this.selfId = selfId;
-    this.sfuRecv = sfuRecv;
     // A ring is the room's to carry, and it lost it with the connection: it ends. A call
     // that was answered runs between the two of you and goes on (RETURN_GRACE_MS).
     this.cancel();
     this.decline();
     this.callReport = "";
     this.reportCall();
-    // A connection made ready on the old socket: the room has forgotten it.
-    const stale = this.takeReady();
-    if (stale) {
-      stale.close();
-      if (this.readyHolds) this.buildReady();
-    }
+    // A connection made ready on the old socket: the room is told of it again.
+    this.ready?.resume([]);
     const meeting = this.meeting;
     if (!meeting) return;
-    if (!meetingsState().meetings.some((one) => one.id === meeting)) {
-      this.leaveMeeting(false);
-      this.tellMeeting({ kind: "ended", meeting });
+    // Asked back in whether or not the list has it (a restarted room keeps its meetings unlisted a moment): one
+    // that's gone says so (meeting_error), and ends here.
+    if (this.sfu?.resumable) {
+      this.resuming = meeting;
+      this.join(meeting);
       return;
     }
     // Back in as a move, the way a lost media connection comes back
@@ -1201,6 +1203,18 @@ export class CallManager {
 
   /** The room let you into a meeting: media opens, and your character walks into the meeting room. */
   private async enterMeeting(id: string, members: MeetingMember[]) {
+    const resuming = this.resuming === id && this.meeting === id ? this.sfu : null;
+    this.resuming = null;
+    if (resuming) {
+      resuming.resume(members);
+      clearTimeout(this.resumeTimer);
+      this.resumeTimer = setTimeout(() => {
+        if (this.sfu === resuming) resuming.keepOnly(new Set(this.meetingMembers().map((member) => member.id)));
+      }, RESUME_GRACE_MS);
+      this.refreshStage();
+      this.emit();
+      return;
+    }
     const moving = this.meeting !== null;
     const withCamera = this.cameraOnJoin && !this.videoPaused;
     this.cameraOnJoin = false;
@@ -1219,7 +1233,7 @@ export class CallManager {
     // One that has since failed is dropped first, so the room forgets it before the new one publishes.
     const ready = this.takeReady();
     const usable = !!ready && !moving && ready.usable;
-    if (ready && !usable) this.dropReadyConnection(ready);
+    if (ready && !usable) ready.close();
     const sfu = usable ? ready! : this.newSfu();
     this.sfu = sfu;
     sfu.pauseVideo(this.videoPaused);
@@ -1262,27 +1276,26 @@ export class CallManager {
     this.sfu = null;
     clearTimeout(this.stageTimer);
     clearTimeout(this.recoverTimer);
+    clearTimeout(this.resumeTimer);
+    this.resuming = null;
     this.stage = EMPTY_STAGE;
     this.screenPick = null;
   }
 
   /** A meeting's connection to the SFU, joined or getting ready to (getReady). */
   private newSfu(): SfuMeeting {
-    const sfu: SfuMeeting = new SfuMeeting(
-      (message) => this.ws?.send({ t: "sfu", ...message }),
-      () => {
-        if (this.sfu !== sfu) return;
-        this.listenForVoice();
-        if (!this.refreshStage()) this.emit();
-      },
-      this.iceServers,
-      () => {
-        if (this.sfu === sfu) this.recoverMeeting(sfu);
-        // Lost before joining: joining makes a new one.
-        else if (this.ready === sfu) this.dropReady();
-      },
-      this.sfuRecv,
-    );
+    const send = (message: SfuClientMessage) => this.ws?.send({ t: "sfu", ...message });
+    const changed = () => {
+      if (this.sfu !== sfu) return;
+      this.listenForVoice();
+      if (!this.refreshStage()) this.emit();
+    };
+    const lost = () => {
+      if (this.sfu === sfu) this.recoverMeeting(sfu);
+      // Lost before joining: joining makes a new one.
+      else if (this.ready === sfu) this.dropReady();
+    };
+    const sfu: SfuMeeting = new SfuMeeting(send, changed, this.iceServers, lost, () => this.ws?.origin?.replace(/^ws/, "http") ?? null);
     return sfu;
   }
 
@@ -1333,7 +1346,7 @@ export class CallManager {
   /** Not joining after all: the connection made ahead goes, and the microphone if nothing else has it. */
   private dropReady() {
     const ready = this.takeReady();
-    if (ready) this.dropReadyConnection(ready);
+    ready?.close();
     this.releaseIfIdle();
     this.emit();
   }
@@ -1345,11 +1358,6 @@ export class CallManager {
     const ready = this.ready;
     this.ready = null;
     return ready;
-  }
-
-  private dropReadyConnection(ready: SfuMeeting) {
-    ready.close();
-    this.ws?.send({ t: "sfu", op: "drop" });
   }
 
   /**

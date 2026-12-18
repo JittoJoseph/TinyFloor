@@ -5,6 +5,7 @@ import { Chat } from "./chat";
 import { Board } from "./board";
 import { placeInLobby } from "./lobby";
 import { RealtimeAdmin } from "./admin";
+import { routeSfu, SFU_PATH } from "./sfu-route";
 
 export { Room, Chat, Board, RealtimeAdmin };
 
@@ -22,6 +23,9 @@ export default {
     if (url.pathname === "/health") {
       return Response.json({ service: "tinyfloor-realtime", ok: true });
     }
+
+    const sfu = url.pathname.match(SFU_PATH);
+    if (sfu) return routeSfu(request, env, sfu[1]);
 
     const board = url.pathname.match(BOARD_PATH);
     const chat = board ? null : url.pathname.match(CHAT_PATH);

@@ -62,7 +62,7 @@ export class MessageHandler {
         boards.welcomed(message.boards, message.self.id);
         setMeetings(message.meetings ?? []);
         if (message.usage) this.meetingUsage(message.usage);
-        callManager.welcomed(message.self.id, message.sfuRecv === true);
+        callManager.welcomed(message.self.id);
         // Back after a layout was published meanwhile, or the floor couldn't be fetched before: onto the one the office is on.
         if (message.floor !== undefined && message.floor !== floorVersion())
           this.floorMoved(message.floor, message.desks ?? [], message.pieces ?? {}, message.players);

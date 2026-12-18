@@ -445,17 +445,6 @@ test("many people calling, answering, turning down and hanging up at random keep
   leave(people);
 });
 
-// ---- a meeting's connections to the SFU, against a room played by hand ----
-
-function meetingClient(split: boolean) {
-  const sent: Record<string, unknown>[] = [];
-  let lost = 0;
-  const before = new Set(pcs);
-  const sfu = new SfuMeeting((message) => sent.push(message as Record<string, unknown>), () => {}, [], () => lost++, split);
-  const [sendPc, recvPc] = [...pcs].filter((pc) => !before.has(pc));
-  return { sfu, sent, sendPc, recvPc, lost: () => lost };
-}
-
 async function sentOp(sent: Record<string, unknown>[], op: string, after = 0, timeout = 2500) {
   const start = Date.now();
   for (;;) {
@@ -466,91 +455,259 @@ async function sentOp(sent: Record<string, unknown>[], op: string, after = 0, ti
   }
 }
 
-test("a broken receiving connection is made again by itself, and what we send carries on", async (t) => {
-  const { sfu, sent, sendPc, recvPc, lost } = meetingClient(true);
-  t.after(() => sfu.close());
-  assert.ok(recvPc && recvPc !== sendPc, "receives on a connection of its own");
-  sfu.publishLocal(null, { mic: true, camera: false, screen: false });
-  const publish = await sentOp(sent, "publish");
-  sfu.handle({ op: "published", ref: publish.ref as number, sdp: "v=0 answer" });
-  sfu.addMembers([{ id: "ava", name: "Ava" }]);
-  sfu.handle({ op: "tracks", userId: "ava", kinds: ["mic"] });
-  const first = await sentOp(sent, "subscribe");
-  const gen = first.recv as number;
-  assert.ok(gen > 0);
+// ---- a meeting's SFU requests, through the route, with a room that grants and a route played by hand ----
 
-  // The room found that session broken.
-  const mark = sent.length;
-  sfu.handle({ op: "error", code: "session_error", ref: first.ref as number, recv: gen });
+type RouteCall = { op: string; body: Record<string, unknown> };
+let routeCalls: RouteCall[] = [];
+/** How the route answers; the default takes everything. */
+let routeAnswer: (call: RouteCall) => Promise<unknown> | unknown = () => undefined;
+let pulledMids = 0;
+g.fetch = async (url: string, init: { body: string; signal?: AbortSignal }) => {
+  const call = { op: url.split("/sfu/")[1], body: JSON.parse(init.body) as Record<string, unknown> };
+  routeCalls.push(call);
+  await settle(2);
+  const answered = await routeAnswer(call);
+  if (answered instanceof Response) return answered;
+  if (answered !== undefined) return Response.json(answered);
+  if (call.op === "publish") return Response.json({ session: call.body.session ?? "send-1", sdp: "v=0 answer" });
+  if (call.op === "pull") {
+    // The fake room's grant is the list itself.
+    const pull = JSON.parse(call.body.grant as string) as { userId: string; kind: string }[];
+    return Response.json({
+      session: call.body.session ?? "recv-1",
+      sdp: "v=0 offer",
+      tracks: pull.map(({ userId, kind }) => ({ userId, kind, mid: String(100 + pulledMids++), pull: `pull-${userId}-${kind}` })),
+      failed: [],
+    });
+  }
+  return Response.json({});
+};
+
+function routeClient() {
+  routeCalls = [];
+  routeAnswer = () => undefined;
+  const sent: Record<string, unknown>[] = [];
+  let lost = 0;
+  let granting = true;
+  const before = new Set(pcs);
+  const sfu: InstanceType<typeof SfuMeeting> = new SfuMeeting(
+    (message) => {
+      sent.push(message as Record<string, unknown>);
+      // The room grants whatever is asked, from each person's first session.
+      if (message.op === "grant" && granting) {
+        const pull = (message.pull ?? []).map(({ userId, kind }) => ({ userId, kind, s: `${userId}-1` }));
+        setTimeout(() => sfu.handle({ op: "grant", ref: message.ref, grant: JSON.stringify(pull), pull }), 1);
+      }
+    },
+    () => {},
+    [],
+    () => lost++,
+    () => "https://realtime.test",
+  );
+  const [sendPc, recvPc] = [...pcs].filter((pc) => !before.has(pc));
+  return { sfu, sent, sendPc, recvPc, lost: () => lost, stopGranting: () => (granting = false) };
+}
+
+async function routed(op: string, after = 0, timeout = 2500) {
+  const start = Date.now();
+  for (;;) {
+    const found = routeCalls.slice(after).find((call) => call.op === op);
+    if (found) return found;
+    if (Date.now() - start > timeout) assert.fail(`nothing sent to the route's ${op}`);
+    await settle(10);
+  }
+}
+
+test("published through the route with a grant, and told to the room once it's connected", async (t) => {
+  const { sfu, sent, sendPc, lost } = routeClient();
+  t.after(() => sfu.close());
+  sfu.publishLocal(null, { mic: true, camera: false, screen: false });
+  const grant = await sentOp(sent, "grant");
+  assert.equal("pull" in grant, false, "a grant only to open a session");
+  const publish = await routed("publish");
+  assert.equal(typeof publish.body.grant, "string");
+  assert.deepEqual(publish.body.tracks, [
+    { mid: "0", kind: "mic" },
+    { mid: "1", kind: "camera" },
+  ]);
+  const tracks = await sentOp(sent, "tracks");
+  assert.equal(sendPc.connectionState, "connected", "told only once it's connected");
+  assert.deepEqual(tracks, { op: "tracks", session: "send-1", kinds: ["mic", "camera"] });
+
+  // A shared screen goes on the same session, and is told as well.
+  const mark = routeCalls.length;
+  sfu.addMembers([{ id: "ava", name: "Ava" }]);
+  sfu.setScreen(new FakeStream([new FakeTrack("video")]) as never);
+  assert.equal((await routed("publish", mark)).body.session, "send-1");
+  await settle(30);
+  assert.deepEqual(sent.filter((message) => message.op === "tracks").at(-1)?.kinds, ["mic", "camera", "screen"]);
+  sfu.setScreen(null);
+  assert.deepEqual((await routed("close", mark)).body, { session: "send-1", mids: ["2"] });
+  assert.deepEqual(sent.filter((message) => message.op === "tracks").at(-1)?.kinds, ["mic", "camera"]);
+  assert.equal(lost(), 0);
+});
+
+test("voices and video are asked of the room, pulled through the route, answered, and the video reported", async (t) => {
+  const { sfu, sent, recvPc } = routeClient();
+  t.after(() => sfu.close());
+  sfu.addMembers([
+    { id: "ava", name: "Ava" },
+    { id: "ben", name: "Ben" },
+  ]);
+  sfu.handle({ op: "tracks", userId: "ava", kinds: ["mic", "camera"], s: "ava-1" });
+  sfu.handle({ op: "tracks", userId: "ben", kinds: ["mic"], s: "ben-1" });
+  sfu.want([{ userId: "ava", kind: "camera", quality: "medium" }]);
+  const grant = await sentOp(sent, "grant");
+  assert.deepEqual(grant.pull, [
+    { userId: "ava", kind: "mic" },
+    { userId: "ben", kind: "mic" },
+    { userId: "ava", kind: "camera", quality: "low" },
+  ], "asked together, the camera at its smallest layer first");
+  const pull = await routed("pull");
+  assert.equal("session" in pull.body, false, "the first pull opens the receiving session");
+  const answer = await routed("answer");
+  assert.equal(answer.body.session, "recv-1");
+  assert.equal(recvPc.signalingState, "stable");
+  const pulled = await sentOp(sent, "pulled");
+  assert.equal(pulled.session, "recv-1");
+  assert.deepEqual((pulled.items as { userId: string; kind: string }[]).map(({ userId, kind }) => `${userId}:${kind}`), ["ava:camera"], "only video is counted");
+
+  // Off the stage: the room stops counting it, and the route closes it.
+  const mark = routeCalls.length;
+  sfu.want([]);
+  assert.deepEqual((await sentOp(sent, "unpull")).items, [{ userId: "ava", kind: "camera" }]);
+  const close = await routed("close", mark);
+  assert.equal(close.body.session, "recv-1");
+});
+
+test("a pull whose answer never came makes a new receiving connection, and sending carries on", async (t) => {
+  const { sfu, sent, sendPc, recvPc, lost } = routeClient();
+  t.after(() => sfu.close());
+  sfu.publishLocal(null, { mic: true, camera: false, screen: false });
+  await sentOp(sent, "tracks");
+  let timeouts = 1;
+  routeAnswer = (call) => {
+    if (call.op === "pull" && timeouts-- > 0) throw Object.assign(new Error("timed out"), { name: "TimeoutError" });
+  };
+  sfu.addMembers([{ id: "ava", name: "Ava" }]);
+  sfu.handle({ op: "tracks", userId: "ava", kinds: ["mic"], s: "ava-1" });
+  await routed("pull");
+  await settle(40);
   assert.equal(recvPc.connectionState, "closed");
   assert.notEqual(sendPc.connectionState, "closed");
+  assert.ok(sent.some((message) => message.op === "unpull" && !("items" in message)), "the room lets go of all of it");
+  const mark = routeCalls.length;
+  const again = await routed("pull", mark, 8000);
+  assert.equal("session" in again.body, false, "on a new session");
   assert.equal(lost(), 0, "the meeting isn't joined again");
-  // Word about the old one changes nothing more.
-  sfu.handle({ op: "error", code: "invalid_session_description", recv: gen });
-  const again = await sentOp(sent, "subscribe", mark);
-  assert.equal(again.recv, gen + 1);
-  assert.deepEqual(again.tracks, [{ userId: "ava", kind: "mic" }]);
-  assert.equal(sent.slice(mark).filter((message) => message.op === "publish").length, 0, "nothing is published again");
-  assert.equal(lost(), 0);
-
-  // The next meeting on the same socket numbers its connection past this one's, which the room still remembers.
-  const next = meetingClient(true);
-  t.after(() => next.sfu.close());
-  next.sfu.addMembers([{ id: "ava", name: "Ava" }]);
-  next.sfu.handle({ op: "tracks", userId: "ava", kinds: ["mic"] });
-  assert.equal((await sentOp(next.sent, "subscribe")).recv, gen + 2);
 });
 
-test("with a room that takes no receiving connection apart, one connection does both, and broken it all goes", async (t) => {
-  const { sfu, sent, sendPc, recvPc, lost } = meetingClient(false);
+test("a publisher on a new session: what was received of the old one goes, and is asked for again", async (t) => {
+  const { sfu, sent } = routeClient();
   t.after(() => sfu.close());
-  assert.equal(recvPc, undefined, "one connection");
-  sfu.publishLocal(null, { mic: true, camera: false, screen: false });
-  const publish = await sentOp(sent, "publish");
-  sfu.handle({ op: "published", ref: publish.ref as number, sdp: "v=0 answer" });
   sfu.addMembers([{ id: "ava", name: "Ava" }]);
-  sfu.handle({ op: "tracks", userId: "ava", kinds: ["mic"] });
-  const subscribe = await sentOp(sent, "subscribe");
-  assert.equal("recv" in subscribe, false);
-  sfu.handle({ op: "error", code: "session_error", ref: subscribe.ref as number });
-  assert.equal(lost(), 1);
-  assert.ok(sendPc);
+  sfu.handle({ op: "tracks", userId: "ava", kinds: ["mic"], s: "ava-1" });
+  await routed("answer");
+  const mark = routeCalls.length;
+  const marked = sent.length;
+  sfu.handle({ op: "tracks", userId: "ava", kinds: ["mic"], s: "ava-2" });
+  const close = await routed("close", mark);
+  assert.equal(close.body.session, "recv-1");
+  assert.equal((close.body.mids as string[]).length, 1, "the old voice is closed");
+  const grant = await sentOp(sent, "grant", marked);
+  assert.deepEqual(grant.pull, [{ userId: "ava", kind: "mic" }]);
 });
 
-test("a muted voice isn't asked for until it's turned on, and one already heard stays through a mute", async (t) => {
-  const { sfu, sent } = meetingClient(true);
+test("after the room connection comes back, the meeting carries on, and the room is told again what we have", async (t) => {
+  const { sfu, sent, sendPc, recvPc } = routeClient();
   t.after(() => sfu.close());
-  sfu.publishLocal(null, { mic: true, camera: false, screen: false });
-  const publish = await sentOp(sent, "publish");
-  sfu.handle({ op: "published", ref: publish.ref as number, sdp: "v=0 answer" });
+  sfu.publishLocal(null, { mic: true, camera: true, screen: false });
+  await sentOp(sent, "tracks");
   sfu.addMembers([{ id: "ava", name: "Ava" }]);
-  sfu.handle({ op: "media", userId: "ava", mic: false, camera: false, screen: false });
-  sfu.handle({ op: "tracks", userId: "ava", kinds: ["mic"] });
-  await settle(400);
-  assert.equal(sent.filter((message) => message.op === "subscribe").length, 0, "nothing asked for while muted");
-
-  sfu.handle({ op: "media", userId: "ava", mic: true, camera: false, screen: false });
-  const subscribe = await sentOp(sent, "subscribe");
-  assert.deepEqual(subscribe.tracks, [{ userId: "ava", kind: "mic" }]);
-  sfu.handle({ op: "offer", ref: subscribe.ref as number, recv: subscribe.recv as number, sdp: "v=0 offer", tracks: [{ userId: "ava", kind: "mic", mid: "0" }] });
+  sfu.handle({ op: "tracks", userId: "ava", kinds: ["mic", "camera"], s: "ava-1" });
+  sfu.want([{ userId: "ava", kind: "camera", quality: "low" }]);
+  await sentOp(sent, "pulled");
   const mark = sent.length;
+  sfu.resume([{ id: "ava", name: "Ava" }, { id: "cal", name: "Cal" }]);
+  assert.deepEqual(sent.slice(mark).map((message) => message.op), ["media", "tracks", "pulled"]);
+  assert.deepEqual(sent[mark + 1], { op: "tracks", session: "send-1", kinds: ["mic", "camera"] });
+  assert.equal((sent[mark + 2].items as unknown[]).length, 1);
+  assert.equal(sfu.size, 2, "whoever came back in the meantime is taken in");
+  assert.notEqual(sendPc.connectionState, "closed");
+  assert.notEqual(recvPc.connectionState, "closed");
+  sfu.keepOnly(new Set(["cal"]));
+  assert.equal(sfu.size, 1);
+});
+
+test("a muted voice on the route isn't asked for until it's turned on", async (t) => {
+  const { sfu, sent } = routeClient();
+  t.after(() => sfu.close());
+  sfu.addMembers([{ id: "ava", name: "Ava" }]);
   sfu.handle({ op: "media", userId: "ava", mic: false, camera: false, screen: false });
+  sfu.handle({ op: "tracks", userId: "ava", kinds: ["mic"], s: "ava-1" });
   await settle(200);
-  assert.equal(sent.slice(mark).filter((message) => message.op === "unsubscribe").length, 0, "kept through the mute");
+  assert.equal(sent.filter((message) => message.op === "grant").length, 0);
+  sfu.handle({ op: "media", userId: "ava", mic: true, camera: false, screen: false });
+  assert.deepEqual((await sentOp(sent, "grant")).pull, [{ userId: "ava", kind: "mic" }]);
 });
 
-test("a publish the room was too busy to send is sent again, on the same connection", async (t) => {
-  const { sfu, sent, sendPc, lost } = meetingClient(true);
+test("someone whose room connection dropped is kept a moment, and back on the same session, nothing is asked for again", async (t) => {
+  const { sfu, sent } = routeClient();
   t.after(() => sfu.close());
-  sfu.publishLocal(null, { mic: true, camera: false, screen: false });
-  const first = await sentOp(sent, "publish");
+  sfu.addMembers([{ id: "ava", name: "Ava" }]);
+  sfu.handle({ op: "tracks", userId: "ava", kinds: ["mic", "camera"], s: "ava-1" });
+  sfu.want([{ userId: "ava", kind: "camera", quality: "low" }]);
+  await sentOp(sent, "pulled");
+  const calls = routeCalls.length;
   const mark = sent.length;
-  sfu.handle({ op: "error", code: "sfu_busy", ref: first.ref as number });
-  const again = await sentOp(sent, "publish", mark, 4000);
-  assert.notEqual(again.ref, first.ref);
-  assert.equal(lost(), 0, "the meeting isn't joined again");
-  sfu.handle({ op: "published", ref: again.ref as number, sdp: "v=0 answer" });
-  await settle(20);
-  assert.equal(sendPc.signalingState, "stable");
+  sfu.removeMember("ava");
+  assert.equal(sfu.size, 0);
+  await settle(50);
+  assert.equal(routeCalls.length, calls, "nothing closed yet");
+  sfu.addMembers([{ id: "ava", name: "Ava" }]);
+  sfu.handle({ op: "tracks", userId: "ava", kinds: ["mic", "camera"], s: "ava-1" });
+  await settle(100);
+  assert.equal(routeCalls.length, calls, "nothing pulled or closed again");
+  const pulled = sent.slice(mark).find((message) => message.op === "pulled");
+  assert.deepEqual((pulled?.items as { kind: string }[]).map(({ kind }) => kind), ["camera"], "the room counts their video again");
+  assert.equal(sent.slice(mark).filter((message) => message.op === "grant").length, 0);
+});
+
+test("video the room refuses isn't asked for over and over", async (t) => {
+  const { sfu, sent, stopGranting } = routeClient();
+  t.after(() => sfu.close());
+  stopGranting();
+  sfu.addMembers([{ id: "ava", name: "Ava" }]);
+  sfu.handle({ op: "media", userId: "ava", mic: false, camera: true, screen: false });
+  sfu.handle({ op: "tracks", userId: "ava", kinds: ["camera"], s: "ava-1" });
+  sfu.want([{ userId: "ava", kind: "camera", quality: "low" }]);
+  const grant = await sentOp(sent, "grant");
+  sfu.handle({ op: "error", code: "too_much_video", ref: grant.ref as number });
+  for (let i = 0; i < 5; i++) {
+    await settle(60);
+    sfu.want([{ userId: "ava", kind: "camera", quality: "low" }]);
+  }
+  assert.equal(sent.filter((message) => message.op === "grant").length, 1, "asked once");
+  // Published anew: worth asking again.
+  sfu.handle({ op: "tracks", userId: "ava", kinds: ["camera"], s: "ava-1" });
+  await settle(30);
+  assert.equal(sent.filter((message) => message.op === "grant").length, 2);
+});
+
+test("a layer change whose outcome is unknown makes a new receiving connection", async (t) => {
+  const { sfu, sent, recvPc, lost } = routeClient();
+  t.after(() => sfu.close());
+  sfu.addMembers([{ id: "ava", name: "Ava" }]);
+  sfu.handle({ op: "tracks", userId: "ava", kinds: ["mic", "camera"], s: "ava-1" });
+  sfu.want([{ userId: "ava", kind: "screen", quality: "high" }]);
+  sfu.handle({ op: "tracks", userId: "ava", kinds: ["screen"], s: "ava-1" });
+  await sentOp(sent, "pulled");
+  routeAnswer = (call) => {
+    if (call.op === "layer") throw Object.assign(new Error("timed out"), { name: "TimeoutError" });
+  };
+  sfu.want([{ userId: "ava", kind: "screen", quality: "low" }]);
+  await routed("layer");
+  await settle(40);
+  assert.equal(recvPc.connectionState, "closed");
   assert.equal(lost(), 0);
 });

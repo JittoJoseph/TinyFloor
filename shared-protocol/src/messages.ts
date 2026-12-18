@@ -10,7 +10,7 @@ export const PRESENCE_STATUSES: readonly PresenceStatus[] = ["available", "busy"
  * page from before can't follow: open pages then reload to the new app
  * (app-frontend lib/updates.ts). Anything else a deploy changes leaves them be.
  */
-export const PROTOCOL_VERSION = 2;
+export const PROTOCOL_VERSION = 3;
 
 /** The plain-text heartbeat. The room answers it without waking up. */
 export const HEARTBEAT_PING = "ping";
@@ -259,7 +259,7 @@ export const VIDEO_QUALITIES = ["high", "medium", "low"] as const;
 export type VideoQuality = (typeof VIDEO_QUALITIES)[number];
 export type VideoKind = Exclude<MediaKind, "mic">;
 export const LAYER_RID: Record<VideoQuality, string> = { high: "a", medium: "b", low: "c" };
-/** The most tracks one subscribe asks for. */
+/** The most tracks one grant asks for. */
 export const SUBSCRIBE_BATCH = 30;
 
 export interface MediaFlags {
@@ -268,53 +268,45 @@ export interface MediaFlags {
   screen: boolean;
 }
 
+/** A track received through the realtime Worker's SFU route: `pull`, for video, is what a change of its layer needs. */
+export interface SfuPulled {
+  userId: string;
+  kind: MediaKind;
+  mid: string;
+  pull?: string;
+}
+
 /**
- * `ref` ties a request to its reply (`published`, `offer`, `error`), so a late
- * reply to another request, or to a connection since replaced, isn't taken for it.
+ * Meeting media. The browser makes its own SFU requests, through the realtime
+ * Worker's `/sfu/*` route; the room grants what may be received, keeps count
+ * of it, and tells the meeting who publishes what.
  *
- * `recv`: on the connection that receives, apart from the one that sends (a
- * room that says `sfuRecv` in its welcome), numbered from 1: one with a
- * higher number replaces the one before, which the room then forgets. Without
- * it, everything goes over one connection, as a tab opened before then does.
+ * - `grant`: a grant to open a session, and with `pull`, to receive those tracks; `ref` ties it to its reply.
+ * - `tracks`: everything you publish now, on the session the token names.
+ * - `pulled`: what a grant's request got you (mids), and what it didn't.
+ * - `unpull`: let go of (all of it, without `items`). `watch`: the layer you now receive of someone's video.
+ * - `media`: what you have on, for the others' cards.
  */
 export type SfuClientMessage =
-  /** Allowed before joining (mic and camera only), so the connection is up by the time you join. */
-  | { op: "publish"; ref?: number; sdp: string; tracks: { mid: string; kind: MediaKind }[] }
-  /** The connection made ahead of a meeting goes: not joining after all, or it failed. */
-  | { op: "drop" }
-  | { op: "unpublish"; kinds: MediaKind[] }
-  | { op: "subscribe"; ref?: number; recv?: number; tracks: { userId: string; kind: MediaKind; quality?: VideoQuality }[] }
-  | { op: "unsubscribe"; recv?: number; mids: string[] }
-  | { op: "answer"; recv?: number; sdp: string }
-  | { op: "quality"; ref?: number; recv?: number; userId: string; kind: VideoKind; mid: string; quality: VideoQuality }
+  | { op: "grant"; ref: number; pull?: { userId: string; kind: MediaKind; quality?: VideoQuality }[] }
+  | { op: "tracks"; session: string; kinds: MediaKind[] }
+  | { op: "pulled"; session: string; items: { userId: string; kind: MediaKind; mid: string; quality?: VideoQuality }[]; failed?: { userId: string; kind: MediaKind }[] }
+  | { op: "unpull"; items?: { userId: string; kind: MediaKind }[] }
+  | { op: "watch"; userId: string; kind: VideoKind; quality: VideoQuality }
   | ({ op: "media" } & MediaFlags);
 
 export type SfuServerMessage =
-  /** `failed`: kinds the SFU didn't take; the answer covers the rest. */
-  | { op: "published"; ref?: number; sdp: string; failed?: MediaKind[] }
-  /**
-   * The SFU wants to send new tracks: set this offer, then reply with `answer`.
-   * `failed`: tracks of the same request the SFU couldn't give (yet), to ask for again.
-   */
-  | {
-      op: "offer";
-      ref?: number;
-      sdp: string;
-      tracks: { userId: string; kind: MediaKind; mid: string }[];
-      failed?: { userId: string; kind: MediaKind; code: string }[];
-      /** The SFU renegotiating by itself (a layer change), not the reply to a request. */
-      renegotiate?: true;
-      /** For that receiving connection. */
-      recv?: number;
-    }
-  | { op: "tracks"; userId: string; kinds: MediaKind[] }
+  /** `s`: the SFU session they're on; a new one means what was received of the old is dead. */
+  | { op: "tracks"; userId: string; kinds: MediaKind[]; s: string }
   | { op: "untracks"; userId: string; kinds: MediaKind[] }
-  | { op: "gone"; userId: string }
   | ({ op: "media"; userId: string } & MediaFlags)
   /** The layers of your camera anyone watches: send those, turn the others off. */
   | { op: "layers"; kind: "camera"; rids: string[] }
-  /** `recv`: about that receiving connection; a broken one is made again by itself. */
-  | { op: "error"; ref?: number; code: string; recv?: number };
+  | { op: "error"; ref?: number; code: string }
+  /** The answer to `grant`: `pull` what it lets you receive, `refused` the rest and why. */
+  | { op: "grant"; ref: number; grant: string; pull: { userId: string; kind: MediaKind; s: string }[]; refused?: { userId: string; kind: MediaKind; code: string }[] }
+  /** Layers of someone's camera just turned back on: one received is asked for again once the SFU has it (SfuMeeting). */
+  | { op: "layers_back"; userId: string; rids: string[] };
 
 export type ClientMessage =
   /**
@@ -395,8 +387,6 @@ export type ServerMessage =
       boards?: Partial<Record<BoardDoc, string[]>>;
       /** The office's floor: 0 for Campus, or the version of its own layout (layout.ts) the floor has to be on. */
       floor?: number;
-      /** Meetings take a receiving connection apart from the sending one (`recv` on SFU messages). */
-      sfuRecv?: true;
     }
   /**
    * An admin published a new layout: the floor is now this version, and

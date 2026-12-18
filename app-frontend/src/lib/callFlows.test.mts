@@ -126,7 +126,7 @@ class FakePc {
   ontrack: ((event: { track: FakeTrack; transceiver: unknown }) => void) | null = null;
   onconnectionstatechange: (() => void) | null = null;
   onsignalingstatechange: (() => void) | null = null;
-  private transceivers: { mid?: string; direction: string; sender: { track: FakeTrack | null; replaceTrack(t: FakeTrack | null): Promise<void>; getParameters(): { encodings: object[] }; setParameters(): Promise<void> }; setCodecPreferences(): void }[] = [];
+  private transceivers: { mid?: string; direction: string; receiver: { track: FakeTrack | null }; sender: { track: FakeTrack | null; replaceTrack(t: FakeTrack | null): Promise<void>; getParameters(): { encodings: object[] }; setParameters(): Promise<void> }; setCodecPreferences(): void }[] = [];
   private negotiating = false;
   constructor() {
     pcs.add(this);
@@ -140,7 +140,7 @@ class FakePc {
       getParameters: () => ({ encodings: [{}] }),
       setParameters: async () => {},
     };
-    const transceiver = { mid: String(this.transceivers.length), direction: "sendrecv", sender, setCodecPreferences() {} };
+    const transceiver = { mid: String(this.transceivers.length), direction: "sendrecv", receiver: { track: null }, sender, setCodecPreferences() {} };
     this.transceivers.push(transceiver);
     if (!this.negotiating) {
       this.negotiating = true;
@@ -171,7 +171,7 @@ class FakePc {
   }
   async setRemoteDescription(description: { type: string }) {
     if (this.connectionState === "closed") throw new Error("closed");
-    if (description.type === "offer" && this.transceivers.length === 0) for (let i = 0; i < 3; i++) this.transceivers.push({ direction: "recvonly", sender: { track: null, replaceTrack: async () => {}, getParameters: () => ({ encodings: [{}] }), setParameters: async () => {} }, setCodecPreferences() {} });
+    if (description.type === "offer" && this.transceivers.length === 0) for (let i = 0; i < 3; i++) this.transceivers.push({ direction: "recvonly", receiver: { track: null }, sender: { track: null, replaceTrack: async () => {}, getParameters: () => ({ encodings: [{}] }), setParameters: async () => {} }, setCodecPreferences() {} });
     this.remoteDescription = description;
     this.signalingState = description.type === "offer" ? "have-remote-offer" : "stable";
     this.onsignalingstatechange?.();
@@ -578,6 +578,24 @@ test("voices and video are asked of the room, pulled through the route, answered
   assert.deepEqual((await sentOp(sent, "unpull")).items, [{ userId: "ava", kind: "camera" }]);
   const close = await routed("close", mark);
   assert.equal(close.body.session, "recv-1");
+});
+
+test("a pull given the mid of a slot that is still receiving shows its video, with no new track event", async (t) => {
+  const { sfu, recvPc } = routeClient();
+  t.after(() => sfu.close());
+  // A slot left from a closed video, still receiving: the browser fires no `track` event when the SFU gives its mid again.
+  const reused = new FakeTrack("video");
+  (recvPc as unknown as { ontrack: null }).ontrack = null;
+  (recvPc as unknown as { transceivers: object[] }).transceivers.push({ mid: "7", direction: "recvonly", receiver: { track: reused }, sender: { track: null } });
+  routeAnswer = (call) =>
+    call.op === "pull" ? { session: "recv-1", sdp: "v=0 offer", tracks: [{ userId: "ava", kind: "camera", mid: "7", pull: "p" }], failed: [] } : undefined;
+  sfu.addMembers([{ id: "ava", name: "Ava" }]);
+  sfu.handle({ op: "tracks", userId: "ava", kinds: ["camera"], s: "ava-1" });
+  sfu.want([{ userId: "ava", kind: "camera", quality: "low" }]);
+  await routed("answer");
+  await settle(20);
+  const ava = sfu.peerList.find((peer) => peer.id === "ava");
+  assert.equal(ava?.camera?.getTracks()[0], reused);
 });
 
 test("a pull whose answer never came makes a new receiving connection, and sending carries on", async (t) => {

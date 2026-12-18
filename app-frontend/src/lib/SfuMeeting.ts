@@ -924,6 +924,12 @@ export class SfuMeeting {
     // A connection made again meanwhile asks for everything again itself: none of this is for it.
     if (this.closed || epoch !== this.recvEpoch) return;
     if (stale.length) this.closeLater(stale.map((track) => track.mid));
+    // The SFU may give a pull the mid of one it closed: a slot still receiving fires no new `track` event.
+    const slots = new Map(this.recvPc.getTransceivers().map((one) => [one.mid, one.receiver.track]));
+    for (const track of kept) {
+      const slot = slots.get(track.mid);
+      if (slot) this.receive(slot, track.mid);
+    }
     // Reported to the room: the video now received (unless let go of meanwhile), and the video that wasn't.
     const got = kept.flatMap((track) => {
       const peer = this.peers.get(track.userId);

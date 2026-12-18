@@ -248,7 +248,7 @@ describe("boards", () => {
     await cara.next("welcome");
     cara.send({ t: "meeting_join", meeting: "main" });
     const { chat } = await cara.next("meeting_joined");
-    expect(chat.filter((message) => message.kind === "board")).toHaveLength(1);
+    expect((chat ?? []).filter((message) => message.kind === "board")).toHaveLength(1);
   });
 
   it("gives a call's board only to the two it's named for", async () => {

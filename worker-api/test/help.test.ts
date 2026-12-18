@@ -115,7 +115,7 @@ describe("help and feedback", () => {
     const boss = await admin();
     const { owner, mate, office } = await officeWithTwo("Help Edited");
     const { id } = (await say(owner, office, "Hello team")).body;
-    type Full = AdminView & { seenBefore: number; reads: Array<{ id: string; seen: number }>; messages: Array<{ id: number; team: boolean; body: string }> };
+    type Full = Omit<AdminView, "messages"> & { seenBefore: number; reads: Array<{ id: string; seen: number }>; messages: Array<{ id: number; team: boolean; body: string }> };
     // Looking doesn't read it, so where what's new starts holds until the team has read it.
     const first = (await call<Full>(boss, "GET", `/v1/admin/help/${id}`)).body;
     expect(first.seenBefore).toBe(0);

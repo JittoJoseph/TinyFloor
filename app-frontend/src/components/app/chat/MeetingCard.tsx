@@ -5,8 +5,9 @@ import { MAIN_MEETING } from "shared-protocol/messages";
 import type { ChatMeeting } from "shared-protocol/chat";
 import { Check, Video } from "web-shared/components/ui/icons";
 import { callManager } from "@/lib/CallManager";
-import { useMeetings } from "@/lib/meetings";
-import { clock, useElapsed, useMeetingName, useMyMeeting } from "@/components/meetings/hooks";
+import { useMeetingRoster } from "@/lib/meetings";
+import { useMeetingName, useMyMeeting } from "@/components/meetings/hooks";
+import { Clock } from "@/components/meetings/Clock";
 import { usePlace } from "../place";
 import { useRouter } from "@/lib/i18n/navigation";
 import { AvatarStack } from "@/components/character/Avatar";
@@ -27,17 +28,15 @@ export function MeetingCard({ meeting, latest }: { meeting: ChatMeeting; latest:
   const place = usePlace();
   const router = useRouter();
   const nameOf = useMeetingName();
-  const { meetings } = useMeetings();
+  const meetings = useMeetingRoster();
   const mine = useMyMeeting();
   const main = meetings.find((one) => one.id === MAIN_MEETING);
-  // The newest card, not marked over, with the floor saying people are in: it's going on.
   const live = latest && !meeting.ended && (main ? main.members.length > 0 : meeting.here.length > 0);
-  const elapsed = useElapsed(live ? (main?.startedAt ?? meeting.started) : null);
+  const since = live ? (main?.startedAt ?? meeting.started) : null;
   const inIt = live && mine?.id === MAIN_MEETING;
 
   const people = live && main ? main.members.map((one) => ({ id: one.id, name: one.name })) : meeting.people;
   const names = people.map((one) => one.name);
-  // Up to three by name ("Jordan, Ryan and John"); past that, the first two and how many others.
   const who =
     names.length <= 3
       ? names.length > 1
@@ -63,7 +62,7 @@ export function MeetingCard({ meeting, latest }: { meeting: ChatMeeting; latest:
                 <>
                   {t("meetingStartedAt", { time: started })}
                   <span aria-hidden> · </span>
-                  {clock(elapsed)}
+                  <Clock since={since} />
                 </>
               ) : (
                 <>
@@ -76,10 +75,22 @@ export function MeetingCard({ meeting, latest }: { meeting: ChatMeeting; latest:
           </div>
           {live &&
             (inIt ? (
-              <span className="flex h-8 shrink-0 items-center gap-1.5 px-1.5 text-[12.5px] font-medium text-muted-foreground">
-                <Check className="size-3.5" strokeWidth={2.4} />
-                {t("meetingYoureIn")}
-              </span>
+              // You're in it, on another screen: the way back to it.
+              place.paths.meetings ? (
+                <button
+                  type="button"
+                  onClick={() => router.push(place.paths.meetings!)}
+                  className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-[13px] bg-muted px-3.5 text-[12.5px] font-semibold text-foreground outline-none transition-[background-color,transform] [corner-shape:squircle] hover:bg-foreground/[0.09] focus-visible:ring-2 focus-visible:ring-ring/60 active:scale-[0.97]"
+                >
+                  <Video className="size-3.5" strokeWidth={2.25} />
+                  {t("meetingBack")}
+                </button>
+              ) : (
+                <span className="flex h-8 shrink-0 items-center gap-1.5 px-1.5 text-[12.5px] font-medium text-muted-foreground">
+                  <Check className="size-3.5" strokeWidth={2.4} />
+                  {t("meetingYoureIn")}
+                </span>
+              )
             ) : (
               <button
                 type="button"

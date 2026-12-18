@@ -175,7 +175,7 @@ function sixDigits(): string {
 /** The account as a session reads it, for the answer to signing in. */
 export async function account(env: Env, id: string, sessionId: string): Promise<User> {
   const row = await env.DB.prepare(
-    `SELECT email, display_name, character, google_sub IS NOT NULL AS has_google, link, introduced_at IS NOT NULL AS introduced,
+    `SELECT email, display_name, character, face, google_sub IS NOT NULL AS has_google, link, introduced_at IS NOT NULL AS introduced,
             time_zone, time_zone_auto
        FROM users WHERE id = ?`,
   )
@@ -184,6 +184,7 @@ export async function account(env: Env, id: string, sessionId: string): Promise<
       email: string;
       display_name: string;
       character: string;
+      face: string;
       has_google: number;
       link: string | null;
       introduced: number;
@@ -196,6 +197,7 @@ export async function account(env: Env, id: string, sessionId: string): Promise<
     email: row.email,
     displayName: row.display_name,
     character: row.character,
+    face: row.face,
     isGuest: false,
     hasGoogle: row.has_google === 1,
     emailVerified: true,

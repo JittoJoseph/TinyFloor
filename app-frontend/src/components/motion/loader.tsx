@@ -2,7 +2,7 @@
 // beui.dev/components/motion/loader
 
 import { motion, useReducedMotion } from "motion/react";
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useState, type CSSProperties } from "react";
 import { EASE_IN_OUT } from "@/lib/ease";
 import { cn } from "web-shared/lib/utils";
 
@@ -141,24 +141,21 @@ function Spinner({ size, speed, reduce }: PartProps) {
 
 function Dots({ size, speed, reduce }: PartProps) {
   const dot = size * 0.24;
+  // In CSS, not script: the browser keeps it moving while the page is busy loading, when a loader shows.
   return (
     <span className="flex items-center" style={{ gap: size * 0.14 }}>
       {[0, 1, 2].map((i) => (
-        <motion.span
+        <span
           key={i}
           className="rounded-full bg-current"
-          style={{ width: dot, height: dot }}
-          animate={
-            reduce
-              ? { opacity: [0.4, 1, 0.4] }
-              : { y: [0, -size * 0.3, 0], opacity: [0.5, 1, 0.5] }
+          style={
+            {
+              width: dot,
+              height: dot,
+              "--lift": `${-size * 0.3}px`,
+              animation: `${reduce ? "loader-dot-calm" : "loader-dot"} ${speed}s cubic-bezier(0.42, 0, 0.58, 1) ${i * speed * 0.16}s infinite`,
+            } as CSSProperties
           }
-          transition={{
-            duration: speed,
-            ease: EASE_IN_OUT,
-            repeat: Infinity,
-            delay: i * speed * 0.16,
-          }}
         />
       ))}
     </span>

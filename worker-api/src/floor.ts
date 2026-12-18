@@ -39,6 +39,7 @@ export function floorRoutes(router: Router): void {
         sub: user.id,
         name: user.displayName,
         character: user.character,
+        face: user.face ?? "",
         role: office.role,
         // Chat is open to everyone in the office, whatever the floor holds at once.
         cap: MOST_SEATS,
@@ -68,6 +69,7 @@ export function floorRoutes(router: Router): void {
         sub: user.id,
         name: user.displayName,
         character: user.character,
+        face: user.face ?? "",
         role: user.isGuest ? "guest" : "member",
         cap: LOBBY_COPY_CAPACITY,
         sid: user.sessionId,
@@ -118,6 +120,7 @@ async function ticketFor(
     sub: user.id,
     name: user.displayName,
     character: user.character,
+    face: user.face ?? "",
     role,
     cap,
     ...(hours === undefined ? {} : { hours }),

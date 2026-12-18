@@ -14,6 +14,8 @@ export interface PushPayload {
   tag: string;
   /** Where clicking it goes, on the app's own origin. */
   url: string;
+  /** Stays on screen until it's clicked or closed: someone waiting for a seat. */
+  sticky?: boolean;
 }
 
 /** A browser's subscription, as PushSubscription.toJSON() gives it. */

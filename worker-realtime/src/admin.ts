@@ -78,6 +78,19 @@ export class RealtimeAdmin extends WorkerEntrypoint<Env> implements RealtimeAdmi
     else await this.env.CHAT.getByName(LOBBY_CHAT).helpChanged(place.visitor, news);
   }
 
+  async officeLayout(officeId: string): ReturnType<RealtimeAdminApi["officeLayout"]> {
+    return this.env.ROOM.getByName(officeId).officeLayout();
+  }
+
+  /** A layout the API checked and worked out: the office's room keeps it and moves everyone onto it (room.ts publishLayout). */
+  async publishOfficeLayout(officeId: string, layout: unknown, floor: string, base: number): ReturnType<RealtimeAdminApi["publishOfficeLayout"]> {
+    return this.env.ROOM.getByName(officeId).publishLayout(layout, floor, base);
+  }
+
+  async officeFloor(officeId: string): ReturnType<RealtimeAdminApi["officeFloor"]> {
+    return this.env.ROOM.getByName(officeId).officeFloor();
+  }
+
   /** A push to every device of these people (push.ts): the team hearing someone wrote to them. */
   async notify(userIds: string[], payload: PushPayload): Promise<void> {
     await pushTo(this.env, userIds, payload);
@@ -86,6 +99,11 @@ export class RealtimeAdmin extends WorkerEntrypoint<Env> implements RealtimeAdmi
   /** Someone wrote to the team: it's on Discord too, with the lobby and new offices. */
   async helpMessage(event: Omit<HelpEvent, "kind">): Promise<void> {
     await new Reporter(this.env.DISCORD_WEBHOOK_URL).report({ kind: "help", ...event });
+  }
+
+  /** Who's waiting for a seat changed: the office's chat tells its open tabs, and pushes the news to its admins. */
+  async seatWaitChanged(officeId: string, joined?: { id: string; name: string }): Promise<void> {
+    await this.env.CHAT.getByName(officeId).seatWaitChanged(officeId, joined);
   }
 
   /** A membership ended: the floor and the office's chat both let go of them. */

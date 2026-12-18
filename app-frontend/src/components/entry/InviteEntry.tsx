@@ -108,15 +108,18 @@ export function InviteEntry({ token, initialPreview }: { token: string; initialP
         await updateProfile({ displayName: name, character, introduced: true });
         saveIdentity({ name, character });
       }
-      const { officeId } = await api.acceptInvite(token);
+      const { officeId, waiting } = await api.acceptInvite(token);
       withPostHog((posthog) =>
         posthog.capture("office_invite_accepted", {
           office_id: officeId,
           character: introduced ? "account" : pickedCharacter === null ? "offered" : "chosen",
+          waiting: !!waiting,
         }),
       );
       posthogLog.info("Office invitation acceptance completed");
-      openOfficeAhead(officeId);
+      // A full office: its page is the waiting room until a seat comes free.
+      if (waiting) track("seat_wait_started", { door: "invite" });
+      else openOfficeAhead(officeId);
       router.replace(officePath(officeId));
     } catch (err) {
       setError(explain(err));
@@ -187,7 +190,6 @@ export function InviteEntry({ token, initialPreview }: { token: string; initialP
       <form
         onSubmit={(event) => {
           event.preventDefault();
-          if (full) return;
           if (step === "you" && name) {
             track("door_name_entered", { door: "invite", name: typedName === null && suggested ? "suggested" : "typed" });
             void join();
@@ -195,11 +197,11 @@ export function InviteEntry({ token, initialPreview }: { token: string; initialP
         }}
       >
         <div key={step} className="entry-step">
-          {/* A full office says so first, before anything asks for an account or a name. */}
+          {/* A full office says so first, before anything asks for an account or a name: joining now means waiting for a seat. */}
           {full && (
-            <div className="mb-5 [&>div]:mt-0">
-              <StepError>{t("fullBody")}</StepError>
-            </div>
+            <p className="squircle mb-5 rounded-[18px] bg-foreground/[0.04] px-4 py-3 text-[13px] leading-relaxed text-muted-foreground">
+              {t("fullWait", { office: invite.officeName })}
+            </p>
           )}
           {step === "account" && (
             <div className="flex flex-col items-center">
@@ -250,8 +252,8 @@ export function InviteEntry({ token, initialPreview }: { token: string; initialP
           {error && <StepError>{error}</StepError>}
 
           {step !== "account" && (
-            <ActionButton type="submit" className="mt-5" disabled={full || (step === "you" && !name)} busy={busy} busyLabel={t("joining")} shine>
-              {t("join", { office: invite.officeName })}
+            <ActionButton type="submit" className="mt-5" disabled={step === "you" && !name} busy={busy} busyLabel={t("joining")} shine>
+              {full ? t("waitForSeat") : t("join", { office: invite.officeName })}
             </ActionButton>
           )}
         </div>

@@ -9,7 +9,7 @@ import { SOCIALS } from "web-shared/lib/site";
 import { HomeNav } from "./HomeNav";
 import { HeroFilm } from "./HeroFilm";
 import { PlanAction } from "./PlanAction";
-import { PLANS } from "@/lib/plans";
+import { MORE_SEATS, PLANS } from "@/lib/plans";
 import { foundingOpen } from "web-shared/lib/founding";
 import { GoogleOneTap } from "@/components/auth/GoogleOneTap";
 import { GitHubMark, SiteFooter } from "./SiteFooter";
@@ -281,7 +281,7 @@ export function PlanCards({ className, level = "h3" }: { className?: string; lev
             tagline={t("pro.tagline")}
             amount={pro.price}
             per={t("month")}
-            size={`${t("list.people", { people: pro.people })} · ${t("daily", { price: `$${Math.ceil(pro.price / 30)}` })}`}
+            size={`${t("list.people", { people: pro.people })} · ${t("list.more", { price: `$${MORE_SEATS.price}` })}`}
           />
           <PlanAction
             choose={t("choose", { plan: t("pro.name") })}

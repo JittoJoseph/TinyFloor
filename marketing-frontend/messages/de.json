@@ -175,7 +175,7 @@
           },
           {
             "q": "Eignet sich TinyFloor für virtuelle Events?",
-            "a": "TinyFloor ist für kleine Teams gemacht, die jeden Tag zusammenarbeiten, bis zu 15 Personen pro Büro, weniger für große Events."
+            "a": "TinyFloor ist für Teams gemacht, die täglich zusammenarbeiten, bis zu 30 Personen in einem Büro, eher als für große Veranstaltungen."
           },
           {
             "q": "Was hat SpatialChat, was TinyFloor nicht hat?",
@@ -257,7 +257,7 @@
           },
           {
             "q": "Wie viele Personen können beitreten?",
-            "a": "Bis zu 3 Personen mit Free und ein kleines Team von bis zu 15 mit Pro. Du kannst so viele Büros anlegen, wie du brauchst."
+            "a": "Bis zu 3 Personen kostenlos. Pro kostet 29 $ im Monat für bis zu 15, und 10 $ mehr für jeweils 5 weitere, bis zu 30 in einem Büro. Du kannst so viele Büros erstellen, wie du brauchst."
           },
           {
             "q": "Ist TinyFloor kostenlos?",
@@ -284,7 +284,7 @@
           },
           {
             "q": "Wie viele Personen können ein Büro nutzen?",
-            "a": "Bis zu 3 Personen mit Free und ein kleines Team von bis zu 15 mit Pro. Ein größeres Unternehmen kann für jedes Team ein Büro anlegen."
+            "a": "Bis zu 3 Personen kostenlos. Pro kostet 29 $ im Monat für bis zu 15, und 10 $ mehr für jeweils 5 weitere, bis zu 30 in einem Büro. Ein größeres Unternehmen kann für jedes Team ein eigenes Büro erstellen."
           },
           {
             "q": "Ersetzt es Videoanrufe?",
@@ -453,7 +453,7 @@
           },
           {
             "q": "Wie viele Personen passen in ein TinyFloor-Büro?",
-            "a": "Bis zu 3 Personen im kostenlosen Tarif und ein kleines Team von bis zu 15 mit Pro. Du kannst so viele Büros anlegen, wie du brauchst."
+            "a": "Bis zu 3 Personen kostenlos. Pro kostet 29 $ im Monat für bis zu 15, und 10 $ mehr für jeweils 5 weitere, bis zu 30 in einem Büro. Du kannst so viele Büros erstellen, wie du brauchst."
           }
         ]
       },
@@ -714,7 +714,7 @@
           },
           {
             "q": "Wie groß kann ein Engineering-Team sein?",
-            "a": "Pro ist für ein kleines Team gemacht, bis zu 15 Personen in einem Büro. Größere Organisationen geben jedem Team ein eigenes Büro."
+            "a": "Pro deckt bis zu 15 Personen in einem Büro für 29 $ im Monat ab, und 10 $ mehr für jeweils 5 weitere, bis zu 30. Größere Organisationen geben jedem Team ein eigenes Büro."
           },
           {
             "q": "Können wir Slack behalten?",
@@ -768,7 +768,7 @@
           },
           {
             "q": "Was passiert, wenn wir aus einem Büro herauswachsen?",
-            "a": "Ein Büro ist für ein kleines Team gemacht, bis zu 15 Personen. Wenn ihr wachst, gebt jedem Team ein eigenes Büro."
+            "a": "Pro deckt bis zu 15 Personen für 29 $ im Monat ab. Wenn ihr wachst, fügt 5 Plätze für jeweils 10 $ im Monat hinzu, bis zu 30, oder gebt jedem Team ein eigenes Büro."
           },
           {
             "q": "Brauchen wir eine IT-Einrichtung?",
@@ -791,7 +791,7 @@
           },
           {
             "q": "Wie viele Personen können wir haben?",
-            "a": "Dein ganzes Team, bis zu 15 Personen mit Pro, zu einem Monatspreis für das ganze Büro."
+            "a": "Dein ganzes Team für einen monatlichen Preis für das Büro: 29 $ für bis zu 15 Personen, und 10 $ mehr für jeweils 5 weitere."
           },
           {
             "q": "Können Freelancer beitreten?",
@@ -1012,7 +1012,7 @@
           },
           {
             "q": "Was kostet es?",
-            "a": "Kostenlos für bis zu 3 Personen. Pro kostet $29 im Monat für das ganze Team, bis zu 15 Personen, egal an welchen Tagen sie im Büro sind."
+            "a": "Kostenlos für bis zu 3 Personen. Pro kostet 29 $ im Monat für das ganze Team von bis zu 15, und 10 $ mehr für jeweils 5 weitere, egal an welchen Tagen sie im Büro sind."
           }
         ]
       },
@@ -1234,7 +1234,8 @@
         "often": "Meetings, so oft dein Team will",
         "history": "Euer ganzer Chatverlauf",
         "help": "Bevorzugte Hilfe von denen, die es bauen",
-        "included": "Was du bekommst"
+        "included": "Was du bekommst",
+        "more": "{price} für jeweils 5 weitere"
       },
       "grow": "Wechsle zu Pro, wenn dein Team wächst, direkt in deinem Büro."
     },
@@ -1276,14 +1277,15 @@
     },
     "price": {
       "title": "Ein Preis für das ganze Büro.",
-      "body": "Ein Monatspreis für das ganze Team, egal wie viele ihr seid. Jedes neue Büro startet mit 14 Tagen Pro, und bis zu 3 Personen können bei Free bleiben.",
+      "body": "Ein monatlicher Preis für das ganze Team, nicht pro Person. Jedes neue Büro startet mit 14 Tagen Pro, und bis zu 3 Personen können kostenlos bleiben.",
       "team": "Dein Team",
       "people": "{count} Personen",
       "ours": "TinyFloor Pro",
       "theirs": "Tools mit Preisen pro Person, für {low} bis {high} pro Person",
       "month": "pro Monat",
       "freeNote": "Kostenlos für bis zu 3 Personen",
-      "more": "Pläne und Preise ansehen"
+      "more": "Pläne und Preise ansehen",
+      "stepNote": "Bis zu 15 Personen, danach 10 $ für jeweils 5 weitere"
     },
     "statement": {
       "room": "Meetingraum"
@@ -1401,8 +1403,8 @@
         "body": "Die Preise sind in US-Dollar. Creem, unser Wiederverkäufer, schlägt beim Bezahlen die Umsatz- oder Mehrwertsteuer auf."
       },
       "size": {
-        "title": "Ein Büro pro Team",
-        "body": "Ein Büro ist für ein Team, das jeden Tag zusammenarbeitet, bis zu 15 Personen. Ein größeres Unternehmen gibt jedem Team ein eigenes Büro."
+        "title": "Größere Teams",
+        "body": "Pro deckt bis zu 15 Personen ab. Alle 5 weiteren kosten 10 $ im Monat, bis zu 30 in einem Büro, und ein Admin fügt sie über den Plan des Büros hinzu."
       }
     }
   },
@@ -1410,11 +1412,15 @@
     "items": [
       {
         "q": "Was kostet TinyFloor?",
-        "a": "Für ein Büro mit bis zu 3 Personen ist es kostenlos, mit allem drin. Pro kostet 29 $ im Monat für das ganze Team, monatlich abgerechnet."
+        "a": "Es ist kostenlos für ein Büro mit bis zu 3 Personen, inklusive aller Funktionen. Pro kostet 29 $ im Monat für das ganze Team von bis zu 15 Personen, monatlich abgerechnet."
       },
       {
         "q": "Rechnet ihr pro Person ab?",
         "a": "Nein. Ein Preis deckt das ganze Büro ab, und Gespräche zwischen zwei Personen werden nie gezählt."
+      },
+      {
+        "q": "Was ist, wenn unser Team größer als 15 Personen ist?",
+        "a": "Füge Plätze in 5er-Blöcken für jeweils 10 $ im Monat hinzu, bis zu 30 Personen pro Büro. Ein Admin fügt sie über den Plan des Büros hinzu und zahlt nur für den Rest des Monats. Eine kleinere Größe kostet ab der nächsten Verlängerung weniger."
       },
       {
         "q": "Was passiert, wenn die Testphase endet?",

@@ -1,5 +1,4 @@
 import * as Phaser from "phaser";
-import { MAP_HEIGHT_TILES, MAP_WIDTH_TILES } from "shared-protocol/map";
 import { TILE_SIZE } from "web-shared/lib/types";
 import type { NavGrid, Rect } from "./Navigation";
 
@@ -44,8 +43,8 @@ export class WalkOverlay {
   private draw() {
     const g = this.tiles.clear();
     const nav = this.nav();
-    for (let ty = 0; ty < MAP_HEIGHT_TILES; ty++) {
-      for (let tx = 0; tx < MAP_WIDTH_TILES; tx++) {
+    for (let ty = 0; ty < nav.height; ty++) {
+      for (let tx = 0; tx < nav.width; tx++) {
         g.fillStyle(nav.isWalkable(tx, ty) ? 0x2ecc71 : 0xe74c3c, 0.22);
         g.fillRect(tx * TILE_SIZE + 1, ty * TILE_SIZE + 1, TILE_SIZE - 2, TILE_SIZE - 2);
       }

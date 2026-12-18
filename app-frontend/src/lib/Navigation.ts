@@ -1,4 +1,4 @@
-import { MAP_WIDTH_TILES, MAP_HEIGHT_TILES, isValidTile } from "shared-protocol/map";
+import { FLOOR, isValidTile } from "shared-protocol/map";
 import { pixelToTile, tileToPixel, TILE_SIZE, MOVEMENT_SPEED, RUN_SPEED, RUN_STRIDE } from "web-shared/lib/types";
 
 export interface Vec {
@@ -77,28 +77,32 @@ function heuristic(ax: number, ay: number, bx: number, by: number): number {
 }
 
 export class NavGrid {
-  private walkable: Uint8Array;
+  private walkable = new Uint8Array(0);
+  /** The floor's size in tiles, as it was when last worked out: an office's grounds are its own. */
+  width = 0;
+  height = 0;
 
   constructor(solids: Rect[]) {
-    this.walkable = new Uint8Array(MAP_WIDTH_TILES * MAP_HEIGHT_TILES);
     this.rebuild(solids);
   }
 
-  /** Works out again where you can walk, for what's solid now. */
+  /** Works out again where you can walk, for what's solid now, on the floor as it is now. */
   rebuild(solids: Rect[]) {
+    [this.width, this.height] = FLOOR.shell.size;
+    if (this.walkable.length !== this.width * this.height) this.walkable = new Uint8Array(this.width * this.height);
     this.walkable.fill(0);
-    for (let ty = 0; ty < MAP_HEIGHT_TILES; ty++) {
-      for (let tx = 0; tx < MAP_WIDTH_TILES; tx++) if (isValidTile(tx, ty)) this.walkable[ty * MAP_WIDTH_TILES + tx] = 1;
+    for (let ty = 0; ty < this.height; ty++) {
+      for (let tx = 0; tx < this.width; tx++) if (isValidTile(tx, ty)) this.walkable[ty * this.width + tx] = 1;
     }
     // Walkable where you could stand: nothing solid over the tile's middle (as MapManager.checkCollisionAt has it).
     // Each solid strikes out the tiles whose middles it covers, so this is quick however many pieces there are.
     const half = TILE_SIZE / 2;
     for (const r of solids) {
       const x0 = Math.max(0, Math.floor((r.x - half) / TILE_SIZE) + 1);
-      const x1 = Math.min(MAP_WIDTH_TILES - 1, Math.ceil((r.x + r.width - half) / TILE_SIZE) - 1);
+      const x1 = Math.min(this.width - 1, Math.ceil((r.x + r.width - half) / TILE_SIZE) - 1);
       const y0 = Math.max(0, Math.floor((r.y - half) / TILE_SIZE) + 1);
-      const y1 = Math.min(MAP_HEIGHT_TILES - 1, Math.ceil((r.y + r.height - half) / TILE_SIZE) - 1);
-      for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) this.walkable[ty * MAP_WIDTH_TILES + tx] = 0;
+      const y1 = Math.min(this.height - 1, Math.ceil((r.y + r.height - half) / TILE_SIZE) - 1);
+      for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) this.walkable[ty * this.width + tx] = 0;
     }
   }
 
@@ -106,9 +110,9 @@ export class NavGrid {
     return (
       tx >= 0 &&
       ty >= 0 &&
-      tx < MAP_WIDTH_TILES &&
-      ty < MAP_HEIGHT_TILES &&
-      this.walkable[ty * MAP_WIDTH_TILES + tx] === 1
+      tx < this.width &&
+      ty < this.height &&
+      this.walkable[ty * this.width + tx] === 1
     );
   }
 
@@ -186,11 +190,11 @@ export class NavGrid {
   }
 
   private findTiles(sx: number, sy: number, gx: number, gy: number): Vec[] {
-    const start = sy * MAP_WIDTH_TILES + sx;
-    const goal = gy * MAP_WIDTH_TILES + gx;
+    const start = sy * this.width + sx;
+    const goal = gy * this.width + gx;
     if (start === goal || !this.isWalkable(gx, gy)) return [];
 
-    const size = MAP_WIDTH_TILES * MAP_HEIGHT_TILES;
+    const size = this.width * this.height;
     const g = new Int32Array(size).fill(-1);
     const f = new Int32Array(size);
     const from = new Int32Array(size).fill(-1);
@@ -208,8 +212,8 @@ export class NavGrid {
       if (closed[cur]) continue;
       closed[cur] = 1;
 
-      const cx = cur % MAP_WIDTH_TILES;
-      const cy = (cur - cx) / MAP_WIDTH_TILES;
+      const cx = cur % this.width;
+      const cy = (cur - cx) / this.width;
 
       for (const [dx, dy] of DIRS) {
         const nx = cx + dx;
@@ -222,7 +226,7 @@ export class NavGrid {
         )
           continue;
 
-        const n = ny * MAP_WIDTH_TILES + nx;
+        const n = ny * this.width + nx;
         if (closed[n]) continue;
 
         const move = n - cur;
@@ -244,8 +248,8 @@ export class NavGrid {
     for (let n = goal; n !== start; n = from[n]) nodes.push(n);
     nodes.reverse();
     return nodes.map((node) => {
-      const x = node % MAP_WIDTH_TILES;
-      return { x, y: (node - x) / MAP_WIDTH_TILES };
+      const x = node % this.width;
+      return { x, y: (node - x) / this.width };
     });
   }
 }

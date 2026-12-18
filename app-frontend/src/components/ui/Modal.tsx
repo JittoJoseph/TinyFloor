@@ -119,17 +119,18 @@ export function Modal({
 
   if (!mounted) return null;
 
-  const hidden = reduce ? { opacity: 0 } : phone ? { y: "100%" } : { opacity: 0, y: 8, scale: 0.98 };
+  const hidden = reduce ? { opacity: 0 } : phone ? { y: "100%" } : { opacity: 0, transform: "translateY(8px) scale(0.98)" };
   const shown = reduce
     ? { opacity: 1, transition: { duration: 0.15 } }
     : phone
       ? { y: 0, transition: SHEET }
-      : { opacity: 1, y: 0, scale: 1, transition: PANEL_IN };
+      : // One whole transform with the opacity, so the browser runs it, not script (a sheet keeps y, which a drag moves).
+        { opacity: 1, transform: "translateY(0px) scale(1)", transition: PANEL_IN };
   const leaving = reduce
     ? { opacity: 0, transition: { duration: 0.12 } }
     : phone
       ? { y: "100%", transition: { ...SHEET, duration: 0.22 } }
-      : { opacity: 0, y: 4, scale: 0.99, transition: PANEL_OUT };
+      : { opacity: 0, transform: "translateY(4px) scale(0.99)", transition: PANEL_OUT };
 
   return createPortal(
     <AnimatePresence>

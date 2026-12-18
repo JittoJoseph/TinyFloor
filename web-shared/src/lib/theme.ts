@@ -21,11 +21,24 @@ function prefersDark() {
   return typeof matchMedia !== "undefined" && matchMedia("(prefers-color-scheme: dark)").matches;
 }
 
+/** Screens open that have one look whatever the theme (the office editor): light while any is. */
+let lightHeld = 0;
+
 /** Puts the app's classes on <html> for the current choice. */
-export function applyTheme(choice: ThemeChoice = read()) {
+export function applyTheme(choice: ThemeChoice = current ?? read()) {
   const root = document.documentElement.classList;
   root.add("app");
-  root.toggle("dark", choice === "dark" || (choice === "system" && prefersDark()));
+  root.toggle("dark", !lightHeld && (choice === "dark" || (choice === "system" && prefersDark())));
+}
+
+/** Light while a screen that's only light is open; what it gives back puts the theme back. */
+export function holdLight(): () => void {
+  lightHeld++;
+  applyTheme();
+  return () => {
+    lightHeld--;
+    applyTheme();
+  };
 }
 
 /** Leaving the app for the landing pages: they have one theme, for now. */

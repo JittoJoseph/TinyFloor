@@ -15,7 +15,8 @@ import BoardHost from "@/board/BoardHost";
 import { FloorChat } from "@/components/app/chat/FloorChat";
 import { MeetingAudio } from "@/components/meetings/MeetingAudio";
 import { MeetingMini } from "@/components/meetings/MeetingMini";
-import { PopOutKey } from "@/components/radar/PopOutKey";
+import { FloorKeys, PopOutKey } from "@/components/radar/PopOutKey";
+import { ChatKey } from "@/components/app/chat/ChatKey";
 import { PipHost } from "@/components/calls/PipHost";
 import { MeetingRoomPrompt } from "@/components/meetings/MeetingRoomPrompt";
 import { EntryHeader, EntryIconMark, EntryShell } from "@/components/entry/EntryShell";
@@ -34,6 +35,7 @@ import { track } from "web-shared/lib/analytics";
 import { end } from "@/lib/usage";
 import { EASE_OUT } from "@/lib/ease";
 import { ROOM_CONNECTION_EVENT, ROOM_ENDED_EVENT, type RoomEnd } from "@/lib/RoomSocket";
+import { enterFloor } from "@/lib/officeFloor";
 
 function Connecting() {
   const t = useTranslations("room");
@@ -61,6 +63,8 @@ export interface RoomViewProps {
   leaveHref: string;
   /** The demo office: the dock offers an office of your own where an office has its count. */
   demo?: boolean;
+  /** The office whose floor this is, and which of its own layouts it's on (0: Campus); none in the lobby. */
+  floor?: { office: string; version: number };
 }
 
 /**
@@ -68,7 +72,7 @@ export interface RoomViewProps {
  * desk, who's here, Invite while it's worth asking, the call when there is
  * one). Everything else lives in the rail.
  */
-export function RoomView({ user, ticketFor, onInvite, inviteChip = false, leaveHref, demo = false }: RoomViewProps) {
+export function RoomView({ user, ticketFor, onInvite, inviteChip = false, leaveHref, demo = false, floor }: RoomViewProps) {
   const t = useTranslations("room");
   const [copied, setCopied] = useState(false);
   const [reconnecting, setReconnecting] = useState(false);
@@ -79,6 +83,21 @@ export function RoomView({ user, ticketFor, onInvite, inviteChip = false, leaveH
   // Which attempt arrived: a retry (Try again) starts covered again.
   const [arrivedOn, setArrivedOn] = useState(-1);
   const arrived = arrivedOn === attempt;
+  // The floor the office is on, before it's drawn: Campus, or the office's own. Read once for each start;
+  // a layout published while you're here comes from the room, and the floor changes in place (MessageHandler).
+  const [floorFor, setFloorFor] = useState(-1);
+  const office = floor?.office ?? null;
+  const version = floor?.version ?? 0;
+  useEffect(() => {
+    let current = true;
+    const ready = () => current && setFloorFor(attempt);
+    // Can't fetch it: Campus is drawn, and the room's welcome says which floor it is (MessageHandler).
+    enterFloor(office, version).then(ready, () => enterFloor(null, 0).then(ready));
+    return () => {
+      current = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once for each start, not again when the office's overview is read again
+  }, [attempt, office]);
 
   // An office's invite dialog, or the lobby's link shared: the button only says
   // something when the link landed on the clipboard, where nothing else would.
@@ -152,7 +171,7 @@ export function RoomView({ user, ticketFor, onInvite, inviteChip = false, leaveH
 
   return (
     <div className="absolute inset-0 overflow-hidden bg-[color-mix(in_oklab,var(--ui-background)_70%,var(--ui-muted))]">
-      <PhaserGame key={attempt} name={user.displayName} character={user.character} userId={user.id} ticketFor={ticketFor} />
+      {floorFor === attempt && <PhaserGame key={attempt} name={user.displayName} character={user.character} userId={user.id} ticketFor={ticketFor} />}
       <AnimatePresence>
         {!arrived && (
           <motion.div key="connecting" className="absolute inset-0 z-10" exit={{ opacity: 0, transition: { duration: 0.26, ease: EASE_OUT } }}>
@@ -170,7 +189,7 @@ export function RoomView({ user, ticketFor, onInvite, inviteChip = false, leaveH
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             role="status"
-            className="pointer-events-none absolute left-1/2 top-3 z-20 flex h-8 -translate-x-1/2 items-center gap-2 rounded-full border border-border bg-card/90 px-3 text-[12.5px] font-medium text-foreground shadow-float backdrop-blur-md"
+            className="pointer-events-none absolute left-1/2 top-3 z-20 flex h-8 -translate-x-1/2 items-center gap-2 rounded-full border border-border bg-card px-3 text-[12.5px] font-medium text-foreground shadow-float"
           >
             <span aria-hidden className="size-2 animate-pulse rounded-full bg-warn" />
             {t("reconnecting")}
@@ -186,8 +205,11 @@ export function RoomView({ user, ticketFor, onInvite, inviteChip = false, leaveH
       <div className="pointer-events-none absolute end-3 top-14 z-40 flex justify-end sm:top-3">
         <FloorHint />
       </div>
-      {/* The office in a window on top, from the floor's corner, level with the dock. */}
-      <PopOutKey />
+      {/* The chat window and the office in a window on top, from the floor's corner, level with the dock. */}
+      <FloorKeys>
+        <ChatKey />
+        <PopOutKey />
+      </FloorKeys>
       <Joystick />
       <ProximityOverlay />
       <DeskCard />

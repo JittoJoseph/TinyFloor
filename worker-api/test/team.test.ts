@@ -161,6 +161,13 @@ describe("finding your team by your work email", () => {
     const jez = await makeUser("Jez", { email: `jez@${domain}` });
     expect((await team(jez)).offices[0]).toMatchObject({ id: officeId, full: true });
     await call(jez, "POST", `/v1/offices/${officeId}/join`);
-    expect((await call(arv, "POST", `/v1/offices/${officeId}/requests/${jez.id}`, { approve: true })).status).toBe(409);
+    // Let in while it's full: Jez is first for the next seat, not in yet.
+    const answered = await call<{ requests: unknown[]; waiting: Array<{ id: string }> }>(arv, "POST", `/v1/offices/${officeId}/requests/${jez.id}`, {
+      approve: true,
+    });
+    expect(answered.status).toBe(200);
+    expect(answered.body.requests).toEqual([]);
+    expect(answered.body.waiting).toMatchObject([{ id: jez.id }]);
+    expect((await call(jez, "GET", `/v1/offices/${officeId}/wait`)).body).toMatchObject({ waiting: { officeId, ahead: 0 } });
   });
 });

@@ -390,6 +390,10 @@ function OfficeActions({ office, onChanged, onClosed }: { office: AdminOffice; o
   const [asking, setAsking] = useState<"rename" | "plan" | "trial" | "close" | null>(null);
   const [name, setName] = useState(office.name);
   const [plan, setPlan] = useState<PlanId>(office.plan as PlanId);
+  // Pro's size, given with it.
+  const [seats, setSeats] = useState(office.seats);
+  const sizes = usePlans()?.sizes ?? [];
+  const samePlan = plan === office.plan && (plan === "free" || seats === office.seats);
   const [typed, setTyped] = useState("");
   const [days, setDays] = useState("14");
   // When the dialog opened: what a new trial counts from.
@@ -406,6 +410,7 @@ function OfficeActions({ office, onChanged, onClosed }: { office: AdminOffice; o
   const ask = (what: "rename" | "plan" | "trial" | "close") => {
     setName(office.name);
     setPlan(office.plan as PlanId);
+    setSeats(office.plan === "free" ? (sizes[0]?.seats ?? 15) : office.seats);
     setTyped("");
     setDays("14");
     setOpenedAt(Date.now());
@@ -476,12 +481,16 @@ function OfficeActions({ office, onChanged, onClosed }: { office: AdminOffice; o
         open={asking === "plan"}
         onClose={close}
         title="Change plan without payment"
-        description="The office gets the plan's seats and meeting hours at once, and nobody is charged. Use it for friends, partners and support cases."
+        description="The office gets the plan's seats and meeting hours at once, and nobody is charged. Use it for friends, partners, support cases, and room for a team before it pays."
         closeLabel="Close"
         footer={
           <>
             <DialogButton onClick={close}>Cancel</DialogButton>
-            <DialogButton solid disabled={busy || !confirmed || plan === office.plan} onClick={() => act(() => api.adminUpdateOffice(office.id, { plan }), onChanged)}>
+            <DialogButton
+              solid
+              disabled={busy || !confirmed || samePlan}
+              onClick={() => act(() => api.adminUpdateOffice(office.id, plan === "pro" ? { plan, seats } : { plan }), onChanged)}
+            >
               Change plan
             </DialogButton>
           </>
@@ -505,6 +514,31 @@ function OfficeActions({ office, onChanged, onClosed }: { office: AdminOffice; o
             </button>
           ))}
         </div>
+        {plan === "pro" && sizes.length > 1 && (
+          <div role="radiogroup" aria-label="Size" className="mt-2 flex h-10 items-center rounded-full bg-muted p-1">
+            {sizes.map((size) => (
+              <button
+                key={size.seats}
+                type="button"
+                role="radio"
+                aria-checked={seats === size.seats}
+                onClick={() => setSeats(size.seats)}
+                className={cn(
+                  "h-8 flex-1 cursor-pointer rounded-full text-[13px] font-medium tabular-nums transition-colors",
+                  seats === size.seats ? "bg-card text-foreground shadow-[0_0_0_1px_var(--ui-border)]" : "text-muted-foreground hover:text-foreground",
+                )}
+              >
+                {size.seats}
+                {office.plan === "pro" && office.seats === size.seats && <span className="text-muted-foreground"> · now</span>}
+              </button>
+            ))}
+          </div>
+        )}
+        {plan === "pro" && seats < office.members && (
+          <p className="mt-2 text-[12.5px] text-muted-foreground">
+            {office.members} people are members: only {seats} can be on the floor at once, and nobody new can join.
+          </p>
+        )}
         {typeToConfirm}
         {problem}
       </Dialog>

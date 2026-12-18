@@ -17,9 +17,8 @@ const CONNECTING_AFTER_MS = 1500;
  */
 export function MeetingLinkNote({ className }: { className?: string }) {
   const t = useTranslations("room");
-  const { meetingLink } = useCall();
+  const { meetingLink } = useCall("meetingLink");
   const [slow, setSlow] = useState(false);
-  // A new state starts the wait over.
   const [seen, setSeen] = useState(meetingLink);
   if (seen !== meetingLink) {
     setSeen(meetingLink);

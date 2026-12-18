@@ -2,6 +2,8 @@ import { DurableObject } from "cloudflare:workers";
 import {
   CALL_KINDS,
   VIDEO_QUALITIES,
+  LAYER_RID,
+  SUBSCRIBE_BATCH,
   MEDIA_KINDS,
   CloseCode,
   HEARTBEAT_PING,
@@ -11,13 +13,19 @@ import {
   cleanBusy,
   cleanNote,
   isCharacter,
+  isFace,
+  isMeetingReaction,
+  MEETING_CHAT_KEPT,
+  MEETING_CHAT_MAX,
+  type MeetingChatMessage,
   liveBusy,
   liveNote,
   type CalendarBusy,
   type StatusNote,
   isInsideMap,
   deskSeats,
-  FLOOR,
+  CAMPUS,
+  type Floor,
   LOBBY_PIECE_MS,
   lobbyDeskOpen,
   canChange,
@@ -64,7 +72,8 @@ import { lobbyCopyNumber } from "./lobby";
 import { Desks } from "./desks";
 import { Pieces } from "./pieces";
 import { MeetingClock } from "./meeting-clock";
-import { SfuApi, SfuError, type SfuTrack } from "./sfu";
+import { qualityOf, SfuApi } from "./sfu";
+import { GRANT_LIFETIME_MS, signSfu, verifySfu } from "./sfu-token";
 import { markActive, markPersonActive, Usage } from "./usage";
 
 const DEFAULT_SPAWN = { x: 5, y: 5 };
@@ -77,7 +86,6 @@ const SWEEP_EVERY_MS = 10_000;
  * the spotlight's four and a screen, and one to swap in either way.
  */
 const MAX_VIDEO_SUBSCRIPTIONS = 9;
-/** How many people one invitation can ask in. */
 const MAX_INVITES = 20;
 
 /**
@@ -96,7 +104,9 @@ const LIMITS = {
   // Walking crosses about 4 tiles a second, 6 on a diagonal; this leaves headroom.
   movesPerSecond: 12,
   actionsPerSecond: 4,
-  sfuOpsPerSecond: 10,
+  // A whole stage relaid at once: a layer note for each of the videos it shows (MAX_VIDEO_SUBSCRIPTIONS), a grant
+  // and a media note, with room to spare. Letting go isn't counted.
+  sfuOpsPerSecond: 16,
   // Talking starts and stops a few times a second at most; the client holds it longer.
   speakingPerSecond: 4,
   messagesPerSecond: 60,
@@ -107,6 +117,8 @@ interface Attachment {
   userId: string;
   name: string;
   character: string;
+  /** Their photo or colour, off the floor (shared-protocol profile.ts). */
+  face?: string;
   guest: boolean;
   role: RoomRole;
   x: number;
@@ -122,22 +134,22 @@ interface Attachment {
   meeting: string | null;
   /** When this person joined their meeting, for usage totals and the meeting's clock. */
   meetingSince: number | null;
-  /** Whether they are talking in their meeting right now. */
   speaking: boolean;
   /** Since when they've been in a call on the floor, and seeing video in it, as they report (docs/costs.md). */
   callSince?: number | null;
   videoSince?: number | null;
   /**
-   * This person's SFU session while in a meeting: the tracks they publish, and
-   * the ones they are sent (by our side's mid), so the room can cap their video.
+   * What they publish, on their own SFU session (their client makes its own
+   * SFU requests: sfu-route.ts), as their client told the room (`tracks`).
+   * `layers`: the camera layers they were last told someone watches (syncLayers).
    */
-  media: {
-    sessionId: string;
-    /** `ranked`: the video's layers are named a, b, c from sharpest down (simulcast). */
-    tracks: { mid: string; kind: MediaKind; ranked?: true }[];
-    subs?: { mid: string; userId: string; kind: MediaKind }[];
-  } | null;
-  /** What this person says is on in their meeting: mic, camera, screen. */
+  media: { sid: string; kinds: MediaKind[]; layers?: string } | null;
+  /**
+   * The video they receive, as their client reports it, on that receiving
+   * session: reserved when granted (mid "" until reported), for the cap and
+   * the camera layers. Voices aren't kept: never capped, and cheap.
+   */
+  pulls?: { sid: string; subs: RoutePull[] } | null;
   flags: MediaFlags | null;
   joinedAt: number;
   lastSeenAt: number;
@@ -154,10 +166,10 @@ interface Attachment {
 /**
  * One workspace room, or one copy of the public lobby.
  *
- * Built for hibernation: no timers, every message is handled and broadcast on
- * the spot, and everything needed after waking up lives in the WebSocket
- * attachments or the room's SQLite. The heartbeat is answered by the runtime
- * without waking the room.
+ * Built for hibernation: everything needed after waking up lives in the
+ * WebSocket attachments or the room's SQLite, and the few timers (a speaker's
+ * layers, closing what someone who left still receives) only matter while people are active. The
+ * heartbeat is answered by the runtime without waking the room.
  */
 export class Room extends DurableObject<Env> {
   /**
@@ -166,12 +178,18 @@ export class Room extends DurableObject<Env> {
    * and only written back when something worth surviving hibernation changes.
    */
   private readonly attachments = new WeakMap<WebSocket, Attachment>();
-  /** Each person's SFU requests so far, so the next waits for them (sfu). */
-  private readonly sfuQueues = new WeakMap<WebSocket, Promise<void>>();
-  /** When each meeting was last left (by anyone): one left empty is kept a moment (REJOIN_GRACE_MS). */
-  private readonly emptiedAt = new Map<string, number>();
+  /** When each person last started or stopped talking: who the stages are about to show big. */
+  private readonly spokeAt = new Map<string, number>();
+  /** A meeting's next look at its layers, once its last speaker stops counting as recent (forgetSpeakerLater). */
+  private readonly speakerTimers = new Map<string, ReturnType<typeof setTimeout>>();
   /** When the room last looked for sockets that went quiet, in memory only. */
   private sweptAt = 0;
+  /** Started, or woken: just restarted, the room keeps its meetings for everyone to come back to (WAKE_GRACE_MS). */
+  private readonly wokeAt = Date.now();
+  /** Receiving sessions of people who left, closed once the grace is over (revokeLater). */
+  private readonly revoking = new Map<string, { timer: ReturnType<typeof setTimeout>; paused: boolean }>();
+  /** Those closed, by when: a client coming back to one is told to make a new one. */
+  private readonly revoked = new Map<string, number>();
   private readonly reporter: Reporter;
   private readonly sfuApi: SfuApi;
   private usage!: Usage;
@@ -181,6 +199,8 @@ export class Room extends DurableObject<Env> {
   private clockCache: MeetingClock | null = null;
   /** Whether chat has heard about the main meeting since this room woke (tellChatAboutMain). */
   private mainTold = false;
+  /** The office's own floor, once an admin has published a layout (layout.ts); Campus until then. */
+  private ownFloor: { version: number; floor: Floor } | null = null;
 
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env);
@@ -198,19 +218,107 @@ export class Room extends DurableObject<Env> {
     );
     // The boards ever opened here (a ticket asked for), and who is at each now (as the board's own object says).
     this.ctx.storage.sql.exec("CREATE TABLE IF NOT EXISTS boards (doc TEXT PRIMARY KEY, people TEXT NOT NULL DEFAULT '[]')");
+    // What was said in each meeting while it lasts (MeetingChatMessage): let go once it's over (clearMeetingChat).
+    this.ctx.storage.sql.exec(
+      "CREATE TABLE IF NOT EXISTS meeting_chat (id TEXT PRIMARY KEY, meeting TEXT NOT NULL, sender TEXT NOT NULL, name TEXT NOT NULL, text TEXT NOT NULL, at INTEGER NOT NULL)",
+    );
+    this.ctx.storage.sql.exec("CREATE INDEX IF NOT EXISTS meeting_chat_by_meeting ON meeting_chat (meeting, at)");
+    // Entries that aren't something said (the board opened): their kind. Added later, so to tables made before.
+    try {
+      this.ctx.storage.sql.exec("ALTER TABLE meeting_chat ADD COLUMN kind TEXT");
+    } catch {
+    }
+    // A meeting nobody has been in for a day said all it will.
+    this.ctx.storage.sql.exec("DELETE FROM meeting_chat WHERE at < ?", Date.now() - 24 * 60 * 60 * 1000);
     // The old whiteboard kept its strokes here; boards have their own objects now (board.ts) and what was drawn before is let go.
     this.ctx.storage.sql.exec("DROP TABLE IF EXISTS board_strokes");
     this.usage = new Usage(this.ctx.storage.sql, this.env.DB);
-    const state = (key: string) => this.ctx.storage.sql.exec<{ value: string }>("SELECT value FROM room_state WHERE key = ?", key).toArray()[0]?.value;
+    const state = (key: string) => this.readState(key);
     // An office from before Campus (the floor it was on unsaid, or another): its desk claims settle onto Campus's desks, once.
-    const fromOldFloor = state("floor") !== FLOOR.id;
-    this.desks = new Desks(this.ctx.storage.sql, fromOldFloor);
+    const fromOldFloor = state("floor") !== CAMPUS.id;
+    // The office's own floor, kept with the layout it was made from (publishLayout).
+    const version = Number(state("layout_version") ?? 0);
+    const own = version ? state("layout_floor") : undefined;
+    if (own) this.ownFloor = { version, floor: JSON.parse(own) as Floor };
+    this.desks = new Desks(this.ctx.storage.sql, () => this.floor, fromOldFloor);
     this.pieces = new Pieces(this.ctx.storage.sql);
     if (fromOldFloor) {
       // What was made of the old floor's desks has no desk on Campus to stand on.
       this.ctx.storage.sql.exec("DELETE FROM pieces");
-      this.ctx.storage.sql.exec("INSERT INTO room_state (key, value) VALUES ('floor', ?) ON CONFLICT (key) DO UPDATE SET value = excluded.value", FLOOR.id);
+      this.writeState("floor", CAMPUS.id);
     }
+  }
+
+  private readState(key: string): string | undefined {
+    return this.ctx.storage.sql.exec<{ value: string }>("SELECT value FROM room_state WHERE key = ?", key).toArray()[0]?.value;
+  }
+
+  private writeState(key: string, value: string): void {
+    this.ctx.storage.sql.exec("INSERT INTO room_state (key, value) VALUES (?, ?) ON CONFLICT (key) DO UPDATE SET value = excluded.value", key, value);
+  }
+
+  /**
+   * When a meeting was last left: kept, not held in memory, so a meeting its
+   * last person is coming straight back to (REJOIN_GRACE_MS) outlives the room
+   * going to sleep meanwhile.
+   */
+  private emptiedAt(meeting: string): number {
+    return Number(this.readState(`emptied:${meeting}`) ?? 0);
+  }
+
+  private get floor(): Floor {
+    return this.ownFloor?.floor ?? CAMPUS;
+  }
+
+  /** The office's layout as kept here (null: it's on Campus), its version, and whose desk is whose by the desk's key. */
+  officeLayout(): { layout: unknown | null; version: number; desks: Array<{ desk: string; userId: string; name: string }> } {
+    const kept = this.readState("layout");
+    const desks = this.desks.list().flatMap((one) => {
+      const desk = deskOfSeat(one.seat, this.floor);
+      return desk ? [{ desk, userId: one.userId, name: one.name }] : [];
+    });
+    return { layout: kept ? (JSON.parse(kept) as unknown) : null, version: this.ownFloor?.version ?? 0, desks };
+  }
+
+  /** The office's own floor, as JSON: null while it's on Campus. */
+  officeFloor(): { version: number; floor: string } | null {
+    const floor = this.ownFloor && this.readState("layout_floor");
+    return this.ownFloor && floor ? { version: this.ownFloor.version, floor } : null;
+  }
+
+  /**
+   * An admin published a layout (the API checked it and worked out its
+   * floor, layout.ts). Only onto the version they started from: someone
+   * else's published since isn't overwritten unseen. The office moves onto
+   * it: each desk's owner keeps it, and what they made of it, wherever it
+   * stands now (a desk that's gone: the free one nearest, made afresh);
+   * everyone sitting stands, and everyone here is told.
+   */
+  publishLayout(layout: unknown, floorJson: string, base: number): { ok: true; version: number } | { ok: false; version: number } {
+    const version = this.ownFloor?.version ?? 0;
+    const next = JSON.parse(floorJson) as Floor;
+    if (base !== version || next.version !== base + 1) return { ok: false, version };
+    const from = this.floor;
+    this.writeState("layout", JSON.stringify(layout));
+    this.writeState("layout_floor", floorJson);
+    this.writeState("layout_version", String(next.version));
+    this.ownFloor = { version: next.version, floor: next };
+    const kept = this.desks.moveFloor(from);
+    // What people made of their desks stays on them, where the desk is the same one and the change still fits it.
+    for (const row of this.pieces.rows()) {
+      const desk = kept.get(row.userId);
+      if (!desk || desk.from !== desk.to || row.desk !== desk.from || !canChange(row.key, row.change, desk.to, {}, next)) this.pieces.remove(row.key);
+    }
+    // Everyone sitting gets up: their chair may be somewhere else now, or gone. Each is told by the floor message itself.
+    for (const socket of this.present()) {
+      const me = this.attachmentOf(socket);
+      if (me.seat === null) continue;
+      me.seat = null;
+      this.remember(socket, me);
+      this.broadcast({ t: "stood", id: me.userId }, undefined, me.userId);
+    }
+    this.broadcast({ t: "floor", version: next.version, desks: this.desks.list(), pieces: this.pieces.all() });
+    return { ok: true, version: next.version };
   }
 
   presenceCount(): number {
@@ -221,8 +329,8 @@ export class Room extends DurableObject<Env> {
   presentPeople(limit = 8): PresentPerson[] {
     const seen = new Map<string, PresentPerson>();
     for (const socket of this.present()) {
-      const { userId, name, character, status } = this.attachmentOf(socket);
-      if (!seen.has(userId)) seen.set(userId, { id: userId, name, character, status });
+      const { userId, name, character, face, status } = this.attachmentOf(socket);
+      if (!seen.has(userId)) seen.set(userId, { id: userId, name, character, face: face ?? "", status });
       if (seen.size >= limit) break;
     }
     return [...seen.values()];
@@ -248,7 +356,7 @@ export class Room extends DurableObject<Env> {
     const sockets = this.present();
     for (const socket of sockets) {
       const attachment = this.attachmentOf(socket);
-      this.leaveMeeting(attachment);
+      this.letGo(attachment);
       this.closeQuietly(socket, CloseCode.RoomClosed, "room_closed", attachment);
     }
     if (sockets.length) await this.headcountChanged(this.attachmentOf(sockets[0]).room);
@@ -257,7 +365,6 @@ export class Room extends DurableObject<Env> {
   /** The room was deleted for good: everyone leaves and its storage goes. */
   async forget(): Promise<void> {
     const room = this.roomName();
-    // Its boards go with it.
     if (room) await Promise.all(this.boardObjects(room).map((board) => board.forget().catch(() => {})));
     await this.disconnectAll();
     // Pending usage was handed to D1 as everyone left, so nothing is lost here.
@@ -313,7 +420,7 @@ export class Room extends DurableObject<Env> {
     // because the new one arrives as player_joined for the same id.
     for (const previous of this.ctx.getWebSockets(userTag(ticket.sub))) {
       const old = this.attachmentOf(previous);
-      if (!old.leaving) this.leaveMeeting(old);
+      if (!old.leaving) this.letGo(old);
       this.closeQuietly(previous, CloseCode.Replaced, "replaced");
     }
 
@@ -324,12 +431,13 @@ export class Room extends DurableObject<Env> {
       return new Response(null, { status: 101, webSocket: client });
     }
 
-    const { arrive, ...spawn } = spawnFrom(request.headers.get(SPAWN_HEADER));
+    const { arrive, ...spawn } = spawnFrom(request.headers.get(SPAWN_HEADER), this.floor);
     const attachment: Attachment = {
       room,
       userId: ticket.sub,
       name: ticket.name,
       character: ticket.character,
+      face: isFace(ticket.face) ? ticket.face : "",
       guest: ticket.role === "guest",
       role: ticket.role,
       ...spawn,
@@ -385,6 +493,7 @@ export class Room extends DurableObject<Env> {
       desks: this.desks.list(!office),
       pieces: this.pieces.all(),
       boards: this.boardsPeople(),
+      ...(office ? { floor: this.ownFloor?.version ?? 0 } : {}),
     });
     this.broadcast({ t: "player_joined", player: playerState(attachment), ...(announced ? { arrived: true } : {}) }, server);
     if (renamed) this.broadcastDesks(server);
@@ -397,11 +506,11 @@ export class Room extends DurableObject<Env> {
 
   /** Where someone arriving appears: by their desk, or by a free one, chosen at random. */
   private arrivalNear(desk: number | null): { x: number; y: number } | null {
-    if (desk !== null) return deskArrival(desk);
+    if (desk !== null) return deskArrival(desk, this.floor);
     const claimed = new Set(this.desks.list().map((one) => one.seat));
     const taken = new Set(this.present().map((socket) => this.attachmentOf(socket).seat));
-    const free = deskSeats().filter((seat) => !claimed.has(seat) && !taken.has(seat));
-    return free.length ? deskArrival(free[Math.floor(Math.random() * free.length)]) : null;
+    const free = deskSeats(this.floor).filter((seat) => !claimed.has(seat) && !taken.has(seat));
+    return free.length ? deskArrival(free[Math.floor(Math.random() * free.length)], this.floor) : null;
   }
 
   async webSocketMessage(socket: WebSocket, raw: string | ArrayBuffer): Promise<void> {
@@ -451,7 +560,7 @@ export class Room extends DurableObject<Env> {
         this.rename(socket, me, message.name);
         break;
       case "look":
-        this.changeLook(socket, me, message.character);
+        this.changeLook(socket, me, message.character, message.face);
         break;
       case "board_ticket":
         if (this.takeAction(me)) await this.boardTicket(socket, me, message.doc);
@@ -466,7 +575,14 @@ export class Room extends DurableObject<Env> {
         this.startMeeting(socket, me, message);
         break;
       case "meeting_leave":
-        if (this.takeAction(me)) this.leaveMeeting(me);
+        // Never refused: the app has already let the meeting go, and a refused leave kept them in it, counted.
+        this.leaveMeeting(me);
+        break;
+      case "meeting_say":
+        this.sayInMeeting(me, message.text);
+        break;
+      case "meeting_react":
+        this.reactInMeeting(me, message.emoji);
         break;
       case "meeting_invite":
         this.invite(me, message.to);
@@ -494,13 +610,17 @@ export class Room extends DurableObject<Env> {
         if (this.takeAction(me) && (!me.guest || lobbyCopyNumber(me.room) !== null) && mine !== null) this.resetDesk(mine);
         break;
       }
-      case "sfu":
-        // SFU calls wait on the network, and other messages from this person may
-        // be handled meanwhile, so save first and let the handler re-read.
-        me.sfuOps++;
+      case "sfu": {
+        const request = message as unknown as Record<string, unknown>;
+        // Letting go is never refused: media let go of would keep coming. The rest is refused out loud, so what waits
+        // on it moves on.
+        if (request.op !== "unpull" && ++me.sfuOps > LIMITS.sfuOpsPerSecond) {
+          return sendSfu(socket, { op: "error", code: "too_many", ...refOf(request) });
+        }
+        // A grant is signed meanwhile, and other messages from this person may be handled: saved first, re-read after.
         this.remember(socket, me);
-        if (me.sfuOps <= LIMITS.sfuOpsPerSecond) await this.sfu(socket, message as unknown as Record<string, unknown>);
-        return;
+        return this.sfu(socket, request);
+      }
       default:
         send(socket, { t: "error", code: "bad_message" });
     }
@@ -526,7 +646,7 @@ export class Room extends DurableObject<Env> {
    * quietly; the client sends its final tile when it stops, which catches up.
    */
   private move(socket: WebSocket, me: Attachment, x: number, y: number, d: unknown, r: unknown): void {
-    if (!isInsideMap(x, y)) {
+    if (!isInsideMap(x, y, this.floor)) {
       send(socket, { t: "move_rejected", x: me.x, y: me.y });
       return;
     }
@@ -538,13 +658,12 @@ export class Room extends DurableObject<Env> {
     this.leaveSeat(me);
     me.x = x;
     me.y = y;
-    // Running only means something while walking a heading.
     const running = "d" in heading && r === 1 ? { r: 1 as const } : {};
     this.broadcast({ t: "moved", id: me.userId, x, y, ...heading, ...running }, socket);
   }
 
   private walkTo(socket: WebSocket, me: Attachment, x: number, y: number, r: unknown, to: unknown): void {
-    if (!this.takeAction(me) || !isInsideMap(x, y)) return;
+    if (!this.takeAction(me) || !isInsideMap(x, y, this.floor)) return;
     this.leaveSeat(me);
     me.x = x;
     me.y = y;
@@ -559,7 +678,7 @@ export class Room extends DurableObject<Env> {
       if (Number.isInteger(seat)) send(socket, { t: "sit_rejected", seat });
       return;
     }
-    if (!Number.isInteger(seat) || seat < 0 || seat > 9999 || !isInsideMap(x, y)) return;
+    if (!Number.isInteger(seat) || seat < 0 || seat >= this.floor.shell.size[0] * this.floor.shell.size[1] || !isInsideMap(x, y, this.floor)) return;
 
     const taken = this.present().some((other) => {
       const them = this.attachmentOf(other);
@@ -582,14 +701,13 @@ export class Room extends DurableObject<Env> {
     // Never dropped for the action limit: a chair kept for someone already up and walking about is a chair nobody can
     // have. Counted all the same, and still within the messages limit.
     this.takeAction(me);
-    if (isInsideMap(x, y)) {
+    if (isInsideMap(x, y, this.floor)) {
       me.x = x;
       me.y = y;
     }
     this.leaveSeat(me);
   }
 
-  /** Someone makes a desk theirs: members of an office only, not guests, not in the lobby. */
   /**
    * Claiming a desk: a member's, in an office; anyone's in the demo office,
    * where someone else's can be claimed from its chair once it's open to it
@@ -612,10 +730,10 @@ export class Room extends DurableObject<Env> {
 
   /** Someone moved desks: their changes to the old one go onto the new one where they fit, and everyone sees it. */
   private moveDesk(from: number, to: number, userId: string, now: number): void {
-    const old = deskOfSeat(from);
-    const desk = deskOfSeat(to);
+    const old = deskOfSeat(from, this.floor);
+    const desk = deskOfSeat(to, this.floor);
     if (!old) return;
-    const carried = desk ? carryDesk(old, desk, this.pieces.all()) : {};
+    const carried = desk ? carryDesk(old, desk, this.pieces.all(), this.floor) : {};
     // Only theirs on the new one: anything left on it from before goes, as it would have when it was let go.
     const leftover = !!desk && this.pieces.clearDesk(desk);
     let changed = this.pieces.clearDesk(old) || leftover;
@@ -644,14 +762,14 @@ export class Room extends DurableObject<Env> {
     const lobby = lobbyCopyNumber(me.room) !== null;
     if (me.guest && !lobby) return;
     const mine = this.desks.of(me.userId);
-    const desk = mine === null ? null : deskOfSeat(mine);
+    const desk = mine === null ? null : deskOfSeat(mine, this.floor);
     const next = (change ?? null) as PieceChange | null;
     const changes = this.pieces.all();
-    if (!isPieceChange(next) || !canChange(key, next, desk, changes)) {
+    if (!isPieceChange(next) || !canChange(key, next, desk, changes, this.floor)) {
       send(socket, { t: "pieces", pieces: changes });
       return;
     }
-    this.pieces.set(key, deskOfKey(key)!, next, me.userId, now);
+    this.pieces.set(key, deskOfKey(key, this.floor)!, next, me.userId, now);
     this.broadcast({ t: "piece", key, change: next, by: me.userId });
     // In the demo office it goes back by itself (lobby.ts): the room wakes for it.
     if (lobby) this.rearm(now);
@@ -659,7 +777,7 @@ export class Room extends DurableObject<Env> {
 
   /** A desk's pieces back to the floor's own, and everyone told. */
   private resetDesk(seat: number): void {
-    const desk = deskOfSeat(seat);
+    const desk = deskOfSeat(seat, this.floor);
     if (desk && this.pieces.clearDesk(desk)) this.broadcast({ t: "pieces", pieces: this.pieces.all() });
   }
 
@@ -728,11 +846,14 @@ export class Room extends DurableObject<Env> {
   }
 
   /** How you look changed: kept through hibernation, for whoever arrives next, and shown to everyone here. */
-  private changeLook(socket: WebSocket, me: Attachment, character: unknown): void {
-    if (!this.takeAction(me) || !isCharacter(character) || character === me.character) return;
+  private changeLook(socket: WebSocket, me: Attachment, character: unknown, face: unknown): void {
+    const nextFace = face === undefined ? (me.face ?? "") : face;
+    if (!this.takeAction(me) || !isCharacter(character) || !isFace(nextFace)) return;
+    if (character === me.character && nextFace === (me.face ?? "")) return;
     me.character = character;
+    me.face = nextFace;
     this.remember(socket, me);
-    this.broadcast({ t: "look", id: me.userId, character });
+    this.broadcast({ t: "look", id: me.userId, character, face: nextFace });
   }
 
   /**
@@ -760,6 +881,7 @@ export class Room extends DurableObject<Env> {
         sub: me.userId,
         name: me.name,
         character: me.character,
+        face: me.face ?? "",
         role: me.role,
         cap: 50,
         exp: Date.now() + TICKET_LIFETIME_MS,
@@ -773,6 +895,8 @@ export class Room extends DurableObject<Env> {
   async boardPeople(doc: BoardDoc, people: string[]): Promise<void> {
     if (!isBoardDoc(doc) || !Array.isArray(people)) return;
     const ids = people.filter((id) => typeof id === "string").slice(0, 50);
+    const before = this.ctx.storage.sql.exec<{ people: string }>("SELECT people FROM boards WHERE doc = ?", doc).toArray()[0]?.people;
+    this.boardOpenedInMeeting(doc, before ? (JSON.parse(before) as string[]) : [], ids);
     this.ctx.storage.sql.exec(
       "INSERT INTO boards (doc, people) VALUES (?, ?) ON CONFLICT (doc) DO UPDATE SET people = excluded.people",
       doc,
@@ -820,7 +944,6 @@ export class Room extends DurableObject<Env> {
     );
   }
 
-  /** Every board this room has opened, by its object. */
   private boardObjects(room: string) {
     return this.ctx.storage.sql
       .exec<{ doc: string }>("SELECT doc FROM boards")
@@ -829,7 +952,6 @@ export class Room extends DurableObject<Env> {
       .map((row) => this.env.BOARD.getByName(boardRoom(room, row.doc as BoardDoc)));
   }
 
-  /** Counts one of the shared per-second actions; false when over the limit. */
   private takeAction(me: Attachment): boolean {
     me.actions++;
     return me.actions <= LIMITS.actionsPerSecond;
@@ -874,26 +996,97 @@ export class Room extends DurableObject<Env> {
     // Out of the old meeting quietly: the list goes out once, with both changes.
     this.leaveMeeting(me, false);
     const members = this.meetingMembers(meeting).map((other) => memberOf(this.attachmentOf(other)));
+    // The first in, once the last meeting here has been over a while: it starts with nothing said.
+    if (!members.length && Date.now() - this.emptiedAt(meeting) > REJOIN_GRACE_MS) this.clearMeetingChat(meeting);
     me.meeting = meeting;
     me.meetingSince = Date.now();
     me.speaking = false;
     this.remember(socket, me);
-    send(socket, { t: "meeting_joined", meeting, members });
+    send(socket, { t: "meeting_joined", meeting, members, chat: this.meetingChat(meeting) });
     this.broadcastToMeeting(meeting, { t: "meeting_member_joined", ...memberOf(me) }, me.userId);
+    // A camera published while getting ready is told what this meeting watches of it.
+    this.syncLayers(meeting);
     // Connected ahead of joining: the others can take your voice straight away.
-    if (me.media?.tracks.length) {
-      this.broadcastToMeeting(meeting, { t: "sfu", op: "tracks", userId: me.userId, kinds: me.media.tracks.map((track) => track.kind) }, me.userId);
-    }
+    if (me.media?.kinds.length) this.broadcastToMeeting(meeting, { t: "sfu", ...tracksOf(me.userId, me.media) }, me.userId);
     for (const other of this.meetingMembers(meeting)) {
       const them = this.attachmentOf(other);
       if (them.userId === me.userId) continue;
-      if (them.media?.tracks.length) {
-        sendSfu(socket, { op: "tracks", userId: them.userId, kinds: them.media.tracks.map((track) => track.kind) });
-      }
+      // What they have on first: a muted microphone isn't asked for until it's turned on.
       if (them.flags) sendSfu(socket, { op: "media", userId: them.userId, ...them.flags });
+      if (them.media?.kinds.length) sendSfu(socket, tracksOf(them.userId, them.media));
     }
     this.announceMeetings(me.room);
     this.meetingCounted(me.room, meeting);
+  }
+
+  private meetingChat(meeting: string): MeetingChatMessage[] {
+    return this.ctx.storage.sql
+      .exec<{ id: string; sender: string; name: string; text: string; at: number; kind: string | null }>(
+        "SELECT id, sender, name, text, at, kind FROM meeting_chat WHERE meeting = ? ORDER BY at DESC LIMIT ?",
+        meeting,
+        MEETING_CHAT_KEPT,
+      )
+      .toArray()
+      .reverse()
+      .map((row) => ({ id: row.id, from: row.sender, name: row.name, text: row.text, at: row.at, ...(row.kind === "board" ? { kind: "board" as const } : {}) }));
+  }
+
+  private clearMeetingChat(meeting: string): void {
+    this.ctx.storage.sql.exec("DELETE FROM meeting_chat WHERE meeting = ?", meeting);
+  }
+
+  /** Said in the meeting you're in: kept while it lasts, and told to everyone in it, you too (so it shows when it's in). */
+  private sayInMeeting(me: Attachment, text: unknown): void {
+    if (!me.meeting || !this.takeAction(me) || typeof text !== "string") return;
+    const clean = text.replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, "").trim().slice(0, MEETING_CHAT_MAX);
+    if (!clean) return;
+    this.postInMeeting(me.meeting, { id: randomId(12), from: me.userId, name: me.name, text: clean, at: Date.now() });
+  }
+
+  /** Into a meeting's chat: kept while it lasts (only the newest), and told to everyone in it. */
+  private postInMeeting(meeting: string, message: MeetingChatMessage): void {
+    this.ctx.storage.sql.exec(
+      "INSERT INTO meeting_chat (id, meeting, sender, name, text, at, kind) VALUES (?, ?, ?, ?, ?, ?, ?)",
+      message.id,
+      meeting,
+      message.from,
+      message.name,
+      message.text,
+      message.at,
+      message.kind ?? null,
+    );
+    this.ctx.storage.sql.exec(
+      "DELETE FROM meeting_chat WHERE meeting = ? AND id NOT IN (SELECT id FROM meeting_chat WHERE meeting = ? ORDER BY at DESC LIMIT ?)",
+      meeting,
+      meeting,
+      MEETING_CHAT_KEPT,
+    );
+    this.broadcastToMeeting(meeting, { t: "meeting_said", message }, "");
+  }
+
+  /**
+   * A meeting's board opened when nobody was on it: said in its chat, as who
+   * opened it, so everyone in the meeting can follow them there. Not again
+   * for someone stepping off it and back within a couple of minutes.
+   */
+  private boardOpenedInMeeting(doc: BoardDoc, before: string[], now: string[]): void {
+    if (!doc.startsWith("meeting-") || before.length || !now.length) return;
+    const meeting = doc.slice("meeting-".length);
+    const opener = this.meetingMembers(meeting)
+      .map((socket) => this.attachmentOf(socket))
+      .find((one) => one.userId === now[0]);
+    if (!opener) return;
+    const last = this.ctx.storage.sql
+      .exec<{ at: number }>("SELECT at FROM meeting_chat WHERE meeting = ? AND kind = 'board' ORDER BY at DESC LIMIT 1", meeting)
+      .toArray()[0]?.at;
+    if (last && Date.now() - last < BOARD_NOTE_AGAIN_MS) return;
+    this.postInMeeting(meeting, { id: randomId(12), from: opener.userId, name: opener.name, text: "Opened the board", at: Date.now(), kind: "board" });
+  }
+
+  /** A reaction from someone in a meeting, to everyone in it: nothing is kept. */
+  private reactInMeeting(me: Attachment, emoji: unknown): void {
+    if (!me.meeting || !isMeetingReaction(emoji) || !this.takeAction(me)) return;
+    this.broadcastToMeeting(me.meeting, { t: "meeting_reacted", id: me.userId, emoji }, "");
   }
 
   /** Asks people into the meeting you are in: each hears who, and which meeting. */
@@ -914,9 +1107,30 @@ export class Room extends DurableObject<Env> {
   /** Talking or not, in a meeting: everyone in the room hears it, so the meeting shows who is talking to anyone looking. */
   private setSpeaking(me: Attachment, on: unknown): void {
     me.speakingOps = (me.speakingOps ?? 0) + 1;
-    if (me.speakingOps > LIMITS.speakingPerSecond || !me.meeting || typeof on !== "boolean" || me.speaking === on) return;
+    // A stop is never refused: refused, they'd be shown talking until they next spoke.
+    if ((on === true && me.speakingOps > LIMITS.speakingPerSecond) || !me.meeting || typeof on !== "boolean" || me.speaking === on) return;
     me.speaking = on;
+    this.spokeAt.set(me.userId, Date.now());
     this.broadcast({ t: "speaking", id: me.userId, on });
+    this.syncLayers(me.meeting);
+    if (!on) this.forgetSpeakerLater(me.meeting);
+  }
+
+  /**
+   * Someone stopped talking: once RECENT_SPEAKER_MS has passed, the meeting's
+   * layers are worked out again, so theirs go back to what's watched even if
+   * nothing else happens meanwhile. One timer a meeting, started again by each stop.
+   */
+  private forgetSpeakerLater(meeting: string) {
+    const pending = this.speakerTimers.get(meeting);
+    if (pending !== undefined) clearTimeout(pending);
+    this.speakerTimers.set(
+      meeting,
+      setTimeout(() => {
+        this.speakerTimers.delete(meeting);
+        this.syncLayers(meeting);
+      }, RECENT_SPEAKER_MS + 1000),
+    );
   }
 
   /**
@@ -928,7 +1142,7 @@ export class Room extends DurableObject<Env> {
     const meeting = me.meeting;
     me.meeting = null;
     me.flags = null;
-    this.emptiedAt.set(meeting, Date.now());
+    this.writeState(`emptied:${meeting}`, String(Date.now()));
     me.speaking = false;
     this.meetingCounted(me.room, meeting);
     if (me.meetingSince !== null) {
@@ -936,31 +1150,32 @@ export class Room extends DurableObject<Env> {
       this.usage.stayed(0, now - me.meetingSince, 0, now);
       me.meetingSince = null;
     }
-    if (me.media) {
-      this.closeMedia(me);
-      this.broadcastToMeeting(meeting, { t: "sfu", op: "gone", userId: me.userId }, me.userId);
-    }
-    for (const socket of this.meetingMembers(meeting)) {
-      const them = this.attachmentOf(socket);
-      if (!them.media?.subs?.some((sub) => sub.userId === me.userId)) continue;
-      them.media.subs = them.media.subs.filter((sub) => sub.userId !== me.userId);
-      this.remember(socket, them);
-    }
+    this.closeMedia(me);
+    // The others stop counting what they receive of theirs; their clients let it go (or keep it a moment, should
+    // they be coming straight back).
+    for (const socket of this.meetingMembers(meeting)) this.unpull(socket, (pull) => pull.userId === me.userId);
     this.broadcastToMeeting(meeting, { t: "meeting_member_left", id: me.userId }, me.userId);
+    this.spokeAt.delete(me.userId);
+    this.syncLayers(meeting);
     if (announce) this.announceMeetings(me.room);
   }
 
+  /** Out of their meeting, and what they had open at the SFU closed, a connection made ready ahead of joining too. */
+  private letGo(me: Attachment): void {
+    this.leaveMeeting(me);
+    this.closeMedia(me);
+  }
+
   /**
-   * Everything this person has open at the SFU, closed: what they send and
-   * what they receive. Left open, what they receive kept coming to a client
-   * that kept its connection, out of a meeting the room says they've left.
+   * Their media, as the room knows it, let go of. What they send is their
+   * client's to close; what they still receive once a grace is over, the room
+   * closes (revokeLater): left open, it kept coming to a client out of a
+   * meeting the room says they've left.
    */
   private closeMedia(me: Attachment): void {
-    if (!me.media) return;
-    const { sessionId, tracks, subs } = me.media;
+    if (me.pulls) this.revokeLater(me.pulls);
     me.media = null;
-    const mids = [...tracks.map((track) => track.mid), ...(subs ?? []).map((sub) => sub.mid)];
-    if (mids.length) this.ctx.waitUntil(this.sfuApi.closeTracks(sessionId, mids).catch(() => undefined));
+    me.pulls = null;
   }
 
   private meetingRow(id: string): { name: string | null; by_name: string | null } | undefined {
@@ -984,6 +1199,7 @@ export class Room extends DurableObject<Env> {
           id: them.userId,
           name: them.name,
           character: them.character,
+          face: them.face ?? "",
           since: them.meetingSince ?? 0,
           speaking: them.speaking,
         });
@@ -1001,10 +1217,12 @@ export class Room extends DurableObject<Env> {
     // One left empty a moment ago stays a little, unlisted: its last person may be coming straight back (a lost media
     // connection is made again by leaving and joining), and joining a meeting that's gone ends it for them.
     const now = Date.now();
-    const empty = started.filter((row) => !members.has(row.id) && now - (this.emptiedAt.get(row.id) ?? 0) > REJOIN_GRACE_MS);
+    // Just woken, the room may have been restarted, every socket dropped at once: its meetings stay for everyone to come back to.
+    const empty = started.filter((row) => !members.has(row.id) && now - this.emptiedAt(row.id) > REJOIN_GRACE_MS && now - this.wokeAt > WAKE_GRACE_MS);
     for (const row of empty) {
       this.ctx.storage.sql.exec("DELETE FROM meetings WHERE id = ?", row.id);
-      this.emptiedAt.delete(row.id);
+      this.clearMeetingChat(row.id);
+      this.ctx.storage.sql.exec("DELETE FROM room_state WHERE key = ?", `emptied:${row.id}`);
       this.forgetBoard(`meeting-${row.id}`);
     }
     return [
@@ -1036,279 +1254,223 @@ export class Room extends DurableObject<Env> {
       return;
     }
 
-    let data = message.data;
-    if (kind === "add") {
-      // Adding someone to a call: name them from the room's own record, not the sender's word.
-      const id = (data as { id?: unknown } | undefined)?.id;
-      const added = typeof id === "string" ? this.ctx.getWebSockets(userTag(id))[0] : undefined;
-      if (!added) return;
-      data = { ...(data as object), id, name: this.attachmentOf(added).name };
-    }
-    const relayed = JSON.stringify({ t: "call", kind, from: me.userId, fromName: me.name, data });
+    const relayed = JSON.stringify({ t: "call", kind, from: me.userId, fromName: me.name, data: message.data });
     for (const target of targets) sendText(target, relayed);
   }
 
   /**
-   * One person's SFU requests, one after another, in the order they came. The
-   * browser sends its answer to an offer and its next request back to back;
-   * handled at once, the SFU got a new track while still waiting for that
-   * answer, refused it, and could leave the session stuck: someone in the
-   * meeting stayed unheard. A request that hangs fails by itself after a few seconds (sfu.ts).
+   * Meeting media. Each client makes its own SFU requests (sfu-route.ts): the
+   * room grants what it may receive, keeps count of it, and tells the meeting
+   * who publishes what and has what on. Nothing here waits on the SFU.
    */
-  private sfu(socket: WebSocket, message: Record<string, unknown>): Promise<void> {
-    // What someone has on is news for the table, not a request to the SFU: it
-    // doesn't wait behind theirs. Queued, a camera switched on was shown to the
-    // others only after whatever the SFU was still answering, a second or more.
-    if (message.op === "media") return this.sfuStep(socket, message);
-    // Strictly one after another: each SFU request fails by itself if it hangs (sfu.ts), so the next waits for it
-    // rather than going ahead alongside it on the same session.
-    const before = this.sfuQueues.get(socket) ?? Promise.resolve();
-    const step = before.then(() => this.sfuStep(socket, message));
-    this.sfuQueues.set(socket, step.catch(() => {}));
-    return step;
-  }
-
-  /** Meeting media through the SFU. The room decides who may publish and watch what, and how much. */
-  private async sfuStep(socket: WebSocket, message: Record<string, unknown>): Promise<void> {
-    const me = this.attachmentOf(socket);
-    const joined = me.meeting;
-    // Getting ready to join, the connection can be set up ahead: nothing more until you're in.
-    if (!joined && !READY_OPS.has(message.op as string)) return sendSfu(socket, { op: "error", code: "not_in_meeting" });
-    const meeting = joined as string;
-
-    try {
-      switch (message.op) {
-        case "publish":
-          return await this.sfuPublish(socket, joined, message);
-        case "drop": {
-          // The connection made ahead failed, perhaps after joining with it: a new one follows.
-          if (!me.media) return;
-          const { sessionId, tracks, subs } = me.media;
-          me.media = null;
-          this.remember(socket, me);
-          if (joined && tracks.length) {
-            this.broadcastToMeeting(joined, { t: "sfu", op: "untracks", userId: me.userId, kinds: tracks.map((track) => track.kind) }, me.userId);
-          }
-          // What it sent and what it received, all of it: the next connection asks again.
-          const mids = [...tracks.map((track) => track.mid), ...(subs ?? []).map((sub) => sub.mid)];
-          if (!mids.length) return;
-          return await this.sfuApi.closeTracks(sessionId, mids);
-        }
-        case "unpublish":
-          return await this.sfuUnpublish(socket, meeting, message);
-        case "subscribe":
-          return await this.sfuSubscribe(socket, meeting, message);
-        case "unsubscribe": {
-          const mids = stringList(message.mids, 20);
-          if (!mids || !me.media) return sendSfu(socket, { op: "error", code: "bad_request" });
-          // Only tracks still open: the room may have closed some already (video paused).
-          const open = mids.filter((mid) => (me.media?.subs ?? []).some((sub) => sub.mid === mid));
-          me.media.subs = (me.media.subs ?? []).filter((sub) => !mids.includes(sub.mid));
-          this.remember(socket, me);
-          if (!open.length) return;
-          return await this.sfuApi.closeTracks(me.media.sessionId, open);
-        }
-        case "answer":
-          if (typeof message.sdp !== "string" || !me.media) return sendSfu(socket, { op: "error", code: "bad_request" });
-          return await this.sfuApi.renegotiate(me.media.sessionId, message.sdp);
-        case "media": {
-          const flags = { mic: message.mic === true, camera: message.camera === true, screen: message.screen === true };
-          const fresh = this.attachmentOf(socket);
-          if (fresh.meeting !== meeting) return;
-          fresh.flags = flags;
-          this.remember(socket, fresh);
-          return this.broadcastToMeeting(meeting, { t: "sfu", op: "media", userId: fresh.userId, ...flags }, fresh.userId);
-        }
-        case "quality":
-          return await this.sfuQuality(socket, meeting, message);
-        default:
-          return sendSfu(socket, { op: "error", code: "bad_request" });
+  private async sfu(socket: WebSocket, message: Record<string, unknown>): Promise<void> {
+    const secret = this.env.TICKET_SECRET;
+    switch (message.op) {
+      case "grant":
+        return this.grant(socket, message);
+      case "media": {
+        const me = this.attachmentOf(socket);
+        if (!me.meeting) return;
+        const flags = { mic: message.mic === true, camera: message.camera === true, screen: message.screen === true };
+        // The client says it again now and then; the others hear only a change (joiners are told on joining).
+        const was = me.flags;
+        if (was && was.mic === flags.mic && was.camera === flags.camera && was.screen === flags.screen) return;
+        me.flags = flags;
+        this.remember(socket, me);
+        return this.broadcastToMeeting(me.meeting, { t: "sfu", op: "media", userId: me.userId, ...flags }, me.userId);
       }
-    } catch (error) {
-      if (!(error instanceof SfuError)) throw error;
-      sendSfu(socket, { op: "error", code: error.code });
+      case "tracks": {
+        const token = await verifySfu(message.session, "s", secret);
+        const kinds = Array.isArray(message.kinds) ? message.kinds : [];
+        const me = this.attachmentOf(socket);
+        const valid = kinds.length <= MEDIA_KINDS.length && kinds.every((kind) => MEDIA_KINDS.includes(kind)) && new Set(kinds).size === kinds.length;
+        if (me.leaving) return;
+        if (!token || token.sub !== me.userId || token.room !== me.room || !valid) return sendSfu(socket, { op: "error", code: "bad_request" });
+        return this.published(socket, me, token.sid, kinds as MediaKind[]);
+      }
+      case "pulled": {
+        const token = await verifySfu(message.session, "s", secret);
+        const me = this.attachmentOf(socket);
+        if (me.leaving || !me.meeting) return;
+        if (!token || token.sub !== me.userId || token.room !== me.room) return sendSfu(socket, { op: "error", code: "bad_request" });
+        // Closed after they left it: the client makes a new one.
+        if (this.revoked.has(token.sid)) return sendSfu(socket, { op: "error", code: "revoked" });
+        this.cancelRevoke(token.sid);
+        const pulls = me.pulls?.sid === token.sid ? me.pulls : { sid: token.sid, subs: (me.pulls?.subs ?? []).filter((pull) => !pull.mid) };
+        const items = Array.isArray(message.items) ? (message.items as Record<string, unknown>[]).slice(0, MAX_VIDEO_SUBSCRIPTIONS * 4) : [];
+        const failed = Array.isArray(message.failed) ? (message.failed as Record<string, unknown>[]) : [];
+        const now = Date.now();
+        for (const item of items) {
+          if (!isVideoKind(item.kind) || typeof item.userId !== "string" || typeof item.mid !== "string") continue;
+          const held = pulls.subs.find((pull) => pull.userId === item.userId && pull.kind === item.kind);
+          const quality = qualityOf(item.quality);
+          if (held) Object.assign(held, { mid: item.mid, quality, at: now });
+          // Back after the room restarted, with what it had: kept, within the cap.
+          else if (pulls.subs.length < MAX_VIDEO_SUBSCRIPTIONS) pulls.subs.push({ userId: item.userId, kind: item.kind, mid: item.mid, quality, at: now });
+        }
+        pulls.subs = pulls.subs.filter((pull) => pull.mid || !failed.some((item) => item.userId === pull.userId && item.kind === pull.kind));
+        me.pulls = pulls;
+        this.remember(socket, me);
+        return this.syncLayers(me.meeting);
+      }
+      case "unpull": {
+        const items = Array.isArray(message.items) ? (message.items as Record<string, unknown>[]) : null;
+        this.unpull(socket, (pull) => !items || items.some((item) => item.userId === pull.userId && item.kind === pull.kind), !items);
+        const meeting = this.attachmentOf(socket).meeting;
+        if (meeting) this.syncLayers(meeting);
+        return;
+      }
+      case "watch": {
+        const me = this.attachmentOf(socket);
+        const pull = me.pulls?.subs.find((one) => one.userId === message.userId && one.kind === message.kind);
+        if (!pull || !VIDEO_QUALITIES.includes(message.quality as VideoQuality) || !me.meeting || pull.quality === message.quality) return;
+        pull.quality = message.quality as VideoQuality;
+        this.remember(socket, me);
+        return this.syncLayers(me.meeting);
+      }
+      default:
+        return sendSfu(socket, { op: "error", code: "bad_request", ...refOf(message) });
     }
   }
 
   /**
-   * Publishing your mic and camera slots before you join (`meeting` null) sets
-   * up the connection ahead; the meeting you then join is told of them
-   * (enterMeeting). Nobody can receive them until then.
+   * A grant to open a session, or to receive those tracks: only from people in
+   * their meeting who publish them, voices only past the meeting hours, and no
+   * more video than the cap, counting what was granted and not yet reported.
    */
-  private async sfuPublish(socket: WebSocket, meeting: string | null, message: Record<string, unknown>): Promise<void> {
-    const tracks = Array.isArray(message.tracks) ? (message.tracks as { mid?: unknown; kind?: unknown; ranked?: unknown }[]) : [];
-    const valid =
-      typeof message.sdp === "string" &&
-      tracks.length > 0 &&
-      tracks.length <= MEDIA_KINDS.length &&
-      tracks.every((track) => typeof track.mid === "string" && MEDIA_KINDS.includes(track.kind as MediaKind)) &&
-      new Set(tracks.map((track) => track.kind)).size === tracks.length;
-    if (!valid || (!meeting && tracks.some((track) => track.kind === "screen"))) return sendSfu(socket, { op: "error", code: "bad_request" });
-    const published = tracks.map((track) => ({ mid: track.mid as string, kind: track.kind as MediaKind, ...(track.ranked === true ? { ranked: true as const } : {}) }));
-
-    const sessionId = await this.sessionFor(socket);
-    const result = await this.sfuApi.newTracks(
-      sessionId,
-      published.map((track) => ({ location: "local" as const, mid: track.mid, trackName: track.kind })),
-      message.sdp as string,
-    );
-
+  private async grant(socket: WebSocket, message: Record<string, unknown>): Promise<void> {
+    const ref = typeof message.ref === "number" ? message.ref : 0;
     const me = this.attachmentOf(socket);
-    // They left the table while the SFU was answering, or dropped the connection
-    // made ahead. Joining meanwhile is fine: the meeting is told below.
-    if ((meeting && me.meeting !== meeting) || me.media?.sessionId !== sessionId) {
-      await this.sfuApi.closeTracks(
-        sessionId,
-        published.map((track) => track.mid),
-      );
-      return;
+    if (me.leaving) return;
+    const asked = Array.isArray(message.pull) ? (message.pull as Record<string, unknown>[]).slice(0, SUBSCRIBE_BATCH) : null;
+    const granted: { userId: string; kind: MediaKind; s: string; q?: VideoQuality }[] = [];
+    const refused: { userId: string; kind: MediaKind; code: string }[] = [];
+    if (asked) {
+      if (!me.meeting) return sendSfu(socket, { op: "error", code: "not_in_meeting", ref });
+      const publishers = this.meetingSessions(me.meeting);
+      const paused = this.clock()?.usage(Date.now()).paused ?? false;
+      const now = Date.now();
+      // A grant never used (its answer lost, the client gone quiet) stops counting after a while.
+      const pulls = me.pulls ?? { sid: "", subs: [] };
+      pulls.subs = pulls.subs.filter((pull) => pull.mid || now - pull.at < RESERVED_FOR_MS);
+      for (const want of asked) {
+        const kind = want.kind as MediaKind;
+        if (typeof want.userId !== "string" || want.userId === me.userId || !MEDIA_KINDS.includes(kind)) continue;
+        if (granted.some((one) => one.userId === want.userId && one.kind === kind)) continue;
+        const publisher = publishers.get(want.userId);
+        if (!publisher?.kinds.includes(kind)) {
+          refused.push({ userId: want.userId, kind, code: "no_track" });
+          continue;
+        }
+        if (kind !== "mic") {
+          if (paused) {
+            refused.push({ userId: want.userId, kind, code: "video_paused" });
+            continue;
+          }
+          // Asked again (the last try failed unreported): the reservation is renewed, not doubled.
+          const held = pulls.subs.find((pull) => pull.userId === want.userId && pull.kind === kind);
+          if (held) {
+            Object.assign(held, { mid: "", at: now });
+          } else if (pulls.subs.length >= MAX_VIDEO_SUBSCRIPTIONS) {
+            refused.push({ userId: want.userId, kind, code: "too_much_video" });
+            continue;
+          } else pulls.subs.push({ userId: want.userId, kind, mid: "", quality: qualityOf(want.quality), at: now });
+        }
+        granted.push({ userId: want.userId, kind, s: publisher.sid, ...(kind === "mic" ? {} : { q: qualityOf(want.quality) }) });
+      }
+      me.pulls = pulls;
+      this.remember(socket, me);
+      if (!granted.length) return sendSfu(socket, { op: "error", code: refused[0]?.code ?? "no_tracks", ref });
     }
-    // Only what the SFU took is announced; its answer covers those, and goes back either way.
-    const taken = published.filter((_, index) => !result.tracks?.[index]?.errorCode);
-    if (!taken.length || !result.sessionDescription) {
-      return sendSfu(socket, { op: "error", code: result.tracks?.find((track) => track.errorCode)?.errorCode ?? "sfu_error" });
-    }
-    const kinds = taken.map((track) => track.kind);
-    me.media!.tracks = me.media!.tracks.filter((track) => !kinds.includes(track.kind)).concat(taken);
-    this.remember(socket, me);
-
-    sendSfu(socket, { op: "published", sdp: result.sessionDescription?.sdp ?? "" });
-    if (me.meeting) this.broadcastToMeeting(me.meeting, { t: "sfu", op: "tracks", userId: me.userId, kinds }, me.userId);
-  }
-
-  private async sfuUnpublish(socket: WebSocket, meeting: string, message: Record<string, unknown>): Promise<void> {
-    const kinds = Array.isArray(message.kinds) ? (message.kinds.filter((kind) => MEDIA_KINDS.includes(kind)) as MediaKind[]) : [];
-    const me = this.attachmentOf(socket);
-    if (!me.media || !kinds.length) return sendSfu(socket, { op: "error", code: "bad_request" });
-
-    const closing = me.media.tracks.filter((track) => kinds.includes(track.kind));
-    me.media.tracks = me.media.tracks.filter((track) => !kinds.includes(track.kind));
-    this.remember(socket, me);
-    this.broadcastToMeeting(meeting, { t: "sfu", op: "untracks", userId: me.userId, kinds: closing.map((track) => track.kind) }, me.userId);
-    await this.sfuApi.closeTracks(
-      me.media.sessionId,
-      closing.map((track) => track.mid),
-    );
-  }
-
-  private async sfuSubscribe(socket: WebSocket, meeting: string, message: Record<string, unknown>): Promise<void> {
-    const wanted = Array.isArray(message.tracks)
-      ? (message.tracks as { userId?: unknown; kind?: unknown; quality?: unknown }[]).slice(0, 30)
-      : [];
-    const me = this.attachmentOf(socket);
-    const found: { userId: string; kind: MediaKind; track: SfuTrack }[] = [];
-    for (const want of wanted) {
-      if (typeof want.userId !== "string" || want.userId === me.userId) continue;
-      const publisher = this.publisher(meeting, want.userId);
-      const kind = want.kind as MediaKind;
-      const published = publisher?.media?.tracks.find((track) => track.kind === kind);
-      if (!publisher?.media || !published) continue;
-      found.push({
-        userId: want.userId,
-        kind,
-        track: {
-          location: "remote",
-          sessionId: publisher.media.sessionId,
-          trackName: kind,
-          ...(kind === "mic" ? {} : { simulcast: simulcast(kind, want.quality, !!published.ranked) }),
-        },
-      });
-    }
-    // Past the meeting hours, meetings are voice only until the period resets (docs/pricing.md).
-    if (this.clock()?.usage(Date.now()).paused) {
-      const voices = found.filter((item) => item.kind === "mic");
-      if (!voices.length) return sendSfu(socket, { op: "error", code: found.length ? "video_paused" : "no_tracks" });
-      found.length = 0;
-      found.push(...voices);
-    }
-    // Video is what costs: past the cap, the extra cameras and screens are left out.
-    let room = MAX_VIDEO_SUBSCRIPTIONS - (me.media?.subs ?? []).filter((sub) => sub.kind !== "mic").length;
-    const allowed = found.filter((item) => item.kind === "mic" || room-- > 0);
-    if (!allowed.length) return sendSfu(socket, { op: "error", code: found.length ? "too_much_video" : "no_tracks" });
-    found.length = 0;
-    found.push(...allowed);
-
-    const sessionId = await this.sessionFor(socket);
-    const result = await this.sfuApi.newTracks(
-      sessionId,
-      found.map((item) => item.track),
-    );
-    // Some tracks can fail (not live yet) while the rest go through: those are
-    // offered, the others named to ask for again. Failing the lot left the
-    // SFU's offer unanswered, and the session refused everything after it.
-    const placed = found.map((item, index) => ({ ...item, mid: result.tracks?.[index]?.mid ?? "", code: result.tracks?.[index]?.errorCode }));
-    const given = placed.filter((item) => !item.code && item.mid);
-    const failed = placed.filter((item) => item.code).map((item) => ({ userId: item.userId, kind: item.kind, code: item.code! }));
-    const sdp = result.requiresImmediateRenegotiation ? (result.sessionDescription?.sdp ?? "") : "";
-    const subscriber = this.attachmentOf(socket);
-    // Out of that meeting (or that connection) while the SFU answered: what it opened is closed again, and nothing is
-    // offered; it mustn't land in a meeting they've left, or in their next connection's books.
-    if (subscriber.meeting !== meeting || subscriber.leaving || subscriber.media?.sessionId !== sessionId) {
-      const opened = given.map((item) => item.mid);
-      if (opened.length) await this.sfuApi.closeTracks(sessionId, opened).catch(() => undefined);
-      return;
-    }
-    if (!given.length && !sdp) return sendSfu(socket, { op: "error", code: failed[0]?.code ?? "sfu_error" });
-    subscriber.media.subs = [...(subscriber.media.subs ?? []), ...given.map(({ mid, userId, kind }) => ({ mid, userId, kind }))];
-    this.remember(socket, subscriber);
-    sendSfu(socket, {
-      op: "offer",
-      sdp,
-      tracks: given.map(({ userId, kind, mid }) => ({ userId, kind, mid })),
-      ...(failed.length ? { failed } : {}),
-    });
-    // The hours ran out while the SFU answered: the video just given goes as everyone else's did (pauseVideo).
-    if (this.clock()?.usage(Date.now()).paused) this.pauseVideo();
-  }
-
-  /** Watching someone's camera or screen in the other quality. */
-  private async sfuQuality(socket: WebSocket, meeting: string, message: Record<string, unknown>): Promise<void> {
-    const me = this.attachmentOf(socket);
-    const publisher = typeof message.userId === "string" ? this.publisher(meeting, message.userId) : null;
-    const kind = message.kind as VideoKind;
-    const valid =
-      me.media &&
-      publisher?.media &&
-      typeof message.mid === "string" &&
-      (kind === "camera" || kind === "screen") &&
-      VIDEO_QUALITIES.includes(message.quality as never);
-    if (!valid) return sendSfu(socket, { op: "error", code: "bad_request" });
-
-    const result = await this.sfuApi.updateTracks(me.media!.sessionId, [
+    const grant = await signSfu(
       {
-        location: "remote",
-        sessionId: publisher!.media!.sessionId,
-        trackName: kind,
-        mid: message.mid as string,
-        simulcast: simulcast(kind, message.quality, !!publisher!.media!.tracks.find((track) => track.kind === kind)?.ranked),
+        k: "g",
+        sub: me.userId,
+        room: me.room,
+        exp: Date.now() + GRANT_LIFETIME_MS,
+        ...(asked ? { pull: granted.map(({ userId, kind, s, q }) => ({ u: userId, k: kind, s, ...(q ? { q } : {}) })) } : {}),
       },
-    ]);
-    if (result.requiresImmediateRenegotiation && result.sessionDescription) {
-      // Not the answer to a request of theirs: said so, so it isn't taken for one (a subscription waiting for its offer).
-      sendSfu(socket, { op: "offer", sdp: result.sessionDescription.sdp, tracks: [], renegotiate: true });
-    }
+      this.env.TICKET_SECRET,
+    );
+    sendSfu(socket, {
+      op: "grant",
+      ref,
+      grant,
+      pull: granted.map(({ userId, kind, s }) => ({ userId, kind, s })),
+      ...(refused.length ? { refused } : {}),
+    });
   }
 
-  /** The person's SFU session, created on first use and kept while they stay at the table. */
-  private async sessionFor(socket: WebSocket): Promise<string> {
-    const existing = this.attachmentOf(socket).media;
-    if (existing) return existing.sessionId;
-    const sessionId = await this.sfuApi.newSession();
-    const me = this.attachmentOf(socket);
-    if (me.media) return me.media.sessionId; // Another message made one meanwhile.
-    // Gone while it was made: not kept (the caller sees it isn't theirs, and closes what it opened on it).
-    if (me.leaving) return sessionId;
-    me.media = { sessionId, tracks: [] };
+  /**
+   * What someone publishes now, on the session they proved is theirs. The
+   * meeting hears what changed: on a new session, all of it went and came
+   * back (what anyone received of the old one is dead).
+   */
+  private published(socket: WebSocket, me: Attachment, sid: string, kinds: MediaKind[]): void {
+    const before = me.media?.sid === sid ? me.media : null;
+    const gone = (me.media?.kinds ?? []).filter((kind) => !before || !kinds.includes(kind));
+    const added = kinds.filter((kind) => !before?.kinds.includes(kind));
+    me.media = { sid, kinds };
+    // A camera published anew sends every layer until it is told otherwise.
+    if (before?.layers !== undefined && !added.includes("camera")) me.media.layers = before.layers;
     this.remember(socket, me);
-    return sessionId;
+    if (!me.meeting) return;
+    if (gone.length) this.broadcastToMeeting(me.meeting, { t: "sfu", op: "untracks", userId: me.userId, kinds: gone }, me.userId);
+    if (added.length) this.broadcastToMeeting(me.meeting, { t: "sfu", op: "tracks", userId: me.userId, kinds: added, s: sid }, me.userId);
+    this.syncLayers(me.meeting);
   }
 
-  private publisher(meeting: string, userId: string): Attachment | null {
+  /** Lets go of what someone receives through the route, as the room counts it (all of it, and the session, with `all`). */
+  private unpull(socket: WebSocket, match: (pull: RoutePull) => boolean, all = false): void {
+    const me = this.attachmentOf(socket);
+    if (!me.pulls) return;
+    if (all) me.pulls = null;
+    else me.pulls.subs = me.pulls.subs.filter((pull) => !match(pull));
+    this.remember(socket, me);
+  }
+
+  /**
+   * Closes the video someone still receives through the route after they
+   * left, or video was paused: their client lets it go itself (or comes back
+   * to it, after a dropped connection), so only what's still there once the
+   * grace is over is closed, and the session can't be in the middle of
+   * anything of the client's then. Only what was reported has a mid to close.
+   */
+  private revokeLater(pulls: { sid: string; subs: RoutePull[] }, after = REVOKE_AFTER_MS, socket?: WebSocket): void {
+    if (!pulls.sid || !pulls.subs.some((pull) => pull.mid)) return;
+    this.cancelRevoke(pulls.sid, true);
+    const timer = setTimeout(() => {
+      this.revoking.delete(pulls.sid);
+      // Paused: only what that socket still has of it.
+      const still = socket ? (this.attachmentOf(socket).pulls?.sid === pulls.sid ? this.attachmentOf(socket).pulls!.subs : []) : pulls.subs;
+      const mids = still.filter((pull) => pull.mid).map((pull) => pull.mid);
+      if (!mids.length) return;
+      if (socket) {
+        this.unpull(socket, (pull) => mids.includes(pull.mid));
+        const meeting = this.attachmentOf(socket).meeting;
+        if (meeting) this.syncLayers(meeting);
+      } else this.revoked.set(pulls.sid, Date.now());
+      for (const [sid, at] of this.revoked) if (Date.now() - at > REVOKED_KEPT_MS) this.revoked.delete(sid);
+      this.ctx.waitUntil(this.sfuApi.closeTracks(pulls.sid, mids).catch(() => undefined));
+    }, after);
+    this.revoking.set(pulls.sid, { timer, paused: !!socket });
+  }
+
+  /** A departure's closing called off: they came back to that session. Video paused stays closed (`always` for either). */
+  private cancelRevoke(sid: string, always = false): void {
+    const pending = this.revoking.get(sid);
+    if (!pending || (pending.paused && !always)) return;
+    clearTimeout(pending.timer);
+    this.revoking.delete(sid);
+  }
+
+  private meetingSessions(meeting: string): Map<string, SfuMedia> {
+    const sessions = new Map<string, SfuMedia>();
     for (const socket of this.meetingMembers(meeting)) {
-      const attachment = this.attachmentOf(socket);
-      if (attachment.userId === userId) return attachment;
+      const them = this.attachmentOf(socket);
+      if (them.media) sessions.set(them.userId, them.media);
     }
-    return null;
+    return sessions;
   }
 
   private meetingMembers(meeting: string): WebSocket[] {
@@ -1322,7 +1484,6 @@ export class Room extends DurableObject<Env> {
     }
   }
 
-  /** Counts this message against the socket's per-second budget; false when it must be dropped. */
   private withinLimits(socket: WebSocket, me: Attachment, now: number): boolean {
     const second = Math.floor(now / 1000);
     if (second !== me.second) {
@@ -1366,13 +1527,12 @@ export class Room extends DurableObject<Env> {
     return dropped;
   }
 
-  /** Returns whether this was a departure the room hadn't already announced. */
+  /** Whether this was a departure the room hadn't already announced. */
   private farewell(socket: WebSocket, code: number): boolean {
     const attachment = this.attachmentOf(socket);
     try {
       socket.close(validCloseCode(code), "closing");
     } catch {
-      // Already closed.
     }
     if (attachment.leaving) return false;
 
@@ -1385,9 +1545,7 @@ export class Room extends DurableObject<Env> {
 
   /** Tells everyone else this person has gone. Leaving the room also leaves their meeting. */
   private depart(attachment: Attachment): void {
-    this.leaveMeeting(attachment);
-    // A connection made ready ahead of joining (no meeting yet) is closed too.
-    this.closeMedia(attachment);
+    this.letGo(attachment);
     this.broadcast({ t: "player_left", id: attachment.userId }, undefined, attachment.userId);
     // Off the floor is off its boards, as the floor shows them.
     if (this.ctx.storage.sql.exec("SELECT 1 FROM boards WHERE instr(people, ?) > 0", JSON.stringify(attachment.userId)).toArray().length) {
@@ -1402,7 +1560,7 @@ export class Room extends DurableObject<Env> {
   }
 
   private roomName(): string | null {
-    return this.ctx.storage.sql.exec<{ value: string }>("SELECT value FROM room_state WHERE key = 'name'").toArray()[0]?.value ?? null;
+    return this.readState("name") ?? null;
   }
 
   /** Meeting hours: monthly for an office, daily for a lobby copy (docs/pricing.md). */
@@ -1451,13 +1609,9 @@ export class Room extends DurableObject<Env> {
     const clock = this.clock();
     if (!clock) return;
     const usage = clock.usage(now);
-    const wasPaused =
-      this.ctx.storage.sql.exec<{ value: string }>("SELECT value FROM room_state WHERE key = 'paused'").toArray()[0]?.value === "1";
+    const wasPaused = this.readState("paused") === "1";
     if (usage.paused !== wasPaused) {
-      this.ctx.storage.sql.exec(
-        "INSERT INTO room_state (key, value) VALUES ('paused', ?) ON CONFLICT (key) DO UPDATE SET value = excluded.value",
-        usage.paused ? "1" : "0",
-      );
+      this.writeState("paused", usage.paused ? "1" : "0");
       if (usage.paused) this.pauseVideo();
     }
     this.broadcast({ t: "meeting_usage", usage });
@@ -1468,19 +1622,56 @@ export class Room extends DurableObject<Env> {
   /** The allowance ran out: every meeting stops receiving cameras and screens; voices carry on. */
   private pauseVideo(): void {
     for (const socket of this.present()) {
+      // Their own client lets its video go; what it still has after a moment is closed here.
+      const pulls = this.attachmentOf(socket).pulls;
+      if (pulls?.subs.length) this.revokeLater(pulls, PAUSE_GRACE_MS, socket);
+    }
+  }
+
+  /**
+   * Tells each camera in the meeting which of its layers anyone watches, so it
+   * stops encoding and sending the rest (SfuMeeting turns them off). Twenty
+   * people with the meeting in a background tab watch nobody: their cameras
+   * send the 180p layer alone, not 720p, 360p and 180p. The lowest layer is
+   * always kept, so a new viewer is shown something at once and the SFU has a
+   * layer to step down to. Whoever is talking, or talked in the last
+   * RECENT_SPEAKER_MS, keeps the layers the stages show a speaker in, as a
+   * layer turned back on is forwarded by the SFU only some 8 s later: in a
+   * meeting past the grid, all three (the stage puts them in the big card);
+   * in one that fits the grid, 360p and 180p (a phone or a board shows the
+   * speaker at 360p, and the grid never asks more than that of anyone but the
+   * one other person in a meeting of two, who is watched in 720p anyway).
+   */
+  private syncLayers(meeting: string): void {
+    const members = this.meetingMembers(meeting);
+    const speakerLayers = members.length > GRID_PEOPLE ? Object.values(RANKED) : [RANKED.medium, RANKED.low];
+    const watched = new Map<string, Set<string>>();
+    for (const socket of members) {
       const them = this.attachmentOf(socket);
-      const video = (them.media?.subs ?? []).filter((sub) => sub.kind !== "mic");
-      if (!them.media || !video.length) continue;
-      them.media.subs = (them.media.subs ?? []).filter((sub) => sub.kind === "mic");
-      this.remember(socket, them);
-      this.ctx.waitUntil(
-        this.sfuApi
-          .closeTracks(
-            them.media.sessionId,
-            video.map((sub) => sub.mid),
-          )
-          .catch(() => undefined),
-      );
+      for (const sub of them.pulls?.subs ?? []) {
+        if (sub.kind !== "camera") continue;
+        const rids = watched.get(sub.userId) ?? new Set<string>();
+        rids.add(RANKED[sub.quality]);
+        watched.set(sub.userId, rids);
+      }
+    }
+    const now = Date.now();
+    for (const socket of members) {
+      const me = this.attachmentOf(socket);
+      if (!me.media?.kinds.includes("camera")) continue;
+      const spoke = this.spokeAt.get(me.userId);
+      if (spoke !== undefined && !me.speaking && now - spoke >= RECENT_SPEAKER_MS) this.spokeAt.delete(me.userId);
+      const talking = me.speaking || (spoke !== undefined && now - spoke < RECENT_SPEAKER_MS);
+      const rids = [...new Set([...(watched.get(me.userId) ?? []), ...(talking ? speakerLayers : [RANKED.low])])].sort();
+      const before = me.media.layers;
+      if (before === rids.join("")) continue;
+      me.media.layers = rids.join("");
+      this.remember(socket, me);
+      sendSfu(socket, { op: "layers", kind: "camera", rids });
+      // Before the first word, the camera sends every layer it publishes: nothing comes back on.
+      const back = before === undefined ? [] : rids.filter((rid) => !before.includes(rid));
+      // Its viewers ask for it again once the SFU forwards it, some 8 s later (SfuMeeting).
+      if (back.length) this.broadcastToMeeting(meeting, { t: "sfu", op: "layers_back", userId: me.userId, rids: back }, me.userId);
     }
   }
 
@@ -1489,14 +1680,15 @@ export class Room extends DurableObject<Env> {
     const clock = this.clock();
     if (!clock) return;
     clock.settle(now);
-    const { key, seconds } = clock.periodTotal(now);
-    await this.env.DB.prepare(
+    const write = this.env.DB.prepare(
       `INSERT INTO usage_monthly (office_id, period, meeting_seconds, updated_at) VALUES (?, ?, ?, ?)
        ON CONFLICT (office_id, period) DO UPDATE SET meeting_seconds = excluded.meeting_seconds, updated_at = excluded.updated_at`,
-    )
-      .bind(room, key, seconds, now)
-      .run()
-      .catch((error) => console.error("meeting hours write failed", room, error));
+    );
+    // A period with nothing in it isn't written: an office's first month would otherwise get an empty last month.
+    const totals = clock.periodTotals(now).filter((total, index) => index === 1 || total.seconds > 0);
+    await this.env.DB.batch(totals.map(({ key, seconds }) => write.bind(room, key, seconds, now))).catch((error) =>
+      console.error("meeting hours write failed", room, error),
+    );
   }
 
   /** Woken by the clock: settle up, and pause video if the allowance just ran out. */
@@ -1513,6 +1705,8 @@ export class Room extends DurableObject<Env> {
     }
     const clock = this.clock();
     if (clock) {
+      // A restart lets go of every socket without their departures: a meeting no one is in any more stops counting.
+      for (const meeting of clock.counting()) clock.update(meeting, this.meetingMembers(meeting).length, now);
       clock.settle(now);
       this.clockChanged(room, now);
     } else this.rearm(now);
@@ -1531,21 +1725,17 @@ export class Room extends DurableObject<Env> {
     this.nameRoom(officeId);
     const now = Date.now();
     // Said by the API now: a ticket issued before this, with the old plan's hours, doesn't undo it.
-    this.ctx.storage.sql.exec(
-      "INSERT INTO room_state (key, value) VALUES ('allowance_at', ?) ON CONFLICT (key) DO UPDATE SET value = excluded.value",
-      String(now),
-    );
+    this.writeState("allowance_at", String(now));
     const clock = this.clock();
     if (clock?.setAllowance(hours)) this.clockChanged(officeId, now);
   }
 
   /** Whether a ticket was issued after the API last said the office's hours (so its hours are the newer word). */
   private ticketNewerThanAllowance(ticket: RoomTicket): boolean {
-    const at = Number(this.ctx.storage.sql.exec<{ value: string }>("SELECT value FROM room_state WHERE key = 'allowance_at'").toArray()[0]?.value ?? 0);
+    const at = Number(this.readState("allowance_at") ?? 0);
     return !issuedBefore(ticket, at || undefined);
   }
 
-  /** After people arrive or leave: usage totals are written when due. */
   private async headcountChanged(room: string): Promise<void> {
     const now = Date.now();
     const present = this.present().length;
@@ -1611,7 +1801,6 @@ export class Room extends DurableObject<Env> {
     try {
       socket.close(code, reason);
     } catch {
-      // Already closed.
     }
   }
 
@@ -1638,6 +1827,7 @@ function playerState(attachment: Attachment): PlayerState {
     id: attachment.userId,
     name: attachment.name,
     character: attachment.character,
+    face: attachment.face ?? "",
     x: attachment.x,
     y: attachment.y,
     status: attachment.status,
@@ -1653,29 +1843,31 @@ function sendSfu(socket: WebSocket, message: SfuServerMessage): void {
   send(socket, { t: "sfu", ...message });
 }
 
-/**
- * The SFU ranks layers by name, a before z, when it has to step down. Named
- * h, m, l (as clients before November 2026 publish them), a viewer short of
- * bandwidth went from 720p straight to 180p; a, b, c step down in order.
- */
-const LAYER: Record<VideoQuality, string> = { high: "h", medium: "m", low: "l" };
-/** What can be asked of the SFU before joining a meeting: setting up the connection ahead (sfuPublish). */
-const READY_OPS = new Set(["publish", "answer", "drop"]);
-const RANKED: Record<VideoQuality, string> = { high: "a", medium: "b", low: "c" };
+/** Video someone receives, as the room counts it (Attachment.pulls). */
+type RoutePull = { userId: string; kind: VideoKind; mid: string; quality: VideoQuality; at: number };
+/** A grant not reported on (used or failed) within this long stops counting against the cap. */
+const RESERVED_FOR_MS = GRANT_LIFETIME_MS * 2;
+/** How long after someone left the video they still receive is closed: a dropped connection comes back to it sooner. */
+const REVOKE_AFTER_MS = 30_000;
+/** ...and after video was paused: their client lets go of it at once. */
+const PAUSE_GRACE_MS = 10_000;
+const REVOKED_KEPT_MS = 10 * 60_000;
+/** Meetings left empty are kept this long after the room starts or wakes, for a restarted room's people to come back. */
+const WAKE_GRACE_MS = 60_000;
+/** Layers named a, b, c: the SFU steps down through them in that order, where h, m, l went from 720p straight to 180p. */
+const RANKED = LAYER_RID;
+/** What someone publishes in a meeting (Attachment.media). */
+type SfuMedia = NonNullable<Attachment["media"]>;
+/** How long after talking someone's camera keeps every layer (syncLayers). */
+const RECENT_SPEAKER_MS = 60_000;
+/** Up to this many people, the meeting stage is a grid with no big card (GRID_MOST.stage in meetingStage.ts, plus you). */
+const GRID_PEOPLE = 9;
+/** A meeting's board noted in its chat once in this long, however often it's left and opened again. */
+const BOARD_NOTE_AGAIN_MS = 2 * 60 * 1000;
 
-/**
- * Which simulcast layer to forward: the quality asked for, or low when it isn't one.
- * A camera steps down when the viewer's bandwidth looks short. A screen doesn't:
- * a still screen sends next to nothing, so the SFU's estimate stays low and it
- * would keep forwarding the thumbnail to a viewer who has the screen full size.
- */
-function simulcast(kind: MediaKind, quality: unknown, ranked: boolean): NonNullable<SfuTrack["simulcast"]> {
-  const names = ranked ? RANKED : LAYER;
-  return {
-    preferredRid: names[VIDEO_QUALITIES.includes(quality as VideoQuality) ? (quality as VideoQuality) : "low"],
-    priorityOrdering: kind === "screen" ? "none" : "asciibetical",
-    ridNotAvailable: kind === "screen" ? "none" : "asciibetical",
-  };
+/** The request's `ref`, to send back with its reply. */
+function refOf(message: Record<string, unknown>): { ref?: number } {
+  return typeof message.ref === "number" ? { ref: message.ref } : {};
 }
 
 function stringList(value: unknown, max: number): string[] | null {
@@ -1683,7 +1875,6 @@ function stringList(value: unknown, max: number): string[] | null {
   return value.every((item) => typeof item === "string") ? (value as string[]) : null;
 }
 
-/** A meeting's name as typed: no control characters, single spaces, trimmed; null when nothing is left. */
 function cleanMeetingName(value: unknown): string | null {
   if (typeof value !== "string") return null;
   const name = value
@@ -1718,9 +1909,9 @@ function sendText(socket: WebSocket, text: string): void {
 }
 
 /** Where the client asks to appear, and whether it's arriving (rather than coming back after a dropped connection). */
-function spawnFrom(header: string | null): { x: number; y: number; arrive: boolean } {
+function spawnFrom(header: string | null, floor: Floor): { x: number; y: number; arrive: boolean } {
   const [x, y, arrive] = (header ?? "").split(",").map(Number);
-  return { ...(isInsideMap(x, y) ? { x, y } : DEFAULT_SPAWN), arrive: arrive === 1 };
+  return { ...(isInsideMap(x, y, floor) ? { x, y } : DEFAULT_SPAWN), arrive: arrive === 1 };
 }
 
 /** A change shaped as one: taken away, or an item in its place; nothing else rides along. */
@@ -1746,4 +1937,11 @@ function parse(raw: string | ArrayBuffer): ClientMessage | null {
 /** 1005 and 1006 can't be sent in a close frame; anything else outside the allowed range is replaced. */
 function validCloseCode(code: number): number {
   return code === 1000 || (code >= 3000 && code <= 4999) ? code : 1000;
+}
+
+const isVideoKind = (kind: unknown): kind is VideoKind => kind === "camera" || kind === "screen";
+
+/** Someone's published tracks, as the meeting is told of them, with the session they're on. */
+function tracksOf(userId: string, media: SfuMedia): Extract<SfuServerMessage, { op: "tracks" }> {
+  return { op: "tracks", userId, kinds: media.kinds, s: media.sid };
 }

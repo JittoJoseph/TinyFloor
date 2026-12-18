@@ -175,7 +175,7 @@
           },
           {
             "q": "TinyFloor convient-il aux événements virtuels ?",
-            "a": "TinyFloor est fait pour les petites équipes qui travaillent ensemble chaque jour, jusqu'à 15 personnes par bureau, plutôt que pour les grands événements."
+            "a": "TinyFloor est conçu pour les équipes qui travaillent ensemble chaque jour, jusqu'à 30 personnes dans un bureau, plutôt que pour les grands événements."
           },
           {
             "q": "Qu'est-ce que SpatialChat a que TinyFloor n'a pas ?",
@@ -257,7 +257,7 @@
           },
           {
             "q": "Combien de personnes peuvent rejoindre ?",
-            "a": "Jusqu'à 3 personnes avec Free, et une petite équipe jusqu'à 15 avec Pro. Vous pouvez créer autant de bureaux que nécessaire."
+            "a": "Jusqu'à 3 personnes sur Free. Pro coûte 29 $ par mois jusqu'à 15 personnes, et 10 $ de plus pour chaque tranche de 5 au-delà, jusqu'à 30 dans un bureau. Vous pouvez créer autant de bureaux que nécessaire."
           },
           {
             "q": "TinyFloor est-il gratuit ?",
@@ -284,7 +284,7 @@
           },
           {
             "q": "Combien de personnes peuvent utiliser un bureau ?",
-            "a": "Jusqu'à 3 personnes avec Free, et une petite équipe jusqu'à 15 avec Pro. Une plus grande entreprise peut créer un bureau par équipe."
+            "a": "Jusqu'à 3 personnes sur Free. Pro coûte 29 $ par mois jusqu'à 15 personnes, et 10 $ de plus pour chaque tranche de 5 au-delà, jusqu'à 30 dans un bureau. Une plus grande entreprise peut créer un bureau pour chaque équipe."
           },
           {
             "q": "Est-ce que cela remplace les appels vidéo ?",
@@ -453,7 +453,7 @@
           },
           {
             "q": "Combien de personnes peut accueillir un bureau TinyFloor ?",
-            "a": "Jusqu'à 3 personnes avec l'offre gratuite, et une petite équipe jusqu'à 15 avec Pro. Vous pouvez créer autant de bureaux que nécessaire."
+            "a": "Jusqu'à 3 personnes sur Free. Pro coûte 29 $ par mois jusqu'à 15 personnes, et 10 $ de plus pour chaque tranche de 5 au-delà, jusqu'à 30 dans un bureau. Vous pouvez créer autant de bureaux que nécessaire."
           }
         ]
       },
@@ -714,7 +714,7 @@
           },
           {
             "q": "Quelle taille peut avoir une équipe d'ingénierie ?",
-            "a": "Pro est fait pour une petite équipe, jusqu'à 15 personnes dans un bureau. Les grandes organisations donnent à chaque équipe son propre bureau."
+            "a": "Pro couvre jusqu'à 15 personnes dans un bureau pour 29 $ par mois, et 10 $ de plus pour chaque tranche de 5 au-delà, jusqu'à 30. Les grandes organisations donnent à chaque équipe son propre bureau."
           },
           {
             "q": "Peut-on garder Slack ?",
@@ -768,7 +768,7 @@
           },
           {
             "q": "Que se passe-t-il quand on devient trop grands pour un bureau ?",
-            "a": "Un bureau est fait pour une petite équipe, jusqu'à 15 personnes. En grandissant, donnez à chaque équipe son propre bureau."
+            "a": "Pro couvre jusqu'à 15 personnes pour 29 $ par mois. À mesure que vous grandissez, ajoutez 5 places à la fois pour 10 $ par mois chacune, jusqu'à 30, ou donnez à chaque équipe son propre bureau."
           },
           {
             "q": "Faut-il une installation informatique ?",
@@ -791,7 +791,7 @@
           },
           {
             "q": "Combien de personnes pouvons-nous avoir ?",
-            "a": "Toute votre équipe, jusqu'à 15 personnes avec Pro, pour un seul prix mensuel pour tout le bureau."
+            "a": "Toute votre équipe, pour un prix mensuel par bureau : 29 $ jusqu'à 15 personnes, et 10 $ de plus pour chaque tranche de 5 au-delà."
           },
           {
             "q": "Des freelances peuvent-ils rejoindre ?",
@@ -1012,7 +1012,7 @@
           },
           {
             "q": "Combien ça coûte ?",
-            "a": "Gratuit jusqu'à 3 personnes. Pro coûte 29 $ par mois pour toute l'équipe, jusqu'à 15 personnes, quels que soient leurs jours de présence au bureau."
+            "a": "Gratuit jusqu'à 3 personnes. Pro coûte 29 $ par mois pour toute l'équipe jusqu'à 15 personnes, et 10 $ de plus pour chaque tranche de 5 au-delà, quels que soient les jours de présence au bureau."
           }
         ]
       },
@@ -1234,7 +1234,8 @@
         "often": "Des réunions aussi souvent que nécessaire",
         "history": "Tout l’historique de votre chat",
         "help": "Aide prioritaire de ceux qui le construisent",
-        "included": "Ce qui est inclus"
+        "included": "Ce qui est inclus",
+        "more": "{price} pour chaque tranche de 5 personnes supplémentaires"
       },
       "grow": "Passez à Pro quand votre équipe grandit, depuis votre bureau."
     },
@@ -1276,14 +1277,15 @@
     },
     "price": {
       "title": "Un seul prix pour tout le bureau.",
-      "body": "Un seul prix mensuel pour toute l'équipe, quel que soit votre nombre. Chaque nouveau bureau commence avec 14 jours de Pro, et jusqu'à 3 personnes peuvent rester sur Free.",
+      "body": "Un prix mensuel pour toute l'équipe, pas un prix par personne. Chaque nouveau bureau commence avec 14 jours de Pro, et jusqu'à 3 personnes peuvent rester sur Free.",
       "team": "Votre équipe",
       "people": "{count} personnes",
       "ours": "TinyFloor Pro",
       "theirs": "Outils tarifés par personne, de {low} à {high} chacun",
       "month": "par mois",
       "freeNote": "Gratuit jusqu'à 3 personnes",
-      "more": "Voir les forfaits et tarifs"
+      "more": "Voir les forfaits et tarifs",
+      "stepNote": "Jusqu'à 15 personnes, puis 10 $ pour chaque tranche de 5 supplémentaires"
     },
     "statement": {
       "room": "Salle de réunion"
@@ -1401,8 +1403,8 @@
         "body": "Les prix sont en dollars américains. Creem, notre revendeur, ajoute la TVA ou la taxe de vente éventuelle au paiement."
       },
       "size": {
-        "title": "Un bureau par équipe",
-        "body": "Un bureau est pour une équipe qui travaille ensemble chaque jour, jusqu'à 15 personnes. Une plus grande entreprise donne à chaque équipe son propre bureau."
+        "title": "Équipes plus grandes",
+        "body": "Pro couvre jusqu'à 15 personnes. Chaque tranche de 5 personnes supplémentaires ajoute 10 $ par mois, jusqu'à 30 dans un même bureau, et un administrateur les ajoute depuis le forfait du bureau."
       }
     }
   },
@@ -1410,11 +1412,15 @@
     "items": [
       {
         "q": "Combien coûte TinyFloor ?",
-        "a": "C'est gratuit pour un bureau de jusqu'à 3 personnes, tout compris. Pro coûte 29 $ par mois pour toute l'équipe, facturé au mois."
+        "a": "C'est gratuit pour un bureau jusqu'à 3 personnes, avec tout inclus. Pro coûte 29 $ par mois pour toute l'équipe jusqu'à 15 personnes, facturé mensuellement."
       },
       {
         "q": "Facturez-vous par personne ?",
         "a": "Non. Un seul prix couvre tout le bureau, et les appels entre deux personnes ne sont jamais comptés."
+      },
+      {
+        "q": "Que faire si notre équipe dépasse 15 personnes ?",
+        "a": "Ajoutez des places par blocs de 5, pour 10 $ par mois chacun, jusqu'à 30 personnes dans un bureau. Un administrateur les ajoute depuis le forfait du bureau et ne paie que pour le reste du mois en cours. Une taille inférieure coûte moins cher au renouvellement suivant."
       },
       {
         "q": "Que se passe-t-il à la fin de l'essai ?",

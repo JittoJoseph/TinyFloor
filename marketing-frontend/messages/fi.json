@@ -175,7 +175,7 @@
           },
           {
             "q": "Sopiiko TinyFloor virtuaalitapahtumiin?",
-            "a": "TinyFloor on tehty pienille tiimeille, jotka työskentelevät yhdessä joka päivä, enintään 15 henkeä toimistossa, ei niinkään suuriin tapahtumiin."
+            "a": "TinyFloor on tehty tiimeille, jotka työskentelevät yhdessä päivittäin, enintään 30 henkeä toimistossa, enemmän kuin suuria tapahtumia varten."
           },
           {
             "q": "Mitä SpatialChatissa on, mitä TinyFloorissa ei ole?",
@@ -257,7 +257,7 @@
           },
           {
             "q": "Montako henkeä voi liittyä?",
-            "a": "Enintään 3 henkeä Freessä ja pieni, enintään 15 hengen tiimi Prossa. Voit tehdä niin monta toimistoa kuin tarvitset."
+            "a": "Enintään 3 henkeä Free-versiossa. Pro maksaa 29 $ kuukaudessa enintään 15 hengelle, ja 10 $ lisää jokaista 5 henkeä kohden sen jälkeen, enintään 30 henkeen asti yhdessä toimistossa. Voit luoda niin monta toimistoa kuin tarvitset."
           },
           {
             "q": "Onko TinyFloor ilmainen?",
@@ -284,7 +284,7 @@
           },
           {
             "q": "Montako henkeä voi käyttää yhtä toimistoa?",
-            "a": "Enintään 3 henkeä Freessä ja pieni, enintään 15 hengen tiimi Prossa. Isompi yritys voi tehdä jokaiselle tiimille oman toimiston."
+            "a": "Enintään 3 henkeä Free-versiossa. Pro maksaa 29 $ kuukaudessa enintään 15 hengelle, ja 10 $ lisää jokaista 5 henkeä kohden sen jälkeen, enintään 30 henkeen asti yhdessä toimistossa. Suurempi yritys voi luoda toimiston jokaiselle tiimille."
           },
           {
             "q": "Korvaako se videopuhelut?",
@@ -453,7 +453,7 @@
           },
           {
             "q": "Montako ihmistä TinyFloor-toimistoon mahtuu?",
-            "a": "Enintään 3 henkeä ilmaisversiossa ja enintään 15 hengen pieni tiimi Prossa. Voit luoda niin monta toimistoa kuin tarvitset."
+            "a": "Enintään 3 henkeä Free-versiossa. Pro maksaa 29 $ kuukaudessa enintään 15 hengelle, ja 10 $ lisää jokaista 5 henkeä kohden sen jälkeen, enintään 30 henkeen asti yhdessä toimistossa. Voit luoda niin monta toimistoa kuin tarvitset."
           }
         ]
       },
@@ -714,7 +714,7 @@
           },
           {
             "q": "Kuinka iso kehitystiimi voi olla?",
-            "a": "Pro on tehty pienelle tiimille, enintään 15 hengelle yhdessä toimistossa. Isommat organisaatiot antavat jokaiselle tiimille oman toimiston."
+            "a": "Pro kattaa enintään 15 henkeä yhdessä toimistossa 29 $ kuukaudessa, ja 10 $ lisää jokaista 5 henkeä kohden sen jälkeen, enintään 30 henkeen asti. Suuremmat organisaatiot antavat jokaiselle tiimille oman toimiston."
           },
           {
             "q": "Voimmeko pitää Slackin?",
@@ -768,7 +768,7 @@
           },
           {
             "q": "Mitä tapahtuu, kun kasvamme yhdestä toimistosta ulos?",
-            "a": "Toimisto on tehty pienelle tiimille, enintään 15 hengelle. Kun kasvatte, antakaa jokaiselle tiimille oma toimisto."
+            "a": "Pro kattaa enintään 15 henkeä 29 $ kuukaudessa. Kun kasvatte, lisätkää 5 paikkaa kerrallaan 10 $ kuukaudessa kutakin erää kohden, enintään 30 henkeen asti, tai antakaa jokaiselle tiimille oma toimisto."
           },
           {
             "q": "Tarvitsemmeko IT-asetuksia?",
@@ -791,7 +791,7 @@
           },
           {
             "q": "Montako meitä voi olla?",
-            "a": "Koko tiimisi, enintään 15 henkeä Prossa, yhdellä kuukausihinnalla koko toimistolle."
+            "a": "Koko tiimisi yhdellä toimiston kuukausihinnalla: 29 $ enintään 15 hengelle, ja 10 $ lisää jokaista 5 henkeä kohden sen jälkeen."
           },
           {
             "q": "Voivatko freelancerit liittyä?",
@@ -1012,7 +1012,7 @@
           },
           {
             "q": "Paljonko se maksaa?",
-            "a": "Ilmainen enintään 3 hengelle. Pro maksaa $29 kuukaudessa koko tiimille, enintään 15 hengelle, riippumatta siitä, minä päivinä he ovat toimistolla."
+            "a": "Ilmainen enintään 3 hengelle. Pro maksaa 29 $ kuukaudessa koko tiimille, enintään 15 hengelle, ja 10 $ lisää jokaista 5 henkeä kohden sen jälkeen, riippumatta siitä, minä päivinä he ovat toimistossa."
           }
         ]
       },
@@ -1234,7 +1234,8 @@
         "often": "Palavereja niin usein kuin tiimi tarvitsee",
         "history": "Koko keskusteluhistoria",
         "help": "Etusija tukeen suoraan tekijöiltä",
-        "included": "Mitä saat"
+        "included": "Mitä saat",
+        "more": "{price} jokaista 5 lisähenkilöä kohden"
       },
       "grow": "Siirry Prohon, kun tiimi kasvaa, suoraan toimistostasi."
     },
@@ -1276,14 +1277,15 @@
     },
     "price": {
       "title": "Yksi hinta koko toimistolle.",
-      "body": "Yksi kuukausihinta koko tiimille, olipa teitä kuinka monta tahansa. Jokainen uusi toimisto aloittaa 14 päivän Prolla, ja enintään 3 henkeä voi jäädä Free-tasolle.",
+      "body": "Yksi kuukausihinta koko tiimille, ei henkeä kohden. Jokainen uusi toimisto alkaa 14 päivän Pro-kokeilulla, ja enintään 3 henkeä voi käyttää Free-versiota.",
       "team": "Tiimisi",
       "people": "{count} henkeä",
       "ours": "TinyFloor Pro",
       "theirs": "Työkalut, joiden hinta on {low}–{high} henkeä kohden",
       "month": "kuukaudessa",
       "freeNote": "Ilmainen enintään 3 hengelle",
-      "more": "Katso tilaukset ja hinnoittelu"
+      "more": "Katso tilaukset ja hinnoittelu",
+      "stepNote": "Enintään 15 henkeä, sen jälkeen 10 $ jokaista 5 lisähenkilöä kohden"
     },
     "statement": {
       "room": "Kokoushuone"
@@ -1401,8 +1403,8 @@
         "body": "Hinnat ovat Yhdysvaltain dollareina. Jälleenmyyjämme Creem lisää mahdollisen arvonlisä- tai myyntiveron maksaessasi."
       },
       "size": {
-        "title": "Yksi toimisto tiimiä kohden",
-        "body": "Toimisto on tiimille, joka tekee töitä yhdessä joka päivä, enintään 15 hengelle. Isompi yritys antaa jokaiselle tiimille oman toimiston."
+        "title": "Suuremmat tiimit",
+        "body": "Pro kattaa enintään 15 henkeä. Jokainen 5 hengen lisäys maksaa 10 $ kuukaudessa, enintään 30 henkeen asti yhdessä toimistossa, ja ylläpitäjä lisää ne toimiston tilauksesta."
       }
     }
   },
@@ -1410,11 +1412,15 @@
     "items": [
       {
         "q": "Mitä TinyFloor maksaa?",
-        "a": "Se on ilmainen enintään 3 hengen toimistolle, kaikki mukana. Pro maksaa 29 $ kuussa koko tiimille, kuukausilaskutuksella."
+        "a": "Se on ilmainen enintään 3 hengen toimistolle, kaikki ominaisuudet mukaan lukien. Pro maksaa 29 $ kuukaudessa koko tiimille, enintään 15 hengelle, laskutettuna kuukausittain."
       },
       {
         "q": "Laskutatteko henkeä kohden?",
         "a": "Ei. Yksi hinta kattaa koko toimiston, eikä kahden ihmisen välisiä puheluita lasketa koskaan."
+      },
+      {
+        "q": "Mitä jos tiimimme on suurempi kuin 15 henkeä?",
+        "a": "Lisää paikkoja 5 hengen erissä, 10 $ kuukaudessa kutakin erää kohden, enintään 30 henkeen asti toimistossa. Ylläpitäjä lisää ne toimiston tilauksesta ja maksaa vain kuluvan kuukauden loppuun. Pienempi koko maksaa vähemmän seuraavasta uusimisesta alkaen."
       },
       {
         "q": "Mitä tapahtuu, kun kokeilu päättyy?",

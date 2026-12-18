@@ -38,6 +38,13 @@ import { WalkSpot } from "../lib/WalkSpot";
 import { radarFloor } from "../lib/radar";
 import { chat } from "../lib/ChatSocket";
 import { note, tally } from "../lib/usage";
+import { floorOffice, moveOntoFloor, officeFloorAt } from "../lib/officeFloor";
+import { floorWalls } from "../lib/floorWalls";
+import { setDesks } from "../lib/desks";
+import { setPieceChanges } from "../lib/pieces";
+import { close as closeDecorate } from "../lib/decorate";
+import type { Desk, PlayerState } from "shared-protocol/messages";
+import type { PieceChanges } from "shared-protocol/office";
 
 const CAMERA_LERP = 0.08;
 /** How close the camera sits wherever there is room for it: far enough out that you see the office round you, not just your corner of it. */
@@ -174,6 +181,92 @@ class GameScene extends Phaser.Scene {
     if (!this.left) this.wsManager.connect();
   }
 
+  /** The floor's chairs, as the floor has them now, each one yours to sit on. */
+  private makeSeats(): SeatManager {
+    const seats = new SeatManager(
+      this,
+      this.player,
+      this.animationManager,
+      this.mapManager.getChairs(),
+      this.playerId,
+      this.mapManager.getTable(),
+      (key, taken) => this.mapManager.press(key, taken),
+      (key) => this.mapManager.pieceBox(key),
+    );
+    const approach = (x: number, y: number, arrive: () => void) => this.movementManager.goTo(x, y, arrive);
+    seats.attach(this.wsManager, (seated) => this.movementManager.setFrozen(seated, () => this.seatManager?.leave()), approach);
+    return seats;
+  }
+
+  /** Which move onto a new floor is the latest: an older one that finishes loading after it is let go. */
+  private floorTurn = 0;
+
+  /**
+   * An admin published a new layout (the office editor), or we came back
+   * after one was: the floor changes where you stand, without leaving the
+   * room. It's fetched and painted first, then everything moves at once:
+   * the walls fade over, the desks and things go where they stand now, the
+   * desks are whose the room says, and everyone's on their feet. Standing
+   * somewhere that's solid now, you're moved to the nearest open floor.
+   */
+  private async moveFloor(version: number, desks: Desk[], pieces: PieceChanges, seated: PlayerState[]) {
+    const turn = ++this.floorTurn;
+    const office = floorOffice();
+    let next: Awaited<ReturnType<typeof officeFloorAt>>;
+    try {
+      next = await officeFloorAt(office, version);
+    } catch {
+      // Can't fetch it now: whose desk is whose still changes, and the next welcome tries again.
+      setDesks(desks);
+      return;
+    }
+    const walls = await floorWalls(next.floor).catch(() => null);
+    if (turn !== this.floorTurn || this.left || !this.sys.isActive()) return;
+
+    if (this.deskDecorator?.active()) closeDecorate();
+    this.seatManager?.leave();
+    this.seatManager?.destroy();
+    this.floorBoards?.destroy();
+    moveOntoFloor(office, next.version, next.floor);
+    setDesks(desks);
+    setPieceChanges(pieces);
+    this.mapManager.floorChanged(walls);
+    // An office's floor is its own size: the view keeps to the new one.
+    this.cameras.main.setBounds(0, 0, this.mapManager.getMapWidth(), this.mapManager.getMapHeight());
+    this.fitCamera(this.scale.width, this.scale.height);
+    this.seatManager = this.makeSeats();
+    this.messageHandler.setSeats(this.seatManager);
+    this.messageHandler.reseat(seated);
+    const toBoard: GoTo = (x, y, arrive) => this.movementManager.goTo(x, y, arrive, { range: 6 });
+    this.floorBoards = new FloorBoards(this, this.mapManager, this.player, toBoard);
+    this.meetingZone = this.mapManager.getZone(MEETING_ZONE);
+    // The meeting room may have moved out from under someone in a meeting: that isn't walking out of it.
+    this.reachedRoom = false;
+    this.clearOfSolids();
+  }
+
+  /** Standing where something solid is now: onto the nearest open tile, as near as it can be. */
+  private clearOfSolids() {
+    const nav = this.mapManager.getNavGrid();
+    const here = pixelToTile(this.player.x, this.player.y);
+    if (nav.isWalkable(here.tileX, here.tileY)) return;
+    for (let reach = 1; reach < 40; reach++) {
+      let best: { tileX: number; tileY: number; away: number } | null = null;
+      for (let dy = -reach; dy <= reach; dy++)
+        for (let dx = -reach; dx <= reach; dx++) {
+          if (Math.max(Math.abs(dx), Math.abs(dy)) !== reach) continue;
+          const tileX = here.tileX + dx;
+          const tileY = here.tileY + dy;
+          const away = Math.hypot(dx, dy);
+          if (nav.isWalkable(tileX, tileY) && (!best || away < best.away)) best = { tileX, tileY, away };
+        }
+      if (!best) continue;
+      const spot = tileToPixel(best.tileX, best.tileY);
+      this.movementManager.jumpTo(spot.x, spot.y);
+      return;
+    }
+  }
+
   /**
    * Leaving, whether or not the game ever got going: a game torn down while it
    * was still starting never joins the room, and one that has lets go of it.
@@ -206,18 +299,7 @@ class GameScene extends Phaser.Scene {
     // Someone set off, stopped, sat or left: a walk over to them is planned again.
     this.playerManager.onRoute = (id) => this.movementManager.personMoved(id);
 
-    this.seatManager = new SeatManager(
-      this,
-      this.player,
-      this.animationManager,
-      this.mapManager.getChairs(),
-      this.playerId,
-      this.mapManager.getTable(),
-      (key, taken) => this.mapManager.press(key, taken),
-      (key) => this.mapManager.pieceBox(key),
-    );
-    const approach = (x: number, y: number, arrive: () => void) => this.movementManager.goTo(x, y, arrive);
-    this.seatManager.attach(this.wsManager, (seated) => this.movementManager.setFrozen(seated, () => this.seatManager?.leave()), approach);
+    this.seatManager = this.makeSeats();
     this.meetingZone = this.mapManager.getZone(MEETING_ZONE);
 
     // Decorating your desk: the camera and your feet are the decorator's until it's done.
@@ -293,6 +375,7 @@ class GameScene extends Phaser.Scene {
       (message) => this.wsManager.send(message),
       () => this.movementManager.halt(),
       () => !this.deskDecorator?.active(),
+      (version, desks, pieces, seated) => void this.moveFloor(version, desks, pieces, seated),
     );
     // Joining a meeting from anywhere walks you into the meeting room, where everyone sees you go.
     this.listen(WALK_TO_MEETING_EVENT, () => this.walkIntoMeetingRoom());
@@ -328,7 +411,7 @@ class GameScene extends Phaser.Scene {
       walkedOff();
     });
     if (isChristmas()) {
-      this.presents = new ChristmasPresents(this, this.mapManager, this.player, approach);
+      this.presents = new ChristmasPresents(this, this.mapManager, this.player, (x, y, arrive) => this.movementManager.goTo(x, y, arrive));
       this.presents.create();
       this.letItSnow();
       this.unsubscribeSnow = onPrefsChange(() => this.letItSnow());
@@ -379,15 +462,26 @@ class GameScene extends Phaser.Scene {
     this.listen("chatFocused", () => this.movementManager.setInputEnabled(false));
     this.listen("chatBlurred", () => this.movementManager.setInputEnabled(!this.deskDecorator?.active()));
 
-    // Under a view the floor isn't seen, so it isn't drawn; it keeps running.
-    this.unsubscribeShown = onFloorShown((shown) => this.sys.setVisible(shown));
+    // Under a view the floor isn't seen, so it isn't drawn; it keeps running. Phaser's own headless step
+    // runs the room without the canvas's clear and draw each frame, which a hidden scene still cost.
+    const loop = this.game.loop as unknown as { callback: (time: number, delta: number) => void };
+    const drawn = loop.callback;
+    const unseen = this.game.headlessStep.bind(this.game);
+    const unsubscribeShown = onFloorShown((shown) => {
+      this.sys.setVisible(shown);
+      loop.callback = shown ? drawn : unseen;
+    });
+    this.unsubscribeShown = () => {
+      unsubscribeShown();
+      loop.callback = drawn;
+    };
     this.unsubscribeRename = onFloorRename((name) => {
       this.wsManager.send({ t: "rename", name });
       this.playerManager.renamePlayer(this.playerId, name);
     });
-    this.unsubscribeLook = onFloorLook((character) => {
-      this.wsManager.send({ t: "look", character });
-      this.playerManager.changeLook(this.playerId, character);
+    this.unsubscribeLook = onFloorLook((character, face) => {
+      this.wsManager.send(face === undefined ? { t: "look", character } : { t: "look", character, face });
+      this.playerManager.changeLook(this.playerId, character, face);
     });
 
     // Writing where you can read it, you included: a bubble over them (PlayerManager.setTyping).

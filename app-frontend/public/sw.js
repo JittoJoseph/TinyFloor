@@ -4,8 +4,8 @@
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (event) => event.waitUntil(self.clients.claim()));
 
-// A direct message or a mention, sent while TinyFloor was closed
-// (worker-realtime's push.ts): { title, body, tag, url }.
+// A direct message or a mention, sent while TinyFloor was closed, or someone
+// waiting for a seat (worker-realtime's push.ts): { title, body, tag, url, sticky }.
 self.addEventListener("push", (event) => {
   let data;
   try {
@@ -19,6 +19,7 @@ self.addEventListener("push", (event) => {
         body: data.body,
         tag: data.tag,
         icon: "/icon-192.png",
+        requireInteraction: !!data.sticky,
         data: { url: data.url },
       }),
       // The installed app's icon gets a dot; the app sets the real count, or clears it, once it's open.

@@ -93,6 +93,8 @@
     "members": "{count, plural, other {#人のメンバー}}",
     "invitePeople": "メンバーを招待",
     "arrived": "{name}さんが来ました",
+    "waitingForSeat": "{name} さんが席を待っています",
+    "letInShort": "承認",
     "wave": "👋 手を振る",
     "waved": "{name}さんが手を振っています",
     "waveBack": "👋 手を振り返す",
@@ -123,7 +125,9 @@
       "missing": "欲しいアプリがない?",
       "missingNote": "チームで使っているツールを教えてください",
       "request": "リクエスト"
-    }
+    },
+    "waitingForSeatBody": "{office} は満席です。席を追加して入室を許可してください",
+    "editLayout": "レイアウトを編集"
   },
   "home": {
     "nav": {

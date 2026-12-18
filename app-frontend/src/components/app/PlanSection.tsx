@@ -2,13 +2,13 @@
 
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { useFormatter, useTranslations } from "next-intl";
-import { AlertCircle, Check, CreditCard, Download, Info, Loader2 } from "web-shared/components/ui/icons";
-import { api, type BillingDetails, type OfficeBilling, type Payment } from "web-shared/lib/api";
-import { dollars, usePlans } from "web-shared/lib/billing";
+import { AlertCircle, Check, Download, Info, Loader2 } from "web-shared/components/ui/icons";
+import { api, type BillingDetails, type OfficeBilling, type Payment, type SizeQuote } from "web-shared/lib/api";
+import { dollars, sizeFor, usePlans } from "web-shared/lib/billing";
 import { FOUNDING, foundingOpen } from "web-shared/lib/founding";
 import { Dialog } from "@/components/ui/Dialog";
 import { PlansSoon } from "@/components/ui/PlansSoon";
-import { PLAN_NAMES, PlanIncludes, paidPlan } from "@/components/billing/PlanCards";
+import { PLAN_NAMES, PlanIncludes, SeatsRow, TotalRow, paidPlan } from "@/components/billing/PlanCards";
 import { usePlanChange } from "@/components/billing/usePlanChange";
 import { cn } from "web-shared/lib/utils";
 import { Bone } from "./HomeSkeletons";
@@ -52,6 +52,10 @@ export function PlanSection() {
   const [details, setDetails] = useState<BillingDetails | null>(null);
   const [asking, setAsking] = useState<Asking>(null);
   const [downgrading, setDowngrading] = useState(false);
+  // The size an office that hasn't subscribed picks before paying: until it picks, the smallest with a seat for everyone.
+  const [picked, setPicked] = useState<number | null>(null);
+  // A paying office's move to another size, asked before it's made: what it costs, from the API.
+  const [resizing, setResizing] = useState<{ seats: number; quote: SizeQuote | null } | null>(null);
   // Read once: the trial's days don't need to tick while the page is open.
   const [now] = useState(() => Date.now());
 
@@ -107,6 +111,8 @@ export function PlanSection() {
   const freeSeats = plans.find((plan) => plan.price === null)?.seats ?? 3;
   const members = billing?.members ?? office.members;
   const sub = billing?.subscription ?? null;
+  const sizes = catalog.sizes ?? [];
+  const chosen = sizes.find((size) => size.seats === picked) ?? sizeFor(sizes, members) ?? sizes[sizes.length - 1] ?? null;
   // Members don't read billing: the office says whether a trial runs or has ended.
   const trial = billing ? billing.trial : office.trialEndsAt ? { plan: "pro" as const, endsAt: office.trialEndsAt } : null;
   const trialEndedAt = billing ? billing.trialEndedAt : (office.trialEndedAt ?? null);
@@ -161,7 +167,7 @@ export function PlanSection() {
         body: youPay ? tp("notice.pastDueBody") : payer ? tp("notice.pastDueOther", { name: payer.displayName }) : tp("notice.pastDueGone"),
         action: youPay ? (
           <SolidButton small busy={busy === "card"} disabled={!!busy} onClick={() => change.portal("card")}>
-            {tp("updateCard")}
+            {tp("updateBilling")}
           </SolidButton>
         ) : payer ? (
           <SolidButton small busy={false} disabled={false} onClick={() => message(payer.id)}>
@@ -198,15 +204,16 @@ export function PlanSection() {
     ? tp("daysLeft", { count: daysLeft })
     : unpaid && trialEndedAt
       ? tp("trialEnded", { date: date(trialEndedAt) })
-      : onPro && pro?.price
-        ? tp("priceLine", { price: dollars(pro.price) })
-        : tp("freeSeats", { seats: freeSeats });
+      : sub
+        ? null // its price is the card's total
+        : // Pro without a subscription (given by hand) costs nothing: what it holds, not a price nobody pays.
+          tp("freeSeats", { seats: onPro ? office.seats : freeSeats });
 
   // The plan's facts, one a row: who's in it, then the date that matters or what the floor holds.
   const facts: { label: string; value: string }[] = [
     {
       label: tp("members"),
-      value: onPro || members > office.seats ? String(members) : tp("membersOf", { members, seats: office.seats }),
+      value: members > office.seats ? String(members) : tp("membersOf", { members, seats: office.seats }),
     },
   ];
   if (trial) facts.push({ label: tp("trialEnds"), value: date(trial.endsAt) });
@@ -228,8 +235,22 @@ export function PlanSection() {
 
   // What an admin can do about an office that hasn't subscribed: keep Pro (in a trial, or after one), or take it (on Free).
   const offer = manage && !!pro?.price && !sub;
-  const offerTitle = trial ? tp("keepTitle") : onPro ? tp("keep") : PLAN_NAMES.pro;
-  const offerAction = onPro ? tp("addBilling") : tp("upgrade");
+  const offerTitle = trial ? tp("keepTitle") : onPro ? tp("keep") : tp("proAdds");
+  const offerAction = unpaid ? tp("updateBilling") : onPro ? tp("addBilling") : tp("upgrade");
+
+  // Moving a paying office to another size: what it costs is read first, and asked.
+  const askSize = (seats: number) => {
+    change.clearError();
+    setResizing({ seats, quote: null });
+    api.sizeQuote(office.id, seats).then(
+      (quote) => setResizing((now) => (now?.seats === seats ? { seats, quote } : now)),
+      () => setResizing(null),
+    );
+  };
+  const growing = !!resizing && !!sub && resizing.seats > sub.seats;
+  const resizingSize = resizing ? (sizes.find((size) => size.seats === resizing.seats) ?? null) : null;
+  // Seats are picked before paying, and changed while paying (not on a plan that's ending).
+  const seatsOn = manage && sizes.length > 1 && (offer ? !!chosen : !!sub && !sub.endsAt && sub.status !== "canceled");
 
   return (
     <div>
@@ -240,29 +261,39 @@ export function PlanSection() {
       )}
 
       {/*
-        The plan, in one card: its name and where it stands, the trial as days,
-        its facts side by side, then, for an admin of an office that hasn't
-        subscribed, the one thing to do about it. No plans side by side: this
-        is the office's own plan, not a price list.
+        The whole plan in one card: what the office is on and where it stands, what Pro includes
+        (until it's paid for), the extra seats picked from tabs, and what it comes to a month with
+        the one thing to do beside it. A paying office changes its seats in the same place: the new
+        total, and what that means today, show before anything is charged.
       */}
       <Group>
-        <div className="px-4 py-3.5">
-          <div className="flex items-center gap-3.5">
-            <Logo size={36} />
-            <div className="min-w-0 flex-1">
-              <h2 className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[16px] font-semibold leading-tight tracking-tight text-foreground">
-                {onPro ? PLAN_NAMES.pro : PLAN_NAMES.free}
-                {trial && <Pill tone="brand">{tp("pillTrial")}</Pill>}
-                {unpaid && <Pill tone="brand">{tp("pillBilling")}</Pill>}
-                {sub?.status === "past_due" && <Pill tone="alert">{tp("pillPastDue")}</Pill>}
-                {sub?.endsAt && <Pill>{tp("pillEnding")}</Pill>}
-              </h2>
-              <p className="mt-0.5 text-[12.5px] text-muted-foreground">{status}</p>
+        <div className="px-4 py-4">
+          <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+            <div className="flex min-w-0 items-center gap-3.5">
+              <Logo size={36} />
+              <div className="min-w-0">
+                <h2 className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[16px] font-semibold leading-tight tracking-tight text-foreground">
+                  {onPro ? PLAN_NAMES.pro : PLAN_NAMES.free}
+                  {trial && <Pill tone="brand">{tp("pillTrial")}</Pill>}
+                  {unpaid && <Pill tone="brand">{tp("pillBilling")}</Pill>}
+                  {sub?.status === "past_due" && <Pill tone="alert">{tp("pillPastDue")}</Pill>}
+                  {sub?.endsAt && <Pill>{tp("pillEnding")}</Pill>}
+                </h2>
+                {status && <p className="mt-0.5 text-[12.5px] text-muted-foreground">{status}</p>}
+              </div>
             </div>
+            <dl className="flex gap-6">
+              {facts.map((fact) => (
+                <div key={fact.label} className="min-w-0">
+                  <dt className="text-[12px] text-muted-foreground">{fact.label}</dt>
+                  <dd className="mt-0.5 whitespace-nowrap text-[13.5px] font-medium tabular-nums text-foreground">{fact.value}</dd>
+                </div>
+              ))}
+            </dl>
           </div>
           {trial && (
             // The trial as days, so how long is left reads at a glance.
-            <div className="mt-3.5 h-1 overflow-hidden rounded-full bg-muted" aria-hidden>
+            <div className="mt-4 h-1 overflow-hidden rounded-full bg-muted" aria-hidden>
               <div
                 className="h-full rounded-full bg-brand"
                 style={{
@@ -271,64 +302,16 @@ export function PlanSection() {
               />
             </div>
           )}
+          {!on && <PlansSoon className="mt-3" />}
         </div>
-        {!on && <PlansSoon className="mx-4 mb-3" />}
-        <dl className={cn("grid divide-x divide-border rtl:divide-x-reverse", facts.length > 1 ? "grid-cols-2" : "grid-cols-1")}>
-          {facts.map((fact) => (
-            <div key={fact.label} className="min-w-0 px-4 py-3">
-              <dt className="text-[12px] text-muted-foreground">{fact.label}</dt>
-              <dd className="mt-0.5 truncate text-[13.5px] font-medium tabular-nums text-foreground">{fact.value}</dd>
-            </div>
-          ))}
-        </dl>
+
         {change.waiting && (
           <p className="flex items-center gap-2 px-4 py-3 text-[13px] text-foreground">
             {change.waiting === "now" ? <Loader2 className="size-4 animate-spin" /> : <Check className="size-4 text-ok" />}
             {change.waiting === "now" ? t("settingUp") : t("settingUpSlow")}
           </p>
         )}
-        {offer && pro?.price && (
-          <div className="bg-foreground/[0.025] px-4 py-4">
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
-              <div className="min-w-[13rem] flex-1">
-                <p className="flex flex-wrap items-center gap-2 text-[13.5px] font-semibold text-foreground">
-                  {offerTitle}
-                  {foundingOpen() && <Pill>{tp("pillFounding")}</Pill>}
-                </p>
-                <p className="mt-0.5 text-[12.5px] text-muted-foreground">{tp("keepBody", { price: dollars(pro.price) })}</p>
-              </div>
-              <div className="flex shrink-0 items-center gap-1">
-                {onPro && (
-                  <button
-                    type="button"
-                    disabled={!!busy}
-                    onClick={() => setAsking("downgrade")}
-                    className="h-9 cursor-pointer rounded-full px-3 text-[13px] font-medium text-muted-foreground transition-colors hover:bg-foreground/[0.06] hover:text-foreground disabled:opacity-50"
-                  >
-                    {tp("downgrade")}
-                  </button>
-                )}
-                <SolidButton small busy={busy === "pro"} disabled={!!busy || !!change.waiting} onClick={() => change.buy("pro")}>
-                  {offerAction}
-                </SolidButton>
-              </div>
-            </div>
-            <PlanIncludes plans={plans} compact className="mt-3.5 border-t border-border pt-3.5" />
-            {foundingOpen() && (
-              <p className="mt-3 text-[11.5px] leading-relaxed text-muted-foreground">
-                {tp("founding", {
-                  date: format.dateTime(new Date(FOUNDING.until), {
-                    day: "numeric",
-                    month: "long",
-                    year: "numeric",
-                    timeZone: "UTC",
-                  }),
-                })}
-              </p>
-            )}
-            {change.error && !asking && <p className="mt-3 text-[12.5px] text-destructive">{change.error}</p>}
-          </div>
-        )}
+
         {on && !admin && (
           <MemberAsk
             title={trial ? tp("askTrial") : unpaid ? tp("askBilling") : onPro ? tp("askPro") : tp("askUpgrade")}
@@ -341,66 +324,137 @@ export function PlanSection() {
             <PlanIncludes plans={plans} compact />
           </MemberAsk>
         )}
+
+        {offer && (
+          <div className="px-4 py-4">
+            <p className="text-[13.5px] font-medium text-foreground">{offerTitle}</p>
+            <PlanIncludes plans={plans} compact className="mt-3" />
+          </div>
+        )}
+
+        {seatsOn && (
+          <SeatsRow
+            sizes={sizes}
+            value={offer ? chosen!.seats : (resizing?.seats ?? sub!.seats)}
+            members={members}
+            disabled={!!busy}
+            onPick={offer ? setPicked : (seats) => (seats === sub!.seats ? setResizing(null) : askSize(seats))}
+          />
+        )}
+
+        {offer && chosen && (
+          <TotalRow
+            cents={chosen.price}
+            seats={chosen.seats}
+            action={
+              <>
+                {onPro && (
+                  <button
+                    type="button"
+                    disabled={!!busy}
+                    onClick={() => setAsking("downgrade")}
+                    className="h-9 cursor-pointer rounded-full px-3 text-[13px] font-medium text-muted-foreground transition-colors hover:bg-foreground/[0.06] hover:text-foreground disabled:opacity-50"
+                  >
+                    {tp("downgrade")}
+                  </button>
+                )}
+                <SolidButton small busy={busy === "pro"} disabled={!!busy || !!change.waiting} onClick={() => change.buy("pro", undefined, chosen.seats)}>
+                  {offerAction}
+                </SolidButton>
+              </>
+            }
+            note={
+              <>
+                <p className="mt-3 text-[12px] leading-relaxed text-muted-foreground">
+                  {foundingOpen()
+                    ? `${tp("founding", {
+                        date: format.dateTime(new Date(FOUNDING.until), { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }),
+                      })} `
+                    : ""}
+                  {t("offer.assurance")}
+                </p>
+                {change.error && !asking && <p className="mt-2 text-[12.5px] text-destructive">{change.error}</p>}
+              </>
+            }
+          />
+        )}
+
+        {manage && sub && sub.status !== "canceled" && (
+          <TotalRow
+            cents={resizingSize ? resizingSize.price : sub.price}
+            seats={resizingSize ? resizingSize.seats : sub.seats}
+            action={
+              resizing ? (
+                <>
+                  <button
+                    type="button"
+                    disabled={busy === "size"}
+                    onClick={() => setResizing(null)}
+                    className="h-9 cursor-pointer rounded-full px-3 text-[13px] font-medium text-muted-foreground transition-colors hover:bg-foreground/[0.06] hover:text-foreground disabled:opacity-50"
+                  >
+                    {tp("notNow")}
+                  </button>
+                  <SolidButton
+                    small
+                    busy={busy === "size"}
+                    disabled={!!busy || !resizing.quote}
+                    onClick={async () => {
+                      if (await change.resize(resizing.seats)) setResizing(null);
+                    }}
+                  >
+                    {growing ? tp("addSeats") : tp("removeSeats")}
+                  </SolidButton>
+                </>
+              ) : youPay ? (
+                <QuietButton busy={busy === "card"} disabled={!!busy} onClick={() => change.portal("card")}>
+                  {tp("updateBilling")}
+                </QuietButton>
+              ) : payer ? (
+                <div className="flex items-center gap-2.5">
+                  <Avatar id={payer.id} character={payer.character} size={28} />
+                  <p className="max-w-48 truncate text-[12.5px] text-muted-foreground">{tp("paidBy", { name: payer.displayName })}</p>
+                  <QuietButton busy={false} disabled={false} onClick={() => message(payer.id)}>
+                    {tpeople("message")}
+                  </QuietButton>
+                </div>
+              ) : null
+            }
+            note={
+              resizing ? (
+                <>
+                  {resizing.quote ? (
+                    <p className="mt-3 text-[13px] leading-relaxed text-foreground">
+                      {growing
+                        ? resizing.quote.today > 0
+                          ? tp("growToday", { amount: money(resizing.quote.today, resizing.quote.currency) })
+                          : tp("growPaid")
+                        : tp("shrinkBody", {
+                            seats: resizing.seats,
+                            price: dollars(resizing.quote.price),
+                            date: resizing.quote.renewsAt ? shortDate(resizing.quote.renewsAt) : "",
+                          })}
+                    </p>
+                  ) : (
+                    <Bone className="mt-3.5 h-3 w-2/3" />
+                  )}
+                  {change.error && <p className="mt-2 text-[12.5px] text-destructive">{change.error}</p>}
+                </>
+              ) : !youPay && !payer ? (
+                <p className="mt-3 text-[12px] leading-relaxed text-muted-foreground">
+                  {tp("paidByGone")}. {tp("paidByGoneBody")}{" "}
+                  <a href={`mailto:${SUPPORT_EMAIL}`} dir="ltr" className="font-medium text-foreground underline-offset-2 hover:underline">
+                    {SUPPORT_EMAIL}
+                  </a>
+                </p>
+              ) : undefined
+            }
+          />
+        )}
       </Group>
 
-      {/* How the office pays: the card is kept by Creem, and changed there. */}
-      {manage && sub && sub.status !== "canceled" && (
-        <Group title={tp("payment")}>
-          {youPay ? (
-            <div className="flex items-center gap-3 px-4 py-3">
-              <span className="squircle flex size-9 shrink-0 items-center justify-center rounded-[10px] border border-border bg-background text-muted-foreground">
-                <CreditCard className="size-[17px]" />
-              </span>
-              <p className="min-w-0 flex-1 truncate text-[13.5px] font-medium text-foreground">{tp("card")}</p>
-              <QuietButton busy={busy === "card"} disabled={!!busy} onClick={() => change.portal("card")}>
-                {tp("update")}
-              </QuietButton>
-            </div>
-          ) : (
-            <div className="flex items-center gap-3 px-4 py-3">
-              {payer ? (
-                <Avatar id={payer.id} character={payer.character} size={36} />
-              ) : (
-                <span className="squircle flex size-9 shrink-0 items-center justify-center rounded-[10px] border border-border bg-background text-muted-foreground">
-                  <CreditCard className="size-[17px]" />
-                </span>
-              )}
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-[13.5px] font-medium text-foreground">{payer ? tp("paidBy", { name: payer.displayName }) : tp("paidByGone")}</p>
-                <p className="mt-0.5 text-[12.5px] text-muted-foreground">
-                  {payer ? (
-                    tp("paidByBody")
-                  ) : (
-                    <>
-                      {tp("paidByGoneBody")}{" "}
-                      <a href={`mailto:${SUPPORT_EMAIL}`} dir="ltr" className="font-medium text-foreground underline-offset-2 hover:underline">
-                        {SUPPORT_EMAIL}
-                      </a>
-                    </>
-                  )}
-                </p>
-              </div>
-              {payer && (
-                <QuietButton busy={false} disabled={false} onClick={() => message(payer.id)}>
-                  {tpeople("message")}
-                </QuietButton>
-              )}
-            </div>
-          )}
-        </Group>
-      )}
-
       {/* Every payment, newest first; each invoice comes from Creem's portal. */}
-      {manage && (sub || (details && details.history.length > 0)) && (
+      {manage && details && details.history.length > 0 && (
         <Group title={tp("invoices")}>
-          {details === null ? (
-            <div className="space-y-3 px-4 py-4" aria-busy>
-              <Bone className="h-3 w-full" />
-              <Bone className="h-3 w-2/3" />
-            </div>
-          ) : details.history.length === 0 ? (
-            <p className="px-4 py-3 text-[13px] text-muted-foreground">{tp("noInvoices")}</p>
-          ) : (
             <table className="w-full text-[13px] [&_td:first-child]:ps-4 [&_td:last-child]:pe-3 [&_th:first-child]:ps-4 [&_th:last-child]:pe-3">
               <thead>
                 <tr className="border-b border-border text-start text-[12px] text-muted-foreground">
@@ -438,7 +492,6 @@ export function PlanSection() {
                 ))}
               </tbody>
             </table>
-          )}
         </Group>
       )}
 
@@ -514,6 +567,7 @@ export function PlanSection() {
         )}
         {change.error && <p className="mt-2 text-[12.5px] text-destructive">{change.error}</p>}
       </Dialog>
+
     </div>
   );
 }

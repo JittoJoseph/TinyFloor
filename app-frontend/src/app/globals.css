@@ -21,6 +21,14 @@
   -webkit-user-select: none;
 }
 
+/* Follows the camera for every label in it (lib/plates): a point the labels are placed from, in floor coordinates. */
+.plates-world {
+  position: absolute;
+  left: 0;
+  top: 0;
+  will-change: transform;
+}
+
 .plate {
   position: absolute;
   left: 0;
@@ -902,5 +910,27 @@ button.cal-event:hover {
 @media (prefers-reduced-motion: reduce) {
   .voice line {
     animation: none;
+  }
+}
+
+/* The loader's dots (components/motion/loader): a lift and a brighten, each dot a beat after the last. */
+@keyframes loader-dot {
+  0%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.5;
+  }
+  50% {
+    transform: translateY(var(--lift));
+    opacity: 1;
+  }
+}
+@keyframes loader-dot-calm {
+  0%,
+  100% {
+    opacity: 0.4;
+  }
+  50% {
+    opacity: 1;
   }
 }

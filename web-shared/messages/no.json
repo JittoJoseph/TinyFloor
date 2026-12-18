@@ -93,6 +93,8 @@
     "members": "{count, plural, one {# medlem} other {# medlemmer}}",
     "invitePeople": "Inviter folk",
     "arrived": "{name} er her",
+    "waitingForSeat": "{name} venter på en plass",
+    "letInShort": "Slipp inn",
     "wave": "👋 Vink",
     "waved": "{name} vinket til deg",
     "waveBack": "👋 Vink tilbake",
@@ -123,7 +125,9 @@
       "missing": "Mangler du en app?",
       "missingNote": "Fortell oss hva teamet ditt bruker",
       "request": "Be om"
-    }
+    },
+    "waitingForSeatBody": "{office} er fullt. Legg til plasser for å slippe dem inn.",
+    "editLayout": "Rediger layout"
   },
   "home": {
     "nav": {

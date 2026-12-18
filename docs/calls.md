@@ -266,6 +266,140 @@ by name, a before z. Named h, m, l, a camera went from 720p straight to
 180p, skipping 360p. The layers are now a, b, c, sharpest first; clients
 still on h, m, l keep working (the room asks each in its own names).
 
+## Layers nobody watches are not sent
+
+Every camera sends three layers (720p, 360p, 180p), and the SFU forwards
+each viewer the one it asked for. In a meeting of twenty-four, most people
+have it in a background tab and watch no video, so most layers went nowhere.
+The room knows what everyone watches, and now tells each camera which of its
+layers anyone does; the others are turned off at the sender
+(`syncLayers` in room.ts, `applyLayers` in SfuMeeting.ts).
+
+- The 180p layer always stays on: a new viewer sees something at once, and
+  the SFU has a layer to step down to.
+- Whoever is talking, or talked in the last minute, keeps all three. A layer
+  turned back on reaches the viewer only about 8 s later: the sender has it
+  running within a second, the SFU waits before forwarding it, and asking
+  again doesn't hurry it. Speakers are who the stages put in front, so their
+  sharp layers are already running when a viewer asks.
+- Layers set while a negotiation is under way can come back on when it
+  completes; they are set again once the connection is stable.
+
+Measured on 15 December, twenty-four test participants from one machine,
+cameras playing conference footage (Xiph's test clips): a camera nobody
+watches sends ~95 kbps instead of ~400, and spends about a tenth of the
+encoding time (122 ms/s against 966). What viewers receive is unchanged, so
+egress is too; the saving is the sender's laptop and upload.
+
+## Big meetings, measured against preview
+
+On 15 December, headless test participants on a separate server joined
+the preview stack (API, realtime worker, Cloudflare's SFU and TURN) in
+one office. They ran the app's own meeting client and stage, played
+Xiph conference clips as cameras and spoke in turns from a scripted
+conversation. Runs used 4 to 16 participants, joining one by one or all at
+once, with everyone on the meeting page or a mix of stage, phone, board
+and hidden views.
+
+- Joining took 0.4–1 s (median) and at most 2.7 s, also when 16 joined at
+  once. The first video arrived after about 2.2 s, or 4.3 s (7.3 s at
+  worst) when everyone joined together.
+- No packets were lost. Freezes stayed at 0.2–0.4% of the time and voice
+  concealment at or below 0.5%, except where the test machine ran out of
+  CPU (up to 2%).
+- Each viewer received about 1.5 Mbps in an eight-person grid, and
+  0.8–1.3 Mbps in the speaker view (nine people or more). The speaker view
+  shows at most four cameras, so what a viewer receives no longer grows
+  with the size of the meeting. A hidden meeting received voices only, at
+  about 0.35 Mbps.
+- A camera sent 0.8–1.3 Mbps while its owner had spoken in the last
+  minute, and about 0.1–0.2 Mbps otherwise.
+- Each participant needed about 0.3 of a CPU core, or about 0.5 with a
+  camera, because the test machine encodes VP8 in software. A shared
+  12-thread server could hold about 12 participants before the senders
+  ran short of CPU and lowered their own quality. Figures from the runs
+  where that happened are left out above.
+
+Fixed after those runs, then measured again on preview (10 people, 3
+cameras, 2 phones and a board):
+
+- In a meeting the grid holds (nine people or fewer), nobody is shown above
+  360p, so a speaker no longer encodes and uploads 720p. They keep 360p for
+  phones and boards. A camera there now sends 160–470 kbps instead of
+  about 1.2 Mbps.
+- When a viewer asks for a layer that is turned off, the SFU gives them the
+  next one it has ("the next available RID in alphabetical priority
+  order") and stays on it after the asked-for layer comes back. Phones
+  asking 360p got 720p for whole runs, and big cards stayed at 180p. Now
+  the room asks the SFU again 10 s after it turns a layer back on, and
+  once more 15 s later (`askAgainLater` in room.ts). The layers each
+  camera was told are saved on its socket, so this survives hibernation.
+  After the fix, phones and boards got the 360p they asked for 97–100% of
+  the time, viewers on the stage got 720p 93–94% of the time, and a new
+  speaker reached the asked-for layer after 2 s (median).
+- The side column ranked people by who spoke most recently, before
+  whether their camera was on, so people who had spoken long ago with
+  their camera off kept cameras that were on out of view. Now people who
+  talked in the last 30 s come first, then cameras, then everyone else.
+  The stage looks again when that 30 s runs out. A phone has room for one
+  person beside the big card: when two people with their cameras off trade
+  words, it shows them and no video, which is intended.
+
+People who send a camera themselves got the speaker at 720p only 10–37%
+of the time, against 93–94% for everyone else in the same run: the SFU
+stepped them down to 360p on its bandwidth estimate (`priorityOrdering:
+"asciibetical"`). With `priorityOrdering: "none"` they got it 90–97% of the
+time, and everyone else 93–98%.
+
+Without the SFU's step-down, a viewer on a weak link would get the layer
+they asked for even when it doesn't fit. So the viewer's browser judges each
+camera it receives once a second (videoStrain.ts): packets lost, the picture
+frozen, or packets arriving with nothing new to show. Three such seconds
+within five step that camera down a layer. Lost packets mean the link is
+short, so no camera is asked for above that layer for 20 s (twice as long if
+it happens again within two minutes, up to 160 s). A picture that only froze
+may be the sender's or this computer's doing, so only that camera is held.
+
+Measured on preview, 10 people, 3 cameras, two viewers relayed through a
+TURN server that carried at most 900 kbps each way:
+
+| two capped viewers | without the check | with it |
+|---|---|---|
+| packets lost | 41–46% | 13–18% |
+| time frozen | 9–15% | 2–3% |
+| big card, frames per second | 8–11 | 15–16.5 |
+| voice concealed | 3% | 0.5–1% |
+
+What loss remains came with every video already at 180p and the lab's nine
+voices taking about 240 kbps (they talk all the time; real meetings send
+little from quiet mics), so that link can't carry the meeting at any layer.
+At 1.5 Mbps the check left 720p alone: 0.7–1.3% loss, one step down in two
+and a half minutes for one viewer and none for the other.
+
+## Voices asked for together
+
+Joining a meeting of twenty-four, the newcomer is told of twenty-three
+voices one by one, and asked for each on its own: twenty-three requests to
+the SFU, each with an offer to answer. Now voices asked for while a request
+is still going go out together in the next one (up to 30). Joining
+twenty-four people, the requests fell from 694 to 307, and the last to
+join heard everyone within 2–10 s.
+
+## A session the SFU stopped answering
+
+With many people joining at once, a request to the SFU that took longer than
+the room waits (8 s) could still have gone through: the SFU's session then
+waited for an answer the browser never got the offer for, and refused every
+request after it (`invalid_session_description`, then `session_error`). The
+client kept asking, and the person stayed unheard until the connection
+dropped about 30 s later. Those two errors now count as a lost connection,
+and a new one is made at once (`BROKEN_SESSION`). In the same twenty-four
+person joins, 4–9 sessions broke before the voices were asked for together;
+none after.
+
+The slow replies came from the local worker running next to twenty-four
+browsers: Cloudflare's API itself answered 24 requests at once in ~200 ms.
+
 ## Screen sharing
 
 Measured by sharing a real browser tab (an editor with code and a document

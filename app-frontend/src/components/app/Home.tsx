@@ -15,10 +15,12 @@ import { hadSession } from "web-shared/lib/session-hint";
  * on the way in (its query waits on Suspense), and both draws want the same
  * answer. A few seconds later it's a new visit, and asked again.
  */
-let asked: { at: number; offices: Promise<OfficeSummary[] | null> } | null = null;
+type Yours = { offices: OfficeSummary[]; waiting: Array<{ id: string; name: string }> };
+const yours = () => api.me().then(({ offices, waiting }): Yours => ({ offices: offices ?? [], waiting: waiting ?? [] }));
+let asked: { at: number; offices: Promise<Yours | null> } | null = null;
 function askOffices() {
   if (!asked || Date.now() - asked.at > 5000) {
-    asked = { at: Date.now(), offices: api.me().then(({ offices }) => offices ?? [], () => null) };
+    asked = { at: Date.now(), offices: yours().catch(() => null) };
   }
   return asked.offices;
 }
@@ -61,12 +63,18 @@ export function Home() {
     if (straight || !signedIn) return;
     let cancelled = false;
     Promise.resolve(early)
-      .then((found) => found ?? api.me().then(({ offices }) => offices ?? []))
-      .catch(() => [] as OfficeSummary[])
+      .then((found) => found ?? yours())
+      .catch((): Yours => ({ offices: [], waiting: [] }))
       .then((found) => {
         if (cancelled) return;
         if (left) forgetOffice(left);
-        const offices = found.filter((one) => one.id !== left);
+        const offices = found.offices.filter((one) => one.id !== left);
+        // In none, but waiting for a seat in one: its waiting room.
+        const waitingIn = found.waiting.find((one) => one.id !== left);
+        if (!offices.length && waitingIn) {
+          router.replace(officePath(waitingIn.id));
+          return;
+        }
         if (!offices.length) {
           router.replace("/create");
           return;

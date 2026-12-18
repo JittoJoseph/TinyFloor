@@ -4,15 +4,15 @@ import { RailIcons } from "@/components/app/railIcons";
 import { calendarAvailable, syncCalendar } from "@/lib/calendar";
 import { RAIL_APPS, useRailApps } from "@/lib/railApps";
 import { AddAppsButton, AppsDialogHost } from "./AppsDialog";
-import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Link, useRouter } from "@/lib/i18n/navigation";
 import { useAuth } from "@/contexts/AuthContext";
-import { api, ApiError, type Office, type OfficeOverview } from "web-shared/lib/api";
+import { api, ApiError, type Office, type OfficeOverview, type SeatWait } from "web-shared/lib/api";
 import { homePath, leftPath, officeChatPath, officeMeetingsPath, officeCalendarPath, officePath, officePeoplePath, officeSettingsPath } from "@/lib/links";
 import { chat } from "@/lib/ChatSocket";
-import { useChat } from "@/lib/useChat";
+import { useChatUnread } from "@/lib/useChat";
 import { useHelp } from "@/lib/help";
 import { clearMeetings, usePeopleInMeetings } from "@/lib/meetings";
 import { clearFloor } from "@/lib/floor";
@@ -20,6 +20,7 @@ import { InviteProvider } from "./Invite";
 import { Introduce } from "@/components/entry/Introduce";
 import { RoomView } from "@/components/room/RoomView";
 import { AppShell } from "./AppShell";
+import { WhatsNewOnArrival } from "./WhatsNew";
 import { PlanBar } from "./PlanBar";
 import { YouMenu } from "./YouMenu";
 import { OfficeSwitcher } from "./OfficeSwitcher";
@@ -30,6 +31,8 @@ import { FloorNudges } from "./FloorNudges";
 import { FloorTyping } from "@/components/room/FloorTyping";
 import { DesktopAlerts } from "./DesktopAlerts";
 import { WelcomeNote } from "./WelcomeNote";
+import { WaitingRoom } from "./WaitingRoom";
+import { onSeatWait } from "@/lib/seatWait";
 import { dmMembers } from "shared-protocol/chat";
 import { conversationToOpen } from "@/lib/chatMemory";
 import { useWide } from "@/lib/hooks/use-wide";
@@ -89,8 +92,10 @@ function Office({ officeId, children }: { officeId: string; children: React.Reac
   // The office and everyone in it, read once here for every screen in the shell.
   const [read, setRead] = useState<{ overview: OfficeOverview; at: number } | null>(null);
   const [gone, setGone] = useState(false);
+  // Not a member yet: waiting for a seat here (WaitingRoom).
+  const [waitingFor, setWaitingFor] = useState<SeatWait | null>(null);
   // Inviting from the floor shares the office's one link.
-  const { unread } = useChat();
+  const unread = useChatUnread();
   // The ticket with the TinyFloor team lives in Chat, so what's new in it counts there too.
   const helpUnread = useHelp().ticket?.unread ?? 0;
   const inMeetings = usePeopleInMeetings();
@@ -116,9 +121,19 @@ function Office({ officeId, children }: { officeId: string; children: React.Reac
   const arriving = useRef<Promise<void> | null>(null);
   const arrive = useCallback(
     () =>
-      (arriving.current ??= load().catch((error) => {
+      (arriving.current ??= load().catch(async (error) => {
         arriving.current = null;
         if (!(error instanceof ApiError && error.status === 404)) return;
+        // Not in it, but waiting for a seat: the waiting room, until one comes free.
+        const wait = await api.seatWait(officeId).catch(() => null);
+        if (wait?.waiting) {
+          setWaitingFor(wait.waiting);
+          return;
+        }
+        if (wait?.joined) {
+          await load().catch(() => setGone(true));
+          return;
+        }
         // Gone to straight (the one you were last in, say) and it isn't yours any more: the front door reads which are.
         if (ahead) {
           forgetOffice(officeId);
@@ -140,6 +155,16 @@ function Office({ officeId, children }: { officeId: string; children: React.Reac
     await load();
   }, [load]);
 
+  // A seat came free while waiting: in, onto the floor.
+  const walkIn = useCallback(() => {
+    setWaitingFor(null);
+    void arrive();
+  }, [arrive]);
+
+  // Someone waiting for a seat, or the list changing: People is read again, for the admins who see it.
+  const admin = office?.role === "admin";
+  useEffect(() => (admin ? onSeatWait(() => void refresh().catch(() => {})) : undefined), [admin, refresh]);
+
   useEffect(() => {
     if (isLoading) return;
     if (!user || user.guest) {
@@ -157,7 +182,9 @@ function Office({ officeId, children }: { officeId: string; children: React.Reac
   // pinned work tab does: worth a glance from another window, no more (docs/product.md).
   // Moving to Chat or Settings has Next put its own <title> back in the head,
   // ahead of this one, so the head is watched and the office's name re-applied.
-  const waiting = unread + helpUnread;
+  // For an admin, people waiting for a seat count too: someone is outside.
+  const seatWaits = office?.role === "admin" ? (read?.overview.waiting?.length ?? 0) : 0;
+  const waiting = unread + helpUnread + seatWaits;
   useEffect(() => {
     if (!office?.name) return;
     const title = `${waiting ? `(${waiting}) ` : ""}${office.name} · TinyFloor`;
@@ -211,6 +238,34 @@ function Office({ officeId, children }: { officeId: string; children: React.Reac
     };
   }, [office?.id]);
 
+  // What the screens in the shell read about the office, and the place they're in: the same objects
+  // until the office itself changes, so a re-render here (a presence or unread change) doesn't redraw them all.
+  const officeValue = useMemo(
+    () => (read && office ? { office, overview: read.overview, readAt: read.at, refresh } : null),
+    [read, office, refresh],
+  );
+  const place = useMemo<Place | null>(
+    () =>
+      office && overview
+        ? {
+            kind: "office",
+            id: office.id,
+            name: office.name,
+            role: office.role,
+            people: overview.members,
+            plan: office.plan,
+            owner: office.owner,
+            paths: {
+              floor: officePath(office.id),
+              chat: (channel) => officeChatPath(office.id, channel),
+              people: officePeoplePath(office.id),
+              settings: officeSettingsPath(office.id),
+              meetings: officeMeetingsPath(office.id),
+            },
+          }
+        : null,
+    [office, overview],
+  );
 
   if (gone) {
     return (
@@ -229,7 +284,11 @@ function Office({ officeId, children }: { officeId: string; children: React.Reac
   // A new account says who it is at its first door, before its office opens.
   if (!isLoading && user && user.introduced === false) return <Introduce />;
 
-  if (!read || !office || !user) return <Entering />;
+  if (waitingFor) return <WaitingRoom wait={waitingFor} onIn={walkIn} />;
+
+  // officeValue holds refresh, whose load reads a ref only when it's called, never while drawing.
+  // eslint-disable-next-line react-hooks/refs
+  if (!read || !office || !user || !officeValue || !place) return <Entering />;
 
   const floor = officePath(office.id);
   const chatPath = officeChatPath(office.id);
@@ -247,29 +306,12 @@ function Office({ officeId, children }: { officeId: string; children: React.Reac
   const onMeetings = on(meetings);
   const onCalendar = on(calendar);
 
-  const place: Place = {
-    kind: "office",
-    id: office.id,
-    name: office.name,
-    role: office.role,
-    people: members,
-    plan: office.plan,
-    owner: office.owner,
-    paths: {
-      floor,
-      chat: (channel) => officeChatPath(office.id, channel),
-      people,
-      settings: settingsPath,
-      meetings,
-    },
-  };
-
   // An office is home: there's no button out of it, only the switcher to another. Where the
   // room itself sends you out (open elsewhere, removed), it's on to another office, or to making one.
   const door = leftPath(office.id);
 
   return (
-    <Context.Provider value={{ office, overview: read.overview, readAt: read.at, refresh }}>
+    <Context.Provider value={officeValue}>
       <InviteProvider>
         <PlaceProvider value={place}>
           <AppShell
@@ -298,8 +340,11 @@ function Office({ officeId, children }: { officeId: string; children: React.Reac
                 label: ts("people"),
                 icon: RailIcons.people,
                 active: onPeople,
-                // Colleagues asking to join, for whoever can let them in.
-                badge: office.role === "admin" ? read.overview.requests?.length || undefined : undefined,
+                // Colleagues asking to join, and anyone waiting for a seat, for whoever can let them in.
+                badge:
+                  office.role === "admin"
+                    ? (read.overview.requests?.length ?? 0) + (read.overview.waiting?.length ?? 0) || undefined
+                    : undefined,
               },
               // Apps you added, after the places every office has; one you're on shows while you're there.
               ...(calendarAvailable && (apps.includes("calendar") || onCalendar)
@@ -308,6 +353,7 @@ function Office({ officeId, children }: { officeId: string; children: React.Reac
             ]}
             apps={RAIL_APPS.length > 0 && <AddAppsButton />}
             settings={{ label: ts("settings"), icon: RailIcons.settings }}
+            whatsNew
             you={<YouMenu settingsHref={settingsPath} />}
             notice={<PlanBar />}
             floor={
@@ -318,11 +364,17 @@ function Office({ officeId, children }: { officeId: string; children: React.Reac
                   // Once someone else has joined, inviting lives in People and the office menu, not over the floor.
                   inviteChip={members.length <= 1}
                   leaveHref={door}
+                  floor={{ office: office.id, version: office.layoutVersion ?? 0 }}
                 />
                 {!onChat && <FloorNudges chatPath={(channel) => officeChatPath(office.id, channel)} />}
                 <FloorTyping chatPath={(channel) => officeChatPath(office.id, channel)} />
-                <DesktopAlerts chatPath={(channel) => officeChatPath(office.id, channel)} waiting={waiting} />
+                <DesktopAlerts
+                  chatPath={(channel) => officeChatPath(office.id, channel)}
+                  waiting={waiting}
+                  seatWaits={office.role === "admin" ? { people, office: office.name } : null}
+                />
                 <WelcomeNote />
+                <WhatsNewOnArrival />
               </>
             }
           >

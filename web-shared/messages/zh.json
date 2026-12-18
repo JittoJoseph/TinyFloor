@@ -93,6 +93,8 @@
     "members": "{count, plural, other {# 名成员}}",
     "invitePeople": "邀请成员",
     "arrived": "{name} 来了",
+    "waitingForSeat": "{name} 正在等待席位",
+    "letInShort": "让他进来",
     "wave": "👋 打个招呼",
     "waved": "{name} 向你挥手",
     "waveBack": "👋 挥手回应",
@@ -123,7 +125,9 @@
       "missing": "缺少应用？",
       "missingNote": "告诉我们你的团队在用什么",
       "request": "提出需求"
-    }
+    },
+    "waitingForSeatBody": "{office} 已满。增加席位以让他们进来。",
+    "editLayout": "编辑布局"
   },
   "home": {
     "nav": {

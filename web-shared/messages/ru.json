@@ -93,6 +93,8 @@
     "members": "{count, plural, one {# участник} few {# участника} many {# участников} other {# участника}}",
     "invitePeople": "Пригласить людей",
     "arrived": "{name} на месте",
+    "waitingForSeat": "{name} ждет место",
+    "letInShort": "Впустить",
     "wave": "👋 Помахать",
     "waved": "{name} помахал(а) вам",
     "waveBack": "👋 Помахать в ответ",
@@ -123,7 +125,9 @@
       "missing": "Не хватает приложения?",
       "missingNote": "Расскажите, чем пользуется ваша команда",
       "request": "Попросить"
-    }
+    },
+    "waitingForSeatBody": "{office} переполнен. Добавьте места, чтобы впустить их.",
+    "editLayout": "Редактировать офис"
   },
   "home": {
     "nav": {

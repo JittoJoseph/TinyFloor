@@ -223,6 +223,8 @@ export type ChatServerMessage =
   /** Help and feedback's ticket changed (the team answered, or closed it): read it again from the API. */
   /** The conversation with the TinyFloor team changed; `news` when the team just wrote in it. */
   | { t: "help_changed"; news?: HelpNews }
+  /** Who's waiting for a seat changed (admins read People again); `joined`: someone new is waiting. */
+  | { t: "seat_wait"; joined?: { id: string; name: string } }
   /** `nonce`: the message that couldn't be sent, when it was a send. */
   | { t: "chat_error"; code: string; nonce?: string };
 

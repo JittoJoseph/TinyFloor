@@ -29,6 +29,8 @@ export interface User {
   email: string | null;
   displayName: string;
   character: string;
+  /** Their photo or colour, off the floor (shared-protocol profile.ts). */
+  face?: string;
   isGuest: boolean;
   /** Can sign in with Google. */
   hasGoogle?: boolean;
@@ -59,6 +61,7 @@ interface SessionRow {
   email: string | null;
   display_name: string;
   character: string;
+  face: string;
   is_guest: number;
   has_google: number;
   email_verified: number;
@@ -146,7 +149,7 @@ export async function currentUser(env: Env, request: Request, ctx: ExecutionCont
   const now = Date.now();
   const id = await hashToken(token);
   const row = await env.DB.prepare(
-    `SELECT s.user_id, s.last_seen_at, s.expires_at, u.email, u.display_name, u.character, u.is_guest,
+    `SELECT s.user_id, s.last_seen_at, s.expires_at, u.email, u.display_name, u.character, u.face, u.is_guest,
             u.google_sub IS NOT NULL AS has_google, u.email_verified, u.link, u.introduced_at IS NOT NULL AS introduced, u.country,
             u.time_zone, u.time_zone_auto,
             u.status_icon, u.status_text, u.status_until,
@@ -172,6 +175,7 @@ export async function currentUser(env: Env, request: Request, ctx: ExecutionCont
     email: row.email,
     displayName: row.display_name,
     character: row.character,
+    face: row.face,
     isGuest: row.is_guest === 1,
     hasGoogle: row.has_google === 1,
     emailVerified: row.email_verified === 1,

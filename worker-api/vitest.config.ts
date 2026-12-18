@@ -24,7 +24,7 @@ export default defineConfig(async () => ({
           CREEM_ENV: "test",
           CREEM_API_KEY: "creem_test_key",
           CREEM_WEBHOOK_SECRET: "whsec_test",
-          CREEM_PRODUCTS: JSON.stringify({ pro: "prod_pro" }),
+          CREEM_PRODUCTS: JSON.stringify({ pro: "prod_pro", "pro-20": "prod_pro_20", "pro-25": "prod_pro_25", "pro-30": "prod_pro_30" }),
           TEST_MIGRATIONS: await readD1Migrations("./migrations"),
         },
         workers: [

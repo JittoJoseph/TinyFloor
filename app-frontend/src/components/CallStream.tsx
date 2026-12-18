@@ -3,7 +3,6 @@
 import { useEffect, useRef } from "react";
 import { faceBackground } from "web-shared/components/ui/Face";
 
-/** A face sized by its card rather than in pixels. */
 function FaceFill({ seed }: { seed: string }) {
   return (
     <span
@@ -26,7 +25,6 @@ export function CallStream({
   hidden?: boolean;
   /** Whose face stands in when the camera is off. */
   seed: string;
-  /** Your own camera, shown the way a mirror would. */
   mirror?: boolean;
   /** A shared screen is letterboxed so nothing on it is cropped away. */
   fit?: "cover" | "contain";

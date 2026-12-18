@@ -1,5 +1,8 @@
+import { runInDurableObject } from "cloudflare:test";
+import { env } from "cloudflare:workers";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Client, uniqueRoom } from "./client";
+import { signSfu } from "../src/sfu-token";
 
 async function pair(room = uniqueRoom(), hours?: number) {
   const claims = hours === undefined ? {} : { hours };
@@ -49,6 +52,15 @@ describe("meeting hours", () => {
     });
   });
 
+  it("stops counting a meeting whose people went without leaving it, as a restart lets them go", async () => {
+    const { room } = await pair(uniqueRoom(), 30);
+    await runInDurableObject(env.ROOM.getByName(room), async (instance, state) => {
+      state.storage.sql.exec("INSERT INTO meeting_live (meeting, since) VALUES ('left-behind', ?)", Date.now() - 60_000);
+      await (instance as unknown as { alarm(): Promise<void> }).alarm();
+      expect(state.storage.sql.exec("SELECT meeting FROM meeting_live").toArray()).toEqual([]);
+    });
+  });
+
   it("counts a meeting only while two or more are in it", async () => {
     const { ava, ben } = await pair(uniqueRoom(), 30);
     ava.send({ t: "meeting_join", meeting: "main" });
@@ -66,22 +78,23 @@ describe("meeting hours", () => {
 
   it("pauses video once the hours are used, and keeps the voices", async () => {
     // A plan of about two seconds, so the test doesn't wait a month.
-    const { ava, avaId, ben } = await pair(uniqueRoom(), 0.0005);
+    const { room, ava, avaId, ben } = await pair(uniqueRoom(), 0.0005);
     ava.send({ t: "meeting_join", meeting: "main" });
     await ava.next("meeting_joined");
     ben.send({ t: "meeting_join", meeting: "main" });
     await ben.next("meeting_joined");
-    ava.send({ t: "sfu", op: "publish", sdp: "client-offer", tracks: [{ mid: "0", kind: "mic" }, { mid: "1", kind: "camera" }] });
+    const session = await signSfu({ k: "s", sid: "s1", sub: avaId, room, exp: Date.now() + 60_000 }, env.TICKET_SECRET);
+    ava.send({ t: "sfu", op: "tracks", session, kinds: ["mic", "camera"] });
     await ben.next("sfu"); // her tracks
 
     await new Promise((resolve) => setTimeout(resolve, 2200));
     ben.messages.length = 0;
-    ben.send({ t: "sfu", op: "subscribe", tracks: [{ userId: avaId, kind: "camera", quality: "low" }] });
-    expect(await ben.next("sfu")).toEqual({ t: "sfu", op: "error", code: "video_paused" });
+    ben.send({ t: "sfu", op: "grant", ref: 1, pull: [{ userId: avaId, kind: "camera", quality: "low" }] });
+    expect(await ben.next("sfu")).toEqual({ t: "sfu", op: "error", code: "video_paused", ref: 1 });
 
     ben.messages.length = 0;
-    ben.send({ t: "sfu", op: "subscribe", tracks: [{ userId: avaId, kind: "mic" }] });
-    expect(await ben.next("sfu")).toMatchObject({ op: "offer", tracks: [{ userId: avaId, kind: "mic" }] });
+    ben.send({ t: "sfu", op: "grant", ref: 2, pull: [{ userId: avaId, kind: "mic" }] });
+    expect(await ben.next("sfu")).toMatchObject({ op: "grant", ref: 2, pull: [{ userId: avaId, kind: "mic", s: "s1" }] });
   });
 
   it("gives each lobby copy eight video hours a day", async () => {

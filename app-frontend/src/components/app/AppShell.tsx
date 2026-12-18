@@ -5,6 +5,7 @@ import {
   cloneElement,
   createContext,
   isValidElement,
+  memo,
   useContext,
   useEffect,
   useId,
@@ -25,6 +26,7 @@ import { help, useHelp } from "@/lib/help";
 import { setFloorShown } from "@/lib/floor";
 import { HelpSync } from "./HelpSync";
 import { HelpPanel } from "./HelpPanel";
+import { WhatsNewPanel, WhatsNewRailButton } from "./WhatsNew";
 import { SettingsDialog } from "./SettingsView";
 import { settingsDialog, useSettingsDialog } from "@/lib/settingsDialog";
 
@@ -64,6 +66,7 @@ export function AppShell({
   floor,
   notice,
   help = true,
+  whatsNew = false,
   children,
 }: {
   /** The top of the rail: the office (a switcher) or the lobby. */
@@ -82,6 +85,8 @@ export function AppShell({
   notice?: ReactNode;
   /** The way to the TinyFloor team at the rail's foot; the team's own admin view has none. */
   help?: boolean;
+  /** What's new, curated (lib/whatsNew), above settings: in an office, where there's someone to tell. */
+  whatsNew?: boolean;
   children?: ReactNode;
 }) {
   useDesktopSiteZoom();
@@ -115,6 +120,7 @@ export function AppShell({
                   quiet
                 />
               )}
+              {whatsNew && <WhatsNewRailButton Icon={Icon} />}
               {settings && <SettingsRailButton label={settings.label} icon={settings.icon} />}
             </div>
           </nav>
@@ -141,12 +147,36 @@ export function AppShell({
       </FrameContext.Provider>
       {help && <HelpSync />}
       {help && <HelpPanel />}
+      {whatsNew && <WhatsNewPanel />}
       {settings && <SettingsDialog />}
     </>
   );
 }
 
-function RailItem({
+/** Two draws of a place show the same thing (its icon is one of RailIcons, the same element every time). */
+function sameDestination(
+  was: { destination: ShellDestination; indicator: string; quiet?: boolean },
+  now: { destination: ShellDestination; indicator: string; quiet?: boolean },
+) {
+  const a = was.destination;
+  const b = now.destination;
+  return (
+    was.indicator === now.indicator &&
+    was.quiet === now.quiet &&
+    a.key === b.key &&
+    a.href === b.href &&
+    a.label === b.label &&
+    a.icon === b.icon &&
+    a.active === b.active &&
+    a.badge === b.badge &&
+    a.dot === b.dot &&
+    a.live === b.live
+  );
+}
+
+/** A place on the rail. Drawn again only when what it shows changed, not whenever the shell is: its indicator
+ * is a layout animation, and every draw of one measures the page twice. */
+const RailItem = memo(function RailItem({
   destination,
   indicator,
   quiet,
@@ -186,7 +216,7 @@ function RailItem({
       >
         <Icon icon={icon} active={active} />
         {!!badge && (
-          <span className="absolute -end-1.5 -top-1.5 min-w-[18px] rounded-full bg-brand px-1 text-center text-[10px] font-semibold leading-[18px] text-brand-foreground tabular-nums ring-2 ring-rail">
+          <span className="absolute -end-1 -top-0.5 min-w-[18px] rounded-full bg-brand px-1 text-center text-[10px] font-semibold leading-[18px] text-brand-foreground tabular-nums ring-2 ring-rail">
             {badge > 99 ? "99+" : badge}
           </span>
         )}
@@ -212,7 +242,7 @@ function RailItem({
   ) : (
     link
   );
-}
+}, sameDestination);
 
 /** The way to the TinyFloor team, at the rail's foot: opens the conversation beside the rail, with what's new from them. */
 function HelpRailButton() {
@@ -271,7 +301,7 @@ function SettingsRailButton({ label, icon }: { label: string; icon: ReactNode })
   );
 }
 
-function BarItem({ destination, indicator }: { destination: ShellDestination; indicator: string }) {
+const BarItem = memo(function BarItem({ destination, indicator }: { destination: ShellDestination; indicator: string }) {
   const reduce = useReducedMotion();
   const { href, label, icon, active, badge, dot, live } = destination;
   return (
@@ -302,7 +332,7 @@ function BarItem({ destination, indicator }: { destination: ShellDestination; in
       <span className={cn("text-[11px] leading-none", active ? "font-semibold text-foreground" : "text-muted-foreground")}>{label}</span>
     </Link>
   );
-}
+}, sameDestination);
 
 /** How many are in a meeting right now: green, so it reads as live rather than unread. */
 function LiveBadge({ count, bar }: { count: number; bar?: boolean }) {

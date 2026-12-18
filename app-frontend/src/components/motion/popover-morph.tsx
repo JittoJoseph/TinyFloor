@@ -213,6 +213,10 @@ export function MorphPopoverContent({
   const ctx = useMorphContext("MorphPopoverContent");
   const reduce = useReducedMotion() ?? false;
   const [portalReady, setPortalReady] = useState(false);
+  // Mounted from when it opens until it has finished closing: a closed popover is nothing at all, not an
+  // empty portal, so a list with one on every row (a face in chat, a person on People) carries none of it.
+  const [alive, setAlive] = useState(false);
+  if (ctx.open && !alive) setAlive(true);
   const withinRef = useMemo(() => ({ current: within ?? null }), [within]);
   const layout = usePopoverPortalPosition(within ? withinRef : ctx.triggerRef, ctx.contentRef, portalReady && ctx.open);
   useEffect(() => setPortalReady(true), []);
@@ -251,14 +255,15 @@ export function MorphPopoverContent({
     }
   }
 
-  const hidden = reduce ? { opacity: 0 } : { opacity: 0, scale: 0.97, ...shift };
-  const shown = reduce ? { opacity: 1 } : { opacity: 1, scale: 1, x: 0, y: 0 };
+  // One whole transform with the opacity, so the browser runs it, not script: smooth while the page is busy.
+  const hidden = reduce ? { opacity: 0 } : { opacity: 0, transform: `translate(${shift.x ?? 0}px, ${shift.y ?? 0}px) scale(0.97)` };
+  const shown = reduce ? { opacity: 1 } : { opacity: 1, transform: "translate(0px, 0px) scale(1)" };
 
   // Keep the server and first client render identical, then mount the portal.
-  if (!portalReady) return null;
+  if (!portalReady || !alive) return null;
 
   return createPortal(
-    <AnimatePresence>
+    <AnimatePresence onExitComplete={() => setAlive(false)}>
       {ctx.open ? (
         <motion.div
           data-morph-popover-portal=""

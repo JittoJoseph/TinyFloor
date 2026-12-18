@@ -28,6 +28,8 @@ interface AuthContextType {
   continueAsGuest: (details: { name: string; character: string; turnstileToken: string }) => Promise<SessionUser>;
   signOut: () => Promise<void>;
   updateProfile: (changes: ProfileChanges) => Promise<SessionUser>;
+  /** Your photo or colour changed (the API has it already): shown everywhere at once. */
+  setFace: (face: string) => void;
   refresh: () => Promise<void>;
 }
 
@@ -187,6 +189,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         setUser(next);
         return next;
       },
+      setFace: (face) => setUser((now) => (now ? { ...now, face } : now)),
       refresh,
     }),
     [user, isLoading, autoIntroducing, refresh],

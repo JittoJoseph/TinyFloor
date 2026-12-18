@@ -5,6 +5,7 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import {
   AccessibilityIcon,
   NewReleasesIcon,
+  GiftIcon,
   RssIcon,
   AtIcon,
   Attachment01Icon,
@@ -161,6 +162,14 @@ import {
   CodeIcon,
   SourceCodeSquareIcon,
   TextFontIcon,
+  Sofa01Icon,
+  Plant02Icon,
+  Tree06Icon,
+  SidebarLeftIcon,
+  FloorPlanIcon,
+  KeyboardIcon,
+  Exchange01Icon,
+  CheckmarkCircle02Icon,
 } from "@hugeicons/core-free-icons";
 
 /*
@@ -205,6 +214,7 @@ export const ArrowUpRight = icon(ArrowUpRight01Icon, "ArrowUpRight");
 export const AudioLines = icon(AudioWave01Icon, "AudioLines");
 export const Bell = icon(Notification01Icon, "Bell");
 export const NewReleases = icon(NewReleasesIcon, "NewReleases");
+export const Gift = icon(GiftIcon, "Gift");
 export const Rss = icon(RssIcon, "Rss");
 export const Calendar = icon(Calendar03Icon, "Calendar");
 export const BookOpen = icon(BookOpen01Icon, "BookOpen");
@@ -365,3 +375,11 @@ export const BlockQuote = icon(LeftToRightBlockQuoteIcon, "BlockQuote");
 export const Code = icon(CodeIcon, "Code");
 export const CodeBlock = icon(SourceCodeSquareIcon, "CodeBlock");
 export const TextFormat = icon(TextFontIcon, "TextFormat");
+export const Sofa = icon(Sofa01Icon, "Sofa");
+export const Plant = icon(Plant02Icon, "Plant");
+export const Tree = icon(Tree06Icon, "Tree");
+export const PanelLeft = icon(SidebarLeftIcon, "PanelLeft");
+export const FloorPlan = icon(FloorPlanIcon, "FloorPlan");
+export const Keyboard = icon(KeyboardIcon, "Keyboard");
+export const Swap = icon(Exchange01Icon, "Swap");
+export const CheckCircle = icon(CheckmarkCircle02Icon, "CheckCircle");

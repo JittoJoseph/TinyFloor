@@ -3,6 +3,8 @@ import { WorkerEntrypoint } from "cloudflare:workers";
 
 const calls = [];
 const people = {};
+/** Each office's layout as its room would keep it. */
+const layouts = {};
 
 export class RealtimeAdmin extends WorkerEntrypoint {
   async presenceCounts(roomIds) {
@@ -45,11 +47,29 @@ export class RealtimeAdmin extends WorkerEntrypoint {
   async officeCreated(event) {
     calls.push(["officeCreated", event.office, event.owner]);
   }
+  async seatWaitChanged(officeId, joined) {
+    calls.push(joined ? ["seatWaitChanged", officeId, joined.id] : ["seatWaitChanged", officeId]);
+  }
   async helpChanged(place) {
     calls.push(["helpChanged", place.officeId ?? place.visitor]);
   }
   async helpMessage(event) {
     calls.push(["helpMessage", event.place, event.name, event.body, event.first]);
+  }
+  async officeLayout(officeId) {
+    const kept = layouts[officeId];
+    return { layout: kept?.layout ?? null, version: kept?.version ?? 0, desks: [] };
+  }
+  async publishOfficeLayout(officeId, layout, floor, base) {
+    const version = layouts[officeId]?.version ?? 0;
+    if (base !== version) return { ok: false, version };
+    layouts[officeId] = { layout, floor, version: version + 1 };
+    calls.push(["publishOfficeLayout", officeId, version + 1]);
+    return { ok: true, version: version + 1 };
+  }
+  async officeFloor(officeId) {
+    const kept = layouts[officeId];
+    return kept ? { version: kept.version, floor: kept.floor } : null;
   }
   // Test helpers.
   async setPeople(roomId, count) {

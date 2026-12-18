@@ -1,4 +1,4 @@
-import { cleanDisplayName, cleanNote, DEFAULT_CHARACTER, isCharacter, liveNote, liveShare, type PresentPerson } from "shared-protocol";
+import { cleanDisplayName, cleanNote, DEFAULT_CHARACTER, isCharacter, readFace, TONES, writeFace, liveNote, liveShare, type PresentPerson } from "shared-protocol";
 import { realtime } from "./access";
 import { HttpError, json, readJson } from "./http";
 import { limitAuth } from "./limits";
@@ -7,6 +7,7 @@ import { createGuest, currentUser, endSession, renewSession, requireAccount, req
 import { shareFrom } from "./spotify";
 import { verifyTurnstile } from "./turnstile";
 import { lobbyTicket } from "./floor";
+import { WAIT_DAYS } from "./waiting";
 
 export function authRoutes(router: Router): void {
   router
@@ -47,7 +48,13 @@ export function authRoutes(router: Router): void {
       )
         .bind(Date.now(), user.id)
         .all<{ id: string; name: string; plan: string; seats: number; role: string; members: number; trialEndsAt: number | null }>();
-      if (!results.length) return json({ user: publicUser(user), offices: [] });
+      // Offices they're waiting for a seat in (waiting.ts): the front door goes there when they have none of their own.
+      const { results: waiting } = await env.DB.prepare(
+        "SELECT o.id, o.name FROM seat_waits w JOIN offices o ON o.id = w.office_id WHERE w.user_id = ? AND w.created_at >= ? ORDER BY w.created_at",
+      )
+        .bind(user.id, Date.now() - WAIT_DAYS * 24 * 60 * 60 * 1000)
+        .all<{ id: string; name: string }>();
+      if (!results.length) return json({ user: publicUser(user), offices: [], waiting });
 
       // Each office's team for the dashboard, oldest member first, and who is on each floor now.
       const [team, inNow] = await Promise.all([
@@ -76,6 +83,7 @@ export function authRoutes(router: Router): void {
           here: inNow[office.id]?.length ?? 0,
           inNow: inNow[office.id] ?? [],
         })),
+        waiting,
       });
     })
 
@@ -88,6 +96,11 @@ export function authRoutes(router: Router): void {
         throw new HttpError(400, "bad_character", "Pick one of the characters", "character");
       }
       const character = (body.character as string | undefined) ?? user.character;
+      // Their colour, by its place in TONES; null goes back to the one from their id. The photo has its own route (pictures.ts).
+      if (body.tone !== undefined && body.tone !== null && !(Number.isInteger(body.tone) && (body.tone as number) >= 0 && (body.tone as number) < TONES.length)) {
+        throw new HttpError(400, "bad_tone", "Pick one of the colours", "tone");
+      }
+      const face = body.tone === undefined ? (user.face ?? "") : writeFace({ ...readFace(user.face), tone: body.tone as number | null });
       // A link is for accounts; a guest's profile lasts a week.
       const link = body.link === undefined || user.isGuest ? (user.link ?? null) : cleanLink(body.link);
       // Said at their first door: who they are, and who they walk in as.
@@ -100,12 +113,12 @@ export function authRoutes(router: Router): void {
       const timeZone = picked ?? (timeZoneAuto ? (detected ?? user.timeZone ?? null) : null);
 
       await env.DB.prepare(
-        `UPDATE users SET display_name = ?, character = ?, link = ?, time_zone = ?, time_zone_auto = ?,
+        `UPDATE users SET display_name = ?, character = ?, face = ?, link = ?, time_zone = ?, time_zone_auto = ?,
                 introduced_at = CASE WHEN ? THEN COALESCE(introduced_at, ?) ELSE introduced_at END WHERE id = ?`,
       )
-        .bind(displayName, character, link, timeZone, timeZoneAuto ? 1 : 0, introduced ? 1 : 0, Date.now(), user.id)
+        .bind(displayName, character, face, link, timeZone, timeZoneAuto ? 1 : 0, introduced ? 1 : 0, Date.now(), user.id)
         .run();
-      return json({ user: publicUser({ ...user, displayName, character, link, introduced, timeZone, timeZoneAuto }) });
+      return json({ user: publicUser({ ...user, displayName, character, face, link, introduced, timeZone, timeZoneAuto }) });
     })
 
     // Your status note, kept with the account so People shows it while you're away.
@@ -207,6 +220,7 @@ export function publicUser(user: User) {
     email: user.email,
     displayName: user.displayName,
     character: user.character,
+    face: user.face ?? "",
     guest: user.isGuest,
     emailVerified: !!user.emailVerified,
     google: !!user.hasGoogle,

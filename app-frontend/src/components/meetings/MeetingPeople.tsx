@@ -21,24 +21,55 @@ import { cn } from "web-shared/lib/utils";
  * away. Only someone on the floor can hear an ask, so that's who is offered.
  */
 export function MeetingPeople({ meeting, onClose, className }: { meeting: MeetingInfo; onClose: () => void; className?: string }) {
-  const t = useTranslations("meetings");
-  const tc = useTranslations("common");
   const { user } = useAuth();
-  const { meetingPeers, micEnabled } = useCall();
+  const { meetingPeers, micEnabled } = useCall("meetingPeers", "micEnabled");
   // An office's members, or in the lobby whoever is on its floor.
   const { people: members } = usePlace();
   const floor = useFloor();
   const { meetings } = useMeetings();
-  const [asked, setAsked] = useState<Set<string>>(new Set());
-
   const mic = new Map(meetingPeers.map((peer) => [peer.id, peer.mic]));
-  const inside = [...meeting.members].sort((a, b) => Number(b.id === user?.id) - Number(a.id === user?.id) || a.since - b.since);
   const here = new Set(floor.map((one) => one.id));
   const present = new Set(meeting.members.map((member) => member.id));
-  const askable = members.filter((member) => member.id !== user?.id && here.has(member.id) && !present.has(member.id));
+  const askable = members
+    .filter((member) => member.id !== user?.id && here.has(member.id) && !present.has(member.id))
+    .map((member) => ({ id: member.id, name: member.displayName, busy: !!meetingOf(member.id, meetings) }));
+  return (
+    <MeetingPeoplePanel
+      meeting={meeting}
+      selfId={user?.id}
+      muted={(id) => (id === user?.id ? !micEnabled : mic.get(id) === false)}
+      askable={askable}
+      onAsk={(id) => callManager.inviteToMeeting([id])}
+      onClose={onClose}
+      className={className}
+    />
+  );
+}
 
+/** The panel itself, given who's in and who could be asked (MeetingPeople). */
+export function MeetingPeoplePanel({
+  meeting,
+  selfId,
+  muted,
+  askable,
+  onAsk,
+  onClose,
+  className,
+}: {
+  meeting: MeetingInfo;
+  selfId?: string;
+  muted: (id: string) => boolean;
+  askable: Array<{ id: string; name: string; busy: boolean }>;
+  onAsk: (id: string) => void;
+  onClose: () => void;
+  className?: string;
+}) {
+  const t = useTranslations("meetings");
+  const tc = useTranslations("common");
+  const [asked, setAsked] = useState<Set<string>>(new Set());
+  const inside = [...meeting.members].sort((a, b) => Number(b.id === selfId) - Number(a.id === selfId) || a.since - b.since);
   const ask = (id: string) => {
-    callManager.inviteToMeeting([id]);
+    onAsk(id);
     setAsked((current) => new Set(current).add(id));
   };
 
@@ -59,16 +90,16 @@ export function MeetingPeople({ meeting, onClose, className }: { meeting: Meetin
       <div className="min-h-0 flex-1 overflow-y-auto px-2 pb-3">
         <ul>
           {inside.map((member) => {
-            const me = member.id === user?.id;
-            const muted = me ? !micEnabled : mic.get(member.id) === false;
+            const me = member.id === selfId;
+            const off = muted(member.id);
             return (
               <li key={member.id} className="squircle flex h-12 items-center gap-3 rounded-[14px] px-2">
-                <Avatar id={member.id} character={member.character} size={32} speaking={member.speaking && !muted} />
+                <Avatar id={member.id} name={member.name} face={member.face} size={32} speaking={member.speaking && !off} />
                 <span className="min-w-0 flex-1 truncate text-[13.5px] font-medium text-foreground">
                   {member.name}
                   {me && <span className="font-normal text-muted-foreground"> · {t("you")}</span>}
                 </span>
-                {muted && <MicOff className="size-4 shrink-0 text-muted-foreground" aria-hidden />}
+                {off && <MicOff className="size-4 shrink-0 text-muted-foreground" aria-hidden />}
               </li>
             );
           })}
@@ -79,13 +110,12 @@ export function MeetingPeople({ meeting, onClose, className }: { meeting: Meetin
           <ul>
             {askable.map((person) => {
               const done = asked.has(person.id);
-              const busy = meetingOf(person.id, meetings);
               return (
                 <li key={person.id} className="squircle flex h-12 items-center gap-3 rounded-[14px] px-2">
-                  <AvatarOf id={person.id} size={32} presence="available" />
+                  <AvatarOf id={person.id} name={person.name} size={32} presence="available" />
                   <span className="min-w-0 flex-1 leading-tight">
-                    <span className="block truncate text-[13.5px] font-medium text-foreground">{person.displayName}</span>
-                    {busy && <span className="block truncate text-[12px] text-muted-foreground">{t("inAnotherMeeting")}</span>}
+                    <span className="block truncate text-[13.5px] font-medium text-foreground">{person.name}</span>
+                    {person.busy && <span className="block truncate text-[12px] text-muted-foreground">{t("inAnotherMeeting")}</span>}
                   </span>
                   <button
                     type="button"

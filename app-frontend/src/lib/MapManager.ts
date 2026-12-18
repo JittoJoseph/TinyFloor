@@ -10,6 +10,7 @@ import { solidBox, type FloorBox } from "./floorOutline";
 import { floorWalls, floorWallsNow } from "./floorWalls";
 import { drawnChanges, subscribePieces } from "./pieces";
 import atlas from "shared-protocol/catalog/atlas.json";
+import { frameOf } from "shared-protocol/frames";
 
 export interface MapAnchor {
   name: string;
@@ -77,6 +78,9 @@ export class MapManager {
   /** Whether the floor has been drawn once: changes after that are seen happening. */
   private drawn = false;
   private held: string | null = null;
+  /** The walls' picture on the floor, and how many floors it has been on (each one's picture is its own texture). */
+  private wallsImage?: Phaser.GameObjects.Image;
+  private wallsTurn = 0;
   private unsubscribe?: () => void;
   private gone = false;
 
@@ -104,7 +108,7 @@ export class MapManager {
     const draw = (walls: HTMLCanvasElement) => {
       if (this.gone) return;
       if (!this.scene.textures.exists(WALLS)) this.scene.textures.addCanvas(WALLS, walls);
-      crisp(this.scene.add.image(0, 0, WALLS).setOrigin(0, 0).setDepth(0));
+      this.wallsImage = crisp(this.scene.add.image(0, 0, WALLS).setOrigin(0, 0).setDepth(0));
     };
     const ready = floorWallsNow();
     if (ready) draw(ready);
@@ -130,7 +134,8 @@ export class MapManager {
     this.nav.rebuild(this.solidRects);
     const seen = new Set<string>();
     for (const piece of this.pieces) {
-      const frame = frames[piece.item];
+      // A table made to measure is slices of its frame.
+      const frame = frameOf(frames, piece.item);
       if (!frame) continue;
       if (!texture.has(piece.item)) texture.add(piece.item, 0, ...frame);
       seen.add(piece.key);
@@ -174,10 +179,39 @@ export class MapManager {
     this.drawn = true;
   }
 
+  /**
+   * The office moved onto another floor (FLOOR is it now, painted ahead as
+   * `walls`): the new walls fade in over the old, everything on the floor
+   * goes where it stands now (each piece by its key: one moved slides there,
+   * a new one drops in, one gone lifts off), and the chairs are read again.
+   */
+  floorChanged(walls: HTMLCanvasElement | null) {
+    if (walls) {
+      const key = `${WALLS}-${++this.wallsTurn}`;
+      this.scene.textures.addCanvas(key, walls);
+      const old = this.wallsImage;
+      const next = crisp(this.scene.add.image(0, 0, key).setOrigin(0, 0).setDepth(0.5));
+      this.wallsImage = next;
+      const done = () => {
+        next.setDepth(0);
+        const texture = old?.texture.key;
+        old?.destroy();
+        if (texture && texture !== key) this.scene.textures.remove(texture);
+      };
+      if (reducedMotion() || !old) done();
+      else {
+        next.setAlpha(0);
+        this.scene.tweens.add({ targets: next, alpha: 1, duration: 320, ease: "Sine.easeInOut", onComplete: done });
+      }
+    }
+    this.drawPieces();
+    this.readChairs();
+  }
+
   /** The texture a thing is a frame of, its frame added if it isn't yet: for a picture of one that isn't on the floor. */
   itemsTexture(item: string): string {
     const texture = this.scene.textures.get(ITEMS);
-    const frame = (atlas.frames as unknown as Record<string, [number, number, number, number]>)[item];
+    const frame = frameOf(atlas.frames as unknown as Record<string, [number, number, number, number]>, item);
     if (frame && !texture.has(item)) texture.add(item, 0, ...frame);
     return ITEMS;
   }
@@ -231,7 +265,11 @@ export class MapManager {
     const image = this.images.get(key);
     if (!image) return null;
     const art = solidBox(this.scene, image.texture.key, image.frame.name, image.width, image.height);
-    return { x: image.x + art.x, y: image.y + art.y, w: art.w, h: art.h };
+    // Where it stands, not where its picture is this frame: just after a new layout a moved desk is still sliding
+    // there, and a box taken from the picture would leave its desk's hover area where the desk used to be.
+    const piece = this.pieces.find((one) => one.key === key);
+    const [x, y] = piece ? [piece.x, piece.y] : [image.x, image.y];
+    return { x: x + art.x, y: y + art.y, w: art.w, h: art.h };
   }
 
   destroy() {

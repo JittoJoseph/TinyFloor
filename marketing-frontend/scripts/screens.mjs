@@ -159,6 +159,29 @@ const SHOTS = {
     tone: "coral",
     radius: 0,
   },
+  // Arranging the office, as an admin: the editor, with a room picked and its handles out (CLICK=x,y picks one).
+  "office-editor": {
+    url: `/office/${OFFICE}/edit`,
+    steps: [["wait", 4000], ...(process.env.CLICK ? [["click", ...process.env.CLICK.split(",").map(Number)]] : []), ["move", 1430, 890]],
+    tone: "sun",
+    radius: 0,
+  },
+  // A meeting with its chat open: run others into the office's meeting first, saying a few lines a
+  // little after this joins (the app's own clients, or sockets sending meeting_join and meeting_say).
+  "meeting-chat": {
+    url: `/office/${OFFICE}/meetings`,
+    steps: [["key", "Escape"], ["button", "Join now"], ["wait", 2500], ["click", 1265, 846], ["wait", Number(process.env.CHAT_WAIT ?? 18000)], ["move", 5, 5]],
+    tone: "blurple",
+    radius: 0,
+  },
+  // The profile picture dialog, from Settings > Profile, for an account with a photo.
+  "profile-picture": {
+    url: `/office/${OFFICE}/chat`,
+    steps: [["key", "Escape"], ["button", "Settings"], ["click", 330, 214], ["click", 1085, 382], ["move", 1400, 880]],
+    crop: [1000, 452, 880, 894],
+    tone: "coral",
+    radius: 56,
+  },
   meetings: { file: "home/meeting-room.webp", tone: "blurple", radius: 0 },
   campus: { file: "home/floor-still.webp", tone: "mint", radius: 0 },
 };

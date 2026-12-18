@@ -17,6 +17,8 @@ export class ApiError extends Error {
     message: string,
     /** The form field this is about, when there is one. */
     readonly field?: string,
+    /** Everything else the answer said (a layout's problems, the version it's at now). */
+    readonly body?: Record<string, unknown>,
   ) {
     super(message);
   }
@@ -62,6 +64,8 @@ export interface SessionUser {
   email: string | null;
   displayName: string;
   character: string;
+  /** Their photo or colour, off the floor (shared-protocol profile.ts). */
+  face?: string;
   guest: boolean;
   /** Can sign in with Google. */
   google?: boolean;
@@ -85,6 +89,8 @@ export interface SessionUser {
 export interface ProfileChanges {
   displayName?: string;
   character?: string;
+  /** The colour behind their initials, by its place in TONES; null for the one from their id. */
+  tone?: number | null;
   link?: string;
   introduced?: boolean;
   timeZone?: string | null;
@@ -137,12 +143,31 @@ export interface Office extends OfficeSummary {
   joinDomain?: string | null;
   /** How they get in: ask an admin (the default), walk straight in, or not find it at all. */
   domainJoin?: DomainAccess;
+  /** Which of its own layouts its floor is on; 0 (or missing) for Campus. */
+  layoutVersion?: number;
 }
 
 /** How colleagues at the owner's company get into an office. */
 export type DomainAccess = "ask" | "open" | "off";
 
 /** A colleague asking to join, for the office's admins. */
+/** Someone who came to the office while it was full, waiting for a seat. */
+export interface Waiting {
+  id: string;
+  displayName: string;
+  email: string | null;
+  since: number;
+}
+
+/** Your own place on an office's list. */
+export interface SeatWait {
+  officeId: string;
+  officeName: string;
+  since: number;
+  /** How many have waited longer. */
+  ahead: number;
+}
+
 export interface JoinRequest {
   id: string;
   displayName: string;
@@ -171,6 +196,7 @@ export interface Member {
   id: string;
   displayName: string;
   character: string;
+  face?: string;
   email: string | null;
   role: OfficeRole;
   joinedAt: number;
@@ -185,6 +211,8 @@ export interface OfficeOverview {
   people: number;
   /** Colleagues asking to join, for an admin; always empty for a member. */
   requests?: JoinRequest[];
+  /** People waiting for a seat, longest first, for an admin; always empty for a member. */
+  waiting?: Waiting[];
 }
 
 export interface RoomTicket {
@@ -382,8 +410,17 @@ export interface Plan {
 }
 
 /** The plans, and whether paid plans are on sale here (Creem's test mode or its live store). */
+/** One of Pro's sizes: its price covers 15 people, and every 5 more add $10 a month. */
+export interface PlanSize {
+  seats: number;
+  /** US cents a month before tax. */
+  price: number;
+}
+
 export interface Plans {
   plans: Plan[];
+  /** Pro's sizes on sale, smallest first. */
+  sizes: PlanSize[];
   billing: { mode: "test" | "live" } | null;
   /** How long a new office's trial runs where plans are on sale; 0 where there's none (docs/pricing.md). */
   trialDays: number;
@@ -407,6 +444,9 @@ export interface OfficeBilling {
   graceEndsAt: number | null;
   subscription: {
     plan: PlanId;
+    /** The size it's on, and its price a month (US cents, before tax). */
+    seats: number;
+    price: number;
     /** active, trialing, past_due (a card being retried) or scheduled_cancel. */
     status: string;
     renewsAt: number | null;
@@ -426,6 +466,16 @@ export interface Payment {
   currency: string;
   status: "paid" | "refunded" | "partly_refunded" | "failed" | "due";
   invoice: boolean;
+}
+
+/** What moving a paying office to a size would mean: its price a month, and what's charged today for the rest of the period. */
+export interface SizeQuote {
+  seats: number;
+  price: number;
+  today: number;
+  currency: string;
+  /** When the period ends: the new price is charged from then. */
+  renewsAt: number | null;
 }
 
 /** The slower half of the billing page, from Creem. Creem keeps the card itself, so `card` is null. */
@@ -456,6 +506,7 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
       error?.code ?? "unknown",
       error?.message ?? "Something went wrong",
       error?.field,
+      data && typeof data === "object" ? data : undefined,
     );
   }
   return data as T;
@@ -489,8 +540,16 @@ export const api = {
   signOut: () => post<{ ok: true }>("/auth/logout"),
 
   // The signed-in person
-  me: () => get<{ user: SessionUser; offices: OfficeSummary[] }>("/me"),
+  /** `waiting`: offices they're waiting for a seat in. */
+  me: () => get<{ user: SessionUser; offices: OfficeSummary[]; waiting?: Array<{ id: string; name: string }> }>("/me"),
   updateMe: (body: ProfileChanges) => patch<{ user: SessionUser }>("/me", body),
+  /** Your photo, cropped and shrunk already (lib/picture.ts); answers your face with it. */
+  uploadPicture: async (blob: Blob) => {
+    const response = await fetch(`${API_URL}/me/picture`, { method: "POST", credentials: "include", headers: { "Content-Type": "application/octet-stream" }, body: blob });
+    if (!response.ok) throw new Error(`picture_${response.status}`);
+    return (await response.json()) as { face: string };
+  },
+  removePicture: () => del<{ face: string }>("/me/picture"),
   /** Connects a Google account to the signed-in account, with the code from Google's popup. */
   connectGoogle: (code: string) => post<{ user: SessionUser }>("/me/google", { code }),
   person: (id: string) => get<{ person: PersonProfile }>(`/people/${encodeURIComponent(id)}`),
@@ -537,7 +596,7 @@ export const api = {
   adminDeleteLobbyMessage: (seq: number) => del<{ ok: true }>(`/admin/lobby-chat/${seq}`),
   adminRenamePerson: (userId: string, displayName: string) => patch<{ ok: true }>(`/admin/users/${id(userId)}`, { displayName }),
   adminDeletePerson: (userId: string) => del<{ ok: true; handedOver: string[]; closed: string[] }>(`/admin/users/${id(userId)}`),
-  adminUpdateOffice: (officeId: string, changes: { name?: string; plan?: PlanId }) => patch<{ ok: true }>(`/admin/offices/${id(officeId)}`, changes),
+  adminUpdateOffice: (officeId: string, changes: { name?: string; plan?: PlanId; seats?: number }) => patch<{ ok: true }>(`/admin/offices/${id(officeId)}`, changes),
   adminExtendTrial: (officeId: string, days: number) => post<{ trialEndsAt: number }>(`/admin/offices/${id(officeId)}/trial`, { days }),
   adminDeleteOffice: (officeId: string) => del<{ ok: true }>(`/admin/offices/${id(officeId)}`),
   adminHelp: (params: { status: "open" | "closed"; page?: number }) =>
@@ -565,6 +624,13 @@ export const api = {
   office: (officeId: string) => get<{ office: Office }>(`/offices/${id(officeId)}`),
   /** The office, its people and its invitations in one request. */
   overview: (officeId: string) => get<OfficeOverview>(`/offices/${id(officeId)}/overview`),
+  /** The floor an office is on: its own (layout.ts), or none for Campus. */
+  officeFloor: (officeId: string) => get<{ version: number; floor?: unknown }>(`/offices/${id(officeId)}/floor`),
+  /** The office's layout for its editor (admins): its own or Campus, the version it's at, and whose desk is whose by desk. */
+  officeLayout: (officeId: string) =>
+    get<{ layout: unknown; version: number; desks: Array<{ desk: string; userId: string; name: string }>; limits: { items: number } }>(`/offices/${id(officeId)}/layout`),
+  /** Publishing a layout made from version `base`: 409 (body.version) when someone published since, 422 (body.problems) when it can't be an office. */
+  publishLayout: (officeId: string, layout: unknown, base: number) => put<{ version: number }>(`/offices/${id(officeId)}/layout`, { layout, base }),
   renameOffice: (officeId: string, name: string) => patch<{ office: Office }>(`/offices/${id(officeId)}`, { name }),
   /** An admin's changes to the office: who can invite. */
   updateOffice: (officeId: string, changes: { invitePolicy?: InvitePolicy; domainJoin?: DomainAccess }) =>
@@ -578,8 +644,12 @@ export const api = {
   /** Creem's customer portal (card and invoices), for the person who pays for the plan. */
   billingPortal: (officeId: string) => post<{ url: string }>(`/offices/${id(officeId)}/billing/portal`),
   /** A checkout made by the API for this office, to open over the page. */
-  checkout: (officeId: string, plan: PlanId) =>
-    post<{ checkoutId: string; url: string }>(`/offices/${id(officeId)}/billing/checkout`, { plan }),
+  checkout: (officeId: string, plan: PlanId, seats?: number) =>
+    post<{ checkoutId: string; url: string }>(`/offices/${id(officeId)}/billing/checkout`, { plan, ...(seats ? { seats } : {}) }),
+  /** What a paying office would pay to move to a size, before it does. */
+  sizeQuote: (officeId: string, seats: number) => get<SizeQuote>(`/offices/${id(officeId)}/billing/size?seats=${seats}`),
+  /** Moves a paying office to a size: more seats are charged to the card on file at once. */
+  resize: (officeId: string, seats: number) => post<OfficeBilling>(`/offices/${id(officeId)}/billing/size`, { seats }),
   /** After paying: the plan from Creem's record of that checkout, without waiting for the webhook. */
   syncCheckout: (officeId: string, checkoutId: string) =>
     post<OfficeBilling>(`/offices/${id(officeId)}/billing/sync`, { checkoutId }),
@@ -598,16 +668,23 @@ export const api = {
   resetInviteLink: (officeId: string) => post<{ code: string }>(`/offices/${id(officeId)}/invite/reset`),
   invitePreview: (token: string) =>
     get<{ invite: { officeId: string; officeName: string; members: number; team?: { id: string; character: string }[]; role: OfficeRole; full: boolean } }>(`/invites/${id(token)}`),
-  acceptInvite: (token: string) => post<{ officeId: string }>(`/invites/${id(token)}/accept`),
+  /** `waiting`: the office is full, and they're on its list for the next seat. */
+  acceptInvite: (token: string) => post<{ officeId: string; waiting?: boolean }>(`/invites/${id(token)}/accept`),
   /** Your colleagues' offices, by your verified work email. */
   myTeam: () => get<{ domain: string | null; offices: TeamOffice[] }>("/me/team"),
   /** Walking into one of them where it's open; asking its admins where it isn't. */
-  joinTeamOffice: (officeId: string) => post<{ officeId: string; joined: boolean }>(`/offices/${id(officeId)}/join`),
+  joinTeamOffice: (officeId: string) => post<{ officeId: string; joined: boolean; waiting?: boolean }>(`/offices/${id(officeId)}/join`),
   /** Taking back a request nobody has answered. */
   cancelJoinRequest: (officeId: string) => del<{ ok: true }>(`/offices/${id(officeId)}/join`),
   /** An admin letting someone in, or not. */
   answerJoinRequest: (officeId: string, userId: string, approve: boolean) =>
-    post<{ requests: JoinRequest[] }>(`/offices/${id(officeId)}/requests/${id(userId)}`, { approve }),
+    post<{ requests: JoinRequest[]; waiting: Waiting[] }>(`/offices/${id(officeId)}/requests/${id(userId)}`, { approve }),
+  /** Where you stand with an office you're waiting for a seat in: still waiting, or in. 404 when neither. */
+  seatWait: (officeId: string) => get<{ joined?: true; waiting?: SeatWait }>(`/offices/${id(officeId)}/wait`),
+  /** Off the list. */
+  leaveSeatWait: (officeId: string) => del<{ ok: true }>(`/offices/${id(officeId)}/wait`),
+  /** An admin taking someone off the list. */
+  removeWaiting: (officeId: string, userId: string) => del<{ waiting: Waiting[] }>(`/offices/${id(officeId)}/waiting/${id(userId)}`),
 
   // Walking in, chatting, calling
   officeTicket: (officeId: string) => post<RoomTicket>(`/offices/${id(officeId)}/ticket`),

@@ -94,7 +94,8 @@ function hash(x: number, y: number, salt = 0): number {
 /** A ground's tile on the floor sheet for the tile at x, y (1-based, as Tiled numbers them). */
 function groundTile(material: string, x: number, y: number): number {
   const { row, grass, paving } = GROUND_TILES;
-  if (material === "paving") return (row + (y % paving)) * 16 + grass + (x % paving) + 1;
+  const mod = (n: number, m: number) => ((n % m) + m) % m;
+  if (material === "paving") return (row + mod(y, paving)) * 16 + grass + mod(x, paving) + 1;
   return row * 16 + (hash(x, y, 1) % grass) + 1;
 }
 
@@ -109,6 +110,8 @@ export interface ShellCell {
 /** A floor's walls and floors: one character a tile, from its legend. */
 export interface ShellMap {
   size: [number, number];
+  /** Where its top left is in the world, in tiles: the grass's pattern goes by the world, so it stays put as the grounds grow. */
+  at?: [number, number];
   legend: Record<string, ShellCell>;
   rows: string[];
 }
@@ -161,32 +164,47 @@ function wallRoles(shell: ShellMap) {
 /**
  * Where a shell's walls won't draw right, one line each. A face has to line
  * up with the faces either side of it: the short wall above a door, beside a
- * room's wall, shows its face a tile lower, out of step with it. A face needs
- * wall above its lower tile, or it has no top. And a face is one material
- * along its length, or a seam shows.
+ * room's wall, shows its face a tile lower, out of step with it. (Outside,
+ * where two rooms' fronts end a tile apart, that's the building stepping
+ * back, and it draws as one.) A face needs wall above its lower tile, or it
+ * has no top. And a face is one material along its length, or a seam shows.
  */
 export function wallProblems(shell: ShellMap): string[] {
   const [w, h] = shell.size;
   const { at, wall, role } = wallRoles(shell);
   const problems: string[] = [];
   const face = (r: string | null) => r === "upper" || r === "lower";
+  const ground = (x: number, y: number) => {
+    const cell = at(x, y);
+    return cell.kind === "void" || (cell.kind === "floor" && (GROUNDS as readonly string[]).includes(cell.material ?? ""));
+  };
+  // A face out on the grounds: what's in front of its lower tile is outside.
+  const outside = (x: number, y: number, r: string | null) => ground(x, r === "lower" ? y + 1 : y + 2);
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) {
       const r = role(x, y);
       if (!face(r)) continue;
       if (r === "lower" && !wall(x, y - 1)) problems.push(`the wall at ${x},${y} is one tile deep: its face has no top`);
       const right = role(x + 1, y);
-      if (face(right) && right !== r) problems.push(`the walls at ${x},${y} and ${x + 1},${y} show their faces out of step`);
+      if (face(right) && right !== r && !(outside(x, y, r) && outside(x + 1, y, right))) problems.push(`the walls at ${x},${y} and ${x + 1},${y} show their faces out of step`);
       if (face(right) && right === r && at(x + 1, y).material !== at(x, y).material) problems.push(`the wall's face changes material at ${x + 1},${y}`);
     }
   }
   return problems;
 }
 
-/** The shell's pixels, drawn from the room builder sheet's: the floor's walls and floors as one picture. */
-export function paintShell(shell: ShellMap, sheet: Pixels): Pixels & { data: Uint8ClampedArray } {
+/**
+ * The shell's pixels, drawn from the room builder sheet's: the floor's walls
+ * and floors as one picture. With `region` ([x0, y0, x1, y1] in tiles, both
+ * ends included), only those tiles, exactly as they are in the whole picture:
+ * what changed when a room moves, painted again on its own (the office editor).
+ */
+export function paintShell(shell: ShellMap, sheet: Pixels, region?: [number, number, number, number]): Pixels & { data: Uint8ClampedArray } {
   const [w, h] = shell.size;
+  const [rx0, ry0] = [Math.max(0, region?.[0] ?? 0), Math.max(0, region?.[1] ?? 0)];
+  const [rx1, ry1] = [Math.min(w - 1, region?.[2] ?? w - 1), Math.min(h - 1, region?.[3] ?? h - 1)];
   const { at, wall, floor, role } = wallRoles(shell);
+  const [wx, wy] = shell.at ?? [0, 0];
 
   const pixels = sheet.data;
   const columns = sheet.width / TILE;
@@ -195,8 +213,9 @@ export function paintShell(shell: ShellMap, sheet: Pixels): Pixels & { data: Uin
   const AW = w * N, AH = h * N;
   const T = new Uint8Array(AW * AH);
   const F = new Uint8Array(AW * AH);
-  for (let y = 0; y < h; y++) {
-    for (let x = 0; x < w; x++) {
+  // A tile's outline looks at the art pixels next to it: the tiles round the region count too.
+  for (let y = Math.max(0, ry0 - 1); y <= Math.min(h - 1, ry1 + 1); y++) {
+    for (let x = Math.max(0, rx0 - 1); x <= Math.min(w - 1, rx1 + 1); x++) {
       const r = role(x, y);
       if (!r) continue;
       for (let ly = 0; ly < N; ly++) {
@@ -212,13 +231,15 @@ export function paintShell(shell: ShellMap, sheet: Pixels): Pixels & { data: Uin
   const isT = (ax: number, ay: number) => (ax < 0 || ay < 0 || ax >= AW || ay >= AH ? 0 : T[ay * AW + ax]);
   const isWall = (ax: number, ay: number) => (ax < 0 || ay < 0 || ax >= AW || ay >= AH ? 1 : T[ay * AW + ax] || F[ay * AW + ax]);
 
-  const out = { width: w * TILE, height: h * TILE, data: new Uint8ClampedArray(w * TILE * h * TILE * 4) };
+  const [ow, oh] = [(rx1 - rx0 + 1) * TILE, (ry1 - ry0 + 1) * TILE];
+  const out = { width: ow, height: oh, data: new Uint8ClampedArray(ow * oh * 4) };
   const data = out.data;
-  const stride = w * TILE * 4;
+  const stride = ow * 4;
+  const [ox, oy] = [rx0 * TILE * 4, ry0 * TILE];
   // Each art pixel is ART by ART screen pixels, of one colour.
   const put = (ax: number, ay: number, r: number, g: number, b: number, a: number) => {
     for (let dy = 0; dy < ART; dy++) {
-      let o = (ay * ART + dy) * stride + ax * ART * 4;
+      let o = (ay * ART + dy - oy) * stride + ax * ART * 4 - ox;
       for (let dx = 0; dx < ART; dx++, o += 4) {
         data[o] = r;
         data[o + 1] = g;
@@ -236,8 +257,8 @@ export function paintShell(shell: ShellMap, sheet: Pixels): Pixels & { data: Uin
   };
 
   // A tile at a time: what it is, and the tile its pattern comes from, are worked out once for all its art pixels.
-  for (let y = 0; y < h; y++) {
-    for (let x = 0; x < w; x++) {
+  for (let y = ry0; y <= ry1; y++) {
+    for (let x = rx0; x <= rx1; x++) {
       const cell = at(x, y);
       const face = cell.kind === "wall" ? (WALLS[cell.material ?? ""] ?? WALLS.lavender)[role(x, y) === "upper" ? "upper" : "lower"] : 0;
       const outdoor = cell.kind === "floor" && (GROUNDS as readonly string[]).includes(cell.material ?? "") ? cell.material! : null;
@@ -245,7 +266,7 @@ export function paintShell(shell: ShellMap, sheet: Pixels): Pixels & { data: Uin
       const ground = cell.kind === "floor" && !outdoor ? floorTile(FLOORS[cell.material ?? ""] ?? FLOORS.plank, !pack && wall(x, y - 1), !pack && wall(x - 1, y), !pack && wall(x - 1, y - 1)) : 0;
       const shaded = outdoor || pack;
       const shadeAbove = shaded && wall(x, y - 1), shadeLeft = shaded && wall(x - 1, y);
-      const groundTileHere = outdoor ? groundTile(outdoor, x, y) : 0;
+      const groundTileHere = outdoor ? groundTile(outdoor, x + wx, y + wy) : 0;
       for (let ly = 0; ly < N; ly++) {
         const ay = y * N + ly;
         for (let lx = 0; lx < N; lx++) {

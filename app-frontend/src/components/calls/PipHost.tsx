@@ -20,7 +20,7 @@ import { CallWindow } from "./CallWindow";
 export function PipHost() {
   const container = useSyncExternalStore(pip.subscribe, pip.getSnapshot, pip.getServerSnapshot);
   const radar = useSyncExternalStore(pip.subscribe, pip.isRadar, pip.isRadarOnServer);
-  const { meeting, peers } = useCall();
+  const { meeting, peers } = useCall("meeting", "peers");
   const onCall = !!meeting || peers.length > 0;
   const { popOutInCalls } = usePrefs();
 

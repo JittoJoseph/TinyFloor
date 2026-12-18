@@ -14,7 +14,8 @@ import { useRouter } from "@/lib/i18n/navigation";
 import { IconButton } from "@/components/ui/IconButton";
 import { bezel, onBezel } from "@/components/ui/bezel";
 import { MeetingTile } from "@/components/meetings/MeetingTile";
-import { clock, useElapsed, useMeetingName, useMyMeeting } from "@/components/meetings/hooks";
+import { useMeetingName, useMyMeeting } from "@/components/meetings/hooks";
+import { Clock } from "@/components/meetings/Clock";
 import { cn } from "web-shared/lib/utils";
 import { BoardRow } from "@/board/BoardActivity";
 
@@ -51,11 +52,10 @@ interface Showing {
 export function CallWindow({ variant }: { variant: "floor" | "window" }) {
   const t = useTranslations("controls");
   const showing = useShowing();
-  const { localStream, cameraEnabled, micEnabled } = useCall();
+  const { localStream, cameraEnabled, micEnabled } = useCall("localStream", "cameraEnabled", "micEnabled");
   const { mirrorVideo } = usePrefs();
   const place = usePlace();
   const router = useRouter();
-  const elapsed = useElapsed(showing?.since ?? null);
   const floor = variant === "floor";
   if (!showing) return null;
 
@@ -109,7 +109,7 @@ export function CallWindow({ variant }: { variant: "floor" | "window" }) {
             {showing.others.length > 0 && <AvatarStack people={showing.others.map((id) => ({ id }))} size={18} max={3} ring="var(--ui-card)" />}
             <span className="truncate text-[12.5px] font-medium text-foreground">{showing.title}</span>
           </p>
-          {showing.since !== null && <p className="mt-0.5 text-[11.5px] tabular-nums text-muted-foreground">{clock(elapsed)}</p>}
+          {showing.since !== null && <p className="mt-0.5 text-[11.5px] tabular-nums text-muted-foreground"><Clock since={showing.since} /></p>}
         </div>
         {floor ? null : (
           <div className="flex shrink-0 items-center gap-1">
@@ -147,17 +147,15 @@ export function CallWindow({ variant }: { variant: "floor" | "window" }) {
   );
 }
 
-/** Nobody else in the meeting yet. */
 function Alone() {
   const t = useTranslations("meetings");
   const { user } = useAuth();
   if (!user) return null;
   return (
-    <MeetingTile id={user.id} name={t("you")} video={null} speaking={false} micOff={false} caption={t("aloneShort")} compact className="size-full rounded-[inherit]" />
+    <MeetingTile id={user.id} name={user.displayName} label={t("you")} video={null} speaking={false} micOff={false} caption={t("aloneShort")} compact className="size-full rounded-[inherit]" />
   );
 }
 
-/** Your own camera, small in the corner, as a mirror shows you. */
 function Mirror({ stream, mirror, small }: { stream: MediaStream; mirror: boolean; small: boolean }) {
   const ref = useRef<HTMLVideoElement>(null);
   useEffect(() => {
@@ -186,7 +184,7 @@ function useShowing(): Showing | null {
   const place = usePlace();
   const nameOf = useMeetingName();
   const meeting = useMyMeeting();
-  const { peers, meetingPeers, stage } = useCall();
+  const { peers, meetingPeers, stage } = useCall("peers", "meetingPeers", "stage");
   const peer = peers[0];
   const speaking = useSpeaking(peer?.stream ?? null, !!peer?.mic && !!peer?.connected);
 

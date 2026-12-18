@@ -93,6 +93,8 @@
     "members": "{count, plural, zero {لا أعضاء} one {عضو واحد} two {عضوان} few {# أعضاء} many {# عضوًا} other {# عضو}}",
     "invitePeople": "دعوة أشخاص",
     "arrived": "وصل {name}",
+    "waitingForSeat": "{name} بانتظار مقعد",
+    "letInShort": "السماح بالدخول",
     "wave": "👋 لوّح",
     "waved": "لوّح لك {name}",
     "waveBack": "👋 لوّح بالمقابل",
@@ -123,7 +125,9 @@
       "missing": "هل ينقص تطبيق؟",
       "missingNote": "أخبرنا بما يستخدمه فريقك",
       "request": "طلب"
-    }
+    },
+    "waitingForSeatBody": "{office} ممتلئ. أضف مقاعد للسماح لهم بالدخول.",
+    "editLayout": "تعديل التخطيط"
   },
   "home": {
     "nav": {

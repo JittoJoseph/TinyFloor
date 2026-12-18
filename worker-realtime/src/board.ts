@@ -21,6 +21,7 @@ import {
   type BoardShape,
   type LiveStroke,
   type ShapeId,
+  isFace,
 } from "shared-protocol";
 import { ROOM_HEADER, TICKET_HEADER, readTicket } from "./headers";
 
@@ -118,7 +119,7 @@ export class Board extends DurableObject<Env> {
       return new Response(null, { status: 101, webSocket: client });
     }
 
-    const person: BoardPerson = { id: ticket.sub, name: ticket.name, character: ticket.character };
+    const person: BoardPerson = { id: ticket.sub, name: ticket.name, character: ticket.character, face: isFace(ticket.face) ? ticket.face : "" };
     const here = this.people().some((one) => one.id === person.id);
     const seat: Seat = { room, doc, person, second: 0, messages: 0, pushes: 0 };
     this.ctx.acceptWebSocket(server, [person.id]);

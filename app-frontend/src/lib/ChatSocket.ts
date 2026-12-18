@@ -19,6 +19,7 @@ import {
 import type { RoomTicket } from "web-shared/lib/api";
 import { playSound } from "./sounds";
 import { help } from "./help";
+import { seatWaitChanged } from "./seatWait";
 import { track } from "web-shared/lib/analytics";
 import { lastConversation } from "./chatMemory";
 import { floorChatWith } from "./floorChat";
@@ -805,6 +806,9 @@ class ChatSocket {
         break;
       case "help_changed":
         help.changed(message.news);
+        break;
+      case "seat_wait":
+        seatWaitChanged(message.joined ? { joined: message.joined } : {});
         break;
       case "chat_error":
         if (message.nonce) {

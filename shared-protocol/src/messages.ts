@@ -5,14 +5,14 @@ export type PresenceStatus = "available" | "busy" | "away" | "in_call";
 
 export const PRESENCE_STATUSES: readonly PresenceStatus[] = ["available", "busy", "away", "in_call"];
 
-/** The plain-text heartbeat. The room answers it without waking up. */
 /**
  * Raised when what the room and a page say to each other changes so that a
  * page from before can't follow: open pages then reload to the new app
  * (app-frontend lib/updates.ts). Anything else a deploy changes leaves them be.
  */
-export const PROTOCOL_VERSION = 2;
+export const PROTOCOL_VERSION = 3;
 
+/** The plain-text heartbeat. The room answers it without waking up. */
 export const HEARTBEAT_PING = "ping";
 export const HEARTBEAT_PONG = "pong";
 
@@ -75,12 +75,10 @@ export const STATUS_NOTE_MAX = 80;
 /** A note can be set to last a week at most; longer than that, it's out of date. */
 const NOTE_LONGEST_MS = 8 * 24 * 60 * 60 * 1000;
 
-/** The note while it lasts; null once it has cleared itself. */
 export function liveNote(note: StatusNote | null | undefined, now = Date.now()): StatusNote | null {
   return note && (note.until === null || note.until > now) ? note : null;
 }
 
-/** A few words someone sent, on one line and short enough to show: a note's, an event's title. */
 function cleanWords(text: unknown): string {
   return typeof text === "string"
     ? text
@@ -91,7 +89,6 @@ function cleanWords(text: unknown): string {
     : "";
 }
 
-/** A note as someone sent it, made safe to keep and to show, or null for none. */
 export function cleanNote(value: unknown, now = Date.now()): StatusNote | null {
   if (!value || typeof value !== "object") return null;
   const { icon, emoji, text, until } = value as Record<string, unknown>;
@@ -122,7 +119,6 @@ export interface CalendarBusy {
 /** A meeting longer than this is a day out of the office, not a meeting: it isn't shown as one. */
 const BUSY_LONGEST_MS = 12 * 60 * 60 * 1000;
 
-/** What a page said its calendar holds, made safe to pass on, or null for nothing on now. */
 export function cleanBusy(value: unknown, now = Date.now()): CalendarBusy | null {
   if (!value || typeof value !== "object") return null;
   const { until, title, call } = value as Record<string, unknown>;
@@ -131,23 +127,22 @@ export function cleanBusy(value: unknown, now = Date.now()): CalendarBusy | null
   return { until: Math.round(until), ...(words ? { title: words } : {}), ...(call === true ? { call: true } : {}) };
 }
 
-/** The busy while it lasts. */
 export const liveBusy = (busy: CalendarBusy | null | undefined, now = Date.now()): CalendarBusy | null => (busy && busy.until > now ? busy : null);
 
 export interface PlayerState {
   id: string;
   name: string;
   character: string;
+  /** Their photo or colour, off the floor (profile.ts). */
+  face?: string;
   x: number;
   y: number;
   status: PresenceStatus;
   guest: boolean;
   seat: number | null;
-  /** Their status note, while it lasts. */
   note?: StatusNote | null;
   /** Playing music from Spotify in TinyFloor: a mark on their name tag says so. */
   listening?: boolean;
-  /** In a meeting, by their calendar. */
   calendar?: CalendarBusy | null;
 }
 
@@ -172,14 +167,40 @@ export interface MeetingMember {
  */
 export const MAIN_MEETING = "main";
 export const MEETING_NAME_MAX = 40;
-/** Ad hoc meetings are named `m-` and eight letters or digits. */
+
+/**
+ * A meeting's own chat: said to whoever is in it, kept by the room while the
+ * meeting lasts (someone joining late reads what was said), and let go once
+ * it has been empty a while. Not the office's chat: nothing here is kept after.
+ */
+export interface MeetingChatMessage {
+  id: string;
+  from: string;
+  name: string;
+  text: string;
+  /** Server milliseconds. */
+  at: number;
+  /**
+   * Not something said: the meeting's board, opened by `from` when nobody was
+   * on it (its `text` is a plain line for apps from before this).
+   */
+  kind?: "board";
+}
+export const MEETING_CHAT_MAX = 1000;
+/** Messages a meeting keeps, oldest let go first. */
+export const MEETING_CHAT_KEPT = 200;
+
+/** The reactions a meeting offers: a fixed few, so they're quick to reach and drawn the same everywhere. */
+export const MEETING_REACTIONS = ["👍", "👏", "❤️", "😂", "😮", "🎉", "🙏", "👋"] as const;
+export type MeetingReaction = (typeof MEETING_REACTIONS)[number];
+export const isMeetingReaction = (value: unknown): value is MeetingReaction => MEETING_REACTIONS.includes(value as MeetingReaction);
 export const MEETING_ID = /^(main|m-[a-z0-9]{8})$/;
 
-/** Someone in a meeting, as everyone in the room sees it. */
 export interface MeetingPerson {
   id: string;
   name: string;
   character: string;
+  face?: string;
   /** When they joined, in server milliseconds. */
   since: number;
   speaking: boolean;
@@ -197,7 +218,6 @@ export interface MeetingInfo {
   members: MeetingPerson[];
 }
 
-/** Why the room turned a meeting request down. */
 export type MeetingErrorCode = "not_found";
 
 /**
@@ -221,23 +241,26 @@ export interface MeetingUsage {
 }
 
 /** Peer-to-peer call signalling kinds, relayed to one person. */
-export const CALL_KINDS = ["invite", "accept", "decline", "signal", "add", "end"] as const;
+export const CALL_KINDS = ["invite", "accept", "decline", "signal", "end"] as const;
 export type CallKind = (typeof CALL_KINDS)[number];
 
-/** Media a member publishes at a meeting table. One track of each kind at most. */
+/** One track of each kind at most. */
 export const MEDIA_KINDS = ["mic", "camera", "screen"] as const;
 export type MediaKind = (typeof MEDIA_KINDS)[number];
 
 /**
- * Meeting cameras are sent in three qualities at once and each viewer is sent
- * only the one its tile needs: `high` for a speaker filling the stage,
- * `medium` for two or three side by side, `low` for small tiles, the floor and
- * phones. Shared screens have `high` and `low`. Peer-to-peer calls turn the
- * sender's one encoding down instead.
+ * Meeting cameras use layers a, b, c (high, medium, low); unwatched layers
+ * are turned off (SfuMeeting). Each viewer is forwarded only the one its card
+ * needs. Shared screens use a and c (high and low), with high available on
+ * phones too so text stays readable. Peer-to-peer calls turn the sender's
+ * one encoding down instead.
  */
 export const VIDEO_QUALITIES = ["high", "medium", "low"] as const;
 export type VideoQuality = (typeof VIDEO_QUALITIES)[number];
 export type VideoKind = Exclude<MediaKind, "mic">;
+export const LAYER_RID: Record<VideoQuality, string> = { high: "a", medium: "b", low: "c" };
+/** The most tracks one grant asks for. */
+export const SUBSCRIBE_BATCH = 30;
 
 export interface MediaFlags {
   mic: boolean;
@@ -245,43 +268,45 @@ export interface MediaFlags {
   screen: boolean;
 }
 
+/** A track received through the realtime Worker's SFU route: `pull`, for video, is what a change of its layer needs. */
+export interface SfuPulled {
+  userId: string;
+  kind: MediaKind;
+  mid: string;
+  pull?: string;
+}
+
+/**
+ * Meeting media. The browser makes its own SFU requests, through the realtime
+ * Worker's `/sfu/*` route; the room grants what may be received, keeps count
+ * of it, and tells the meeting who publishes what.
+ *
+ * - `grant`: a grant to open a session, and with `pull`, to receive those tracks; `ref` ties it to its reply.
+ * - `tracks`: everything you publish now, on the session the token names.
+ * - `pulled`: what a grant's request got you (mids), and what it didn't.
+ * - `unpull`: let go of (all of it, without `items`). `watch`: the layer you now receive of someone's video.
+ * - `media`: what you have on, for the others' cards.
+ */
 export type SfuClientMessage =
-  /**
-   * `ranked`: the video's simulcast layers are named a, b, c from sharpest down.
-   * Allowed before joining a meeting too (mic and camera only), so the
-   * connection is up by the time you join; the meeting hears of the tracks then.
-   */
-  | { op: "publish"; sdp: string; tracks: { mid: string; kind: MediaKind; ranked?: true }[] }
-  /** The connection made ahead of a meeting goes: not joining after all, or it failed. */
-  | { op: "drop" }
-  | { op: "unpublish"; kinds: MediaKind[] }
-  | { op: "subscribe"; tracks: { userId: string; kind: MediaKind; quality?: VideoQuality }[] }
-  | { op: "unsubscribe"; mids: string[] }
-  | { op: "answer"; sdp: string }
-  /** Watch someone's video in the other quality, without renegotiating. */
-  | { op: "quality"; userId: string; kind: VideoKind; mid: string; quality: VideoQuality }
-  /** Which of your mic, camera and screen are on, so the table can show it. */
+  | { op: "grant"; ref: number; pull?: { userId: string; kind: MediaKind; quality?: VideoQuality }[] }
+  | { op: "tracks"; session: string; kinds: MediaKind[] }
+  | { op: "pulled"; session: string; items: { userId: string; kind: MediaKind; mid: string; quality?: VideoQuality }[]; failed?: { userId: string; kind: MediaKind }[] }
+  | { op: "unpull"; items?: { userId: string; kind: MediaKind }[] }
+  | { op: "watch"; userId: string; kind: VideoKind; quality: VideoQuality }
   | ({ op: "media" } & MediaFlags);
 
 export type SfuServerMessage =
-  | { op: "published"; sdp: string }
-  /**
-   * The SFU wants to send new tracks: set this offer, then reply with `answer`.
-   * `failed`: tracks of the same request the SFU couldn't give (yet), to ask for again.
-   */
-  | {
-      op: "offer";
-      sdp: string;
-      tracks: { userId: string; kind: MediaKind; mid: string }[];
-      failed?: { userId: string; kind: MediaKind; code: string }[];
-      /** The SFU renegotiating by itself (a quality change), not the reply to a subscription. */
-      renegotiate?: true;
-    }
-  | { op: "tracks"; userId: string; kinds: MediaKind[] }
+  /** `s`: the SFU session they're on; a new one means what was received of the old is dead. */
+  | { op: "tracks"; userId: string; kinds: MediaKind[]; s: string }
   | { op: "untracks"; userId: string; kinds: MediaKind[] }
-  | { op: "gone"; userId: string }
   | ({ op: "media"; userId: string } & MediaFlags)
-  | { op: "error"; code: string };
+  /** The layers of your camera anyone watches: send those, turn the others off. */
+  | { op: "layers"; kind: "camera"; rids: string[] }
+  | { op: "error"; ref?: number; code: string }
+  /** The answer to `grant`: `pull` what it lets you receive, `refused` the rest and why. */
+  | { op: "grant"; ref: number; grant: string; pull: { userId: string; kind: MediaKind; s: string }[]; refused?: { userId: string; kind: MediaKind; code: string }[] }
+  /** Layers of someone's camera just turned back on: one received is asked for again once the SFU has it (SfuMeeting). */
+  | { op: "layers_back"; userId: string; rids: string[] };
 
 export type ClientMessage =
   /**
@@ -309,7 +334,7 @@ export type ClientMessage =
    */
   | { t: "rename"; name: string }
   /** You changed how you look (the API keeps it; this tells the floor): a premade or a look (look.ts). */
-  | { t: "look"; character: string }
+  | { t: "look"; character: string; face?: string }
   /** A ticket to a board (board.ts): the office's, or the meeting's or call's you're in. */
   | { t: "board_ticket"; doc: BoardDoc }
   | { t: "call"; kind: CallKind; to: string; data?: unknown }
@@ -318,7 +343,10 @@ export type ClientMessage =
   /** Start a meeting of your own and join it, asking these people in. */
   | { t: "meeting_start"; name?: string; invite?: string[] }
   | { t: "meeting_leave" }
-  /** Ask people into the meeting you are in. */
+  /** Said in the meeting's chat (MeetingChatMessage). */
+  | { t: "meeting_say"; text: string }
+  /** A reaction, floating up over everyone's stage in the meeting. */
+  | { t: "meeting_react"; emoji: string }
   | { t: "meeting_invite"; to: string[] }
   /** Whether you are talking, while in a meeting; sent when it changes. */
   | { t: "speaking"; on: boolean }
@@ -356,9 +384,16 @@ export type ServerMessage =
       desks: Desk[];
       /** What people have made of their desks, by piece (office.ts); empty in the lobby. */
       pieces?: PieceChanges;
-      /** Who is at each board now. */
       boards?: Partial<Record<BoardDoc, string[]>>;
+      /** The office's floor: 0 for Campus, or the version of its own layout (layout.ts) the floor has to be on. */
+      floor?: number;
     }
+  /**
+   * An admin published a new layout: the floor is now this version, and
+   * whose desk is whose, and what's on them, are as they are on it (a desk
+   * that moved kept its owner and its things). Everyone stands up.
+   */
+  | { t: "floor"; version: number; desks: Desk[]; pieces: PieceChanges }
   /** Someone changed a piece of their desk; null when it went back to how the floor has it. */
   | { t: "piece"; key: string; change: PieceChange | null; by: string }
   /** Many pieces changed at once (a desk let go goes back to the floor's): all of them, whole. */
@@ -379,7 +414,9 @@ export type ServerMessage =
   | { t: "sat"; id: string; seat: number; x: number; y: number }
   | { t: "stood"; id: string }
   | { t: "sit_rejected"; seat: number }
-  | { t: "meeting_joined"; meeting: string; members: MeetingMember[] }
+  | { t: "meeting_joined"; meeting: string; members: MeetingMember[]; chat?: MeetingChatMessage[] }
+  | { t: "meeting_said"; message: MeetingChatMessage }
+  | { t: "meeting_reacted"; id: string; emoji: MeetingReaction }
   | ({ t: "meeting_member_joined" } & MeetingMember)
   | { t: "meeting_member_left"; id: string }
   /** The meetings in the room, whole, whenever anyone joins, leaves or starts one. */
@@ -393,7 +430,7 @@ export type ServerMessage =
   | { t: "listening"; id: string; on: boolean }
   | { t: "calendar"; id: string; busy: CalendarBusy | null }
   | { t: "renamed"; id: string; name: string }
-  | { t: "look"; id: string; character: string }
+  | { t: "look"; id: string; character: string; face?: string }
   /** A ticket to a board, as asked for, and where on the realtime host it is; null when it isn't yours to open. */
   | { t: "board_ticket"; doc: BoardDoc; ticket: string | null; path?: string }
   /** Who is at each board now, whole, whenever someone opens or closes one. */

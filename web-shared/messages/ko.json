@@ -93,6 +93,8 @@
     "members": "{count, plural, other {멤버 #명}}",
     "invitePeople": "사람 초대",
     "arrived": "{name} 님이 왔어요",
+    "waitingForSeat": "{name} 님이 자리를 대기 중입니다",
+    "letInShort": "입장 허용",
     "wave": "👋 손 흔들기",
     "waved": "{name} 님이 손을 흔들었어요",
     "waveBack": "👋 같이 흔들기",
@@ -123,7 +125,9 @@
       "missing": "원하는 앱이 없나요?",
       "missingNote": "팀에서 쓰는 도구를 알려 주세요",
       "request": "요청"
-    }
+    },
+    "waitingForSeatBody": "{office}의 자리가 꽉 찼습니다. 자리를 추가하여 입장시키세요",
+    "editLayout": "레이아웃 편집"
   },
   "home": {
     "nav": {

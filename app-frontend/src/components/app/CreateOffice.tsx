@@ -279,8 +279,11 @@ export function CreateOfficeFlow() {
                 </span>
                 <span className="text-[13px] text-muted-foreground">{tOffer("perMonth")}</span>
               </p>
+              {/* The price is the team's; how far it goes, and what more people add, is the small print. */}
               <p className="mt-1.5 text-[12.5px] text-muted-foreground">
-                {tOffer("daily", { price: dollars(Math.ceil((picked.price ?? 0) / 30 / 100) * 100) })}
+                {catalog?.sizes && catalog.sizes.length > 1
+                  ? tOffer("sizes", { seats: picked.seats, price: dollars(catalog.sizes[1].price - catalog.sizes[0].price) })
+                  : tOffer("daily", { price: dollars(Math.ceil((picked.price ?? 0) / 30 / 100) * 100) })}
               </p>
               <PlanIncludes plans={catalog?.plans ?? []} className="mt-4 border-t border-border pt-4" />
               <p className="mt-auto pt-3 text-[12px] text-faint">{tOffer("assurance")}</p>

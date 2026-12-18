@@ -13,6 +13,8 @@ export interface RoomTicket {
   sub: string;
   name: string;
   character: string;
+  /** Their photo or colour, off the floor (profile.ts); missing on a ticket from before it. */
+  face?: string;
   role: RoomRole;
   cap: number;
   /** An office's meeting hours a month, from its plan (docs/pricing.md). Lobby copies have their own. */
@@ -41,6 +43,7 @@ export const REVOKED_FOR_MS = TICKET_LIFETIME_MS * 3;
 
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
+const keys = new Map<string, Promise<CryptoKey>>();
 
 function toBase64Url(bytes: Uint8Array): string {
   let binary = "";
@@ -58,47 +61,43 @@ function fromBase64Url(text: string): Uint8Array | null {
   }
 }
 
-function key(secret: string, usage: "sign" | "verify"): Promise<CryptoKey> {
-  return crypto.subtle.importKey(
-    "raw",
-    encoder.encode(secret),
-    { name: "HMAC", hash: "SHA-256" },
-    false,
-    [usage],
-  );
+function key(secret: string): Promise<CryptoKey> {
+  let made = keys.get(secret);
+  if (!made) {
+    made = crypto.subtle.importKey("raw", encoder.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign", "verify"]);
+    keys.set(secret, made);
+  }
+  return made;
 }
 
-export async function signTicket(ticket: RoomTicket, secret: string): Promise<string> {
-  const body = encoder.encode(JSON.stringify(ticket));
-  const signature = await crypto.subtle.sign("HMAC", await key(secret, "sign"), body);
+/** Claims as `body.signature`, both base64url, signed with HMAC-SHA256: room tickets, and the realtime Worker's media tokens. */
+export async function signClaims(claims: object, secret: string): Promise<string> {
+  const body = encoder.encode(JSON.stringify(claims));
+  const signature = await crypto.subtle.sign("HMAC", await key(secret), body);
   return `${toBase64Url(body)}.${toBase64Url(new Uint8Array(signature))}`;
 }
 
-/** The ticket's claims when the signature is genuine and it hasn't expired, otherwise null. */
-export async function verifyTicket(
-  token: string | null,
-  secret: string,
-  now = Date.now(),
-): Promise<RoomTicket | null> {
-  if (!token) return null;
+/** The claims of a genuinely signed token, unchecked otherwise; null for anything else. */
+export async function openClaims(token: unknown, secret: string): Promise<Record<string, unknown> | null> {
+  if (typeof token !== "string" || token.length > 8192) return null;
   const [bodyPart, signaturePart, extra] = token.split(".");
   if (!bodyPart || !signaturePart || extra !== undefined) return null;
-
   const body = fromBase64Url(bodyPart);
   const signature = fromBase64Url(signaturePart);
-  if (!body || !signature) return null;
-
   // subtle.verify compares in constant time.
-  const genuine = await crypto.subtle.verify("HMAC", await key(secret, "verify"), signature, body);
-  if (!genuine) return null;
-
-  let ticket: RoomTicket;
+  if (!body || !signature || !(await crypto.subtle.verify("HMAC", await key(secret), signature, body))) return null;
   try {
-    ticket = JSON.parse(decoder.decode(body));
+    const claims = JSON.parse(decoder.decode(body)) as unknown;
+    return claims && typeof claims === "object" ? (claims as Record<string, unknown>) : null;
   } catch {
     return null;
   }
+}
 
-  if (ticket.v !== 1 || typeof ticket.exp !== "number" || ticket.exp < now) return null;
-  return ticket;
+export const signTicket = (ticket: RoomTicket, secret: string): Promise<string> => signClaims(ticket, secret);
+
+/** The ticket's claims when the signature is genuine and it hasn't expired, otherwise null. */
+export async function verifyTicket(token: string | null, secret: string, now = Date.now()): Promise<RoomTicket | null> {
+  const ticket = (await openClaims(token, secret)) as RoomTicket | null;
+  return ticket && ticket.v === 1 && typeof ticket.exp === "number" && ticket.exp >= now ? ticket : null;
 }

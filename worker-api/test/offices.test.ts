@@ -30,7 +30,7 @@ describe("offices", () => {
     expect(body.office).toMatchObject({
       name: "Design Team",
       plan: "pro",
-      seats: 15,
+      seats: 30,
       members: 1,
       role: "admin",
       owner: olive.id,
@@ -39,7 +39,7 @@ describe("offices", () => {
     expect((body.office.trialEndsAt as number) - Date.now()).toBeGreaterThan(13.9 * 86_400_000);
 
     const me = await call<{ offices: unknown[] }>(olive, "GET", "/v1/me");
-    expect(me.body.offices).toEqual([expect.objectContaining({ name: "Design Team", role: "admin", seats: 15 })]);
+    expect(me.body.offices).toEqual([expect.objectContaining({ name: "Design Team", role: "admin", seats: 30 })]);
   });
 
   it("tells the team's Discord about a new office", async () => {
@@ -79,7 +79,7 @@ describe("offices", () => {
     }>(olive, "GET", `/v1/offices/${officeId}/overview`);
 
     expect(status).toBe(200);
-    expect(body.office).toMatchObject({ name: "Overview", members: 1, role: "admin", seats: 15 });
+    expect(body.office).toMatchObject({ name: "Overview", members: 1, role: "admin", seats: 30 });
     expect(body.members.map((member) => member.displayName)).toEqual(["Olive"]);
     expect(body.people).toBe(2);
 
@@ -114,17 +114,24 @@ describe("offices", () => {
 describe("seats", () => {
   // These offices are on Free, past their trial (test/billing.test.ts), so they hold Free's 3.
 
-  it("counts members, and refuses the one that would overfill the office", async () => {
+  it("counts members, and has the one that would overfill the office wait for a seat", async () => {
     const olive = await makeUser("Olive");
     const id = await officeOf(olive);
     await onFree(id);
     const { code } = await inviteCode(olive, id);
 
-    expect((await join(await makeUser("A"), code)).status).toBe(200);
+    expect((await join(await makeUser("A"), code)).body).toEqual({ officeId: id });
     expect((await join(await makeUser("B"), code)).status).toBe(200);
-    const refused = await join(await makeUser("C"), code);
-    expect(refused.status).toBe(409);
-    expect(refused.body).toMatchObject({ error: { code: "office_full" } });
+    const cy = await makeUser("C");
+    const waiting = await join(cy, code);
+    expect(waiting.status).toBe(200);
+    expect(waiting.body).toEqual({ officeId: id, waiting: true });
+    // Not in: the office still holds its 3, and its admins hear that someone is waiting.
+    expect((await call(cy, "GET", `/v1/offices/${id}`)).status).toBe(404);
+    expect(await fakeRealtime().calls()).toContainEqual(["seatWaitChanged", id, cy.id]);
+    const overview = await call<{ members: unknown[]; waiting: Array<{ id: string; displayName: string }> }>(olive, "GET", `/v1/offices/${id}/overview`);
+    expect(overview.body.members).toHaveLength(3);
+    expect(overview.body.waiting).toMatchObject([{ id: cy.id, displayName: "C" }]);
   });
 
   it("frees the seat when someone leaves, and not when they merely go offline", async () => {
@@ -138,13 +145,14 @@ describe("seats", () => {
     await join(ada, code);
     await join(bo, code);
 
-    // Full at 3/3.
-    expect((await join(cy, code)).status).toBe(409);
+    // Full at 3/3: Cy waits.
+    expect((await join(cy, code)).body).toMatchObject({ waiting: true });
 
+    // Bo leaving gives Cy the seat, without Cy doing anything.
     expect((await call(bo, "DELETE", `/v1/offices/${id}/members/${bo.id}`)).status).toBe(200);
     expect(await fakeRealtime().calls()).toContainEqual(["removeMember", id, bo.id]);
-
-    expect((await join(cy, code)).status).toBe(200);
+    expect((await call(cy, "GET", `/v1/offices/${id}/wait`)).body).toEqual({ joined: true });
+    expect((await call(cy, "GET", `/v1/offices/${id}`)).status).toBe(200);
   });
 
   it("tells the link's preview when the office is full", async () => {
@@ -269,7 +277,7 @@ describe("walking in", () => {
       room: id,
       sub: olive.id,
       role: "admin",
-      cap: 15,
+      cap: 30,
     });
     expect((await call(await makeUser("Otto"), "POST", `/v1/offices/${id}/ticket`)).status).toBe(404);
   });
@@ -292,6 +300,6 @@ describe("office floors", () => {
     expect((await call(await makeUser("Gus", { guest: true }), "POST", `/v1/offices/${id}/ticket`)).status).toBe(404);
     expect((await call(await makeUser("Otto"), "POST", `/v1/offices/${id}/ticket`)).status).toBe(404);
     const { body } = await call<{ ticket: string }>(olive, "POST", `/v1/offices/${id}/ticket`);
-    expect(await verifyTicket(body.ticket, env.TICKET_SECRET)).toMatchObject({ room: id, role: "admin", cap: 15 });
+    expect(await verifyTicket(body.ticket, env.TICKET_SECRET)).toMatchObject({ room: id, role: "admin", cap: 30 });
   });
 });

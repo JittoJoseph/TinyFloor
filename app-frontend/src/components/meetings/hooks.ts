@@ -9,7 +9,7 @@ import { usePlace } from "@/components/app/place";
 
 /** The meeting you are in, as the room lists it, if you are in one. */
 export function useMyMeeting(): MeetingInfo | null {
-  const { meeting } = useCall();
+  const { meeting } = useCall("meeting");
   const { meetings } = useMeetings();
   return (meeting && meetings.find((one) => one.id === meeting)) || null;
 }

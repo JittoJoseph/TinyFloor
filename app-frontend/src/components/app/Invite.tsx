@@ -1,10 +1,13 @@
 "use client";
 
-import { createContext, useCallback, useContext, useState, type ReactNode } from "react";
-import { useTranslations } from "next-intl";
-import { ArrowUpRight, Check, Copy, Mail, MessageSquare, Share } from "web-shared/components/ui/icons";
+import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
+import { useFormatter, useTranslations } from "next-intl";
+import { ArrowUpRight, Check, Copy, Loader2, Mail, MessageSquare, Share } from "web-shared/components/ui/icons";
 import { Modal } from "@/components/ui/Modal";
 import { useOpenPlans } from "@/components/billing/openPlans";
+import { usePlanChange } from "@/components/billing/usePlanChange";
+import { api, type SizeQuote } from "web-shared/lib/api";
+import { dollars, usePlans } from "web-shared/lib/billing";
 import { track, withPostHog } from "web-shared/lib/analytics";
 import { did } from "@/lib/settle";
 import { resetInviteLink, useInviteLink } from "@/lib/inviteLink";
@@ -18,8 +21,10 @@ import { useOfficeMaybe } from "./OfficeShell";
  * invites: the floor, People, the office menu. The link first, with one
  * button to copy it; then the other ways people actually send it, as plain
  * rows: a message to paste into the team's chat, an email from their own
- * address, the phone's share sheet. An office with no room says so instead,
- * with the way to more.
+ * address, the phone's share sheet. An office with no room says so above
+ * them, since whoever joins now waits for a seat (waiting.ts), with the way
+ * to more: for a paying office's admin, 5 more seats right here, on the card
+ * on file, once they've seen what it costs.
  */
 /** Where the invite dialog was opened from, for invite_opened. */
 export type InviteFrom = "office_menu" | "people" | "meetings" | "dock";
@@ -60,6 +65,9 @@ function InviteDialog({ open, onClose }: { open: boolean; onClose: () => void })
   const admin = office.role === "admin";
   const used = overview.members.length;
   const full = used >= office.seats;
+  const waiting = overview.waiting?.length ?? 0;
+  // A paid plan (not a trial, not Free) has a next size to grow to.
+  const paid = admin && office.plan !== "free" && !office.trialEndsAt;
 
   return (
     <Modal open={open} onClose={onClose} label={t("title", { office: office.name })} closeLabel={tc("close")} className="sm:max-w-[27rem]">
@@ -67,11 +75,17 @@ function InviteDialog({ open, onClose }: { open: boolean; onClose: () => void })
         <h2 className="pe-10 text-[18px] font-semibold leading-snug tracking-tight text-foreground">{t("title", { office: office.name })}</h2>
         {!full && <p className="mt-1 text-[13px] leading-relaxed text-muted-foreground">{t("body")}</p>}
 
-        {full ? (
-          // No room: the link would only turn them away, so the way to more takes its place.
+        {full && (
+          // No room: whoever joins waits for a seat, so the way to more comes first.
           <div className="mt-5 rounded-xl bg-muted/70 p-4">
-            <p className="text-[13px] leading-relaxed text-foreground">{t("full", { office: office.name, seats: office.seats })}</p>
-            {plans ? (
+            <p className="flex items-baseline justify-between gap-3 text-[13.5px] font-semibold tabular-nums text-foreground">
+              {t("seats", { used, seats: office.seats })}
+              {admin && waiting > 0 && <span className="text-[12.5px] font-normal text-muted-foreground">{t("waitingCount", { count: waiting })}</span>}
+            </p>
+            <p className="mt-0.5 text-[13px] leading-relaxed text-foreground">{t("fullWait")}</p>
+            {!admin ? null : paid && open ? (
+              <MoreSeats officeId={office.id} seats={office.seats} onAdded={() => context.refresh()} fallback={plans} />
+            ) : plans ? (
               <button
                 type="button"
                 onClick={() => {
@@ -80,19 +94,113 @@ function InviteDialog({ open, onClose }: { open: boolean; onClose: () => void })
                 }}
                 className="mt-3 h-9 cursor-pointer rounded-full bg-foreground px-4 text-[13px] font-medium text-background transition-colors hover:bg-foreground/85"
               >
-                {t("keepPro")}
+                {office.plan === "free" ? t("keepPro") : t("moreSeats")}
               </button>
-            ) : (
-              <p className="mt-1.5 text-[12.5px] text-muted-foreground">{t("fullMember")}</p>
-            )}
+            ) : null}
           </div>
-        ) : (
-          <InviteActions officeId={office.id} officeName={office.name} className="mt-5" />
         )}
 
-        {!full && <LinkFooter officeId={office.id} admin={admin} />}
+        <InviteActions officeId={office.id} officeName={office.name} className="mt-5" />
+        <LinkFooter officeId={office.id} admin={admin} />
       </div>
     </Modal>
+  );
+}
+
+/**
+ * The next size up for a paying office, offered where its admin finds the
+ * office full: the price a month on the button, then what's charged today,
+ * asked once before the card on file pays it. Where there's no size to grow
+ * to (the biggest, or a plan given by hand), the plan page instead.
+ */
+export function MoreSeats({
+  officeId,
+  seats,
+  onAdded,
+  fallback,
+}: {
+  officeId: string;
+  seats: number;
+  onAdded: () => Promise<void> | void;
+  fallback: ((reason: string) => void) | null;
+}) {
+  const t = useTranslations("invite");
+  const tp = useTranslations("billing.page");
+  const format = useFormatter();
+  const sizes = usePlans()?.sizes ?? [];
+  const next = sizes.find((size) => size.seats > seats) ?? null;
+  const now = sizes.find((size) => size.seats === seats) ?? null;
+  const nextSeats = next?.seats;
+  const [quote, setQuote] = useState<SizeQuote | null | undefined>(undefined);
+  const [asking, setAsking] = useState(false);
+  const change = usePlanChange(officeId, onAdded, "invite");
+
+  useEffect(() => {
+    if (!nextSeats) return;
+    let cancelled = false;
+    api.sizeQuote(officeId, nextSeats).then(
+      (found) => !cancelled && setQuote(found),
+      () => !cancelled && setQuote(null),
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [officeId, nextSeats]);
+
+  if (!next || !now || quote === null) {
+    return fallback ? (
+      <button
+        type="button"
+        onClick={() => fallback("full")}
+        className="mt-3 h-9 cursor-pointer rounded-full bg-foreground px-4 text-[13px] font-medium text-background transition-colors hover:bg-foreground/85"
+      >
+        {t("moreSeats")}
+      </button>
+    ) : null;
+  }
+  const step = next.seats - seats;
+  const button = "inline-flex h-9 cursor-pointer items-center gap-2 rounded-full px-4 text-[13px] font-medium transition-colors disabled:opacity-50";
+  if (!asking || !quote) {
+    return (
+      <button
+        type="button"
+        disabled={!quote}
+        onClick={() => setAsking(true)}
+        className={cn(button, "mt-3 bg-foreground text-background hover:bg-foreground/85")}
+      >
+        {t("addSeats", { count: step, price: dollars(next.price - now.price) })}
+      </button>
+    );
+  }
+  return (
+    <div className="mt-3 border-t border-border pt-3">
+      <p className="text-[13px] leading-relaxed text-foreground">
+        {tp("growBody", { seats: next.seats, price: dollars(quote.price) })}{" "}
+        {quote.today > 0
+          ? tp("growToday", { amount: format.number(quote.today / 100, { style: "currency", currency: quote.currency }) })
+          : tp("growPaid")}
+      </p>
+      {change.error && <p className="mt-2 text-[12.5px] text-destructive">{change.error}</p>}
+      <div className="mt-3 flex items-center gap-1">
+        <button
+          type="button"
+          disabled={!!change.busy}
+          onClick={() => change.resize(next.seats)}
+          className={cn(button, "bg-foreground text-background hover:bg-foreground/85")}
+        >
+          {change.busy && <Loader2 className="size-4 animate-spin" />}
+          {tp("addSeats")}
+        </button>
+        <button
+          type="button"
+          disabled={!!change.busy}
+          onClick={() => setAsking(false)}
+          className={cn(button, "text-muted-foreground hover:bg-foreground/[0.06] hover:text-foreground")}
+        >
+          {tp("notNow")}
+        </button>
+      </div>
+    </div>
   );
 }
 

@@ -210,7 +210,7 @@ describe("admin", () => {
     const again = (await extend(ended, 10)).body.trialEndsAt;
     expect(again).toBeGreaterThanOrEqual(now + 10 * day);
     expect(again).toBeLessThan(now + 10 * day + 60_000);
-    expect(await row(ended)).toMatchObject({ plan: "pro", seats: 15, trial_ends_at: again });
+    expect(await row(ended)).toMatchObject({ plan: "pro", seats: 30, trial_ends_at: again });
 
     expect((await extend(given, 7)).status).toBe(409);
     expect((await extend(paying, 7)).status).toBe(409);
@@ -228,6 +228,12 @@ describe("admin", () => {
     expect(row).toEqual({ name: "Gift Studio", plan: "pro", seats: 15 });
     expect(await fakeRealtime().calls()).toContainEqual(["setMeetingAllowance", id, 80]);
     expect((await call(boss, "PATCH", `/v1/admin/offices/${id}`, { plan: "gold" })).status).toBe(400);
+    // Pro at a size, for a team bigger than 15; only Pro's sizes.
+    expect((await call(boss, "PATCH", `/v1/admin/offices/${id}`, { plan: "pro", seats: 25 })).status).toBe(200);
+    expect(await env.DB.prepare("SELECT plan, seats FROM offices WHERE id = ?").bind(id).first()).toEqual({ plan: "pro", seats: 25 });
+    expect((await call(boss, "PATCH", `/v1/admin/offices/${id}`, { plan: "pro", seats: 22 })).status).toBe(400);
+    expect((await call(boss, "PATCH", `/v1/admin/offices/${id}`, { plan: "pro", seats: 35 })).status).toBe(400);
+    expect(await env.DB.prepare("SELECT seats FROM offices WHERE id = ?").bind(id).first()).toEqual({ seats: 25 });
 
     await env.DB.prepare(
       `INSERT INTO subscriptions (office_id, provider, provider_subscription_id, plan, status, changed_at, updated_at)

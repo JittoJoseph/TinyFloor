@@ -18,7 +18,7 @@ export function TalkCard({ author, authorName, at, me }: { author: string; autho
   const t = useTranslations("chat");
   const tCall = useTranslations("call");
   const format = useFormatter();
-  const { incoming, outgoing, peers } = useCall();
+  const { incoming, outgoing, peers } = useCall("incoming", "outgoing", "peers");
   const here = useFloor().some((one) => one.id === author);
   const mine = author === me;
   // Their ask, ringing now: Talk answers it.

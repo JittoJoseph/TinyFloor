@@ -2,6 +2,7 @@ import { runDurableObjectAlarm, runInDurableObject } from "cloudflare:test";
 import { env, exports } from "cloudflare:workers";
 import { describe, expect, it } from "vitest";
 import { FLOOR, LOBBY_DESK_HOLD_MS, LOBBY_PIECE_MS, deskArrival, deskOfSeat, deskSeats, fitsIn, seatTile, signTicket, spotKey, type ServerMessage } from "shared-protocol";
+import { CAMPUS_LAYOUT, layoutFloor } from "shared-protocol/layout";
 import { Desks } from "../src/desks";
 import { Client, ORIGIN, settle, uniqueRoom } from "./client";
 
@@ -128,6 +129,39 @@ describe("desks", () => {
     expect((await open(Date.now() + 60_000 + 50)).status).toBe(101);
   });
 
+  it("keeps people's desks through a new layout: a moved desk follows, a removed one gives the nearest free desk", async () => {
+    const room = uniqueRoom();
+    const ava = await Client.open(room, { sub: "ava", name: "Ava" });
+    await ava.next("welcome");
+    const desks = CAMPUS_LAYOUT.items.filter((item) => item.item.startsWith("desk-"));
+    const [moved, removed] = desks;
+    const seatOf = (id: string) => FLOOR.desks[`${id}/front-0`].seat;
+    await runInDurableObject(env.ROOM.getByName(room), (_room, state) => {
+      const sql = state.storage.sql;
+      sql.exec("DELETE FROM desks");
+      sql.exec("INSERT INTO desks (seat, user_id, name, claimed_at) VALUES (?, 'ava', 'Ava', 1)", seatOf(moved.id));
+      sql.exec("INSERT INTO desks (seat, user_id, name, claimed_at) VALUES (?, 'ben', 'Ben', 2)", seatOf(removed.id));
+    });
+    // The first desk four tiles down, the second gone.
+    const layout = {
+      ...CAMPUS_LAYOUT,
+      items: CAMPUS_LAYOUT.items.filter((item) => item.id !== removed.id).map((item) => (item.id === moved.id ? { ...item, y: item.y + 128 } : item)),
+    };
+    const floor = layoutFloor(layout, 1);
+    const published = await env.ROOM.getByName(room).publishLayout(layout, JSON.stringify(floor), 0);
+    expect(published).toEqual({ ok: true, version: 1 });
+    const heard = await ava.next("floor");
+    expect(heard.version).toBe(1);
+    const mine = heard.desks.find((desk) => desk.userId === "ava");
+    expect(mine?.seat).toBe(floor.desks[`${moved.id}/front-0`].seat);
+    const bens = heard.desks.find((desk) => desk.userId === "ben");
+    expect(bens).toBeDefined();
+    expect(Object.values(floor.desks).map((desk) => desk.seat)).toContain(bens!.seat);
+    expect(bens!.seat).not.toBe(mine!.seat);
+    // Published again from the same base: someone else got there first.
+    expect(await env.ROOM.getByName(room).publishLayout(layout, JSON.stringify(layoutFloor(layout, 1)), 0)).toEqual({ ok: false, version: 1 });
+  });
+
   it("moves an office's claims from the old floor onto Campus's desks, earliest first, once", async () => {
     const room = uniqueRoom();
     const ava = await Client.open(room, { sub: "ava" });
@@ -137,7 +171,7 @@ describe("desks", () => {
       // An office as it was on the old floor: every desk claimed, the first ones first.
       sql.exec("DELETE FROM desks");
       OLD_DESKS.forEach((seat, n) => sql.exec("INSERT INTO desks (seat, user_id, name, claimed_at) VALUES (?, ?, ?, ?)", seat, `user-${n}`, `Person ${n}`, 1000 + n));
-      const moved = new Desks(sql, true).list();
+      const moved = new Desks(sql, () => FLOOR, true).list();
 
       // Everyone who can have a desk keeps one, each on a Campus desk, no two on one.
       expect(moved).toHaveLength(Math.min(OLD_DESKS.length, DESK_SEATS.length));
@@ -149,7 +183,7 @@ describe("desks", () => {
       expect(moved.some((desk) => desk.userId === `user-${OLD_DESKS.length - 1}`)).toBe(OLD_DESKS.length <= DESK_SEATS.length);
 
       // On Campus, the room starting again leaves them where they are.
-      expect(new Desks(sql).list()).toEqual(moved);
+      expect(new Desks(sql, () => FLOOR).list()).toEqual(moved);
     });
   });
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { plainMessage } from "shared-protocol/chatFormat";
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import {
   ArrowLeft,
@@ -34,7 +34,6 @@ import { type Presence } from "web-shared/components/ui/Face";
 import { IconButton, Kbd } from "@/components/ui/IconButton";
 import { Menu, MenuHeader, MenuItem } from "@/components/ui/Menu";
 import { Chip } from "@/components/ui/Empty";
-import { SPRING_LAYOUT } from "@/lib/ease";
 import { cn } from "web-shared/lib/utils";
 import { track } from "web-shared/lib/analytics";
 import { ShellView } from "./AppShell";
@@ -93,7 +92,11 @@ export function ChatView({ channel }: { channel?: string }) {
           }),
     [channel, wide, place.id, place.people, lobby, me, state.ready, state.channels],
   );
-  const open = channel ?? remembered ?? GENERAL_CHANNEL;
+  // A conversation picked in the list opens at once, before the address has caught up: the list and the
+  // conversation move together, however long the route takes. Only for the address it was picked from.
+  const [pick, setPick] = useState<{ id: string; from: string | undefined } | null>(null);
+  const pickedNow = pick && pick.from === channel ? pick.id : null;
+  const open = pickedNow ?? channel ?? remembered ?? GENERAL_CHANNEL;
   const support = open === SUPPORT_CHANNEL;
   const people = place.people;
   const personById = useMemo(() => new Map(people.map((one) => [one.id, one])), [people]);
@@ -167,21 +170,22 @@ export function ChatView({ channel }: { channel?: string }) {
 
   const title = pair ? (other?.displayName ?? summary?.name ?? "") : (summary?.name ?? open);
   useWindowDetail(support ? undefined : pair ? title : `#${title}`);
-  const go = (id: string) => router.push(place.paths.chat(id));
+  const go = (id: string) => {
+    setPick({ id, from: channel });
+    router.push(place.paths.chat(id));
+  };
   const message = (id: string) => go(dmChannelId(me, id));
   const walkTo = useWalkTo();
 
-  const personCard = (id: string, name: string, trigger: ReactNode) => (
-    <PersonCard
-      id={id}
-      name={personById.get(id)?.displayName ?? name}
-      role={personById.get(id)?.role}
-      presence={presenceOf(id)}
-      isMe={id === me}
-      onMessage={() => message(id)}
-      onWalk={presenceOf(id) && id !== me ? () => walkTo(id) : undefined}
-      trigger={trigger}
-    />
+  // The same function every render, so messages that didn't change don't draw again (Conversation): the
+  // card reads who they are and where, live, as it opens; what it does is always this render's.
+  const cardActions = useRef({ message, walkTo });
+  useLayoutEffect(() => {
+    cardActions.current = { message, walkTo };
+  });
+  const personCard = useCallback(
+    (id: string, name: string, trigger: ReactNode) => <PersonCard id={id} name={name} me={me} actions={cardActions} trigger={trigger} />,
+    [me],
   );
 
   /** Jump to, used: which kind of row (channel, dm, floor, people, a found message). */
@@ -266,7 +270,7 @@ export function ChatView({ channel }: { channel?: string }) {
 
   return (
     <ShellView
-      showDetail={!!channel}
+      showDetail={!!channel || !!pickedNow}
       column={
         <>
           <header className="flex h-14 shrink-0 items-center gap-2 px-4">
@@ -305,6 +309,7 @@ export function ChatView({ channel }: { channel?: string }) {
                 <Row
                   key={one.id}
                   href={place.paths.chat(one.id)}
+                  onPick={() => setPick({ id: one.id, from: channel })}
                   warm={one.id}
                   active={one.id === open}
                   unread={one.unread}
@@ -329,6 +334,7 @@ export function ChatView({ channel }: { channel?: string }) {
                 <Row
                   key={person.id}
                   href={place.paths.chat(dmChannelId(me, person.id))}
+                  onPick={() => setPick({ id: dmChannelId(me, person.id), from: channel })}
                   warm={lobby ? undefined : dmChannelId(me, person.id)}
                   active={open === dmChannelId(me, person.id)}
                   unread={dm?.unread ?? 0}
@@ -569,6 +575,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 
 function Row({
   href,
+  onPick,
   warm,
   onClick,
   active,
@@ -579,6 +586,8 @@ function Row({
   trailing,
 }: {
   href?: string;
+  /** Picked with a plain click: the conversation opens now, ahead of the address. */
+  onPick?: () => void;
   /** The conversation it opens, fetched as the pointer rests on it so it opens with its messages. */
   warm?: string;
   onClick?: () => void;
@@ -594,8 +603,9 @@ function Row({
   const reduce = useReducedMotion();
   const className = cn(
     "relative flex h-8 w-full cursor-pointer items-center gap-2.5 squircle rounded-[11px] px-2.5 text-start text-[13.5px] transition-colors",
+    // The pill glides in under the picked row, which keeps its hover until it's there.
     active
-      ? "text-foreground [--face-ring:var(--ui-muted)]"
+      ? "text-foreground hover:bg-foreground/[0.05] [--face-ring:var(--ui-muted)]"
       : unread
         ? "font-semibold text-foreground hover:bg-foreground/[0.05]"
         : "text-muted-foreground hover:bg-foreground/[0.05] hover:text-foreground",
@@ -605,7 +615,7 @@ function Row({
       {active && (
         <motion.span
           layoutId="chat-row"
-          transition={reduce ? { duration: 0 } : SPRING_LAYOUT}
+          transition={reduce ? { duration: 0 } : ROW_GLIDE}
           className="absolute inset-0 squircle rounded-[11px] bg-muted"
         />
       )}
@@ -623,7 +633,11 @@ function Row({
     <Link
       href={href}
       aria-current={active ? "page" : undefined}
-      onClick={active ? focusComposer : undefined}
+      onClick={(event) => {
+        if (active) return focusComposer();
+        // A click to open it elsewhere (a new tab or window) leaves this one as it is.
+        if (event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) onPick?.();
+      }}
       onPointerEnter={warm ? () => chat.warm(warm) : undefined}
       onFocus={warm ? () => chat.warm(warm) : undefined}
       className={className}
@@ -636,6 +650,9 @@ function Row({
     </button>
   );
 }
+
+/** The selected row's pill, between rows: quick and without a bounce, however far it goes. */
+const ROW_GLIDE = { type: "spring", visualDuration: 0.2, bounce: 0 } as const;
 
 const addRowClass =
   "flex h-8 w-full cursor-pointer items-center gap-2.5 squircle rounded-[11px] px-2.5 text-[13.5px] text-muted-foreground transition-colors hover:bg-foreground/[0.05] hover:text-foreground";
@@ -694,27 +711,44 @@ function NewChannel({ onMade, trigger }: { onMade: (id: string) => void; trigger
 function PersonCard({
   id,
   name,
-  role,
-  presence,
-  isMe,
-  onMessage,
-  onWalk,
+  me,
+  actions,
   trigger,
 }: {
   id: string;
   name: string;
-  role?: string;
-  presence: Presence;
-  isMe: boolean;
-  onMessage?: () => void;
-  /** Present when they are on the floor: walk over to them. */
-  onWalk?: () => void;
+  me: string;
+  actions: RefObject<{ message: (id: string) => void; walkTo: (id: string) => void }>;
   trigger: ReactNode;
+}) {
+  return (
+    <Menu align="start" width={264} trigger={trigger as React.ReactElement}>
+      <PersonCardBody id={id} name={name} me={me} actions={actions} />
+    </Menu>
+  );
+}
+
+/** What the card says, drawn only while it's open: who they are now, and whether they're on the floor. */
+function PersonCardBody({
+  id,
+  name: given,
+  me,
+  actions,
+}: {
+  id: string;
+  name: string;
+  me: string;
+  actions: RefObject<{ message: (id: string) => void; walkTo: (id: string) => void }>;
 }) {
   const t = useTranslations("shell");
   const tr = useTranslations("office.roles");
+  const person = usePlace().people.find((one) => one.id === id);
+  const presence: Presence = useFloorStatus().get(id) ?? null;
+  const name = person?.displayName ?? given;
+  const role = person?.role;
+  const isMe = id === me;
   return (
-    <Menu align="start" width={264} trigger={trigger as React.ReactElement}>
+    <>
       <MenuHeader>
         <AvatarOf id={id} size={56} presence={presence} className="[--face-ring:var(--ui-popover)]" />
         <p className="mt-3 truncate text-[15px] font-semibold text-foreground">{name}</p>
@@ -725,17 +759,17 @@ function PersonCard({
         </p>
         <Profile id={id} name={name} />
       </MenuHeader>
-      {!isMe && onMessage && (
-        <MenuItem icon={<MessageSquare />} onSelect={onMessage}>
+      {!isMe && (
+        <MenuItem icon={<MessageSquare />} onSelect={() => actions.current.message(id)}>
           {t("message")}
         </MenuItem>
       )}
-      {!isMe && onWalk && (
-        <MenuItem icon={<Footprints />} onSelect={onWalk}>
+      {!isMe && presence && (
+        <MenuItem icon={<Footprints />} onSelect={() => actions.current.walkTo(id)}>
           {t("walkTo")}
         </MenuItem>
       )}
-    </Menu>
+    </>
   );
 }
 

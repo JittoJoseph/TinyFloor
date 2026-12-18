@@ -14,7 +14,7 @@ import { cn } from "web-shared/lib/utils";
  */
 export function MicMutedHint({ className }: { className?: string }) {
   const t = useTranslations("controls");
-  const { talkingMuted } = useCall();
+  const { talkingMuted } = useCall("talkingMuted");
   return (
     <AnimatePresence>
       {talkingMuted && (

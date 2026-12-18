@@ -176,7 +176,7 @@
           },
           {
             "q": "Is TinyFloor good for virtual events?",
-            "a": "TinyFloor is made for small teams that work together every day, up to 15 people in an office, more than for large events."
+            "a": "TinyFloor is made for teams that work together every day, up to 30 people in an office, more than for large events."
           },
           {
             "q": "What does SpatialChat have that TinyFloor does not?",
@@ -258,7 +258,7 @@
           },
           {
             "q": "How many people can join?",
-            "a": "Up to 3 people on Free, and a small team of up to 15 on Pro. You can make as many offices as you need."
+            "a": "Up to 3 people on Free. Pro is $29 a month for up to 15, and $10 more for every 5 after that, up to 30 in one office. You can make as many offices as you need."
           },
           {
             "q": "Is TinyFloor free?",
@@ -285,7 +285,7 @@
           },
           {
             "q": "How many people can use one office?",
-            "a": "Up to 3 people on Free, and a small team of up to 15 on Pro. A larger company can make an office for each team."
+            "a": "Up to 3 people on Free. Pro is $29 a month for up to 15, and $10 more for every 5 after that, up to 30 in one office. A larger company can make an office for each team."
           },
           {
             "q": "Does it replace video calls?",
@@ -454,7 +454,7 @@
           },
           {
             "q": "How many people can join a TinyFloor office?",
-            "a": "Up to 3 people on Free, and a small team of up to 15 on Pro. You can make as many offices as you need."
+            "a": "Up to 3 people on Free. Pro is $29 a month for up to 15, and $10 more for every 5 after that, up to 30 in one office. You can make as many offices as you need."
           }
         ]
       },
@@ -715,7 +715,7 @@
           },
           {
             "q": "How big can an engineering team be?",
-            "a": "Pro is made for a small team, up to 15 people in one office. Larger organisations give each team an office of its own."
+            "a": "Pro covers up to 15 people in one office for $29 a month, and $10 more for every 5 after that, up to 30. Larger organisations give each team an office of its own."
           },
           {
             "q": "Can we keep Slack?",
@@ -769,7 +769,7 @@
           },
           {
             "q": "What happens when we outgrow one office?",
-            "a": "An office is made for a small team, up to 15 people. As you grow, give each team an office of its own."
+            "a": "Pro covers up to 15 people for $29 a month. As you grow, add 5 seats at a time for $10 a month each, up to 30, or give each team an office of its own."
           },
           {
             "q": "Do we need any IT setup?",
@@ -792,7 +792,7 @@
           },
           {
             "q": "How many people can we have?",
-            "a": "Your whole team, up to 15 people on Pro, for one monthly price for the whole office."
+            "a": "Your whole team, for one monthly price for the office: $29 for up to 15 people, and $10 more for every 5 after that."
           },
           {
             "q": "Can freelancers join?",
@@ -1013,7 +1013,7 @@
           },
           {
             "q": "How much does it cost?",
-            "a": "Free for up to 3 people. Pro is $29 a month for the whole team, up to 15 people, whatever days they're in the office."
+            "a": "Free for up to 3 people. Pro is $29 a month for the whole team of up to 15, and $10 more for every 5 after that, whatever days they're in the office."
           }
         ]
       },
@@ -1234,7 +1234,8 @@
         "often": "Meetings as often as your team needs",
         "history": "Your whole chat history",
         "help": "Priority help from the people who build it",
-        "included": "What you get"
+        "included": "What you get",
+        "more": "{price} for every 5 more"
       },
       "grow": "Move to Pro when your team grows, from inside your office."
     },
@@ -1315,14 +1316,15 @@
     },
     "price": {
       "title": "One price for the whole office.",
-      "body": "One monthly price for the whole team, however many of you there are. Every new office starts with 14 days of Pro, and up to 3 people can stay on Free.",
+      "body": "One monthly price for the whole team, not one per person. Every new office starts with 14 days of Pro, and up to 3 people can stay on Free.",
       "team": "Your team",
       "people": "{count} people",
       "ours": "TinyFloor Pro",
       "theirs": "Tools priced per person, at {low} to {high} each",
       "month": "a month",
       "freeNote": "Free for up to 3 people",
-      "more": "See plans and pricing"
+      "more": "See plans and pricing",
+      "stepNote": "Up to 15 people, then $10 for every 5 more"
     },
     "open": {
       "title": "Open source. Private by default.",
@@ -1401,8 +1403,8 @@
         "body": "Prices are in US dollars. Creem, our reseller, adds any sales tax or VAT when you pay."
       },
       "size": {
-        "title": "One office per team",
-        "body": "An office is for a team that works together every day, up to 15 people. A bigger company gives each team an office of its own."
+        "title": "Bigger teams",
+        "body": "Pro covers up to 15 people. Every 5 more add $10 a month, up to 30 in one office, and an admin adds them from the office's plan."
       }
     }
   },
@@ -1410,11 +1412,15 @@
     "items": [
       {
         "q": "How much does TinyFloor cost?",
-        "a": "It's free for an office of up to 3 people, with everything included. Pro is $29 a month for the whole team, billed monthly."
+        "a": "It's free for an office of up to 3 people, with everything included. Pro is $29 a month for the whole team of up to 15, billed monthly."
       },
       {
         "q": "Do you charge per person?",
         "a": "No. One price covers the whole office, and calls between two people are never counted."
+      },
+      {
+        "q": "What if our team is bigger than 15?",
+        "a": "Add seats in blocks of 5, for $10 a month each, up to 30 people in an office. An admin adds them from the office's plan and pays only for the rest of that month. A smaller size costs less from the next renewal."
       },
       {
         "q": "What happens when the trial ends?",

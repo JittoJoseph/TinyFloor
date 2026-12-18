@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { Headphones, HeadphoneOff, Mic, MicOff, MonitorUp, MonitorX, PhoneOff, Video } from "web-shared/components/ui/icons";
+import { ChevronRight, Headphones, HeadphoneOff, Mic, MicOff, MonitorUp, MonitorX, PhoneOff, Video, VideoOff } from "web-shared/components/ui/icons";
 import { useAuth } from "@/contexts/AuthContext";
 import { callManager } from "@/lib/CallManager";
 import { useCall } from "@/lib/useCall";
@@ -10,15 +10,18 @@ import { NoteText } from "./StatusNote";
 import { IconButton } from "@/components/ui/IconButton";
 import { cn } from "web-shared/lib/utils";
 import { useMeetingName, useMyMeeting } from "@/components/meetings/hooks";
+import { Clock } from "@/components/meetings/Clock";
+import { usePlaceIfAny } from "./place";
+import { useRouter } from "@/lib/i18n/navigation";
 import { YouMenu } from "./YouMenu";
 import { MusicLine } from "./Music";
 import { useMusic } from "@/lib/music";
-import { AvatarOf, FacesCount } from "@/components/character/Avatar";
+import { AvatarOf, AvatarStack } from "@/components/character/Avatar";
 
 /**
  * You, at the foot of every column — the way Discord keeps you in the corner.
- * While you are in a call, a band above says so and holds the call's own
- * controls; below it, always, your face and status with your microphone,
+ * While you are in a call, a band above says what you're in, with whom and
+ * for how long (a meeting's opens its screen), with the call's own keys; below it, always, your face and status with your microphone,
  * sound to hand (settings are on the rail). Pressing yourself opens your menu, with your
  * status and note in it.
  */
@@ -27,69 +30,74 @@ export function PresenceDock({ place, settingsHref }: { place: string; settingsH
   const tStatus = useTranslations("status");
   const tControls = useTranslations("controls");
   const tCall = useTranslations("call");
+  const tMeetings = useTranslations("meetings");
+  const router = useRouter();
+  const paths = usePlaceIfAny()?.paths;
   const { user } = useAuth();
   const status = useMyStatus();
   const note = useMyNote();
   const music = useMusic();
-  const { peers, meeting, micEnabled, cameraEnabled, speakerEnabled, screenStream } = useCall();
+  const { peers, meeting, micEnabled, cameraEnabled, speakerEnabled, screenStream } = useCall("peers", "meeting", "micEnabled", "cameraEnabled", "speakerEnabled", "screenStream");
   const myMeeting = useMyMeeting();
   const nameOf = useMeetingName();
+  const since = meeting ? (myMeeting?.startedAt ?? null) : (peers[0]?.since ?? null);
   if (!user) return null;
   const inCall = peers.length > 0 || !!meeting;
   // A call shows as on only once you can hear each other; until then, connecting.
   const ready = !!meeting || peers.some((peer) => peer.connected);
   const canShareScreen = inCall && typeof navigator !== "undefined" && !!navigator.mediaDevices?.getDisplayMedia;
+  const title = peers.length ? peers.map((peer) => peer.name).join(", ") : myMeeting ? nameOf(myMeeting, place) : place;
+  // Who you're with: the call's others, or the meeting's.
+  const faces = peers.length
+    ? peers.map((peer) => ({ id: peer.id, name: peer.name }))
+    : (myMeeting?.members ?? []).filter((one) => one.id !== user.id).map((one) => ({ id: one.id, name: one.name, face: one.face }));
 
   return (
     <div className="shrink-0 px-2 pb-2">
       <div className="overflow-hidden rounded-[14px] bg-rail [--face-ring:var(--ui-rail)]">
         {inCall && (
-          <div className="border-b border-border px-2.5 pb-2 pt-2">
-            <div className="flex items-center gap-2">
-              <Signal ready={ready} />
-              <div className="min-w-0 flex-1">
-                <p className={cn("truncate text-[12.5px] font-semibold", ready ? "text-ok" : "text-muted-foreground")}>
-                  {meeting ? t("inMeeting") : ready ? t("inCall") : tCall("connecting")}
-                </p>
-                <p className="truncate text-[11.5px] text-muted-foreground">
-                  {peers.length ? peers.map((peer) => peer.name).join(", ") : myMeeting ? nameOf(myMeeting, place) : place}
-                </p>
-              </div>
-              <IconButton
-                size="sm"
-                tone="ghost"
-                label={meeting ? tControls("leaveMeeting") : tControls("leaveCall")}
-                onClick={() => (meeting ? callManager.leaveMeeting() : callManager.hangUp())}
-                icon={<PhoneOff />}
-                className="text-destructive hover:bg-destructive/10 hover:text-destructive [&_svg]:size-4"
-              />
-            </div>
-            <div className="mt-2 flex items-center gap-1.5">
-              <PanelToggle
-                on={cameraEnabled}
-                onLabel={tControls("cameraOff")}
-                offLabel={tControls("cameraOn")}
-                onIcon={<Video />}
-                offIcon={<Video />}
-                onClick={() => callManager.setCamera(!cameraEnabled)}
-                wide
-                highlight
-              />
+          <div className="border-b border-border p-2">
+            {/* What you're in, with whom and for how long; a meeting's opens its screen. */}
+            <Wrap
+              go={meeting && paths?.meetings ? () => router.push(paths.meetings!) : undefined}
+              label={tMeetings("open")}
+            >
+              {faces.length ? (
+                <AvatarStack people={faces} size={28} max={2} ring="var(--ui-rail)" />
+              ) : (
+                <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-foreground/[0.07] text-foreground/70 [&_svg]:size-[15px]">
+                  <Video />
+                </span>
+              )}
+              <span className="min-w-0 flex-1 leading-[1.25]">
+                <span className="block truncate text-[13px] font-semibold text-foreground">{title}</span>
+                <span className="flex items-center gap-1.5 text-[11.5px] text-muted-foreground">
+                  <span aria-hidden className={cn("size-1.5 shrink-0 rounded-full", ready ? "bg-ok" : "bg-faint")} />
+                  <span className="truncate">
+                    {ready ? (meeting ? t("inMeeting") : t("inCall")) : tCall("connecting")}
+                    {ready && since !== null && <span className="tabular-nums"> · <Clock since={since} /></span>}
+                  </span>
+                </span>
+              </span>
+              {meeting && paths?.meetings && <ChevronRight className="size-4 shrink-0 text-muted-foreground rtl:-scale-x-100" />}
+            </Wrap>
+            {/* The call's keys, each the same width: your camera, your screen, and the way out. */}
+            <div className="mt-2 flex gap-1.5">
+              <BandKey label={cameraEnabled ? tControls("cameraOff") : tControls("cameraOn")} lit={cameraEnabled} onClick={() => callManager.setCamera(!cameraEnabled)}>
+                {cameraEnabled ? <Video /> : <VideoOff />}
+              </BandKey>
               {canShareScreen && (
-                <PanelToggle
-                  on={!!screenStream}
-                  onLabel={tControls("stopSharing")}
-                  offLabel={tControls("shareScreen")}
-                  onIcon={<MonitorX />}
-                  offIcon={<MonitorUp />}
-                  onClick={() => callManager.setScreen(!screenStream)}
-                  wide
-                  highlight
-                />
+                <BandKey label={screenStream ? tControls("stopSharing") : tControls("shareScreen")} lit={!!screenStream} onClick={() => callManager.setScreen(!screenStream)}>
+                  {screenStream ? <MonitorX /> : <MonitorUp />}
+                </BandKey>
               )}
-              {peers.length > 0 && (
-                <FacesCount people={peers} size={22} className="ms-auto pe-1 text-muted-foreground" />
-              )}
+              <BandKey
+                label={meeting ? tControls("leaveMeeting") : tControls("leaveCall")}
+                leave
+                onClick={() => (meeting ? callManager.leaveMeeting() : callManager.hangUp())}
+              >
+                <PhoneOff />
+              </BandKey>
             </div>
           </div>
         )}
@@ -143,6 +151,45 @@ export function PresenceDock({ place, settingsHref }: { place: string; settingsH
   );
 }
 
+/** The band's head: a button when it leads somewhere (a meeting's screen), otherwise just the row. */
+function Wrap({ go, label, children }: { go?: () => void; label: string; children: React.ReactNode }) {
+  const row = "flex w-full min-w-0 items-center gap-2.5 rounded-[10px] p-1 pe-1.5 text-start";
+  if (!go) return <div className={row}>{children}</div>;
+  return (
+    <button
+      type="button"
+      onClick={go}
+      title={label}
+      className={cn(row, "cursor-pointer outline-none transition-colors hover:bg-foreground/[0.06] focus-visible:ring-2 focus-visible:ring-ring/60")}
+    >
+      {children}
+    </button>
+  );
+}
+
+/** One of the band's keys: as wide as the others; lit while yours is going out, red-tinted to leave. */
+function BandKey({ label, lit, leave, onClick, children }: { label: string; lit?: boolean; leave?: boolean; onClick: () => void; children: React.ReactNode }) {
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      title={label}
+      aria-pressed={leave ? undefined : !!lit}
+      onClick={onClick}
+      className={cn(
+        "flex h-8 flex-1 cursor-pointer items-center justify-center rounded-[10px] outline-none transition-[background-color,color,transform] [corner-shape:squircle] focus-visible:ring-2 focus-visible:ring-ring/60 active:scale-[0.96] [&_svg]:size-[17px]",
+        leave
+          ? "bg-destructive/10 text-destructive hover:bg-destructive/16"
+          : lit
+            ? "bg-foreground text-background hover:bg-foreground/90"
+            : "bg-foreground/[0.06] text-foreground/80 hover:bg-foreground/[0.1] hover:text-foreground",
+      )}
+    >
+      {children}
+    </button>
+  );
+}
+
 /** A control that is on or off, red when off, like Discord's microphone and headset. */
 function PanelToggle({
   on,
@@ -181,16 +228,5 @@ function PanelToggle({
           : !on && "text-destructive hover:bg-destructive/10 hover:text-destructive",
       )}
     />
-  );
-}
-
-/** Three bars, for "your call is connected"; faint while it connects. */
-function Signal({ ready }: { ready: boolean }) {
-  return (
-    <span className={cn("flex h-3.5 items-end gap-[2px] transition-opacity", !ready && "opacity-35")} aria-hidden>
-      {[5, 9, 14].map((height) => (
-        <span key={height} className={cn("w-[3px] rounded-full", ready ? "bg-ok" : "bg-muted-foreground")} style={{ height }} />
-      ))}
-    </span>
   );
 }

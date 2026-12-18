@@ -43,13 +43,15 @@ type Listener = () => void;
 
 class Pip {
   private win: Window | null = null;
+  /** A window being asked for, so two asks share it; and a count that closing moves on, calling off an ask under way. */
+  private pending: Promise<boolean> | null = null;
+  private attempt = 0;
   private host: HTMLElement | null = null;
   private listeners = new Set<Listener>();
   /** Opened because you left the tab, so it goes again when you come back. */
   private byItself = false;
   /** Opened for the office from above, which stays till it's closed. */
   private radar = false;
-  /** Keeps the window in the app's theme when it changes while it's open. */
   private themeWatch: MutationObserver | null = null;
 
   get supported(): boolean {
@@ -59,7 +61,6 @@ class Pip {
     return !!window.documentPictureInPicture && window.isSecureContext;
   }
 
-  /** Where the call is drawn while the window is open. */
   get container(): HTMLElement | null {
     return this.host;
   }
@@ -71,7 +72,6 @@ class Pip {
 
   getSnapshot = () => this.host;
   getServerSnapshot = () => null;
-  /** Whether it's the office from above (and the call in it, while there is one). */
   isRadar = () => this.radar;
   isRadarOnServer = () => false;
 
@@ -86,16 +86,29 @@ class Pip {
   }
 
   /** Opens the window as you leave the tab; `byItself` closes it again when you come back. */
-  async open(byItself = true): Promise<boolean> {
-    if (!this.supported) return false;
-    if (this.win) return true;
+  open(byItself = true): Promise<boolean> {
+    if (!this.supported) return Promise.resolve(false);
+    if (this.win) return Promise.resolve(true);
+    this.pending ??= this.request(byItself).finally(() => (this.pending = null));
+    return this.pending;
+  }
+
+  private async request(byItself: boolean): Promise<boolean> {
+    // Set before the window comes, so coming back to the tab meanwhile calls off one opening by itself.
+    this.byItself = byItself;
+    const attempt = ++this.attempt;
     let win: Window;
     try {
       win = desktopPopOut() ? openPopup() : await window.documentPictureInPicture!.requestWindow(SIZE);
     } catch {
+      if (attempt === this.attempt) this.byItself = false;
       return false;
     }
-    this.byItself = byItself;
+    // Closed while it opened (the call ended, or you came back): it goes at once.
+    if (attempt !== this.attempt) {
+      win.close();
+      return false;
+    }
     this.win = win;
     // How long it stays out, and whether it opened itself (leaving the tab on a call) or was asked for.
     begin("pop_out", { kind: "call", by_itself: byItself });
@@ -121,15 +134,19 @@ class Pip {
   }
 
   close() {
+    this.attempt++;
     const win = this.win;
     if (!win) return;
     this.forget(win);
     win.close();
   }
 
-  /** Back to the tab: a window that opened by itself goes. */
+  /** Back to the tab: a window that opened by itself goes, or stops opening. */
   returned() {
-    if (this.byItself && !this.radar) this.close();
+    if (this.byItself && !this.radar) {
+      this.byItself = false;
+      this.close();
+    }
   }
 
   private forget(win: Window) {
@@ -183,7 +200,6 @@ function copyLook(target: Document) {
   target.title = document.title;
 }
 
-/** The page's theme (its classes and attributes, light or dark), onto the window's document. */
 function copyTheme(target: Document) {
   target.documentElement.className = document.documentElement.className;
   for (const { name, value } of Array.from(document.documentElement.attributes)) {

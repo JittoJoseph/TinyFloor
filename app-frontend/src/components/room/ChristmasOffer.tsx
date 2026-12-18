@@ -98,7 +98,7 @@ export function ChristmasOffer({ onShown }: { onShown: (shown: boolean) => void 
           dragElastic={{ top: 0, bottom: 0.6 }}
           onDragEnd={onDragEnd}
           className={cn(
-            "pointer-events-auto relative w-full touch-pan-x overflow-hidden border border-border bg-card/95 shadow-float backdrop-blur-md sm:w-auto sm:max-w-[30rem]",
+            "pointer-events-auto relative w-full touch-pan-x overflow-hidden border border-border bg-card shadow-float sm:w-auto sm:max-w-[30rem]",
             squircle,
           )}
           style={{ borderRadius: RADIUS }}

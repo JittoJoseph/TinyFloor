@@ -7,12 +7,13 @@ import { Plus } from "web-shared/components/ui/icons";
 import { MAIN_MEETING, type MeetingInfo, type MeetingPerson } from "shared-protocol/messages";
 import { callManager } from "@/lib/CallManager";
 import { useCall } from "@/lib/useCall";
-import { useMeetings } from "@/lib/meetings";
+import { useMeetingRoster } from "@/lib/meetings";
 import { Button } from "@/components/motion/button/base";
 import { cn } from "web-shared/lib/utils";
 import { MeetingStage } from "@/components/meetings/MeetingStage";
 import { NewMeetingDialog } from "@/components/meetings/MeetingDialogs";
-import { clock, useElapsed, useMeetingName, useMyMeeting } from "@/components/meetings/hooks";
+import { useMeetingName, useMyMeeting } from "@/components/meetings/hooks";
+import { Clock } from "@/components/meetings/Clock";
 import { MeetingUsageLine, VideoPausedNote } from "@/components/meetings/MeetingHours";
 import { FreeToTalk, JoinPreview } from "@/components/meetings/BeforeJoining";
 import { YourDay } from "@/components/meetings/YourDay";
@@ -35,7 +36,7 @@ const PILL_GAP = 8;
 export function MeetingsView() {
   const place = usePlace();
   const mine = useMyMeeting();
-  const { meeting } = useCall();
+  const { meeting } = useCall("meeting");
   // Just joined, before the room's list has caught up: the stage waits a beat.
   if (meeting && mine) return <MeetingStage meeting={mine} office={place.name} />;
   return <MeetingsLobby office={place.name} />;
@@ -46,7 +47,7 @@ const COLUMNS = "grid gap-x-12 gap-y-8 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1
 
 function MeetingsLobby({ office }: { office: string }) {
   const t = useTranslations("meetings");
-  const { meetings } = useMeetings();
+  const meetings = useMeetingRoster();
   const [starting, setStarting] = useState(false);
   const main = meetings.find((one) => one.id === MAIN_MEETING) ?? {
     id: MAIN_MEETING,
@@ -64,16 +65,24 @@ function MeetingsLobby({ office }: { office: string }) {
       <div className="mx-auto flex min-h-full w-full max-w-5xl flex-col px-5 sm:px-10">
         <VideoPausedNote className="mx-auto mt-5 w-fit max-w-full" />
 
-        <main className="flex flex-1 flex-col justify-center py-10">
-          <div className={cn(COLUMNS, "items-center")}>
-            <JoinPreview />
-            <JoinMain meeting={main} office={office} known={known} onNew={() => setStarting(true)} />
-          </div>
-
-          {/* What else is on, and who could be: under the way in, on its columns. */}
-          <div className={cn(COLUMNS, "mt-12 items-start empty:hidden")}>
-            {others.length > 0 ? (
-              <section className="[--face-ring:var(--ui-card)]">
+        {/* The way in stays where it is, a little above the middle of the screen, whoever's below it:
+            centring the whole page moved it up as the office filled and the list under it grew. */}
+        <main className="flex flex-1 flex-col pb-10 pt-10 lg:pt-[clamp(2.5rem,calc(40vh-12rem),14rem)]">
+          {/* The camera on the left; on the right the way in, then who's free and your day, straight down
+              from it (no row to wait for under the camera). Other meetings under the camera. */}
+          <div className={cn(COLUMNS, "items-start lg:grid-rows-[auto_1fr]")}>
+            <div className="lg:col-start-1 lg:row-start-1">
+              <JoinPreview />
+            </div>
+            <div className="flex min-w-0 flex-col gap-10 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:pt-8">
+              <JoinMain meeting={main} office={office} known={known} onNew={() => setStarting(true)} />
+              <div className="flex min-w-0 flex-col gap-8">
+                <FreeToTalk />
+                <YourDay />
+              </div>
+            </div>
+            {others.length > 0 && (
+              <section className="mt-4 [--face-ring:var(--ui-card)] lg:col-start-1 lg:row-start-2">
                 <h2 className="mb-2 text-[12.5px] font-medium text-muted-foreground">{t("alsoOn")}</h2>
                 <ul className="-mx-2">
                   {others.map((one) => (
@@ -81,13 +90,7 @@ function MeetingsLobby({ office }: { office: string }) {
                   ))}
                 </ul>
               </section>
-            ) : (
-              <span className="max-lg:hidden" />
             )}
-            <div className="flex min-w-0 flex-col gap-8">
-              <FreeToTalk />
-              <YourDay />
-            </div>
           </div>
         </main>
 
@@ -100,11 +103,6 @@ function MeetingsLobby({ office }: { office: string }) {
   );
 }
 
-/** How long a meeting has been going. */
-function Elapsed({ meeting }: { meeting: MeetingInfo }) {
-  const elapsed = useElapsed(meeting.startedAt);
-  return <span className="tabular-nums">{clock(elapsed)}</span>;
-}
 
 /**
  * The office's own meeting: its name, how long it's been on and how many are
@@ -125,7 +123,7 @@ function JoinMain({ meeting, office, known, onNew }: { meeting: MeetingInfo; off
       <div className="mt-2.5 flex min-h-5 items-center gap-2 text-[13.5px] text-muted-foreground">
         {live ? (
           <>
-            <Elapsed meeting={meeting} />
+            <span className="tabular-nums"><Clock since={meeting.startedAt} /></span>
             <span aria-hidden>·</span>
             {t("people", { count: meeting.members.length })}
           </>
@@ -170,7 +168,7 @@ function OtherMeeting({ meeting, office }: { meeting: MeetingInfo; office: strin
       <div className="min-w-0 flex-1">
         <p className="truncate text-[13.5px] font-medium text-foreground">{nameOf(meeting, office)}</p>
         <p className="text-[12px] text-muted-foreground">
-          <Elapsed meeting={meeting} /> · {t("people", { count: meeting.members.length })}
+          <span className="tabular-nums"><Clock since={meeting.startedAt} /></span> · {t("people", { count: meeting.members.length })}
         </p>
       </div>
       <button
@@ -185,7 +183,6 @@ function OtherMeeting({ meeting, office }: { meeting: MeetingInfo; office: strin
 }
 
 /**
- * Who is in a meeting, on one line: as many names as fit, then how many others.
  * A hidden copy of every pill is measured to know where the line runs out.
  */
 function PeopleLine({ people, className }: { people: MeetingPerson[]; className?: string }) {
@@ -206,7 +203,6 @@ function PeopleLine({ people, className }: { people: MeetingPerson[]; className?
       for (const [index, width] of widths.entries()) {
         const last = index === widths.length - 1;
         const next = used + (index ? PILL_GAP : 0) + width;
-        // Room for this name, and for the count after it unless it's the last.
         if (next + (last ? 0 : PILL_GAP + others) > room) break;
         used = next;
         count++;

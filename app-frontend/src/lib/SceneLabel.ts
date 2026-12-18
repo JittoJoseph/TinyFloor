@@ -71,8 +71,10 @@ export class SceneLabel {
     // Padding and the dot, or the note's chip in its place (globals.css .plate-tag), then the music's bars.
     const lead = this.icon ? 27 : 25;
     const music = this.musicEl && !this.musicEl.hidden ? 13 : 0;
-    return measure(this.name.textContent ?? "", FONT) + lead + music;
+    return measure(this.shown, FONT) + lead + music;
   }
+  /** The name as shown: kept here, so asking for the width doesn't read the page. */
+  private shown = "";
 
   /** The note's icon, in a chip in the status colour where the dot was, or none. */
   setIcon(icon: NoteIcon | null): this {
@@ -105,7 +107,10 @@ export class SceneLabel {
   setText(text: string): this {
     this.full = text;
     const shown = this.person ? tagName(text) : text;
-    this.name.textContent = shown;
+    if (shown !== this.shown) {
+      this.shown = shown;
+      this.name.textContent = shown;
+    }
     this.root.hidden = !shown;
     return this;
   }

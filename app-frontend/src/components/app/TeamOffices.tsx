@@ -56,8 +56,8 @@ export function useTeamOffices(): Team | null | undefined {
 /**
  * Your team's offices: each one's mark and name, who's in it, and the one
  * thing to do about it, always in the same place: join, ask to join, take the
- * request back while it waits, or nothing when it's full. A request that's
- * waiting is checked on, and walks you in the moment an admin lets you in.
+ * request back while it waits, or, when it's full, wait for a seat. A request
+ * that's waiting is checked on, and walks you in the moment an admin lets you in.
  */
 export function TeamOffices({ team, label, className }: { team: Team; label?: string; className?: string }) {
   const t = useTranslations("team");
@@ -73,8 +73,9 @@ export function TeamOffices({ team, label, className }: { team: Team; label?: st
     const ids = new Set(waiting.split(","));
     const timer = setInterval(() => {
       if (document.visibilityState !== "visible") return;
-      void api.me().then(({ offices: mine }) => {
-        const found = mine?.find((one) => ids.has(one.id));
+      // Let in while it was full: waiting for a seat, in its waiting room.
+      void api.me().then(({ offices: mine, waiting: lined }) => {
+        const found = mine?.find((one) => ids.has(one.id)) ?? lined?.find((one) => ids.has(one.id));
         if (found) router.replace(officePath(found.id));
       }, () => undefined);
     }, CHECK_MS);
@@ -84,7 +85,7 @@ export function TeamOffices({ team, label, className }: { team: Team; label?: st
   const mark = (id: string, asked: boolean) => setOffices((all) => all.map((one) => (one.id === id ? { ...one, asked } : one)));
 
   const act = async (office: TeamOffice) => {
-    if (busy || office.full) return;
+    if (busy) return;
     setBusy(office.id);
     setFailed(false);
     try {
@@ -92,7 +93,12 @@ export function TeamOffices({ team, label, className }: { team: Team; label?: st
         await api.cancelJoinRequest(office.id);
         mark(office.id, false);
       } else {
-        const { joined } = await api.joinTeamOffice(office.id);
+        const { joined, waiting } = await api.joinTeamOffice(office.id);
+        if (waiting) {
+          // Full: its page is the waiting room until a seat comes free.
+          track("seat_wait_started", { door: "team" });
+          return router.replace(officePath(office.id));
+        }
         track(joined ? "office_joined_by_domain" : "office_join_requested", { office_id: office.id, members: office.members });
         if (joined) {
           openOfficeAhead(office.id);
@@ -123,24 +129,20 @@ export function TeamOffices({ team, label, className }: { team: Team; label?: st
                   </span>
                 </p>
               </div>
-              {office.full ? (
-                <span className="min-w-[6.5rem] shrink-0 text-center text-[12.5px] text-faint">{t("full")}</span>
-              ) : (
-                <button
-                  type="button"
-                  disabled={!!busy}
-                  onClick={() => void act(office)}
-                  className={cn(
-                    "inline-flex h-9 min-w-[6.5rem] shrink-0 px-4 cursor-pointer items-center justify-center gap-1.5 rounded-full text-[13px] font-medium transition-[background-color,opacity] disabled:cursor-default disabled:opacity-60",
-                    office.asked
-                      ? "border border-border text-muted-foreground hover:bg-muted hover:text-foreground"
-                      : "bg-foreground text-background hover:bg-foreground/90",
-                  )}
-                >
-                  {busy === office.id && <Loader2 className="size-3.5 animate-spin" />}
-                  {office.asked ? t("cancel") : office.access === "open" ? t("join") : t("ask")}
-                </button>
-              )}
+              <button
+                type="button"
+                disabled={!!busy}
+                onClick={() => void act(office)}
+                className={cn(
+                  "inline-flex h-9 min-w-[6.5rem] shrink-0 px-4 cursor-pointer items-center justify-center gap-1.5 rounded-full text-[13px] font-medium transition-[background-color,opacity] disabled:cursor-default disabled:opacity-60",
+                  office.asked
+                    ? "border border-border text-muted-foreground hover:bg-muted hover:text-foreground"
+                    : "bg-foreground text-background hover:bg-foreground/90",
+                )}
+              >
+                {busy === office.id && <Loader2 className="size-3.5 animate-spin" />}
+                {office.asked ? t("cancel") : office.access !== "open" ? t("ask") : office.full ? t("waitForSeat") : t("join")}
+              </button>
             </li>
           ))}
         </ul>

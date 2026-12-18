@@ -1,6 +1,6 @@
 import atlas from "shared-protocol/catalog/atlas.json";
 import { paintShell } from "shared-protocol/shell";
-import { FLOOR } from "shared-protocol/map";
+import { FLOOR, type Floor } from "shared-protocol/map";
 
 /** The floor sheet the walls and floors are painted from: the room builder's, and more floors, at an address naming its hash (lab/build.mjs). */
 const SHEET = `/${atlas.sheet}`;
@@ -8,8 +8,9 @@ const SHEET = `/${atlas.sheet}`;
 type Walls = HTMLCanvasElement;
 type Painted = { width: number; height: number; data: Uint8ClampedArray<ArrayBuffer> };
 
-let painting: Promise<Walls> | null = null;
-let painted: Walls | null = null;
+/** Each floor's picture, painted once: Campus's, and an office's own (an admin can publish another while it's open). */
+const painting = new Map<Floor, Promise<Walls>>();
+const painted = new Map<Floor, Walls>();
 
 /**
  * The floor's walls and floors as one picture (shared-protocol shell.ts),
@@ -19,23 +20,30 @@ let painted: Walls | null = null;
  * held up starting the floor meanwhile; on the page itself otherwise. Either
  * way it ends up on a canvas on the page, which every browser draws from.
  */
-export function floorWalls(): Promise<Walls> {
-  painting ??= (canPaintAway() ? paintAway().catch(paintHere) : paintHere()).then(
-    (walls) => (painted = walls),
-    (error) => {
-      painting = null;
-      throw error;
-    },
-  );
-  return painting;
+export function floorWalls(floor: Floor = FLOOR): Promise<Walls> {
+  let started = painting.get(floor);
+  if (!started) {
+    started = (canPaintAway() ? paintAway(floor).catch(() => paintHere(floor)) : paintHere(floor)).then(
+      (walls) => {
+        painted.set(floor, walls);
+        return walls;
+      },
+      (error) => {
+        painting.delete(floor);
+        throw error;
+      },
+    );
+    painting.set(floor, started);
+  }
+  return started;
 }
 
 /** The picture, if it's painted by now. */
-export const floorWallsNow = (): Walls | null => painted;
+export const floorWallsNow = (floor: Floor = FLOOR): Walls | null => painted.get(floor) ?? null;
 
 const canPaintAway = () => typeof Worker !== "undefined" && typeof OffscreenCanvas !== "undefined" && typeof createImageBitmap !== "undefined";
 
-function paintAway(): Promise<Walls> {
+function paintAway(floor: Floor): Promise<Walls> {
   return new Promise((resolve, reject) => {
     const worker = new Worker(new URL("./floorWalls.worker.ts", import.meta.url), { type: "module" });
     worker.onmessage = (event: MessageEvent<Painted | null>) => {
@@ -47,7 +55,7 @@ function paintAway(): Promise<Walls> {
       worker.terminate();
       reject(event);
     };
-    worker.postMessage({ sheet: SHEET, shell: FLOOR.shell });
+    worker.postMessage({ sheet: SHEET, shell: floor.shell });
   });
 }
 
@@ -60,7 +68,7 @@ function onCanvas({ width, height, data }: Painted): Walls {
   return canvas;
 }
 
-async function paintHere(): Promise<Walls> {
+async function paintHere(floor: Floor): Promise<Walls> {
   const sheet = new Image();
   sheet.src = SHEET;
   await sheet.decode();
@@ -68,6 +76,6 @@ async function paintHere(): Promise<Walls> {
   [source.width, source.height] = [sheet.width, sheet.height];
   const context = source.getContext("2d", { willReadFrequently: true })!;
   context.drawImage(sheet, 0, 0);
-  const pixels = paintShell(FLOOR.shell, { width: sheet.width, height: sheet.height, data: context.getImageData(0, 0, sheet.width, sheet.height).data });
+  const pixels = paintShell(floor.shell, { width: sheet.width, height: sheet.height, data: context.getImageData(0, 0, sheet.width, sheet.height).data });
   return onCanvas(pixels as Painted);
 }

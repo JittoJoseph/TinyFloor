@@ -2,37 +2,39 @@
 
 import { useId, useState, type ReactNode } from "react";
 import { cn } from "web-shared/lib/utils";
+import { proPrice } from "@/lib/plans";
 
 /**
  * What a team pays as it grows: drag the team's size, and see TinyFloor's
- * one price beside what tools priced per person would come to (at $8 to $16
- * each, docs/pricing.md). The words come from the page, in its language.
+ * price for the whole office (Pro's, and $10 more for every 5 past 15)
+ * beside what tools priced per person would come to (at $8 to $16 each,
+ * docs/pricing.md). The words come from the page, in its language.
  */
 export function PriceSlider({
   locale,
-  price,
   free,
+  covers,
   most,
   low,
   high,
   labels,
 }: {
   locale: string;
-  /** Pro's price for the whole office, a month. */
-  price: number;
   /** How many people the free plan holds. */
   free: number;
+  /** How many people Pro's price covers, before every 5 more add to it. */
+  covers: number;
   /** The most people an office holds. */
   most: number;
   /** Per-person tools' prices, a person a month. */
   low: number;
   high: number;
-  labels: { team: string; people: string; ours: string; theirs: string; month: string; freeNote: string };
+  labels: { team: string; people: string; ours: string; theirs: string; month: string; freeNote: string; stepNote: string };
 }) {
   const [size, setSize] = useState(10);
   const id = useId();
   const money = new Intl.NumberFormat(locale, { style: "currency", currency: "USD", maximumFractionDigits: 0 });
-  const ours = size <= free ? 0 : price;
+  const ours = size <= free ? 0 : proPrice(size);
   const share = ((size - 2) / (most - 2)) * 100;
 
   return (
@@ -57,11 +59,14 @@ export function PriceSlider({
         <div className="flex items-end justify-between gap-6 border-b border-border py-6 max-[480px]:flex-col max-[480px]:items-start max-[480px]:gap-3 max-[480px]:py-5">
           <dt>
             <span className="block text-[14px] font-medium text-foreground">{labels.ours}</span>
-            <span className={cn("mt-1 block text-[12.5px] text-muted-foreground", size > free && "invisible")}>{labels.freeNote}</span>
+            {/* Free's note while the team fits it; past what Pro's price covers, how it grows. */}
+            <span className={cn("mt-1 block text-[12.5px] text-muted-foreground", size > free && size <= covers && "invisible")}>
+              {size > covers ? labels.stepNote : labels.freeNote}
+            </span>
           </dt>
           <dd className="flex shrink-0 items-baseline gap-1.5">
             <span className="text-[48px] font-normal leading-none tracking-[-0.045em] tabular-nums sm:text-[64px]">
-              <Steady widest={money.format(price)}>{money.format(ours)}</Steady>
+              <Steady widest={money.format(proPrice(most))}>{money.format(ours)}</Steady>
             </span>
             <span className="text-[13px] text-muted-foreground">{labels.month}</span>
           </dd>

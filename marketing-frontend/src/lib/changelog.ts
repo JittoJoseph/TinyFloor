@@ -19,7 +19,7 @@ export const CHANGELOG_FEED = "/changelog.xml";
 
 /** Releases to production a month, counted from the merges that deploy it (the code is on GitHub). */
 export const RELEASES = [
-  { month: "December 2026", count: 18, partial: true },
+  { month: "December 2026", count: 34, partial: true },
   { month: "November 2026", count: 44 },
   { month: "October 2026", count: 84 },
   { month: "September 2026", count: 41 },
@@ -93,6 +93,103 @@ export const CHANGELOG_PAGES = () => CHANGELOG.filter((entry) => entry.body);
  * so one of those appears with the first deploy on or after its day.
  */
 const ENTRIES: ChangelogEntry[] = [
+  {
+    slug: "office-editor",
+    date: "2026-12-17",
+    kind: "new",
+    title: "Arrange your office",
+    summary:
+      "An office's admins can now change its layout: add, move and resize rooms, set out desks and furniture, and publish it when it looks right. Everyone in the office sees the new layout at once.",
+    image: {
+      name: "office-editor",
+      alt: "TinyFloor's office layout editor: rooms to add on the left, and the office from above, with the meeting table selected and its Swap, Duplicate and Delete keys",
+    },
+    body: [
+      {
+        title: "Where to find it",
+        paragraphs: [
+          "Admins open it from the office menu, with Edit layout, or from Settings, under Office layout. It needs a computer's screen; on a phone it says so. Members don't see it, and nothing changes for them until an admin publishes.",
+        ],
+      },
+      {
+        title: "Rooms, desks and furniture",
+        paragraphs: [
+          "Rooms come ready to place: a huddle room, a team room, a private office, a phone booth, a lounge, a quiet room, a library, a café or an empty room. Click next to a room and the new one joins the building there, with grounds round the outside.",
+          "Desks come alone, in pairs, as a team of four or six, or as a table for four, in maple, oak, beech or white. Furniture is on shelves: tables, seating, storage, plants, rugs and lamps, kitchen, tech and outdoors, with a search.",
+          "Drag anything to move it, and drag a room's or a rug's edge to resize it. A room you move takes its furniture with it, and a table keeps its chairs. Undo and Redo go back a hundred steps, and your draft waits until you publish or discard it.",
+        ],
+      },
+      {
+        title: "Checked as you go",
+        paragraphs: [
+          "The editor keeps a count of anything that would make the office hard to use: a desk nobody can walk to, a room with no way in, two rooms on top of each other, a door blocked from outside, or an office without its meeting room. A layout with any of these left won't publish.",
+        ],
+      },
+      {
+        title: "Publishing",
+        paragraphs: [
+          "Publish changes the office for everyone in it at once, while they're in it. Anyone sitting down stands up, and someone whose desk is gone gets the nearest free desk, named before you publish. If another admin published while you worked, you choose: start from theirs, or publish yours.",
+        ],
+      },
+    ],
+  },
+  {
+    slug: "meetings-that-flow",
+    date: "2026-12-17",
+    kind: "improved",
+    title: "Meetings with chat, reactions and the board beside them",
+    summary:
+      "Meetings have their own chat and reactions, and the grid glides as people come, go and talk. A shared screen gets the big card on its own, and the board opens with the meeting's faces and chat beside it.",
+    image: {
+      name: "meeting-chat",
+      alt: "A meeting on TinyFloor: six people in an even grid, each their camera or their photo, with the meeting's chat open beside them",
+    },
+    more: { href: "/virtual-meeting-room", label: "Meeting room" },
+    also: [
+      "Pins are gone: the stage follows who is talking and what is shared.",
+      "The meeting's card in the office chat says Back to meeting once you're in.",
+      "When someone opens the board, the meeting's chat says so, with an Open key.",
+      "A lighter dock: mic, camera, share, board and reactions in the middle, chat and people on the right.",
+      "Cameras only send the sizes someone is watching, and a viewer on a weak connection steps a camera down instead of freezing.",
+    ],
+  },
+  {
+    slug: "profile-pictures",
+    date: "2026-12-17",
+    kind: "new",
+    title: "Profile pictures",
+    summary:
+      "Add a photo of yourself, or keep your initials on a colour you pick. It shows wherever people do: in chat, in meetings and in people lists. Your character still walks the floor for you.",
+    image: { name: "profile-picture", alt: "TinyFloor's profile picture dialog: a photo with Change photo and Remove, ten colours for initials, and the character that walks the floor" },
+  },
+  {
+    slug: "waiting-for-a-seat",
+    date: "2026-12-17",
+    kind: "new",
+    title: "A waiting list for full offices",
+    summary:
+      "When every seat in an office is taken, someone joining waits for one instead of being turned away. Admins see who's waiting, and people come in on their own, longest waiting first, as soon as a seat is free.",
+    more: { href: "/pricing", label: "Pricing" },
+    also: [
+      "Pro covers 15 people, and an admin adds seats 5 at a time from Plan and billing, or straight from the invite when the office is full.",
+      "Plan and billing is one card: the plan, the extra seats, and what it comes to a month.",
+      "Someone waiting can close the page: they get an email when they're in.",
+    ],
+  },
+  {
+    slug: "lighter-office",
+    date: "2026-12-17",
+    kind: "improved",
+    title: "A lighter office",
+    summary:
+      "The office uses less of your computer: the floor stops drawing while Chat, Meetings or People covers it, and chat, name tags and calls only redraw what changed.",
+    also: [
+      "Floor chat: pick who to write to from the window itself.",
+      "Welcome to the office shows the faces of the team you're joining.",
+      "In a call or meeting, the band at the foot of Chat shows who you're with and for how long, with camera, share and Leave.",
+      "What's new sits in the rail, with the few changes worth knowing.",
+    ],
+  },
   {
     slug: "plan-in-one-card",
     date: "2026-12-05",

@@ -8,19 +8,17 @@ import { callManager } from "@/lib/CallManager";
 import { useCall } from "@/lib/useCall";
 import { useAuth } from "@/contexts/AuthContext";
 import { useFloor } from "@/lib/floor";
-import { useMeetings } from "@/lib/meetings";
+import { useMeetingRoster } from "@/lib/meetings";
 import { CAMERA_CAPTURE, openPicked, savedDevices } from "@/lib/media";
+import { listenTo } from "@/lib/audioLevel";
 import { usePrefs } from "@/lib/prefs";
 import { Link } from "@/lib/i18n/navigation";
 import { usePlace } from "@/components/app/place";
 import { cn } from "web-shared/lib/utils";
 
-/** People offered in "Free to talk" at most. */
 const FREE_SHOWN = 4;
-/** Where the camera choice is remembered between visits. */
 const CAMERA_KEY = "tinyfloor:join-camera";
 
-/** The camera choice, kept in this browser and read like any other store. */
 const cameraListeners = new Set<() => void>();
 const cameraChoice = {
   subscribe(listener: () => void) {
@@ -38,7 +36,6 @@ const cameraChoice = {
     try {
       localStorage.setItem(CAMERA_KEY, on ? "on" : "off");
     } catch {
-      // Not remembered, this once.
     }
     cameraListeners.forEach((listener) => listener());
   },
@@ -58,13 +55,11 @@ export function JoinPreview() {
   const ts = useTranslations("settings.sections");
   const { user } = useAuth();
   const place = usePlace();
-  const { micEnabled, localStream } = useCall();
+  const { micEnabled, localStream } = useCall("micEnabled", "localStream");
   const { mirrorVideo } = usePrefs();
   const camera = useSyncExternalStore(cameraChoice.subscribe, cameraChoice.get, () => false);
   const [stream, setStream] = useState<MediaStream | null>(null);
   const [blocked, setBlocked] = useState(false);
-  // The microphone the meeting will use, opened while you get ready (CallManager.getReady).
-  const level = useLevel(micEnabled ? localStream : null);
   const video = useRef<HTMLVideoElement>(null);
 
   useEffect(() => callManager.getReady(), []);
@@ -84,6 +79,7 @@ export function JoinPreview() {
       .then((opened) => {
         if (cancelled) return opened.getTracks().forEach((track) => track.stop());
         live = opened;
+        callManager.lendCamera(opened.getVideoTracks()[0] ?? null);
         setBlocked(false);
         setStream(opened);
       })
@@ -94,7 +90,9 @@ export function JoinPreview() {
       });
     return () => {
       cancelled = true;
-      live?.getTracks().forEach((track) => track.stop());
+      callManager.lendCamera(null);
+      // Joining took it over: it's the meeting's camera now.
+      live?.getTracks().forEach((track) => callManager.ownsCamera(track) || track.stop());
       setStream(null);
     };
   }, [camera]);
@@ -152,14 +150,8 @@ export function JoinPreview() {
             title={micEnabled ? tc("muteMic") : tc("unmuteMic")}
             className={cn(round, "relative overflow-hidden", micEnabled ? plain : "bg-destructive text-white hover:bg-destructive/90")}
           >
-            {/* The mic's level, filling the button from the bottom while you talk. */}
-            {micEnabled && localStream && (
-              <span
-                aria-hidden
-                className="absolute inset-x-0 bottom-0 bg-ok/40 transition-[height] duration-75"
-                style={{ height: `${Math.round(level * 100)}%` }}
-              />
-            )}
+            {/* The microphone the meeting will use, opened while you get ready (CallManager.getReady). */}
+            {micEnabled && localStream && <MicLevel stream={localStream} />}
             <span className="relative">{micEnabled ? <Mic /> : <MicOff />}</span>
           </button>
           <button
@@ -189,32 +181,24 @@ export function JoinPreview() {
   );
 }
 
-/** How loud the mic is, 0 to 1, while there is a stream to listen to. */
-function useLevel(stream: MediaStream | null): number {
-  const [level, setLevel] = useState(0);
+/** The mic's level, filling the button from the bottom while you talk: drawn straight to the element, not re-rendered. */
+function MicLevel({ stream }: { stream: MediaStream }) {
+  const bar = useRef<HTMLSpanElement>(null);
   useEffect(() => {
-    if (!stream?.getAudioTracks().length) return;
-    const context = new AudioContext();
-    const analyser = context.createAnalyser();
-    analyser.fftSize = 256;
-    context.createMediaStreamSource(stream).connect(analyser);
-    const samples = new Uint8Array(analyser.fftSize);
-    let frame = 0;
-    const tick = () => {
-      analyser.getByteTimeDomainData(samples);
-      let peak = 0;
-      for (const sample of samples) peak = Math.max(peak, Math.abs(sample - 128));
-      setLevel(Math.min(1, peak / 64));
-      frame = requestAnimationFrame(tick);
-    };
-    tick();
+    const level = stream.getAudioTracks().length ? listenTo(stream) : null;
+    if (!level) return;
+    const timer = setInterval(() => {
+      const { db, crest } = level.level();
+      // The window's peak, as a share of half scale.
+      const peak = Math.min(1, 2 * 10 ** ((db + crest) / 20));
+      if (bar.current) bar.current.style.height = `${Math.round(peak * 100)}%`;
+    }, 50);
     return () => {
-      cancelAnimationFrame(frame);
-      void context.close();
-      setLevel(0);
+      clearInterval(timer);
+      level.stop();
     };
   }, [stream]);
-  return stream ? level : 0;
+  return <span ref={bar} aria-hidden className="absolute inset-x-0 bottom-0 h-0 bg-ok/40 transition-[height] duration-75" />;
 }
 
 /**
@@ -226,7 +210,7 @@ export function FreeToTalk({ className }: { className?: string }) {
   const t = useTranslations("meetings.free");
   const { user } = useAuth();
   const everyone = useFloor();
-  const { meetings } = useMeetings();
+  const meetings = useMeetingRoster();
   const meeting = new Set(meetings.flatMap((one) => one.members.map((person) => person.id)));
   const free = everyone.filter((one) => one.id !== user?.id && one.status === "available" && !meeting.has(one.id));
   if (!free.length) return null;

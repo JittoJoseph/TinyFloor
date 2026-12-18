@@ -292,11 +292,17 @@ function WalkSpotTarget() {
     const spot = getFloorSpot();
     spot?.show(true);
     let frame = 0;
+    // What was last written: a frame where nothing moved writes nothing, so the page isn't restyled for it.
+    let was = "";
     const place = () => {
       frame = requestAnimationFrame(place);
       const at = getFloorSpot()?.where();
       const element = box.current;
       if (!element) return;
+      const size = at ? Math.round(at.size) : 0;
+      const now = at ? `${at.youLeft} ${size} ${Math.round(at.x - at.size / 2)} ${Math.round(at.y - at.size / 2)}` : "none";
+      if (now === was) return;
+      was = now;
       if (!at) {
         element.style.display = "none";
         return;
@@ -304,7 +310,7 @@ function WalkSpotTarget() {
       element.style.display = "";
       // The pointer's words go on the side away from you, not over you.
       element.dataset.settleLabel = at.youLeft ? "right" : "left";
-      element.style.width = element.style.height = `${Math.round(at.size)}px`;
+      element.style.width = element.style.height = `${size}px`;
       element.style.transform = `translate3d(${Math.round(at.x - at.size / 2)}px, ${Math.round(at.y - at.size / 2)}px, 0)`;
     };
     place();
@@ -460,14 +466,21 @@ function Pointer({ cue, text, notNow, reduce, onSkip }: { cue: Cue; text: string
   // Kept on it every frame: the dock grows, the floor glides, a chip rides with its desk.
   useEffect(() => {
     let frame = 0;
+    // Everything read before anything is written, and a style written only when it changes: no layout forced mid-frame.
+    const last = new WeakMap<HTMLElement, string>();
+    const put = (element: HTMLElement | null, transform: string) => {
+      if (!element || last.get(element) === transform) return;
+      last.set(element, transform);
+      element.style.transform = transform;
+    };
     const place = () => {
       frame = requestAnimationFrame(place);
       const rect = cue.target.getBoundingClientRect();
-      if (dot.current) dot.current.style.transform = `translate3d(${Math.round(rect.right - 14)}px, ${Math.round(rect.top - 10)}px, 0)`;
       const body = card.current;
+      const w = body?.offsetWidth ?? 0;
+      const h = body?.offsetHeight ?? 0;
+      put(dot.current, `translate3d(${Math.round(rect.right - 14)}px, ${Math.round(rect.top - 10)}px, 0)`);
       if (!body || !box.current) return;
-      const w = body.offsetWidth;
-      const h = body.offsetHeight;
       const reach = CARET_BOX_H - CARET_OVER + GAP;
       // A row in a panel, or a key on the rail, asks to go beside it (data-settle-side); otherwise above, or below where there's no room.
       const beside = cue.target.dataset.settleSide === "right" && rect.right + reach + w + EDGE < window.innerWidth;
@@ -489,14 +502,18 @@ function Pointer({ cue, text, notNow, reduce, onSkip }: { cue: Cue; text: string
         top = next === "above" ? rect.top - reach - h : rect.bottom + reach;
         tip = x - left;
       }
-      box.current.style.transform = `translate3d(${Math.round(left)}px, ${Math.round(top)}px, 0)`;
+      put(box.current, `translate3d(${Math.round(left)}px, ${Math.round(top)}px, 0)`);
       if (caret.current) {
         const along = Math.min(Math.max(CARET_INSET + CARET_BOX_W / 2, tip), (next === "right" ? h : w) - CARET_INSET - CARET_BOX_W / 2);
         // The caret's box turns about its middle; its base sits over the card's edge (hiding the border there), its tip toward the thing.
-        const s = caret.current.style;
-        if (next === "above") s.transform = `translate3d(${Math.round(along - CARET_BOX_W / 2)}px, ${h - CARET_OVER}px, 0)`;
-        else if (next === "below") s.transform = `translate3d(${Math.round(along - CARET_BOX_W / 2)}px, ${CARET_OVER - CARET_BOX_H}px, 0)`;
-        else s.transform = `translate3d(${CARET_OVER - CARET_BOX_H / 2 - CARET_BOX_W / 2}px, ${Math.round(along - CARET_BOX_H / 2)}px, 0)`;
+        put(
+          caret.current,
+          next === "above"
+            ? `translate3d(${Math.round(along - CARET_BOX_W / 2)}px, ${h - CARET_OVER}px, 0)`
+            : next === "below"
+              ? `translate3d(${Math.round(along - CARET_BOX_W / 2)}px, ${CARET_OVER - CARET_BOX_H}px, 0)`
+              : `translate3d(${CARET_OVER - CARET_BOX_H / 2 - CARET_BOX_W / 2}px, ${Math.round(along - CARET_BOX_H / 2)}px, 0)`,
+        );
       }
     };
     place();

@@ -31,12 +31,18 @@ interface PeerMedia extends MeetingPeer {
   tracks: Partial<Record<MediaKind, MediaStreamTrack>>;
   quality: Partial<Record<VideoKind, VideoQuality>>;
   pending: Set<MediaKind>;
+  /** Whether the room has said what they have on (`media`); until then their voice is asked for anyway. */
+  flagsKnown: boolean;
 }
 
 type Item = { peer: PeerMedia; kind: MediaKind; quality?: VideoQuality };
 type Waiter = { op: "published" | "offer"; ref: number; resolve: (message: SfuServerMessage) => void; reject: (error: Error) => void };
 
-const RESPONSE_TIMEOUT_MS = 15_000;
+/** Past the room's worst case: two requests to the SFU, each waiting its turn there (sfu.ts TURN_WAIT_MS). */
+const RESPONSE_TIMEOUT_MS = 20_000;
+/** A publish the room was too busy to send (sfu_busy) is tried again after this, and as much again at random. */
+const BUSY_RETRY_MS = 1_000;
+const BUSY_TRIES = 3;
 const NO_REPLY = "no_reply";
 /**
  * A track asked for too soon (its sender still connecting, a microphone still
@@ -262,6 +268,7 @@ export class SfuMeeting {
       tracks: {},
       quality: {},
       pending: new Set(),
+      flagsKnown: false,
     });
     this.fillSlots();
     this.notify();
@@ -312,7 +319,7 @@ export class SfuMeeting {
         if (!peer) return;
         message.kinds.forEach((kind) => peer.published.add(kind));
         // Voices always; video only when the stage asks for it.
-        if (message.kinds.includes("mic") && !peer.mids.mic && !peer.pending.has("mic")) this.subscribe([{ peer, kind: "mic" }]);
+        if (message.kinds.includes("mic") && this.wantsVoice(peer)) this.subscribe([{ peer, kind: "mic" }]);
         this.reconcile();
         this.notify();
         break;
@@ -334,12 +341,14 @@ export class SfuMeeting {
       case "media": {
         const peer = this.peers.get(message.userId);
         if (!peer) return;
-        const unmuted = message.mic && !peer.mic;
+        const unmuted = message.mic && (!peer.mic || !peer.flagsKnown);
         peer.mic = message.mic;
+        peer.flagsKnown = true;
         peer.cameraOn = message.camera;
         peer.screen = message.screen;
-        // Muted since they came, their voice may have been asked for until the tries ran out.
-        if (unmuted && peer.published.has("mic") && !peer.mids.mic && !peer.pending.has("mic")) this.subscribe([{ peer, kind: "mic" }]);
+        // Muted until now, their voice wasn't asked for: a muted microphone sends nothing, and the SFU
+        // can't find a track with nothing in it, so each listener asked twenty times in vain.
+        if (unmuted && peer.published.has("mic") && this.wantsVoice(peer)) this.subscribe([{ peer, kind: "mic" }]);
         this.notify();
         break;
       }
@@ -351,6 +360,11 @@ export class SfuMeeting {
         this.applyLayers();
         break;
     }
+  }
+
+  /** Their voice, not yet received or asked for, and not muted as far as we know. */
+  private wantsVoice(peer: PeerMedia): boolean {
+    return !peer.mids.mic && !peer.pending.has("mic") && (!peer.flagsKnown || peer.mic);
   }
 
   /** Whether a reply is to the request awaited. From a room without refs, any reply of its kind is. */
@@ -618,7 +632,7 @@ export class SfuMeeting {
     this.fresh = false;
   }
 
-  private publish(slots: { transceiver: RTCRtpTransceiver; kind: MediaKind }[]) {
+  private publish(slots: { transceiver: RTCRtpTransceiver; kind: MediaKind }[], attempt = 0) {
     this.enqueue(async () => {
       // A share stopped before its turn came isn't published.
       const live = slots.filter(({ transceiver, kind }) => kind !== "screen" || transceiver === this.screen);
@@ -634,6 +648,12 @@ export class SfuMeeting {
         // Something the SFU didn't take would never reach anyone: a new connection is made.
         if (answer.failed?.length) this.lost();
       } catch (error) {
+        // Never sent to the SFU: the offer is taken back and sent again in a moment.
+        if ((error as Error).message === "sfu_busy" && attempt + 1 < BUSY_TRIES && !this.closed && pc === this.sendPc) {
+          await pc.setLocalDescription({ type: "rollback" }).catch(() => {});
+          setTimeout(() => !this.closed && this.publish(slots, attempt + 1), BUSY_RETRY_MS * (1 + Math.random()));
+          return;
+        }
         // The first publish failed: the connection stays "new", which no state change reports, so it's said
         // here. A later one whose answer never came: whether the SFU took the offer is unknown, so that
         // connection can't go on either.
@@ -719,7 +739,7 @@ export class SfuMeeting {
           peer.published.has(kind) &&
           !peer.mids[kind] &&
           !peer.pending.has(kind) &&
-          (kind === "mic" || this.wanted.some((video) => video.userId === peer.id && video.kind === kind)),
+          (kind === "mic" ? !peer.flagsKnown || peer.mic : this.wanted.some((video) => video.userId === peer.id && video.kind === kind)),
       );
       if (again.length) this.subscribe(again, attempt + 1);
       // Spread, so everyone who asked at the same moment doesn't ask again at the same moment.
@@ -774,7 +794,7 @@ export class SfuMeeting {
       for (const kind of Object.keys(peer.mids) as MediaKind[]) this.release(peer, kind);
       peer.connected = false;
     }
-    const voices = [...this.peers.values()].filter((peer) => peer.published.has("mic") && !peer.pending.has("mic"));
+    const voices = [...this.peers.values()].filter((peer) => peer.published.has("mic") && this.wantsVoice(peer));
     if (voices.length) this.subscribe(voices.map((peer) => ({ peer, kind: "mic" as const })));
     this.reconcile();
     this.notify();

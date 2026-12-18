@@ -1036,10 +1036,11 @@ export class Room extends DurableObject<Env> {
     for (const other of this.meetingMembers(meeting)) {
       const them = this.attachmentOf(other);
       if (them.userId === me.userId) continue;
+      // What they have on first: a muted microphone isn't asked for until it's turned on.
+      if (them.flags) sendSfu(socket, { op: "media", userId: them.userId, ...them.flags });
       if (them.media?.tracks.length) {
         sendSfu(socket, { op: "tracks", userId: them.userId, kinds: them.media.tracks.map((track) => track.kind) });
       }
-      if (them.flags) sendSfu(socket, { op: "media", userId: them.userId, ...them.flags });
     }
     this.announceMeetings(me.room);
     this.meetingCounted(me.room, meeting);
@@ -1408,10 +1409,12 @@ export class Room extends DurableObject<Env> {
     } catch (error) {
       if (!(error instanceof SfuError)) throw error;
       // The SFU's offer, or whether it took the answer, lost on the way: that session can't be trusted again
-      // (Cloudflare's own advice). A receiving one is cheap to replace, so it is, at once, rather than asked
-      // again and refused until the client gave up the whole meeting connection.
+      // (Cloudflare's own advice). Nor can one whose answer never went (sfu_busy): its offer stays unanswered.
+      // A receiving one is cheap to replace, so it is, at once, rather than asked again and refused until the
+      // client gave up the whole meeting connection. A subscribe that never went changed nothing, and is asked again.
       const known = gen === undefined ? undefined : this.recvGens.get(socket);
-      if (known?.gen === gen && error.code === "sfu_timeout" && (message.op === "subscribe" || message.op === "answer")) {
+      const lost = error.code === "sfu_timeout" ? message.op === "subscribe" || message.op === "answer" : error.code === "sfu_busy" && message.op === "answer";
+      if (known?.gen === gen && lost) {
         known!.broken = true;
         return sendSfu(socket, { op: "error", code: "session_error", ...ref, ...recvTag(gen) });
       }

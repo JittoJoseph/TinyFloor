@@ -516,3 +516,41 @@ test("with a room that takes no receiving connection apart, one connection does 
   assert.equal(lost(), 1);
   assert.ok(sendPc);
 });
+
+test("a muted voice isn't asked for until it's turned on, and one already heard stays through a mute", async (t) => {
+  const { sfu, sent } = meetingClient(true);
+  t.after(() => sfu.close());
+  sfu.publishLocal(null, { mic: true, camera: false, screen: false });
+  const publish = await sentOp(sent, "publish");
+  sfu.handle({ op: "published", ref: publish.ref as number, sdp: "v=0 answer" });
+  sfu.addMembers([{ id: "ava", name: "Ava" }]);
+  sfu.handle({ op: "media", userId: "ava", mic: false, camera: false, screen: false });
+  sfu.handle({ op: "tracks", userId: "ava", kinds: ["mic"] });
+  await settle(400);
+  assert.equal(sent.filter((message) => message.op === "subscribe").length, 0, "nothing asked for while muted");
+
+  sfu.handle({ op: "media", userId: "ava", mic: true, camera: false, screen: false });
+  const subscribe = await sentOp(sent, "subscribe");
+  assert.deepEqual(subscribe.tracks, [{ userId: "ava", kind: "mic" }]);
+  sfu.handle({ op: "offer", ref: subscribe.ref as number, recv: subscribe.recv as number, sdp: "v=0 offer", tracks: [{ userId: "ava", kind: "mic", mid: "0" }] });
+  const mark = sent.length;
+  sfu.handle({ op: "media", userId: "ava", mic: false, camera: false, screen: false });
+  await settle(200);
+  assert.equal(sent.slice(mark).filter((message) => message.op === "unsubscribe").length, 0, "kept through the mute");
+});
+
+test("a publish the room was too busy to send is sent again, on the same connection", async (t) => {
+  const { sfu, sent, sendPc, lost } = meetingClient(true);
+  t.after(() => sfu.close());
+  sfu.publishLocal(null, { mic: true, camera: false, screen: false });
+  const first = await sentOp(sent, "publish");
+  const mark = sent.length;
+  sfu.handle({ op: "error", code: "sfu_busy", ref: first.ref as number });
+  const again = await sentOp(sent, "publish", mark, 4000);
+  assert.notEqual(again.ref, first.ref);
+  assert.equal(lost(), 0, "the meeting isn't joined again");
+  sfu.handle({ op: "published", ref: again.ref as number, sdp: "v=0 answer" });
+  await settle(20);
+  assert.equal(sendPc.signalingState, "stable");
+  assert.equal(lost(), 0);
+});

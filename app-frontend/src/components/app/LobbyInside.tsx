@@ -5,7 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { DoorOpen, Hash, ImagePlus, MessagesSquare, Mic, MonitorDown, Plus, Users } from "web-shared/components/ui/icons";
-import { install, useCanInstall } from "@/lib/install";
+import { useInstall } from "@/lib/install";
 import { useRouter } from "@/lib/i18n/navigation";
 import { api, type RoomTicket, type SessionUser } from "web-shared/lib/api";
 import {
@@ -219,7 +219,7 @@ function LobbyMark() {
   const home = useSitePage();
   const wide = useWide();
   const frame = useShellFrame();
-  const canInstall = useCanInstall();
+  const install = useInstall("lobby");
   return (
     <Menu
       align="start"
@@ -245,8 +245,8 @@ function LobbyMark() {
       <MenuItem icon={<Plus />} onSelect={() => router.push(lobbyOfficePath)}>
         {ts("yourOffice")}
       </MenuItem>
-      {canInstall && (
-        <MenuItem icon={<MonitorDown />} onSelect={() => void install()}>
+      {install && (
+        <MenuItem icon={<MonitorDown />} onSelect={install}>
           {ts("installApp")}
         </MenuItem>
       )}

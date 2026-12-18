@@ -45,7 +45,7 @@ export function YouKey({ open, onToggle }: { open: boolean; onToggle: () => void
         open ? "bg-foreground/[0.08]" : "hover:bg-foreground/[0.06]",
       )}
     >
-      <CharacterAvatar id={user.id} character={user.character} presence={status === "offline" ? "away" : status} size={30} />
+      <CharacterAvatar id={user.id} character={user.character} face={user.face ?? null} presence={status === "offline" ? "away" : status} size={30} />
       {/* Playing: the name tag's bars on the corner, as on the rail's avatar; the music is in the panel this opens. */}
       {playing && (
         <span aria-hidden className="absolute -end-0.5 -top-0.5 flex size-4 items-center justify-center rounded-full bg-card ring-2 ring-card">
@@ -88,7 +88,7 @@ function YouPanelBody({ onDone }: { onDone: () => void }) {
   return (
     <>
       <div className="flex items-center gap-3 px-3 pb-3 pt-3.5">
-        <CharacterAvatar id={user.id} character={user.character} presence={presence} size={40} />
+        <CharacterAvatar id={user.id} character={user.character} face={user.face ?? null} presence={presence} size={40} />
         <span className="min-w-0 flex-1">
           <span className="block truncate text-[14px] font-semibold leading-snug">{user.displayName}</span>
           <span className="mt-0.5 flex items-center gap-1.5 text-[12px] text-muted-foreground">

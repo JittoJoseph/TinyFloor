@@ -1,6 +1,7 @@
 "use client";
 
 import { DOOR_PRESETS } from "shared-protocol/character";
+import { toneOf } from "shared-protocol/profile";
 import { cn } from "../lib/utils";
 import { CharacterBust } from "./CharacterBust";
 import { faceTone, type Presence } from "./ui/Face";
@@ -15,8 +16,9 @@ const SCALE = 0.94;
 const CENTER = 34;
 
 /**
- * Someone as a picture, everywhere: a circle in their own colour (the one
- * their name tag and pointer wear) with their character's head in it. A
+ * Someone as a picture, everywhere: a circle in their own colour with their
+ * character's head in it: the one they picked for their profile picture when
+ * their `face` is given, else the one their name tag and pointer wear. A
  * `ring` sets it apart from what's under it (faces in a row, a photo);
  * `speaking` rings it in ink, as a meeting's tiles do. Someone whose character isn't known is
  * shown as a stand-in one (standIn).
@@ -24,6 +26,7 @@ const CENTER = 34;
 export function Avatar({
   id,
   character,
+  face,
   size = 32,
   presence,
   ring,
@@ -34,6 +37,8 @@ export function Avatar({
 }: {
   id: string;
   character?: string | null;
+  /** Their profile picture's (users.face): the circle wears the colour picked there. */
+  face?: string | null;
   size?: number;
   presence?: Presence | string | null;
   /** The colour of a thin ring round it, to sit apart from its neighbours: usually the surface it's on. */
@@ -63,7 +68,7 @@ export function Avatar({
         character={character || standIn(id)}
         size={size}
         corner={0.5}
-        background={faceTone(id)}
+        background={face === undefined ? faceTone(id) : toneOf(id, face)}
         zoom={(SCALE * size) / 40}
         center={CENTER}
         presence={presence}

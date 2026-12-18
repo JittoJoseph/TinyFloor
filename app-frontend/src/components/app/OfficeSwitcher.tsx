@@ -13,7 +13,7 @@ import { openOfficeAhead } from "@/lib/officeAhead";
 import { OfficeMark } from "./OfficeMark";
 import { useShellFrame } from "./AppShell";
 import { Menu, MenuItem, MenuLabel, MenuSeparator, useCloseMenu } from "@/components/ui/Menu";
-import { install, useCanInstall } from "@/lib/install";
+import { useInstall } from "@/lib/install";
 import { cn } from "web-shared/lib/utils";
 import { useInvite } from "./Invite";
 import { PLAN_NAMES } from "@/components/billing/PlanCards";
@@ -94,7 +94,7 @@ export function OfficeMenu({ office, others, header = false }: { office: Office;
   const router = useRouter();
   const invite = useInvite();
   const close = useCloseMenu();
-  const canInstall = useCanInstall();
+  const install = useInstall("office_switcher");
   const { isGuest } = useAuth();
   const admin = office.role === "admin";
 
@@ -149,8 +149,8 @@ export function OfficeMenu({ office, others, header = false }: { office: Office;
           {tHelp("title")}
         </MenuItem>
       )}
-      {header && canInstall && (
-        <MenuItem icon={<MonitorDown />} onSelect={() => void install()}>
+      {header && install && (
+        <MenuItem icon={<MonitorDown />} onSelect={install}>
           {t("installApp")}
         </MenuItem>
       )}

@@ -943,6 +943,7 @@ export class CallManager {
     if (!this.meeting || !clean) return;
     this.ws?.send({ t: "meeting_say", text: clean.slice(0, MEETING_CHAT_MAX) });
     note("meeting", "chatted", true);
+    track("meeting_message_sent", { length: clean.length, people_here: (this.sfu?.size ?? 0) + 1 });
   }
 
   /** A reaction over everyone's stage in the meeting, yours included. */
@@ -950,6 +951,7 @@ export class CallManager {
     if (!this.meeting) return;
     this.ws?.send({ t: "meeting_react", emoji });
     note("meeting", "reacted", true);
+    track("meeting_reaction_sent", { emoji, people_here: (this.sfu?.size ?? 0) + 1 });
   }
 
   /** Of several screens being shared, shows this one big (by whose it is); it holds until that share ends. */

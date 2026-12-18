@@ -43,6 +43,7 @@ import { VideoPausedNote } from "./MeetingHours";
 import { CameraRested } from "./CameraRested";
 import { MicMutedHint } from "./MicMutedHint";
 import { MeetingLinkNote } from "./MeetingLinkNote";
+import { track } from "web-shared/lib/analytics";
 
 const PANEL = 340 + 12;
 /**
@@ -327,7 +328,10 @@ export function MeetingStageView({
     if (onPanel) onPanel(next);
     else setOwnPanel(next);
   };
-  const toggle = (which: "people" | "chat") => setPanel(panel === which ? null : which);
+  const toggle = (which: "people" | "chat") => {
+    if (panel !== which) track("meeting_panel_opened", which === "chat" ? { panel: which, unread } : { panel: which });
+    setPanel(panel === which ? null : which);
+  };
   const area = { width: Math.max(0, full.width - (beside ? PANEL : 0)), height: full.height };
   const glide = reduce ? { duration: 0 } : SPRING_STAGE;
 

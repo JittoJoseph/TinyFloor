@@ -37,6 +37,7 @@ type Item = { peer: PeerMedia; kind: MediaKind; quality?: VideoQuality };
 type Waiter = { op: "published" | "offer"; ref: number; resolve: (message: SfuServerMessage) => void; reject: (error: Error) => void };
 
 const RESPONSE_TIMEOUT_MS = 15_000;
+const NO_REPLY = "no_reply";
 /**
  * A track asked for too soon (its sender still connecting, a microphone still
  * opening) isn't found until its first packets arrive: it is asked for again,
@@ -53,6 +54,14 @@ const FINAL_ERRORS = new Set(["video_paused", "too_much_video", "no_tracks", "ba
 const BROKEN_SESSION = new Set(["invalid_session_description", "session_error"]);
 /** Disconnected this long, and the connection counts as lost: Chrome takes far longer to call it failed. */
 const LOST_AFTER_MS = 8_000;
+/**
+ * A receiving connection made again (recvLost) asks for everything again
+ * after a moment spread over RECV_SPREAD_MS, so a meeting's worth of people
+ * whose sessions the SFU dropped at once don't all ask at once; and not
+ * sooner than RECV_REBUILD_MS after the last time, so one that keeps breaking doesn't spin.
+ */
+const RECV_SPREAD_MS = 1500;
+const RECV_REBUILD_MS = 5000;
 /**
  * A camera starts on its smallest layer, which a browser sends from the first
  * moment, and steps up once pictures are coming in. Asked for the sharpest
@@ -74,18 +83,35 @@ interface ReceivedStats {
 export type MeetingLink = "connecting" | "connected" | "reconnecting";
 
 /**
+ * Receiving connections are numbered for the whole tab, not per meeting: the
+ * room remembers the highest number on this socket and ignores anything
+ * lower, so a new meeting starting again at 1 would never be heard.
+ */
+let lastRecvGen = 0;
+
+/**
  * A meeting's media through Cloudflare's SFU, brokered by the room. One peer
- * connection sends our mic, our camera in three layers and a shared screen,
- * and receives the others. What the SFU forwards is the bill, so everyone's
- * voice is received but only the video the stage shows (`want`), each at the
- * layer its card needs; no video is sent while we're alone; and our voice is
- * sent only while there is something to hear (withOpusDtx).
+ * connection sends our mic, our camera in three layers and a shared screen;
+ * another receives the others (`split`, a room that takes one apart; an older
+ * room gets one connection for both). What the SFU forwards is the bill, so
+ * everyone's voice is received but only the video the stage shows (`want`),
+ * each at the layer its card needs; no video is sent while we're alone; and
+ * our voice is sent only while there is something to hear (withOpusDtx).
  *
- * Negotiation steps run one at a time. A connection lost for good is said so
- * (`lost`), and the meeting is joined again with a new one.
+ * Negotiation steps run one at a time. The receiving connection broken is
+ * made again by itself (recvLost): what we send carries on, where with one
+ * connection the twenty others had to ask for our voice and camera again, all
+ * at once, which put the next load on an SFU already struggling. The sending
+ * one lost for good is said so (`lost`), and the meeting is joined again.
  */
 export class SfuMeeting {
-  private readonly pc: RTCPeerConnection;
+  private readonly sendPc: RTCPeerConnection;
+  /** The sending one too, with a room that takes no receiving one apart. */
+  private recvPc: RTCPeerConnection;
+  /** The receiving connection's number, a new one each time it's made again; 0 with one connection for both. */
+  private gen = 0;
+  /** Asking for tracks waits until then, after the receiving connection was made again. */
+  private recvHeldUntil = 0;
   private readonly peers = new Map<string, PeerMedia>();
   private readonly byMid = new Map<string, { userId: string; kind: MediaKind }>();
   private list: MeetingPeer[] = [];
@@ -116,7 +142,6 @@ export class SfuMeeting {
   /** The last quality asked for each received video (by mid), to go back to if the room refuses it. */
   private asked = new Map<string, { ref: number; before: VideoQuality }>();
   private closed = false;
-  private lostTimer?: ReturnType<typeof setTimeout>;
   private wasConnected = false;
   /** Per received camera (by mid): pictures decoded at the last check, and whether that grew. */
   private frames = new Map<string, number>();
@@ -132,27 +157,38 @@ export class SfuMeeting {
   constructor(
     private readonly send: (message: SfuClientMessage) => void,
     private readonly changed: () => void,
-    iceServers: RTCIceServer[],
+    private readonly iceServers: RTCIceServer[],
     private readonly lost: () => void = () => {},
+    split = false,
   ) {
-    this.pc = new RTCPeerConnection({ iceServers, bundlePolicy: "max-bundle" });
-    this.pc.ontrack = ({ track, transceiver }) => this.receive(track, transceiver.mid);
+    this.sendPc = this.connect(split ? "send" : "both");
+    this.recvPc = split ? this.connect("recv") : this.sendPc;
+    if (split) this.gen = ++lastRecvGen;
+    this.layerTimer = setInterval(() => void this.checkLayers(), LAYER_CHECK_MS);
+  }
+
+  private connect(role: "send" | "recv" | "both"): RTCPeerConnection {
+    const pc = new RTCPeerConnection({ iceServers: this.iceServers, bundlePolicy: "max-bundle" });
+    const receives = role !== "send";
+    const current = () => (role === "recv" ? this.recvPc : this.sendPc) === pc;
+    let lostTimer: ReturnType<typeof setTimeout> | undefined;
+    if (receives) pc.ontrack = ({ track, transceiver }) => current() && this.receive(track, transceiver.mid);
     // Layers turned off mid-negotiation can come back on when it completes.
-    this.pc.onsignalingstatechange = () => {
-      if (this.pc.signalingState === "stable") this.applyLayers();
-    };
-    this.pc.onconnectionstatechange = () => {
-      const state = this.pc.connectionState;
+    if (role !== "recv") pc.onsignalingstatechange = () => pc.signalingState === "stable" && this.applyLayers();
+    pc.onconnectionstatechange = () => {
+      if (this.closed || !current()) return;
+      const state = pc.connectionState;
       const connected = state === "connected";
-      if (connected) this.wasConnected = true;
-      this.peers.forEach((peer) => (peer.connected = connected && peer.published.size > 0));
+      if (connected && role !== "recv") this.wasConnected = true;
+      if (receives) this.peers.forEach((peer) => (peer.connected = connected && peer.published.size > 0));
+      const gone = () => (role === "recv" ? this.recvLost() : this.lost());
       // A moment's drop comes back by itself.
-      clearTimeout(this.lostTimer);
-      if (state === "failed") this.lost();
-      else if (state === "disconnected") this.lostTimer = setTimeout(() => !this.closed && this.lost(), LOST_AFTER_MS);
+      clearTimeout(lostTimer);
+      if (state === "failed") gone();
+      else if (state === "disconnected") lostTimer = setTimeout(() => !this.closed && current() && gone(), LOST_AFTER_MS);
       this.notify();
     };
-    this.layerTimer = setInterval(() => void this.checkLayers(), LAYER_CHECK_MS);
+    return pc;
   }
 
   /** Everyone's view; a person's object, and the array, stay the same while nothing of them changed. */
@@ -170,7 +206,7 @@ export class SfuMeeting {
   }
 
   get link(): MeetingLink {
-    if (this.pc.connectionState === "connected") return "connected";
+    if (this.sendPc.connectionState === "connected") return "connected";
     return this.wasConnected ? "reconnecting" : "connecting";
   }
 
@@ -184,7 +220,7 @@ export class SfuMeeting {
   }
 
   get usable(): boolean {
-    return !this.closed && !["failed", "closed", "disconnected"].includes(this.pc.connectionState);
+    return !this.closed && !["failed", "closed", "disconnected"].includes(this.sendPc.connectionState);
   }
 
   /**
@@ -197,8 +233,8 @@ export class SfuMeeting {
     this.local = local;
     this.flags = flags;
     if (!this.mic) {
-      this.mic = this.pc.addTransceiver("audio", { direction: "sendonly" });
-      this.camera = this.pc.addTransceiver("video", { direction: "sendonly", sendEncodings: simulcastEncodings("camera") });
+      this.mic = this.sendPc.addTransceiver("audio", { direction: "sendonly" });
+      this.camera = this.sendPc.addTransceiver("video", { direction: "sendonly", sendEncodings: simulcastEncodings("camera") });
       this.publish([
         { transceiver: this.mic, kind: "mic" },
         { transceiver: this.camera, kind: "camera" },
@@ -235,7 +271,7 @@ export class SfuMeeting {
     const peer = this.peers.get(id);
     if (!peer) return;
     const mids = Object.values(peer.mids).filter(Boolean) as string[];
-    if (mids.length) this.send({ op: "unsubscribe", mids });
+    if (mids.length) this.send({ op: "unsubscribe", mids, ...this.recvTag() });
     mids.forEach((mid) => this.forgetMid(mid));
     this.peers.delete(id);
     this.fillSlots();
@@ -245,6 +281,8 @@ export class SfuMeeting {
   handle(message: SfuServerMessage) {
     if (this.closed) return;
     if ("ref" in message && message.ref !== undefined) this.roomRefs = true;
+    // About a receiving connection since made again.
+    if ((message.op === "offer" || message.op === "error") && message.recv !== undefined && message.recv !== this.gen) return;
     switch (message.op) {
       case "published":
       case "offer":
@@ -252,16 +290,20 @@ export class SfuMeeting {
         // that offer until this one is answered: queued behind it, each would wait for the other.
         if (message.op === "offer" && message.renegotiate) {
           if (!message.sdp) break;
-          if (this.waiter?.op === "offer") void this.answer(message.sdp).catch((error) => console.warn("Meeting media step failed", error));
-          else this.enqueue(() => this.answer(message.sdp));
+          const answer = this.answerFor(message.sdp);
+          if (this.waiter?.op === "offer") void answer().catch((error) => console.warn("Meeting media step failed", error));
+          else this.enqueue(answer);
           break;
         }
         if (this.waiter?.op === message.op && this.mine(message.ref)) this.settle(message);
         // A room without refs renegotiating on its own.
-        else if (message.op === "offer" && message.ref === undefined && message.sdp) this.enqueue(() => this.answer(message.sdp));
+        else if (message.op === "offer" && message.ref === undefined && message.sdp) this.enqueue(this.answerFor(message.sdp));
         break;
       case "error":
-        if (BROKEN_SESSION.has(message.code)) this.lost();
+        if (BROKEN_SESSION.has(message.code)) {
+          if (message.recv) this.recvLost();
+          else this.lost();
+        }
         if (this.waiter && this.mine(message.ref)) this.settle(message);
         else if (message.ref !== undefined) this.refused(message.ref);
         break;
@@ -285,7 +327,7 @@ export class SfuMeeting {
           if (mid) mids.push(mid);
           this.release(peer, kind);
         });
-        if (mids.length) this.send({ op: "unsubscribe", mids });
+        if (mids.length) this.send({ op: "unsubscribe", mids, ...this.recvTag() });
         this.notify();
         break;
       }
@@ -406,7 +448,7 @@ export class SfuMeeting {
     const track = stream?.getVideoTracks()[0] ?? null;
     this.screenTrack = track;
     if (track && !this.screen) {
-      this.screen = this.pc.addTransceiver("video", { direction: "sendonly", sendEncodings: simulcastEncodings("screen") });
+      this.screen = this.sendPc.addTransceiver("video", { direction: "sendonly", sendEncodings: simulcastEncodings("screen") });
       this.fillSlots();
       this.publish([{ transceiver: this.screen, kind: "screen" }]);
     } else if (!track && this.screen) {
@@ -443,7 +485,7 @@ export class SfuMeeting {
         this.release(peer, kind);
       }
     }
-    if (drop.length) this.send({ op: "unsubscribe", mids: drop });
+    if (drop.length) this.send({ op: "unsubscribe", mids: drop, ...this.recvTag() });
 
     const add: Item[] = [];
     const now = Date.now();
@@ -476,7 +518,7 @@ export class SfuMeeting {
     const ref = this.nextRef++;
     this.asked.set(mid, { ref, before: peer.quality[kind] ?? "low" });
     peer.quality[kind] = quality;
-    this.send({ op: "quality", ref, userId: peer.id, kind, mid, quality });
+    this.send({ op: "quality", ref, userId: peer.id, kind, mid, quality, ...this.recvTag() });
   }
 
   private canStepUp(mid: string): boolean {
@@ -503,7 +545,7 @@ export class SfuMeeting {
     const stats = new Map<string, ReceivedStats>();
     try {
       await Promise.all(
-        this.pc.getTransceivers().map(async ({ mid, receiver }) => {
+        this.recvPc.getTransceivers().map(async ({ mid, receiver }) => {
           if (!mid || !cameras.has(mid)) return;
           (await receiver.getStats()).forEach((report) => {
             if (report.type !== "inbound-rtp") return;
@@ -568,10 +610,10 @@ export class SfuMeeting {
   close() {
     this.closed = true;
     clearInterval(this.layerTimer);
-    clearTimeout(this.lostTimer);
     this.waiter?.reject(new Error("closed"));
     this.waiter = null;
-    this.pc.close();
+    this.sendPc.close();
+    this.recvPc.close();
     this.peers.clear();
     this.fresh = false;
   }
@@ -581,18 +623,22 @@ export class SfuMeeting {
       // A share stopped before its turn came isn't published.
       const live = slots.filter(({ transceiver, kind }) => kind !== "screen" || transceiver === this.screen);
       if (!live.length) return;
+      const pc = this.sendPc;
       try {
-        await this.pc.setLocalDescription(await this.pc.createOffer());
+        await pc.setLocalDescription(await pc.createOffer());
         const { ref, reply } = this.wait("published");
-        this.send({ op: "publish", ref, sdp: this.pc.localDescription!.sdp, tracks: live.map(({ transceiver, kind }) => ({ mid: transceiver.mid!, kind })) });
+        this.send({ op: "publish", ref, sdp: pc.localDescription!.sdp, tracks: live.map(({ transceiver, kind }) => ({ mid: transceiver.mid!, kind })) });
         const answer = await reply;
         if (answer.op !== "published") return;
-        await this.pc.setRemoteDescription({ type: "answer", sdp: withOpusDtx(answer.sdp) });
+        await pc.setRemoteDescription({ type: "answer", sdp: withOpusDtx(answer.sdp) });
         // Something the SFU didn't take would never reach anyone: a new connection is made.
         if (answer.failed?.length) this.lost();
       } catch (error) {
-        // The first publish failed: the connection stays "new", which no state change reports, so it's said here.
-        if (!this.closed && !this.pc.remoteDescription) this.lost();
+        // The first publish failed: the connection stays "new", which no state change reports, so it's said
+        // here. A later one whose answer never came: whether the SFU took the offer is unknown, so that
+        // connection can't go on either.
+        const unknown = (error as Error).message === "sfu_timeout" || (error as Error).message === NO_REPLY;
+        if (!this.closed && (!pc.remoteDescription || unknown)) this.lost();
         throw error;
       }
     });
@@ -613,15 +659,20 @@ export class SfuMeeting {
     }
     if (attempt === 0) this.waiting = items = [...items];
     this.enqueue(async () => {
+      // Held after the receiving connection was made again, and joined meanwhile by the rest asked for.
+      const hold = this.recvHeldUntil - Date.now();
+      if (hold > 0) await new Promise((resolve) => setTimeout(resolve, hold));
       if (this.waiting === items) this.waiting = null;
       const clear = () => items.forEach(({ peer, kind }) => peer.pending.delete(kind));
       // Someone who left and came back meanwhile is a new peer, asked for on their own.
       const still = items.filter(({ peer, kind }) => this.peers.get(peer.id) === peer && peer.published.has(kind));
-      if (!still.length) return clear();
+      if (this.closed || !still.length) return clear();
+      const gen = this.gen;
       const { ref, reply } = this.wait("offer");
       this.send({
         op: "subscribe",
         ref,
+        ...this.recvTag(),
         tracks: still.map(({ peer, kind, quality }) => ({
           userId: peer.id,
           kind,
@@ -637,7 +688,8 @@ export class SfuMeeting {
       } finally {
         clear();
       }
-      if (offer.op !== "offer") return;
+      // For a receiving connection made again meanwhile: what was asked for is asked again on the new one.
+      if (offer.op !== "offer" || gen !== this.gen) return;
       const failed = (offer.failed ?? []).filter(({ code }) => !FINAL_ERRORS.has(code));
       if (failed.length) this.retry(still.filter(({ peer, kind }) => failed.some((one) => one.userId === peer.id && one.kind === kind)), attempt);
       const stale: string[] = [];
@@ -649,8 +701,8 @@ export class SfuMeeting {
           peer.mids[kind] = mid;
         } else stale.push(mid);
       }
-      if (offer.sdp) await this.answer(offer.sdp);
-      if (stale.length) this.send({ op: "unsubscribe", mids: stale });
+      if (offer.sdp) await this.answerFor(offer.sdp)();
+      if (stale.length) this.send({ op: "unsubscribe", mids: stale, ...this.recvTag() });
       // The stage may have moved on meanwhile.
       this.reconcile();
     });
@@ -670,17 +722,62 @@ export class SfuMeeting {
           (kind === "mic" || this.wanted.some((video) => video.userId === peer.id && video.kind === kind)),
       );
       if (again.length) this.subscribe(again, attempt + 1);
-    }, Math.min(SUBSCRIBE_RETRY_MAX_MS, SUBSCRIBE_RETRY_MS * SUBSCRIBE_RETRY_GROWTH ** attempt));
+      // Spread, so everyone who asked at the same moment doesn't ask again at the same moment.
+    }, Math.min(SUBSCRIBE_RETRY_MAX_MS, SUBSCRIBE_RETRY_MS * SUBSCRIBE_RETRY_GROWTH ** attempt) * (0.7 + Math.random() * 0.6));
   }
 
-  private answer(sdp: string): Promise<void> {
+  /**
+   * Answers an offer on the receiving connection it came for, taken now: run
+   * later from the queue, after that connection was made again, it does nothing.
+   */
+  private answerFor(sdp: string): () => Promise<void> {
+    const pc = this.recvPc;
+    const tag = this.recvTag();
+    return () => this.answer(sdp, pc, tag);
+  }
+
+  private answer(sdp: string, pc: RTCPeerConnection, tag: { recv?: number }): Promise<void> {
     const run = this.answering.then(async () => {
-      await this.pc.setRemoteDescription({ type: "offer", sdp: withOpusDtx(sdp) });
-      await this.pc.setLocalDescription(await this.pc.createAnswer());
-      this.send({ op: "answer", sdp: this.pc.localDescription!.sdp });
+      if (pc !== this.recvPc || this.closed) return;
+      await pc.setRemoteDescription({ type: "offer", sdp: withOpusDtx(sdp) });
+      await pc.setLocalDescription(await pc.createAnswer());
+      this.send({ op: "answer", sdp: pc.localDescription!.sdp, ...tag });
     });
     this.answering = run.catch(() => {});
     return run;
+  }
+
+  private recvTag(): { recv?: number } {
+    return this.gen ? { recv: this.gen } : {};
+  }
+
+  /**
+   * The receiving connection broke, or the room found its session can't be
+   * trusted: a new one, and everything received asked for again on it once the
+   * hold is over. With one connection for both, the whole of it goes (`lost`).
+   */
+  private recvLost() {
+    if (this.closed) return;
+    if (!this.gen) return this.lost();
+    const now = Date.now();
+    this.recvHeldUntil = Math.max(now, this.recvHeldUntil + RECV_REBUILD_MS) + Math.random() * RECV_SPREAD_MS;
+    this.gen = ++lastRecvGen;
+    const old = this.recvPc;
+    this.recvPc = this.connect("recv");
+    old.close();
+    if (this.waiter?.op === "offer") {
+      const waiter = this.waiter;
+      this.waiter = null;
+      waiter.reject(new Error("session_error"));
+    }
+    for (const peer of this.peers.values()) {
+      for (const kind of Object.keys(peer.mids) as MediaKind[]) this.release(peer, kind);
+      peer.connected = false;
+    }
+    const voices = [...this.peers.values()].filter((peer) => peer.published.has("mic") && !peer.pending.has("mic"));
+    if (voices.length) this.subscribe(voices.map((peer) => ({ peer, kind: "mic" as const })));
+    this.reconcile();
+    this.notify();
   }
 
   private receive(track: MediaStreamTrack, mid: string | null) {
@@ -738,7 +835,7 @@ export class SfuMeeting {
     const reply = new Promise<SfuServerMessage>((resolve, reject) => {
       const timer = setTimeout(() => {
         if (this.waiter?.ref === ref) this.waiter = null;
-        reject(new Error(`no ${op} from the room`));
+        reject(new Error(NO_REPLY));
       }, RESPONSE_TIMEOUT_MS);
       this.waiter = {
         op,

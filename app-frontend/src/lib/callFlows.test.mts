@@ -126,7 +126,7 @@ class FakePc {
   ontrack: ((event: { track: FakeTrack; transceiver: unknown }) => void) | null = null;
   onconnectionstatechange: (() => void) | null = null;
   onsignalingstatechange: (() => void) | null = null;
-  private transceivers: { direction: string; sender: { track: FakeTrack | null; replaceTrack(t: FakeTrack | null): Promise<void>; getParameters(): { encodings: object[] }; setParameters(): Promise<void> }; setCodecPreferences(): void }[] = [];
+  private transceivers: { mid?: string; direction: string; sender: { track: FakeTrack | null; replaceTrack(t: FakeTrack | null): Promise<void>; getParameters(): { encodings: object[] }; setParameters(): Promise<void> }; setCodecPreferences(): void }[] = [];
   private negotiating = false;
   constructor() {
     pcs.add(this);
@@ -140,14 +140,22 @@ class FakePc {
       getParameters: () => ({ encodings: [{}] }),
       setParameters: async () => {},
     };
-    this.transceivers.push({ direction: "sendrecv", sender, setCodecPreferences() {} });
+    const transceiver = { mid: String(this.transceivers.length), direction: "sendrecv", sender, setCodecPreferences() {} };
+    this.transceivers.push(transceiver);
     if (!this.negotiating) {
       this.negotiating = true;
       queueMicrotask(() => this.onnegotiationneeded?.());
     }
+    return transceiver;
   }
   getTransceivers() {
     return this.transceivers;
+  }
+  async createOffer() {
+    return { type: "offer" };
+  }
+  async createAnswer() {
+    return { type: "answer" };
   }
   async setLocalDescription(description?: { type: string }) {
     if (this.connectionState === "closed") throw new Error("closed");
@@ -215,6 +223,7 @@ Object.defineProperty(globalThis, "navigator", {
 });
 
 const { CallManager } = await import("./CallManager.ts");
+const { SfuMeeting } = await import("./SfuMeeting.ts");
 const sounds = (await import("./sounds.ts")) as unknown as { playing: Set<string> };
 
 // ---- a room that carries calls between whoever is on the floor ----
@@ -434,4 +443,76 @@ test("many people calling, answering, turning down and hanging up at random keep
   await settle(150);
   sound(people, "all hung up");
   leave(people);
+});
+
+// ---- a meeting's connections to the SFU, against a room played by hand ----
+
+function meetingClient(split: boolean) {
+  const sent: Record<string, unknown>[] = [];
+  let lost = 0;
+  const before = new Set(pcs);
+  const sfu = new SfuMeeting((message) => sent.push(message as Record<string, unknown>), () => {}, [], () => lost++, split);
+  const [sendPc, recvPc] = [...pcs].filter((pc) => !before.has(pc));
+  return { sfu, sent, sendPc, recvPc, lost: () => lost };
+}
+
+async function sentOp(sent: Record<string, unknown>[], op: string, after = 0, timeout = 2500) {
+  const start = Date.now();
+  for (;;) {
+    const found = sent.slice(after).find((message) => message.op === op);
+    if (found) return found;
+    if (Date.now() - start > timeout) assert.fail(`nothing sent with op ${op}`);
+    await settle(10);
+  }
+}
+
+test("a broken receiving connection is made again by itself, and what we send carries on", async (t) => {
+  const { sfu, sent, sendPc, recvPc, lost } = meetingClient(true);
+  t.after(() => sfu.close());
+  assert.ok(recvPc && recvPc !== sendPc, "receives on a connection of its own");
+  sfu.publishLocal(null, { mic: true, camera: false, screen: false });
+  const publish = await sentOp(sent, "publish");
+  sfu.handle({ op: "published", ref: publish.ref as number, sdp: "v=0 answer" });
+  sfu.addMembers([{ id: "ava", name: "Ava" }]);
+  sfu.handle({ op: "tracks", userId: "ava", kinds: ["mic"] });
+  const first = await sentOp(sent, "subscribe");
+  const gen = first.recv as number;
+  assert.ok(gen > 0);
+
+  // The room found that session broken.
+  const mark = sent.length;
+  sfu.handle({ op: "error", code: "session_error", ref: first.ref as number, recv: gen });
+  assert.equal(recvPc.connectionState, "closed");
+  assert.notEqual(sendPc.connectionState, "closed");
+  assert.equal(lost(), 0, "the meeting isn't joined again");
+  // Word about the old one changes nothing more.
+  sfu.handle({ op: "error", code: "invalid_session_description", recv: gen });
+  const again = await sentOp(sent, "subscribe", mark);
+  assert.equal(again.recv, gen + 1);
+  assert.deepEqual(again.tracks, [{ userId: "ava", kind: "mic" }]);
+  assert.equal(sent.slice(mark).filter((message) => message.op === "publish").length, 0, "nothing is published again");
+  assert.equal(lost(), 0);
+
+  // The next meeting on the same socket numbers its connection past this one's, which the room still remembers.
+  const next = meetingClient(true);
+  t.after(() => next.sfu.close());
+  next.sfu.addMembers([{ id: "ava", name: "Ava" }]);
+  next.sfu.handle({ op: "tracks", userId: "ava", kinds: ["mic"] });
+  assert.equal((await sentOp(next.sent, "subscribe")).recv, gen + 2);
+});
+
+test("with a room that takes no receiving connection apart, one connection does both, and broken it all goes", async (t) => {
+  const { sfu, sent, sendPc, recvPc, lost } = meetingClient(false);
+  t.after(() => sfu.close());
+  assert.equal(recvPc, undefined, "one connection");
+  sfu.publishLocal(null, { mic: true, camera: false, screen: false });
+  const publish = await sentOp(sent, "publish");
+  sfu.handle({ op: "published", ref: publish.ref as number, sdp: "v=0 answer" });
+  sfu.addMembers([{ id: "ava", name: "Ava" }]);
+  sfu.handle({ op: "tracks", userId: "ava", kinds: ["mic"] });
+  const subscribe = await sentOp(sent, "subscribe");
+  assert.equal("recv" in subscribe, false);
+  sfu.handle({ op: "error", code: "session_error", ref: subscribe.ref as number });
+  assert.equal(lost(), 1);
+  assert.ok(sendPc);
 });

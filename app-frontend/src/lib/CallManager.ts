@@ -208,6 +208,8 @@ const ICE_REFRESH_MARGIN_MS = 15 * 60 * 1000;
 const READY_LINGER_MS = 5000;
 /** A meeting's lost media is joined again at most this often, so a network that can't hold a connection doesn't spin. */
 const RECOVER_EVERY_MS = 20_000;
+/** And spread over this, so a meeting the SFU let down all at once doesn't join again all at once. */
+const RECOVER_SPREAD_MS = 2_000;
 const RING_TIMEOUT = 30000;
 const INVITE_TIMEOUT = 30000;
 /** How long an ask waits, for the card that shows it running down (CallRing). */
@@ -414,6 +416,8 @@ export class CallManager {
   private ringTimer?: ReturnType<typeof setTimeout>;
   /** Cloudflare TURN credentials, fetched on the floor; empty until they arrive. */
   private iceServers: RTCIceServer[] = [];
+  /** The room takes a meeting's receiving connection apart from the sending one (SfuMeeting). */
+  private sfuRecv = false;
   private focus: Focus | null = null;
   private iceTimer?: ReturnType<typeof setTimeout>;
   private listeners = new Set<() => void>();
@@ -864,8 +868,9 @@ export class CallManager {
    * meeting, so we rejoin it as a move if it is still going (the main one
    * always is), and what we're on is told again.
    */
-  welcomed(selfId: string) {
+  welcomed(selfId: string, sfuRecv = false) {
     this.selfId = selfId;
+    this.sfuRecv = sfuRecv;
     // A ring is the room's to carry, and it lost it with the connection: it ends. A call
     // that was answered runs between the two of you and goes on (RETURN_GRACE_MS).
     this.cancel();
@@ -1276,6 +1281,7 @@ export class CallManager {
         // Lost before joining: joining makes a new one.
         else if (this.ready === sfu) this.dropReady();
       },
+      this.sfuRecv,
     );
     return sfu;
   }
@@ -1349,19 +1355,19 @@ export class CallManager {
   /**
    * The meeting's media connection was lost while the room's held (UDP
    * blocked partway through, a network change the room got through): out
-   * and straight back in, which gives it a new connection through the SFU.
+   * and back in a moment later, which gives it a new connection through the SFU.
    * The room answers with `meeting_joined`, taken as a move, so no sounds, and
    * the microphone and camera stay as they are. At most once in 20 seconds,
    * so a network that can't hold a connection doesn't spin.
    */
-  private recoverMeeting(sfu: SfuMeeting) {
+  private recoverMeeting(sfu: SfuMeeting, spread = true) {
     const meeting = this.meeting;
     if (this.sfu !== sfu || !meeting || !this.ws) return;
     // Lost again within the pause: tried once it's over, rather than left without media.
     const wait = this.meetingLostAt + RECOVER_EVERY_MS - Date.now();
     clearTimeout(this.recoverTimer);
-    if (wait > 0) {
-      this.recoverTimer = setTimeout(() => this.recoverMeeting(sfu), wait);
+    if (wait > 0 || spread) {
+      this.recoverTimer = setTimeout(() => this.recoverMeeting(sfu, false), Math.max(wait, 0) + Math.random() * RECOVER_SPREAD_MS);
       return;
     }
     this.meetingLostAt = Date.now();

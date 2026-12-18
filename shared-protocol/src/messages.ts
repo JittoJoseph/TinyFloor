@@ -271,6 +271,11 @@ export interface MediaFlags {
 /**
  * `ref` ties a request to its reply (`published`, `offer`, `error`), so a late
  * reply to another request, or to a connection since replaced, isn't taken for it.
+ *
+ * `recv`: on the connection that receives, apart from the one that sends (a
+ * room that says `sfuRecv` in its welcome), numbered from 1: one with a
+ * higher number replaces the one before, which the room then forgets. Without
+ * it, everything goes over one connection, as a tab opened before then does.
  */
 export type SfuClientMessage =
   /** Allowed before joining (mic and camera only), so the connection is up by the time you join. */
@@ -278,10 +283,10 @@ export type SfuClientMessage =
   /** The connection made ahead of a meeting goes: not joining after all, or it failed. */
   | { op: "drop" }
   | { op: "unpublish"; kinds: MediaKind[] }
-  | { op: "subscribe"; ref?: number; tracks: { userId: string; kind: MediaKind; quality?: VideoQuality }[] }
-  | { op: "unsubscribe"; mids: string[] }
-  | { op: "answer"; sdp: string }
-  | { op: "quality"; ref?: number; userId: string; kind: VideoKind; mid: string; quality: VideoQuality }
+  | { op: "subscribe"; ref?: number; recv?: number; tracks: { userId: string; kind: MediaKind; quality?: VideoQuality }[] }
+  | { op: "unsubscribe"; recv?: number; mids: string[] }
+  | { op: "answer"; recv?: number; sdp: string }
+  | { op: "quality"; ref?: number; recv?: number; userId: string; kind: VideoKind; mid: string; quality: VideoQuality }
   | ({ op: "media" } & MediaFlags);
 
 export type SfuServerMessage =
@@ -299,6 +304,8 @@ export type SfuServerMessage =
       failed?: { userId: string; kind: MediaKind; code: string }[];
       /** The SFU renegotiating by itself (a layer change), not the reply to a request. */
       renegotiate?: true;
+      /** For that receiving connection. */
+      recv?: number;
     }
   | { op: "tracks"; userId: string; kinds: MediaKind[] }
   | { op: "untracks"; userId: string; kinds: MediaKind[] }
@@ -306,7 +313,8 @@ export type SfuServerMessage =
   | ({ op: "media"; userId: string } & MediaFlags)
   /** The layers of your camera anyone watches: send those, turn the others off. */
   | { op: "layers"; kind: "camera"; rids: string[] }
-  | { op: "error"; ref?: number; code: string };
+  /** `recv`: about that receiving connection; a broken one is made again by itself. */
+  | { op: "error"; ref?: number; code: string; recv?: number };
 
 export type ClientMessage =
   /**
@@ -387,6 +395,8 @@ export type ServerMessage =
       boards?: Partial<Record<BoardDoc, string[]>>;
       /** The office's floor: 0 for Campus, or the version of its own layout (layout.ts) the floor has to be on. */
       floor?: number;
+      /** Meetings take a receiving connection apart from the sending one (`recv` on SFU messages). */
+      sfuRecv?: true;
     }
   /**
    * An admin published a new layout: the floor is now this version, and

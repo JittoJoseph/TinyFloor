@@ -44,12 +44,15 @@ describe("meetings through the SFU", () => {
   let answered: number[];
   /** A track the SFU says isn't live yet, when asked for. */
   let missing: string | null = null;
+  /** Requests to these paths time out. */
+  let hang: string[] = [];
 
   beforeEach(() => {
     sfuRequests = [];
     renegotiateMs = 0;
     answered = [];
     missing = null;
+    hang = [];
     let sessions = 0;
     // Sessions are named for this test, so a room's timer left from an earlier test isn't taken for this one's.
     const tag = `~${crypto.randomUUID().slice(0, 8)}`;
@@ -63,6 +66,7 @@ describe("meetings through the SFU", () => {
       const path = raw.replaceAll(tag, "");
       const body = text ? ((JSON.parse(text.replaceAll(tag, "")) as Record<string, unknown> | null) ?? null) : null;
       sfuRequests.push({ method: request.method, path, body });
+      if (hang.includes(path)) throw new DOMException("The operation timed out.", "TimeoutError");
       if (path.endsWith("/renegotiate")) {
         await new Promise((resolve) => setTimeout(resolve, renegotiateMs));
         answered.push(sfuRequests.length);
@@ -625,5 +629,90 @@ describe("meetings through the SFU", () => {
     viewer.send({ t: "sfu", op: "subscribe", tracks: [{ userId: cameras[10], kind: "camera", quality: "low" }] });
     expect(await viewer.next("sfu")).toEqual({ t: "sfu", op: "error", code: "too_much_video" });
   });
-});
 
+  describe("with a receiving connection apart", () => {
+    /** Ava and Ben at the table, each publishing a voice and a camera: Ava on session-1, Ben on session-2. */
+    async function publishing() {
+      const room = uniqueRoom();
+      const { ava, avaId, ben, benId } = await seated(room);
+      for (const client of [ava, ben]) {
+        client.send({ t: "sfu", op: "publish", sdp: "o", tracks: [{ mid: "0", kind: "mic" }, { mid: "1", kind: "camera" }] });
+        await sfuReply(client, "published");
+      }
+      await settle();
+      ava.messages.length = 0;
+      ben.messages.length = 0;
+      sfuRequests.length = 0;
+      return { ava, avaId, ben, benId };
+    }
+
+    /** The next SFU message (of that op), taken off the list. */
+    async function sfuReply(client: Client, op?: string) {
+      const match = (message: (typeof client.messages)[number]) => message.t === "sfu" && (!op || message.op === op);
+      await vi.waitFor(() => expect(client.messages.some(match)).toBe(true));
+      return client.messages.splice(client.messages.findIndex(match), 1)[0];
+    }
+
+    it("says so on arrival", async () => {
+      const ava = await Client.open(uniqueRoom(), { name: "Ava" });
+      expect((await ava.next("welcome")).sfuRecv).toBe(true);
+    });
+
+    it("receives on a session of its own, numbered as the client numbers it", async () => {
+      const { avaId, ben } = await publishing();
+      ben.send({ t: "sfu", op: "subscribe", ref: 1, recv: 1, tracks: [{ userId: avaId, kind: "mic" }] });
+      expect(await sfuReply(ben)).toEqual({ t: "sfu", op: "offer", sdp: "sfu-offer", ref: 1, recv: 1, tracks: [{ userId: avaId, kind: "mic", mid: "0" }] });
+      ben.send({ t: "sfu", op: "answer", recv: 1, sdp: "client-answer" });
+      await vi.waitFor(() => expect(sfuRequests.map((request) => request.path)).toContain("/sessions/session-3/renegotiate"));
+      expect(sfuRequests.map((request) => request.path)).toEqual(["/sessions/new", "/sessions/session-3/tracks/new", "/sessions/session-3/renegotiate"]);
+    });
+
+    it("replaces only that session when the SFU loses its offer, and what Ben sends carries on", async () => {
+      const { ava, avaId, ben } = await publishing();
+      ben.send({ t: "sfu", op: "subscribe", ref: 1, recv: 1, tracks: [{ userId: avaId, kind: "mic" }] });
+      await sfuReply(ben);
+      ben.send({ t: "sfu", op: "answer", recv: 1, sdp: "client-answer" });
+      hang = ["/sessions/session-3/tracks/new"];
+      ben.send({ t: "sfu", op: "subscribe", ref: 2, recv: 1, tracks: [{ userId: avaId, kind: "camera" }] });
+      expect(await sfuReply(ben)).toEqual({ t: "sfu", op: "error", code: "session_error", ref: 2, recv: 1 });
+
+      // Whatever still comes for the broken one goes nowhere near the SFU.
+      const before = sfuRequests.length;
+      ben.send({ t: "sfu", op: "quality", ref: 3, recv: 1, userId: avaId, kind: "camera", mid: "0", quality: "high" });
+      ben.send({ t: "sfu", op: "unsubscribe", recv: 1, mids: ["0"] });
+      await settle();
+      expect(sfuRequests.length).toBe(before);
+
+      ben.send({ t: "sfu", op: "subscribe", ref: 4, recv: 2, tracks: [{ userId: avaId, kind: "mic" }, { userId: avaId, kind: "camera" }] });
+      expect(await sfuReply(ben)).toMatchObject({ op: "offer", ref: 4, recv: 2, tracks: [{ kind: "mic" }, { kind: "camera" }] });
+      const paths = sfuRequests.slice(before).map((request) => request.path);
+      expect(paths).toEqual(["/sessions/new", "/sessions/session-4/tracks/new"]);
+      // Nothing was closed, and Ava was told nothing: Ben's voice and camera never stopped.
+      expect(sfuRequests.some((request) => request.path.endsWith("/tracks/close"))).toBe(false);
+      expect(ava.messages.filter((message) => message.t === "sfu")).toEqual([]);
+    });
+
+    it("stops waiting for an answer to an offer sent to a connection since replaced", async () => {
+      const { avaId, ben } = await publishing();
+      ben.send({ t: "sfu", op: "subscribe", ref: 1, recv: 1, tracks: [{ userId: avaId, kind: "mic" }] });
+      await sfuReply(ben);
+      // No answer: the client closed that connection.
+      const asked = Date.now();
+      ben.send({ t: "sfu", op: "subscribe", ref: 2, recv: 2, tracks: [{ userId: avaId, kind: "mic" }] });
+      expect(await sfuReply(ben)).toMatchObject({ op: "offer", ref: 2, recv: 2 });
+      expect(Date.now() - asked).toBeLessThan(2000);
+    });
+
+    it("closes both sessions when its person leaves", async () => {
+      const { avaId, ben } = await publishing();
+      ben.send({ t: "sfu", op: "subscribe", ref: 1, recv: 1, tracks: [{ userId: avaId, kind: "mic" }] });
+      await sfuReply(ben);
+      ben.send({ t: "sfu", op: "answer", recv: 1, sdp: "a" });
+      ben.send({ t: "meeting_leave" });
+      await vi.waitFor(() => {
+        const closes = sfuRequests.filter((request) => request.path.endsWith("/tracks/close"));
+        expect(closes.map((request) => request.path).sort()).toEqual(["/sessions/session-2/tracks/close", "/sessions/session-3/tracks/close"]);
+      });
+    });
+  });
+});

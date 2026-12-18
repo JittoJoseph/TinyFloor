@@ -141,13 +141,18 @@ interface Attachment {
    * This person's SFU session while in a meeting: the tracks they publish, and
    * the ones they are sent (by our side's mid), so the room can cap their video.
    */
-  media: {
-    sessionId: string;
+  media: (SfuSession & {
     tracks: { mid: string; kind: MediaKind }[];
-    subs?: { mid: string; userId: string; kind: MediaKind; quality?: VideoQuality }[];
     /** The camera layers they were last told someone watches (syncLayers). */
     layers?: string;
-  } | null;
+  }) | null;
+  /**
+   * What they receive, on a session of its own, for a client that keeps one
+   * apart (`recv` on its SFU messages): broken, only this goes, and what they
+   * send stays, where twenty others had to ask for it again. `gen` is the
+   * client's number for that connection.
+   */
+  recv?: (SfuSession & { gen: number }) | null;
   flags: MediaFlags | null;
   joinedAt: number;
   lastSeenAt: number;
@@ -184,6 +189,8 @@ export class Room extends DurableObject<Env> {
   private readonly sfuBacklog = new WeakMap<WebSocket, number>();
   /** An offer sent to someone and not answered yet (offered). */
   private readonly unanswered = new WeakMap<WebSocket, OfferGate>();
+  /** Each socket's latest receiving connection, as soon as it's heard of (before its messages' turn), and whether the room found it broken. */
+  private readonly recvGens = new WeakMap<WebSocket, { gen: number; broken: boolean }>();
   /** When each meeting was last left (by anyone): one left empty is kept a moment (REJOIN_GRACE_MS). */
   /** When each person last started or stopped talking: who the stages are about to show big. */
   private readonly spokeAt = new Map<string, number>();
@@ -499,6 +506,7 @@ export class Room extends DurableObject<Env> {
       pieces: this.pieces.all(),
       boards: this.boardsPeople(),
       ...(office ? { floor: this.ownFloor?.version ?? 0 } : {}),
+      sfuRecv: true,
     });
     this.broadcast({ t: "player_joined", player: playerState(attachment), ...(announced ? { arrived: true } : {}) }, server);
     if (renamed) this.broadcastDesks(server);
@@ -1168,7 +1176,7 @@ export class Room extends DurableObject<Env> {
       this.usage.stayed(0, now - me.meetingSince, 0, now);
       me.meetingSince = null;
     }
-    if (me.media) {
+    if (me.media || me.recv) {
       this.closeMedia(me);
       this.broadcastToMeeting(meeting, { t: "sfu", op: "gone", userId: me.userId }, me.userId);
     }
@@ -1180,26 +1188,29 @@ export class Room extends DurableObject<Env> {
     if (announce) this.announceMeetings(me.room);
   }
 
-  /**
-   * Everything this person has open at the SFU, closed: what they send and
-   * what they receive. Left open, what they receive kept coming to a client
-   * that kept its connection, out of a meeting the room says they've left.
-   */
   /** Out of their meeting, and what they had open at the SFU closed, a connection made ready ahead of joining too. */
   private letGo(me: Attachment): void {
     this.leaveMeeting(me);
     this.closeMedia(me);
   }
 
+  /**
+   * Everything this person has open at the SFU, closed: what they send and
+   * what they receive. Left open, what they receive kept coming to a client
+   * that kept its connection, out of a meeting the room says they've left.
+   */
   private closeMedia(me: Attachment): void {
-    if (!me.media) return;
-    const { sessionId, tracks, subs } = me.media;
+    const open = new Map<string, string[]>();
+    for (const { session } of receivingSessions(me)) open.set(session.sessionId, (session.subs ?? []).map((sub) => sub.mid));
+    if (me.media) open.get(me.media.sessionId)!.push(...me.media.tracks.map((track) => track.mid));
     me.media = null;
-    const mids = [...tracks.map((track) => track.mid), ...(subs ?? []).map((sub) => sub.mid)];
+    me.recv = null;
     const socket = this.sockets.get(me);
-    if (!mids.length) return;
-    if (socket) this.closeLater(socket, sessionId, mids);
-    else this.ctx.waitUntil(this.sfuApi.closeTracks(sessionId, mids).catch(() => undefined));
+    for (const [sessionId, mids] of open) {
+      if (!mids.length) continue;
+      if (socket) this.closeLater(socket, sessionId, mids);
+      else this.ctx.waitUntil(this.sfuApi.closeTracks(sessionId, mids).catch(() => undefined));
+    }
   }
 
   private meetingRow(id: string): { name: string | null; by_name: string | null } | undefined {
@@ -1291,9 +1302,18 @@ export class Room extends DurableObject<Env> {
     // News for the meeting, not a request to the SFU: queued, a camera switched on showed only after whatever
     // the SFU was still answering.
     if (message.op === "media") return this.sfuStep(socket, message);
+    const gen = recvGenOf(message);
+    if (gen !== undefined) {
+      const known = this.recvGens.get(socket);
+      if (!known || gen > known.gen) {
+        this.recvGens.set(socket, { gen, broken: false });
+        // The connection that offer went to is closed: no answer is coming.
+        if (known) this.unanswered.get(socket)?.giveUp();
+      }
+    }
     // The queue is waiting for this answer, so it can't wait in the queue.
     const gate = message.op === "answer" ? this.unanswered.get(socket) : undefined;
-    if (gate) {
+    if (gate && gate.gen === gen) {
       gate.hold();
       return this.sfuStep(socket, message).finally(gate.open);
     }
@@ -1329,37 +1349,46 @@ export class Room extends DurableObject<Env> {
     // Getting ready to join, only the connection can be set up.
     if (!joined && !READY_OPS.has(message.op as string)) return sendSfu(socket, { op: "error", code: "not_in_meeting", ...ref });
     const meeting = joined as string;
+    const gen = recvGenOf(message);
+    if (gen !== undefined) {
+      const known = this.recvGens.get(socket);
+      // For a receiving connection since replaced, or found broken: the client asks again on its new one.
+      if (known && (gen < known.gen || known.broken)) return;
+      // Replaced: the client closed the old one, which ends its session.
+      if (me.recv && me.recv.gen !== gen) {
+        me.recv = null;
+        this.remember(socket, me);
+      }
+    }
 
     try {
       switch (message.op) {
         case "publish":
           return await this.sfuPublish(socket, joined, message);
         case "drop": {
-          if (!me.media) return;
-          const { sessionId, tracks, subs } = me.media;
-          me.media = null;
+          if (!me.media && !me.recv) return;
+          const kinds = me.media?.tracks.map((track) => track.kind) ?? [];
+          if (joined && kinds.length) this.broadcastToMeeting(joined, { t: "sfu", op: "untracks", userId: me.userId, kinds }, me.userId);
+          this.closeMedia(me);
           this.remember(socket, me);
-          if (joined && tracks.length) {
-            this.broadcastToMeeting(joined, { t: "sfu", op: "untracks", userId: me.userId, kinds: tracks.map((track) => track.kind) }, me.userId);
-          }
-          const mids = [...tracks.map((track) => track.mid), ...(subs ?? []).map((sub) => sub.mid)];
-          if (!mids.length) return;
-          return await this.sfuApi.closeTracks(sessionId, mids);
+          return;
         }
         case "unpublish":
           return await this.sfuUnpublish(socket, meeting, message);
         case "subscribe":
-          return await this.sfuSubscribe(socket, meeting, message);
+          return await this.sfuSubscribe(socket, meeting, message, gen);
         case "unsubscribe": {
           const mids = stringList(message.mids, 20);
-          if (!mids || !me.media) return sendSfu(socket, { op: "error", code: "bad_request" });
+          if (!mids || !sessionOf(me, gen)) return sendSfu(socket, { op: "error", code: "bad_request", ...recvTag(gen) });
           // The room may have closed some already (video paused, or their sender left).
           this.closeSubs(socket, (sub) => mids.includes(sub.mid));
           return;
         }
-        case "answer":
-          if (typeof message.sdp !== "string" || !me.media) return sendSfu(socket, { op: "error", code: "bad_request" });
-          return await this.sfuApi.renegotiate(me.media.sessionId, message.sdp);
+        case "answer": {
+          const session = sessionOf(me, gen);
+          if (typeof message.sdp !== "string" || !session) return sendSfu(socket, { op: "error", code: "bad_request", ...recvTag(gen) });
+          return await this.sfuApi.renegotiate(session.sessionId, message.sdp);
+        }
         case "media": {
           const flags = { mic: message.mic === true, camera: message.camera === true, screen: message.screen === true };
           const fresh = this.attachmentOf(socket);
@@ -1372,13 +1401,21 @@ export class Room extends DurableObject<Env> {
           return this.broadcastToMeeting(meeting, { t: "sfu", op: "media", userId: fresh.userId, ...flags }, fresh.userId);
         }
         case "quality":
-          return await this.sfuQuality(socket, meeting, message);
+          return await this.sfuQuality(socket, meeting, message, gen);
         default:
           return sendSfu(socket, { op: "error", code: "bad_request", ...ref });
       }
     } catch (error) {
       if (!(error instanceof SfuError)) throw error;
-      sendSfu(socket, { op: "error", code: error.code, ...ref });
+      // The SFU's offer, or whether it took the answer, lost on the way: that session can't be trusted again
+      // (Cloudflare's own advice). A receiving one is cheap to replace, so it is, at once, rather than asked
+      // again and refused until the client gave up the whole meeting connection.
+      const known = gen === undefined ? undefined : this.recvGens.get(socket);
+      if (known?.gen === gen && error.code === "sfu_timeout" && (message.op === "subscribe" || message.op === "answer")) {
+        known!.broken = true;
+        return sendSfu(socket, { op: "error", code: "session_error", ...ref, ...recvTag(gen) });
+      }
+      sendSfu(socket, { op: "error", code: error.code, ...ref, ...recvTag(gen) });
     } finally {
       if (joined && LAYER_OPS.has(message.op as string)) this.syncLayers(joined);
     }
@@ -1449,7 +1486,7 @@ export class Room extends DurableObject<Env> {
     );
   }
 
-  private async sfuSubscribe(socket: WebSocket, meeting: string, message: Record<string, unknown>): Promise<void> {
+  private async sfuSubscribe(socket: WebSocket, meeting: string, message: Record<string, unknown>, gen: number | undefined): Promise<void> {
     const wanted = Array.isArray(message.tracks)
       ? (message.tracks as { userId?: unknown; kind?: unknown; quality?: unknown }[]).slice(0, SUBSCRIBE_BATCH)
       : [];
@@ -1458,7 +1495,7 @@ export class Room extends DurableObject<Env> {
     const sessions = this.meetingSessions(meeting);
     const found: { userId: string; kind: MediaKind; quality?: VideoQuality; track: SfuTrack & { sessionId: string } }[] = [];
     // Once each: what they already receive, or ask for twice in one go, isn't opened again.
-    const taken = new Set((me.media?.subs ?? []).map((sub) => `${sub.userId}:${sub.kind}`));
+    const taken = new Set((sessionOf(me, gen)?.subs ?? []).map((sub) => `${sub.userId}:${sub.kind}`));
     for (const want of wanted) {
       if (typeof want.userId !== "string" || want.userId === me.userId) continue;
       const kind = want.kind as MediaKind;
@@ -1480,18 +1517,18 @@ export class Room extends DurableObject<Env> {
     // Past the meeting hours, voice only until the period resets (docs/pricing.md).
     if (this.clock()?.usage(Date.now()).paused) {
       const voices = found.filter((item) => item.kind === "mic");
-      if (!voices.length) return sendSfu(socket, { op: "error", code: found.length ? "video_paused" : "no_tracks", ...ref });
+      if (!voices.length) return sendSfu(socket, { op: "error", code: found.length ? "video_paused" : "no_tracks", ...ref, ...recvTag(gen) });
       found.length = 0;
       found.push(...voices);
     }
     // Video is what costs: past the cap, the extra cameras and screens are left out.
-    let room = MAX_VIDEO_SUBSCRIPTIONS - (me.media?.subs ?? []).filter((sub) => sub.kind !== "mic").length;
+    let room = MAX_VIDEO_SUBSCRIPTIONS - receivingSessions(me).flatMap(({ session }) => session.subs ?? []).filter((sub) => sub.kind !== "mic").length;
     const allowed = found.filter((item) => item.kind === "mic" || room-- > 0);
-    if (!allowed.length) return sendSfu(socket, { op: "error", code: found.length ? "too_much_video" : "no_tracks", ...ref });
+    if (!allowed.length) return sendSfu(socket, { op: "error", code: found.length ? "too_much_video" : "no_tracks", ...ref, ...recvTag(gen) });
     found.length = 0;
     found.push(...allowed);
 
-    const sessionId = await this.sessionFor(socket);
+    const sessionId = await this.sessionFor(socket, gen);
     const result = await this.sfuApi.newTracks(
       sessionId,
       found.map((item) => item.track),
@@ -1502,7 +1539,8 @@ export class Room extends DurableObject<Env> {
     const placed = found.map((item, index) => ({ ...item, mid: result.tracks?.[index]?.mid ?? "", code: result.tracks?.[index]?.errorCode }));
     const subscriber = this.attachmentOf(socket);
     // Out of that meeting (or that connection) while the SFU answered: nothing is kept or offered.
-    if (subscriber.meeting !== meeting || subscriber.leaving || subscriber.media?.sessionId !== sessionId) {
+    const receiving = sessionOf(subscriber, gen);
+    if (subscriber.meeting !== meeting || subscriber.leaving || receiving?.sessionId !== sessionId) {
       const opened = placed.filter((item) => !item.code && item.mid).map((item) => item.mid);
       if (opened.length) await this.sfuApi.closeTracks(sessionId, opened).catch(() => undefined);
       return;
@@ -1514,14 +1552,15 @@ export class Room extends DurableObject<Env> {
     const given = placed.filter((item) => !item.code && item.mid);
     const failed = placed.filter((item) => item.code).map((item) => ({ userId: item.userId, kind: item.kind, code: item.code! }));
     const sdp = result.requiresImmediateRenegotiation ? (result.sessionDescription?.sdp ?? "") : "";
-    if (!given.length && !sdp) return sendSfu(socket, { op: "error", code: failed[0]?.code ?? "sfu_error", ...ref });
-    subscriber.media.subs = [...(subscriber.media.subs ?? []), ...given.map(({ mid, userId, kind, quality }) => ({ mid, userId, kind, ...(quality ? { quality } : {}) }))];
+    if (!given.length && !sdp) return sendSfu(socket, { op: "error", code: failed[0]?.code ?? "sfu_error", ...ref, ...recvTag(gen) });
+    receiving.subs = [...(receiving.subs ?? []), ...given.map(({ mid, userId, kind, quality }) => ({ mid, userId, kind, ...(quality ? { quality } : {}) }))];
     this.remember(socket, subscriber);
-    if (sdp) this.offered(socket);
+    if (sdp) this.offered(socket, gen);
     sendSfu(socket, {
       op: "offer",
       sdp,
       ...ref,
+      ...recvTag(gen),
       tracks: given.map(({ userId, kind, mid }) => ({ userId, kind, mid })),
       ...(failed.length ? { failed } : {}),
     });
@@ -1531,21 +1570,22 @@ export class Room extends DurableObject<Env> {
     if (this.clock()?.usage(Date.now()).paused) this.pauseVideo();
   }
 
-  private async sfuQuality(socket: WebSocket, meeting: string, message: Record<string, unknown>): Promise<void> {
+  private async sfuQuality(socket: WebSocket, meeting: string, message: Record<string, unknown>, gen: number | undefined): Promise<void> {
     const me = this.attachmentOf(socket);
+    const viewer = sessionOf(me, gen);
     const publisher = typeof message.userId === "string" ? this.publisher(meeting, message.userId) : null;
     const kind = message.kind as VideoKind;
     const valid =
-      me.media &&
+      viewer &&
       publisher?.media &&
       typeof message.mid === "string" &&
       (kind === "camera" || kind === "screen") &&
       VIDEO_QUALITIES.includes(message.quality as never);
-    if (!valid) return sendSfu(socket, { op: "error", code: "bad_request", ...refOf(message) });
-    await this.askForLayer(socket, me.media!, publisher!.media!, kind, message.mid as string, message.quality);
+    if (!valid) return sendSfu(socket, { op: "error", code: "bad_request", ...refOf(message), ...recvTag(gen) });
+    await this.askForLayer(socket, viewer, gen, publisher!.media!, kind, message.mid as string, message.quality);
     // Kept only once the SFU took it: a refused change mustn't switch off the layer still being sent (syncLayers).
     const fresh = this.attachmentOf(socket);
-    const sub = fresh.media?.subs?.find((one) => one.mid === message.mid);
+    const sub = sessionOf(fresh, gen)?.subs?.find((one) => one.mid === message.mid);
     if (sub) {
       sub.quality = message.quality as VideoQuality;
       this.remember(socket, fresh);
@@ -1553,7 +1593,7 @@ export class Room extends DurableObject<Env> {
   }
 
   /** Tells the SFU which of a camera's or screen's layers to forward to this viewer. */
-  private async askForLayer(socket: WebSocket, viewer: SfuMedia, publisher: SfuMedia, kind: VideoKind, mid: string, quality: unknown): Promise<void> {
+  private async askForLayer(socket: WebSocket, viewer: SfuSession, gen: number | undefined, publisher: SfuMedia, kind: VideoKind, mid: string, quality: unknown): Promise<void> {
     const result = await this.sfuApi.updateTracks(viewer.sessionId, [
       {
         location: "remote",
@@ -1565,10 +1605,10 @@ export class Room extends DurableObject<Env> {
     ]);
     // Out of the meeting, or onto a new connection, while the SFU answered: its offer is for a session no longer theirs.
     const current = this.attachmentOf(socket);
-    if (current.leaving || current.media?.sessionId !== viewer.sessionId) return;
+    if (current.leaving || sessionOf(current, gen)?.sessionId !== viewer.sessionId) return;
     if (result.requiresImmediateRenegotiation && result.sessionDescription) {
-      this.offered(socket);
-      sendSfu(socket, { op: "offer", sdp: result.sessionDescription.sdp, tracks: [], renegotiate: true });
+      this.offered(socket, gen);
+      sendSfu(socket, { op: "offer", sdp: result.sessionDescription.sdp, tracks: [], renegotiate: true, ...recvTag(gen) });
     }
   }
 
@@ -1580,13 +1620,14 @@ export class Room extends DurableObject<Env> {
    * seconds. An answer that doesn't come lets the queue go on after
    * ANSWER_WAIT_MS; one that came holds it until the SFU has taken it.
    */
-  private offered(socket: WebSocket): void {
+  private offered(socket: WebSocket, gen: number | undefined): void {
     this.unanswered.get(socket)?.open();
     let release!: () => void;
     const answered = new Promise<void>((resolve) => (release = resolve));
     const timer = setTimeout(() => gate.open(), ANSWER_WAIT_MS);
     let held = false;
     const gate: OfferGate = {
+      gen,
       answered,
       hold: () => {
         held = true;
@@ -1603,16 +1644,22 @@ export class Room extends DurableObject<Env> {
     this.unanswered.set(socket, gate);
   }
 
-  /** The person's SFU session, created on first use and kept while they stay at the table. */
-  private async sessionFor(socket: WebSocket): Promise<string> {
-    const existing = this.attachmentOf(socket).media;
+  /**
+   * The person's SFU session, created on first use and kept while they stay at
+   * the table: the receiving one numbered `gen`, or the one that sends (and
+   * receives too, for a client without one apart).
+   */
+  private async sessionFor(socket: WebSocket, gen?: number): Promise<string> {
+    const existing = sessionOf(this.attachmentOf(socket), gen);
     if (existing) return existing.sessionId;
     const sessionId = await this.sfuApi.newSession();
     const me = this.attachmentOf(socket);
-    if (me.media) return me.media.sessionId; // Another message made one meanwhile.
-    // Gone while it was made: not kept (the caller sees it isn't theirs, and closes what it opened on it).
-    if (me.leaving) return sessionId;
-    me.media = { sessionId, tracks: [] };
+    const made = sessionOf(me, gen);
+    if (made) return made.sessionId; // Another message made one meanwhile.
+    // Gone, or that connection replaced, while it was made: not kept (the caller sees it isn't theirs).
+    if (me.leaving || (gen !== undefined && gen < (this.recvGens.get(socket)?.gen ?? 0))) return sessionId;
+    if (gen === undefined) me.media = { sessionId, tracks: [] };
+    else me.recv = { sessionId, gen };
     this.remember(socket, me);
     return sessionId;
   }
@@ -1792,20 +1839,30 @@ export class Room extends DurableObject<Env> {
     meetings.forEach((meeting) => this.syncLayers(meeting));
   }
 
-  private closeSubs(socket: WebSocket, match: (sub: NonNullable<SfuMedia["subs"]>[number]) => boolean): boolean {
+  private closeSubs(socket: WebSocket, match: (sub: SfuSub) => boolean): boolean {
     const me = this.attachmentOf(socket);
-    const media = me.media;
-    const gone = media?.subs?.filter(match) ?? [];
-    if (!media || !gone.length) return false;
-    media.subs = media.subs!.filter((sub) => !match(sub));
-    this.remember(socket, me);
-    this.closeLater(socket, media.sessionId, gone.map((sub) => sub.mid));
-    return true;
+    let closed = false;
+    for (const { session, gen } of receivingSessions(me)) {
+      const gone = session.subs?.filter(match) ?? [];
+      if (!gone.length) continue;
+      session.subs = session.subs!.filter((sub) => !match(sub));
+      this.closeLater(socket, session.sessionId, gone.map((sub) => sub.mid), gen);
+      closed = true;
+    }
+    if (closed) this.remember(socket, me);
+    return closed;
   }
 
-  /** Closes tracks on someone's session in their queue's turn: not while an offer to them is unanswered. */
-  private closeLater(socket: WebSocket, sessionId: string, mids: string[]): void {
-    void this.queueSfu(socket, () => this.sfuApi.closeTracks(sessionId, mids)).catch(() => undefined);
+  /**
+   * Closes tracks on someone's session in their queue's turn: not while an
+   * offer to them is unanswered. Not on a receiving session replaced
+   * meanwhile (`gen`): the client closed it, and a broken one only holds the queue up.
+   */
+  private closeLater(socket: WebSocket, sessionId: string, mids: string[], gen?: number): void {
+    void this.queueSfu(socket, async () => {
+      if (gen !== undefined && gen < (this.recvGens.get(socket)?.gen ?? 0)) return;
+      await this.sfuApi.closeTracks(sessionId, mids);
+    }).catch(() => undefined);
   }
 
   /**
@@ -1827,7 +1884,7 @@ export class Room extends DurableObject<Env> {
     const speakerLayers = members.length > GRID_PEOPLE ? Object.values(RANKED) : [RANKED.medium, RANKED.low];
     const watched = new Map<string, Set<string>>();
     for (const socket of members) {
-      for (const sub of this.attachmentOf(socket).media?.subs ?? []) {
+      for (const sub of receivingSessions(this.attachmentOf(socket)).flatMap(({ session }) => session.subs ?? [])) {
         if (sub.kind !== "camera") continue;
         const rids = watched.get(sub.userId) ?? new Set<string>();
         rids.add(RANKED[sub.quality ?? "low"]);
@@ -1883,18 +1940,20 @@ export class Room extends DurableObject<Env> {
   private askAgain(meeting: string, userId: string, rids: Set<string>): void {
     const sending = this.publisher(meeting, userId)?.media?.layers ?? "";
     for (const socket of this.meetingMembers(meeting)) {
-      const viewer = this.attachmentOf(socket);
-      for (const sub of viewer.media?.subs ?? []) {
-        const rid = RANKED[sub.quality ?? "low"];
-        if (sub.userId !== userId || sub.kind !== "camera" || !rids.has(rid) || !sending.includes(rid)) continue;
-        // Checked again when its turn comes.
-        void this.queueSfu(socket, async () => {
-          const now = this.attachmentOf(socket);
-          const still = now.meeting === meeting ? now.media?.subs?.find((one) => one.mid === sub.mid && one.userId === userId && one.kind === "camera") : undefined;
-          const publisher = this.publisher(meeting, userId);
-          if (!now.media || !still || !publisher?.media || RANKED[still.quality ?? "low"] !== rid) return;
-          await this.askForLayer(socket, now.media, publisher.media, "camera", still.mid, still.quality);
-        }).catch(() => undefined);
+      for (const { session, gen } of receivingSessions(this.attachmentOf(socket))) {
+        for (const sub of session.subs ?? []) {
+          const rid = RANKED[sub.quality ?? "low"];
+          if (sub.userId !== userId || sub.kind !== "camera" || !rids.has(rid) || !sending.includes(rid)) continue;
+          // Checked again when its turn comes.
+          void this.queueSfu(socket, async () => {
+            const now = this.attachmentOf(socket);
+            const viewer = now.meeting === meeting ? sessionOf(now, gen) : null;
+            const still = viewer?.subs?.find((one) => one.mid === sub.mid && one.userId === userId && one.kind === "camera");
+            const publisher = this.publisher(meeting, userId);
+            if (!viewer || !still || !publisher?.media || RANKED[still.quality ?? "low"] !== rid) return;
+            await this.askForLayer(socket, viewer, gen, publisher.media, "camera", still.mid, still.quality);
+          }).catch(() => undefined);
+        }
       }
     }
   }
@@ -2067,6 +2126,32 @@ function sendSfu(socket: WebSocket, message: SfuServerMessage): void {
   send(socket, { t: "sfu", ...message });
 }
 
+type SfuSub = { mid: string; userId: string; kind: MediaKind; quality?: VideoQuality };
+interface SfuSession {
+  sessionId: string;
+  subs?: SfuSub[];
+}
+
+/** The receiving connection a message is for, by the client's number for it; none for a client with one connection. */
+function recvGenOf(message: Record<string, unknown>): number | undefined {
+  const gen = message.recv;
+  return typeof gen === "number" && Number.isSafeInteger(gen) && gen > 0 ? gen : undefined;
+}
+
+function recvTag(gen: number | undefined): { recv?: number } {
+  return gen === undefined ? {} : { recv: gen };
+}
+
+/** The session receiving connection `gen` stands for, or the one that sends, with none. */
+function sessionOf(me: Attachment, gen: number | undefined): SfuSession | null | undefined {
+  return gen === undefined ? me.media : me.recv?.gen === gen ? me.recv : null;
+}
+
+/** The sessions someone receives on: the one that sends, for a client without one apart, or that one. */
+function receivingSessions(me: Attachment): { session: SfuSession; gen?: number }[] {
+  return [...(me.media ? [{ session: me.media as SfuSession }] : []), ...(me.recv ? [{ session: me.recv as SfuSession, gen: me.recv.gen }] : [])];
+}
+
 /** What can be asked of the SFU before joining a meeting: setting up the connection ahead (sfuPublish). */
 const READY_OPS = new Set(["publish", "answer", "drop"]);
 const FREEING_OPS = new Set(["answer", "drop", "unpublish", "unsubscribe"]);
@@ -2114,6 +2199,8 @@ function refOf(message: Record<string, unknown>): { ref?: number } {
 
 /** An offer out to someone: `answered` once they answer it or it's given up; `hold` while their answer is being taken. */
 interface OfferGate {
+  /** The receiving connection it went to. */
+  gen: number | undefined;
   answered: Promise<void>;
   hold: () => void;
   giveUp: () => void;

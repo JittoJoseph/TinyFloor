@@ -1,7 +1,18 @@
-/** Longer than this for an answer from the SFU, and the request fails. */
+/**
+ * Longer than this for an answer from the SFU, and the request fails. Closing
+ * tracks and changing a layer give up sooner: nothing in them is lost by
+ * that (a close is tried again, a layer asked for again), and each one held
+ * up everything else that person asked for while the SFU was slow.
+ */
 const REQUEST_TIMEOUT_MS = 8_000;
+const SMALL_REQUEST_TIMEOUT_MS = 4_000;
 const API_BASE = "https://rtc.live.cloudflare.com/v1";
-const CLOSE_RETRY_MS = 1_000;
+/** A close tried again after a moment, spread so a room's worth don't all go at once. */
+const CLOSE_RETRY_MS = 500;
+const CLOSE_RETRY_SPREAD_MS = 1_000;
+/** This many timeouts within the window, and the SFU is struggling: closes aren't tried again on top. */
+const STRUGGLING_TIMEOUTS = 3;
+const STRUGGLING_WINDOW_MS = 10_000;
 
 export interface SfuTrack {
   location: "local" | "remote";
@@ -17,11 +28,6 @@ export interface TracksResponse {
   tracks?: { mid?: string; trackName?: string; errorCode?: string; errorDescription?: string }[];
 }
 
-function timedOut(error: unknown): never {
-  if (error instanceof Error && (error.name === "TimeoutError" || error.name === "AbortError")) throw new SfuError("sfu_timeout");
-  throw error;
-}
-
 export class SfuError extends Error {
   constructor(readonly code: string) {
     super(code);
@@ -33,6 +39,9 @@ export class SfuError extends Error {
  * peer connection each) and named tracks; the Room object decides who may see what.
  */
 export class SfuApi {
+  /** When requests last timed out, for `struggling`. */
+  private timeouts: number[] = [];
+
   constructor(
     private readonly appId: string | undefined,
     private readonly secret: string | undefined,
@@ -67,23 +76,32 @@ export class SfuApi {
   }
 
   updateTracks(sessionId: string, tracks: SfuTrack[]): Promise<TracksResponse> {
-    return this.request("PUT", `/sessions/${sessionId}/tracks/update`, { tracks });
+    return this.request("PUT", `/sessions/${sessionId}/tracks/update`, { tracks }, false, SMALL_REQUEST_TIMEOUT_MS);
   }
 
   /** Stops the tracks' data straight away, without renegotiating the connection. */
   async closeTracks(sessionId: string, mids: string[]): Promise<void> {
     if (!mids.length) return;
-    const close = () => this.request("PUT", `/sessions/${sessionId}/tracks/close`, { tracks: mids.map((mid) => ({ mid })), force: true });
+    const close = () =>
+      this.request("PUT", `/sessions/${sessionId}/tracks/close`, { tracks: mids.map((mid) => ({ mid })), force: true }, false, SMALL_REQUEST_TIMEOUT_MS);
     // Tried again once when the SFU didn't answer or failed itself: a track the room has let go of but left
-    // open keeps sending, and nothing else will close it.
+    // open keeps sending until that person's connection closes. Not while the SFU is struggling, though:
+    // every client's retries on top were what kept it there.
     await close().catch(async (error: unknown) => {
       if (!(error instanceof SfuError) || !(error.code === "sfu_timeout" || error.code.startsWith("sfu_http_5"))) throw error;
-      await new Promise((resolve) => setTimeout(resolve, CLOSE_RETRY_MS));
+      if (this.struggling()) throw error;
+      await new Promise((resolve) => setTimeout(resolve, CLOSE_RETRY_MS + Math.random() * CLOSE_RETRY_SPREAD_MS));
       await close();
     });
   }
 
-  private async request<T>(method: string, path: string, body?: unknown, partial = false): Promise<T> {
+  private struggling(): boolean {
+    const since = Date.now() - STRUGGLING_WINDOW_MS;
+    this.timeouts = this.timeouts.filter((at) => at > since);
+    return this.timeouts.length >= STRUGGLING_TIMEOUTS;
+  }
+
+  private async request<T>(method: string, path: string, body?: unknown, partial = false, timeout = REQUEST_TIMEOUT_MS): Promise<T> {
     if (!this.appId || !this.secret) throw new SfuError("sfu_unavailable");
     // A request that hangs fails on its own (sfu_timeout), so the room's queue of someone's requests moves on only
     // once it has: two at once on one session is what the queue is there to stop (room.ts sfu).
@@ -91,10 +109,10 @@ export class SfuApi {
       method,
       headers: { Authorization: `Bearer ${this.secret}`, "Content-Type": "application/json" },
       body: body === undefined ? undefined : JSON.stringify(body),
-      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
-    }).catch(timedOut);
+      signal: AbortSignal.timeout(timeout),
+    }).catch((error: unknown) => this.timedOut(error));
     // The body is read under the same timeout: one that stalls after the headers is a timeout too, not an empty success.
-    const result = (await response.json().catch((error: unknown) => (error instanceof SyntaxError ? {} : timedOut(error)))) as T & {
+    const result = (await response.json().catch((error: unknown) => (error instanceof SyntaxError ? {} : this.timedOut(error)))) as T & {
       errorCode?: string;
       errorDescription?: string;
     };
@@ -113,5 +131,13 @@ export class SfuApi {
     if (!response.ok || result.errorCode) throw new SfuError(result.errorCode ?? `sfu_http_${response.status}`);
     if (trackError?.errorCode && !partial) throw new SfuError(trackError.errorCode);
     return result;
+  }
+
+  private timedOut(error: unknown): never {
+    if (error instanceof Error && (error.name === "TimeoutError" || error.name === "AbortError")) {
+      this.timeouts.push(Date.now());
+      throw new SfuError("sfu_timeout");
+    }
+    throw error;
   }
 }

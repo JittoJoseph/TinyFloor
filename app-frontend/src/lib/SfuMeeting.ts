@@ -17,7 +17,7 @@ import { SHARPNESS, VideoStrain } from "./videoStrain";
 export interface MeetingPeer {
   id: string;
   name: string;
-  /** Everyone's voice is received: audio is cheap, and a muted mic sends nothing. */
+  /** Everyone's voice is received, muted too, so one unmuted is heard at once: a muted mic sends a stand-in (~1 kbps). */
   audio: MediaStream | null;
   /** Only while it's received (`want`). */
   camera: MediaStream | null;
@@ -86,6 +86,12 @@ const SUBSCRIBE_RETRY_MAX_MS = 4000;
 const FINAL_ERRORS = new Set(["video_paused", "too_much_video", "no_tracks", "no_track", "bad_request"]);
 /** Refused for good, or out of retries: not asked for again for this long, unless something changes (`unhold`). */
 const REFUSED_HOLD_MS = 30_000;
+/**
+ * A video slot left with nothing waits this long for its stand-in: its viewers keep
+ * the last picture until the room says the camera is off, where a black frame could
+ * reach them first. Well inside the SFU's 30 s.
+ */
+const STAND_IN_AFTER_MS = 10_000;
 /** Someone whose room connection dropped is out of the meeting for the room, but their media still flows: kept this long. */
 const DEPART_GRACE_MS = 20_000;
 /** A close that failed is tried once more; failing again, the receiving connection is made again so nothing unwanted keeps coming. */
@@ -234,6 +240,8 @@ export class SfuMeeting {
   private screen?: RTCRtpTransceiver;
   private screenTrack: MediaStreamTrack | null = null;
   private readonly standIn = new StandIn();
+  private idleSince: Partial<Record<"camera" | "screen", number>> = {};
+  private standInTimers: Partial<Record<"camera" | "screen", ReturnType<typeof setTimeout>>> = {};
   /** The camera layers anyone watches, as the room last said; null until it does. */
   private cameraLayers: string[] | null = null;
   private layersBusy = false;
@@ -496,8 +504,7 @@ export class SfuMeeting {
         peer.flagsKnown = true;
         peer.cameraOn = message.camera;
         peer.screen = message.screen;
-        // Muted until now, their voice wasn't asked for: a muted microphone sends nothing, and the SFU
-        // can't find a track with nothing in it, so each listener asked twenty times in vain.
+        // A voice that failed while muted is asked for again now, at once.
         if (unmuted) delete peer.heldUntil.mic;
         if (unmuted && peer.published.has("mic") && this.wantsVoice(peer)) this.subscribe([{ peer, kind: "mic" }]);
         this.notify();
@@ -515,9 +522,9 @@ export class SfuMeeting {
     }
   }
 
-  /** Their voice, not yet received or asked for, and not muted as far as we know. */
+  /** Their voice, not yet received or asked for. */
   private wantsVoice(peer: PeerMedia): boolean {
-    return !peer.mids.mic && !peer.pending.has("mic") && !held(peer, "mic") && (!peer.flagsKnown || peer.mic);
+    return !peer.mids.mic && !peer.pending.has("mic") && !held(peer, "mic");
   }
 
   /** Layers of someone's camera just turned back on: the one we receive, if among them, is asked for again once the SFU has it. */
@@ -596,11 +603,24 @@ export class SfuMeeting {
     if (!this.mic || !this.camera) return;
     const video = !this.alone && !this.videoPaused;
     const voice = (this.flags.mic ? this.local?.getAudioTracks()[0] : null) ?? this.standIn.voice();
-    const face = (video && this.flags.camera ? this.local?.getVideoTracks()[0] : null) ?? this.standIn.picture("camera");
-    const screen = this.screenTrack && ((video ? this.screenTrack : null) ?? this.standIn.picture("screen"));
+    const face = this.videoSlot("camera", video && this.flags.camera ? (this.local?.getVideoTracks()[0] ?? null) : null);
+    const screen = this.screenTrack && this.videoSlot("screen", video ? this.screenTrack : null);
     if (this.mic.sender.track !== voice) void this.mic.sender.replaceTrack(voice).catch(() => {});
     if (this.camera.sender.track !== face) void this.camera.sender.replaceTrack(face).catch(() => {});
     if (this.screen && this.screen.sender.track !== screen) void this.screen.sender.replaceTrack(screen).catch(() => {});
+  }
+
+  /** What a video slot sends: the track, or after STAND_IN_AFTER_MS with nothing, the stand-in. */
+  private videoSlot(kind: "camera" | "screen", track: MediaStreamTrack | null): MediaStreamTrack | null {
+    clearTimeout(this.standInTimers[kind]);
+    if (track) {
+      delete this.idleSince[kind];
+      return track;
+    }
+    const idle = Date.now() - (this.idleSince[kind] ??= Date.now());
+    if (idle >= STAND_IN_AFTER_MS) return this.standIn.picture(kind);
+    this.standInTimers[kind] = setTimeout(() => !this.closed && this.fillSlots(), STAND_IN_AFTER_MS - idle);
+    return null;
   }
 
   setScreen(stream: MediaStream | null) {
@@ -614,6 +634,8 @@ export class SfuMeeting {
       const screen = this.screen;
       void screen.sender.replaceTrack(null).catch(() => {});
       this.screen = undefined;
+      clearTimeout(this.standInTimers.screen);
+      delete this.idleSince.screen;
       // In the queue, so it can't overtake a publish of the share still waiting there.
       this.sendTask(async () => {
         if (!this.publishedKinds.delete("screen") || !this.sendSession || !screen.mid) return;
@@ -816,6 +838,7 @@ export class SfuMeeting {
     this.departed.clear();
     this.sendPc.close();
     this.recvPc.close();
+    Object.values(this.standInTimers).forEach(clearTimeout);
     this.standIn.stop();
     this.peers.clear();
     this.fresh = false;
@@ -1025,7 +1048,7 @@ export class SfuMeeting {
           peer.published.has(kind) &&
           !peer.mids[kind] &&
           !peer.pending.has(kind) &&
-          (kind === "mic" ? !peer.flagsKnown || peer.mic : this.wanted.some((video) => video.userId === peer.id && video.kind === kind)),
+          (kind === "mic" || this.wanted.some((video) => video.userId === peer.id && video.kind === kind)),
       );
       again.forEach(({ peer, kind }) => delete peer.heldUntil[kind]);
       if (again.length) this.subscribe(again, attempt + 1);

@@ -657,16 +657,19 @@ test("after the room connection comes back, the meeting carries on, and the room
   assert.equal(sfu.size, 1);
 });
 
-test("a muted voice on the route isn't asked for until it's turned on", async (t) => {
+test("a muted voice is received up front, so unmuting asks for nothing and is heard at once", async (t) => {
   const { sfu, sent } = routeClient();
   t.after(() => sfu.close());
   sfu.addMembers([{ id: "ava", name: "Ava" }]);
   sfu.handle({ op: "media", userId: "ava", mic: false, camera: false, screen: false });
   sfu.handle({ op: "tracks", userId: "ava", kinds: ["mic"], s: "ava-1" });
-  await settle(200);
-  assert.equal(sent.filter((message) => message.op === "grant").length, 0);
-  sfu.handle({ op: "media", userId: "ava", mic: true, camera: false, screen: false });
   assert.deepEqual((await sentOp(sent, "grant")).pull, [{ userId: "ava", kind: "mic" }]);
+  await routed("answer");
+  await settle(50);
+  const grants = sent.filter((message) => message.op === "grant").length;
+  sfu.handle({ op: "media", userId: "ava", mic: true, camera: false, screen: false });
+  await settle(100);
+  assert.equal(sent.filter((message) => message.op === "grant").length, grants);
 });
 
 test("someone whose room connection dropped is kept a moment, and back on the same session, nothing is asked for again", async (t) => {

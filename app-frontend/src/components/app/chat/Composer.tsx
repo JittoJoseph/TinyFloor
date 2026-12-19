@@ -120,7 +120,6 @@ export function Composer({
   replying,
   onCancelReply,
   onTyping,
-  typing,
   onVoiceBlocked,
   onAttachBlocked,
   catchKeys = true,
@@ -150,8 +149,6 @@ export function Composer({
   onCancelReply?: () => void;
   /** Whether the box has words in it, as that changes, so the others can see you're typing. */
   onTyping?: (on: boolean) => void;
-  /** Who else is typing here, said under the box. */
-  typing?: string | null;
   /** Where voice messages can't go (the lobby): the view says why. */
   onVoiceBlocked?: () => void;
   /** Where pictures and files can't go (the lobby): the buttons say why rather than opening a picker. */
@@ -480,7 +477,7 @@ export function Composer({
   };
 
   return (
-    <div className={cn("relative shrink-0", compact ? "px-2.5 pb-[18px]" : "px-4 pb-5 sm:px-5")}>
+    <div className={cn("relative shrink-0", compact ? "px-2.5 pb-2.5" : "px-4 pb-4 sm:px-5 sm:pb-5")}>
       {shownNote && (
         <p role="status" className="mb-2 px-1 text-[12px] text-muted-foreground">
           {shownNote}
@@ -824,29 +821,6 @@ export function Composer({
           })()}
         </div>
       </div>
-      {/*
-        Who else is writing, under the box in the room always kept there, the
-        way Discord and Slack do it: off the messages, so none scroll behind
-        it, and nothing moves when it comes and goes.
-      */}
-      <p
-        aria-live="polite"
-        className={cn(
-          "pointer-events-none absolute inset-x-0 bottom-0 flex items-center gap-1.5 text-muted-foreground",
-          compact ? "h-[18px] px-4 text-[11.5px]" : "h-5 px-5 text-[12px] sm:px-6",
-        )}
-      >
-        {typing && (
-          <span className="typing-in flex min-w-0 items-center gap-1.5">
-            <span className="typing-dots shrink-0" aria-hidden>
-              <span />
-              <span />
-              <span />
-            </span>
-            <span className="truncate">{typing}</span>
-          </span>
-        )}
-      </p>
     </div>
   );
 }

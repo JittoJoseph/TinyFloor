@@ -145,14 +145,16 @@ export function ConversationPane({
   }, [history, pendingHere, personById, me, myName]);
 
   // Who else is writing here: one or two by name, more as "several".
-  const typists = [...useTyping(open).entries()].filter(([id]) => id !== me).map(([id, one]) => personById.get(id)?.displayName ?? one.name);
+  const typists = [...useTyping(open).entries()]
+    .filter(([id]) => id !== me)
+    .map(([id, one]) => ({ id, name: personById.get(id)?.displayName ?? one.name }));
   const typingLine =
     typists.length === 0
       ? null
       : typists.length === 1
-        ? t("typingOne", { name: typists[0] })
+        ? t("typingOne", { name: typists[0].name })
         : typists.length === 2
-          ? t("typingTwo", { a: typists[0], b: typists[1] })
+          ? t("typingTwo", { a: typists[0].name, b: typists[1].name })
           : t("typingMany");
 
   // The message being answered, in this conversation; another conversation forgets it.
@@ -247,6 +249,8 @@ export function ConversationPane({
             personCard={personCard}
             intro={intro(empty)}
             compact={compact}
+            typing={typists}
+            typingLabel={typingLine}
           />
 
           <Composer
@@ -259,7 +263,6 @@ export function ConversationPane({
             replying={reply && { name: reply.authorName }}
             onCancelReply={() => setReplyingTo(null)}
             onTyping={(on) => chat.typing(open, on)}
-            typing={typingLine}
             onFiles={onFiles}
             onVoiceBlocked={lobby ? () => place.officesOnly?.("voice") : undefined}
             onAttachBlocked={lobby ? () => place.officesOnly?.("attachments") : undefined}

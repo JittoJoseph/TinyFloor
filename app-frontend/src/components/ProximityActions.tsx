@@ -46,26 +46,13 @@ const STATUSES = new Set(["available", "busy", "away", "in_call"]);
  * you're talking. Already talking to someone, a third person is offered a
  * meeting instead. Someone on a call with others can only be messaged. Touch
  * gets the bigger sizes, since a fingertip needs more room than a cursor.
- *
- * On someone's desk (DeskCard) it's the same card from further off: no poke,
- * a nudge for when you're beside them, and while they're not in the office
- * only a message, which waits for them.
  */
 export const ProximityActions = memo(function ProximityActions({
   player,
   touch = false,
-  poke = true,
-  present = true,
-  onDone,
 }: {
   player: NearbyPlayer;
   touch?: boolean;
-  /** Offer a poke: only beside them. */
-  poke?: boolean;
-  /** They're in the office: a wave and talking are offered. */
-  present?: boolean;
-  /** A message opened or a call asked for: whatever holds the card can put it away. */
-  onDone?: () => void;
 }) {
   const t = useTranslations("proximity");
   const tShell = useTranslations("shell");
@@ -80,8 +67,8 @@ export const ProximityActions = memo(function ProximityActions({
   // Already talking to someone else: a third person makes it a meeting, in offices.
   const meetingPath = place.paths.meetings;
   const asMeeting = peers.length > 0 && !!meetingPath;
-  // On a call with others, or not in at all: only a message reaches them.
-  const busy = player.status === "in_call" || !present;
+  // On a call with others: only a message reaches them.
+  const busy = player.status === "in_call";
   const status = STATUSES.has(player.status) ? tStatus(`${player.status as "available"}.label`) : null;
   // What they're listening to, if they share it: a mark by their name, the rest a press away.
   const spotify = usePerson(player.guest ? null : player.id)?.spotify ?? null;
@@ -99,9 +86,7 @@ export const ProximityActions = memo(function ProximityActions({
     >
       {/* Their name; under it, only what's worth saying: their note, or that they're busy, away or on a call. Available goes without saying. */}
       {(() => {
-        const how = !present ? (
-          <span className="truncate">{tShell("notOnFloor")}</span>
-        ) : player.note ? (
+        const how = player.note ? (
           <>
             <NoteGlyph icon={player.note.icon} className="size-3 shrink-0" />
             <span className="truncate">{player.note.text}</span>
@@ -148,11 +133,9 @@ export const ProximityActions = memo(function ProximityActions({
           <Gesture className={button} label={t("wave")} onSend={() => waveAt(player.id, "floor")} settle="wave">
             <span className={cn(EMOJI, glyph)}>👋</span>
           </Gesture>
-          {poke && (
-            <Gesture className={button} label={t("poke")} onSend={() => pokeAt(player.id, "floor")}>
-              <span className={cn(EMOJI, glyph)}>👉</span>
-            </Gesture>
-          )}
+          <Gesture className={button} label={t("poke")} onSend={() => pokeAt(player.id, "floor")}>
+            <span className={cn(EMOJI, glyph)}>👉</span>
+          </Gesture>
         </>
       )}
       <Tooltip content={tShell("message")} side="top" delay={250}>
@@ -162,7 +145,6 @@ export const ProximityActions = memo(function ProximityActions({
           onClick={() => {
             did("hello");
             openFloorChat(player.id);
-            onDone?.();
           }}
           className={cn(BUTTON, button)}
         >
@@ -176,7 +158,6 @@ export const ProximityActions = memo(function ProximityActions({
           onClick={() => {
             router.push(meetingPath!);
             callManager.startMeeting("", [player.id], "call");
-            onDone?.();
           }}
           title={tMeetings("makeMeetingHint")}
           className={go}
@@ -190,8 +171,7 @@ export const ProximityActions = memo(function ProximityActions({
           aria-disabled={asking}
           onClick={() => {
             if (asking) return;
-            callManager.invite(player.id, player.name, poke ? "floor" : "desk");
-            onDone?.();
+            callManager.invite(player.id, player.name, "floor");
           }}
           className={cn(go, asking && "cursor-default bg-ok/15 text-ok hover:bg-ok/15 active:scale-100 dark:text-ok")}
         >
@@ -205,9 +185,6 @@ export const ProximityActions = memo(function ProximityActions({
 // Where they stand on screen moves every frame the camera glides; this only changes with who they are and how they are.
 (before, after) =>
   before.touch === after.touch &&
-  before.poke === after.poke &&
-  before.present === after.present &&
-  before.onDone === after.onDone &&
   before.player.id === after.player.id &&
   before.player.name === after.player.name &&
   before.player.status === after.player.status &&

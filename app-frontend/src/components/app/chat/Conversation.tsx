@@ -17,7 +17,7 @@ import { focusComposer } from "./Composer";
 import { Formatted } from "./Formatted";
 import { formatKey } from "@/lib/chatEditing";
 import { plainMessage } from "shared-protocol/chatFormat";
-import { AvatarOf } from "@/components/character/Avatar";
+import { AvatarOf, AvatarStack } from "@/components/character/Avatar";
 
 export interface Line {
   id: string;
@@ -80,6 +80,8 @@ export function Conversation({
   onResend,
   onDiscard,
   compact = false,
+  typing = [],
+  typingLabel = null,
 }: {
   lines: Line[];
   me: string;
@@ -114,6 +116,9 @@ export function Conversation({
   onDiscard?: (line: Line) => void;
   /** In a small window: the messages closer to its edges. */
   compact?: boolean;
+  /** Who else is writing here now, and that said in words, for those who can't see the faces. */
+  typing?: Typist[];
+  typingLabel?: string | null;
 }) {
   const t = useTranslations("chat");
   // One message is edited at a time, so Up in the box can open the right one.
@@ -161,6 +166,13 @@ export function Conversation({
     } else setBehind(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lastId]);
+
+  // Someone starts writing while you're at the bottom: their bubble comes into view under the last message.
+  const typingKey = typing.map((one) => one.id).join(",");
+  useLayoutEffect(() => {
+    const element = box.current;
+    if (element && typingKey && atEnd.current) element.scrollTop = element.scrollHeight;
+  }, [typingKey]);
 
   // Older messages arrived above: keep what you were reading where it was.
   useLayoutEffect(() => {
@@ -317,6 +329,20 @@ export function Conversation({
             ))}
           </motion.div>
         )}
+        <AnimatePresence initial={false}>
+          {!loading && typing.length > 0 && (
+            <motion.div
+              key="typing"
+              initial={reduce ? { opacity: 0 } : { opacity: 0, transform: "translateY(6px) scale(0.96)" }}
+              animate={{ opacity: 1, transform: "translateY(0px) scale(1)" }}
+              exit={{ opacity: 0, transition: { duration: 0.12 } }}
+              transition={{ duration: 0.2, ease: EASE_OUT }}
+              className="origin-bottom-left"
+            >
+              <Typing people={typing} label={typingLabel} />
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
 
       <AnimatePresence>
@@ -397,6 +423,40 @@ function Arrive({ fresh, children }: { fresh: boolean; children: ReactNode }) {
     </motion.div>
   );
 }
+
+export interface Typist {
+  id: string;
+  name: string;
+}
+
+/**
+ * Someone writing here, where what they're writing will land: their face and
+ * a small bubble of dots under the last message, like a message on its way.
+ * Several show a few of their faces stacked, as a meeting card does.
+ */
+function Typing({ people, label }: { people: Typist[]; label: string | null }) {
+  return (
+    <div role="status" aria-label={label ?? undefined} title={label ?? undefined} className="flex items-center gap-3 px-[var(--chat-gutter)] pt-2">
+      {people.length === 1 ? (
+        <span className="flex w-9 shrink-0 justify-center">
+          <AvatarOf id={people[0].id} name={people[0].name} size={28} />
+        </span>
+      ) : (
+        <AvatarStack people={people} size={24} max={TYPING_FACES} className="min-w-9" />
+      )}
+      <div className="squircle flex h-7 items-center rounded-[14px] bg-muted px-3 text-muted-foreground">
+        <span className="typing-dots" aria-hidden>
+          <span />
+          <span />
+          <span />
+        </span>
+      </div>
+    </div>
+  );
+}
+
+/** How many faces a typing bubble shows; the rest go without saying. */
+const TYPING_FACES = 3;
 
 /** Waiting on a conversation's messages: nothing at first, so a quick load never flickers; dots if it takes a while. */
 function Patiently() {

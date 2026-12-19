@@ -62,7 +62,7 @@ export function AddAppsButton() {
         >
           <span
             className={cn(
-              "flex size-10 items-center justify-center rounded-[12px] transition-[background-color,color,transform] duration-150 group-focus-visible:ring-2 group-focus-visible:ring-ring group-active:scale-95 [&_svg]:size-5",
+              "flex size-10 items-center justify-center squircle rounded-[15px] transition-[background-color,color,transform] duration-150 group-focus-visible:ring-2 group-focus-visible:ring-ring group-active:scale-95 [&_svg]:size-5",
               open ? "bg-foreground/[0.08] text-foreground" : "text-faint group-hover:bg-foreground/[0.06] group-hover:text-foreground",
             )}
           >

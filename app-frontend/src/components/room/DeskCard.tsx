@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { ProximityActions, TOUCH_BREAKPOINT } from "@/components/ProximityActions";
+import { TOUCH_BREAKPOINT } from "@/components/ProximityActions";
+import { DeskPerson } from "./DeskPerson";
 import { closeDeskCard, setDeskCardPlacer, useDeskCard } from "@/lib/deskCard";
 import { useFloor } from "@/lib/floor";
 
@@ -11,10 +12,9 @@ const PADDING = 12;
 const LIFT = 8;
 
 /**
- * Someone's desk, pressed: what you can do with them, standing over their
- * desk (ProximityActions, the card you get beside them, without the poke).
- * In the office, a wave, a message and talking; not in, a message, which
- * waits for them. It goes on a press anywhere else, on Escape, once you've
+ * Someone's desk, pressed: who sits there and what you can do with them
+ * (DeskPerson), standing over their desk. In the office, a wave, a message
+ * and talking; not in, a message, which waits for them. It goes on a press anywhere else, on Escape, once you've
  * messaged or asked to talk, and when the desk stops being theirs. Where the
  * desk is goes straight onto it every frame (SeatManager), so it stays on
  * the desk as the camera moves.
@@ -81,11 +81,13 @@ export function DeskCard() {
               animate={{ opacity: 1, scale: 1, y: 0, transition: { type: "spring", stiffness: 520, damping: 34, mass: 0.7 } }}
               exit={reduce ? { opacity: 0, transition: { duration: 0.12 } } : { opacity: 0, scale: 0.7, transition: { duration: 0.14, ease: [0.4, 0, 1, 1] } }}
             >
-              <ProximityActions
-                player={{ id: card.id, name: person?.name ?? card.name, x: 0, y: 0, status: person?.status ?? "offline", guest: false, note: person?.note ?? null }}
-                touch={touch}
-                poke={false}
+              <DeskPerson
+                id={card.id}
+                name={person?.name ?? card.name}
+                status={person?.status ?? "offline"}
+                note={person?.note ?? null}
                 present={!!person}
+                touch={touch}
                 onDone={closeDeskCard}
               />
             </motion.div>

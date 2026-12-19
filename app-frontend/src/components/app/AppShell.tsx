@@ -207,7 +207,7 @@ const RailItem = memo(function RailItem({
         data-settle={`rail-${destination.key}`}
         data-settle-side="right"
         className={cn(
-          "relative flex size-10 items-center justify-center rounded-[12px] transition-[background-color,color,transform] duration-150 group-active:scale-95",
+          "relative flex size-10 items-center justify-center squircle rounded-[15px] transition-[background-color,color,transform] duration-150 group-active:scale-95",
           "group-focus-visible:ring-2 group-focus-visible:ring-ring",
           active
             ? "bg-card text-foreground shadow-[0_1px_2px_rgb(0_0_0/0.08),0_0_0_1px_var(--ui-border)] dark:bg-muted"
@@ -260,7 +260,7 @@ function HelpRailButton() {
       >
         <span
           className={cn(
-            "relative flex size-10 items-center justify-center rounded-[12px] transition-[background-color,color,transform] duration-150 group-focus-visible:ring-2 group-focus-visible:ring-ring group-active:scale-95",
+            "relative flex size-10 items-center justify-center squircle rounded-[15px] transition-[background-color,color,transform] duration-150 group-focus-visible:ring-2 group-focus-visible:ring-ring group-active:scale-95",
             shown ? "bg-foreground/[0.08] text-foreground" : "text-muted-foreground group-hover:bg-foreground/[0.06] group-hover:text-foreground",
           )}
         >
@@ -290,7 +290,7 @@ function SettingsRailButton({ label, icon }: { label: string; icon: ReactNode })
       >
         <span
           className={cn(
-            "relative flex size-10 items-center justify-center rounded-[12px] transition-[background-color,color,transform] duration-150 group-focus-visible:ring-2 group-focus-visible:ring-ring group-active:scale-95",
+            "relative flex size-10 items-center justify-center squircle rounded-[15px] transition-[background-color,color,transform] duration-150 group-focus-visible:ring-2 group-focus-visible:ring-ring group-active:scale-95",
             open ? "bg-foreground/[0.08] text-foreground" : "text-muted-foreground group-hover:bg-foreground/[0.06] group-hover:text-foreground",
           )}
         >

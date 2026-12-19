@@ -238,7 +238,8 @@
   min-width: 30px;
   padding: 0 7px;
   border: 0;
-  border-radius: 7px;
+  border-radius: 8px;
+  corner-shape: squircle;
   background: #fff;
   box-shadow:
     0 0 0 1px var(--ink),
@@ -654,15 +655,15 @@
   }
 }
 
-/* Someone's typing (chat/Composer.tsx): three dots taking turns. */
+/* Someone's typing (chat/Conversation.tsx): three dots taking turns, in a bubble. */
 .typing-dots {
   display: inline-flex;
-  gap: 2px;
+  gap: 3px;
 }
 
 .typing-dots span {
-  width: 3.5px;
-  height: 3.5px;
+  width: 5px;
+  height: 5px;
   border-radius: 50%;
   background: currentColor;
   animation: typing-dot 1.2s ease-in-out infinite;
@@ -685,25 +686,11 @@
   }
   30% {
     opacity: 1;
-    transform: translateY(-1.5px);
-  }
-}
-
-.typing-in {
-  animation: typing-in 180ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
-}
-
-@keyframes typing-in {
-  from {
-    opacity: 0;
-    transform: translateY(3px);
+    transform: translateY(-2px);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .typing-in {
-    animation: none;
-  }
   .typing-dots span {
     animation: none;
     opacity: 0.6;

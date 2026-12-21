@@ -22,6 +22,7 @@ import { hoursAhead, timeIn } from "@/lib/timeZone";
 import { useCall } from "@/lib/useCall";
 import type { StatusNote } from "shared-protocol/messages";
 import { surface } from "./ui";
+import { AgentStateLine, useAgentNow } from "@/components/agents/AgentState";
 
 const STATUSES = new Set(["available", "busy", "away", "in_call"]);
 
@@ -67,6 +68,7 @@ export function DeskPerson({
 
   // An agent only chats: no wave, no call, and who added it where a person's time would be.
   const agent = place.people.find((one) => one.id === id)?.agent ?? null;
+  const agentNow = useAgentNow(agent ? id : null);
   const asking = outgoing?.id === id;
   const meetingPath = place.paths.meetings;
   const asMeeting = peers.length > 0 && !!meetingPath;
@@ -74,8 +76,8 @@ export function DeskPerson({
   const reachable = present && status !== "in_call" && !agent;
   const statusLabel = STATUSES.has(status) ? tStatus(`${status as "available"}.label`) : null;
 
-  const how = agent && !(present && note) ? (
-    <span className="truncate">{tShell("agentBy", { name: agent.owner })}</span>
+  const how = agent && agentNow ? (
+    <AgentStateLine now={agentNow} />
   ) : !present ? (
     <span className="truncate">{time ? `${tShell("notOnFloor")} · ${time}` : tShell("notOnFloor")}</span>
   ) : note ? (

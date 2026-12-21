@@ -16,6 +16,8 @@ export { CharacterAvatar };
 
 interface Known {
   name?: string;
+  /** An AI agent: always at its desk, so no presence dot; what it's up to is said in words. */
+  agent?: boolean;
   face?: string | null;
   character?: string | null;
 }
@@ -42,13 +44,16 @@ export function useKnown(id: string): Known {
   const place = usePlaceIfAny();
   const auth = useAuthIfAny();
   const onFloor = indexOf(floor, (one) => ({ name: one.name, face: one.face, character: one.character })).get(id);
-  const member = place ? indexOf(place.people, (one) => ({ name: one.displayName, face: one.face, character: one.character })).get(id) : undefined;
+  const member = place
+    ? indexOf(place.people, (one) => ({ name: one.displayName, face: one.face, character: one.character, agent: !!one.agent })).get(id)
+    : undefined;
   const me = auth?.user?.id === id ? { name: auth.user.displayName, face: auth.user.face, character: auth.user.character } : undefined;
   return {
     // Your own, as you just changed it, before the floor has heard.
     name: me?.name ?? onFloor?.name ?? member?.name,
     face: me?.face ?? onFloor?.face ?? member?.face,
     character: onFloor?.character ?? member?.character ?? me?.character,
+    agent: member?.agent,
   };
 }
 
@@ -76,9 +81,19 @@ type AvatarProps = {
 };
 
 /** Someone as a picture, everywhere off the floor: their photo, or their initials on their colour. */
-export function Avatar({ id, name, face, character: _character, alive: _alive, ...rest }: AvatarProps) {
+export function Avatar({ id, name, face, character: _character, alive: _alive, presence, round, ...rest }: AvatarProps) {
   const known = useKnown(id);
-  return <ProfilePicture id={id} name={name ?? known.name ?? ""} face={face !== undefined ? face : known.face} {...rest} />;
+  // Agents are round, people squircles: one look tells them apart.
+  return (
+    <ProfilePicture
+      id={id}
+      name={name ?? known.name ?? ""}
+      face={face !== undefined ? face : known.face}
+      presence={known.agent ? null : presence}
+      round={round ?? !!known.agent}
+      {...rest}
+    />
+  );
 }
 
 /** The same, for someone known only by id. */

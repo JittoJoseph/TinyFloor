@@ -1,6 +1,7 @@
 "use client";
 
 import { AgentMark } from "@/lib/agentClients";
+import { AgentStateLine, useAgentNow } from "@/components/agents/AgentState";
 import { plainMessage } from "shared-protocol/chatFormat";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
 import { useLocale, useTranslations } from "next-intl";
@@ -104,6 +105,7 @@ export function ChatView({ channel }: { channel?: string }) {
   const summary = state.channels.find((one) => one.id === open);
   const pair = dmMembers(open);
   const other = pair ? personById.get(pair[0] === me ? pair[1] : pair[0]) : undefined;
+  const otherAgentNow = useAgentNow(other?.agent ? other.id : null);
 
   // A search result picked elsewhere: load back to it here, and point the conversation at it.
   const [target, setTarget] = useState<{ channel: string; seq: number } | null>(null);
@@ -410,12 +412,26 @@ export function ChatView({ channel }: { channel?: string }) {
               personCard(
                 other.id,
                 other.displayName,
-                <button type="button" className="flex min-w-0 cursor-pointer items-center gap-2.5 squircle rounded-[11px] px-1 py-1 hover:bg-muted">
-                  <AvatarOf id={other.id} size={24} presence={presenceOf(other.id)} />
-                  <span className="truncate text-[15px] font-semibold text-foreground">{title}</span>
-                  {other.agent && <AgentMark client={other.agent.client} label={ts("agent")} />}
-                  <ChevronDown className="size-3.5 shrink-0 text-muted-foreground" />
-                </button>,
+                other.agent && otherAgentNow ? (
+                  // An agent: its mark by its name, and under them what it's up to now.
+                  <button type="button" className="flex min-w-0 cursor-pointer items-center gap-2.5 squircle rounded-[12px] px-1.5 py-1 hover:bg-muted">
+                    <AvatarOf id={other.id} size={30} />
+                    <span className="flex min-w-0 flex-col leading-tight">
+                      <span className="flex min-w-0 items-center gap-1.5">
+                        <span className="truncate text-[15px] font-semibold text-foreground">{title}</span>
+                        <AgentMark client={other.agent.client} label={ts("agent")} />
+                        <ChevronDown className="size-3.5 shrink-0 text-muted-foreground" />
+                      </span>
+                      <AgentStateLine now={otherAgentNow} className="text-[12px]" />
+                    </span>
+                  </button>
+                ) : (
+                  <button type="button" className="flex min-w-0 cursor-pointer items-center gap-2.5 squircle rounded-[11px] px-1 py-1 hover:bg-muted">
+                    <AvatarOf id={other.id} size={24} presence={presenceOf(other.id)} />
+                    <span className="truncate text-[15px] font-semibold text-foreground">{title}</span>
+                    <ChevronDown className="size-3.5 shrink-0 text-muted-foreground" />
+                  </button>
+                ),
               )
             ) : (
               <span className="truncate text-[15px] font-semibold text-foreground">{title}</span>
@@ -755,7 +771,7 @@ function PersonCardBody({
         <AvatarOf id={id} size={56} presence={presence} className="[--face-ring:var(--ui-popover)]" />
         <p className="mt-3 truncate text-[15px] font-semibold text-foreground">{name}</p>
         <p className="truncate text-[12.5px] text-muted-foreground">
-          {[person?.agent ? t("agentBy", { name: person.agent.owner }) : role ? tr(role as "admin" | "member") : null, presence ? t("onFloorShort") : t("notOnFloor")]
+          {[person?.agent ? t("agentBy", { name: person.agent.owner }) : role ? tr(role as "admin" | "member") : null, person?.agent ? null : presence ? t("onFloorShort") : t("notOnFloor")]
             .filter(Boolean)
             .join(" · ")}
         </p>

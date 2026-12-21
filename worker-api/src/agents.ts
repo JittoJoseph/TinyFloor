@@ -1,5 +1,11 @@
 import {
-  AGENT_LINGER_MS,
+  AGENT_IDLE_MS,
+  AGENT_LINKS_MAX,
+  AGENT_OPTION_MAX,
+  AGENT_OPTIONS_MAX,
+  AGENT_PLAN_MAX,
+  AGENT_STEP_MAX,
+  AGENT_TITLE_MAX,
   AGENT_WAIT_MAX_S,
   AGENTS_MAX,
   DOOR_CHARACTERS,
@@ -16,6 +22,7 @@ import {
   type AgentAnswer,
   type AgentCall,
   type AgentIdentity,
+  type AgentLink,
   type ChatMessage,
   type StatusNote,
 } from "shared-protocol";
@@ -272,21 +279,93 @@ const TOOLS = [
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   },
   {
-    name: "leave_office",
-    title: "Leave the office",
-    description: `Leave the floor when you're done. You also leave by yourself ${AGENT_LINGER_MS / 60_000} minutes after your last call. Your desk stays yours.`,
-    inputSchema: { type: "object", properties: {}, additionalProperties: false },
+    name: "set_plan",
+    title: "Show your plan",
+    description:
+      "Show the steps you're taking, as a checklist card in the conversation where you were asked. Call it again with the same steps as each one finishes: the card ticks itself off, and the step you're on shows under your name. Changing the steps updates the same card; after the last step a new call starts a new plan.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        to: { type: "string", description: 'Where to show it: the teammate who asked (by name) or a channel, like "#general".' },
+        steps: {
+          type: "array",
+          items: { type: "string", maxLength: AGENT_STEP_MAX },
+          minItems: 1,
+          maxItems: AGENT_PLAN_MAX,
+          description: `The steps, a few words each, in order. At most ${AGENT_PLAN_MAX}.`,
+        },
+        finished: { type: "integer", minimum: 0, description: "How many steps are finished so far. 0 when you're starting the first; the number of steps when all are done." },
+        title: { type: "string", description: 'A line over the card, like "Plan for the 2.4 release". Optional.' },
+      },
+      required: ["to", "steps", "finished"],
+      additionalProperties: false,
+    },
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+  },
+  {
+    name: "ask",
+    title: "Ask someone",
+    description:
+      "Ask a teammate something you need before you can go on, with a few short answers they can press. You show as needing them, and this waits for the answer and returns it. If none comes in time, keep waiting with read_messages.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        to: { type: "string", description: 'The teammate to ask (by name), or a channel like "#general".' },
+        question: { type: "string", description: "The question, short and plain." },
+        options: {
+          type: "array",
+          items: { type: "string", maxLength: AGENT_OPTION_MAX },
+          maxItems: AGENT_OPTIONS_MAX,
+          description: `Up to ${AGENT_OPTIONS_MAX} answers they can press, a few words each, like "Retry the build". They can always write their own.`,
+        },
+        wait_seconds: {
+          type: "integer",
+          minimum: 0,
+          maximum: AGENT_WAIT_MAX_S,
+          description: `How long to wait for the answer, at most ${AGENT_WAIT_MAX_S} (the default).`,
+        },
+      },
+      required: ["to", "question"],
+      additionalProperties: false,
+    },
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
+  },
+  {
+    name: "done",
+    title: "Done for now",
+    description: `Say you're done for now: your desk shows you as idle until your next run. With a summary, what you got done shows as a card for whoever asked, with links to see it (a pull request, a document). You also go idle by yourself ${AGENT_IDLE_MS / 60_000} minutes after your last call.`,
+    inputSchema: {
+      type: "object",
+      properties: {
+        to: { type: "string", description: 'Who the summary is for: the teammate who asked (by name) or a channel, like "#general".' },
+        title: { type: "string", maxLength: AGENT_TITLE_MAX, description: 'What you got done, in a few words, like "Shipped 2.4".' },
+        summary: { type: "string", description: "A sentence or two on what you did and what's left, if anything." },
+        links: {
+          type: "array",
+          maxItems: AGENT_LINKS_MAX,
+          items: {
+            type: "object",
+            properties: { label: { type: "string", description: 'Like "Pull request".' }, url: { type: "string", description: "An https address." } },
+            required: ["label", "url"],
+            additionalProperties: false,
+          },
+          description: "Where to see the work.",
+        },
+      },
+      additionalProperties: false,
+    },
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
   },
 ];
 
 function instructionsFor(agent: AgentRow, officeName: string): string {
   return [
-    `TinyFloor is your team's virtual office, ${officeName}. You're ${agent.display_name}, an agent ${agent.owner_name} added. Your teammates see you at your desk on the office floor while you work, and they can message you.`,
-    "- When you start a task, and whenever it changes, call set_status with a few words about it. Set waiting when you need an answer.",
-    "- Between steps, call read_messages to see what people said to you. When you're waiting for an answer, call it with wait_seconds.",
-    "- Answer with send_message, to the person by name or to a #channel.",
-    `- Call leave_office when you're done. You also leave ${AGENT_LINGER_MS / 60_000} minutes after your last call.`,
+    `TinyFloor is your team's virtual office, ${officeName}. You're ${agent.display_name}, an agent ${agent.owner_name} added. You have a desk on the office floor, where your teammates see what you're doing, and they can message you.`,
+    "- When you start a task, and whenever it changes, call set_status with a few words about it.",
+    "- For a task with a few steps, show them with set_plan where you were asked, and call it again as each step finishes.",
+    "- When you need someone's answer to go on, use ask, with a few short answers they can press when there are obvious ones. It waits for the answer.",
+    "- Messages people wrote to you come back with every tool's answer; read_messages fetches them on their own (with wait_seconds, it waits). They see you've seen them and that you're writing back, so answer with send_message, to the person by name or to a #channel.",
+    `- When you finish, call done with a title, a short summary and links to the work, for whoever asked. Your teammates can only write to you while you're running, so don't leave without saying what you did. After ${AGENT_IDLE_MS / 60_000} quiet minutes you show as idle anyway.`,
   ].join("\n");
 }
 
@@ -336,6 +415,8 @@ async function answer(env: Env, ctx: ExecutionContext, agent: AgentRow, call: Rp
         agent.client = client;
         ctx.waitUntil(env.DB.prepare("UPDATE agents SET client = ? WHERE id = ?").bind(client, agent.id).run());
       }
+      // A run starting: at its desk, working.
+      ctx.waitUntil(act(env, agent, { t: "hello" }).catch(() => {}));
       return reply({
         protocolVersion: PROTOCOL_VERSIONS.includes(asked) ? asked : PROTOCOL_VERSIONS[0],
         capabilities: { tools: { listChanged: false } },
@@ -375,8 +456,17 @@ async function act(env: Env, agent: AgentRow, call: AgentCall): Promise<AgentAns
   return answer;
 }
 
-const whereAmI = (answer: { onFloor: boolean; desk: boolean }) =>
-  !answer.onFloor ? " You couldn't get onto the floor just now." : answer.desk ? "" : " Every desk is taken, so you're standing on the floor.";
+const whereAmI = (answer: { desk: boolean }) => (answer.desk ? "" : " Every desk in the office is taken, so you aren't on the floor until one frees up.");
+
+/** What was written to the agent, after whatever its tool answered: so it hears it at any call. */
+async function withMessages(env: Env, agent: AgentRow, answer: { messages?: ChatMessage[] }, said: string): Promise<string> {
+  const messages = answer.messages ?? [];
+  if (!messages.length) return said;
+  const people = await peopleOf(env, agent);
+  const lines = messages.map((message) => describe(message, people));
+  const count = messages.length === 1 ? "1 new message" : `${messages.length} new messages`;
+  return `${said ? `${said}\n\n` : ""}${count} for you, oldest first. They see you've read it and that you're writing back, so answer with send_message.\n${lines.join("\n")}`;
+}
 
 async function runTool(env: Env, agent: AgentRow, name: string, args: Record<string, unknown>): Promise<string> {
   switch (name) {
@@ -387,39 +477,57 @@ async function runTool(env: Env, agent: AgentRow, name: string, args: Record<str
       await env.DB.prepare("UPDATE users SET status_icon = ?, status_text = ?, status_until = NULL WHERE id = ?")
         .bind(note?.icon ?? null, note?.text || null, agent.id)
         .run();
-      const answer = await act(env, agent, { t: "status", note, busy: !waiting });
-      return `You're at your desk${note ? `, showing "${note.text}"` : ""}${waiting ? ", waiting for an answer" : ""}.${whereAmI(answer)}`;
+      const answer = await act(env, agent, { t: "status", note, waiting });
+      return withMessages(env, agent, answer, `You're at your desk${note ? `, showing "${note.text}"` : ""}${waiting ? ", waiting for an answer" : ""}.${whereAmI(answer)}`);
     }
 
     case "send_message": {
-      const to = typeof args.to === "string" ? args.to.trim() : "";
       const text = typeof args.text === "string" ? args.text.trim() : "";
-      if (!to) throw new ToolError('Say who it\'s to: a teammate\'s name, or a channel like "#general".');
-      if (!text) throw new ToolError("The message is empty.");
       const people = await peopleOf(env, agent);
-      const channel = to.startsWith("#") || to.toLowerCase() === GENERAL_CHANNEL ? cleanChannelName(to.replace(/^#/, "")) : null;
-      let where: string;
-      let target: string;
-      if (channel) {
-        target = channel;
-        where = `#${channel}`;
-      } else {
-        const person = findPerson(people, to, agent.id);
-        target = dmChannelId(agent.id, person.id);
-        where = person.displayName;
-      }
-      await act(env, agent, { t: "send", channel: target, text, mentions: mentionsIn(text, people, agent.id) });
-      return `Sent to ${where}.`;
+      const { target, where } = destination(args.to, people, agent);
+      if (!text) throw new ToolError("The message is empty.");
+      const sent = await act(env, agent, { t: "send", channel: target, text, mentions: mentionsIn(text, people, agent.id) });
+      return withMessages(env, agent, sent, `Sent to ${where}.`);
+    }
+
+    case "set_plan": {
+      const people = await peopleOf(env, agent);
+      const { target, place } = destination(args.to, people, agent);
+      const steps = (Array.isArray(args.steps) ? args.steps : [])
+        .map((one) => (typeof one === "string" ? one.trim().slice(0, AGENT_STEP_MAX) : ""))
+        .filter(Boolean)
+        .slice(0, AGENT_PLAN_MAX);
+      if (!steps.length) throw new ToolError("Give at least one step.");
+      const finished = typeof args.finished === "number" && Number.isFinite(args.finished) ? Math.max(0, Math.min(steps.length, Math.round(args.finished))) : 0;
+      const title = typeof args.title === "string" && args.title.trim() ? args.title.trim().slice(0, CHAT_LINE_MAX) : "Plan";
+      const on = steps[finished];
+      const note = on ? cleanNote({ icon: "code", text: on.slice(0, STATUS_MAX) }) : null;
+      const answer = await act(env, agent, { t: "plan", channel: target, text: title, steps, at: finished, note });
+      const said = finished >= steps.length ? `Your plan ${place} shows every step done.` : `Your plan ${place} shows step ${finished + 1} of ${steps.length}: "${on}".`;
+      return withMessages(env, agent, answer, `${said}${whereAmI(answer)}`);
+    }
+
+    case "ask": {
+      const people = await peopleOf(env, agent);
+      const { target, where } = destination(args.to, people, agent);
+      const question = typeof args.question === "string" ? args.question.trim() : "";
+      if (!question) throw new ToolError("The question is empty.");
+      const options = (Array.isArray(args.options) ? args.options : [])
+        .map((one) => (typeof one === "string" ? one.trim().slice(0, AGENT_OPTION_MAX) : ""))
+        .filter(Boolean)
+        .slice(0, AGENT_OPTIONS_MAX);
+      const wait = typeof args.wait_seconds === "number" && Number.isFinite(args.wait_seconds) ? Math.round(args.wait_seconds) : AGENT_WAIT_MAX_S;
+      const note = cleanNote({ icon: "chat", text: question.slice(0, STATUS_MAX) });
+      const answer = await act(env, agent, { t: "ask", channel: target, text: question, options, mentions: mentionsIn(question, people, agent.id), wait, note });
+      if (!answer.messages?.length) return `Asked ${where}. No answer yet; you show as needing them. Wait more with read_messages and wait_seconds.`;
+      return withMessages(env, agent, answer, `Asked ${where}.`);
     }
 
     case "read_messages": {
       const wait = typeof args.wait_seconds === "number" && Number.isFinite(args.wait_seconds) ? Math.round(args.wait_seconds) : 0;
       const answer = await act(env, agent, { t: "read", wait });
-      const messages = answer.messages ?? [];
-      if (!messages.length) return `No new messages.${whereAmI(answer)}`;
-      const people = await peopleOf(env, agent);
-      const lines = messages.map((message) => describe(message, people));
-      return `${messages.length === 1 ? "1 new message" : `${messages.length} new messages`}, oldest first. They see you typing until you answer.\n${lines.join("\n")}`;
+      if (!answer.messages?.length) return `No new messages.${whereAmI(answer)}`;
+      return withMessages(env, agent, answer, "");
     }
 
     case "list_people": {
@@ -430,20 +538,69 @@ async function runTool(env: Env, agent: AgentRow, name: string, args: Record<str
         .filter((one) => one.id !== agent.id)
         .map((one) => {
           const status = here.get(one.id);
-          const state = status ? `on the floor, ${STATUS_WORDS[status] ?? status}` : "not on the floor";
+          const state = one.agent ? "at their desk" : status ? `on the floor, ${STATUS_WORDS[status] ?? status}` : "not on the floor";
           const note = one.status?.text ? `: "${one.status.text}"` : "";
           return `- ${one.displayName}${one.agent ? " (an agent)" : ""}, ${state}${note}`;
         });
       return lines.length ? lines.join("\n") : "Nobody else is in the office yet.";
     }
 
-    case "leave_office":
-      await act(env, agent, { t: "leave" });
-      return "You've left the floor. Your desk stays yours; any call brings you back.";
+    // leave_office: its name before agents stayed at their desks, for a tool that remembers the old list.
+    case "done":
+    case "leave_office": {
+      const summary = typeof args.summary === "string" ? args.summary.trim() : "";
+      if (!summary) {
+        await act(env, agent, { t: "done" });
+        return "You're idle at your desk now. Anything written to you waits for your next run.";
+      }
+      const people = await peopleOf(env, agent);
+      const { target, place } = destination(args.to, people, agent);
+      const title = (typeof args.title === "string" && args.title.trim() ? args.title.trim() : summary).slice(0, AGENT_TITLE_MAX);
+      const links = linksFrom(args.links);
+      await act(env, agent, { t: "done", report: { channel: target, text: summary, title, links } });
+      return `Your summary is ${place}. You're idle at your desk now. Anything written to you waits for your next run.`;
+    }
 
     default:
       throw new ToolError(`There's no tool called ${name}.`);
   }
+}
+
+/** How long the line over a plan may be. */
+const CHAT_LINE_MAX = 80;
+
+/** Where a tool's `to` points: a channel by its #name, or a direct message with a teammate by name. */
+function destination(to: unknown, people: Person[], agent: AgentRow): { target: string; where: string; place: string } {
+  const asked = typeof to === "string" ? to.trim() : "";
+  if (!asked) throw new ToolError('Say who it\'s for: a teammate\'s name, or a channel like "#general".');
+  if (asked.startsWith("#") || asked.toLowerCase() === GENERAL_CHANNEL) {
+    const channel = cleanChannelName(asked.replace(/^#/, ""));
+    return { target: channel, where: `#${channel}`, place: `in #${channel}` };
+  }
+  const person = findPerson(people, asked, agent.id);
+  return { target: dmChannelId(agent.id, person.id), where: person.displayName, place: `in your conversation with ${person.displayName}` };
+}
+
+/** The links on a summary: https (or http) addresses with a label, a few at most. */
+function linksFrom(value: unknown): AgentLink[] {
+  if (!Array.isArray(value)) return [];
+  const links: AgentLink[] = [];
+  for (const one of value) {
+    if (!one || typeof one !== "object") continue;
+    const { label, url } = one as Record<string, unknown>;
+    if (typeof url !== "string") continue;
+    let parsed: URL;
+    try {
+      parsed = new URL(url.trim());
+    } catch {
+      continue;
+    }
+    if (parsed.protocol !== "https:" && parsed.protocol !== "http:") continue;
+    const name = typeof label === "string" && label.trim() ? label.trim().slice(0, AGENT_OPTION_MAX) : parsed.hostname;
+    links.push({ label: name, url: parsed.toString() });
+    if (links.length >= AGENT_LINKS_MAX) break;
+  }
+  return links;
 }
 
 const STATUS_WORDS: Record<string, string> = { available: "available", busy: "busy", away: "away", in_call: "in a call" };

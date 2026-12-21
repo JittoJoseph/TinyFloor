@@ -4,7 +4,6 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { ArrowLeft, ArrowUpRight, Check, Link2, LoaderCircle, X } from "web-shared/components/ui/icons";
 import { Shuffle } from "@/components/entry/NameField";
-import { PixelAvatar } from "web-shared/components/PixelAvatar";
 import { DOOR_CHARACTERS } from "shared-protocol/character";
 import { dmChannelId } from "shared-protocol/chat";
 import { api, API_URL, ApiError, type Agent } from "web-shared/lib/api";
@@ -14,7 +13,8 @@ import { useRouter } from "@/lib/i18n/navigation";
 import { useAuth } from "@/contexts/AuthContext";
 import { officeChatPath } from "@/lib/links";
 import { copyText } from "@/lib/share";
-import { CLIENT_NAMES, ClientLogo, isClientMark } from "@/lib/agentClients";
+import { AgentMark, CLIENT_NAMES, ClientLogo, isClientMark } from "@/lib/agentClients";
+import { AgentFigure } from "./AgentFigure";
 import type { ClientMark } from "@/lib/agentMarks";
 import { Modal } from "@/components/ui/Modal";
 import { ActionButton } from "@/components/ui/Action";
@@ -283,35 +283,26 @@ function AgentFlow({ again, onClose }: { again: string | null; onClose: () => vo
           </StageButton>
         </div>
 
-        <div className="absolute inset-x-14 top-3.5 flex flex-col items-center gap-2">
-          <span className="inline-flex h-7 max-w-full items-center gap-1.5 rounded-full bg-black/45 px-3 text-[13px] font-medium text-white shadow-[inset_0_0_0_1px_rgb(255_255_255/0.12)]">
-            <span className={cn("truncate", !shownName && "text-white/55")}>{shownName || t("newAgent")}</span>
-            {shownTool && shownTool !== "mcp" && <ClientLogo client={shownTool} className="size-3.5 shrink-0" />}
+        {status && (
+          <span role="status" className="sr-only">
+            {t(status)}
           </span>
-          {status && (
-            <span
-              role="status"
-              className={cn(
-                "inline-flex h-6 items-center gap-1.5 rounded-full px-2.5 text-[12px] font-medium transition-colors",
-                status === "connected" ? "bg-white text-[#0b1f7a]" : "bg-white/[0.12] text-white/80 shadow-[inset_0_0_0_1px_rgb(255_255_255/0.14)]",
-              )}
-            >
-              {status === "connected" ? (
-                <span className="flex size-3.5 items-center justify-center rounded-full bg-[#16a34a] text-white [&_svg]:size-2.5">
-                  <Check strokeWidth={3} />
-                </span>
-              ) : (
-                <LoaderCircle className="size-3.5 animate-spin" />
-              )}
-              {t(status)}
-            </span>
-          )}
-        </div>
-
-        <span aria-hidden className="absolute left-1/2 top-[91%] h-2.5 w-12 -translate-x-1/2 -translate-y-1/2 rounded-[100%] bg-[#04104a]/35 blur-[3px]" />
-        <span key={agent?.character ?? look} aria-hidden className="persona-pop absolute left-1/2 top-[91%]">
-          <PixelAvatar character={agent?.character ?? look} width={56} direction="down" style={{ left: 0, top: 0 }} />
-        </span>
+        )}
+        <AgentFigure
+          className="top-[91%]"
+          character={agent?.character ?? look}
+          pop={agent?.character ?? look}
+          width={56}
+          faint={status === "waiting"}
+          lead={
+            status === "waiting" ? (
+              <LoaderCircle className="animate-spin text-white/70" />
+            ) : shownTool ? (
+              <AgentMark client={shownTool} label="" className="text-white" />
+            ) : null
+          }
+          name={<span className={cn(!shownName && "text-white/55")}>{shownName || t("newAgent")}</span>}
+        />
 
         {step === "name" && (
           <div className="absolute bottom-3 end-3">

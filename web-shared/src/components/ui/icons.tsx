@@ -170,6 +170,7 @@ import {
   KeyboardIcon,
   Exchange01Icon,
   CheckmarkCircle02Icon,
+  TickDouble02Icon,
 } from "@hugeicons/core-free-icons";
 
 /*
@@ -223,6 +224,7 @@ export const CalendarOff = icon(CalendarRemove01Icon, "CalendarOff");
 export const Chats = icon(BubbleChatIcon, "Chats");
 export const Clock = icon(Clock01Icon, "Clock");
 export const Check = icon(Tick02Icon, "Check");
+export const CheckCheck = icon(TickDouble02Icon, "CheckCheck");
 export const Desk = icon(DeskIcon, "Desk");
 export const ChevronDown = icon(ArrowDown01Icon, "ChevronDown");
 export const ChevronLeft = icon(ArrowLeft01Icon, "ChevronLeft");

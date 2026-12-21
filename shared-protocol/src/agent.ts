@@ -1,18 +1,27 @@
-import type { ChatMessage } from "./chat";
+import type { AgentLink, ChatMessage } from "./chat";
 import type { StatusNote } from "./messages";
 
 /**
  * Agents (docs/agents.md): an AI agent a teammate brings into the office,
  * like Claude Code. It has a name, a character and a desk, and it talks in
  * the office's chat. It isn't a seat: an office has up to AGENTS_MAX of them
- * on any plan. It connects with a key over MCP (the API's /mcp); while it's
- * working it sits at its desk on the floor, and it leaves a while after it
- * last did anything (AGENT_LINGER_MS).
+ * on any plan. It connects with a key over MCP (the API's /mcp). Once it
+ * has, it lives at its desk on the floor for good, showing what it's up to
+ * (AgentState); the room keeps it there without a connection of its own.
  */
 export const AGENTS_MAX = 10;
 
-/** How long an agent stays on the floor after it last did anything. */
-export const AGENT_LINGER_MS = 30 * 60 * 1000;
+/**
+ * What an agent is up to, on the floor and in chat. Working: it's running
+ * and says what on (its note). Waiting: it asked someone something and
+ * needs an answer. Idle: it isn't running now; what's written to it waits
+ * for its next run.
+ */
+export const AGENT_STATES = ["working", "waiting", "idle"] as const;
+export type AgentState = (typeof AGENT_STATES)[number];
+
+/** How long after its last call a running agent counts as idle: a run that ended doesn't say so. */
+export const AGENT_IDLE_MS = 10 * 60 * 1000;
 
 /** The longest an agent waits for a message in one call. */
 export const AGENT_WAIT_MAX_S = 50;
@@ -51,19 +60,65 @@ export interface AgentIdentity {
   client: string;
 }
 
+/**
+ * An agent at its desk, as the room keeps it (room.ts): on everyone's floor
+ * like a person, though nobody's tab holds it there.
+ */
+export interface AgentResident {
+  id: string;
+  name: string;
+  character: string;
+  face: string;
+  client: string;
+  state: AgentState;
+  note: StatusNote | null;
+  /** What it last got done (a result it reported), for when it's idle. */
+  last?: AgentLast | null;
+  /** Gone over to someone it asked, waiting beside them (room.ts agentVisit); kept by the room. */
+  visit?: AgentVisit | null;
+}
+
+/**
+ * An agent up from its desk, over to someone it asked something: who (`to`),
+ * and the tile it's headed for: theirs on the floor, or their desk's chair
+ * (`seat`) when they're away from it. Every floor stands it on the free tile
+ * beside that, the way walking over to someone does.
+ */
+export interface AgentVisit {
+  to: string;
+  x: number;
+  y: number;
+  seat: number | null;
+  /** What it asked them, to answer there on the floor: the message (in `channel`) and its answers. */
+  ask?: { channel: string; seq: number; text: string; options: string[] };
+}
+
+/** What an agent last got done, in a few words, and when. */
+export interface AgentLast {
+  text: string;
+  at: number;
+}
+
 /** What an agent asks of the realtime side (realtime agent.ts), one call at a time. */
 export type AgentCall =
-  /** Onto the floor if it isn't there, with this status: working (busy) or waiting for someone (available). */
-  | { t: "status"; note: StatusNote | null; busy: boolean }
+  /** It started a run (MCP initialize): at its desk, working. */
+  | { t: "hello" }
+  /** What it's on now: working, or waiting for someone's answer. */
+  | { t: "status"; note: StatusNote | null; waiting: boolean }
   /** Writes into a channel or a direct message; mentions are ids, worked out by the API from the words. */
   | { t: "send"; channel: string; text: string; mentions: string[] }
   /** What was said to it since it last asked, waiting up to `wait` seconds for something. */
   | { t: "read"; wait: number }
-  /** Off the floor now. */
-  | { t: "leave" }
+  /** Its plan where it's working: posted the first time (with `text` over it), ticked on after; `at` is the step it's on. */
+  | { t: "plan"; channel: string; text: string; steps: string[]; at: number; note: StatusNote | null }
+  /** A question for someone, with answers to press: it waits for an answer, up to `wait` seconds. */
+  | { t: "ask"; channel: string; text: string; options: string[]; mentions: string[]; wait: number; note: StatusNote | null }
+  /** Done for now: idle at its desk until its next run; with a report, what it got done, as a card where it says. */
+  | { t: "done"; report?: { channel: string; text: string; title: string; links: AgentLink[] } }
   /** The agent is gone for good: off the floor, its desk let go. */
   | { t: "forget" };
 
 export type AgentAnswer =
-  | { ok: true; seq?: number; messages?: ChatMessage[]; onFloor: boolean; desk: boolean }
+  /** `messages`: what was written to it since it last looked, handed over with every answer. */
+  | { ok: true; seq?: number; messages?: ChatMessage[]; desk: boolean }
   | { ok: false; code: "no_such_channel" | "empty" | "no_floor" };

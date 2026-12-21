@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { Link2, MoreHorizontal, Plus, Trash2 } from "web-shared/components/ui/icons";
-import { PixelAvatar } from "web-shared/components/PixelAvatar";
 import { AGENTS_MAX } from "shared-protocol/agent";
 import { DOOR_CHARACTERS } from "shared-protocol/character";
 import { dmChannelId } from "shared-protocol/chat";
@@ -14,6 +13,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { officeChatPath } from "@/lib/links";
 import { useFloor, useFloorStatus } from "@/lib/floor";
 import { AgentMark, CLIENT_NAMES, ClientLogo, isClientMark } from "@/lib/agentClients";
+import { AgentLiveLine, useAgentNow } from "@/components/agents/AgentState";
 import type { ClientMark } from "@/lib/agentMarks";
 import { Button } from "@/components/motion/button/base";
 import { IconButton } from "@/components/ui/IconButton";
@@ -23,6 +23,7 @@ import { useOffice } from "./OfficeShell";
 import { useWalkTo } from "./place";
 import { MemberRow } from "./MemberRow";
 import { AgentSheet } from "@/components/agents/AgentSheet";
+import { AgentFigure } from "@/components/agents/AgentFigure";
 
 /** The tools whose marks stand for the rest where there's nothing yet. */
 const SHOWCASE: ClientMark[] = ["claude", "chatgpt", "cursor", "codex", "copilot", "gemini"];
@@ -54,6 +55,12 @@ export function Agents() {
 }
 
 /** The office's agents, as rows like its members', each with its menu for whoever may change it. */
+/** What an agent's on now, under its name: the floor knows; until it's here, idle. */
+function AgentLive({ id }: { id: string }) {
+  const now = useAgentNow(id) ?? { state: "idle" as const, doing: null, asking: null, last: null };
+  return <AgentLiveLine now={now} />;
+}
+
 function AgentList({ onAdd, onConnect }: { onAdd: () => void; onConnect: (agent: string) => void }) {
   const t = useTranslations("office.agents");
   const tPeople = useTranslations("office.people");
@@ -103,6 +110,8 @@ function AgentList({ onAdd, onConnect }: { onAdd: () => void; onConnect: (agent:
               name={agent.displayName}
               mark={<AgentMark client={agent.client} label={t("agent")} />}
               detail={!agent.usedAt ? t("notConnected") : client ? t("runsIn", { client, name: by }) : t("addedBy", { name: by })}
+              live={agent.usedAt ? <AgentLive id={agent.id} /> : undefined}
+              side={agent.usedAt ? (client ? t("runsIn", { client, name: by }) : t("addedBy", { name: by })) : undefined}
               presence={floor.get(agent.id) ?? null}
               note={liveNotes.has(agent.id) ? liveNotes.get(agent.id) : (agent.status ?? null)}
               role={t("agent")}
@@ -175,19 +184,13 @@ function AgentsIntro({ onAdd }: { onAdd: () => void }) {
       <h2 className="mb-3 text-[15px] font-semibold text-foreground">{t("title")}</h2>
       <div className="squircle flex flex-col overflow-hidden rounded-[22px] border border-border bg-background sm:flex-row">
         <div aria-hidden className="door-scene relative h-[160px] shrink-0 sm:h-auto sm:min-h-[168px] sm:w-[248px]">
-          <span className="absolute inset-x-0 top-5 flex flex-col items-center gap-2">
-            <span className="inline-flex h-7 items-center gap-1.5 whitespace-nowrap rounded-full bg-black/45 px-3 text-[12.5px] font-medium text-white shadow-[inset_0_0_0_1px_rgb(255_255_255/0.12)]">
-              {t("sampleName")}
-              <ClientLogo client="claudeCode" className="size-3.5" />
-            </span>
-            <span className="inline-flex h-6 items-center whitespace-nowrap rounded-full bg-white/[0.12] px-2.5 text-[12px] font-medium text-white/85 shadow-[inset_0_0_0_1px_rgb(255_255_255/0.14)]">
-              {t("sampleStatus")}
-            </span>
-          </span>
-          <span className="absolute bottom-3 left-1/2 h-2.5 w-11 -translate-x-1/2 rounded-[100%] bg-[#04104a]/35 blur-[3px]" />
-          <span className="absolute bottom-[17px] left-1/2">
-            <PixelAvatar character={SAMPLE_LOOK} width={48} direction="down" style={{ left: 0, top: 0 }} />
-          </span>
+          <AgentFigure
+            className="bottom-[22px]"
+            character={SAMPLE_LOOK}
+            width={48}
+            lead={<ClientLogo client="claudeCode" />}
+            name={t("sampleName")}
+          />
         </div>
         <div className="flex min-w-0 flex-1 flex-col justify-center p-5 sm:px-6">
           <h3 className="text-[15px]/[20px] font-semibold text-foreground">{t("emptyTitle")}</h3>

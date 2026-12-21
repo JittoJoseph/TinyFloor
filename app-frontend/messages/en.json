@@ -717,7 +717,6 @@
       "connect": "Connect",
       "connectAgain": "Connect again",
       "sampleName": "Release bot",
-      "sampleStatus": "Checking the build",
       "sheet": {
         "label": "Add an agent",
         "newAgent": "New agent",
@@ -1050,6 +1049,29 @@
     "waitingCount": "{count, plural, one {# waiting} other {# waiting}}",
     "addSeats": "{count, plural, one {Add # seat} other {Add # seats}} · {price} a month",
     "moreSeats": "Get more seats"
+  },
+  "agentState": {
+    "working": "Working",
+    "needsYou": "Needs you",
+    "idle": "Idle",
+    "thinking": "Thinking",
+    "seen": "Seen",
+    "waitingNote": "It's waiting on you, so this reaches it now",
+    "workingNote": "It reads this at its next step",
+    "answer": "Answer {name}",
+    "addTo": "Add to what it's doing",
+    "notRunning": "Not running. {owner} starts it in {tool}.",
+    "notRunningMine": "Not running. Start it in {tool} to talk to it.",
+    "itsTool": "its app"
+  },
+  "agentCard": {
+    "left": "{left} of {total} left",
+    "allDone": "Done",
+    "orWrite": "or write your own",
+    "steps": "{count, plural, one {# step} other {# steps}}",
+    "underMinute": "under a minute",
+    "minutes": "{count} min",
+    "hours": "{count} h"
   },
   "desk": {
     "claimConfirm": "Move here",

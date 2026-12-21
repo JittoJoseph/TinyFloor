@@ -176,12 +176,135 @@
 .plate-agent {
   display: flex;
   flex: none;
-  margin-inline-start: -1px;
-  opacity: 0.7;
+  width: 11px;
+  height: 11px;
+  align-items: center;
+  justify-content: center;
+  opacity: 0.75;
+}
+
+.plate-agent svg {
+  width: 11px;
+  height: 11px;
+}
+
+.plate-tag[data-agent] .plate-dot {
+  display: none;
 }
 /* A tool's own mark (Claude, Cursor…) stays at full strength, in its colours. */
 .plate-agent:not([data-client="mcp"]) {
   opacity: 1;
+}
+
+/*
+ * What an agent is up to (SceneLabel.setAgentState). Working: what on, after
+ * the name in a quieter tone, a slow sheen passing over it. Waiting for
+ * someone: the tag turns light, the one state that should catch an eye.
+ * Idle: the name alone, the tag dimmed.
+ */
+.plate-doing {
+  color: rgb(230 230 234 / 0.6);
+  font-weight: 450;
+}
+
+.plate-doing[hidden] {
+  display: none;
+}
+
+.plate-tag[data-agent-state="working"] .plate-doing {
+  background: linear-gradient(90deg, rgb(230 230 234 / 0.5) 0%, rgb(230 230 234 / 0.5) 40%, #fff 50%, rgb(230 230 234 / 0.5) 60%, rgb(230 230 234 / 0.5) 100%);
+  background-size: 300% 100%;
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  animation: agent-sheen 2.4s linear infinite;
+}
+
+@keyframes agent-sheen {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0% 0;
+  }
+}
+
+.plate-tag[data-agent-state="waiting"] {
+  background: #fafaf9;
+  color: #1b1b20;
+}
+
+.plate-tag[data-agent-state="waiting"] .plate-doing {
+  color: #1b1b20;
+  font-weight: 500;
+}
+
+.plate-tag[data-agent-state="idle"] {
+  opacity: 0.6;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .plate-tag[data-agent-state="working"] .plate-doing {
+    animation: none;
+    background: none;
+    color: rgb(230 230 234 / 0.6);
+  }
+}
+
+/* Off the floor, the same sheen over what an agent is doing or thinking (components/agents/AgentState Sheen). */
+.agent-sheen {
+  background: linear-gradient(
+    90deg,
+    var(--color-muted-foreground) 0%,
+    var(--color-muted-foreground) 40%,
+    var(--color-foreground) 50%,
+    var(--color-muted-foreground) 60%,
+    var(--color-muted-foreground) 100%
+  );
+  background-size: 300% 100%;
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  animation: agent-sheen 2.4s linear infinite;
+}
+
+/* An agent at work: a 3x3 grid of dots with a wave crossing it (components/agents/AgentState DotWave). */
+.agent-wave {
+  display: inline-grid;
+  grid-template-columns: repeat(3, 3px);
+  gap: 2px;
+  flex: none;
+}
+
+.agent-wave > i {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.2;
+  animation: agent-wave 1.2s ease-in-out infinite;
+}
+
+@keyframes agent-wave {
+  0%,
+  100% {
+    opacity: 0.2;
+  }
+  35% {
+    opacity: 0.95;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .agent-sheen {
+    animation: none;
+    background: none;
+    color: var(--color-muted-foreground);
+  }
+  .agent-wave > i {
+    animation: none;
+    opacity: 0.55;
+  }
 }
 
 /* Playing music (SceneLabel.setListening): three bars in Spotify's green. */

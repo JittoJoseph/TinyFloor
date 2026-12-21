@@ -189,6 +189,14 @@ export class SeatManager {
     return this.seated?.direction;
   }
 
+  /** Where someone gets up onto from a chair, in world pixels: from the one you're on when no chair is given. */
+  standPoint(seatId?: number | null): { x: number; y: number } | null {
+    const seat = seatId === undefined ? this.seated : seatId === null ? undefined : this.byId.get(seatId);
+    if (!seat) return null;
+    const pose = this.poseFor(seat);
+    return { x: pose.standX, y: pose.standY };
+  }
+
   /** What you can do here: stand up while sitting, or sit on the free chair beside you. */
   action(): ActionAt | null {
     if (this.seated) return { action: "stand", distance: 0, run: () => this.stand() };

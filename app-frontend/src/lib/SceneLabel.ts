@@ -1,5 +1,6 @@
 import * as Phaser from "phaser";
 import type { NoteIcon } from "shared-protocol/messages";
+import type { AgentState } from "shared-protocol/agent";
 import { noteIconSvg } from "./noteIcons";
 import { agentMarkSvg } from "./agentClients";
 import { measure, plateLayer } from "./plates";
@@ -9,6 +10,14 @@ const LONGEST_TAG = 16;
 
 /** The tag's type, in the floor's units (globals.css .plate). */
 const FONT = "500 10.5px Geist, ui-sans-serif, system-ui, sans-serif";
+
+/** Past this many characters what an agent is doing is cut short on its tag; its card says it whole. */
+const LONGEST_DOING = 26;
+
+function shortDoing(text: string): string {
+  const trimmed = text.trim().replace(/\s+/g, " ");
+  return trimmed.length <= LONGEST_DOING ? trimmed : `${trimmed.slice(0, LONGEST_DOING - 1).trimEnd()}…`;
+}
 
 /** "Maximilian Schwarzenegger-Hoffmann" as "Maximilian S.": a tag's job is telling people apart. */
 export function tagName(name: string): string {
@@ -44,6 +53,9 @@ export class SceneLabel {
   private iconEl?: HTMLSpanElement;
   private musicEl?: HTMLSpanElement;
   private agentEl?: HTMLSpanElement;
+  private doingEl?: HTMLSpanElement;
+  /** What an agent's tag says after its name: what it's on, or that it needs someone. */
+  private doing = "";
   private icon: NoteIcon | null = null;
   private full = "";
   private crowded = false;
@@ -71,16 +83,19 @@ export class SceneLabel {
   /** How wide it is, in the floor's units before scaling. */
   get width(): number {
     // Padding and the dot, or the note's chip in its place (globals.css .plate-tag), then the music's bars.
-    const lead = this.icon ? 27 : 25;
+    // An agent's mark leads in the dot's place, a little wider than it.
+    const lead = this.agentEl ? 30 : this.icon ? 27 : 25;
     const music = this.musicEl && !this.musicEl.hidden ? 13 : 0;
-    const agent = this.agentEl ? 14 : 0;
-    return measure(this.shown, FONT) + lead + music + agent;
+    const doing = this.doing ? measure(this.doing, FONT) + 5 : 0;
+    return measure(this.shown, FONT) + lead + music + doing;
   }
   /** The name as shown: kept here, so asking for the width doesn't read the page. */
   private shown = "";
 
   /** The note's icon, in a chip in the status colour where the dot was, or none. */
   setIcon(icon: NoteIcon | null): this {
+    // An agent's tag keeps its mark; what it's doing is on its card.
+    if (this.agentEl) icon = null;
     if (icon === this.icon) return this;
     this.icon = icon;
     if (!this.iconEl) {
@@ -107,16 +122,43 @@ export class SceneLabel {
     return this;
   }
 
-  /** An AI agent's tag: its mark right after the name, so nobody takes it for a person. */
+  /**
+   * An AI agent's tag: its tool's mark where a person's status dot is, so
+   * nobody takes it for a person, and nothing else before the name.
+   */
   setAgent(client: string): this {
     if (this.agentEl?.dataset.client === client) return this;
     if (!this.agentEl) {
       this.agentEl = document.createElement("span");
       this.agentEl.className = "plate-agent";
-      this.name.after(this.agentEl);
+      this.root.insertBefore(this.agentEl, this.name);
+      this.root.toggleAttribute("data-agent", true);
+      this.setIcon(null);
     }
     this.agentEl.dataset.client = client;
     this.agentEl.innerHTML = agentMarkSvg(client);
+    return this;
+  }
+
+  /**
+   * What an agent is up to (shared-protocol AgentState), after its name.
+   * Working: what on, in a quieter tone with a slow sheen across it, the way
+   * AI tools show a model at work. Waiting: the tag turns light and says it
+   * needs someone, the one state meant to catch the eye. Idle: the name alone,
+   * dimmed.
+   */
+  setAgentState(state: AgentState, doing: string): this {
+    const said = state === "idle" ? "" : shortDoing(doing);
+    if (this.root.dataset.agentState !== state) this.root.dataset.agentState = state;
+    if (said === this.doing) return this;
+    this.doing = said;
+    if (!this.doingEl) {
+      this.doingEl = document.createElement("span");
+      this.doingEl.className = "plate-doing";
+      this.name.after(this.doingEl);
+    }
+    this.doingEl.textContent = said;
+    this.doingEl.hidden = !said;
     return this;
   }
 

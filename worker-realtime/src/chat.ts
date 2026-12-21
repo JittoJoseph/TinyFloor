@@ -31,6 +31,7 @@ import {
   type ChatClientMessage,
   type ChatFile,
   type ChatMeeting,
+  type AgentCard,
   type ChatMessage,
   type ChatReply,
   type ChatServerMessage,
@@ -85,9 +86,10 @@ interface MessageRow extends Record<string, SqlStorageValue> {
   meeting: SqlStorageValue;
   nonce: SqlStorageValue;
   talk: SqlStorageValue;
+  card: SqlStorageValue;
 }
 
-const COLUMNS = "seq, channel, author, author_name, body, files, mentions, at, edited_at, reply_to, meeting, nonce, talk";
+const COLUMNS = "seq, channel, author, author_name, body, files, mentions, at, edited_at, reply_to, meeting, nonce, talk, card";
 /** Writing that runs words together without spaces, which the search index can't split into words. */
 const UNSPACED = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}\p{Script=Thai}]/u;
 /** A message's id from its sender's app (ChatMessage.nonce): a short random string. */
@@ -173,6 +175,8 @@ export class Chat extends DurableObject<Env> {
       if (!columns.some((column) => column.name === "nonce")) this.sql.exec("ALTER TABLE messages ADD COLUMN nonce TEXT");
       // And asking to talk, as a card in direct messages (ChatMessage.talk).
       if (!columns.some((column) => column.name === "talk")) this.sql.exec("ALTER TABLE messages ADD COLUMN talk INTEGER");
+      // And an agent's card under its words, as JSON (AgentCard).
+      if (!columns.some((column) => column.name === "card")) this.sql.exec("ALTER TABLE messages ADD COLUMN card TEXT");
       this.sql.exec("CREATE INDEX IF NOT EXISTS messages_nonce ON messages (author, nonce) WHERE nonce IS NOT NULL");
       this.searchable();
       this.sql.exec(`CREATE TABLE IF NOT EXISTS reads (
@@ -181,6 +185,8 @@ export class Chat extends DurableObject<Env> {
         seq INTEGER NOT NULL,
         PRIMARY KEY (member, channel)
       )`);
+      // The office's agents, as chat has met them (agentInbox, agentPost): a conversation with one says what it has seen.
+      this.sql.exec("CREATE TABLE IF NOT EXISTS agents (id TEXT PRIMARY KEY)");
       this.sql.exec(`CREATE TABLE IF NOT EXISTS reactions (
         seq INTEGER NOT NULL,
         member TEXT NOT NULL,
@@ -413,12 +419,14 @@ export class Chat extends DurableObject<Env> {
     channel: string,
     body: string,
     mentions: string[],
+    card?: AgentCard,
   ): Promise<{ ok: true; seq: number } | { ok: false; code: "no_such_channel" | "empty" }> {
     if (this.lobby) return { ok: false, code: "no_such_channel" };
     if (!this.office) {
       this.office = officeId;
       await this.ctx.storage.put(OFFICE_KEY, officeId);
     }
+    this.sql.exec("INSERT OR IGNORE INTO agents (id) VALUES (?)", agent.id);
     const text = body.trim();
     if (!text) return { ok: false, code: "empty" };
     // A channel someone made, or #general; an agent doesn't start new ones by writing to a name.
@@ -428,14 +436,31 @@ export class Chat extends DurableObject<Env> {
     const before = Number(this.sql.exec<{ seq: number | null }>("SELECT MAX(seq) AS seq FROM messages").one().seq ?? 0);
     const tab = { send() {} } as unknown as WebSocket;
     const me: Attachment = { userId: agent.id, name: agent.name, sends: 0, window: 0 };
-    this.post(tab, me, channel, text, undefined, mentions, undefined, Date.now());
+    this.post(tab, me, channel, text, undefined, mentions, undefined, Date.now(), undefined, undefined, card);
     const seq = Number(this.sql.exec<{ seq: number | null }>("SELECT MAX(seq) AS seq FROM messages WHERE author = ?", agent.id).one().seq ?? 0);
     return seq > before ? { ok: true, seq } : { ok: false, code: "empty" };
   }
 
   /**
+   * An agent moving its card on (its plan's next step): only its own, and only
+   * a card of the same kind. False when there's no such card of its to change.
+   */
+  async agentCard(agentId: string, seq: number, card: AgentCard): Promise<boolean> {
+    const row = this.sql.exec<{ channel: string; author: string; card: string | null }>("SELECT channel, author, card FROM messages WHERE seq = ?", seq).toArray()[0];
+    if (!row || row.author !== agentId || typeof row.card !== "string") return false;
+    if ((JSON.parse(row.card) as AgentCard).kind !== card.kind) return false;
+    this.cardChanged(row.channel, seq, card);
+    return true;
+  }
+
+  private cardChanged(channel: string, seq: number, card: AgentCard): void {
+    this.sql.exec("UPDATE messages SET card = ? WHERE seq = ?", JSON.stringify(card), seq);
+    this.deliver(channel, { t: "chat_card", seq, channel, card });
+  }
+
+  /**
    * What was said to an agent after `after` (a message's seq): direct messages
-   * with it and mentions of it, from people, oldest first. Its own messages,
+   * with it, mentions of it and replies to what it wrote, from people, oldest first. Its own messages,
    * cards and meetings aren't for it to answer.
    */
   async agentInbox(agentId: string, after: number, limit = 20): Promise<{ messages: ChatMessage[]; last: number }> {
@@ -443,19 +468,44 @@ export class Chat extends DurableObject<Env> {
       .exec<MessageRow>(
         `SELECT ${COLUMNS} FROM messages
          WHERE seq > ? AND author != ? AND meeting IS NULL AND talk IS NULL
-           AND ((channel LIKE 'dm:%' AND instr(channel, ?) > 0) OR instr(COALESCE(mentions, ''), ?) > 0)
+           AND ((channel LIKE 'dm:%' AND instr(channel, ?) > 0) OR instr(COALESCE(mentions, ''), ?) > 0
+             OR reply_to IN (SELECT seq FROM messages WHERE author = ?))
          ORDER BY seq LIMIT ?`,
         after,
         agentId,
         agentId,
         JSON.stringify(agentId),
+        agentId,
         limit,
       )
       .toArray();
+    this.sql.exec("INSERT OR IGNORE INTO agents (id) VALUES (?)", agentId);
     const messages = this.withReplies(rows, rows.map((row) => toMessage(row)));
     const last = Number(this.sql.exec<{ seq: number | null }>("SELECT MAX(seq) AS seq FROM messages").one().seq ?? 0);
-    for (const message of messages) this.markRead(agentId, message.channel, message.seq);
+    const seen = new Map<string, number>();
+    for (const message of messages) {
+      this.markRead(agentId, message.channel, message.seq);
+      seen.set(message.channel, Math.max(seen.get(message.channel) ?? 0, message.seq));
+    }
+    // It reached the model: whoever wrote to it directly sees so.
+    for (const [channel, seq] of seen) {
+      const pair = dmMembers(channel);
+      if (!pair) continue;
+      for (const other of this.ctx.getWebSockets()) {
+        const who = this.attachmentOf(other);
+        if (who && who.userId !== agentId && pair.includes(who.userId)) this.send(other, { t: "chat_seen", channel, userId: agentId, seq });
+      }
+    }
     return { messages, last: messages.length ? messages[messages.length - 1].seq : Math.max(after, last) };
+  }
+
+  /** In a direct message with an agent, the last message it has picked up. */
+  private agentSeen(channel: string, me: string): { userId: string; seq: number } | null {
+    const pair = dmMembers(channel);
+    const other = pair?.find((one) => one !== me);
+    if (!other || !this.sql.exec("SELECT 1 FROM agents WHERE id = ?", other).toArray().length) return null;
+    const row = this.sql.exec<{ seq: number }>("SELECT seq FROM reads WHERE member = ? AND channel = ?", other, channel).toArray()[0];
+    return row ? { userId: other, seq: Number(row.seq) } : null;
   }
 
   /** Whether an agent is writing a reply in a conversation, shown like anyone's typing. */
@@ -607,6 +657,7 @@ export class Chat extends DurableObject<Env> {
     now: number,
     rawNonce?: unknown,
     quote?: unknown,
+    card?: AgentCard,
   ): void {
     const tagged = nonceOf(rawNonce);
     const nonce = tagged.nonce;
@@ -640,7 +691,7 @@ export class Chat extends DurableObject<Env> {
         ? this.sql.exec<MessageRow>(`SELECT ${COLUMNS} FROM messages WHERE seq = ? AND channel = ?`, replyTo, channel).toArray()[0]
         : undefined;
     this.sql.exec(
-      "INSERT INTO messages (channel, author, author_name, body, files, mentions, at, reply_to, nonce) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+      "INSERT INTO messages (channel, author, author_name, body, files, mentions, at, reply_to, nonce, card) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
       channel,
       me.userId,
       me.name,
@@ -650,6 +701,7 @@ export class Chat extends DurableObject<Env> {
       now,
       answered ? Number(answered.seq) : null,
       nonce ?? null,
+      card ? JSON.stringify(card) : null,
     );
     const seq = Number(this.sql.exec<{ seq: number }>("SELECT last_insert_rowid() AS seq").one().seq);
     const message: ChatMessage = {
@@ -662,6 +714,7 @@ export class Chat extends DurableObject<Env> {
       ...(shared.length ? { files: shared } : {}),
       ...(named.length ? { mentions: named } : {}),
       ...(answered ? { reply: replyOf(Number(answered.seq), answered) } : {}),
+      ...(card ? { card } : {}),
       ...tagged,
     };
 
@@ -669,6 +722,11 @@ export class Chat extends DurableObject<Env> {
     this.markRead(me.userId, channel, seq);
     this.deliver(channel, { t: "chat_new", message });
     this.reachAway(message);
+    // An answer to an agent's question: its card shows which, and takes no other.
+    if (answered && String(answered.author) !== me.userId && typeof answered.card === "string") {
+      const asked = JSON.parse(answered.card) as AgentCard;
+      if (asked.kind === "ask" && asked.answer === undefined) this.cardChanged(channel, Number(answered.seq), { ...asked, answer: text.slice(0, 200) });
+    }
 
     // The demo office's history trims itself as it grows (it also keeps only a week). An office's is kept whole:
     // nothing is deleted, and Pro shows all of it (docs/pricing.md).
@@ -923,11 +981,13 @@ export class Chat extends DurableObject<Env> {
     // (The channel's first message says, one step down its index.)
     const first = !more && me.history ? this.sql.exec<{ at: number }>("SELECT at FROM messages WHERE channel = ? ORDER BY seq LIMIT 1", channel).toArray()[0] : undefined;
     const held = first && Number(first.at) < since ? me.history : undefined;
+    const seen = this.agentSeen(channel, me.userId);
     this.send(socket, {
       t: "chat_page",
       channel,
       more,
       ...(held ? { held } : {}),
+      ...(seen ? { seen } : {}),
       messages: this.withReplies(page, page.map((row) => toMessage(row, reactions.get(row.seq))), since),
     });
   }
@@ -1346,6 +1406,7 @@ function toMessage(row: MessageRow, reactions?: Record<string, string[]>): ChatM
     ...(typeof row.meeting === "string" ? { meeting: JSON.parse(row.meeting) as ChatMeeting } : {}),
     ...(typeof row.nonce === "string" ? { nonce: row.nonce } : {}),
     ...(row.talk ? { talk: true as const } : {}),
+    ...(typeof row.card === "string" ? { card: JSON.parse(row.card) as AgentCard } : {}),
   };
 }
 

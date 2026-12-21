@@ -191,7 +191,7 @@ export function ConversationPane({
   const seen = !mineLast ? null : Number(lastLine.id) <= seenSeq ? "seen" : agentNow.listening ? null : "later";
   const agentPlaceholder =
     agentNow && other
-      ? agentNow.state === "waiting"
+      ? agentNow.state === "waiting" || agentNow.ready
         ? tAgent("answer", { name: other.displayName })
         : agentNow.state === "idle"
           ? tAgent("forLater", { name: other.displayName })

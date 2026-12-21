@@ -1,7 +1,7 @@
 import { DurableObject } from "cloudflare:workers";
 import {
   AGENT_IDLE_MS,
-  AGENT_WAIT_MAX_S,
+  AGENT_WAIT_LONG_S,
   dmMembers,
   type AgentAnswer,
   type AgentCall,
@@ -60,6 +60,8 @@ export class Agent extends DurableObject<Env> {
       return { ok: true, desk: false };
     }
     await this.ctx.storage.put("lastCall", now);
+    // Ready for what's next lasts while it offers follow-ups and waits; anything else it does ends it.
+    if (call.t !== "read" && !(call.t === "ask" && call.followUp)) await this.ctx.storage.put("ready", false);
     switch (call.t) {
       case "hello": {
         // A new run: what the last one was on is over, plans and all.
@@ -100,18 +102,24 @@ export class Agent extends DurableObject<Env> {
         );
         if (!posted.ok) return posted;
         await this.stopReplying(identity, call.channel);
-        await this.be(identity, "waiting", call.note);
+        // What's next, offered: at its desk, ready, needing nobody. A real question: it needs them, and goes over to them.
+        const followUp = !!call.followUp;
+        if (followUp) await this.ctx.storage.put("ready", true);
+        await this.be(identity, followUp ? "working" : "waiting", followUp ? null : call.note);
         // It goes over to whoever it asked (the other one in a direct message, or the one named in a channel) and waits there.
-        const asked = dmMembers(call.channel)?.find((one) => one !== identity.id) ?? (call.mentions.length === 1 ? call.mentions[0] : null);
+        const asked = followUp
+          ? null
+          : (dmMembers(call.channel)?.find((one) => one !== identity.id) ?? (call.mentions.length === 1 ? call.mentions[0] : null));
         const room = this.env.ROOM.getByName(identity.officeId);
         if (asked) {
           const ask = { channel: call.channel, seq: posted.seq, text: call.text.slice(0, 280), options: call.options };
           await room.agentVisit(identity.id, asked, ask);
         }
-        const wait = Math.max(0, Math.min(AGENT_WAIT_MAX_S, call.wait)) * 1000;
+        const wait = Math.max(0, Math.min(AGENT_WAIT_LONG_S, call.wait)) * 1000;
         const messages = await this.inbox(identity, wait);
-        // Answered: back at work on it, and back to its desk. Not answered yet: back to its desk all the same, still waiting.
-        const desk = await this.be(identity, messages.length ? "working" : "waiting", messages.length ? null : call.note);
+        // Answered: back at work on it, and back to its desk. Not answered yet: back to its desk all the same, still waiting (or ready).
+        if (messages.length) await this.ctx.storage.put("ready", false);
+        const desk = await this.be(identity, messages.length || followUp ? "working" : "waiting", messages.length || followUp ? null : call.note);
         if (asked) await room.agentBack(identity.id);
         return { ok: true, seq: posted.seq, desk, messages };
       }
@@ -130,10 +138,15 @@ export class Agent extends DurableObject<Env> {
       }
       case "read": {
         let desk = await this.be(identity, this.running(await this.state()), await this.note());
-        const wait = Math.max(0, Math.min(AGENT_WAIT_MAX_S, call.wait)) * 1000;
+        const wait = Math.max(0, Math.min(AGENT_WAIT_LONG_S, call.wait)) * 1000;
         const messages = await this.inbox(identity, wait);
         // The answer it was waiting for came: back at work.
         if (messages.length && (await this.state()) === "waiting") desk = await this.be(identity, "working", null);
+        // Something to do after offering what's next: working on it.
+        else if (messages.length && (await this.ctx.storage.get<boolean>("ready"))) {
+          await this.ctx.storage.put("ready", false);
+          desk = await this.be(identity, "working", await this.note());
+        }
         return { ok: true, desk, messages };
       }
       case "done": {
@@ -202,6 +215,7 @@ export class Agent extends DurableObject<Env> {
       last: (await this.ctx.storage.get<AgentLast>("last")) ?? null,
       listening: state !== "idle" && (await this.listening()),
     };
+    if (resident.listening && state === "working" && (await this.ctx.storage.get<boolean>("ready"))) resident.ready = true;
     await this.ctx.storage.put({ state, note });
     const told = await this.ctx.storage.get<string>("told");
     const now = JSON.stringify(resident);

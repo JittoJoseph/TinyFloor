@@ -16,6 +16,8 @@ export interface AgentNow {
   last: AgentLast | null;
   /** Waiting for messages right now: what's written to it reaches it at once. Otherwise, on its next call. */
   listening: boolean;
+  /** Done with what it was asked and listening for what's next: working in name, needing nobody, busy with nothing. */
+  ready: boolean;
 }
 
 /**
@@ -37,6 +39,7 @@ export function useAgentNow(id: string | null | undefined): AgentNow | null {
     asking: state === "waiting" ? note : null,
     last: here?.agentLast ?? null,
     listening: state !== "idle" && !!here?.agentListening,
+    ready: state === "working" && !!here?.agentListening && !!here?.agentReady,
   };
 }
 
@@ -63,6 +66,7 @@ export function DotWave({ className }: { className?: string }) {
  */
 export function AgentStateLine({ now, className }: { now: AgentNow; className?: string }) {
   const t = useTranslations("agentState");
+  if (now.ready) return <Ready className={className} label={t("ready")} />;
   if (now.state === "working") {
     return (
       <span className={cn("flex min-w-0 items-center gap-1.5 text-muted-foreground", className)}>
@@ -95,6 +99,7 @@ export function AgentLiveLine({ now, className }: { now: AgentNow; className?: s
   const t = useTranslations("agentState");
   const format = useFormatter();
   const clock = useNow({ updateInterval: 60_000 });
+  if (now.ready) return <Ready className={className} label={t("ready")} />;
   if (now.state === "working") {
     return (
       <span className={cn("flex min-w-0 items-center gap-1.5 text-muted-foreground", className)}>
@@ -118,6 +123,16 @@ export function AgentLiveLine({ now, className }: { now: AgentNow; className?: s
       <span className="truncate">
         {now.last ? `${now.last.text} · ${format.relativeTime(now.last.at, { now: clock, style: "narrow" })}` : t("idle")}
       </span>
+    </span>
+  );
+}
+
+/** Ready for what's next: a quiet line with the listening dot, nothing moving. */
+function Ready({ label, className }: { label: string; className?: string }) {
+  return (
+    <span className={cn("flex min-w-0 items-center gap-1.5 text-muted-foreground", className)}>
+      <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-ok" />
+      <span className="truncate">{label}</span>
     </span>
   );
 }

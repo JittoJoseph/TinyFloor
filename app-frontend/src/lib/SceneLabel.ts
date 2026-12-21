@@ -136,7 +136,7 @@ export class SceneLabel {
    * someone: the tag turns light, the one state meant to catch the eye. Idle:
    * the tag dimmed.
    */
-  setAgentState(state: AgentState): this {
+  setAgentState(state: AgentState | "ready"): this {
     if (this.root.dataset.agentState !== state) this.root.dataset.agentState = state;
     return this;
   }

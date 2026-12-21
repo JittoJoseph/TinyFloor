@@ -4,6 +4,7 @@ import { memo, useEffect, useLayoutEffect, useRef, useState, type CSSProperties 
 import { MicOff, MonitorUp } from "web-shared/components/ui/icons";
 import { cn } from "web-shared/lib/utils";
 import { Avatar } from "@/components/character/Avatar";
+import { lookStyle, useVideoLook } from "@/lib/videoLook";
 
 /** A card's surface while there's no picture: the page's own ink, faintly, in either theme. */
 export const TILE_SURFACE = "color-mix(in oklab, var(--ui-foreground) 5.5%, var(--ui-background))";
@@ -14,7 +15,9 @@ export const TILE_SURFACE = "color-mix(in oklab, var(--ui-foreground) 5.5%, var(
  * underneath, and the camera fades in over it on its first frame, so a camera
  * still coming is never an empty box. Nothing glows: a hairline turns into an
  * ink ring while they talk, and the corner says whether their mic is off or,
- * while they talk, shows it moving. Sound never comes from a tile: every voice plays once, from
+ * while they talk, shows it moving. A picture stretched while a sharper one is
+ * on its way is softened a touch; one that stops moving goes blurred and dim
+ * under their profile picture until it moves again. Sound never comes from a tile: every voice plays once, from
  * MeetingAudio, whether its tile is on screen or not.
  */
 export const MeetingTile = memo(function MeetingTile({
@@ -86,6 +89,7 @@ export const MeetingTile = memo(function MeetingTile({
   }, []);
   const size = compact ? Math.max(28, Math.min(64, Math.round(height * 0.34))) : Math.max(44, Math.min(112, Math.round(height * 0.26)));
   const talking = speaking && !micOff && !screen && !connecting;
+  const look = useVideoLook(ref, { active: showing, fit: screen || contain ? "contain" : "cover", freeze: !screen && !mirror });
 
   useEffect(() => {
     const element = ref.current;
@@ -135,13 +139,27 @@ export const MeetingTile = memo(function MeetingTile({
         autoPlay
         playsInline
         muted
+        style={lookStyle(look)}
         className={cn(
-          "absolute inset-0 size-full transition-opacity duration-[400ms] ease-out",
+          "absolute inset-0 size-full transition-[opacity,filter,transform] duration-[400ms] ease-out",
           screen || contain ? "object-contain" : "object-cover",
           mirror && "-scale-x-100",
           showing ? "opacity-100" : "opacity-0",
         )}
       />
+
+      {/* A picture that stopped moving: their profile picture over it until it moves again. */}
+      {!screen && height > 0 && (
+        <span
+          aria-hidden
+          className={cn(
+            "pointer-events-none absolute inset-0 flex items-center justify-center transition-opacity duration-[400ms]",
+            showing && look.frozen ? "opacity-100" : "opacity-0",
+          )}
+        >
+          <Avatar id={id} name={name} face={face} size={size} />
+        </span>
+      )}
 
       {/* A screen on its way: said, rather than a black box. */}
       {screen && !showing && caption && (

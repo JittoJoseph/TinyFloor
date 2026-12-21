@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { faceBackground } from "web-shared/components/ui/Face";
+import { lookStyle, useVideoLook } from "@/lib/videoLook";
 
 function FaceFill({ seed }: { seed: string }) {
   return (
@@ -31,10 +32,21 @@ export function CallStream({
 }) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const hasVideo = !hidden && !!stream && stream.getVideoTracks().length > 0;
+  // Judged once a frame is in: a camera still coming isn't a frozen one.
+  const [ready, setReady] = useState(false);
+  const look = useVideoLook(videoRef, { active: hasVideo && ready, fit, freeze: fit === "cover" && !mirror });
 
   useEffect(() => {
     const video = videoRef.current;
-    if (video && video.srcObject !== stream) video.srcObject = stream;
+    if (!video) return;
+    if (video.srcObject !== stream) {
+      video.srcObject = stream;
+      setReady(false);
+    }
+    const shown = () => setReady(!!video.videoWidth);
+    shown();
+    video.addEventListener("loadeddata", shown);
+    return () => video.removeEventListener("loadeddata", shown);
   }, [stream]);
 
   return (
@@ -44,8 +56,18 @@ export function CallStream({
         autoPlay
         playsInline
         muted={muted}
-        className={`w-full h-full ${fit === "contain" ? "object-contain" : "object-cover"} ${mirror ? "-scale-x-100" : ""} ${hasVideo ? "" : "invisible"}`}
+        style={lookStyle(look)}
+        className={`w-full h-full transition-[filter,transform] duration-[400ms] ease-out ${fit === "contain" ? "object-contain" : "object-cover"} ${mirror ? "-scale-x-100" : ""} ${hasVideo ? "" : "invisible"}`}
       />
+      {/* Their picture stopped moving: their face over it until it moves again. */}
+      {hasVideo && (
+        <div
+          aria-hidden
+          className={`pointer-events-none absolute inset-0 flex items-center justify-center transition-opacity duration-[400ms] [container-type:size] ${look.frozen ? "opacity-100" : "opacity-0"}`}
+        >
+          <FaceFill seed={seed} />
+        </div>
+      )}
       {!hasVideo && (
         <div className="absolute inset-0 bg-card flex items-center justify-center [container-type:size]">
           <FaceFill seed={seed} />

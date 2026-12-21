@@ -16,7 +16,7 @@ import { Held } from "./Held";
 import { addToComposer, Composer, focusComposer } from "./Composer";
 import { useAgentNow } from "@/components/agents/AgentState";
 import { useFloor } from "@/lib/floor";
-import { CLIENT_NAMES, ClientLogo, isClientMark } from "@/lib/agentClients";
+import { AgentPanel } from "@/components/agents/AgentPanel";
 
 /** Each message's row, kept with the message itself (the store replaces a message when it changes). */
 const rows = new WeakMap<ChatMessage, Line>();
@@ -186,13 +186,17 @@ export function ConversationPane({
   const agentNow = useAgentNow(other?.agent ? other.id : null);
   const seenSeq = state.seen[open] ?? 0;
   const lastLine = lines.at(-1);
-  const seen = !!agentNow && !!lastLine && lastLine.author === me && !lastLine.sending && Number(lastLine.id) <= seenSeq;
-  // What the box says with an agent: its messages reach it only while it runs, so the box says how soon,
-  // and there's none while it isn't running (it's started where it runs).
+  // Under your last message to it: picked up, or (it isn't waiting for messages now) read on its next call or run.
+  const mineLast = !!agentNow && !!lastLine && lastLine.author === me && !lastLine.sending;
+  const seen = !mineLast ? null : Number(lastLine.id) <= seenSeq ? "seen" : agentNow.listening ? null : "later";
   const agentPlaceholder =
-    agentNow && other ? (agentNow.state === "waiting" ? tAgent("answer", { name: other.displayName }) : agentNow.state === "working" ? tAgent("addTo") : null) : null;
-  const client = other?.agent?.client;
-  const tool = isClientMark(client) ? CLIENT_NAMES[client] : tAgent("itsTool");
+    agentNow && other
+      ? agentNow.state === "waiting"
+        ? tAgent("answer", { name: other.displayName })
+        : agentNow.state === "idle"
+          ? tAgent("forLater", { name: other.displayName })
+          : tAgent("addTo")
+      : null;
 
   // The message being answered, in this conversation; another conversation forgets it.
   const [replyingTo, setReplyingTo] = useState<{ channel: string; line: Line } | null>(null);
@@ -267,6 +271,7 @@ export function ConversationPane({
         </div>
       ) : (
         <>
+          {agentNow && other && <AgentPanel id={other.id} name={other.displayName} now={agentNow} compact={compact} />}
           <Conversation
             key={`conversation-${open}`}
             lines={lines}
@@ -296,18 +301,6 @@ export function ConversationPane({
             onAnswer={acts.answer}
           />
 
-          {agentNow?.state === "idle" && other ? (
-            <div className={cn("shrink-0", compact ? "px-2.5 pb-2.5" : "px-4 pb-4 sm:px-5 sm:pb-5")}>
-              <div className="squircle flex items-center gap-2.5 rounded-[16px] bg-muted px-3.5 py-3 text-[13px] text-muted-foreground">
-                {isClientMark(client) && <ClientLogo client={client} className="size-4 shrink-0" />}
-                <span>
-                  {other.agent?.owner && other.agent.owner !== myName
-                    ? tAgent("notRunning", { owner: other.agent.owner, tool })
-                    : tAgent("notRunningMine", { tool })}
-                </span>
-              </div>
-            </div>
-          ) : (
           <Composer
             key={`composer-${open}`}
             placeholder={agentPlaceholder ?? (pair ? t("sayTo", { name: title }) : t("say", { channel: named }))}
@@ -330,7 +323,6 @@ export function ConversationPane({
             catchKeys={!compact}
             compact={compact}
           />
-          )}
         </>
       )}
 

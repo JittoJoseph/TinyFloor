@@ -20,6 +20,13 @@ const TYPING_EVERY_MS = 8_000;
 const REPLY_MOST_MS = 3 * 60 * 1000;
 /** Between looks for something new while an agent waits to be written to. */
 const LOOK_EVERY_MS = 2_500;
+/** A wait at least this long counts as listening: what's written reaches it at once. */
+const LISTEN_MIN_MS = 5_000;
+/**
+ * How long it still counts as listening after a wait ends: an agent in a loop
+ * reads what came, answers, and waits again, and shouldn't flicker off between.
+ */
+const LISTEN_GRACE_MS = 60_000;
 
 /** A plan an agent posted in a conversation: its card, its steps, and the one it's on. */
 interface Plan {
@@ -153,10 +160,17 @@ export class Agent extends DurableObject<Env> {
           await this.ctx.storage.put("last", { text: call.report.title, at: now } satisfies AgentLast);
         }
         await this.stopReplying(identity);
+        await this.ctx.storage.put("listenUntil", 0);
         const desk = await this.be(identity, "idle", null);
         return { ok: true, desk };
       }
     }
+  }
+
+  /** Waiting for messages now, or a wait ended moments ago (LISTEN_GRACE_MS). */
+  private async listening(now = Date.now()): Promise<boolean> {
+    const until = (await this.ctx.storage.get<number>("listenUntil")) ?? 0;
+    return now < until + LISTEN_GRACE_MS && until > 0;
   }
 
   /** Called at all, an idle agent is running again; working or waiting stays as it was. */
@@ -186,6 +200,7 @@ export class Agent extends DurableObject<Env> {
       state,
       note,
       last: (await this.ctx.storage.get<AgentLast>("last")) ?? null,
+      listening: state !== "idle" && (await this.listening()),
     };
     await this.ctx.storage.put({ state, note });
     const told = await this.ctx.storage.get<string>("told");
@@ -203,7 +218,18 @@ export class Agent extends DurableObject<Env> {
 
   /** What was written to it since it last looked: it's writing back there now, and the writer sees it was seen. */
   private async inbox(identity: AgentIdentity, waitMs: number): Promise<ChatMessage[]> {
+    // A real wait: listening from now until it ends, and a little after (LISTEN_GRACE_MS).
+    const listens = waitMs >= LISTEN_MIN_MS;
+    if (listens) {
+      const was = await this.listening();
+      await this.ctx.storage.put("listenUntil", Date.now() + waitMs);
+      if (!was) await this.be(identity, await this.state(), await this.note());
+    }
     const messages = await this.read(identity, waitMs);
+    if (listens) {
+      await this.ctx.storage.put("listenUntil", Date.now());
+      await this.schedule(Date.now());
+    }
     await this.startReplying(identity, messages);
     return messages;
   }
@@ -255,6 +281,8 @@ export class Agent extends DurableObject<Env> {
     const replying = (await this.ctx.storage.get<Record<string, number>>("replying")) ?? {};
     const times: number[] = [];
     if (state !== "idle") times.push(last + AGENT_IDLE_MS);
+    const until = (await this.ctx.storage.get<number>("listenUntil")) ?? 0;
+    if (until > 0) times.push(until + LISTEN_GRACE_MS);
     if (Object.keys(replying).length) times.push(now + TYPING_EVERY_MS);
     if (!times.length) return this.ctx.storage.deleteAlarm();
     const next = Math.max(now + 1000, Math.min(...times));
@@ -270,7 +298,14 @@ export class Agent extends DurableObject<Env> {
     const last = (await this.ctx.storage.get<number>("lastCall")) ?? 0;
     if ((await this.state()) !== "idle" && now - last >= AGENT_IDLE_MS) {
       await this.stopReplying(identity);
+      await this.ctx.storage.put("listenUntil", 0);
       await this.be(identity, "idle", null);
+    }
+    // A wait that ended a while ago with none after it: not listening any more.
+    const until = (await this.ctx.storage.get<number>("listenUntil")) ?? 0;
+    if (until > 0 && !(await this.listening(now))) {
+      await this.ctx.storage.put("listenUntil", 0);
+      if ((await this.state()) !== "idle") await this.be(identity, await this.state(), await this.note());
     }
     // Still writing back where it was written to, for a few minutes at most.
     const replying = (await this.ctx.storage.get<Record<string, number>>("replying")) ?? {};

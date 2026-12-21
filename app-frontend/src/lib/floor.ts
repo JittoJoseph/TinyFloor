@@ -23,6 +23,8 @@ export interface FloorPerson {
   agentState?: AgentState;
   /** What an agent last got done, for when it's idle. */
   agentLast?: AgentLast | null;
+  /** An agent waiting for messages right now: what's written to it reaches it at once. */
+  agentListening?: boolean;
   /** An agent over with someone it asked, and what it asked them. */
   agentVisit?: AgentVisit | null;
 }

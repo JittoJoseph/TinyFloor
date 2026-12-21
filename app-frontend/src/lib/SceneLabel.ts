@@ -11,13 +11,6 @@ const LONGEST_TAG = 16;
 /** The tag's type, in the floor's units (globals.css .plate). */
 const FONT = "500 10.5px Geist, ui-sans-serif, system-ui, sans-serif";
 
-/** Past this many characters what an agent is doing is cut short on its tag; its card says it whole. */
-const LONGEST_DOING = 26;
-
-function shortDoing(text: string): string {
-  const trimmed = text.trim().replace(/\s+/g, " ");
-  return trimmed.length <= LONGEST_DOING ? trimmed : `${trimmed.slice(0, LONGEST_DOING - 1).trimEnd()}…`;
-}
 
 /** "Maximilian Schwarzenegger-Hoffmann" as "Maximilian S.": a tag's job is telling people apart. */
 export function tagName(name: string): string {
@@ -53,9 +46,6 @@ export class SceneLabel {
   private iconEl?: HTMLSpanElement;
   private musicEl?: HTMLSpanElement;
   private agentEl?: HTMLSpanElement;
-  private doingEl?: HTMLSpanElement;
-  /** What an agent's tag says after its name: what it's on, or that it needs someone. */
-  private doing = "";
   private icon: NoteIcon | null = null;
   private full = "";
   private crowded = false;
@@ -86,8 +76,7 @@ export class SceneLabel {
     // An agent's mark leads in the dot's place, a little wider than it.
     const lead = this.agentEl ? 30 : this.icon ? 27 : 25;
     const music = this.musicEl && !this.musicEl.hidden ? 13 : 0;
-    const doing = this.doing ? measure(this.doing, FONT) + 5 : 0;
-    return measure(this.shown, FONT) + lead + music + doing;
+    return measure(this.shown, FONT) + lead + music;
   }
   /** The name as shown: kept here, so asking for the width doesn't read the page. */
   private shown = "";
@@ -141,24 +130,14 @@ export class SceneLabel {
   }
 
   /**
-   * What an agent is up to (shared-protocol AgentState), after its name.
-   * Working: what on, in a quieter tone with a slow sheen across it, the way
-   * AI tools show a model at work. Waiting: the tag turns light and says it
-   * needs someone, the one state meant to catch the eye. Idle: the name alone,
-   * dimmed.
+   * What an agent is up to (shared-protocol AgentState), on its tag without
+   * words: what it's on is on its card, its desk and its chat. Working: a slow
+   * sheen over its name, the way AI tools show a model at work. Waiting for
+   * someone: the tag turns light, the one state meant to catch the eye. Idle:
+   * the tag dimmed.
    */
-  setAgentState(state: AgentState, doing: string): this {
-    const said = state === "idle" ? "" : shortDoing(doing);
+  setAgentState(state: AgentState): this {
     if (this.root.dataset.agentState !== state) this.root.dataset.agentState = state;
-    if (said === this.doing) return this;
-    this.doing = said;
-    if (!this.doingEl) {
-      this.doingEl = document.createElement("span");
-      this.doingEl.className = "plate-doing";
-      this.name.after(this.doingEl);
-    }
-    this.doingEl.textContent = said;
-    this.doingEl.hidden = !said;
     return this;
   }
 

@@ -12,6 +12,7 @@ import { Avatar } from "@/components/character/Avatar";
 import { IconButton } from "@/components/ui/IconButton";
 import { Chip } from "@/components/ui/Empty";
 import { useAuth } from "@/contexts/AuthContext";
+import { AgentMark, CLIENT_NAMES, isClientMark } from "@/lib/agentClients";
 import { chat } from "@/lib/ChatSocket";
 import { useFloor } from "@/lib/floor";
 import { closeFloorChat, openFloorChat, takeFloorChatWaiting, useFloorChat } from "@/lib/floorChat";
@@ -135,7 +136,14 @@ function Window({ id }: { id: string }) {
   const profile = usePerson(id);
   const zone = profile?.timeZone;
   const time = zone && hoursAhead(zone) !== 0 ? timeIn(zone, locale) : null;
-  const how: ReactNode = !onFloor ? (
+  // An agent: the app it runs in. What it's doing is in the panel over the conversation.
+  const agent = person?.agent;
+  const how: ReactNode = agent ? (
+    <>
+      <AgentMark client={agent.client} label={tShell("agent")} />
+      <span className="truncate">{isClientMark(agent.client) ? CLIENT_NAMES[agent.client] : tShell("agent")}</span>
+    </>
+  ) : !onFloor ? (
     <span className="truncate">{tShell("notOnFloor")}</span>
   ) : onFloor.note ? (
     <>

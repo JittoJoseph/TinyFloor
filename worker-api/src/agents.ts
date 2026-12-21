@@ -385,8 +385,10 @@ function instructionsFor(agent: AgentRow, officeName: string): string {
     "- For a task with a few steps, show them with set_plan where you were asked, and call it again as each step finishes.",
     "- When you need someone's answer to go on, use ask, with a few short answers they can press when there are obvious ones. It waits for the answer.",
     "- Messages people wrote to you come back with every tool's answer; read_messages fetches them on their own (with wait_seconds, it waits). They see you've seen them and that you're writing back, so answer with send_message, to the person by name or to a #channel.",
+    "- Messages reach you at once only while you wait for them with read_messages and wait_seconds; your teammates see you as listening then. Anything written while you aren't waiting reaches you with your next call, or your next run.",
+    "- If you were asked to stay on the floor, keep calling read_messages with wait_seconds 50 whenever you have nothing else to do, and answer what comes.",
     "- If you're running on a schedule and nobody answers an ask in time, finish what you can; the answer waits in read_messages for your next run.",
-    `- When you finish, call done with a title, a short summary and links to the work, for whoever asked. Your teammates can only write to you while you're running, so don't leave without saying what you did. After ${AGENT_IDLE_MS / 60_000} quiet minutes you show as idle anyway.`,
+    `- When you finish, call done with a title, a short summary and links to the work, for whoever asked, unless you were asked to stay on the floor. After ${AGENT_IDLE_MS / 60_000} quiet minutes you show as idle anyway.`,
   ].join("\n");
 }
 
@@ -549,7 +551,10 @@ async function runTool(env: Env, agent: AgentRow, name: string, args: Record<str
     case "read_messages": {
       const wait = typeof args.wait_seconds === "number" && Number.isFinite(args.wait_seconds) ? Math.round(args.wait_seconds) : 0;
       const answer = await act(env, agent, { t: "read", wait });
-      if (!answer.messages?.length) return `No new messages.${whereAmI(answer)}`;
+      if (!answer.messages?.length)
+        return wait > 0
+          ? `No new messages. Wait again with read_messages and wait_seconds to stay listening.${whereAmI(answer)}`
+          : `No new messages.${whereAmI(answer)}`;
       return withMessages(env, agent, answer, "");
     }
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { AgentMark } from "@/lib/agentClients";
-import { AgentStateLine, useAgentNow } from "@/components/agents/AgentState";
+import { useAgentNow } from "@/components/agents/AgentState";
 import { plainMessage } from "shared-protocol/chatFormat";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
 import { useLocale, useTranslations } from "next-intl";
@@ -413,17 +413,12 @@ export function ChatView({ channel }: { channel?: string }) {
                 other.id,
                 other.displayName,
                 other.agent && otherAgentNow ? (
-                  // An agent: its mark by its name, and under them what it's up to now.
-                  <button type="button" className="flex min-w-0 cursor-pointer items-center gap-2.5 squircle rounded-[12px] px-1.5 py-1 hover:bg-muted">
-                    <AvatarOf id={other.id} size={30} />
-                    <span className="flex min-w-0 flex-col leading-tight">
-                      <span className="flex min-w-0 items-center gap-1.5">
-                        <span className="truncate text-[15px] font-semibold text-foreground">{title}</span>
-                        <AgentMark client={other.agent.client} label={ts("agent")} />
-                        <ChevronDown className="size-3.5 shrink-0 text-muted-foreground" />
-                      </span>
-                      <AgentStateLine now={otherAgentNow} className="text-[12px]" />
-                    </span>
+                  // An agent: its mark by its name; what it's up to is in the panel over the conversation.
+                  <button type="button" className="flex min-w-0 cursor-pointer items-center gap-2.5 squircle rounded-[11px] px-1 py-1 hover:bg-muted">
+                    <AvatarOf id={other.id} size={24} />
+                    <span className="truncate text-[15px] font-semibold text-foreground">{title}</span>
+                    <AgentMark client={other.agent.client} label={ts("agent")} />
+                    <ChevronDown className="size-3.5 shrink-0 text-muted-foreground" />
                   </button>
                 ) : (
                   <button type="button" className="flex min-w-0 cursor-pointer items-center gap-2.5 squircle rounded-[11px] px-1 py-1 hover:bg-muted">

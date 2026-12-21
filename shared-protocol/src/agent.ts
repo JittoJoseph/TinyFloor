@@ -74,6 +74,12 @@ export interface AgentResident {
   note: StatusNote | null;
   /** What it last got done (a result it reported), for when it's idle. */
   last?: AgentLast | null;
+  /**
+   * Waiting for messages right now (a read or an ask with a wait, or one
+   * that ended moments ago in a loop): what's written to it reaches it at
+   * once. Otherwise it reads it on its next call.
+   */
+  listening?: boolean;
   /** Gone over to someone it asked, waiting beside them (room.ts agentVisit); kept by the room. */
   visit?: AgentVisit | null;
 }

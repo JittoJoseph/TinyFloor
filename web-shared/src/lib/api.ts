@@ -222,6 +222,8 @@ export interface Agent {
   /** When it last connected, if it has. */
   usedAt: number | null;
   status?: StatusNote | null;
+  /** Brought in by signing in from its app (Claude, ChatGPT), not with a key. */
+  signIn?: boolean;
 }
 
 export interface OfficeOverview {
@@ -255,7 +257,7 @@ export type AdminStanding = "paying" | "trial" | "given" | "free";
 
 /** The admin view (open only to the admin accounts). */
 export interface AdminSummary {
-  counts: Record<"accounts" | "guests" | "offices" | "activeDay" | "activeWeek" | "newWeek" | "newMonth" | "withGoogle" | "helpUnread", number>;
+  counts: Record<"accounts" | "guests" | "agents" | "offices" | "activeDay" | "activeWeek" | "newWeek" | "newMonth" | "withGoogle" | "helpUnread", number>;
   /** How many offices there are of each standing. */
   standings: Record<AdminStanding, number>;
   countries: Array<{ country: string; people: number }>;
@@ -272,15 +274,38 @@ export interface AdminSummary {
   /** The offices meeting the most this month. */
   busiest: Array<{ id: string; name: string; plan: string; standing: AdminStanding; trialEndsAt: number | null; meetingSeconds: number; members: number }>;
   /** The newest accounts. */
-  newest: Array<{ id: string; displayName: string; email: string | null; country: string | null; createdAt: number }>;
+  newest: Array<{ id: string; displayName: string; email: string | null; face: string | null; country: string | null; createdAt: number }>;
   /** Meeting seconds used this month across every office. */
   meetingSeconds: number;
 }
+
+/** Who is on a floor right now, office by office, and in the lobby (the admin view's Home). */
+export interface AdminLive {
+  offices: Array<{
+    id: string;
+    name: string;
+    plan: string;
+    standing: AdminStanding;
+    trialEndsAt: number | null;
+    members: number;
+    /** How many are on its floor. */
+    here: number;
+    /** Who, a dozen at most. */
+    people: Array<{ id: string; name: string; face?: string; status: string }>;
+  }>;
+  lobby: { here: number; people: Array<{ id: string; name: string; face: string | null }> };
+  /** Agents that called in the last quarter of an hour. */
+  agentsWorking: number;
+  at: number;
+}
+
+export type AdminKind = "accounts" | "agents" | "guests";
 
 export interface AdminPerson {
   id: string;
   displayName: string;
   email: string | null;
+  face: string | null;
   character: string;
   country: string | null;
   createdAt: number;
@@ -288,6 +313,8 @@ export interface AdminPerson {
   google: number;
   /** A guest: no account, kept for a week. */
   guest: number;
+  /** An agent: the tool it runs in. */
+  agent: string | null;
 }
 
 export interface AdminOffice {
@@ -318,6 +345,8 @@ export interface AdminOffice {
 export interface AdminPersonDetail {
   person: AdminPerson;
   offices: Array<{ id: string; name: string; plan: string; standing: AdminStanding; trialEndsAt: number | null; role: OfficeRole; owner: number; joinedAt: number }>;
+  /** For an agent: where it works, who added it, and how it connects. */
+  agent: { officeId: string; officeName: string; ownerId: string | null; ownerName: string | null; ownerFace: string | null; signIn: number; createdAt: number } | null;
 }
 
 /** An office opened in the admin view, with its people. */
@@ -326,6 +355,8 @@ export interface AdminOfficeDetail {
   members: AdminMember[];
   /** Its conversation with the team: the open one, or the latest. */
   ticket: { id: string; status: "open" | "closed" } | null;
+  /** Its agents, and who added each. */
+  agents: Array<{ id: string; displayName: string; face: string | null; client: string; ownerName: string | null; lastActiveAt: number }>;
 }
 
 /** Someone in an office, as the admin view shows them when it's opened. */
@@ -333,6 +364,7 @@ export interface AdminMember {
   id: string;
   displayName: string;
   email: string | null;
+  face: string | null;
   role: OfficeRole;
   joinedAt: number;
   lastActiveAt: number;
@@ -353,6 +385,8 @@ export interface HelpMessage {
   id: number;
   /** Who wrote it; null for the team. */
   author: string | null;
+  /** Their picture, as they have it now. */
+  face?: string | null;
   mine: boolean;
   team: boolean;
   name: string;
@@ -401,7 +435,7 @@ export interface AdminHelpDetail {
   /** The last message the team has read (adminHelpRead marks the rest): what's after it, from them, is new. */
   seenBefore: number;
   /** How far each of the people it's for has read (the id of the last message they've seen); only those who have. */
-  reads: Array<{ id: string; name: string; seen: number }>;
+  reads: Array<{ id: string; name: string; face: string | null; seen: number }>;
 }
 
 /** Where a ticket was opened from, for the team. */
@@ -594,11 +628,12 @@ export const api = {
   // The admin view
   adminSummary: () =>
     get<AdminSummary>(`/admin/summary?${new URLSearchParams({ tz: Intl.DateTimeFormat().resolvedOptions().timeZone })}`),
-  adminPeople: (params: { q?: string; guests?: boolean; page?: number }) =>
+  adminLive: () => get<AdminLive>("/admin/live"),
+  adminPeople: (params: { q?: string; kind?: AdminKind; page?: number }) =>
     get<AdminPage & { users: AdminPerson[] }>(
       `/admin/users?${new URLSearchParams({
         ...(params.q ? { q: params.q } : {}),
-        ...(params.guests ? { guests: "1" } : {}),
+        ...(params.kind && params.kind !== "accounts" ? { kind: params.kind } : {}),
         ...(params.page ? { page: String(params.page) } : {}),
       })}`,
     ),
@@ -613,7 +648,7 @@ export const api = {
     ),
   adminOffice: (officeId: string) => get<AdminOfficeDetail>(`/admin/offices/${id(officeId)}`),
   adminLobbyChat: (channel: string, before?: number) =>
-    get<LobbyChatPage>(`/admin/lobby-chat?${new URLSearchParams({ channel, ...(before ? { before: String(before) } : {}) })}`),
+    get<LobbyChatPage & { messages: Array<LobbyChatPage["messages"][number] & { authorFace: string | null }> }>(`/admin/lobby-chat?${new URLSearchParams({ channel, ...(before ? { before: String(before) } : {}) })}`),
   adminEditLobbyMessage: (seq: number, body: string) => patch<{ ok: true }>(`/admin/lobby-chat/${seq}`, { body }),
   adminDeleteLobbyMessage: (seq: number) => del<{ ok: true }>(`/admin/lobby-chat/${seq}`),
   adminRenamePerson: (userId: string, displayName: string) => patch<{ ok: true }>(`/admin/users/${id(userId)}`, { displayName }),
@@ -685,10 +720,25 @@ export const api = {
   resumePlan: (officeId: string) => post<OfficeBilling>(`/offices/${id(officeId)}/billing/resume`),
   setRole: (officeId: string, userId: string, role: OfficeRole) =>
     patch<{ ok: true }>(`/offices/${id(officeId)}/members/${id(userId)}`, { role }),
+  agents: (officeId: string) => get<{ agents: Agent[] }>(`/offices/${id(officeId)}/agents`),
   addAgent: (officeId: string, body: { name: string; character?: string; client?: string }) =>
     post<{ agent: Agent; key: string }>(`/offices/${id(officeId)}/agents`, body),
   newAgentKey: (officeId: string, agentId: string) => post<{ key: string }>(`/offices/${id(officeId)}/agents/${id(agentId)}/key`),
   removeAgent: (officeId: string, agentId: string) => del<{ ok: true }>(`/offices/${id(officeId)}/agents/${id(agentId)}`),
+  // Signing in from an app to bring an agent in (/connect)
+  oauthApp: (clientId: string, redirectUri: string) => post<{ name: string; client: string | null }>("/oauth/app", { clientId, redirectUri }),
+  oauthApprove: (body: {
+    clientId: string;
+    redirectUri: string;
+    challenge: string;
+    challengeMethod: string;
+    state: string;
+    officeId: string;
+    /** One of theirs to connect as; without it, a new agent with this name. */
+    agentId?: string;
+    name?: string;
+  }) =>
+    post<{ redirect: string; agentId: string }>("/oauth/approve", body),
   removeMember: (officeId: string, userId: string) =>
     del<{ ok: true }>(`/offices/${id(officeId)}/members/${id(userId)}`),
   handOver: (officeId: string, userId: string) => post<{ ok: true }>(`/offices/${id(officeId)}/transfer`, { userId }),

@@ -1,5 +1,6 @@
 import { adminRoutes } from "./admin";
 import { agentRoutes, isMcpPath } from "./agents";
+import { isAppWrite, isOpenPath, oauthRoutes } from "./oauth";
 import { authRoutes } from "./auth";
 import { emailCodeRoutes } from "./email-codes";
 import { billingRoutes, endTrials } from "./billing";
@@ -47,18 +48,20 @@ helpRoutes(router);
 pushRoutes(router);
 spotifyRoutes(router);
 agentRoutes(router);
+oauthRoutes(router);
 
 export default {
   async fetch(request, env, ctx) {
     const origin = allowedOrigin(request, env);
-    if (request.method === "OPTIONS") return preflight(origin);
+    const open = openPath(new URL(request.url).pathname);
+    if (request.method === "OPTIONS") return open ? openPreflight() : preflight(origin);
 
     let response: Response;
     try {
       const { pathname } = new URL(request.url);
       // Creem's webhook and agents' MCP are the writes that don't come from the site: a signature, or an agent's key, is their proof.
       if (request.method === "POST" && UPLOAD_PATH.test(pathname)) assertSafeUpload(request, origin);
-      else if (request.method !== "GET" && pathname !== WEBHOOK_PATH && !isMcpPath(pathname)) assertSafeWrite(request, origin);
+      else if (request.method !== "GET" && pathname !== WEBHOOK_PATH && !isMcpPath(pathname) && !isAppWrite(pathname)) assertSafeWrite(request, origin);
       const match = router.match(request.method, pathname);
       if (!match) throw new HttpError(404, "not_found", "No such endpoint");
       response = await match.handler({ request, env, ctx, params: match.params });
@@ -66,7 +69,7 @@ export default {
       if (!(error instanceof HttpError)) throw error;
       response = errorResponse(error);
     }
-    return withCors(response, origin);
+    return open ? withOpenCors(response) : withCors(response, origin);
   },
 
   /** The daily clean-up, at 03:00 UTC. */
@@ -75,3 +78,26 @@ export default {
     ctx.waitUntil(endTrials(env).then((ended) => console.log("trials ended", ended)));
   },
 } satisfies ExportedHandler<Env>;
+
+/** What apps call, not the site: MCP and signing in for it (oauth.ts). Any origin, no cookies. */
+const openPath = (pathname: string) => isMcpPath(pathname) || isOpenPath(pathname);
+
+function withOpenCors(response: Response): Response {
+  const headers = new Headers(withCors(response, null).headers);
+  headers.set("Access-Control-Allow-Origin", "*");
+  headers.set("Access-Control-Expose-Headers", "WWW-Authenticate, Mcp-Session-Id");
+  return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
+}
+
+function openPreflight(): Response {
+  return withOpenCors(
+    new Response(null, {
+      status: 204,
+      headers: {
+        "Access-Control-Allow-Methods": "GET, POST, DELETE",
+        "Access-Control-Allow-Headers": "Authorization, Content-Type, Mcp-Protocol-Version, Mcp-Session-Id",
+        "Access-Control-Max-Age": "86400",
+      },
+    }),
+  );
+}

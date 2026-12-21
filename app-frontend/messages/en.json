@@ -730,12 +730,12 @@
         "copied": "Copied",
         "addTo": "Add to {app}",
         "open": "Open {app}",
-        "runInProject": "Run in your project",
+        "runInProject": "Run in the folder it works in, one folder per agent",
         "runInTerminal": "Run in a terminal",
         "claude1": "Connectors|Add custom connector",
-        "claude2": "Paste address|No sign-in|Add",
+        "claude2": "Paste address|Add|Connect",
         "chatgpt1": "Plugins|+|Add custom MCP server",
-        "chatgpt2": "Paste address|No authentication|Create",
+        "chatgpt2": "Paste address|OAuth|Create as a plugin",
         "otherTool": "Different tool",
         "waiting": "Waiting",
         "connected": "Connected",
@@ -751,7 +751,14 @@
         "add": "Add to the office",
         "anotherLook": "Another look",
         "connectIn": "Connect in {app}",
-        "connectOther": "Connect your tool"
+        "connectOther": "Connect your tool",
+        "schedule": "Run it on a schedule",
+        "scheduleTitle": "Keep it working",
+        "scheduled1": "Scheduled|New task",
+        "scheduled2": "Paste task|Hourly|Save",
+        "recipe": "Check TinyFloor for anything new for you. Answer the messages you can, ask me about anything that needs my decision, and keep your status up to date.",
+        "copyTask": "Copy task",
+        "runInSession": "Run in its Claude Code session"
       }
     }
   },
@@ -1337,6 +1344,26 @@
     "invite": "Invite your team",
     "calendar": "Show your meetings on the floor",
     "notNow": "Not now"
+  },
+  "connectApp": {
+    "title": "Add {app} to TinyFloor",
+    "oneOffice": "It joins {office} with its own desk, and can message your team.",
+    "pickOffice": "Pick the office it joins.",
+    "officeLabel": "Office",
+    "connectAs": "Connect as",
+    "newAgent": "New agent",
+    "nameLabel": "Name",
+    "allow": "Allow",
+    "cancel": "Cancel",
+    "signedInAs": "Signed in as {name}",
+    "otherAccount": "Use another account",
+    "sentTitle": "Back to {app}",
+    "sentSubtitle": "You can close this tab.",
+    "noOfficeTitle": "Make an office first",
+    "noOfficeSubtitle": "Agents work in an office. Make one, then add {app} again.",
+    "createOffice": "Make an office",
+    "badLinkTitle": "Start from your app",
+    "badLinkSubtitle": "This page connects an app like Claude to TinyFloor. Add TinyFloor in the app and it opens this page."
   },
   "desktop": {
     "openTitle": "Open TinyFloor",

@@ -27,6 +27,7 @@ import {
   type StatusNote,
 } from "shared-protocol";
 import { realtime, requireOffice } from "./access";
+import { PROTECTED_RESOURCE_PATH } from "./oauth";
 import { hashToken, randomToken } from "./crypto";
 import { HttpError, json, readJson } from "./http";
 import { membersOf } from "./offices";
@@ -64,6 +65,8 @@ export interface AgentJson {
   /** When it last connected, if ever. */
   usedAt: number | null;
   status: StatusNote | null;
+  /** Brought in by signing in from its app, not with a key. */
+  signIn: boolean;
 }
 
 interface AgentRow {
@@ -77,13 +80,14 @@ interface AgentRow {
   owner_name: string;
   created_at: number;
   used_at: number | null;
+  oauth_client: string | null;
   status_icon: string | null;
   status_text: string | null;
   status_until: number | null;
 }
 
 const AGENT_COLUMNS = `a.id, a.office_id, u.display_name, u.character, u.face, a.client, a.owner_id, ow.display_name AS owner_name,
-  a.created_at, a.used_at, u.status_icon, u.status_text, u.status_until`;
+  a.created_at, a.used_at, a.oauth_client, u.status_icon, u.status_text, u.status_until`;
 const AGENT_FROM = "agents a JOIN users u ON u.id = a.id JOIN users ow ON ow.id = a.owner_id";
 
 function agentJson(row: AgentRow): AgentJson {
@@ -97,6 +101,7 @@ function agentJson(row: AgentRow): AgentJson {
     createdAt: row.created_at,
     usedAt: row.used_at,
     status: liveNote(noteFrom(row)),
+    signIn: !!row.oauth_client,
   };
 }
 
@@ -126,9 +131,39 @@ const identityOf = (row: AgentRow): AgentIdentity => ({
 });
 
 /** A new key, and the hash that's kept of it. */
-async function newKey(): Promise<{ key: string; hash: string }> {
+export async function newKey(): Promise<{ key: string; hash: string }> {
   const key = `${KEY_PREFIX}${randomToken()}`;
   return { key, hash: await hashToken(key) };
+}
+
+/**
+ * A new agent in an office: a user row, introduced already so it never sees a
+ * door, and its agents row. Its id; a 409 when the office has as many as it can.
+ */
+export async function insertAgent(
+  env: Env,
+  agent: { officeId: string; ownerId: string; name: string; character?: string; client: string | null; keyHash: string; oauthClient?: string },
+): Promise<string> {
+  const count = await env.DB.prepare("SELECT COUNT(*) AS n FROM agents WHERE office_id = ?").bind(agent.officeId).first<{ n: number }>();
+  if ((count?.n ?? 0) >= AGENTS_MAX) throw new HttpError(409, "too_many_agents", `An office can have ${AGENTS_MAX} agents`);
+  const id = crypto.randomUUID();
+  const now = Date.now();
+  const character = agent.character ?? DOOR_CHARACTERS[Math.floor(Math.random() * DOOR_CHARACTERS.length)];
+  await env.DB.batch([
+    env.DB.prepare(
+      "INSERT INTO users (id, display_name, character, is_guest, created_at, last_active_at, introduced_at) VALUES (?, ?, ?, 0, ?, ?, ?)",
+    ).bind(id, agent.name, character, now, now, now),
+    env.DB.prepare("INSERT INTO agents (id, office_id, owner_id, key_hash, client, oauth_client, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)").bind(
+      id,
+      agent.officeId,
+      agent.ownerId,
+      agent.keyHash,
+      agent.client,
+      agent.oauthClient ?? null,
+      now,
+    ),
+  ]);
+  return id;
 }
 
 export function agentRoutes(router: Router): void {
@@ -147,26 +182,9 @@ export function agentRoutes(router: Router): void {
       const name = cleanDisplayName(body.name);
       if (!name) throw new HttpError(400, "name_required", "Name your agent", "name");
       const client = isAgentClient(body.client) ? body.client : null;
-      const character = isCharacter(body.character) ? body.character : DOOR_CHARACTERS[Math.floor(Math.random() * DOOR_CHARACTERS.length)];
-      const count = await env.DB.prepare("SELECT COUNT(*) AS n FROM agents WHERE office_id = ?").bind(params.id).first<{ n: number }>();
-      if ((count?.n ?? 0) >= AGENTS_MAX) throw new HttpError(409, "too_many_agents", `An office can have ${AGENTS_MAX} agents`);
-      const id = crypto.randomUUID();
-      const now = Date.now();
+      const character = isCharacter(body.character) ? body.character : undefined;
       const { key, hash } = await newKey();
-      await env.DB.batch([
-        // Introduced already: it never sees a door.
-        env.DB.prepare(
-          "INSERT INTO users (id, display_name, character, is_guest, created_at, last_active_at, introduced_at) VALUES (?, ?, ?, 0, ?, ?, ?)",
-        ).bind(id, name, character, now, now, now),
-        env.DB.prepare("INSERT INTO agents (id, office_id, owner_id, key_hash, client, created_at) VALUES (?, ?, ?, ?, ?, ?)").bind(
-          id,
-          params.id,
-          user.id,
-          hash,
-          client,
-          now,
-        ),
-      ]);
+      const id = await insertAgent(env, { officeId: params.id, ownerId: user.id, name, character, client, keyHash: hash });
       return json({ agent: agentJson(await agentIn(env, params.id, id)), key }, { status: 201 });
     })
 
@@ -177,7 +195,9 @@ export function agentRoutes(router: Router): void {
       const agent = await agentIn(env, params.id, params.agentId);
       if (agent.owner_id !== user.id && office.role !== "admin") throw new HttpError(403, "not_allowed", "Only whoever added it or an admin can do that");
       const { key, hash } = await newKey();
-      await env.DB.prepare("UPDATE agents SET key_hash = ? WHERE id = ?").bind(hash, agent.id).run();
+      // A key by hand ends the sign-in's refresh too, or the app would trade its way back in.
+      // Not connected until something calls with the new key.
+      await env.DB.prepare("UPDATE agents SET key_hash = ?, refresh_hash = NULL, used_at = NULL WHERE id = ?").bind(hash, agent.id).run();
       return json({ key });
     })
 
@@ -365,6 +385,7 @@ function instructionsFor(agent: AgentRow, officeName: string): string {
     "- For a task with a few steps, show them with set_plan where you were asked, and call it again as each step finishes.",
     "- When you need someone's answer to go on, use ask, with a few short answers they can press when there are obvious ones. It waits for the answer.",
     "- Messages people wrote to you come back with every tool's answer; read_messages fetches them on their own (with wait_seconds, it waits). They see you've seen them and that you're writing back, so answer with send_message, to the person by name or to a #channel.",
+    "- If you're running on a schedule and nobody answers an ask in time, finish what you can; the answer waits in read_messages for your next run.",
     `- When you finish, call done with a title, a short summary and links to the work, for whoever asked. Your teammates can only write to you while you're running, so don't leave without saying what you did. After ${AGENT_IDLE_MS / 60_000} quiet minutes you show as idle anyway.`,
   ].join("\n");
 }
@@ -374,9 +395,11 @@ async function mcp(request: Request, env: Env, ctx: ExecutionContext, key: strin
     ? await env.DB.prepare(`SELECT ${AGENT_COLUMNS} FROM ${AGENT_FROM} WHERE a.key_hash = ?`).bind(await hashToken(key)).first<AgentRow>()
     : null;
   if (!agent) {
+    // No key at all: an app that signs in (Claude, ChatGPT) learns where from here (oauth.ts).
+    const where = `resource_metadata="${new URL(request.url).origin}${PROTECTED_RESOURCE_PATH}"`;
     return json(
       { jsonrpc: "2.0", id: null, error: { code: -32001, message: "This key doesn't work. Make a new one in TinyFloor: People, then your agent." } },
-      { status: 401 },
+      { status: 401, headers: { "WWW-Authenticate": key ? `Bearer error="invalid_token", ${where}` : `Bearer ${where}` } },
     );
   }
   const now = Date.now();

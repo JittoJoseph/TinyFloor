@@ -28,6 +28,10 @@ const MCP_URL = `${API_URL.replace(/\/v1\/?$/, "")}/mcp`;
 /** The tools there are steps for, in the order they're offered; "mcp" is any other. */
 const TOOLS: ClientMark[] = ["claude", "claudeCode", "chatgpt", "codex", "cursor", "copilot", "gemini", "mcp"];
 
+/** Apps that sign in to TinyFloor themselves: no name to give and no key to copy, the agent is made when they allow it. */
+const SIGN_IN: ClientMark[] = ["claude", "chatgpt"];
+const signsIn = (tool: ClientMark | null) => !!tool && SIGN_IN.includes(tool);
+
 /** How long the connect step keeps watching for the agent's first call. */
 const WATCH_MS = 15 * 60_000;
 
@@ -55,8 +59,9 @@ interface Address {
   at: number;
 }
 const addressNow = (key: string): Address => ({ key, at: Date.now() });
+const rightNow = () => Date.now();
 
-type Step = "tool" | "name" | "again" | "connect";
+type Step = "tool" | "name" | "again" | "connect" | "schedule";
 
 /**
  * Bringing an AI agent into the office, or connecting one that's here again
@@ -93,6 +98,8 @@ function AgentFlow({ again, onClose }: { again: string | null; onClose: () => vo
   const [rolls, setRolls] = useState(0);
   const [agent, setAgent] = useState<Agent | null>(existing);
   const [address, setAddress] = useState<Address | null>(null);
+  // Signing in from the app instead: since when, so an earlier connection doesn't count.
+  const [signInAt, setSignInAt] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const field = useRef<HTMLInputElement>(null);
@@ -103,25 +110,40 @@ function AgentFlow({ again, onClose }: { again: string | null; onClose: () => vo
     setStep(next);
   };
 
-  // Watching for its first call, until it comes or a while has passed.
-  const live = agent ? overview.agents?.find((one) => one.id === agent.id) : undefined;
-  const connected = !!address && !!live?.usedAt && live.usedAt >= address.at - 1000;
+  // Watching for its first call, until it comes or a while has passed. Signing in, the
+  // agent is theirs that connected since (the one being connected again, if it is that).
+  const signedIn =
+    signInAt !== null && !address
+      ? overview.agents?.find(
+          (one) => one.owner.id === user?.id && one.signIn && (one.usedAt ?? 0) >= signInAt - 1000 && (!existing || one.id === existing.id),
+        )
+      : undefined;
+  const live = signedIn ?? (agent ? overview.agents?.find((one) => one.id === agent.id) : undefined);
+  const watchFrom = address?.at ?? signInAt;
+  const connected = address ? !!live?.usedAt && live.usedAt >= address.at - 1000 : !!signedIn;
   const from = connected && isClientMark(live?.client) && live.client !== "mcp" ? live.client : null;
   const told = useRef(false);
   useEffect(() => {
-    if (!address) return;
+    if (watchFrom === null) return;
     if (connected) {
-      if (!told.current) track("agent_connected", { client: from });
+      if (!told.current) track("agent_connected", { client: from, signIn: !address });
       told.current = true;
       return;
     }
-    const until = address.at + WATCH_MS;
+    const until = watchFrom + WATCH_MS;
     const timer = window.setInterval(() => {
       if (Date.now() > until) window.clearInterval(timer);
       else void refresh().catch(() => {});
     }, 3000);
     return () => window.clearInterval(timer);
-  }, [address, connected, refresh, from]);
+  }, [watchFrom, address, connected, refresh, from]);
+
+  // Into the steps for an app that signs in: nothing to make here first.
+  const signInWith = (one: ClientMark) => {
+    setSignInAt(rightNow());
+    track("agent_sign_in_steps", { client: one });
+    go("connect");
+  };
 
   const fail = (problem: unknown) => {
     setError(problem instanceof ApiError ? problem.message : tPeople("wrong"));
@@ -163,11 +185,17 @@ function AgentFlow({ again, onClose }: { again: string | null; onClose: () => vo
   };
 
   // A step back inside the sheet: from naming to the tools, or from the tools back to connecting.
-  const back = step === "name" ? () => go("tool", true) : step === "tool" && address ? () => go("connect", true) : null;
+  const back =
+    step === "name"
+      ? () => go("tool", true)
+      : step === "schedule" || (step === "tool" && (address || signInAt !== null))
+        ? () => go("connect", true)
+        : null;
 
-  const shownName = agent?.displayName ?? name.trim();
+  const shown = live ?? agent;
+  const shownName = shown?.displayName ?? name.trim();
   const shownTool = from ?? tool;
-  const status = address ? (connected ? "connected" : "waiting") : null;
+  const status = watchFrom !== null ? (connected ? "connected" : "waiting") : null;
 
   let title: string | null = null;
   let line: string | null = null;
@@ -184,7 +212,10 @@ function AgentFlow({ again, onClose }: { again: string | null; onClose: () => vo
             onClick={() => {
               setTool(one);
               track("agent_tool_picked", { client: one });
-              go(address ? "connect" : "name");
+              if (signsIn(one)) {
+                setAddress(null);
+                signInWith(one);
+              } else go(address ? "connect" : "name");
             }}
             className={cn(
               "squircle flex aspect-square min-w-0 cursor-pointer flex-col items-center justify-center gap-2.5 rounded-[20px] border px-1.5 pt-1 text-center outline-none transition-[background-color,border-color] hover:bg-foreground/[0.04] focus-visible:ring-2 focus-visible:ring-ring/60",
@@ -229,19 +260,27 @@ function AgentFlow({ again, onClose }: { again: string | null; onClose: () => vo
       title = t("gone");
     } else {
       title = t("againTitle", { name: existing.displayName });
-      line = existing.usedAt ? t("againBody") : null;
+      line = existing.usedAt && !signsIn(tool) ? t("againBody") : null;
       body = (
         <>
           {error && <StepError>{error}</StepError>}
-          <ActionButton busy={busy} className={`w-full ${buttonClass}`} onClick={() => void newAddress()} shine>
-            {existing.usedAt ? t("againIt") : t("firstIt")}
+          <ActionButton
+            busy={busy}
+            className={`w-full ${buttonClass}`}
+            onClick={() => (signsIn(tool) ? signInWith(tool!) : void newAddress())}
+            shine
+          >
+            {signsIn(tool) ? t("connectIn", { app: CLIENT_NAMES[tool!] }) : existing.usedAt ? t("againIt") : t("firstIt")}
           </ActionButton>
         </>
       );
     }
-  } else if (agent && address && tool) {
-    if (connected) {
-      title = t("inTitle", { name: agent.displayName });
+  } else if (step === "schedule" && shown) {
+    title = t("scheduleTitle");
+    body = <ScheduleSteps loop={shownTool === "claudeCode"} />;
+  } else if (tool && ((agent && address) || signInAt !== null)) {
+    if (connected && shown) {
+      title = t("inTitle", { name: shown.displayName });
       line = t("inBody");
       body = (
         <>
@@ -250,19 +289,32 @@ function AgentFlow({ again, onClose }: { again: string | null; onClose: () => vo
             shine
             onClick={() => {
               onClose();
-              if (user) router.push(officeChatPath(office.id, dmChannelId(user.id, agent.id)));
+              if (user) router.push(officeChatPath(office.id, dmChannelId(user.id, shown.id)));
             }}
           >
-            {t("message", { name: agent.displayName })}
+            {t("message", { name: shown.displayName })}
           </ActionButton>
-          <div className="-mb-2 mt-2 flex justify-center">
+          <div className="-mb-2 mt-2 flex items-center justify-center">
+            {(shownTool === "claude" || shownTool === "claudeCode") && (
+              <>
+                <QuietChoice onClick={() => go("schedule")}>{t("schedule")}</QuietChoice>
+                <span aria-hidden className="size-[3px] rounded-full bg-faint" />
+              </>
+            )}
             <QuietChoice onClick={onClose}>{t("done")}</QuietChoice>
           </div>
         </>
       );
     } else {
       title = tool === "mcp" ? t("connectOther") : t("connectIn", { app: tool === "copilot" ? "VS Code" : CLIENT_NAMES[tool] });
-      body = <ConnectSteps tool={tool} url={`${MCP_URL}/${address.key}`} server={serverName(agent.displayName)} onOtherTool={() => go("tool", true)} />;
+      body = (
+        <ConnectSteps
+          tool={tool}
+          url={address ? `${MCP_URL}/${address.key}` : MCP_URL}
+          server={serverName(shown?.displayName ?? "")}
+          onOtherTool={() => go("tool", true)}
+        />
+      );
     }
   }
 
@@ -290,8 +342,8 @@ function AgentFlow({ again, onClose }: { again: string | null; onClose: () => vo
         )}
         <AgentFigure
           className="top-[91%]"
-          character={agent?.character ?? look}
-          pop={agent?.character ?? look}
+          character={shown?.character ?? look}
+          pop={shown?.character ?? look}
           width={56}
           faint={status === "waiting"}
           lead={
@@ -380,11 +432,70 @@ function Shown({ text, label }: { text: string; label?: string }) {
       {label && <p className="mb-2 text-[13px] font-medium text-muted-foreground">{label}</p>}
       <code
         data-ph-mask
-        className="squircle block whitespace-pre-wrap break-all rounded-[17px] border border-border bg-foreground/[0.03] px-4 py-3 font-mono text-[12px] leading-[18px] text-foreground"
+        className="squircle block whitespace-pre-wrap [overflow-wrap:anywhere] rounded-[17px] border border-border bg-foreground/[0.03] px-4 py-3 font-mono text-[12px] leading-[18px] text-foreground"
       >
         {text}
       </code>
     </div>
+  );
+}
+
+/** Words to paste somewhere, read as words: no code font, no breaking inside them. */
+function Quoted({ text }: { text: string }) {
+  return (
+    <p className="squircle mb-5 rounded-[17px] border border-border bg-foreground/[0.03] px-4 py-3 text-pretty text-[14px] leading-[21px] text-foreground">
+      {text}
+    </p>
+  );
+}
+
+/**
+ * Keeping a connected agent checking in: in Claude a scheduled task, with the
+ * words to paste; in Claude Code (`loop`) its own /loop, every ten minutes
+ * while the session is open.
+ */
+function ScheduleSteps({ loop }: { loop: boolean }) {
+  const t = useTranslations("office.agents.sheet");
+  const [copied, setCopied] = useState(false);
+  const recipe = loop ? `/loop 10m ${t("recipe")}` : t("recipe");
+  return (
+    <>
+      {loop ? (
+        <Shown text={recipe} label={t("runInSession")} />
+      ) : (
+        <>
+          <Paths rows={[t("scheduled1").split("|"), t("scheduled2").split("|")]} />
+          <Quoted text={recipe} />
+        </>
+      )}
+      <ActionButton
+        className={`w-full ${buttonClass}`}
+        icon={copied ? <Check /> : null}
+        shine={!copied}
+        onClick={() =>
+          void copyText(recipe).then((done) => {
+            if (!done) return;
+            setCopied(true);
+            track("agent_schedule_copied", { client: loop ? "claudeCode" : "claude" });
+          })
+        }
+      >
+        {copied ? t("copied") : loop ? t("copyCommand") : t("copyTask")}
+      </ActionButton>
+      {!loop && (
+        <div className="-mb-2 mt-2 flex justify-center">
+          <a
+            href="https://claude.ai/scheduled-task"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-9 items-center gap-1 rounded-full px-3 text-[13px] text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline"
+          >
+            {t("open", { app: "Claude" })}
+            <ArrowUpRight className="size-3.5" />
+          </a>
+        </div>
+      )}
+    </>
   );
 }
 

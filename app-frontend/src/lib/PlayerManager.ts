@@ -13,6 +13,7 @@ import { TILE_SIZE, MOVEMENT_SPEED, pixelToTile, tileToPixel } from "web-shared/
 import { statusColorValue } from "web-shared/lib/status";
 import { liveBusy, liveNote, type CalendarBusy, type StatusNote } from "shared-protocol/messages";
 import { sceneText } from "./sceneText";
+import type { AgentLast, AgentState, AgentVisit } from "shared-protocol/agent";
 import type { PlayerStatus } from "web-shared/lib/types";
 
 /** Emoji drawn on the floor (a wave, a poke), in each system's own colour emoji. */
@@ -47,6 +48,10 @@ export interface Route {
 }
 
 const SNAP_THRESHOLD = TILE_SIZE * 6;
+/** How far round someone an agent looks for a tile to wait on, in tiles. */
+const VISIT_RANGE = 3;
+/** How far that tile may be from them on foot, in tiles: further, and it's across a desk or a wall from them. */
+const VISIT_REACH = 3;
 /** Walking back to a correction looks like a stumble, so small ones are ignored. */
 const IGNORE_CORRECTION = TILE_SIZE / 4;
 /** Behind the tile they say they're on, they walk a little faster to catch up. */
@@ -99,6 +104,12 @@ export class PlayerManager {
   private playerStates: Map<string, RemotePlayerState> = new Map();
   /** The note each person shows, you included, while it lasts; each with its timer to clear itself. */
   private notes: Map<string, StatusNote> = new Map();
+  /** The agents on the floor, by what they're up to (shared-protocol AgentState). */
+  private agentStates: Map<string, AgentState> = new Map();
+  /** What each agent last got done, for People and chat while it's idle. */
+  private agentLasts: Map<string, AgentLast | null> = new Map();
+  /** Agents over with someone they asked, and what they asked (room.ts agentVisit). */
+  private agentVisits: Map<string, AgentVisit> = new Map();
   /** What each person wrote, and what their calendar says: a note they wrote is shown over a meeting. */
   private written: Map<string, StatusNote> = new Map();
   private meetings: Map<string, CalendarBusy> = new Map();
@@ -534,6 +545,40 @@ export class PlayerManager {
   }
 
   /** Music playing for them in TinyFloor: a small moving mark on their name tag. */
+  /** Someone on the floor is an AI agent: its tag says so. */
+  markAgent(id: string, client: string) {
+    this.nameTags.get(id)?.setAgent(client);
+  }
+
+  /** An agent's state: on its tag, and an idle one's character a step back. */
+  setAgentState(id: string, state: AgentState, last?: AgentLast | null) {
+    this.agentStates.set(id, state);
+    if (last !== undefined) this.agentLasts.set(id, last);
+    this.showAgentState(id);
+  }
+
+  /** An agent over with someone it asked, or back at its desk (null). True when that changed. */
+  setAgentVisit(id: string, visit: AgentVisit | null): boolean {
+    const before = this.agentVisits.get(id) ?? null;
+    if (visit) this.agentVisits.set(id, visit);
+    else this.agentVisits.delete(id);
+    return before !== visit;
+  }
+
+  getAgentState(id: string): AgentState | undefined {
+    return this.agentStates.get(id);
+  }
+
+  private showAgentState(id: string) {
+    const state = this.agentStates.get(id);
+    if (!state) return;
+    const words = sceneText();
+    const doing = state === "waiting" ? words.agentNeedsYou : state === "working" ? (this.written.get(id)?.text || words.agentWorking) : "";
+    this.nameTags.get(id)?.setAgentState(state, doing);
+    const container = this.players.get(id);
+    if (container) this.spriteOf(container).setAlpha(state === "idle" ? 0.6 : 1);
+  }
+
   updatePlayerListening(id: string, on: boolean) {
     this.nameTags.get(id)?.setListening(on);
   }
@@ -568,6 +613,7 @@ export class PlayerManager {
     else this.notes.delete(id);
     // Words alone show as a speech bubble, so the tag still says there is a note.
     this.nameTags.get(id)?.setIcon(live ? (live.icon ?? "chat") : null);
+    this.showAgentState(id);
     if (live?.until) {
       const timer = this.scene.time.delayedCall(Math.max(0, live.until - Date.now()), () => {
         this.showNote(id);
@@ -630,6 +676,91 @@ export class PlayerManager {
       container.setPosition(point.x, point.y);
     }
     this.onRoute?.(id);
+  }
+
+  /**
+   * An agent going over to someone it asked (agent_visit): up from its chair
+   * and off, to the free tile beside them nearest them, from its side, and
+   * turned to face them once it's there. `target` is where they are, or where
+   * they get up from their chair; `avoid`, tiles people stand on. Joining
+   * while it's already there (`walk` false), it's simply standing there.
+   */
+  visitPlayer(id: string, target: Vec, to: string, avoid: (tileX: number, tileY: number) => boolean, walk = true): { tileX: number; tileY: number } | null {
+    const state = this.playerStates.get(id);
+    const container = this.players.get(id);
+    if (!state || !container) return null;
+    this.scene.tweens.killTweensOf(container);
+    // Up from its chair: it walks off from where it'd get up.
+    const pose = state.seat;
+    const from = pose ? { x: pose.standX, y: pose.standY } : { x: container.x, y: container.y };
+    if (pose) {
+      state.seat = undefined;
+      this.nameTags.get(id)?.setBelow(false).container.setY(TAG_OFFSET_Y);
+    }
+    state.heading = null;
+    state.correcting = false;
+    state.run = false;
+    state.walked = 0;
+    state.to = to;
+    state.onArrive = undefined;
+
+    const spot = this.spotBeside(target, from, avoid);
+    const face = () => {
+      const sprite = this.spriteOf(container);
+      this.animationManager.play(sprite, "idle", facing(target.x - container.x, target.y - container.y, this.animationManager.facingOf(sprite)));
+    };
+    if (!spot) {
+      state.path = [];
+      if (pose) this.glide(container, from.x, from.y, undefined, face);
+      this.onRoute?.(id);
+      return pixelToTile(from.x, from.y);
+    }
+    const end = tileToPixel(spot.tileX, spot.tileY);
+    if (!walk) {
+      state.path = [];
+      container.setPosition(end.x, end.y);
+      this.sortBy(container);
+      face();
+      this.onRoute?.(id);
+      return spot;
+    }
+    const path = this.nav.buildPath(from.x, from.y, spot.tileX, spot.tileY);
+    state.path = pose ? [from, ...path] : path;
+    state.onArrive = face;
+    if (!state.path.length) face();
+    this.onRoute?.(id);
+    return spot;
+  }
+
+  /**
+   * The free tile beside a point to stand on: nearest it, and among equals the
+   * one on our side; never on it, nor where anyone stands. A tile beyond a wall
+   * or desk is only taken when nothing on its side is free: from `target`, the
+   * walk to it must be short.
+   */
+  private spotBeside(target: Vec, from: Vec, avoid: (tileX: number, tileY: number) => boolean): { tileX: number; tileY: number } | null {
+    const goal = pixelToTile(target.x, target.y);
+    const here = pixelToTile(from.x, from.y);
+    const spots: Array<{ tileX: number; tileY: number; away: number; near: number }> = [];
+    for (let dy = -VISIT_RANGE; dy <= VISIT_RANGE; dy++) {
+      for (let dx = -VISIT_RANGE; dx <= VISIT_RANGE; dx++) {
+        const tileX = goal.tileX + dx;
+        const tileY = goal.tileY + dy;
+        if ((!dx && !dy) || !this.nav.isWalkable(tileX, tileY) || avoid(tileX, tileY)) continue;
+        spots.push({ tileX, tileY, away: dx * dx + dy * dy, near: (tileX - here.tileX) ** 2 + (tileY - here.tileY) ** 2 });
+      }
+    }
+    spots.sort((a, b) => a.away - b.away || a.near - b.near);
+    let fallback: { tileX: number; tileY: number } | null = null;
+    for (const spot of spots) {
+      if (here.tileX !== spot.tileX || here.tileY !== spot.tileY) {
+        if (!this.nav.buildPath(from.x, from.y, spot.tileX, spot.tileY).length) continue;
+      }
+      const reach = this.nav.isWalkable(goal.tileX, goal.tileY) ? pathLength(target, this.nav.buildPath(target.x, target.y, spot.tileX, spot.tileY)) : 0;
+      if (reach <= TILE_SIZE * VISIT_REACH) return spot;
+      fallback ??= spot;
+    }
+    return fallback;
   }
 
   /** Told when someone sets off, stops, sits, stands or goes: where they'll be has changed (GameScene). */
@@ -816,6 +947,9 @@ export class PlayerManager {
 
   removePlayer(id: string) {
     this.setTyping(id, null);
+    this.agentStates.delete(id);
+    this.agentLasts.delete(id);
+    this.agentVisits.delete(id);
     const tag = this.nameTags.get(id);
     if (tag) {
       this.scene.tweens.killTweensOf(tag.container);
@@ -906,7 +1040,17 @@ export class PlayerManager {
     if (face !== undefined) this.faces.set(id, face);
   }
 
-  getPlayerList(): Array<{ id: string; name: string; character: string; face: string; status: PlayerStatus; note: StatusNote | null }> {
+  getPlayerList(): Array<{
+    id: string;
+    name: string;
+    character: string;
+    face: string;
+    status: PlayerStatus;
+    note: StatusNote | null;
+    agentState?: AgentState;
+    agentLast?: AgentLast | null;
+    agentVisit?: AgentVisit | null;
+  }> {
     return [...this.nameTags].map(([id, tag]) => ({
       id,
       name: tag.text,
@@ -914,6 +1058,9 @@ export class PlayerManager {
       face: this.faces.get(id) ?? "",
       status: this.playerStates.get(id)?.status ?? "available",
       note: this.notes.get(id) ?? null,
+      agentState: this.agentStates.get(id),
+      agentLast: this.agentLasts.get(id),
+      agentVisit: this.agentVisits.get(id) ?? null,
     }));
   }
 

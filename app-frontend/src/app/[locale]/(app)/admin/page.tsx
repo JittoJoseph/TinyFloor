@@ -80,7 +80,7 @@ function Admin() {
   }
 
   const props: ViewProps = { summary, picked, pick, open, recount };
-  const labels: Record<View, string> = { overview: "Overview", inbox: "Inbox", people: "People", offices: "Offices", lobby: "Lobby" };
+  const labels: Record<View, string> = { overview: "Home", inbox: "Inbox", people: "People", offices: "Offices", lobby: "Lobby" };
   const icons: Record<View, React.ReactNode> = {
     overview: <OverviewIcon />,
     inbox: <InboxIcon />,

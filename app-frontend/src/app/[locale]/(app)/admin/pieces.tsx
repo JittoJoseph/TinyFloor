@@ -5,8 +5,11 @@ import { useLocale } from "next-intl";
 import { ArrowLeft, Globe, Search } from "web-shared/components/ui/icons";
 import { IconButton } from "@/components/ui/IconButton";
 import { Loader } from "@/components/motion/loader";
+import { ProfilePicture } from "web-shared/components/ProfilePicture";
 import { ApiError, type AdminPage, type AdminStanding } from "web-shared/lib/api";
 import { cn } from "web-shared/lib/utils";
+import { OfficeMark } from "@/components/app/OfficeMark";
+import { AgentMark, CLIENT_NAMES, isClientMark } from "@/lib/agentClients";
 
 /*
  * What every part of the admin view is made of: times and countries said the
@@ -126,6 +129,61 @@ export function Country({ code }: { code: string | null }) {
   );
 }
 
+// ---------- pictures ----------
+
+/**
+ * Someone as the app shows them: the photo they put up, or their initials on
+ * their colour, in a squircle; an agent in a circle, as everywhere.
+ */
+export function Pic({ id, name, face, size = 36, agent, ring }: { id: string; name: string; face?: string | null; size?: number; agent?: boolean; ring?: string }) {
+  return <ProfilePicture id={id} name={name} face={face} size={size} round={!!agent} ring={ring} />;
+}
+
+/** An office, as the app marks it: its first letter on a quiet tile. */
+export function OfficeTile({ name, size = 36 }: { name: string; size?: number }) {
+  return <OfficeMark name={name} size={size} />;
+}
+
+/** An agent's tool beside its name. */
+export function AgentTag({ client, name }: { client: string | null; name: string }) {
+  return <AgentMark client={client} label={name} className="size-3.5 text-muted-foreground" />;
+}
+
+/** The tool an agent runs in, by name. */
+export const clientName = (client: string | null) => (isClientMark(client) ? CLIENT_NAMES[client] : "MCP");
+
+/**
+ * A few people overlapping, ringed in what's under them, then how many in
+ * all when that's more than are shown.
+ */
+export function Pics({
+  people,
+  count = people.length,
+  size = 26,
+  max = 5,
+  ring = "var(--ui-background)",
+}: {
+  people: Array<{ id: string; name: string; face?: string | null }>;
+  count?: number;
+  size?: number;
+  max?: number;
+  ring?: string;
+}) {
+  const shown = people.slice(0, max);
+  return (
+    <span className="inline-flex items-center">
+      <span className="flex" style={{ gap: 0 }}>
+        {shown.map((one, index) => (
+          <span key={one.id} title={one.name} style={{ marginInlineStart: index ? -Math.round(size * 0.28) : 0, zIndex: shown.length - index }} className="relative">
+            <Pic id={one.id} name={one.name} face={one.face} size={size} ring={ring} />
+          </span>
+        ))}
+      </span>
+      {count > shown.length && <span className="ms-2 text-[12.5px] font-medium tabular-nums text-muted-foreground">+{count - shown.length}</span>}
+    </span>
+  );
+}
+
 // ---------- marks ----------
 
 const TONES = {
@@ -142,7 +200,7 @@ export function Badge({ tone = "neutral", small, children }: { tone?: keyof type
     <span
       className={cn(
         "inline-flex shrink-0 items-center font-medium tabular-nums",
-        small ? "h-[18px] rounded-[5px] px-1.5 text-[10.5px]" : "h-[22px] rounded-md px-2 text-[11.5px]",
+        small ? "h-[18px] rounded-full px-1.5 text-[10.5px]" : "h-[22px] rounded-full px-2.5 text-[11.5px]",
         TONES[tone],
       )}
     >
@@ -249,24 +307,32 @@ export function Column({
   }, [load, busy]);
   return (
     <>
-      <header className="flex h-14 shrink-0 items-center gap-2 ps-4 pe-2">
-        <h1 className="text-[16px] font-semibold tracking-tight">{title}</h1>
-        {count !== undefined && <span className="text-[13px] tabular-nums text-faint">{count.toLocaleString()}</span>}
+      <header className="flex h-16 shrink-0 items-center gap-2 ps-5 pe-3 pt-1">
+        <h1 className="text-[20px] font-semibold tracking-tight">{title}</h1>
+        {count !== undefined && <span className="text-[13px] tabular-nums text-muted-foreground">{count.toLocaleString()}</span>}
         <span className="ms-auto flex items-center">{actions}</span>
       </header>
       {search && (
-        <label className="relative mx-4 mb-2.5 block shrink-0">
-          <Search className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-faint" />
+        <label className="mx-4 mb-3 flex h-9 shrink-0 items-center gap-2 rounded-full border border-border bg-background px-3 focus-within:border-border-strong">
+          <Search className="size-4 shrink-0 text-muted-foreground" />
           <input
+            type="search"
             value={search.value}
             onChange={(event) => search.onChange(event.target.value)}
             placeholder={search.placeholder}
-            className="h-9 w-full rounded-[10px] bg-muted pe-3 ps-9 text-[16px] outline-none placeholder:text-faint focus:bg-card focus:shadow-[0_0_0_1px_var(--ui-border-strong)] sm:text-[13.5px]"
+            aria-label={search.placeholder}
+            className="min-w-0 flex-1 bg-transparent text-[16px] outline-none placeholder:text-faint sm:text-[13px]"
           />
         </label>
       )}
-      {tabs && <div className="flex shrink-0 items-center gap-0.5 overflow-x-auto px-4 pb-3 [scrollbar-width:none]">{tabs}</div>}
-      <div className="min-h-0 flex-1 overflow-y-auto border-t border-border">
+      {tabs && (
+        <div className="shrink-0 px-4 pb-3">
+          <div role="tablist" className="flex h-9 items-center gap-0.5 overflow-x-auto rounded-full bg-muted p-1 [scrollbar-width:none]">
+            {tabs}
+          </div>
+        </div>
+      )}
+      <div className="min-h-0 flex-1 overflow-y-auto">
         {loading ? (
           <div className="flex justify-center py-16 text-muted-foreground">
             <Loader variant="dots" size={18} />
@@ -275,7 +341,7 @@ export function Column({
           <p className="px-4 py-16 text-center text-[13px] text-muted-foreground">{empty}</p>
         ) : (
           <>
-            <ul className="flex flex-col">{children}</ul>
+            <ul className="flex flex-col gap-0.5 px-2 pb-2">{children}</ul>
             {more && (
               <div ref={end} className="flex justify-center py-3 text-muted-foreground">
                 {busy && <Loader variant="dots" size={14} />}
@@ -297,12 +363,12 @@ export function Tab({ active, onClick, count, children }: { active: boolean; onC
       aria-selected={active}
       onClick={onClick}
       className={cn(
-        "flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-3 text-[13px] font-medium transition-colors",
-        active ? "bg-foreground text-background" : "text-muted-foreground hover:bg-muted hover:text-foreground",
+        "flex h-7 flex-1 shrink-0 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-3 text-[12.5px] font-medium transition-colors",
+        active ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground",
       )}
     >
       {children}
-      {count !== undefined && <span className={cn("tabular-nums", active ? "text-background/60" : "text-faint")}>{count.toLocaleString()}</span>}
+      {count !== undefined && <span className="tabular-nums text-muted-foreground">{count.toLocaleString()}</span>}
     </button>
   );
 }
@@ -333,19 +399,19 @@ export function Row({
   strong?: boolean;
 }) {
   return (
-    <li className="border-b border-border">
+    <li>
       <button
         type="button"
         onClick={onClick}
         aria-current={selected || undefined}
         className={cn(
-          "flex w-full cursor-pointer items-center gap-3 px-4 py-3 text-start transition-colors",
-          selected ? "bg-muted [--face-ring:var(--ui-muted)]" : "hover:bg-foreground/[0.025]",
+          "squircle flex w-full cursor-pointer items-center gap-3 rounded-[16px] px-3 py-2.5 text-start transition-colors",
+          selected ? "bg-muted [--face-ring:var(--ui-muted)]" : "hover:bg-foreground/[0.035]",
         )}
       >
         <span className="shrink-0">{lead}</span>
         <span className="grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1">
-          <span className={cn("flex h-5 min-w-0 items-center gap-1.5 text-[14px]", strong ? "font-semibold" : "font-medium")}>{title}</span>
+          <span className={cn("flex h-5 min-w-0 items-center gap-1.5 text-[14px] text-foreground", strong ? "font-semibold" : "font-medium")}>{title}</span>
           <span className="flex items-center justify-end text-[12px] text-faint">{aside}</span>
           {(sub || below) && (
             <>
@@ -365,9 +431,7 @@ export function Row({
 export function Pick({ icon, title, note }: { icon: React.ReactNode; title: string; note: string }) {
   return (
     <div className="flex flex-1 flex-col items-center justify-center px-6 text-center">
-      <span className="flex size-12 items-center justify-center rounded-2xl border border-border bg-background text-muted-foreground shadow-[0_1px_2px_rgb(0_0_0/0.04)] [&_svg]:size-[22px]">
-        {icon}
-      </span>
+      <span className="squircle flex size-14 items-center justify-center rounded-[18px] bg-foreground/[0.06] text-muted-foreground [&_svg]:size-6">{icon}</span>
       <p className="mt-4 text-[15px] font-semibold">{title}</p>
       <p className="mt-1 max-w-64 text-[13px] text-muted-foreground">{note}</p>
     </div>
@@ -389,12 +453,12 @@ export function DetailHeader({
   actions?: React.ReactNode;
 }) {
   return (
-    <header className="flex min-h-[76px] shrink-0 items-center gap-3 border-b border-border px-3 py-3 md:px-6">
+    <header className="flex min-h-[84px] shrink-0 items-center gap-3.5 px-3 py-4 md:px-8">
       <IconButton label="Back" size="sm" className="md:hidden" onClick={onBack} icon={<ArrowLeft className="rtl:rotate-180" />} />
       {lead}
       <div className="min-w-0 flex-1">
-        <h2 className="truncate text-[17px] font-semibold tracking-tight">{title}</h2>
-        {sub && <p className="mt-0.5 truncate text-[12.5px] text-muted-foreground">{sub}</p>}
+        <h2 className="flex min-w-0 items-center gap-2 text-[20px] font-semibold tracking-tight">{title}</h2>
+        {sub && <p className="mt-0.5 truncate text-[13px] text-muted-foreground">{sub}</p>}
       </div>
       {actions && <div className="flex shrink-0 items-center gap-1.5">{actions}</div>}
     </header>
@@ -413,10 +477,10 @@ export function DetailState({ error }: { error?: string }) {
 /** A titled part of a page of details. */
 export function Section({ title, aside, children }: { title: string; aside?: React.ReactNode; children: React.ReactNode }) {
   return (
-    <section className="mt-7 first:mt-0">
-      <div className="mb-2 flex items-baseline justify-between gap-3">
-        <h3 className="text-[12.5px] font-semibold text-muted-foreground">{title}</h3>
-        {aside && <span className="text-[12px] text-faint">{aside}</span>}
+    <section className="mt-9 first:mt-0">
+      <div className="mb-3 flex min-h-7 items-center justify-between gap-3">
+        <h3 className="text-[15px] font-semibold text-foreground">{title}</h3>
+        {aside && <span className="flex items-center text-[13px] tabular-nums text-muted-foreground">{aside}</span>}
       </div>
       {children}
     </section>
@@ -425,12 +489,12 @@ export function Section({ title, aside, children }: { title: string; aside?: Rea
 
 /** Facts in rows: an icon and a name on the left, the value on the right. */
 export function Properties({ children }: { children: React.ReactNode }) {
-  return <dl className="divide-y divide-border rounded-xl border border-border">{children}</dl>;
+  return <dl className={CARD_LIST}>{children}</dl>;
 }
 
 export function Property({ icon, label, children }: { icon: React.ReactNode; label: string; children: React.ReactNode }) {
   return (
-    <div className="flex min-h-11 items-center gap-3 px-3.5 py-2 text-[13px]">
+    <div className="flex min-h-12 items-center gap-3 px-4 py-2.5 text-[13.5px]">
       {/* The names' column: as wide as a page needs, narrower beside a conversation (--label). */}
       <dt className="flex w-[var(--label,8rem)] shrink-0 items-center gap-2.5 text-muted-foreground [&_svg]:size-4 [&_svg]:text-faint">
         {icon}
@@ -441,17 +505,28 @@ export function Property({ icon, label, children }: { icon: React.ReactNode; lab
   );
 }
 
-/** Numbers side by side, each with its name under it: a page's figures at a glance. */
+/** The card a list or a set of facts sits in, as the app's own lists do. */
+export const CARD = "squircle rounded-[22px] border border-border bg-background";
+export const CARD_LIST = `${CARD} divide-y divide-border overflow-hidden`;
+
+/** A list row that opens something: the whole row is the button. */
+export const CARD_ROW = "flex w-full cursor-pointer items-center gap-3 px-4 py-3 text-start transition-colors hover:bg-foreground/[0.025]";
+
+/** Numbers side by side, each with its name over it: a page's figures at a glance. */
 export function Figures({ children }: { children: React.ReactNode }) {
-  return <div className="grid grid-cols-2 divide-border overflow-hidden rounded-xl border border-border sm:grid-cols-4 sm:divide-x [&>*]:border-border max-sm:[&>*:nth-child(-n+2)]:border-b max-sm:[&>*:nth-child(odd)]:border-e">{children}</div>;
+  return (
+    <div className={cn(CARD, "grid grid-cols-2 overflow-hidden sm:grid-cols-4 [&>*]:border-border max-sm:[&>*:nth-child(-n+2)]:border-b max-sm:[&>*:nth-child(odd)]:border-e sm:[&>*:not(:last-child)]:border-e")}>
+      {children}
+    </div>
+  );
 }
 
 export function Figure({ label, value, note }: { label: string; value: React.ReactNode; note?: React.ReactNode }) {
   return (
-    <div className="min-w-0 px-4 py-3.5">
-      <p className="truncate text-[12px] text-muted-foreground">{label}</p>
-      <p className="mt-1 truncate text-[20px] font-semibold tabular-nums tracking-tight">{value}</p>
-      {note && <p className="mt-0.5 truncate text-[11.5px] text-faint">{note}</p>}
+    <div className="min-w-0 px-4 py-4">
+      <p className="truncate text-[12.5px] text-muted-foreground">{label}</p>
+      <p className="mt-1.5 truncate text-[22px] font-semibold leading-none tabular-nums tracking-tight">{value}</p>
+      {note && <div className="mt-2 truncate text-[12px] text-faint">{note}</div>}
     </div>
   );
 }
@@ -489,7 +564,7 @@ export function DialogButton({
 
 /** A text field in a dialog. */
 export function Field(props: React.InputHTMLAttributes<HTMLInputElement>) {
-  return <input {...props} className="h-10 w-full rounded-xl border border-border bg-background px-3 text-[16px] outline-none focus:border-border-strong sm:text-[14px]" />;
+  return <input {...props} className="squircle h-11 w-full rounded-[14px] border border-border bg-background px-3.5 text-[16px] outline-none focus:border-border-strong sm:text-[14px]" />;
 }
 
 // ---------- hooks ----------

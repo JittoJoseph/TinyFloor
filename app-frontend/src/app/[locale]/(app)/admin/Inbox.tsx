@@ -2,13 +2,12 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { AtSign, Bell, Calendar, ExternalLink, Globe, Inbox as InboxIcon, Language, Link2, Monitor, Office, UserRound } from "web-shared/components/ui/icons";
-import { Face } from "web-shared/components/ui/Face";
 import { ShellView } from "@/components/app/AppShell";
 import { api, type AdminHelpTicket } from "web-shared/lib/api";
 import { askToNotify, useNotifyPermission } from "@/lib/notify";
 import { startPush } from "@/lib/push";
 import { usePrefs } from "@/lib/prefs";
-import { Column, Country, DetailHeader, DetailState, Pick, Properties, Property, Row, Section, Short, Tab, usePaged, When } from "./pieces";
+import { Column, OfficeTile, Country, DetailHeader, DetailState, Pick, Properties, Property, Row, Section, Short, Tab, usePaged, When } from "./pieces";
 import { CloseTicket, Messages, Reply, useTicket } from "./Thread";
 import type { ViewProps } from "./views";
 
@@ -63,7 +62,7 @@ export function Inbox({ picked, pick, open, onUnread }: ViewProps & { onUnread: 
               selected={one.id === picked}
               onClick={() => pick(one.id)}
               strong={one.unread > 0}
-              lead={<Face seed={one.officeId ?? one.id} size={38} square={!one.lobby} />}
+              lead={<OfficeTile name={one.place} size={38} />}
               title={<span className="truncate">{one.place}</span>}
               sub={one.last || `Opened by ${one.name}`}
               aside={<Short at={one.updatedAt} />}
@@ -133,7 +132,7 @@ function Ticket({
       <div className="flex min-w-0 flex-1 flex-col">
         <DetailHeader
           onBack={onBack}
-          lead={<Face seed={ticket.officeId ?? ticket.id} size={40} square={!ticket.lobby} />}
+          lead={<OfficeTile name={ticket.place} size={52} />}
           title={
             <>
               {ticket.place}

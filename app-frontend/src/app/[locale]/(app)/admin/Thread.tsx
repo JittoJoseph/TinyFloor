@@ -3,13 +3,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { MoreHorizontal, Pencil, Trash2, X } from "web-shared/components/ui/icons";
 import { IconButton } from "@/components/ui/IconButton";
-import { Face } from "web-shared/components/ui/Face";
 import { Logo } from "web-shared/components/app/Logo";
 import { Dialog } from "@/components/ui/Dialog";
 import { Menu, MenuItem } from "@/components/ui/Menu";
 import { api, type AdminHelpDetail } from "web-shared/lib/api";
 import { cn } from "web-shared/lib/utils";
-import { DialogButton, useRun, When } from "./pieces";
+import { DialogButton, Pic, useRun, When } from "./pieces";
 import { Formatted } from "@/components/app/chat/Formatted";
 
 /*
@@ -112,7 +111,7 @@ function NewLine() {
   return (
     <div className="mb-4 flex items-center gap-2" role="separator">
       <span className="h-px flex-1 bg-brand/60" />
-      <span className="text-[11px] font-semibold uppercase tracking-wide text-brand">New</span>
+      <span className="text-[11.5px] font-semibold text-brand">New</span>
     </div>
   );
 }
@@ -124,7 +123,7 @@ function Seen({ readers, team }: { readers: AdminHelpDetail["reads"]; team: bool
       {readers.length ? (
         <span className="flex -space-x-1" title={`Seen by ${readers.map((one) => one.name).join(", ")}`}>
           {readers.map((one) => (
-            <Face key={one.id} seed={one.id} size={16} />
+            <Pic key={one.id} id={one.id} name={one.name} face={one.face} size={16} ring="var(--ui-card)" />
           ))}
         </span>
       ) : (
@@ -151,7 +150,7 @@ function Said({ message, ticketId, onChanged }: { message: AdminHelpDetail["mess
   };
   return (
     <div className={cn("group flex items-end gap-2.5", message.team && "flex-row-reverse")}>
-      {message.team ? <Logo size={28} className="shrink-0" /> : <Face seed={message.author ?? message.name} size={28} />}
+      {message.team ? <Logo size={28} className="shrink-0" /> : <Pic id={message.author ?? message.name} name={message.name} face={message.face} size={28} />}
       <div className={cn("flex max-w-[min(34rem,85%)] flex-col", message.team && "items-end", editing !== null && "w-full")}>
         <p className="mb-1 flex items-baseline gap-2 px-1 text-[11.5px] text-faint">
           <span className="font-medium text-muted-foreground">{message.name}</span>

@@ -88,6 +88,41 @@ describe("admin", () => {
     await env.DB.prepare("DELETE FROM users WHERE email = 'boss@example.com'").run();
   });
 
+  it("says who is on a floor right now, office by office, and keeps agents out of the people", async () => {
+    const boss = await admin();
+    const owner = await makeUser("Live Owner", { email: "live.owner@example.com" });
+    const office = (await call<{ office: { id: string } }>(owner, "POST", "/v1/offices", { name: "Live Now" })).body.office.id;
+    const quiet = (await call<{ office: { id: string } }>(owner, "POST", "/v1/offices", { name: "Live Quiet" })).body.office.id;
+    await env.DB.prepare("UPDATE offices SET active_at = ? WHERE id IN (?, ?)").bind(Date.now(), office, quiet).run();
+    await fakeRealtime().setPeople(office, 2);
+
+    type Live = { offices: Array<{ id: string; name: string; here: number; people: Array<{ id: string }> }>; lobby: { here: number }; agentsWorking: number };
+    const live = await call<Live>(boss, "GET", "/v1/admin/live");
+    expect(live.status).toBe(200);
+    const here = live.body.offices.find((one) => one.id === office)!;
+    expect([here.name, here.here, here.people.length]).toEqual(["Live Now", 2, 2]);
+    // Nobody on its floor: not listed.
+    expect(live.body.offices.some((one) => one.id === quiet)).toBe(false);
+    expect((await call(owner, "GET", "/v1/admin/live")).status).toBe(404);
+
+    // An agent is listed with agents, never with accounts.
+    const before = (await call<{ counts: Record<string, number> }>(boss, "GET", "/v1/admin/summary")).body.counts;
+    const agent = (await call<{ agent: { id: string } }>(owner, "POST", `/v1/offices/${office}/agents`, { name: "Live Bot", client: "claudeCode" })).body.agent;
+    const after = (await call<{ counts: Record<string, number> }>(boss, "GET", "/v1/admin/summary")).body.counts;
+    expect([after.accounts, after.agents]).toEqual([before.accounts, before.agents + 1]);
+    type People = { users: Array<{ id: string; agent: string | null }> };
+    expect((await call<People>(boss, "GET", "/v1/admin/users?q=live%20bot")).body.users).toEqual([]);
+    const agents = (await call<People>(boss, "GET", "/v1/admin/users?kind=agents&q=live%20bot")).body.users;
+    expect(agents.map((one) => [one.id, one.agent])).toEqual([[agent.id, "claudeCode"]]);
+    const opened = await call<{ agent: { officeName: string; ownerName: string } }>(boss, "GET", `/v1/admin/users/${agent.id}`);
+    expect([opened.body.agent.officeName, opened.body.agent.ownerName]).toEqual(["Live Now", "Live Owner"]);
+    const inOffice = await call<{ agents: Array<{ id: string }> }>(boss, "GET", `/v1/admin/offices/${office}`);
+    expect(inOffice.body.agents.map((one) => one.id)).toEqual([agent.id]);
+
+    await fakeRealtime().setPeople(office, 0);
+    await env.DB.prepare("DELETE FROM users WHERE email = 'boss@example.com'").run();
+  });
+
   it("notes the country someone walks onto a floor from, a guest's from the door that walks them in", async () => {
     const realFetch = globalThis.fetch;
     vi.spyOn(globalThis, "fetch").mockImplementation(async (input, init) =>

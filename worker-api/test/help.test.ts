@@ -138,7 +138,7 @@ describe("help and feedback", () => {
     expect((await openHere(mate, office)).body.ticket?.unread).toBe(2);
     expect((await call<View>(owner, "GET", `/v1/help/${id}`)).body.messages.map((one) => one.body)).toEqual(["Hello team", "Hi there, welcome"]);
     const reads = (await call<Full>(boss, "GET", `/v1/admin/help/${id}`)).body.reads;
-    expect(reads).toEqual([{ id: owner.id, name: "Help Edited Owner", seen: hi.id }]);
+    expect(reads).toEqual([{ id: owner.id, name: "Help Edited Owner", face: "", seen: hi.id }]);
     await dropAdmin();
   });
 

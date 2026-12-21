@@ -10,6 +10,8 @@ export interface RetentionReport {
   help: number;
   emailCodes: number;
   desktopCodes: number;
+  oauthCodes: number;
+  oauthClients: number;
 }
 
 /** The daily clean-up. Each job is safe to run again. */
@@ -69,6 +71,19 @@ export async function runRetention(env: Env, now = Date.now()): Promise<Retentio
     .bind(now)
     .run();
 
+  // Agent sign-in codes nobody traded in time, and apps that registered and never brought an agent in (oauth.ts).
+  const oauthCodes = await env.DB.prepare(
+    `DELETE FROM oauth_codes WHERE code_hash IN (SELECT code_hash FROM oauth_codes WHERE expires_at < ?1 LIMIT ${BATCH})`,
+  )
+    .bind(now)
+    .run();
+  const oauthClients = await env.DB.prepare(
+    `DELETE FROM oauth_clients WHERE id IN (SELECT id FROM oauth_clients c WHERE created_at < ?1
+       AND NOT EXISTS (SELECT 1 FROM agents a WHERE a.oauth_client = c.id) LIMIT ${BATCH})`,
+  )
+    .bind(now - 30 * DAY_MS)
+    .run();
+
   return {
     sessions: deleted(sessions),
     guests: deleted(guests),
@@ -77,5 +92,7 @@ export async function runRetention(env: Env, now = Date.now()): Promise<Retentio
     help: deleted(help),
     emailCodes: deleted(emailCodes),
     desktopCodes: deleted(desktopCodes),
+    oauthCodes: deleted(oauthCodes),
+    oauthClients: deleted(oauthClients),
   };
 }

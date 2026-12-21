@@ -4,11 +4,10 @@ import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState } f
 import { useLocale } from "next-intl";
 import { Hash, Paperclip, Pencil, Reply, Shield, Trash2 } from "web-shared/components/ui/icons";
 import { IconButton } from "@/components/ui/IconButton";
-import { Face, FaceStack } from "web-shared/components/ui/Face";
 import { ShellView } from "@/components/app/AppShell";
 import { api, ApiError, type LobbyChatPage } from "web-shared/lib/api";
 import { cn } from "web-shared/lib/utils";
-import { Column, DetailHeader, DetailState, Live, Pick, Row, Short, useRun } from "./pieces";
+import { Column, DetailHeader, DetailState, Live, Pic, Pics, Pick, Row, Short, useRun } from "./pieces";
 import type { ViewProps } from "./views";
 import { Formatted } from "@/components/app/chat/Formatted";
 import { plainMessage } from "shared-protocol/chatFormat";
@@ -28,7 +27,7 @@ const RUN_MS = 5 * 60_000;
 export function Lobby({ picked, pick, open }: ViewProps) {
   const [channels, setChannels] = useState<Channel[] | null>(null);
   const [failed, setFailed] = useState(false);
-  const [people, setPeople] = useState<{ here: number; faces: Array<{ id: string }> } | null>(null);
+  const [people, setPeople] = useState<{ here: number; faces: Array<{ id: string; name: string }> } | null>(null);
 
   // The channels come with any page of the chat; #general's will do.
   const loadChannels = useCallback(() => {
@@ -49,8 +48,8 @@ export function Lobby({ picked, pick, open }: ViewProps) {
       column={
         <Column title="Lobby" loading={channels === null && !failed} empty={failed ? "Couldn't load the lobby's chat." : channels?.length === 0 && "No channels."}>
           {people && (
-            <li className="mx-4 my-3 flex items-center gap-3 rounded-[12px] border border-border px-3 py-2.5">
-              {people.faces.length > 0 ? <FaceStack seeds={people.faces.map((one) => one.id)} size={24} max={4} /> : <span className="size-6 rounded-full bg-muted" />}
+            <li className="squircle mx-1 mb-2 flex items-center gap-3 rounded-[16px] border border-border px-3 py-2.5">
+              {people.faces.length > 0 ? <Pics people={people.faces} size={24} max={4} /> : <span className="squircle size-6 rounded-[8px] bg-muted" />}
               <span className="text-[12.5px]">
                 {people.here > 0 ? <Live>{people.here === 1 ? "1 in the lobby now" : `${people.here} in the lobby now`}</Live> : <span className="text-muted-foreground">Nobody in the lobby now</span>}
               </span>
@@ -62,7 +61,7 @@ export function Lobby({ picked, pick, open }: ViewProps) {
               selected={one.id === picked}
               onClick={() => pick(one.id)}
               lead={
-                <span className={cn("flex size-[38px] items-center justify-center rounded-[10px]", one.id === picked ? "bg-foreground text-background" : "bg-muted text-muted-foreground")}>
+                <span className={cn("squircle flex size-[38px] items-center justify-center rounded-[12px]", one.id === picked ? "bg-foreground text-background" : "bg-muted text-muted-foreground")}>
                   <Hash className="size-4" />
                 </span>
               }
@@ -252,7 +251,7 @@ function Message({ message, run, openPerson, onChange }: { message: LobbyMessage
         <span className="w-8 shrink-0 pt-0.5 text-end text-[10.5px] tabular-nums text-faint opacity-0 group-hover:opacity-100">{time}</span>
       ) : (
         <button type="button" onClick={() => openPerson(message.author)} className="h-fit shrink-0 cursor-pointer" aria-label={message.authorName}>
-          <Face seed={message.author} size={32} />
+          <Pic id={message.author} name={message.authorName} face={(message as { authorFace?: string | null }).authorFace} size={32} />
         </button>
       )}
       <div className="min-w-0 flex-1 pb-1">

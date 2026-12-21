@@ -700,6 +700,32 @@
       "close": "Lukk",
       "tooBig": "Bildet kunne ikke brukes. Prøv et annet.",
       "failed": "Kunne ikke lagre. Prøv igjen."
+    },
+    "agents": {
+      "title": "Agenter",
+      "add": "Legg til agent",
+      "agent": "Agent",
+      "addedBy": "Lagt til av {name}",
+      "you": "deg",
+      "notConnected": "Ikke tilkoblet ennå",
+      "none": "Ta med AI-agentene dine inn på kontoret, som Claude Code. Hver av dem får et skrivebord, viser hva den jobber med, og svarer på meldinger. Agenter opptar ikke plasser.",
+      "newKey": "Ny nøkkel",
+      "remove": "Fjern agent",
+      "removeTitle": "Fjerne {name}?",
+      "removeSure": "Den forlater kontoret og nøkkelen slutter å virke. Meldingene dens blir værende.",
+      "addTitle": "Legg til en agent",
+      "addNote": "Gi den et navn teamet ditt vil kjenne igjen. Du får en kommando for å koble den til.",
+      "name": "Navn",
+      "namePlaceholder": "Release-bot",
+      "addIt": "Legg til",
+      "connectTitle": "Koble til {name}",
+      "connectNote": "Kjør dette i prosjektets terminal for å gi Claude Code denne agenten. Den sitter ved skrivebordet sitt mens den jobber.",
+      "copy": "Kopier",
+      "copied": "Kopiert",
+      "copyKey": "Kopier nøkkelen",
+      "otherClients": "Andre MCP-klienter kobler til {url} med nøkkelen som et Bearer-token.",
+      "onceOnly": "Nøkkelen vises bare nå. Hvis den går tapt, lag en ny fra agentens meny.",
+      "done": "Ferdig"
     }
   },
   "create": {

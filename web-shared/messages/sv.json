@@ -127,7 +127,9 @@
       "request": "Önska"
     },
     "waitingForSeatBody": "{office} är fullt. Lägg till platser för att släppa in dem.",
-    "editLayout": "Redigera layout"
+    "editLayout": "Redigera layout",
+    "agent": "Agent",
+    "agentBy": "Agent · tillagd av {name}"
   },
   "home": {
     "nav": {

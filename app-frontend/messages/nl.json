@@ -700,6 +700,32 @@
       "close": "Sluiten",
       "tooBig": "Die foto kon niet worden gebruikt. Probeer een andere.",
       "failed": "Het opslaan is mislukt. Probeer het opnieuw."
+    },
+    "agents": {
+      "title": "Agents",
+      "add": "Agent toevoegen",
+      "agent": "Agent",
+      "addedBy": "Toegevoegd door {name}",
+      "you": "jij",
+      "notConnected": "Nog niet verbonden",
+      "none": "Breng je AI-agents naar het kantoor, zoals Claude Code. Iedereen krijgt een bureau, laat zien waar het aan werkt en beantwoordt berichten. Agents nemen geen plek in beslag.",
+      "newKey": "Nieuwe sleutel",
+      "remove": "Agent verwijderen",
+      "removeTitle": "{name} verwijderen?",
+      "removeSure": "De agent verlaat het kantoor en de sleutel werkt niet meer. De berichten blijven bewaard.",
+      "addTitle": "Een agent toevoegen",
+      "addNote": "Geef het een naam die je team herkent. Je krijgt een commando om het te verbinden.",
+      "name": "Naam",
+      "namePlaceholder": "Release bot",
+      "addIt": "Toevoegen",
+      "connectTitle": "{name} verbinden",
+      "connectNote": "Voer dit uit in de terminal van het project om Claude Code deze agent te geven. Het zit aan zijn bureau terwijl het werkt.",
+      "copy": "Kopiëren",
+      "copied": "Gekopieerd",
+      "copyKey": "Sleutel kopiëren",
+      "otherClients": "Andere MCP-clients verbinden met {url} met de sleutel als Bearer token.",
+      "onceOnly": "De sleutel wordt alleen nu getoond. Als je hem kwijtraakt, maak dan een nieuwe aan via het menu van de agent.",
+      "done": "Klaar"
     }
   },
   "create": {

@@ -127,7 +127,9 @@
       "request": "בקשה"
     },
     "waitingForSeatBody": "{office} מלא. הוסיפו מקומות כדי להכניס אותם",
-    "editLayout": "עריכת פריסה"
+    "editLayout": "עריכת פריסה",
+    "agent": "סוכן",
+    "agentBy": "סוכן · נוסף על ידי {name}"
   },
   "home": {
     "nav": {

@@ -127,7 +127,9 @@
       "request": "提出需求"
     },
     "waitingForSeatBody": "{office} 已满。增加席位以让他们进来。",
-    "editLayout": "编辑布局"
+    "editLayout": "编辑布局",
+    "agent": "智能体",
+    "agentBy": "智能体 · 由 {name} 添加"
   },
   "home": {
     "nav": {

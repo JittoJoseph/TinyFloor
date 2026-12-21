@@ -700,6 +700,32 @@
       "close": "닫기",
       "tooBig": "사진을 사용할 수 없습니다. 다른 사진을 시도하세요.",
       "failed": "저장되지 않았습니다. 다시 시도하세요."
+    },
+    "agents": {
+      "title": "에이전트",
+      "add": "에이전트 추가",
+      "agent": "에이전트",
+      "addedBy": "{name} 님이 추가함",
+      "you": "나",
+      "notConnected": "아직 연결되지 않음",
+      "none": "Claude Code와 같은 AI 에이전트를 사무실로 불러오세요. 각 에이전트는 책상을 배정받아 작업 내용을 표시하고 메시지에 응답합니다. 에이전트는 자리를 차지하지 않습니다.",
+      "newKey": "새 키",
+      "remove": "에이전트 제거",
+      "removeTitle": "{name}을(를) 제거할까요?",
+      "removeSure": "사무실에서 나가게 되며 키는 더 이상 작동하지 않습니다. 메시지는 그대로 유지됩니다.",
+      "addTitle": "에이전트 추가",
+      "addNote": "팀이 알아볼 수 있는 이름을 지정하세요. 연결을 위한 명령어가 제공됩니다.",
+      "name": "이름",
+      "namePlaceholder": "릴리스 봇",
+      "addIt": "추가",
+      "connectTitle": "{name} 연결",
+      "connectNote": "프로젝트 터미널에서 이 명령어를 실행하여 Claude Code에 이 에이전트를 부여하세요. 작업하는 동안 책상에 앉아 있게 됩니다.",
+      "copy": "복사",
+      "copied": "복사됨",
+      "copyKey": "키 복사",
+      "otherClients": "다른 MCP 클라이언트는 이 키를 Bearer 토큰으로 사용하여 {url}에 연결합니다.",
+      "onceOnly": "키는 지금만 표시됩니다. 분실한 경우 에이전트 메뉴에서 새로 만드세요.",
+      "done": "완료"
     }
   },
   "create": {

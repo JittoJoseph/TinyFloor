@@ -127,7 +127,9 @@
       "request": "Pedir"
     },
     "waitingForSeatBody": "{office} está lotado. Adicione lugares para liberar a entrada.",
-    "editLayout": "Editar layout"
+    "editLayout": "Editar layout",
+    "agent": "Agente",
+    "agentBy": "Agente · adicionado por {name}"
   },
   "home": {
     "nav": {

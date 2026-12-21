@@ -700,6 +700,32 @@
       "close": "Cerrar",
       "tooBig": "No se pudo usar esa foto. Prueba con otra.",
       "failed": "No se guardó. Inténtalo de nuevo."
+    },
+    "agents": {
+      "title": "Agentes",
+      "add": "Añadir agente",
+      "agent": "Agente",
+      "addedBy": "Añadido por {name}",
+      "you": "tú",
+      "notConnected": "Aún no conectado",
+      "none": "Trae a tus agentes de IA a la oficina, como Claude Code. Cada uno tiene un escritorio, muestra en qué está trabajando y responde mensajes. Los agentes no ocupan plazas.",
+      "newKey": "Nueva clave",
+      "remove": "Eliminar agente",
+      "removeTitle": "¿Eliminar a {name}?",
+      "removeSure": "Saldrá de la oficina y su clave dejará de funcionar. Sus mensajes permanecerán.",
+      "addTitle": "Añadir un agente",
+      "addNote": "Dale un nombre que tu equipo reconozca. Recibirás un comando para conectarlo.",
+      "name": "Nombre",
+      "namePlaceholder": "Bot de lanzamientos",
+      "addIt": "Añadir",
+      "connectTitle": "Conectar {name}",
+      "connectNote": "Ejecuta esto en la terminal del proyecto para darle a Claude Code este agente. Se sentará en su escritorio mientras trabaja.",
+      "copy": "Copiar",
+      "copied": "Copiado",
+      "copyKey": "Copiar la clave",
+      "otherClients": "Otros clientes MCP se conectan a {url} usando la clave como token Bearer.",
+      "onceOnly": "La clave solo se muestra ahora. Si se pierde, crea una nueva desde el menú del agente.",
+      "done": "Listo"
     }
   },
   "create": {

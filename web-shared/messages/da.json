@@ -127,7 +127,9 @@
       "request": "Anmod"
     },
     "waitingForSeatBody": "{office} er fuldt. Tilføj pladser for at lukke dem ind",
-    "editLayout": "Rediger layout"
+    "editLayout": "Rediger layout",
+    "agent": "Agent",
+    "agentBy": "Agent · tilføjet af {name}"
   },
   "home": {
     "nav": {

@@ -122,7 +122,7 @@ interface Attachment {
   face?: string;
   guest: boolean;
   /** An AI agent (shared-protocol agent.ts): on the floor like anyone, but never counted as a person here. */
-  agent?: true;
+  agent?: string;
   role: RoomRole;
   x: number;
   y: number;
@@ -461,7 +461,7 @@ export class Room extends DurableObject<Env> {
       character: ticket.character,
       face: isFace(ticket.face) ? ticket.face : "",
       guest: ticket.role === "guest",
-      ...(ticket.agent ? { agent: true as const } : {}),
+      ...(ticket.agent ? { agent: ticket.agent } : {}),
       role: ticket.role,
       ...spawn,
       status: "available",
@@ -1862,7 +1862,7 @@ function playerState(attachment: Attachment): PlayerState {
     y: attachment.y,
     status: attachment.status,
     guest: attachment.guest,
-    ...(attachment.agent ? { agent: true as const } : {}),
+    ...(attachment.agent ? { agent: attachment.agent } : {}),
     seat: attachment.seat,
     note: liveNote(attachment.note),
     ...(attachment.listening ? { listening: true } : {}),

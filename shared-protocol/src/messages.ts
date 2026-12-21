@@ -139,8 +139,8 @@ export interface PlayerState {
   y: number;
   status: PresenceStatus;
   guest: boolean;
-  /** An AI agent someone added (agent.ts): marked on its name tag. */
-  agent?: true;
+  /** An AI agent someone added (agent.ts), with the tool it runs in: that tool's mark is on its name tag. */
+  agent?: string;
   seat: number | null;
   note?: StatusNote | null;
   /** Playing music from Spotify in TinyFloor: a mark on their name tag says so. */

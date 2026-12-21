@@ -17,6 +17,29 @@ export const AGENT_LINGER_MS = 30 * 60 * 1000;
 /** The longest an agent waits for a message in one call. */
 export const AGENT_WAIT_MAX_S = 50;
 
+/**
+ * The tools an agent can run in, for its mark wherever it shows and for how
+ * it connects. "mcp" is any other tool that takes a remote MCP server.
+ */
+export const AGENT_CLIENTS = ["claude", "claudeCode", "chatgpt", "codex", "cursor", "copilot", "gemini", "windsurf", "mcp"] as const;
+export type AgentClient = (typeof AGENT_CLIENTS)[number];
+export const isAgentClient = (value: unknown): value is AgentClient => typeof value === "string" && (AGENT_CLIENTS as readonly string[]).includes(value);
+
+/** The tool an MCP client says it is (its clientInfo.name at initialize), or null when it's none we know. */
+export function clientFrom(name: unknown): AgentClient | null {
+  if (typeof name !== "string") return null;
+  const said = name.toLowerCase();
+  if (said.includes("claude-code") || said.includes("claude code")) return "claudeCode";
+  if (said.includes("claude") || said.includes("anthropic")) return "claude";
+  if (said.includes("codex")) return "codex";
+  if (said.includes("openai") || said.includes("chatgpt")) return "chatgpt";
+  if (said.includes("cursor")) return "cursor";
+  if (said.includes("visual studio code") || said.includes("vscode") || said.includes("copilot")) return "copilot";
+  if (said.includes("gemini")) return "gemini";
+  if (said.includes("windsurf") || said.includes("codeium")) return "windsurf";
+  return null;
+}
+
 /** Who an agent is, as the API knows it: everything the realtime side needs to bring it onto the floor. */
 export interface AgentIdentity {
   id: string;
@@ -24,6 +47,8 @@ export interface AgentIdentity {
   name: string;
   character: string;
   face: string;
+  /** The tool it runs in (AGENT_CLIENTS), "" when not known yet: its mark on the floor. */
+  client: string;
 }
 
 /** What an agent asks of the realtime side (realtime agent.ts), one call at a time. */

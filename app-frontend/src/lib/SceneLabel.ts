@@ -1,6 +1,7 @@
 import * as Phaser from "phaser";
 import type { NoteIcon } from "shared-protocol/messages";
-import { agentSvg, noteIconSvg } from "./noteIcons";
+import { noteIconSvg } from "./noteIcons";
+import { agentMarkSvg } from "./agentClients";
 import { measure, plateLayer } from "./plates";
 
 /** Past this many characters a name tag shortens to a first name and an initial. */
@@ -107,12 +108,15 @@ export class SceneLabel {
   }
 
   /** An AI agent's tag: its mark right after the name, so nobody takes it for a person. */
-  setAgent(): this {
-    if (this.agentEl) return this;
-    this.agentEl = document.createElement("span");
-    this.agentEl.className = "plate-agent";
-    this.agentEl.innerHTML = agentSvg();
-    this.name.after(this.agentEl);
+  setAgent(client: string): this {
+    if (this.agentEl?.dataset.client === client) return this;
+    if (!this.agentEl) {
+      this.agentEl = document.createElement("span");
+      this.agentEl.className = "plate-agent";
+      this.name.after(this.agentEl);
+    }
+    this.agentEl.dataset.client = client;
+    this.agentEl.innerHTML = agentMarkSvg(client);
     return this;
   }
 

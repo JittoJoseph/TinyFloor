@@ -190,7 +190,7 @@ export class Agent extends DurableObject<Env> {
       face: identity.face,
       role: "member",
       cap: NO_LIMIT,
-      agent: true,
+      agent: identity.client || "mcp",
       ...(note ? { note } : {}),
       exp: Date.now() + TICKET_LIFETIME_MS,
     };

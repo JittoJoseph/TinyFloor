@@ -7,8 +7,10 @@ import {
   cleanChannelName,
   cleanDisplayName,
   cleanNote,
+  clientFrom,
   dmChannelId,
   dmMembers,
+  isAgentClient,
   isCharacter,
   liveNote,
   type AgentAnswer,
@@ -26,14 +28,16 @@ import { noteFrom, requireAccount } from "./session";
 
 /**
  * AI agents in an office (shared-protocol agent.ts, docs/agents.md). A
- * teammate adds one from People and gets a key; the agent, Claude Code or any
- * other MCP client, connects to /mcp with it. From there it sits at its desk
+ * teammate adds one from People and gets a key; the agent, in Claude, ChatGPT,
+ * Cursor or any other MCP client, connects with it: to /mcp/<key>, which works
+ * in clients that can't send headers, or to /mcp with it as a bearer token. From there it sits at its desk
  * while it works, shows what it's doing under its name, and talks in the
  * office's chat: people message it like anyone else, and it answers.
  */
 
-/** Where agents connect. */
+/** Where agents connect: this, or this with their key after it. */
 export const MCP_PATH = "/mcp";
+export const isMcpPath = (pathname: string) => pathname === MCP_PATH || pathname.startsWith(`${MCP_PATH}/`);
 
 /** What an agent's key starts with, so it's recognisable wherever it's pasted. */
 const KEY_PREFIX = "tfa_";
@@ -45,6 +49,8 @@ export interface AgentJson {
   displayName: string;
   character: string;
   face: string;
+  /** The tool it runs in (AGENT_CLIENTS), null when nobody said and it hasn't connected. */
+  client: string | null;
   /** Who brought it in. */
   owner: { id: string; name: string };
   createdAt: number;
@@ -59,6 +65,7 @@ interface AgentRow {
   display_name: string;
   character: string;
   face: string;
+  client: string | null;
   owner_id: string;
   owner_name: string;
   created_at: number;
@@ -68,7 +75,7 @@ interface AgentRow {
   status_until: number | null;
 }
 
-const AGENT_COLUMNS = `a.id, a.office_id, u.display_name, u.character, u.face, a.owner_id, ow.display_name AS owner_name,
+const AGENT_COLUMNS = `a.id, a.office_id, u.display_name, u.character, u.face, a.client, a.owner_id, ow.display_name AS owner_name,
   a.created_at, a.used_at, u.status_icon, u.status_text, u.status_until`;
 const AGENT_FROM = "agents a JOIN users u ON u.id = a.id JOIN users ow ON ow.id = a.owner_id";
 
@@ -78,6 +85,7 @@ function agentJson(row: AgentRow): AgentJson {
     displayName: row.display_name,
     character: row.character,
     face: row.face,
+    client: row.client,
     owner: { id: row.owner_id, name: row.owner_name },
     createdAt: row.created_at,
     usedAt: row.used_at,
@@ -107,6 +115,7 @@ const identityOf = (row: AgentRow): AgentIdentity => ({
   name: row.display_name,
   character: row.character,
   face: row.face,
+  client: row.client ?? "",
 });
 
 /** A new key, and the hash that's kept of it. */
@@ -130,6 +139,7 @@ export function agentRoutes(router: Router): void {
       const body = await readJson(request);
       const name = cleanDisplayName(body.name);
       if (!name) throw new HttpError(400, "name_required", "Name your agent", "name");
+      const client = isAgentClient(body.client) ? body.client : null;
       const character = isCharacter(body.character) ? body.character : DOOR_CHARACTERS[Math.floor(Math.random() * DOOR_CHARACTERS.length)];
       const count = await env.DB.prepare("SELECT COUNT(*) AS n FROM agents WHERE office_id = ?").bind(params.id).first<{ n: number }>();
       if ((count?.n ?? 0) >= AGENTS_MAX) throw new HttpError(409, "too_many_agents", `An office can have ${AGENTS_MAX} agents`);
@@ -141,7 +151,14 @@ export function agentRoutes(router: Router): void {
         env.DB.prepare(
           "INSERT INTO users (id, display_name, character, is_guest, created_at, last_active_at, introduced_at) VALUES (?, ?, ?, 0, ?, ?, ?)",
         ).bind(id, name, character, now, now, now),
-        env.DB.prepare("INSERT INTO agents (id, office_id, owner_id, key_hash, created_at) VALUES (?, ?, ?, ?, ?)").bind(id, params.id, user.id, hash, now),
+        env.DB.prepare("INSERT INTO agents (id, office_id, owner_id, key_hash, client, created_at) VALUES (?, ?, ?, ?, ?, ?)").bind(
+          id,
+          params.id,
+          user.id,
+          hash,
+          client,
+          now,
+        ),
       ]);
       return json({ agent: agentJson(await agentIn(env, params.id, id)), key }, { status: 201 });
     })
@@ -168,10 +185,20 @@ export function agentRoutes(router: Router): void {
       return json({ ok: true });
     })
 
-    // The agent's own door: MCP over HTTP (Streamable HTTP, JSON answers only), its key as a bearer token.
-    .add("POST", MCP_PATH, async ({ request, env, ctx }) => mcp(request, env, ctx))
-    .add("GET", MCP_PATH, async () => new Response(null, { status: 405, headers: { Allow: "POST" } }))
-    .add("DELETE", MCP_PATH, async () => new Response(null, { status: 405, headers: { Allow: "POST" } }));
+    // The agent's own door: MCP over HTTP (Streamable HTTP, JSON answers only), its key in the address or as a bearer token.
+    .add("POST", MCP_PATH, async ({ request, env, ctx }) => mcp(request, env, ctx, bearer(request)))
+    .add("POST", `${MCP_PATH}/:key`, async ({ request, env, ctx, params }) => mcp(request, env, ctx, params.key))
+    .add("GET", MCP_PATH, notHere)
+    .add("GET", `${MCP_PATH}/:key`, notHere)
+    .add("DELETE", MCP_PATH, notHere)
+    .add("DELETE", `${MCP_PATH}/:key`, notHere);
+}
+
+const notHere = async () => new Response(null, { status: 405, headers: { Allow: "POST" } });
+
+function bearer(request: Request): string {
+  const header = request.headers.get("Authorization") ?? "";
+  return header.startsWith("Bearer ") ? header.slice(7).trim() : "";
 }
 
 // MCP
@@ -263,9 +290,7 @@ function instructionsFor(agent: AgentRow, officeName: string): string {
   ].join("\n");
 }
 
-async function mcp(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
-  const header = request.headers.get("Authorization") ?? "";
-  const key = header.startsWith("Bearer ") ? header.slice(7).trim() : "";
+async function mcp(request: Request, env: Env, ctx: ExecutionContext, key: string): Promise<Response> {
   const agent = key.startsWith(KEY_PREFIX)
     ? await env.DB.prepare(`SELECT ${AGENT_COLUMNS} FROM ${AGENT_FROM} WHERE a.key_hash = ?`).bind(await hashToken(key)).first<AgentRow>()
     : null;
@@ -292,18 +317,25 @@ async function mcp(request: Request, env: Env, ctx: ExecutionContext): Promise<R
   for (const call of calls) {
     // Notifications (no id) need no answer.
     if (call.id === undefined || call.id === null) continue;
-    answers.push(await answer(env, agent, call));
+    answers.push(await answer(env, ctx, agent, call));
   }
   if (!answers.length) return new Response(null, { status: 202 });
   return json(Array.isArray(body) ? answers : answers[0]);
 }
 
-async function answer(env: Env, agent: AgentRow, call: Rpc) {
+async function answer(env: Env, ctx: ExecutionContext, agent: AgentRow, call: Rpc) {
   const reply = (result: unknown) => ({ jsonrpc: "2.0", id: call.id, result });
   switch (call.method) {
     case "initialize": {
       const asked = typeof call.params?.protocolVersion === "string" ? call.params.protocolVersion : "";
       const office = await env.DB.prepare("SELECT name FROM offices WHERE id = ?").bind(agent.office_id).first<{ name: string }>();
+      // What the tool says it is decides its mark, over what was picked when it was added.
+      const info = call.params?.clientInfo as { name?: unknown } | undefined;
+      const client = clientFrom(info?.name);
+      if (client && client !== agent.client) {
+        agent.client = client;
+        ctx.waitUntil(env.DB.prepare("UPDATE agents SET client = ? WHERE id = ?").bind(client, agent.id).run());
+      }
       return reply({
         protocolVersion: PROTOCOL_VERSIONS.includes(asked) ? asked : PROTOCOL_VERSIONS[0],
         capabilities: { tools: { listChanged: false } },

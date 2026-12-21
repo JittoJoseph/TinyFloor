@@ -2,17 +2,19 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { Check, Copy, KeyRound, MoreHorizontal, Plus, Trash2 } from "web-shared/components/ui/icons";
+import { Link2, MoreHorizontal, Plus, Trash2 } from "web-shared/components/ui/icons";
+import { PixelAvatar } from "web-shared/components/PixelAvatar";
 import { AGENTS_MAX } from "shared-protocol/agent";
+import { DOOR_CHARACTERS } from "shared-protocol/character";
 import { dmChannelId } from "shared-protocol/chat";
-import { api, API_URL, ApiError, type Agent } from "web-shared/lib/api";
+import { api, ApiError, type Agent } from "web-shared/lib/api";
 import { track } from "web-shared/lib/analytics";
 import { useRouter } from "@/lib/i18n/navigation";
 import { useAuth } from "@/contexts/AuthContext";
 import { officeChatPath } from "@/lib/links";
-import { copyText } from "@/lib/share";
 import { useFloor, useFloorStatus } from "@/lib/floor";
-import { AgentGlyph } from "@/lib/noteIcons";
+import { AgentMark, CLIENT_NAMES, ClientLogo, isClientMark } from "@/lib/agentClients";
+import type { ClientMark } from "@/lib/agentMarks";
 import { Button } from "@/components/motion/button/base";
 import { IconButton } from "@/components/ui/IconButton";
 import { Menu, MenuItem, MenuSeparator } from "@/components/ui/Menu";
@@ -20,19 +22,39 @@ import { Dialog } from "@/components/ui/Dialog";
 import { useOffice } from "./OfficeShell";
 import { useWalkTo } from "./place";
 import { MemberRow } from "./MemberRow";
+import { AgentSheet } from "@/components/agents/AgentSheet";
 
-/** Where agents connect: the API's own address, without its version. */
-const MCP_URL = `${API_URL.replace(/\/v1\/?$/, "")}/mcp`;
+/** The tools whose marks stand for the rest where there's nothing yet. */
+const SHOWCASE: ClientMark[] = ["claude", "chatgpt", "cursor", "codex", "copilot", "gemini"];
 
-/** What to paste into a terminal to give Claude Code this agent. */
-const connectCommand = (key: string) => `claude mcp add --transport http tinyfloor ${MCP_URL} --header "Authorization: Bearer ${key}"`;
+/** Who stands on the intro's tile. */
+const SAMPLE_LOOK = DOOR_CHARACTERS[3] ?? DOOR_CHARACTERS[0];
 
 /**
  * The office's AI agents (shared-protocol agent.ts), under its members on
- * People. Anyone can add one; it connects with a key shown once, and whoever
- * added it, or an admin, can give it a new key or take it out.
+ * People. Adding one, or connecting one again, happens in a sheet (AgentSheet);
+ * whoever added it, or an admin, can do that or take it out.
  */
 export function Agents() {
+  const { overview } = useOffice();
+  // The sheet: open to add one (again: null) or to connect one that's here again.
+  const [sheet, setSheet] = useState<{ again: string | null } | null>(null);
+  const agents = overview.agents;
+
+  // An API from before agents sends none: nothing to show.
+  if (!agents) return null;
+  const add = () => setSheet({ again: null });
+  // Always in the same place, so adding the first one (the intro giving way to the list) doesn't restart it.
+  return (
+    <>
+      <AgentSheet open={!!sheet} again={sheet?.again ?? null} onClose={() => setSheet(null)} />
+      {agents.length ? <AgentList onAdd={add} onConnect={(again) => setSheet({ again })} /> : <AgentsIntro onAdd={add} />}
+    </>
+  );
+}
+
+/** The office's agents, as rows like its members', each with its menu for whoever may change it. */
+function AgentList({ onAdd, onConnect }: { onAdd: () => void; onConnect: (agent: string) => void }) {
   const t = useTranslations("office.agents");
   const tPeople = useTranslations("office.people");
   const tc = useTranslations("common");
@@ -42,40 +64,23 @@ export function Agents() {
   const { office, overview, refresh } = useOffice();
   const floor = useFloorStatus();
   const liveNotes = new Map(useFloor().map((one) => [one.id, one.note ?? null]));
-  const agents = overview.agents;
-  const [adding, setAdding] = useState(false);
-  // A key just made, shown this once with how to connect: for a new agent, or a new key for one.
-  const [made, setMade] = useState<{ name: string; key: string } | null>(null);
+  const agents = overview.agents ?? [];
   const [removing, setRemoving] = useState<Agent | null>(null);
   const [error, setError] = useState<string | null>(null);
-
-  // An API from before agents sends none: nothing to show.
-  if (!agents) return null;
   const admin = office.role === "admin";
   const full = agents.length >= AGENTS_MAX;
-
-  const newKey = async (agent: Agent) => {
-    setError(null);
-    try {
-      const { key } = await api.newAgentKey(office.id, agent.id);
-      track("agent_key_made");
-      setMade({ name: agent.displayName, key });
-    } catch (problem) {
-      setError(problem instanceof ApiError ? problem.message : tPeople("wrong"));
-    }
-  };
 
   return (
     <section className="mt-10">
       <div className="mb-3 flex items-center gap-4">
         <h2 className="flex items-baseline gap-2 text-[15px] font-semibold text-foreground">
           {t("title")}
-          {agents.length > 0 && <span className="text-[13px] font-normal tabular-nums text-muted-foreground">{agents.length}</span>}
+          <span className="text-[13px] font-normal tabular-nums text-muted-foreground">{agents.length}</span>
         </h2>
         {!full && (
           <button
             type="button"
-            onClick={() => setAdding(true)}
+            onClick={onAdd}
             className="ms-auto inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full px-3.5 text-[13px] font-medium text-foreground transition-colors hover:bg-muted"
           >
             <Plus className="size-4" />
@@ -86,57 +91,42 @@ export function Agents() {
 
       {error && <p className="mb-3 text-[13px] text-destructive">{error}</p>}
 
-      {agents.length ? (
-        <ul className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-background">
-          {agents.map((agent) => {
-            const mine = agent.owner.id === user?.id;
-            return (
-              <MemberRow
-                key={agent.id}
-                id={agent.id}
-                name={agent.displayName}
-                mark={<AgentGlyph label={t("agent")} />}
-                detail={agent.usedAt ? t("addedBy", { name: mine ? t("you") : agent.owner.name }) : t("notConnected")}
-                presence={floor.get(agent.id) ?? null}
-                note={liveNotes.has(agent.id) ? liveNotes.get(agent.id) : (agent.status ?? null)}
-                role={t("agent")}
-                joinedAt={agent.createdAt}
-                isMe={false}
-                onMessage={() => user && router.push(officeChatPath(office.id, dmChannelId(user.id, agent.id)))}
-                onWalk={() => walkTo(agent.id)}
-                menu={
-                  mine || admin ? (
-                    <Menu align="end" width={208} trigger={<IconButton label={tPeople("more")} size="sm" icon={<MoreHorizontal />} bare />}>
-                      <MenuItem icon={<KeyRound />} onSelect={() => newKey(agent)}>
-                        {t("newKey")}
-                      </MenuItem>
-                      <MenuSeparator />
-                      <MenuItem danger icon={<Trash2 />} onSelect={() => setRemoving(agent)}>
-                        {t("remove")}
-                      </MenuItem>
-                    </Menu>
-                  ) : undefined
-                }
-              />
-            );
-          })}
-        </ul>
-      ) : (
-        <p className="rounded-2xl border border-dashed border-border px-4 py-6 text-[13px] leading-5 text-muted-foreground">{t("none")}</p>
-      )}
-
-      {adding && (
-        <AddAgent
-          onClose={() => setAdding(false)}
-          onMade={(name, key) => {
-            setAdding(false);
-            setMade({ name, key });
-            void refresh().catch(() => {});
-          }}
-        />
-      )}
-
-      {made && <Connect name={made.name} secret={made.key} onClose={() => setMade(null)} />}
+      <ul className="squircle divide-y divide-border overflow-hidden rounded-[22px] border border-border bg-background">
+        {agents.map((agent) => {
+          const mine = agent.owner.id === user?.id;
+          const by = mine ? t("you") : agent.owner.name;
+          const client = isClientMark(agent.client) && agent.client !== "mcp" ? CLIENT_NAMES[agent.client] : null;
+          return (
+            <MemberRow
+              key={agent.id}
+              id={agent.id}
+              name={agent.displayName}
+              mark={<AgentMark client={agent.client} label={t("agent")} />}
+              detail={!agent.usedAt ? t("notConnected") : client ? t("runsIn", { client, name: by }) : t("addedBy", { name: by })}
+              presence={floor.get(agent.id) ?? null}
+              note={liveNotes.has(agent.id) ? liveNotes.get(agent.id) : (agent.status ?? null)}
+              role={t("agent")}
+              joinedAt={agent.createdAt}
+              isMe={false}
+              onMessage={() => user && router.push(officeChatPath(office.id, dmChannelId(user.id, agent.id)))}
+              onWalk={() => walkTo(agent.id)}
+              menu={
+                mine || admin ? (
+                  <Menu align="end" width={208} trigger={<IconButton label={tPeople("more")} size="sm" icon={<MoreHorizontal />} bare />}>
+                    <MenuItem icon={<Link2 />} onSelect={() => onConnect(agent.id)}>
+                      {agent.usedAt ? t("connectAgain") : t("connect")}
+                    </MenuItem>
+                    <MenuSeparator />
+                    <MenuItem danger icon={<Trash2 />} onSelect={() => setRemoving(agent)}>
+                      {t("remove")}
+                    </MenuItem>
+                  </Menu>
+                ) : undefined
+              }
+            />
+          );
+        })}
+      </ul>
 
       {removing && (
         <Dialog
@@ -173,116 +163,48 @@ export function Agents() {
   );
 }
 
-/** Naming a new agent. */
-function AddAgent({ onClose, onMade }: { onClose: () => void; onMade: (name: string, key: string) => void }) {
+/**
+ * Before there are any: what an agent is here, shown rather than told. An
+ * agent on its blue tile with its tool's mark on its name and what it's doing
+ * over it, beside the tools it can come from and the one button.
+ */
+function AgentsIntro({ onAdd }: { onAdd: () => void }) {
   const t = useTranslations("office.agents");
-  const tPeople = useTranslations("office.people");
-  const tc = useTranslations("common");
-  const { office } = useOffice();
-  const [name, setName] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  const add = async () => {
-    if (!name.trim() || busy) return;
-    setBusy(true);
-    setError(null);
-    try {
-      const { agent, key } = await api.addAgent(office.id, { name: name.trim() });
-      track("agent_added");
-      onMade(agent.displayName, key);
-    } catch (problem) {
-      setError(problem instanceof ApiError ? problem.message : tPeople("wrong"));
-      setBusy(false);
-    }
-  };
-
   return (
-    <Dialog
-      open
-      onClose={onClose}
-      title={t("addTitle")}
-      description={t("addNote")}
-      closeLabel={tc("close")}
-      footer={
-        <>
-          <Button size="sm" variant="ghost" className="me-auto h-10 px-4" onClick={onClose}>
-            {tc("cancel")}
-          </Button>
-          <Button size="sm" className="h-10 px-5" disabled={!name.trim() || busy} onClick={() => void add()}>
-            {t("addIt")}
-          </Button>
-        </>
-      }
-    >
-      <form
-        onSubmit={(event) => {
-          event.preventDefault();
-          void add();
-        }}
-      >
-        <label className="block text-[13px] font-medium text-foreground">
-          {t("name")}
-          <input
-            value={name}
-            maxLength={64}
-            autoFocus
-            autoComplete="off"
-            placeholder={t("namePlaceholder")}
-            onChange={(event) => setName(event.target.value)}
-            className="mt-1.5 h-10 w-full rounded-xl border border-border bg-card px-3.5 text-[16px] text-foreground outline-none transition-colors placeholder:text-faint focus:border-foreground/35 sm:text-[14px]"
-          />
-        </label>
-        {error && <p className="mt-2 text-[13px] text-destructive">{error}</p>}
-      </form>
-    </Dialog>
-  );
-}
-
-/** How to connect, with the key in it: shown once, since only its hash is kept. */
-function Connect({ name, secret, onClose }: { name: string; secret: string; onClose: () => void }) {
-  const t = useTranslations("office.agents");
-  const tc = useTranslations("common");
-  const [copied, setCopied] = useState<"command" | "key" | null>(null);
-  const command = connectCommand(secret);
-  const copy = async (what: "command" | "key") => {
-    if (await copyText(what === "command" ? command : secret)) setCopied(what);
-  };
-
-  return (
-    <Dialog
-      open
-      onClose={onClose}
-      title={t("connectTitle", { name })}
-      description={t("connectNote")}
-      closeLabel={tc("close")}
-      className="max-w-[34rem]"
-      footer={
-        <Button size="sm" className="ms-auto h-10 px-5" onClick={onClose}>
-          {t("done")}
-        </Button>
-      }
-    >
-      <div className="squircle relative rounded-[14px] bg-muted px-3.5 py-3 pe-12">
-        <code data-ph-mask className="block break-all font-mono text-[12px] leading-5 text-foreground">
-          {command}
-        </code>
-        <div className="absolute end-2 top-2">
-          <IconButton
-            label={copied === "command" ? t("copied") : t("copy")}
-            size="sm"
-            icon={copied === "command" ? <Check /> : <Copy />}
-            onClick={() => void copy("command")}
-          />
+    <section className="mt-10">
+      <h2 className="mb-3 text-[15px] font-semibold text-foreground">{t("title")}</h2>
+      <div className="squircle flex flex-col overflow-hidden rounded-[22px] border border-border bg-background sm:flex-row">
+        <div aria-hidden className="door-scene relative h-[160px] shrink-0 sm:h-auto sm:min-h-[168px] sm:w-[248px]">
+          <span className="absolute inset-x-0 top-5 flex flex-col items-center gap-2">
+            <span className="inline-flex h-7 items-center gap-1.5 whitespace-nowrap rounded-full bg-black/45 px-3 text-[12.5px] font-medium text-white shadow-[inset_0_0_0_1px_rgb(255_255_255/0.12)]">
+              {t("sampleName")}
+              <ClientLogo client="claudeCode" className="size-3.5" />
+            </span>
+            <span className="inline-flex h-6 items-center whitespace-nowrap rounded-full bg-white/[0.12] px-2.5 text-[12px] font-medium text-white/85 shadow-[inset_0_0_0_1px_rgb(255_255_255/0.14)]">
+              {t("sampleStatus")}
+            </span>
+          </span>
+          <span className="absolute bottom-3 left-1/2 h-2.5 w-11 -translate-x-1/2 rounded-[100%] bg-[#04104a]/35 blur-[3px]" />
+          <span className="absolute bottom-[17px] left-1/2">
+            <PixelAvatar character={SAMPLE_LOOK} width={48} direction="down" style={{ left: 0, top: 0 }} />
+          </span>
+        </div>
+        <div className="flex min-w-0 flex-1 flex-col justify-center p-5 sm:px-6">
+          <h3 className="text-[15px]/[20px] font-semibold text-foreground">{t("emptyTitle")}</h3>
+          <p className="mt-1 text-pretty text-[13px]/[20px] text-muted-foreground">{t("emptyBody")}</p>
+          <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-3">
+            <Button size="sm" className="h-9 px-4" onClick={onAdd}>
+              <Plus className="size-4" />
+              {t("add")}
+            </Button>
+            <span className="flex items-center gap-3 text-muted-foreground" aria-hidden>
+              {SHOWCASE.map((client) => (
+                <ClientLogo key={client} client={client} className="size-4" />
+              ))}
+            </span>
+          </div>
         </div>
       </div>
-      <p className="mt-3 text-[12.5px] leading-5 text-muted-foreground">
-        {t("otherClients", { url: MCP_URL })}{" "}
-        <button type="button" onClick={() => void copy("key")} className="cursor-pointer font-medium text-foreground underline-offset-2 hover:underline">
-          {copied === "key" ? t("copied") : t("copyKey")}
-        </button>
-      </p>
-      <p className="mt-2 text-[12.5px] leading-5 text-muted-foreground">{t("onceOnly")}</p>
-    </Dialog>
+    </section>
   );
 }

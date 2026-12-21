@@ -214,6 +214,8 @@ export interface Agent {
   displayName: string;
   character: string;
   face?: string;
+  /** The tool it runs in (shared-protocol AGENT_CLIENTS); null or missing when not known. */
+  client?: string | null;
   /** Who added it. */
   owner: { id: string; name: string };
   createdAt: number;
@@ -683,7 +685,7 @@ export const api = {
   resumePlan: (officeId: string) => post<OfficeBilling>(`/offices/${id(officeId)}/billing/resume`),
   setRole: (officeId: string, userId: string, role: OfficeRole) =>
     patch<{ ok: true }>(`/offices/${id(officeId)}/members/${id(userId)}`, { role }),
-  addAgent: (officeId: string, body: { name: string; character?: string }) =>
+  addAgent: (officeId: string, body: { name: string; character?: string; client?: string }) =>
     post<{ agent: Agent; key: string }>(`/offices/${id(officeId)}/agents`, body),
   newAgentKey: (officeId: string, agentId: string) => post<{ key: string }>(`/offices/${id(officeId)}/agents/${id(agentId)}/key`),
   removeAgent: (officeId: string, agentId: string) => del<{ ok: true }>(`/offices/${id(officeId)}/agents/${id(agentId)}`),

@@ -14,7 +14,8 @@ import { callManager } from "@/lib/CallManager";
 import { waveAt } from "@/lib/floor";
 import { openFloorChat } from "@/lib/floorChat";
 import { useRouter } from "@/lib/i18n/navigation";
-import { AgentGlyph, NoteGlyph } from "@/lib/noteIcons";
+import { NoteGlyph } from "@/lib/noteIcons";
+import { AgentMark } from "@/lib/agentClients";
 import { usePerson } from "@/lib/people";
 import { did } from "@/lib/settle";
 import { hoursAhead, timeIn } from "@/lib/timeZone";
@@ -104,7 +105,7 @@ export function DeskPerson({
         <div className="flex min-w-0 flex-1 flex-col leading-tight">
           <span className="flex min-w-0 items-center gap-1.5">
             <span className="truncate text-[14.5px] font-semibold text-foreground">{name}</span>
-            {agent && <AgentGlyph label={tShell("agent")} />}
+            {agent && <AgentMark client={agent.client} label={tShell("agent")} />}
             {spotify && (
               <Menu
                 side="top"

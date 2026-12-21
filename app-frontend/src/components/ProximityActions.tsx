@@ -16,7 +16,8 @@ import { cn } from "web-shared/lib/utils";
 import type { StatusNote } from "shared-protocol/messages";
 import { usePerson } from "@/lib/people";
 import { NoteText } from "@/components/app/StatusNote";
-import { AgentGlyph, NoteGlyph } from "@/lib/noteIcons";
+import { NoteGlyph } from "@/lib/noteIcons";
+import { AgentMark } from "@/lib/agentClients";
 import { Tooltip } from "@/components/motion/tooltip";
 import { Menu } from "@/components/ui/Menu";
 import { SpotifyActivity, SpotifyMark } from "@/components/app/SpotifyActivity";
@@ -101,7 +102,7 @@ export const ProximityActions = memo(function ProximityActions({
           <span className="flex min-w-0 flex-col justify-center pe-2 leading-tight">
             <span className="flex min-w-0 items-center gap-1.5">
               <span className={cn("max-w-[10rem] truncate font-semibold text-foreground", touch ? "text-[15px]" : "text-[13.5px]")}>{player.name}</span>
-              {agent && <AgentGlyph label={tShell("agent")} className="size-3" />}
+              {agent && <AgentMark client={agent.client} label={tShell("agent")} className="size-3" />}
               {spotify && (
                 <Menu
                   side="top"

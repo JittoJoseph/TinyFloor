@@ -1,6 +1,6 @@
 "use client";
 
-import { AgentGlyph } from "@/lib/noteIcons";
+import { AgentMark } from "@/lib/agentClients";
 import { plainMessage } from "shared-protocol/chatFormat";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
 import { useLocale, useTranslations } from "next-intl";
@@ -413,7 +413,7 @@ export function ChatView({ channel }: { channel?: string }) {
                 <button type="button" className="flex min-w-0 cursor-pointer items-center gap-2.5 squircle rounded-[11px] px-1 py-1 hover:bg-muted">
                   <AvatarOf id={other.id} size={24} presence={presenceOf(other.id)} />
                   <span className="truncate text-[15px] font-semibold text-foreground">{title}</span>
-                  {other.agent && <AgentGlyph label={ts("agent")} />}
+                  {other.agent && <AgentMark client={other.agent.client} label={ts("agent")} />}
                   <ChevronDown className="size-3.5 shrink-0 text-muted-foreground" />
                 </button>,
               )

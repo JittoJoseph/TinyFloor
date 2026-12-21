@@ -188,7 +188,7 @@ export class MessageHandler {
         window.dispatchEvent(new CustomEvent("playerStatusChanged", { detail: { id: message.id, status: message.status } }));
         break;
       case "agent_state":
-        this.playerManager.setAgentState(message.id, message.state, message.last, !!message.listening);
+        this.playerManager.setAgentState(message.id, message.state, message.last, !!message.listening, !!message.ready);
         this.dispatchPlayerList();
         break;
       case "note":
@@ -284,7 +284,7 @@ export class MessageHandler {
     this.playerManager.addPlayer(player.id, player.name, player.x, player.y, player.character, player.status, player.guest);
     this.playerManager.setFace(player.id, player.face);
     if (player.agent) this.playerManager.markAgent(player.id, typeof player.agent === "string" ? player.agent : "mcp");
-    if (player.agent) this.playerManager.setAgentState(player.id, player.agentState ?? "idle", player.agentLast ?? null, !!player.agentListening);
+    if (player.agent) this.playerManager.setAgentState(player.id, player.agentState ?? "idle", player.agentLast ?? null, !!player.agentListening, !!player.agentReady);
     this.playerManager.updatePlayerNote(player.id, player.note, () => this.dispatchPlayerList());
     this.playerManager.updatePlayerCalendar(player.id, player.calendar, () => this.dispatchPlayerList());
     this.playerManager.updatePlayerListening(player.id, !!player.listening);

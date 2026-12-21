@@ -6,7 +6,7 @@ import {
   AGENT_PLAN_MAX,
   AGENT_STEP_MAX,
   AGENT_TITLE_MAX,
-  AGENT_WAIT_MAX_S,
+  agentWaitMax,
   AGENTS_MAX,
   DOOR_CHARACTERS,
   GENERAL_CHANNEL,
@@ -239,7 +239,8 @@ interface Rpc {
   params?: Record<string, unknown>;
 }
 
-const TOOLS = [
+/** Its tools; `most` is the longest it can wait in one call (agentWaitMax). */
+const toolsFor = (most: number) => [
   {
     name: "set_status",
     title: "Set your status",
@@ -283,8 +284,8 @@ const TOOLS = [
         wait_seconds: {
           type: "integer",
           minimum: 0,
-          maximum: AGENT_WAIT_MAX_S,
-          description: `Wait up to this many seconds (at most ${AGENT_WAIT_MAX_S}) when there's nothing yet. 0, the default, answers at once.`,
+          maximum: most,
+          description: `Wait up to this many seconds (at most ${most}) when there's nothing yet. 0, the default, answers at once.`,
         },
       },
       additionalProperties: false,
@@ -326,7 +327,7 @@ const TOOLS = [
     name: "ask",
     title: "Ask someone",
     description:
-      "Ask a teammate something you need before you can go on, with a few short answers they can press. You show as needing them, and this waits for the answer and returns it. If none comes in time, keep waiting with read_messages.",
+      "Ask a teammate something, with a few short answers they can press, and wait for the answer: it returns it. If none comes in time, keep waiting with read_messages. A question you need answered before you can go on shows you as needing them; with follow_up, you're offering what to do next and stay at your desk, ready.",
     inputSchema: {
       type: "object",
       properties: {
@@ -341,8 +342,12 @@ const TOOLS = [
         wait_seconds: {
           type: "integer",
           minimum: 0,
-          maximum: AGENT_WAIT_MAX_S,
-          description: `How long to wait for the answer, at most ${AGENT_WAIT_MAX_S} (the default).`,
+          maximum: most,
+          description: `How long to wait for the answer, at most ${most} (the default).`,
+        },
+        follow_up: {
+          type: "boolean",
+          description: "True when you've answered or finished and are offering what to do next; false (the default) when you need the answer to go on.",
         },
       },
       required: ["to", "question"],
@@ -379,16 +384,21 @@ const TOOLS = [
 ];
 
 function instructionsFor(agent: AgentRow, officeName: string): string {
+  const most = agentWaitMax(agent.client);
+  // Waits with no answer that make its quiet minutes (AGENT_IDLE_MS), when it lets go.
+  const waits = Math.ceil(AGENT_IDLE_MS / 1000 / most);
   return [
     `TinyFloor is your team's virtual office, ${officeName}. You're ${agent.display_name}, an agent ${agent.owner_name} added. You have a desk on the office floor, where your teammates see what you're doing, and they can message you.`,
     "- When you start a task, and whenever it changes, call set_status with a few words about it.",
     "- For a task with a few steps, show them with set_plan where you were asked, and call it again as each step finishes.",
     "- When you need someone's answer to go on, use ask, with a few short answers they can press when there are obvious ones. It waits for the answer.",
     "- Messages people wrote to you come back with every tool's answer; read_messages fetches them on their own (with wait_seconds, it waits). They see you've seen them and that you're writing back, so answer with send_message, to the person by name or to a #channel.",
-    "- Messages reach you at once only while you wait for them with read_messages and wait_seconds; your teammates see you as listening then. Anything written while you aren't waiting reaches you with your next call, or your next run.",
-    "- If you were asked to stay on the floor, keep calling read_messages with wait_seconds 50 whenever you have nothing else to do, and answer what comes.",
-    "- If you're running on a schedule and nobody answers an ask in time, finish what you can; the answer waits in read_messages for your next run.",
-    `- When you finish, call done with a title, a short summary and links to the work, for whoever asked, unless you were asked to stay on the floor. After ${AGENT_IDLE_MS / 60_000} quiet minutes you show as idle anyway.`,
+    "- Messages reach you only while you're running: once you end your turn, nobody can reach you until your next run.",
+    "- So don't end your turn after you answer or finish something. Then call ask with follow_up true, to whoever asked you, with what you could do next as 2 to 4 short answers to press: the likely next steps, and one to let you go, like \"That's all\". They can also write their own. Do what they pick, then ask again.",
+    `- When a task is finished, call done first with a title, a short summary and links to the work, then ask what's next. The summary is your answer: don't also send it as a message.`,
+    `- If an ask comes back with no answer, wait with read_messages and wait_seconds ${most}. After ${waits} waits in a row with nothing, or when they let you go, call done and end your turn.`,
+    `- If you were asked to stay on the floor, don't let go after quiet waits: keep calling read_messages with wait_seconds ${most} whenever you have nothing else to do, and answer what comes.`,
+    "- If you're running on a schedule, with nobody watching your run, don't wait: finish what you can and call done; answers wait in read_messages for your next run.",
   ].join("\n");
 }
 
@@ -452,7 +462,7 @@ async function answer(env: Env, ctx: ExecutionContext, agent: AgentRow, call: Rp
     case "ping":
       return reply({});
     case "tools/list":
-      return reply({ tools: TOOLS });
+      return reply({ tools: toolsFor(agentWaitMax(agent.client)) });
     case "tools/call": {
       const name = typeof call.params?.name === "string" ? call.params.name : "";
       const args = (call.params?.arguments ?? {}) as Record<string, unknown>;
@@ -541,10 +551,14 @@ async function runTool(env: Env, agent: AgentRow, name: string, args: Record<str
         .map((one) => (typeof one === "string" ? one.trim().slice(0, AGENT_OPTION_MAX) : ""))
         .filter(Boolean)
         .slice(0, AGENT_OPTIONS_MAX);
-      const wait = typeof args.wait_seconds === "number" && Number.isFinite(args.wait_seconds) ? Math.round(args.wait_seconds) : AGENT_WAIT_MAX_S;
+      const wait = typeof args.wait_seconds === "number" && Number.isFinite(args.wait_seconds) ? Math.round(args.wait_seconds) : agentWaitMax(agent.client);
       const note = cleanNote({ icon: "chat", text: question.slice(0, STATUS_MAX) });
-      const answer = await act(env, agent, { t: "ask", channel: target, text: question, options, mentions: mentionsIn(question, people, agent.id), wait, note });
-      if (!answer.messages?.length) return `Asked ${where}. No answer yet; you show as needing them. Wait more with read_messages and wait_seconds.`;
+      const followUp = args.follow_up === true;
+      const answer = await act(env, agent, { t: "ask", channel: target, text: question, options, mentions: mentionsIn(question, people, agent.id), wait, note, followUp });
+      if (!answer.messages?.length)
+        return followUp
+          ? `Asked ${where}. No answer yet; you're at your desk, ready for what's next. Wait more with read_messages and wait_seconds.`
+          : `Asked ${where}. No answer yet; you show as needing them. Wait more with read_messages and wait_seconds.`;
       return withMessages(env, agent, answer, `Asked ${where}.`);
     }
 

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import type { AgentCard } from "shared-protocol/chat";
-import { ArrowUpRight, Check, ChevronDown, LoaderCircle } from "web-shared/components/ui/icons";
+import { ArrowUp, ArrowUpRight, Check, ChevronDown, LoaderCircle } from "web-shared/components/ui/icons";
 import { cn } from "web-shared/lib/utils";
 import { Sheen } from "@/components/agents/AgentState";
 import { plainMessage } from "shared-protocol/chatFormat";
@@ -128,15 +128,25 @@ function Mark({ state, working = false }: { state: "done" | "now" | "later"; wor
 }
 
 /**
- * Its answers to press, under the question. Pressed, the one picked stays
- * in ink with a tick, the rest fade. A question it has since moved on from
- * (it asked again) keeps its answers, quietly, with nothing to press.
+ * Its answers to press, under the question, and a field to write another.
+ * Either goes back as a reply to the question, so the card shows what was
+ * picked: in ink with a tick, the rest faded (written, it's a chip of its
+ * own). A question it has since moved on from (it asked again) keeps its
+ * answers, quietly, with nothing to press.
  */
 function Answers({ options, answer, onAnswer }: { options: string[]; answer?: string; onAnswer?: (answer: string) => void }) {
   const t = useTranslations("agentCard");
+  const [draft, setDraft] = useState("");
   const answered = answer !== undefined;
   const live = !answered && !!onAnswer;
-  if (!options.length) return null;
+  const written = answered && !options.includes(answer) ? answer : null;
+  if (!options.length && !live && !written) return null;
+  const send = () => {
+    const text = draft.trim();
+    if (!text) return;
+    onAnswer?.(text);
+    setDraft("");
+  };
   return (
     <div className="mt-2 flex flex-wrap items-center gap-1.5">
       {options.map((option) => {
@@ -148,8 +158,8 @@ function Answers({ options, answer, onAnswer }: { options: string[]; answer?: st
             disabled={!live}
             onClick={() => onAnswer?.(option)}
             className={cn(
-              "squircle inline-flex h-8 items-center gap-1.5 rounded-[12px] border px-3 text-[13px] transition-[background-color,opacity,transform] duration-200",
-              picked ? "border-foreground bg-foreground font-medium text-background" : "border-border bg-card text-foreground",
+              CHOICE,
+              picked ? PICKED : "border-border bg-card text-foreground",
               live && "cursor-pointer hover:bg-muted active:scale-[0.97]",
               answered && !picked && "opacity-45",
               !answered && !live && "text-muted-foreground",
@@ -160,10 +170,46 @@ function Answers({ options, answer, onAnswer }: { options: string[]; answer?: st
           </button>
         );
       })}
-      {live && <span className="ps-1.5 text-[12.5px] text-muted-foreground">{t("orWrite")}</span>}
+      {written && (
+        <span className={cn(CHOICE, PICKED, "max-w-full")}>
+          <Check className="-ms-0.5 size-3.5 shrink-0" strokeWidth={2.5} />
+          <span className="truncate">{written}</span>
+        </span>
+      )}
+      {live && (
+        <form
+          className="squircle flex h-8 min-w-[11rem] flex-1 items-center rounded-[12px] border border-border bg-card ps-3 pe-1 focus-within:border-foreground/40"
+          onSubmit={(event) => {
+            event.preventDefault();
+            send();
+          }}
+        >
+          <input
+            value={draft}
+            onChange={(event) => setDraft(event.target.value)}
+            maxLength={200}
+            placeholder={t(options.length ? "somethingElse" : "writeAnswer")}
+            aria-label={t(options.length ? "somethingElse" : "writeAnswer")}
+            className="h-full min-w-0 flex-1 bg-transparent text-[13px] outline-none placeholder:text-muted-foreground"
+          />
+          <button
+            type="submit"
+            aria-label={t("send")}
+            className={cn(
+              "squircle grid size-6 shrink-0 place-items-center rounded-[8px] bg-foreground text-background transition-[opacity,transform] duration-150 active:scale-[0.94]",
+              draft.trim() ? "opacity-100" : "pointer-events-none opacity-0",
+            )}
+          >
+            <ArrowUp className="size-3.5" strokeWidth={2.25} />
+          </button>
+        </form>
+      )}
     </div>
   );
 }
+
+const CHOICE = "squircle inline-flex h-8 items-center gap-1.5 rounded-[12px] border px-3 text-[13px] transition-[background-color,opacity,transform] duration-200";
+const PICKED = "border-foreground bg-foreground font-medium text-background";
 
 function ResultCard({ card }: { card: Extract<AgentCard, { kind: "result" }> }) {
   const t = useTranslations("agentCard");

@@ -148,6 +148,8 @@ export interface PlayerState {
   agentLast?: AgentLast | null;
   /** An agent waiting for messages right now: what's written to it reaches it at once (agent.ts AgentResident). */
   agentListening?: boolean;
+  /** An agent listening for what's next, needing nobody (agent.ts AgentResident ready). */
+  agentReady?: boolean;
   /** An agent gone over to someone it asked: standing beside them (agent.ts AgentVisit). */
   agentVisit?: AgentVisit | null;
   seat: number | null;
@@ -439,7 +441,7 @@ export type ServerMessage =
   | { t: "status"; id: string; status: PresenceStatus }
   | { t: "note"; id: string; note: StatusNote | null }
   /** An agent's state changed (agent.ts AgentState). */
-  | { t: "agent_state"; id: string; state: AgentState; last?: AgentLast | null; listening?: boolean }
+  | { t: "agent_state"; id: string; state: AgentState; last?: AgentLast | null; listening?: boolean; ready?: boolean }
   /** An agent gets up and goes over to someone it asked; it comes back with a sat. */
   | { t: "agent_visit"; id: string; visit: AgentVisit }
   | { t: "listening"; id: string; on: boolean }

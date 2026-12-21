@@ -23,8 +23,11 @@ export type AgentState = (typeof AGENT_STATES)[number];
 /** How long after its last call a running agent counts as idle: a run that ended doesn't say so. */
 export const AGENT_IDLE_MS = 10 * 60 * 1000;
 
-/** The longest an agent waits for a message in one call. */
+/** The longest an agent waits for a message in one call: what the tools it runs in hold a call open for. */
 export const AGENT_WAIT_MAX_S = 50;
+
+/** Claude Code holds a call to a server like ours open for 5 minutes, so it can wait longer and check in less. */
+export const AGENT_WAIT_LONG_S = 240;
 
 /**
  * The tools an agent can run in, for its mark wherever it shows and for how
@@ -32,6 +35,8 @@ export const AGENT_WAIT_MAX_S = 50;
  */
 export const AGENT_CLIENTS = ["claude", "claudeCode", "chatgpt", "codex", "cursor", "copilot", "gemini", "windsurf", "mcp"] as const;
 export type AgentClient = (typeof AGENT_CLIENTS)[number];
+/** How long an agent running in this tool can wait in one call (AGENT_WAIT_MAX_S, or longer where it holds). */
+export const agentWaitMax = (client: string | null | undefined): number => (client === "claudeCode" ? AGENT_WAIT_LONG_S : AGENT_WAIT_MAX_S);
 export const isAgentClient = (value: unknown): value is AgentClient => typeof value === "string" && (AGENT_CLIENTS as readonly string[]).includes(value);
 
 /** The tool an MCP client says it is (its clientInfo.name at initialize), or null when it's none we know. */
@@ -80,6 +85,11 @@ export interface AgentResident {
    * once. Otherwise it reads it on its next call.
    */
   listening?: boolean;
+  /**
+   * Done with what it was asked and listening for what's next (it offered
+   * follow-ups to press): at its desk, needing nobody.
+   */
+  ready?: boolean;
   /** Gone over to someone it asked, waiting beside them (room.ts agentVisit); kept by the room. */
   visit?: AgentVisit | null;
 }
@@ -118,7 +128,7 @@ export type AgentCall =
   /** Its plan where it's working: posted the first time (with `text` over it), ticked on after; `at` is the step it's on. */
   | { t: "plan"; channel: string; text: string; steps: string[]; at: number; note: StatusNote | null }
   /** A question for someone, with answers to press: it waits for an answer, up to `wait` seconds. */
-  | { t: "ask"; channel: string; text: string; options: string[]; mentions: string[]; wait: number; note: StatusNote | null }
+  | { t: "ask"; channel: string; text: string; options: string[]; mentions: string[]; wait: number; note: StatusNote | null; followUp?: boolean }
   /** Done for now: idle at its desk until its next run; with a report, what it got done, as a card where it says. */
   | { t: "done"; report?: { channel: string; text: string; title: string; links: AgentLink[] } }
   /** The agent is gone for good: off the floor, its desk let go. */

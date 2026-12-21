@@ -110,6 +110,7 @@ export class PlayerManager {
   private agentLasts: Map<string, AgentLast | null> = new Map();
   /** The agents waiting for messages right now: what's written to them reaches them at once. */
   private agentListening: Set<string> = new Set();
+  private agentReady: Set<string> = new Set();
   /** Agents over with someone they asked, and what they asked (room.ts agentVisit). */
   private agentVisits: Map<string, AgentVisit> = new Map();
   /** What each person wrote, and what their calendar says: a note they wrote is shown over a meeting. */
@@ -553,11 +554,13 @@ export class PlayerManager {
   }
 
   /** An agent's state: on its tag, and an idle one's character a step back. */
-  setAgentState(id: string, state: AgentState, last?: AgentLast | null, listening = false) {
+  setAgentState(id: string, state: AgentState, last?: AgentLast | null, listening = false, ready = false) {
     this.agentStates.set(id, state);
     if (last !== undefined) this.agentLasts.set(id, last);
     if (listening) this.agentListening.add(id);
     else this.agentListening.delete(id);
+    if (ready) this.agentReady.add(id);
+    else this.agentReady.delete(id);
     this.showAgentState(id);
   }
 
@@ -576,7 +579,8 @@ export class PlayerManager {
   private showAgentState(id: string) {
     const state = this.agentStates.get(id);
     if (!state) return;
-    this.nameTags.get(id)?.setAgentState(state);
+    // Ready for what's next: a plain tag, neither working nor needing anyone.
+    this.nameTags.get(id)?.setAgentState(this.agentReady.has(id) ? "ready" : state);
     const container = this.players.get(id);
     if (container) this.spriteOf(container).setAlpha(state === "idle" ? 0.6 : 1);
   }
@@ -952,6 +956,7 @@ export class PlayerManager {
     this.agentStates.delete(id);
     this.agentLasts.delete(id);
     this.agentListening.delete(id);
+    this.agentReady.delete(id);
     this.agentVisits.delete(id);
     const tag = this.nameTags.get(id);
     if (tag) {
@@ -1053,6 +1058,7 @@ export class PlayerManager {
     agentState?: AgentState;
     agentLast?: AgentLast | null;
     agentListening?: boolean;
+    agentReady?: boolean;
     agentVisit?: AgentVisit | null;
   }> {
     return [...this.nameTags].map(([id, tag]) => ({
@@ -1065,6 +1071,7 @@ export class PlayerManager {
       agentState: this.agentStates.get(id),
       agentLast: this.agentLasts.get(id),
       agentListening: this.agentListening.has(id),
+      agentReady: this.agentReady.has(id),
       agentVisit: this.agentVisits.get(id) ?? null,
     }));
   }

@@ -1067,6 +1067,7 @@
   "agentState": {
     "working": "Working",
     "needsYou": "Needs you",
+    "ready": "Ready for what's next",
     "idle": "Idle",
     "thinking": "Thinking",
     "seen": "Seen",
@@ -1079,6 +1080,7 @@
   "agentPanel": {
     "working": "Working",
     "needsYou": "Needs your answer",
+    "ready": "Ready for what's next",
     "asks": "Asks: {question}",
     "notRunning": "Not running",
     "listening": "Listening. Your messages reach it right away",
@@ -1095,7 +1097,9 @@
   "agentCard": {
     "progress": "{done} of {total}",
     "doneSteps": "{count, plural, one {Done · # step} other {Done · # steps}}",
-    "orWrite": "or write your own",
+    "somethingElse": "Something else",
+    "writeAnswer": "Write your answer",
+    "send": "Send",
     "steps": "{count, plural, one {# step} other {# steps}}",
     "underMinute": "under a minute",
     "minutes": "{count} min",

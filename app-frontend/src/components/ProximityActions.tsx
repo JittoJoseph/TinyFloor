@@ -3,7 +3,7 @@
 import { memo, useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { motion, useReducedMotion } from "motion/react";
-import { AudioLines, MessageSquare, Users } from "web-shared/components/ui/icons";
+import { ArrowUp, AudioLines, MessageSquare, Users } from "web-shared/components/ui/icons";
 import { pokeAt, waveAt } from "@/lib/floor";
 import { openFloorChat } from "@/lib/floorChat";
 import { did } from "@/lib/settle";
@@ -210,13 +210,21 @@ export const ProximityActions = memo(function ProximityActions({
 );
 
 /**
- * What an agent that came over asked you, over its card: the question, and
- * the answers it gave to press. Pressed, the answer goes to it as your reply
- * in chat (the same as pressing it there), and it heads back to its desk.
+ * What an agent that came over asked you, over its card: the question, the
+ * answers it gave to press, and a field to write another. Either goes to it
+ * as your reply in chat (the same as answering there), and it heads back to
+ * its desk.
  */
 function AskedYou({ ask, touch }: { ask: { channel: string; seq: number; text: string; options: string[] }; touch: boolean }) {
+  const t = useTranslations("agentCard");
   const [sent, setSent] = useState<string | null>(null);
+  const [draft, setDraft] = useState("");
   const reduce = useReducedMotion();
+  const answer = (text: string) => {
+    setSent(text);
+    did("hello");
+    chat.say(ask.channel, text, [], [], ask.seq);
+  };
   return (
     <motion.div
       initial={reduce ? { opacity: 0 } : { opacity: 0, y: 6, scale: 0.96 }}
@@ -235,11 +243,7 @@ function AskedYou({ ask, touch }: { ask: { channel: string; seq: number; text: s
               key={option}
               type="button"
               disabled={sent !== null}
-              onClick={() => {
-                setSent(option);
-                did("hello");
-                chat.say(ask.channel, option, [], [], ask.seq);
-              }}
+              onClick={() => answer(option)}
               className={cn(
                 PILL,
                 "border font-medium",
@@ -255,6 +259,40 @@ function AskedYou({ ask, touch }: { ask: { channel: string; seq: number; text: s
             </button>
           ))}
         </div>
+      )}
+      {sent === null ? (
+        <form
+          className={cn(
+            "mt-2 flex items-center rounded-[12px] border border-border ps-2.5 pe-1 [corner-shape:squircle] focus-within:border-foreground/40",
+            touch ? "h-9" : "h-8",
+          )}
+          onSubmit={(event) => {
+            event.preventDefault();
+            if (draft.trim()) answer(draft.trim());
+          }}
+        >
+          <input
+            value={draft}
+            onChange={(event) => setDraft(event.target.value)}
+            onKeyDown={(event) => event.stopPropagation()}
+            maxLength={200}
+            placeholder={t(ask.options.length ? "somethingElse" : "writeAnswer")}
+            aria-label={t(ask.options.length ? "somethingElse" : "writeAnswer")}
+            className={cn("h-full min-w-0 flex-1 bg-transparent outline-none placeholder:text-muted-foreground", touch ? "text-[14px]" : "text-[12.5px]")}
+          />
+          <button
+            type="submit"
+            aria-label={t("send")}
+            className={cn(
+              "grid size-6 shrink-0 place-items-center rounded-[8px] bg-foreground text-background transition-opacity duration-150 [corner-shape:squircle]",
+              draft.trim() ? "opacity-100" : "pointer-events-none opacity-0",
+            )}
+          >
+            <ArrowUp className="size-3.5" strokeWidth={2.25} />
+          </button>
+        </form>
+      ) : (
+        !ask.options.includes(sent) && <p className="mt-2 line-clamp-2 text-[12.5px] text-muted-foreground">{sent}</p>
       )}
     </motion.div>
   );

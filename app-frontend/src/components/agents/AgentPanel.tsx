@@ -34,23 +34,27 @@ export function AgentPanel({ id, name, now, compact = false }: { id: string; nam
   const owner = agent && agent.owner.id !== user?.id ? agent.owner.name : null;
 
   // The first line: what it's doing, in its own words.
-  const headline =
-    now.state === "working" ? (
-      <span className="flex min-w-0 items-center gap-2">
-        <DotWave />
-        <Sheen className="truncate">{now.doing ?? t("working")}</Sheen>
-      </span>
-    ) : now.state === "waiting" ? (
-      <span className="flex min-w-0 items-center gap-2 font-medium text-foreground">
-        <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-foreground" />
-        <span className="truncate">{now.asking ? t("asks", { question: now.asking }) : t("needsYou")}</span>
-      </span>
-    ) : (
-      <span className="flex min-w-0 items-center gap-2 text-foreground">
-        <span aria-hidden className="size-1.5 shrink-0 rounded-full border border-muted-foreground/60" />
-        <span className="truncate">{t("notRunning")}</span>
-      </span>
-    );
+  const headline = now.ready ? (
+    <span className="flex min-w-0 items-center gap-2 text-foreground">
+      <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-ok" />
+      <span className="truncate">{t("ready")}</span>
+    </span>
+  ) : now.state === "working" ? (
+    <span className="flex min-w-0 items-center gap-2">
+      <DotWave />
+      <Sheen className="truncate">{now.doing ?? t("working")}</Sheen>
+    </span>
+  ) : now.state === "waiting" ? (
+    <span className="flex min-w-0 items-center gap-2 font-medium text-foreground">
+      <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-foreground" />
+      <span className="truncate">{now.asking ? t("asks", { question: now.asking }) : t("needsYou")}</span>
+    </span>
+  ) : (
+    <span className="flex min-w-0 items-center gap-2 text-foreground">
+      <span aria-hidden className="size-1.5 shrink-0 rounded-full border border-muted-foreground/60" />
+      <span className="truncate">{t("notRunning")}</span>
+    </span>
+  );
 
   // The second: whether what you write reaches it now, and when it doesn't, when it will.
   const reach = now.listening

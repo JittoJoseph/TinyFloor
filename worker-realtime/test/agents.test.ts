@@ -139,6 +139,36 @@ describe("agents on the floor", () => {
     expect(welcome.players.find((one) => one.id === agent.id)).toMatchObject({ agentState: "idle", agentListening: false });
   }, 20_000);
 
+  it("offering what's next stays at its desk, ready, until it does something else", async () => {
+    const office = officeId();
+    const agent = agentIn(office);
+    const ava = await RoomClient.open(office, { sub: "ava-next", name: "Ava" });
+    await ava.next("welcome");
+    const run = env.AGENT.getByName(agent.id);
+    await run.act(agent, { t: "hello" });
+    await ava.next("player_joined");
+    const asking = run.act(agent, {
+      t: "ask",
+      channel: dmChannelId("ava-next", agent.id),
+      text: "Anything else?",
+      options: ["That's all"],
+      mentions: [],
+      wait: 5,
+      note: null,
+      followUp: true,
+    });
+    const ready = await ava.next("agent_state");
+    expect(ready).toMatchObject({ id: agent.id, state: "working", listening: true, ready: true });
+    await asking;
+    expect(ava.messages.some((message) => message.t === "agent_visit")).toBe(false);
+
+    // Back at something: working, not ready.
+    await run.act(agent, { t: "status", waiting: false, note: null });
+    const bo = await RoomClient.open(office, { sub: "bo-next", name: "Bo" });
+    const welcome = await bo.next("welcome");
+    expect(welcome.players.find((one) => one.id === agent.id)).toMatchObject({ agentState: "working", agentReady: false });
+  }, 20_000);
+
   it("stays at its desk when the one it asks is focusing", async () => {
     const office = officeId();
     const agent = agentIn(office);

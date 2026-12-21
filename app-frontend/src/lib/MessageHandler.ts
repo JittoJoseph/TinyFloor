@@ -9,7 +9,8 @@ import { callManager } from "./CallManager";
 import { boards } from "./boards";
 import { AnimationManager } from "./AnimationManager";
 import { playSound } from "./sounds";
-import { tileToPixel } from "web-shared/lib/types";
+import { pixelToTile, tileToPixel } from "web-shared/lib/types";
+import type { AgentVisit } from "shared-protocol/agent";
 import { setMeetings, setMeetingUsage } from "./meetings";
 import { deskOf, deskState, setDesks } from "./desks";
 import { applyPieceChange, setPieceChanges } from "./pieces";
@@ -21,6 +22,8 @@ import { track } from "web-shared/lib/analytics";
 import { stepAside, WAVE_ASIDE_MS } from "./proximity";
 import { radarFloor } from "./radar";
 import { begin, peak } from "./usage";
+
+const tileKey = ({ tileX, tileY }: { tileX: number; tileY: number }) => `${tileX},${tileY}`;
 
 /** Applies what the room says to the scene and the React overlays. */
 export class MessageHandler {
@@ -136,6 +139,9 @@ export class MessageHandler {
       case "move_rejected":
         this.snapLocalPlayer(message.x, message.y);
         break;
+      case "agent_visit":
+        this.visit(message.id, message.visit, true);
+        break;
       case "sat":
         this.seatPlayer(message.id, message.seat, true);
         if (message.id !== this.playerId) radarFloor.walking(message.id, message.x, message.y);
@@ -180,6 +186,10 @@ export class MessageHandler {
         this.playerManager.updatePlayerStatus(message.id, message.status);
         this.dispatchPlayerList();
         window.dispatchEvent(new CustomEvent("playerStatusChanged", { detail: { id: message.id, status: message.status } }));
+        break;
+      case "agent_state":
+        this.playerManager.setAgentState(message.id, message.state, message.last);
+        this.dispatchPlayerList();
         break;
       case "note":
         this.playerManager.updatePlayerNote(message.id, message.note, () => this.dispatchPlayerList());
@@ -247,7 +257,9 @@ export class MessageHandler {
     this.playerManager.setFace(self.id, self.face);
     this.animationManager.play(this.player, "idle", "down");
 
-    players.forEach((player) => this.addUser(player));
+    players.forEach((player) => this.addUser(player, false));
+    // Agents over with someone go beside them once everyone's placed.
+    for (const player of players) if (player.agentVisit) this.visit(player.id, player.agentVisit, false);
     radarFloor.reset();
     for (const player of players) if (player.id !== this.playerId) radarFloor.place(player.id, player.x, player.y);
     // Calls with whoever's back go on; one with someone who isn't waits a moment for them (CallManager).
@@ -268,17 +280,51 @@ export class MessageHandler {
     if (desk) this.seats.walkToDesk(desk.seat);
   }
 
-  private addUser(player: PlayerState) {
+  private addUser(player: PlayerState, visit = true) {
     this.playerManager.addPlayer(player.id, player.name, player.x, player.y, player.character, player.status, player.guest);
     this.playerManager.setFace(player.id, player.face);
+    if (player.agent) this.playerManager.markAgent(player.id, typeof player.agent === "string" ? player.agent : "mcp");
+    if (player.agent) this.playerManager.setAgentState(player.id, player.agentState ?? "idle", player.agentLast ?? null);
     this.playerManager.updatePlayerNote(player.id, player.note, () => this.dispatchPlayerList());
     this.playerManager.updatePlayerCalendar(player.id, player.calendar, () => this.dispatchPlayerList());
     this.playerManager.updatePlayerListening(player.id, !!player.listening);
     if (player.seat !== null) this.seatPlayer(player.id, player.seat, false);
+    if (visit && player.agentVisit) this.visit(player.id, player.agentVisit, false);
+  }
+
+  /**
+   * An agent over to someone it asked (room.ts agentVisit): to the free tile
+   * beside where they are (or where they'd get up from their chair), or
+   * beside their desk while they're elsewhere. Placed there already when it
+   * was there before we came (`walk` false).
+   */
+  private visit(id: string, visit: AgentVisit, walk: boolean) {
+    if (id === this.playerId) return;
+    this.seats.release(id);
+    if (this.playerManager.setAgentVisit(id, visit) && walk) this.dispatchPlayerList();
+    const taken = new Set<string>();
+    for (const [other, them] of this.playerManager.getPlayers()) if (other !== id) taken.add(tileKey(pixelToTile(them.x, them.y)));
+    taken.add(tileKey(pixelToTile(this.player.x, this.player.y)));
+    const spot = this.playerManager.visitPlayer(id, this.visitTarget(visit), visit.to, (tileX, tileY) => taken.has(tileKey({ tileX, tileY })), walk);
+    if (spot) radarFloor.walking(id, spot.tileX, spot.tileY);
+  }
+
+  /** Where the one an agent asked is, for it to stand beside: on the floor, or at their desk. */
+  private visitTarget(visit: AgentVisit): { x: number; y: number } {
+    if (visit.to === this.playerId) return this.seats.standPoint() ?? { x: this.player.x, y: this.player.y };
+    const route = this.playerManager.routeOf(visit.to);
+    if (route) {
+      const stand = this.playerManager.standingTile(visit.to);
+      if (stand) return tileToPixel(stand.tileX, stand.tileY);
+      return route.path.at(-1) ?? route.at;
+    }
+    return this.seats.standPoint(visit.seat) ?? tileToPixel(visit.x, visit.y);
   }
 
   private seatPlayer(id: string, seat: number, walk: boolean) {
     if (id === this.playerId || !Number.isFinite(seat)) return;
+    // An agent back at its desk from someone it asked.
+    if (this.playerManager.setAgentVisit(id, null) && walk) this.dispatchPlayerList();
     const pose = this.seats.occupy(seat, id);
     if (pose) this.playerManager.sitPlayer(id, pose, walk);
   }

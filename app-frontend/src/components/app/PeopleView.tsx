@@ -22,6 +22,7 @@ import { Chip, Empty } from "@/components/ui/Empty";
 import { useOffice } from "./OfficeShell";
 import { usePlace, useWalkTo } from "./place";
 import { MemberRow, PRESENCE_ORDER } from "./MemberRow";
+import { Agents } from "./Agents";
 import { Link } from "@/lib/i18n/navigation";
 import { useOpenPlans } from "@/components/billing/openPlans";
 import { dollars, usePlans } from "web-shared/lib/billing";
@@ -138,7 +139,7 @@ function OfficePeople() {
               {t("asking")}
               <span className="text-[13px] font-normal tabular-nums text-muted-foreground">{data.requests.length}</span>
             </h2>
-            <ul className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-background">
+            <ul className="divide-y divide-border squircle overflow-hidden rounded-[22px] border border-border bg-background">
               {data.requests.map((one) => (
                 <li key={one.id} className="flex items-center gap-3 px-4 py-3">
                   <AvatarOf id={one.id} size={36} />
@@ -182,7 +183,7 @@ function OfficePeople() {
               <span className="text-[13px] font-normal tabular-nums text-muted-foreground">{waiting.length}</span>
             </h2>
             <p className="mb-3 mt-1 text-[13px] text-muted-foreground">{t("waitingNote")}</p>
-            <ul className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-background">
+            <ul className="divide-y divide-border squircle overflow-hidden rounded-[22px] border border-border bg-background">
               {waiting.map((one) => (
                 <li key={one.id} className="flex items-center gap-3 px-4 py-3">
                   <AvatarOf id={one.id} size={36} />
@@ -252,7 +253,7 @@ function OfficePeople() {
           </div>
         </div>
 
-        <ul className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-background">
+        <ul className="divide-y divide-border squircle overflow-hidden rounded-[22px] border border-border bg-background">
           {listed.map((member) => {
             const isMe = member.id === user?.id;
             const owner = member.id === office.owner;
@@ -294,6 +295,8 @@ function OfficePeople() {
           })}
           {listed.length === 0 && <li className="px-4 py-10 text-center text-[13px] text-muted-foreground">{t("noMatch")}</li>}
         </ul>
+
+        <Agents />
 
         {removing && (
           <Dialog
@@ -386,7 +389,7 @@ function Seats({
     if (limited) track("plan_limit_seen", { limit: "seats" });
   }, [limited]);
   return (
-    <section className="overflow-hidden rounded-2xl border border-border bg-background p-4">
+    <section className="squircle overflow-hidden rounded-[22px] border border-border bg-background p-4">
       <div className="flex items-baseline justify-between gap-2">
         {/* Past its seats (a trial that ended, a plan that did): how many are in it, and what the plan holds. */}
         <p className="text-[14px] font-semibold tabular-nums text-foreground">{used > seats ? t("seatsOver", { used, seats }) : t("seats", { used, seats })}</p>
@@ -472,7 +475,7 @@ function LobbyPeople() {
         {place.paths.yourOffice && (
           <Link
             href={place.paths.yourOffice}
-            className="group mt-6 flex items-center gap-4 rounded-2xl border border-border bg-background p-4 transition-colors hover:border-border-strong [--face-ring:var(--ui-background)]"
+            className="squircle group mt-6 flex items-center gap-4 rounded-[22px] border border-border bg-background p-4 transition-colors hover:border-border-strong [--face-ring:var(--ui-background)]"
           >
             <span className="flex">
               {here.slice(0, 3).map((one, index) => (
@@ -518,7 +521,7 @@ function LobbyPeople() {
             }
           />
         ) : (
-          <ul className="mt-6 divide-y divide-border overflow-hidden rounded-2xl border border-border bg-background">
+          <ul className="mt-6 divide-y divide-border squircle overflow-hidden rounded-[22px] border border-border bg-background">
             {here.map((one) => (
               <MemberRow
                 key={one.id}

@@ -159,7 +159,34 @@ export interface ChatMessage {
    * ask has rung out, to talk back from.
    */
   talk?: true;
+  /** An agent's card under its words (AgentCard): its plan, a question with answers, or what it did. */
+  card?: AgentCard;
 }
+
+/**
+ * What an agent can put under a message of its own, kept up to date where it
+ * changes (chat_card): the steps it's taking, ticked off as it goes (`at` is
+ * the one it's on; all of them done once it's past the last); a question with
+ * answers to press, and the one that was given; or what it got done, with
+ * where to see it, how long it took and in how many steps.
+ */
+export type AgentCard =
+  | { kind: "plan"; steps: string[]; at: number }
+  | { kind: "ask"; options: string[]; answer?: string }
+  | { kind: "result"; title: string; links?: AgentLink[]; took?: number; steps?: number };
+
+export interface AgentLink {
+  label: string;
+  url: string;
+}
+
+/** How much a card holds: steps in a plan, answers to a question, links on a result, and the words of each. */
+export const AGENT_PLAN_MAX = 12;
+export const AGENT_STEP_MAX = 80;
+export const AGENT_OPTIONS_MAX = 4;
+export const AGENT_OPTION_MAX = 40;
+export const AGENT_LINKS_MAX = 4;
+export const AGENT_TITLE_MAX = 60;
 
 /**
  * The main meeting in #general, the way a group call shows in a group chat:
@@ -207,16 +234,21 @@ export type ChatServerMessage =
   | { t: "chat_ready"; me: string; channels: ChannelSummary[] }
   | { t: "chat_new"; message: ChatMessage }
   /** `held`: the days the office's plan shows, when there are older messages past them that aren't sent. */
-  | { t: "chat_page"; channel: string; messages: ChatMessage[]; more: boolean; held?: number }
+  /** `seen`: in a conversation with an agent, the last message it has picked up. */
+  | { t: "chat_page"; channel: string; messages: ChatMessage[]; more: boolean; held?: number; seen?: { userId: string; seq: number } }
   | { t: "chat_reacted"; seq: number; channel: string; emoji: string; by: string; on: boolean }
   | { t: "chat_channel"; channel: ChannelSummary }
   // `by` is who changed it: its author, or MODERATOR. A lobby direct message was never stored, so
   // the server can't check it; clients apply a change to one only when `by` is its author.
   | { t: "chat_edited"; seq: number; channel: string; body: string; edited: number; by: string; mentions?: string[] }
   | { t: "chat_meeting"; seq: number; channel: string; meeting: ChatMeeting }
+  /** An agent's card changed: a plan moved on, or a question was answered. */
+  | { t: "chat_card"; seq: number; channel: string; card: AgentCard }
   /** `held`: the days the search looked through, when the office's plan keeps it to them. */
   | { t: "chat_found"; q: string; messages: ChatMessage[]; held?: number }
   | { t: "chat_typing"; channel: string; userId: string; name: string; on: boolean }
+  /** An agent picked up what was written to it, up to `seq`: it reached the model. */
+  | { t: "chat_seen"; channel: string; userId: string; seq: number }
   | { t: "chat_deleted"; seq: number; channel: string; by: string }
   /** Someone left the lobby: their direct messages go with them. */
   | { t: "chat_gone"; userId: string }

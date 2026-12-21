@@ -700,6 +700,32 @@
       "close": "关闭",
       "tooBig": "无法使用该照片。请尝试另一张。",
       "failed": "保存失败。请重试。"
+    },
+    "agents": {
+      "title": "智能体",
+      "add": "添加智能体",
+      "agent": "智能体",
+      "addedBy": "由 {name} 添加",
+      "you": "你",
+      "notConnected": "尚未连接",
+      "none": "将你的 AI 智能体（如 Claude Code）带入办公室。每个智能体都有自己的工位，可以展示工作状态并回复消息。智能体不占用席位。",
+      "newKey": "新建密钥",
+      "remove": "移除智能体",
+      "removeTitle": "移除 {name}？",
+      "removeSure": "它将离开办公室，其密钥也将失效。它的历史消息会保留。",
+      "addTitle": "添加智能体",
+      "addNote": "给它起一个团队能识别的名字。你将获得一个用于连接的命令。",
+      "name": "名称",
+      "namePlaceholder": "发布机器人",
+      "addIt": "添加",
+      "connectTitle": "连接 {name}",
+      "connectNote": "在项目终端中运行此命令，将 Claude Code 赋予此智能体。它工作时会坐在自己的工位上。",
+      "copy": "复制",
+      "copied": "已复制",
+      "copyKey": "复制密钥",
+      "otherClients": "其他 MCP 客户端使用该密钥作为 Bearer token 连接至 {url}。",
+      "onceOnly": "密钥仅显示一次。如果丢失，请从智能体菜单中重新创建一个。",
+      "done": "完成"
     }
   },
   "create": {

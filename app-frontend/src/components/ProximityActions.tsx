@@ -17,9 +17,14 @@ import type { StatusNote } from "shared-protocol/messages";
 import { usePerson } from "@/lib/people";
 import { NoteText } from "@/components/app/StatusNote";
 import { NoteGlyph } from "@/lib/noteIcons";
+import { AgentMark } from "@/lib/agentClients";
 import { Tooltip } from "@/components/motion/tooltip";
 import { Menu } from "@/components/ui/Menu";
 import { SpotifyActivity, SpotifyMark } from "@/components/app/SpotifyActivity";
+import { AgentStateLine, useAgentNow } from "@/components/agents/AgentState";
+import { useFloor } from "@/lib/floor";
+import { chat } from "@/lib/ChatSocket";
+import { useAuth } from "@/contexts/AuthContext";
 
 export interface NearbyPlayer {
   id: string;
@@ -67,8 +72,14 @@ export const ProximityActions = memo(function ProximityActions({
   // Already talking to someone else: a third person makes it a meeting, in offices.
   const meetingPath = place.paths.meetings;
   const asMeeting = peers.length > 0 && !!meetingPath;
-  // On a call with others: only a message reaches them.
-  const busy = player.status === "in_call";
+  // An agent only chats; someone on a call with others only gets messages too.
+  const agent = place.people.find((one) => one.id === player.id)?.agent ?? null;
+  const agentNow = useAgentNow(agent ? player.id : null);
+  const busy = player.status === "in_call" || !!agent;
+  // An agent come over to ask you something: its question, with its answers, over its card.
+  const { user } = useAuth();
+  const visit = useFloor().find((one) => one.id === player.id)?.agentVisit ?? null;
+  const ask = agent && agentNow?.state === "waiting" && visit?.ask && user && visit.to === user.id ? visit.ask : null;
   const status = STATUSES.has(player.status) ? tStatus(`${player.status as "available"}.label`) : null;
   // What they're listening to, if they share it: a mark by their name, the rest a press away.
   const spotify = usePerson(player.guest ? null : player.id)?.spotify ?? null;
@@ -80,17 +91,22 @@ export const ProximityActions = memo(function ProximityActions({
     <div
       className={cn(
         surface,
-        "flex items-center rounded-[22px] [corner-shape:squircle]",
+        "relative flex items-center rounded-[22px] [corner-shape:squircle]",
         touch ? "h-14 gap-0.5 pe-2 ps-4" : "h-12 gap-0.5 pe-1.5 ps-4",
       )}
     >
+      {ask && <AskedYou key={ask.seq} ask={ask} touch={touch} />}
       {/* Their name; under it, only what's worth saying: their note, or that they're busy, away or on a call. Available goes without saying. */}
       {(() => {
-        const how = player.note ? (
+        const how = agent && agentNow ? (
+          <AgentStateLine now={agentNow} />
+        ) : player.note ? (
           <>
             <NoteGlyph icon={player.note.icon} className="size-3 shrink-0" />
             <span className="truncate">{player.note.text}</span>
           </>
+        ) : agent ? (
+          <span className="truncate">{tShell("agentBy", { name: agent.owner })}</span>
         ) : player.status !== "available" && status ? (
           <span className="truncate">{status}</span>
         ) : null;
@@ -98,6 +114,7 @@ export const ProximityActions = memo(function ProximityActions({
           <span className="flex min-w-0 flex-col justify-center pe-2 leading-tight">
             <span className="flex min-w-0 items-center gap-1.5">
               <span className={cn("max-w-[10rem] truncate font-semibold text-foreground", touch ? "text-[15px]" : "text-[13.5px]")}>{player.name}</span>
+              {agent && <AgentMark client={agent.client} label={tShell("agent")} className="size-3" />}
               {spotify && (
                 <Menu
                   side="top"
@@ -191,6 +208,57 @@ export const ProximityActions = memo(function ProximityActions({
   before.player.guest === after.player.guest &&
   before.player.note === after.player.note,
 );
+
+/**
+ * What an agent that came over asked you, over its card: the question, and
+ * the answers it gave to press. Pressed, the answer goes to it as your reply
+ * in chat (the same as pressing it there), and it heads back to its desk.
+ */
+function AskedYou({ ask, touch }: { ask: { channel: string; seq: number; text: string; options: string[] }; touch: boolean }) {
+  const [sent, setSent] = useState<string | null>(null);
+  const reduce = useReducedMotion();
+  return (
+    <motion.div
+      initial={reduce ? { opacity: 0 } : { opacity: 0, y: 6, scale: 0.96 }}
+      animate={{ opacity: 1, y: 0, scale: 1, transition: { type: "spring", stiffness: 480, damping: 34, mass: 0.7 } }}
+      className={cn(
+        surface,
+        "absolute bottom-full left-1/2 mb-2 w-max -translate-x-1/2 rounded-[20px] p-3 [corner-shape:squircle]",
+        touch ? "max-w-[min(20rem,calc(100vw-2rem))]" : "max-w-[18rem]",
+      )}
+    >
+      <p className={cn("line-clamp-4 text-foreground", touch ? "text-[14px] leading-[1.4]" : "text-[13px] leading-[1.4]")}>{ask.text}</p>
+      {!!ask.options.length && (
+        <div className="mt-2.5 flex flex-wrap gap-1.5">
+          {ask.options.map((option) => (
+            <button
+              key={option}
+              type="button"
+              disabled={sent !== null}
+              onClick={() => {
+                setSent(option);
+                did("hello");
+                chat.say(ask.channel, option, [], [], ask.seq);
+              }}
+              className={cn(
+                PILL,
+                "border font-medium",
+                touch ? "h-9 rounded-[13px] px-3 text-[13.5px]" : "h-8 rounded-[12px] px-2.5 text-[12.5px]",
+                sent === option
+                  ? "border-foreground bg-foreground text-background"
+                  : sent !== null
+                    ? "border-border text-foreground opacity-40"
+                    : "border-border text-foreground hover:bg-foreground/[0.06]",
+              )}
+            >
+              {option}
+            </button>
+          ))}
+        </div>
+      )}
+    </motion.div>
+  );
+}
 
 export const EMOJI = "font-[Apple_Color_Emoji,Segoe_UI_Emoji,Noto_Color_Emoji,sans-serif] leading-none";
 const BUTTON =

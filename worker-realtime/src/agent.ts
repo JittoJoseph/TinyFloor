@@ -1,0 +1,286 @@
+import { DurableObject } from "cloudflare:workers";
+import {
+  AGENT_IDLE_MS,
+  AGENT_WAIT_MAX_S,
+  dmMembers,
+  type AgentAnswer,
+  type AgentCall,
+  type AgentCard,
+  type AgentLast,
+  type AgentIdentity,
+  type AgentResident,
+  type AgentState,
+  type ChatMessage,
+  type StatusNote,
+} from "shared-protocol";
+
+/** How often "is writing a reply" is said again while it lasts: the app shows it for 15 seconds (TYPING_SHOWN_MS). */
+const TYPING_EVERY_MS = 8_000;
+/** The longest an agent seems to be writing a reply it never sends. */
+const REPLY_MOST_MS = 3 * 60 * 1000;
+/** Between looks for something new while an agent waits to be written to. */
+const LOOK_EVERY_MS = 2_500;
+
+/** A plan an agent posted in a conversation: its card, its steps, and the one it's on. */
+interface Plan {
+  seq: number;
+  steps: string[];
+  at: number;
+}
+
+/**
+ * One AI agent in its office (shared-protocol agent.ts), named by the agent's
+ * id. The API passes on what the agent asks over MCP. Once it has connected
+ * it lives at its desk for good: the room keeps it there (Room.agentHere),
+ * and this tells the room what it's up to: working while it runs, waiting
+ * when it asked for an answer, idle when it's done or has gone quiet for
+ * AGENT_IDLE_MS (a run that ends doesn't say so). It reads and writes the
+ * office's chat through the chat's own object, and hands over what was
+ * written to it with every answer, so a message reaches the model at its
+ * next call of any kind.
+ */
+export class Agent extends DurableObject<Env> {
+  async act(identity: AgentIdentity, call: AgentCall): Promise<AgentAnswer> {
+    await this.ctx.storage.put("identity", identity);
+    const now = Date.now();
+    if (call.t === "forget") {
+      await this.stopReplying(identity);
+      await Promise.all([
+        this.env.ROOM.getByName(identity.officeId).agentGone(identity.id),
+        this.env.CHAT.getByName(identity.officeId).removeMember(identity.id),
+      ]);
+      await this.ctx.storage.deleteAll();
+      return { ok: true, desk: false };
+    }
+    await this.ctx.storage.put("lastCall", now);
+    switch (call.t) {
+      case "hello": {
+        // A new run: what the last one was on is over, plans and all.
+        await this.ctx.storage.put({ startedAt: now, plans: {} });
+        const desk = await this.be(identity, "working", null);
+        return { ok: true, desk };
+      }
+      case "status": {
+        const desk = await this.be(identity, call.waiting ? "waiting" : "working", call.note);
+        return { ok: true, desk, messages: await this.inbox(identity, 0) };
+      }
+      case "plan": {
+        const chat = this.env.CHAT.getByName(identity.officeId);
+        const plans = (await this.ctx.storage.get<Record<string, Plan>>("plans")) ?? {};
+        const card: AgentCard = { kind: "plan", steps: call.steps, at: call.at };
+        // The plan it's on there moves on (or changes its steps); one it finished makes way for a new one.
+        const open = plans[call.channel];
+        let seq = open && open.at < open.steps.length && (await chat.agentCard(identity.id, open.seq, card)) ? open.seq : 0;
+        if (!seq) {
+          const posted = await chat.agentPost(identity.officeId, { id: identity.id, name: identity.name }, call.channel, call.text, [], card);
+          if (!posted.ok) return posted;
+          seq = posted.seq;
+          await this.stopReplying(identity, call.channel);
+        }
+        plans[call.channel] = { seq, steps: call.steps, at: call.at };
+        await this.ctx.storage.put("plans", plans);
+        const desk = await this.be(identity, "working", call.note);
+        return { ok: true, seq, desk, messages: await this.inbox(identity, 0) };
+      }
+      case "ask": {
+        const posted = await this.env.CHAT.getByName(identity.officeId).agentPost(
+          identity.officeId,
+          { id: identity.id, name: identity.name },
+          call.channel,
+          call.text,
+          call.mentions,
+          { kind: "ask", options: call.options },
+        );
+        if (!posted.ok) return posted;
+        await this.stopReplying(identity, call.channel);
+        await this.be(identity, "waiting", call.note);
+        // It goes over to whoever it asked (the other one in a direct message, or the one named in a channel) and waits there.
+        const asked = dmMembers(call.channel)?.find((one) => one !== identity.id) ?? (call.mentions.length === 1 ? call.mentions[0] : null);
+        const room = this.env.ROOM.getByName(identity.officeId);
+        if (asked) {
+          const ask = { channel: call.channel, seq: posted.seq, text: call.text.slice(0, 280), options: call.options };
+          await room.agentVisit(identity.id, asked, ask);
+        }
+        const wait = Math.max(0, Math.min(AGENT_WAIT_MAX_S, call.wait)) * 1000;
+        const messages = await this.inbox(identity, wait);
+        // Answered: back at work on it, and back to its desk. Not answered yet: back to its desk all the same, still waiting.
+        const desk = await this.be(identity, messages.length ? "working" : "waiting", messages.length ? null : call.note);
+        if (asked) await room.agentBack(identity.id);
+        return { ok: true, seq: posted.seq, desk, messages };
+      }
+      case "send": {
+        const posted = await this.env.CHAT.getByName(identity.officeId).agentPost(
+          identity.officeId,
+          { id: identity.id, name: identity.name },
+          call.channel,
+          call.text,
+          call.mentions,
+        );
+        if (!posted.ok) return posted;
+        await this.stopReplying(identity, call.channel);
+        const desk = await this.be(identity, this.running(await this.state()), await this.note());
+        return { ok: true, seq: posted.seq, desk, messages: await this.inbox(identity, 0) };
+      }
+      case "read": {
+        let desk = await this.be(identity, this.running(await this.state()), await this.note());
+        const wait = Math.max(0, Math.min(AGENT_WAIT_MAX_S, call.wait)) * 1000;
+        const messages = await this.inbox(identity, wait);
+        // The answer it was waiting for came: back at work.
+        if (messages.length && (await this.state()) === "waiting") desk = await this.be(identity, "working", null);
+        return { ok: true, desk, messages };
+      }
+      case "done": {
+        if (call.report) {
+          const plans = (await this.ctx.storage.get<Record<string, Plan>>("plans")) ?? {};
+          const startedAt = await this.ctx.storage.get<number>("startedAt");
+          const steps = plans[call.report.channel]?.steps.length;
+          const card: AgentCard = {
+            kind: "result",
+            title: call.report.title,
+            ...(call.report.links.length ? { links: call.report.links } : {}),
+            ...(startedAt ? { took: now - startedAt } : {}),
+            ...(steps ? { steps } : {}),
+          };
+          const posted = await this.env.CHAT.getByName(identity.officeId).agentPost(
+            identity.officeId,
+            { id: identity.id, name: identity.name },
+            call.report.channel,
+            call.report.text,
+            [],
+            card,
+          );
+          if (!posted.ok) return posted;
+          await this.ctx.storage.put("last", { text: call.report.title, at: now } satisfies AgentLast);
+        }
+        await this.stopReplying(identity);
+        const desk = await this.be(identity, "idle", null);
+        return { ok: true, desk };
+      }
+    }
+  }
+
+  /** Called at all, an idle agent is running again; working or waiting stays as it was. */
+  private running(state: AgentState): AgentState {
+    return state === "idle" ? "working" : state;
+  }
+
+  private async state(): Promise<AgentState> {
+    return (await this.ctx.storage.get<AgentState>("state")) ?? "idle";
+  }
+
+  private async note(): Promise<StatusNote | null> {
+    return (await this.ctx.storage.get<StatusNote | null>("note")) ?? null;
+  }
+
+  /**
+   * At its desk in this state: the room is told when anything it shows
+   * changed (or it isn't placed yet). True when it has a desk.
+   */
+  private async be(identity: AgentIdentity, state: AgentState, note: StatusNote | null): Promise<boolean> {
+    const resident: AgentResident = {
+      id: identity.id,
+      name: identity.name,
+      character: identity.character,
+      face: identity.face,
+      client: identity.client,
+      state,
+      note,
+      last: (await this.ctx.storage.get<AgentLast>("last")) ?? null,
+    };
+    await this.ctx.storage.put({ state, note });
+    const told = await this.ctx.storage.get<string>("told");
+    const now = JSON.stringify(resident);
+    let desk = told === now;
+    if (!desk) {
+      desk = await this.env.ROOM.getByName(identity.officeId)
+        .agentHere(resident)
+        .catch(() => false);
+      if (desk) await this.ctx.storage.put("told", now);
+    }
+    await this.schedule(Date.now());
+    return desk;
+  }
+
+  /** What was written to it since it last looked: it's writing back there now, and the writer sees it was seen. */
+  private async inbox(identity: AgentIdentity, waitMs: number): Promise<ChatMessage[]> {
+    const messages = await this.read(identity, waitMs);
+    await this.startReplying(identity, messages);
+    return messages;
+  }
+
+  /** What was said to it since it last looked, waiting up to `waitMs` for something. */
+  private async read(identity: AgentIdentity, waitMs: number): Promise<ChatMessage[]> {
+    const chat = this.env.CHAT.getByName(identity.officeId);
+    const ends = Date.now() + waitMs;
+    for (;;) {
+      const after = (await this.ctx.storage.get<number>("cursor")) ?? 0;
+      const { messages, last } = await chat.agentInbox(identity.id, after);
+      await this.ctx.storage.put("cursor", last);
+      if (messages.length || Date.now() + LOOK_EVERY_MS > ends) return messages;
+      await new Promise((resolve) => setTimeout(resolve, LOOK_EVERY_MS));
+    }
+  }
+
+  /** Where it was written to, it's now writing back: the team sees it typing there until it does, or gives up. */
+  private async startReplying(identity: AgentIdentity, messages: ChatMessage[]): Promise<void> {
+    if (!messages.length) return;
+    const replying = (await this.ctx.storage.get<Record<string, number>>("replying")) ?? {};
+    const now = Date.now();
+    const chat = this.env.CHAT.getByName(identity.officeId);
+    for (const channel of new Set(messages.map((message) => message.channel))) {
+      replying[channel] = now;
+      await chat.agentTyping({ id: identity.id, name: identity.name }, channel, true);
+    }
+    await this.ctx.storage.put("replying", replying);
+    await this.schedule(now);
+  }
+
+  private async stopReplying(identity: AgentIdentity, channel?: string): Promise<void> {
+    const replying = (await this.ctx.storage.get<Record<string, number>>("replying")) ?? {};
+    const done = channel ? [channel].filter((one) => one in replying) : Object.keys(replying);
+    if (!done.length) return;
+    const chat = this.env.CHAT.getByName(identity.officeId);
+    for (const one of done) {
+      delete replying[one];
+      // A message just sent ends the typing on everyone's screen by itself; elsewhere it's said.
+      if (!channel) await chat.agentTyping({ id: identity.id, name: identity.name }, one, false);
+    }
+    await this.ctx.storage.put("replying", replying);
+  }
+
+  /** The next alarm: soon while it's writing a reply, otherwise when it would go idle (none once it is). */
+  private async schedule(now: number): Promise<void> {
+    const state = await this.state();
+    const last = (await this.ctx.storage.get<number>("lastCall")) ?? now;
+    const replying = (await this.ctx.storage.get<Record<string, number>>("replying")) ?? {};
+    const times: number[] = [];
+    if (state !== "idle") times.push(last + AGENT_IDLE_MS);
+    if (Object.keys(replying).length) times.push(now + TYPING_EVERY_MS);
+    if (!times.length) return this.ctx.storage.deleteAlarm();
+    const next = Math.max(now + 1000, Math.min(...times));
+    const set = await this.ctx.storage.getAlarm();
+    if (set === null || set > next || set < now) await this.ctx.storage.setAlarm(next);
+  }
+
+  async alarm(): Promise<void> {
+    const identity = await this.ctx.storage.get<AgentIdentity>("identity");
+    if (!identity) return;
+    const now = Date.now();
+    // Quiet for a while: its run ended without saying so.
+    const last = (await this.ctx.storage.get<number>("lastCall")) ?? 0;
+    if ((await this.state()) !== "idle" && now - last >= AGENT_IDLE_MS) {
+      await this.stopReplying(identity);
+      await this.be(identity, "idle", null);
+    }
+    // Still writing back where it was written to, for a few minutes at most.
+    const replying = (await this.ctx.storage.get<Record<string, number>>("replying")) ?? {};
+    const chat = this.env.CHAT.getByName(identity.officeId);
+    for (const [channel, since] of Object.entries(replying)) {
+      const on = now - since < REPLY_MOST_MS;
+      await chat.agentTyping({ id: identity.id, name: identity.name }, channel, on).catch(() => {});
+      if (!on) delete replying[channel];
+    }
+    await this.ctx.storage.put("replying", replying);
+    await this.schedule(now);
+  }
+}

@@ -700,6 +700,32 @@
       "close": "Sulje",
       "tooBig": "Kuvaa ei voitu käyttää. Kokeile toista.",
       "failed": "Tallennus epäonnistui. Yritä uudelleen."
+    },
+    "agents": {
+      "title": "Agentit",
+      "add": "Lisää agentti",
+      "agent": "Agentti",
+      "addedBy": "Lisännyt {name}",
+      "you": "sinä",
+      "notConnected": "Ei vielä yhdistetty",
+      "none": "Tuo tekoälyagenttisi toimistoon, kuten Claude Code. Jokainen saa oman työpöydän, näyttää mitä työstää ja vastaa viesteihin. Agentit eivät vie paikkoja.",
+      "newKey": "Uusi avain",
+      "remove": "Poista agentti",
+      "removeTitle": "Poistetaanko {name}?",
+      "removeSure": "Se poistuu toimistosta ja sen avain lakkaa toimimasta. Sen viestit säilyvät.",
+      "addTitle": "Lisää agentti",
+      "addNote": "Anna sille nimi, jonka tiimisi tunnistaa. Saat komennon sen yhdistämiseen.",
+      "name": "Nimi",
+      "namePlaceholder": "Julkaisubotti",
+      "addIt": "Lisää",
+      "connectTitle": "Yhdistä {name}",
+      "connectNote": "Suorita tämä projektin terminaalissa antaaksesi Claude Codelle tämän agentin. Se istuu työpöydällään työskennellessään.",
+      "copy": "Kopioi",
+      "copied": "Kopioitu",
+      "copyKey": "Kopioi avain",
+      "otherClients": "Muut MCP-asiakkaat yhdistävät osoitteeseen {url} käyttäen avainta Bearer-tunnisteena.",
+      "onceOnly": "Avain näytetään vain nyt. Jos se katoaa, luo uusi agentin valikosta.",
+      "done": "Valmis"
     }
   },
   "create": {

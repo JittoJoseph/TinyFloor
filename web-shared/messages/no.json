@@ -127,7 +127,9 @@
       "request": "Be om"
     },
     "waitingForSeatBody": "{office} er fullt. Legg til plasser for å slippe dem inn.",
-    "editLayout": "Rediger layout"
+    "editLayout": "Rediger layout",
+    "agent": "Agent",
+    "agentBy": "Agent · lagt til av {name}"
   },
   "home": {
     "nav": {

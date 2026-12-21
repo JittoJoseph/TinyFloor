@@ -127,7 +127,9 @@
       "request": "Request"
     },
     "waitingForSeatBody": "{office} is full. Add seats to let them in.",
-    "editLayout": "Edit layout"
+    "editLayout": "Edit layout",
+    "agent": "Agent",
+    "agentBy": "Agent · added by {name}"
   },
   "home": {
     "nav": {

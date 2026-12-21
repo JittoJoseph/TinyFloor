@@ -1,4 +1,5 @@
 import { adminRoutes } from "./admin";
+import { agentRoutes, isMcpPath } from "./agents";
 import { authRoutes } from "./auth";
 import { emailCodeRoutes } from "./email-codes";
 import { billingRoutes, endTrials } from "./billing";
@@ -45,6 +46,7 @@ adminRoutes(router);
 helpRoutes(router);
 pushRoutes(router);
 spotifyRoutes(router);
+agentRoutes(router);
 
 export default {
   async fetch(request, env, ctx) {
@@ -54,9 +56,9 @@ export default {
     let response: Response;
     try {
       const { pathname } = new URL(request.url);
-      // Creem's webhook is the one write that doesn't come from the site: its signature is its proof.
+      // Creem's webhook and agents' MCP are the writes that don't come from the site: a signature, or an agent's key, is their proof.
       if (request.method === "POST" && UPLOAD_PATH.test(pathname)) assertSafeUpload(request, origin);
-      else if (request.method !== "GET" && pathname !== WEBHOOK_PATH) assertSafeWrite(request, origin);
+      else if (request.method !== "GET" && pathname !== WEBHOOK_PATH && !isMcpPath(pathname)) assertSafeWrite(request, origin);
       const match = router.match(request.method, pathname);
       if (!match) throw new HttpError(404, "not_found", "No such endpoint");
       response = await match.handler({ request, env, ctx, params: match.params });

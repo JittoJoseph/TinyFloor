@@ -3,6 +3,7 @@
 import { useSyncExternalStore } from "react";
 import type { PlayerStatus } from "web-shared/lib/types";
 import type { StatusNote } from "shared-protocol/messages";
+import type { AgentLast, AgentState, AgentVisit } from "shared-protocol/agent";
 import { api } from "web-shared/lib/api";
 import { track } from "web-shared/lib/analytics";
 import { did } from "./settle";
@@ -18,6 +19,12 @@ export interface FloorPerson {
   status: PlayerStatus;
   /** Their status note, while it lasts. */
   note?: StatusNote | null;
+  /** An agent's state (AgentState): agents are on the floor for good, so this says whether it's running. */
+  agentState?: AgentState;
+  /** What an agent last got done, for when it's idle. */
+  agentLast?: AgentLast | null;
+  /** An agent over with someone it asked, and what it asked them. */
+  agentVisit?: AgentVisit | null;
 }
 
 /**

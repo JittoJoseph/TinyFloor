@@ -38,6 +38,7 @@ const PhaserGame: React.FC<PhaserGameProps> = ({
   const t = useTranslations("scene");
   const tDesk = useTranslations("desk");
   const tCommon = useTranslations("common");
+  const tAgent = useTranslations("agentState");
   const gameRef = useRef<HTMLDivElement>(null);
   const game = useRef<Phaser.Game | null>(null);
 
@@ -56,6 +57,8 @@ const PhaserGame: React.FC<PhaserGameProps> = ({
       // Kept as patterns: the time and title go in as each meeting is shown (PlayerManager).
       inMeetingUntil: t("inMeetingUntil", { time: "{time}" }),
       meetingTitledUntil: t("meetingTitledUntil", { title: "{title}", time: "{time}" }),
+      agentWorking: tAgent("working"),
+      agentNeedsYou: tAgent("needsYou"),
     }),
   );
 

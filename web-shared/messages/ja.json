@@ -127,7 +127,9 @@
       "request": "リクエスト"
     },
     "waitingForSeatBody": "{office} は満席です。席を追加して入室を許可してください",
-    "editLayout": "レイアウトを編集"
+    "editLayout": "レイアウトを編集",
+    "agent": "エージェント",
+    "agentBy": "エージェント · {name}さんが追加"
   },
   "home": {
     "nav": {

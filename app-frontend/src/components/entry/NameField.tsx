@@ -73,7 +73,7 @@ export function NameField({
 }
 
 /** Two arrows crossing: someone else. Each roll draws them again (shared.css). */
-function Shuffle({ className }: { className?: string }) {
+export function Shuffle({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden className={className}>
       <path pathLength={1} d="M2 18h1.4c1.3 0 2.5-.6 3.3-1.7l6.1-8.6c.7-1.1 2-1.7 3.3-1.7H22" />

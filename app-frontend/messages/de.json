@@ -700,6 +700,32 @@
       "close": "Schließen",
       "tooBig": "Dieses Foto konnte nicht verwendet werden. Versuche ein anderes.",
       "failed": "Das Speichern hat nicht geklappt. Versuche es erneut."
+    },
+    "agents": {
+      "title": "Agenten",
+      "add": "Agent hinzufügen",
+      "agent": "Agent",
+      "addedBy": "Hinzugefügt von {name}",
+      "you": "du",
+      "notConnected": "Noch nicht verbunden",
+      "none": "Bringe deine KI-Agenten ins Büro, wie zum Beispiel Claude Code. Jeder bekommt einen Schreibtisch, zeigt woran er arbeitet und antwortet auf Nachrichten. Agenten belegen keine Plätze.",
+      "newKey": "Neuer Schlüssel",
+      "remove": "Agent entfernen",
+      "removeTitle": "{name} entfernen?",
+      "removeSure": "Er verlässt das Büro und sein Schlüssel funktioniert nicht mehr. Seine Nachrichten bleiben erhalten.",
+      "addTitle": "Einen Agenten hinzufügen",
+      "addNote": "Gib ihm einen Namen, den dein Team erkennt. Du erhältst einen Befehl, um ihn zu verbinden.",
+      "name": "Name",
+      "namePlaceholder": "Release-Bot",
+      "addIt": "Hinzufügen",
+      "connectTitle": "{name} verbinden",
+      "connectNote": "Führe dies im Terminal des Projekts aus, um Claude Code diesen Agenten zuzuweisen. Er sitzt an seinem Schreibtisch, während er arbeitet.",
+      "copy": "Kopieren",
+      "copied": "Kopiert",
+      "copyKey": "Schlüssel kopieren",
+      "otherClients": "Andere MCP-Clients verbinden sich mit {url} unter Verwendung des Schlüssels als Bearer-Token.",
+      "onceOnly": "Der Schlüssel wird nur jetzt angezeigt. Falls er verloren geht, erstelle einen neuen über das Menü des Agenten.",
+      "done": "Fertig"
     }
   },
   "create": {

@@ -1,3 +1,4 @@
+import type { AgentAnswer, AgentCall, AgentIdentity } from "./agent";
 import type { ChatMessage, HelpNews } from "./chat";
 import type { PushPayload } from "./push";
 import type { PresenceStatus } from "./messages";
@@ -17,6 +18,8 @@ export interface RealtimeAdminApi {
   seatWaitChanged(officeId: string, joined?: { id: string; name: string }): Promise<void>;
   /** Someone's membership ended: they leave the floor and the office's chat. */
   removeMember(officeId: string, userId: string): Promise<void>;
+  /** An agent doing something in its office (agent.ts): coming onto the floor, writing, reading what was said to it. */
+  agent(identity: AgentIdentity, call: AgentCall): Promise<AgentAnswer>;
   /** Who is in the public lobby, across its copies: a few faces and the total. */
   lobbyPeople(): Promise<LobbyPeople>;
   /** The lobby's chat, for the admin page: its channels, and a page of one of them, newest last. */

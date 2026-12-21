@@ -3,11 +3,12 @@ import { ROOM_HEADER, SPAWN_HEADER, TICKET_HEADER, WHERE_HEADER, writeTicket } f
 import { Room } from "./room";
 import { Chat } from "./chat";
 import { Board } from "./board";
+import { Agent } from "./agent";
 import { placeInLobby } from "./lobby";
 import { RealtimeAdmin } from "./admin";
 import { routeSfu, SFU_PATH } from "./sfu-route";
 
-export { Room, Chat, Board, RealtimeAdmin };
+export { Room, Chat, Board, Agent, RealtimeAdmin };
 
 /** `/lobby` for the public lobby, `/rooms/:room` for an office floor. */
 const ROOM_PATH = /^\/(?:rooms\/([a-z0-9-]{1,64})|lobby)$/;

@@ -34,10 +34,13 @@ export function MemberRow({
   role,
   joinedAt,
   isMe,
+  mark,
   menu,
   onMessage,
   onWalk,
   onProfile,
+  live,
+  side,
 }: {
   id: string;
   name: string;
@@ -51,11 +54,17 @@ export function MemberRow({
   role?: string;
   joinedAt?: number;
   isMe: boolean;
+  /** After the name: what kind of member it is, like an agent's mark. */
+  mark?: ReactNode;
   /** An admin's menu for this person. */
   menu?: ReactNode;
   onMessage?: () => void;
   onWalk?: () => void;
   onProfile?: () => void;
+  /** Under the name in place of the detail: an agent's line, what it's on now. */
+  live?: ReactNode;
+  /** In the status column in place of the status: who an agent is with. */
+  side?: ReactNode;
 }) {
   const t = useTranslations("shell");
   const tStatus = useTranslations("status");
@@ -66,23 +75,36 @@ export function MemberRow({
     <li className="flex min-h-[60px] items-center gap-3 px-4 py-2.5 transition-colors hover:bg-muted/50 [--face-ring:var(--ui-background)] sm:gap-4">
       <AvatarOf id={id} size={36} presence={onFloor ? presence : null} />
       <div className="min-w-0 flex-1">
-        <p className="truncate text-[14px] font-medium text-foreground">
-          {name}
-          {isMe && <span className="font-normal text-muted-foreground"> · {t("youLower")}</span>}
+        <p className="flex min-w-0 items-center gap-1.5 text-[14px] font-medium text-foreground">
+          <span className="truncate">
+            {name}
+            {isMe && <span className="font-normal text-muted-foreground"> · {t("youLower")}</span>}
+          </span>
+          {mark}
         </p>
-        <p data-ph-mask className="truncate text-[12.5px] text-muted-foreground">
-          {detail || t("guest")}
-        </p>
-        {/* On a phone the status column is gone, so a note goes under the name. */}
-        {note && <p className="truncate text-[12.5px] text-foreground/80 sm:hidden"><NoteText note={note} /></p>}
+        {live ? (
+          <div className="text-[12.5px]">{live}</div>
+        ) : (
+          <>
+            <p data-ph-mask className="truncate text-[12.5px] text-muted-foreground">
+              {detail || t("guest")}
+            </p>
+            {/* On a phone the status column is gone, so a note goes under the name. */}
+            {note && <p className="truncate text-[12.5px] text-foreground/80 sm:hidden"><NoteText note={note} /></p>}
+          </>
+        )}
       </div>
 
-      <span className="hidden w-44 shrink-0 items-center gap-2 text-[12.5px] sm:flex">
-        <span className={cn("size-1.5 shrink-0 rounded-full", onFloor ? STATUS_DOT[presence!] : "bg-faint")} />
-        <span title={note ? noteLine(note) : undefined} className={cn("truncate", onFloor ? "text-foreground" : "text-muted-foreground")}>
-          {note ? <NoteText note={note} /> : onFloor ? tStatus(`${presence as "available"}.label`) : t("notOnFloor")}
+      {side !== undefined ? (
+        <span className="hidden w-44 shrink-0 truncate text-[12.5px] text-muted-foreground sm:block">{side}</span>
+      ) : (
+        <span className="hidden w-44 shrink-0 items-center gap-2 text-[12.5px] sm:flex">
+          <span className={cn("size-1.5 shrink-0 rounded-full", onFloor ? STATUS_DOT[presence!] : "bg-faint")} />
+          <span title={note ? noteLine(note) : undefined} className={cn("truncate", onFloor ? "text-foreground" : "text-muted-foreground")}>
+            {note ? <NoteText note={note} /> : onFloor ? tStatus(`${presence as "available"}.label`) : t("notOnFloor")}
+          </span>
         </span>
-      </span>
+      )}
       {role !== undefined && <span className="hidden w-20 shrink-0 truncate text-[12.5px] text-muted-foreground md:block">{role}</span>}
       {joinedAt !== undefined && (
         <span className="hidden w-24 shrink-0 text-[12.5px] tabular-nums text-faint lg:block">

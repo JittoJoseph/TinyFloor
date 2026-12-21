@@ -12,7 +12,7 @@ import { chat } from "@/lib/ChatSocket";
 import { ArrowUp, Check, ExpandDiagonal, Mic, Paperclip, X } from "web-shared/components/ui/icons";
 import { usePrefs } from "@/lib/prefs";
 import { SPRING_LAYOUT, SPRING_SWAP } from "@/lib/ease";
-import { POKED_YOU_EVENT, TEAMMATE_ARRIVED_EVENT, WAVED_AT_YOU_EVENT, pokeAt, waveAt } from "@/lib/floor";
+import { POKED_YOU_EVENT, TEAMMATE_ARRIVED_EVENT, WAVED_AT_YOU_EVENT, pokeAt, useFloor, waveAt } from "@/lib/floor";
 import { onSeatWait } from "@/lib/seatWait";
 import { track } from "web-shared/lib/analytics";
 import { cn } from "web-shared/lib/utils";
@@ -132,6 +132,18 @@ export function FloorNudges({ chatPath }: { chatPath: (channel: string) => strin
     },
     [],
   );
+
+  // An agent come over to ask you something asks it beside you, answers and all: its message isn't also up here.
+  const floor = useFloor();
+  const me = chat.getSnapshot().me;
+  const visiting = floor.filter((one) => one.agentVisit?.ask && one.agentVisit.to === me).map((one) => one.id).join(" ");
+  useEffect(() => {
+    if (!visiting) return;
+    const agents = new Set(visiting.split(" "));
+    nudges.forEach((one) => {
+      if (one.kind === "message" && agents.has(one.author)) dismiss(one.id);
+    });
+  }, [visiting, nudges, dismiss]);
 
   useEffect(() => {
     if (!enabled) return;

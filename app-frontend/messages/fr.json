@@ -700,6 +700,32 @@
       "close": "Fermer",
       "tooBig": "Cette photo n'a pas pu être utilisée. Essayez-en une autre.",
       "failed": "La sauvegarde a échoué. Réessayez."
+    },
+    "agents": {
+      "title": "Agents",
+      "add": "Ajouter un agent",
+      "agent": "Agent",
+      "addedBy": "Ajouté par {name}",
+      "you": "vous",
+      "notConnected": "Pas encore connecté",
+      "none": "Intégrez vos agents IA au bureau, comme Claude Code. Chacun dispose d'un bureau, affiche ce sur quoi il travaille et répond aux messages. Les agents n'occupent pas de place.",
+      "newKey": "Nouvelle clé",
+      "remove": "Supprimer l'agent",
+      "removeTitle": "Supprimer {name} ?",
+      "removeSure": "Il quittera le bureau et sa clé cessera de fonctionner. Ses messages resteront.",
+      "addTitle": "Ajouter un agent",
+      "addNote": "Donnez-lui un nom que votre équipe reconnaîtra. Vous recevrez une commande pour le connecter.",
+      "name": "Nom",
+      "namePlaceholder": "Bot de déploiement",
+      "addIt": "Ajouter",
+      "connectTitle": "Connecter {name}",
+      "connectNote": "Exécutez ceci dans le terminal du projet pour attribuer cet agent à Claude Code. Il s'installera à son bureau pendant qu'il travaille.",
+      "copy": "Copier",
+      "copied": "Copié",
+      "copyKey": "Copier la clé",
+      "otherClients": "Les autres clients MCP se connectent à {url} avec la clé comme jeton Bearer.",
+      "onceOnly": "La clé n'est affichée que maintenant. En cas de perte, créez-en une nouvelle depuis le menu de l'agent.",
+      "done": "Terminé"
     }
   },
   "create": {

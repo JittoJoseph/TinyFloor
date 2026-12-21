@@ -73,6 +73,8 @@ export interface ChatState {
   left: Record<string, string>;
   /** What you said that the room hasn't confirmed yet, per channel, oldest first. */
   pending: Record<string, PendingMessage[]>;
+  /** In a direct message with an agent: the last message it picked up, per channel (chat_seen). */
+  seen: Record<string, number>;
   version: number;
 }
 
@@ -88,6 +90,7 @@ const EMPTY: ChatState = {
   notHere: false,
   left: {},
   pending: {},
+  seen: {},
   version: 0,
 };
 
@@ -723,6 +726,7 @@ class ChatSocket {
           more: { ...this.state.more, [message.channel]: message.more },
           held: { ...this.state.held, [message.channel]: message.held ?? 0 },
           pending,
+          ...(message.seen ? { seen: { ...this.state.seen, [message.channel]: Math.max(this.state.seen[message.channel] ?? 0, message.seen.seq) } } : {}),
         });
         // Read on screen as it came: the newest stored one is marked read, so the unread doesn't come back next time.
         if (this.watching === message.channel && document.visibilityState === "visible") {
@@ -748,6 +752,11 @@ class ChatSocket {
         const history = (this.state.history[message.channel] ?? []).map((one) =>
           one.seq === message.seq ? { ...one, meeting: message.meeting } : one,
         );
+        this.set({ ...this.state, history: { ...this.state.history, [message.channel]: history } });
+        break;
+      }
+      case "chat_card": {
+        const history = (this.state.history[message.channel] ?? []).map((one) => (one.seq === message.seq ? { ...one, card: message.card } : one));
         this.set({ ...this.state, history: { ...this.state.history, [message.channel]: history } });
         break;
       }
@@ -796,6 +805,11 @@ class ChatSocket {
         if (message.on) typists.set(message.userId, { name: message.name, until: Date.now() + TYPING_SHOWN_MS });
         else if (!typists.delete(message.userId)) break;
         this.setTypists(message.channel, typists);
+        break;
+      }
+      case "chat_seen": {
+        if ((this.state.seen[message.channel] ?? 0) >= message.seq) break;
+        this.set({ ...this.state, seen: { ...this.state.seen, [message.channel]: message.seq } });
         break;
       }
       case "chat_found":

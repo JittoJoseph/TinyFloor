@@ -127,7 +127,9 @@
       "request": "요청"
     },
     "waitingForSeatBody": "{office}의 자리가 꽉 찼습니다. 자리를 추가하여 입장시키세요",
-    "editLayout": "레이아웃 편집"
+    "editLayout": "레이아웃 편집",
+    "agent": "에이전트",
+    "agentBy": "에이전트 · {name} 님이 추가함"
   },
   "home": {
     "nav": {

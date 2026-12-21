@@ -15,12 +15,14 @@ import { waveAt } from "@/lib/floor";
 import { openFloorChat } from "@/lib/floorChat";
 import { useRouter } from "@/lib/i18n/navigation";
 import { NoteGlyph } from "@/lib/noteIcons";
+import { AgentMark } from "@/lib/agentClients";
 import { usePerson } from "@/lib/people";
 import { did } from "@/lib/settle";
 import { hoursAhead, timeIn } from "@/lib/timeZone";
 import { useCall } from "@/lib/useCall";
 import type { StatusNote } from "shared-protocol/messages";
 import { surface } from "./ui";
+import { AgentStateLine, useAgentNow } from "@/components/agents/AgentState";
 
 const STATUSES = new Set(["available", "busy", "away", "in_call"]);
 
@@ -64,14 +66,19 @@ export function DeskPerson({
   const zone = profile?.timeZone ?? null;
   const time = zone && hoursAhead(zone) !== 0 ? timeIn(zone, locale) : null;
 
+  // An agent only chats: no wave, no call, and who added it where a person's time would be.
+  const agent = place.people.find((one) => one.id === id)?.agent ?? null;
+  const agentNow = useAgentNow(agent ? id : null);
   const asking = outgoing?.id === id;
   const meetingPath = place.paths.meetings;
   const asMeeting = peers.length > 0 && !!meetingPath;
   // On a call with others, or not in: only a message reaches them.
-  const reachable = present && status !== "in_call";
+  const reachable = present && status !== "in_call" && !agent;
   const statusLabel = STATUSES.has(status) ? tStatus(`${status as "available"}.label`) : null;
 
-  const how = !present ? (
+  const how = agent && agentNow ? (
+    <AgentStateLine now={agentNow} />
+  ) : !present ? (
     <span className="truncate">{time ? `${tShell("notOnFloor")} · ${time}` : tShell("notOnFloor")}</span>
   ) : note ? (
     <>
@@ -100,6 +107,7 @@ export function DeskPerson({
         <div className="flex min-w-0 flex-1 flex-col leading-tight">
           <span className="flex min-w-0 items-center gap-1.5">
             <span className="truncate text-[14.5px] font-semibold text-foreground">{name}</span>
+            {agent && <AgentMark client={agent.client} label={tShell("agent")} />}
             {spotify && (
               <Menu
                 side="top"

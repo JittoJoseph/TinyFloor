@@ -57,7 +57,7 @@ export function Agents() {
 /** The office's agents, as rows like its members', each with its menu for whoever may change it. */
 /** What an agent's on now, under its name: the floor knows; until it's here, idle. */
 function AgentLive({ id }: { id: string }) {
-  const now = useAgentNow(id) ?? { state: "idle" as const, doing: null, asking: null, last: null };
+  const now = useAgentNow(id) ?? { state: "idle" as const, doing: null, asking: null, last: null, listening: false };
   return <AgentLiveLine now={now} />;
 }
 

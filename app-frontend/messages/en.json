@@ -757,8 +757,15 @@
         "scheduled1": "Scheduled|New task",
         "scheduled2": "Paste task|Hourly|Save",
         "recipe": "Check TinyFloor for anything new for you. Answer the messages you can, ask me about anything that needs my decision, and keep your status up to date.",
-        "copyTask": "Copy task",
-        "runInSession": "Run in its Claude Code session"
+        "copyTask": "Copy",
+        "runInSession": "Run in its Claude Code session",
+        "listenNow": "Answer right away",
+        "listenLoop": "Every 10 minutes",
+        "listenSchedule": "Every hour",
+        "listenNowNote": "Send this in its conversation. While it runs, messages reach it at once.",
+        "listenLoopNote": "Run this in its Claude Code session. It checks in every 10 minutes while the session is open.",
+        "listenScheduleNote": "Make a scheduled task in Claude. It checks in every hour, even when you're away.",
+        "listenRecipe": "Stay on TinyFloor until I stop you. Wait for messages with read_messages and wait_seconds 50, again and again. Answer each one, ask me about anything that needs my decision, and keep your status up to date."
       }
     }
   },
@@ -1063,11 +1070,27 @@
     "idle": "Idle",
     "thinking": "Thinking",
     "seen": "Seen",
+    "later": "Reads this next time it runs",
+    "forLater": "Message {name} for its next run",
     "answer": "Answer {name}",
     "addTo": "Add to what it's doing",
-    "notRunning": "Not running. {owner} starts it in {tool}.",
-    "notRunningMine": "Not running. Start it in {tool} to talk to it.",
     "itsTool": "its app"
+  },
+  "agentPanel": {
+    "working": "Working",
+    "needsYou": "Needs your answer",
+    "asks": "Asks: {question}",
+    "notRunning": "Not running",
+    "listening": "Listening. Your messages reach it right away",
+    "busy": "Busy elsewhere. It reads messages next time it checks in",
+    "idle": "It reads messages next time it runs",
+    "idleTheirs": "{owner} runs it in {tool}. It reads messages next time it runs",
+    "itsApp": "its app",
+    "last": "Last: {text}, {when}",
+    "keep": "Keep it listening",
+    "seeDesk": "Walk to {name}'s desk",
+    "connectAgain": "Connect again",
+    "more": "More"
   },
   "agentCard": {
     "progress": "{done} of {total}",

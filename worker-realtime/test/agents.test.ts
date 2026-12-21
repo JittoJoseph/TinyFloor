@@ -115,6 +115,30 @@ describe("agents on the floor", () => {
     expect(back.id).toBe(agent.id);
   });
 
+  it("shows as listening while it waits for messages", async () => {
+    const office = officeId();
+    const agent = agentIn(office);
+    const ava = await RoomClient.open(office, { sub: "ava-listen", name: "Ava" });
+    await ava.next("welcome");
+    const run = env.AGENT.getByName(agent.id);
+    await run.act(agent, { t: "hello" });
+    const joined = await ava.next("player_joined");
+    expect(joined.player.agentListening).toBe(false);
+
+    // A quick look isn't listening; a real wait is, and it says so as it starts.
+    await run.act(agent, { t: "read", wait: 0 });
+    const reading = run.act(agent, { t: "read", wait: 5 });
+    const listening = await ava.next("agent_state");
+    expect(listening).toMatchObject({ id: agent.id, state: "working", listening: true });
+    await reading;
+
+    // Done for now: idle, and not listening.
+    await run.act(agent, { t: "done" });
+    const bo = await RoomClient.open(office, { sub: "bo-listen", name: "Bo" });
+    const welcome = await bo.next("welcome");
+    expect(welcome.players.find((one) => one.id === agent.id)).toMatchObject({ agentState: "idle", agentListening: false });
+  }, 20_000);
+
   it("stays at its desk when the one it asks is focusing", async () => {
     const office = officeId();
     const agent = agentIn(office);

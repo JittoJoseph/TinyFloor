@@ -427,8 +427,12 @@ export class Room extends DurableObject<Env> {
       this.broadcast({ t: "look", id: resident.id, character: resident.character, face: resident.face });
     }
     if (JSON.stringify(before.note) !== JSON.stringify(resident.note)) this.broadcast({ t: "note", id: resident.id, note: resident.note });
-    if (before.state !== resident.state || JSON.stringify(before.last ?? null) !== JSON.stringify(resident.last ?? null)) {
-      this.broadcast({ t: "agent_state", id: resident.id, state: resident.state, last: resident.last ?? null });
+    if (
+      before.state !== resident.state ||
+      !!before.listening !== !!resident.listening ||
+      JSON.stringify(before.last ?? null) !== JSON.stringify(resident.last ?? null)
+    ) {
+      this.broadcast({ t: "agent_state", id: resident.id, state: resident.state, last: resident.last ?? null, listening: !!resident.listening });
     }
     return true;
   }
@@ -528,6 +532,7 @@ export class Room extends DurableObject<Env> {
       agent: resident.client || "mcp",
       agentState: resident.state,
       agentLast: resident.last ?? null,
+      agentListening: !!resident.listening,
       agentVisit: visit,
       seat: visit ? null : seat,
       note: liveNote(resident.note),

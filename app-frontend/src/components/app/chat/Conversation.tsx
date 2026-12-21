@@ -2,7 +2,7 @@
 
 import { Fragment, memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useFormatter, useLocale, useNow, useTranslations } from "next-intl";
-import { AlertCircle, ArrowDown, Check, CheckCheck, Copy, Download, FileText, ImagePlus, Pencil, Reply, SmilePlus, Trash2 } from "web-shared/components/ui/icons";
+import { AlertCircle, ArrowDown, Check, CheckCheck, Clock, Copy, Download, FileText, ImagePlus, Pencil, Reply, SmilePlus, Trash2 } from "web-shared/components/ui/icons";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { isPicture, isVoice, type AgentCard, type ChatFile, type ChatMeeting } from "shared-protocol/chat";
 import { AgentCardView } from "./AgentCards";
@@ -88,7 +88,7 @@ export function Conversation({
   compact = false,
   typing = [],
   typingLabel = null,
-  seen = false,
+  seen = null,
   onAnswer,
 }: {
   lines: Line[];
@@ -127,8 +127,11 @@ export function Conversation({
   /** Who else is writing here now, and that said in words, for those who can't see the faces. */
   typing?: Typist[];
   typingLabel?: string | null;
-  /** An agent has picked up your last message here: said under it. */
-  seen?: boolean;
+  /**
+   * Under your last message to an agent: it picked it up ("seen"), or it
+   * isn't waiting for messages now and reads it when it next runs ("later").
+   */
+  seen?: "seen" | "later" | null;
   /** One of an agent's answers to its question was pressed: sent as your answer to it. */
   onAnswer?: (line: Line, answer: string) => void;
 }) {
@@ -344,7 +347,7 @@ export function Conversation({
             ))}
           </motion.div>
         )}
-        {!loading && seen && typing.length === 0 && <Seen />}
+        {!loading && seen && typing.length === 0 && <Seen later={seen === "later"} />}
         <AnimatePresence initial={false}>
           {!loading && typing.length > 0 && (
             <motion.div
@@ -447,13 +450,13 @@ export interface Typist {
   agent?: boolean;
 }
 
-/** Under your last message, once the agent you wrote to has picked it up. */
-function Seen() {
+/** Under your last message to an agent: picked up, or waiting for its next run. */
+function Seen({ later }: { later: boolean }) {
   const t = useTranslations("agentState");
   return (
     <p className="flex items-center gap-1 ps-[calc(var(--chat-gutter)+48px)] pt-1 text-[11.5px] text-muted-foreground">
-      <CheckCheck className="size-3.5" />
-      {t("seen")}
+      {later ? <Clock className="size-3.5" /> : <CheckCheck className="size-3.5" />}
+      {later ? t("later") : t("seen")}
     </p>
   );
 }

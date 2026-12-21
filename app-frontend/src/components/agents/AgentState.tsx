@@ -14,6 +14,8 @@ export interface AgentNow {
   asking: string | null;
   /** What it last got done, if it said. */
   last: AgentLast | null;
+  /** Waiting for messages right now: what's written to it reaches it at once. Otherwise, on its next call. */
+  listening: boolean;
 }
 
 /**
@@ -29,7 +31,13 @@ export function useAgentNow(id: string | null | undefined): AgentNow | null {
   const here = floor.find((one) => one.id === id);
   const state = here?.agentState ?? "idle";
   const note = here?.note?.text || null;
-  return { state, doing: state === "working" ? note : null, asking: state === "waiting" ? note : null, last: here?.agentLast ?? null };
+  return {
+    state,
+    doing: state === "working" ? note : null,
+    asking: state === "waiting" ? note : null,
+    last: here?.agentLast ?? null,
+    listening: state !== "idle" && !!here?.agentListening,
+  };
 }
 
 /** Text with a slow sheen passing over it: a model at work, the way AI tools show it. */

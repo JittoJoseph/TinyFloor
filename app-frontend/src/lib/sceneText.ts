@@ -17,8 +17,6 @@ export interface SceneText {
   inMeetingUntil: string;
   meetingTitledUntil: string;
   /** After an agent's name while it's running and hasn't said on what, and while it waits for someone. */
-  agentWorking: string;
-  agentNeedsYou: string;
 }
 
 let text: SceneText = {
@@ -32,8 +30,6 @@ let text: SceneText = {
   claimed: "Claimed",
   inMeetingUntil: "In a meeting until {time}",
   meetingTitledUntil: "{title} until {time}",
-  agentWorking: "Working",
-  agentNeedsYou: "Needs you",
 };
 
 export function setSceneText(next: SceneText) {

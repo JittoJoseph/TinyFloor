@@ -197,22 +197,12 @@
 }
 
 /*
- * What an agent is up to (SceneLabel.setAgentState). Working: what on, after
- * the name in a quieter tone, a slow sheen passing over it. Waiting for
- * someone: the tag turns light, the one state that should catch an eye.
- * Idle: the name alone, the tag dimmed.
+ * What an agent is up to (SceneLabel.setAgentState), without words on the tag.
+ * Working: a slow sheen passes over its name. Waiting for someone: the tag
+ * turns light, the one state that should catch an eye. Idle: the tag dimmed.
  */
-.plate-doing {
-  color: rgb(230 230 234 / 0.6);
-  font-weight: 450;
-}
-
-.plate-doing[hidden] {
-  display: none;
-}
-
-.plate-tag[data-agent-state="working"] .plate-doing {
-  background: linear-gradient(90deg, rgb(230 230 234 / 0.5) 0%, rgb(230 230 234 / 0.5) 40%, #fff 50%, rgb(230 230 234 / 0.5) 60%, rgb(230 230 234 / 0.5) 100%);
+.plate-tag[data-agent-state="working"] .plate-name {
+  background: linear-gradient(90deg, #e6e6ea 0%, #e6e6ea 38%, #fff 50%, #e6e6ea 62%, #e6e6ea 100%);
   background-size: 300% 100%;
   background-clip: text;
   -webkit-background-clip: text;
@@ -234,20 +224,15 @@
   color: #1b1b20;
 }
 
-.plate-tag[data-agent-state="waiting"] .plate-doing {
-  color: #1b1b20;
-  font-weight: 500;
-}
-
 .plate-tag[data-agent-state="idle"] {
   opacity: 0.6;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .plate-tag[data-agent-state="working"] .plate-doing {
+  .plate-tag[data-agent-state="working"] .plate-name {
     animation: none;
     background: none;
-    color: rgb(230 230 234 / 0.6);
+    color: inherit;
   }
 }
 

@@ -561,8 +561,8 @@ test("voices and video are asked of the room, pulled through the route, answered
   assert.deepEqual(grant.pull, [
     { userId: "ava", kind: "mic" },
     { userId: "ben", kind: "mic" },
-    { userId: "ava", kind: "camera", quality: "low" },
-  ], "asked together, the camera at its smallest layer first");
+    { userId: "ava", kind: "camera", quality: "medium" },
+  ], "asked together, a camera for a card bigger than the smallest on its middle layer first");
   const pull = await routed("pull");
   assert.equal("session" in pull.body, false, "the first pull opens the receiving session");
   const answer = await routed("answer");
@@ -596,6 +596,38 @@ test("a pull given the mid of a slot that is still receiving shows its video, wi
   await settle(20);
   const ava = sfu.peerList.find((peer) => peer.id === "ava");
   assert.equal(ava?.camera?.getTracks()[0], reused);
+});
+
+test("a camera for a small card starts on its smallest layer", async (t) => {
+  const { sfu, sent } = routeClient();
+  t.after(() => sfu.close());
+  sfu.addMembers([{ id: "ava", name: "Ava" }]);
+  sfu.handle({ op: "tracks", userId: "ava", kinds: ["camera"], s: "ava-1" });
+  sfu.want([{ userId: "ava", kind: "camera", quality: "low" }]);
+  const grant = await sentOp(sent, "grant");
+  assert.deepEqual(grant.pull, [{ userId: "ava", kind: "camera", quality: "low" }]);
+});
+
+test("a camera started on its middle layer that shows no picture goes down to its smallest", async (t) => {
+  const { sfu, recvPc } = routeClient();
+  t.after(() => sfu.close());
+  (recvPc as unknown as { ontrack: null }).ontrack = null;
+  // A slot whose receiver decodes nothing at all.
+  (recvPc as unknown as { transceivers: object[] }).transceivers.push({
+    mid: "7",
+    direction: "recvonly",
+    receiver: { track: new FakeTrack("video"), getStats: async () => new Map() },
+    sender: { track: null },
+  });
+  routeAnswer = (call) =>
+    call.op === "pull" ? { session: "recv-1", sdp: "v=0 offer", tracks: [{ userId: "ava", kind: "camera", mid: "7", pull: "p" }], failed: [] } : undefined;
+  sfu.addMembers([{ id: "ava", name: "Ava" }]);
+  sfu.handle({ op: "tracks", userId: "ava", kinds: ["camera"], s: "ava-1" });
+  sfu.want([{ userId: "ava", kind: "camera", quality: "high" }]);
+  await routed("answer");
+  const mark = routeCalls.length;
+  const layer = await routed("layer", mark, 9000);
+  assert.deepEqual(layer.body.changes, [{ pull: "p", quality: "low" }]);
 });
 
 test("a pull whose answer never came makes a new receiving connection, and sending carries on", async (t) => {

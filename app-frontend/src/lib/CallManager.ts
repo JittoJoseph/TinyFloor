@@ -239,6 +239,7 @@ function voiceKey(): string {
 // track's slot says what it is: the mic, the camera or a shared screen.
 const SLOTS = ["audio", "video", "video"] as const;
 const SLOT_KIND: Record<number, VideoKind> = { 1: "camera", 2: "screen" };
+const CAMERA_SLOT = 1;
 const SCREEN_SLOT = 2;
 
 const PREFS_KEY = "spacialMeetCallPrefs";
@@ -1712,13 +1713,16 @@ export class CallManager {
   /**
    * Voice with redundancy, and a shared screen in AV1 where both browsers have
    * it: on the same screen it was as sharp as anything tried and took a fifth
-   * of VP8's bitrate while scrolling (docs/calls.md). Otherwise VP8, which
-   * every browser has. A call has two ends to agree, so this is safe here; a
-   * meeting's viewers would all have to decode AV1, so meetings stay on VP8.
+   * of VP8's bitrate while scrolling (docs/calls.md). The camera in VP9: at
+   * the same 800 kbps it sends 720p where VP8 drops to 640–960 wide, for about
+   * twice VP8's encoding time (docs/calls.md). Otherwise VP8, which every
+   * browser has. A call has two ends to agree, so this is safe here; a
+   * meeting's viewers would all have to decode the same, so meetings stay on VP8.
    */
   private preferCodecs(pc: RTCPeerConnection) {
     const slots = pc.getTransceivers();
     preferRedundantAudio(slots[0]);
+    if (slots[CAMERA_SLOT]) preferVideoCodecs(slots[CAMERA_SLOT], ["video/vp9", "video/vp8"]);
     if (slots[SCREEN_SLOT]) preferVideoCodecs(slots[SCREEN_SLOT], ["video/av1", "video/vp8"]);
   }
 

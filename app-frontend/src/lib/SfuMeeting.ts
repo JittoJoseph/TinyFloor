@@ -107,15 +107,22 @@ const LOST_AFTER_MS = 8_000;
 const RECV_SPREAD_MS = 1500;
 const RECV_REBUILD_MS = 5000;
 /**
- * A camera starts on its smallest layer, which a browser sends from the first
- * moment, and steps up once pictures are coming in. Asked for the sharpest
+ * A camera steps up once pictures are coming in. Asked for the sharpest
  * straight away, it showed nothing while the sender's browser held that layer
  * back (until it knows there's bandwidth), sometimes for 20 s: the SFU didn't
  * fall back. Stepped up and no new picture after STEP_UP_GRACE_MS, it goes
  * back down for STEP_UP_BACKOFF_MS.
+ *
+ * A camera for a big card starts on the middle layer, not the smallest: 180p
+ * stretched over the stage was the blurriest moment of every meeting. That
+ * layer needs little bandwidth, so a browser sends it almost from the start,
+ * and a layer that's off (not a recent speaker) gets the smallest from the SFU
+ * until it's on. No picture within FIRST_PICTURE_GRACE_MS (the first one takes
+ * about 2.7 s), it goes down to the smallest like any other step.
  */
 const LAYER_CHECK_MS = 1000;
 const STEP_UP_GRACE_MS = 3000;
+const FIRST_PICTURE_GRACE_MS = 6000;
 const STEP_UP_BACKOFF_MS = 15_000;
 /**
  * A camera layer turned back on reaches the SFU's viewers some 8 s later.
@@ -680,7 +687,7 @@ export class SfuMeeting {
       if (!peer || !peer.published.has(video.kind)) continue;
       const mid = peer.mids[video.kind];
       if (!mid) {
-        if (!peer.pending.has(video.kind) && !held(peer, video.kind)) add.push({ peer, kind: video.kind, quality: video.kind === "camera" ? "low" : video.quality });
+        if (!peer.pending.has(video.kind) && !held(peer, video.kind)) add.push({ peer, kind: video.kind, quality: video.kind === "camera" ? firstLayer(video.quality) : video.quality });
         continue;
       }
       const camera = video.kind === "camera";
@@ -984,6 +991,8 @@ export class SfuMeeting {
         if (track.kind !== "mic") {
           peer.pulls[track.kind] = track.pull;
           peer.quality[track.kind] = asked.get(key)!.quality ?? "low";
+          // Started above the smallest layer: held to the same check as a step up, given the first picture's time.
+          if (track.kind === "camera" && peer.quality.camera !== "low") this.steppedUp.set(track.mid, Date.now() + FIRST_PICTURE_GRACE_MS - STEP_UP_GRACE_MS);
         }
         kept.push(track);
       } else {
@@ -1268,3 +1277,8 @@ const itemKey = ({ peer, kind }: Item) => `${peer.id}:${kind}`;
 const held = (peer: PeerMedia, kind: MediaKind) => (peer.heldUntil[kind] ?? 0) > Date.now();
 const codeOf = (error: unknown) => (error instanceof Error ? error.message : String(error));
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/** The layer a camera starts on: the middle one for a card that shows more than the smallest. */
+function firstLayer(wanted: VideoQuality): VideoQuality {
+  return wanted === "low" ? "low" : "medium";
+}

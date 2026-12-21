@@ -220,11 +220,17 @@ SFU's API from a laptop; from Cloudflare it is shorter). What changed:
 - **The SFU's own renegotiations say so** (`renegotiate`): a quality change's
   offer was taken for a subscription's reply, whose tracks were then never
   matched to people.
-- **A camera starts on its smallest layer** and steps up once pictures come
-  in. Asked for the sharpest straight away, it showed nothing while the
-  sender's browser held that layer back for bandwidth, once for 20 s; the
-  SFU didn't fall back to the layers it had. Stepped up with no new picture
-  for 3 s, it goes back down for 15 s. First picture: about 2.7 s, every run.
+- **A camera for a big card starts on its middle layer** (360p), a small
+  card's on its smallest, and steps up once pictures come in. Asked for the
+  sharpest straight away, it showed nothing while the sender's browser held
+  that layer back for bandwidth, once for 20 s; the SFU didn't fall back to
+  the layers it had. The middle layer needs little bandwidth, and one that's
+  off gets the smallest from the SFU until it's on. No picture within 6 s, it
+  goes down to the smallest for 15 s, as does a step up with no new picture
+  for 3 s. Measured 22 December, one viewer on the Meetings page, the local
+  stack on Cloudflare's SFU: the first picture came at 3.2–3.4 s either way,
+  but 640 wide instead of 320, and 1280 followed at about 6.3 s. The three
+  seconds before full size used to be 180p stretched over the stage.
 
 While a voice is on its way the person's card says Connecting, and a
 connection that drops says Reconnecting at the top of the stage and on the
@@ -441,6 +447,29 @@ Codecs on the same screen, same machine (loopback, 4 November):
 | AV1 | 0.996 | 0.25 Mbps |
 | VP9 (hardware encoder) | 0.96 | 1.2 Mbps |
 
+The camera on a call is sent in VP9 where both browsers have it (VP8
+otherwise). Conference clips (Xiph) through a loopback at the call's 800 kbps,
+received frames compared with the frames sent (22 December):
+
+| Clip | Codec | Width sent | PSNR | SSIM | Encoding per frame |
+|---|---|---|---|---|---|
+| johnny | VP8 | 960 | 33.7 dB | 0.921 | 3.1 ms |
+| johnny | VP9 | 1280 | 36.7 dB | 0.948 | 5.5 ms |
+| johnny | AV1 | 1280 | 37.0 dB | 0.953 | 5.2 ms |
+| fp1 | VP8 | 640 | 36.5 dB | 0.948 | 3.4 ms |
+| fp1 | VP9 | 1280 | 38.5 dB | 0.959 | 6.5 ms |
+| fp1 | AV1 | 1280 | 39.8 dB | 0.967 | 10.6 ms |
+| sara | VP8 | 960 | 36.3 dB | 0.961 | 3.4 ms |
+| sara | VP9 | 1280 | 39.2 dB | 0.971 | 6.0 ms |
+| sara | AV1 | 1280 | 39.6 dB | 0.974 | 8.3 ms |
+
+At the same bitrate VP8 can't afford 720p and drops to 640–960 wide; VP9
+and AV1 keep 720p, 2–3 dB better. VP9 takes about twice VP8's encoding time
+(still ~15% of a core at 24 fps), AV1 more and less evenly, and older
+computers have no AV1 decoder, so the camera uses VP9. Under CPU pressure
+the browser lowers the resolution itself. Meetings stay on VP8: every viewer
+would decode it, and each sender encodes three layers.
+
 Two things that aren't obvious:
 
 - **Bitrate matters more than resolution once the network is involved.**
@@ -456,6 +485,22 @@ Two things that aren't obvious:
 - **Meetings now cost more while a screen scrolls**: about 2.5 Mbps to each
   viewer, against 1.5 before (when it showed at all). A still screen is a few
   tens of kbps either way.
+
+## A picture that's stretched or stopped
+
+- **Stretched well past its size** (more than 2.6 device pixels per frame
+  pixel, as while a card waits for a sharper layer), a camera is softened a
+  touch: 0.3 px of blur per CSS pixel of stretch, at most 2 px. Blown-up
+  blocks read as broken; a soft picture reads as one coming into focus.
+- **No new frame for 1.2 s**, the picture goes blurred and dim under the
+  person's own picture until frames come back (about 0.3 s after they do).
+  A face stuck mid-blink is the worst a call shows. Shared screens are never
+  judged frozen: a still screen sends no frames. A tab coming back from the
+  background isn't a freeze either.
+
+Checked on a call between two browsers: video stopped at the sender, the
+card went quiet within 2.5 s and came back within 2 s of the video
+resuming; a running call never showed it.
 
 ## Talking while muted
 

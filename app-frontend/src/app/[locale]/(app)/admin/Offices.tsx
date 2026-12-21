@@ -5,7 +5,6 @@ import dynamic from "next/dynamic";
 import { Link } from "@/lib/i18n/navigation";
 import { Calendar, Chats, CreditCard, MoreHorizontal, Office as OfficeIcon, Pencil, Trash2, X } from "web-shared/components/ui/icons";
 import { IconButton } from "@/components/ui/IconButton";
-import { Face } from "web-shared/components/ui/Face";
 import { Dialog } from "@/components/ui/Dialog";
 import { Menu, MenuItem, MenuSeparator } from "@/components/ui/Menu";
 import { Logo, ShellView } from "@/components/app/AppShell";
@@ -13,8 +12,14 @@ import { api, type AdminOffice, type AdminOfficeDetail, type AdminStanding, type
 import { usePlans } from "web-shared/lib/billing";
 import { cn } from "web-shared/lib/utils";
 import {
+  AgentTag,
   Badge,
+  CARD_LIST,
+  CARD_ROW,
+  clientName,
   Column,
+  OfficeTile,
+  Pic,
   DetailHeader,
   DetailState,
   DialogButton,
@@ -107,7 +112,7 @@ export function Offices({ summary, picked, pick, open, recount }: ViewProps) {
               key={office.id}
               selected={office.id === picked}
               onClick={() => pick(office.id)}
-              lead={<OfficeMark id={office.id} members={office.members} />}
+              lead={<ListedOffice name={office.name} members={office.members} />}
               title={
                 <>
                   <span className="truncate">{office.name}</span>
@@ -148,10 +153,10 @@ export function Offices({ summary, picked, pick, open, recount }: ViewProps) {
  * An office's mark in the list, with how many are in it on its corner: only
  * for a team, so the many offices of one person stay quiet and teams stand out.
  */
-function OfficeMark({ id, members }: { id: string; members: number }) {
+function ListedOffice({ name, members }: { name: string; members: number }) {
   return (
     <span className="relative block">
-      <Face seed={id} size={38} square />
+      <OfficeTile name={name} size={38} />
       {members > 1 && (
         <span
           title={`${members} people`}
@@ -185,7 +190,7 @@ function Office({
   const [round, setRound] = useState(0);
   const plans = usePlans();
   // The conversation sits beside the office where there's room, and over it, on a button, where there isn't.
-  const [chatting, setChatting] = useState(() => window.matchMedia("(min-width: 1024px)").matches);
+  const [chatting, setChatting] = useState(() => window.matchMedia("(min-width: 1400px)").matches);
 
   useEffect(() => {
     let live = true;
@@ -208,7 +213,7 @@ function Office({
       <div className="flex min-w-0 flex-1 flex-col">
         <DetailHeader
           onBack={onBack}
-          lead={<Face seed={office.id} size={44} square />}
+          lead={<OfficeTile name={office.name} size={52} />}
           title={office.name}
           sub={
             <>
@@ -230,7 +235,7 @@ function Office({
           }
         />
         <div className="min-h-0 flex-1 overflow-y-auto">
-          <div className="mx-auto w-full max-w-2xl px-4 py-6 sm:px-8">
+          <div className="mx-auto w-full max-w-2xl px-4 pb-10 pt-2 sm:px-8">
             <Figures>
               <Figure
                 label="Seats"
@@ -296,7 +301,7 @@ function Office({
               aside={
                 <Link
                   href={`/admin/office-layout?${new URLSearchParams({ office: office.id })}`}
-                  className="inline-flex h-7 items-center gap-1.5 rounded-[9px] bg-muted px-2.5 text-[12.5px] font-medium text-foreground transition-colors hover:bg-foreground/[0.08] [&_svg]:size-3.5"
+                  className="inline-flex h-8 items-center gap-1.5 rounded-full bg-muted px-3 text-[12.5px] font-medium text-foreground transition-colors hover:bg-foreground/[0.08] [&_svg]:size-3.5"
                 >
                   <Pencil /> Edit layout
                 </Link>
@@ -306,15 +311,11 @@ function Office({
             </Section>
 
             <Section title="People" aside={members.length}>
-              <ul className="divide-y divide-border rounded-xl border border-border">
+              <ul className={CARD_LIST}>
                 {members.map((member) => (
                   <li key={member.id}>
-                    <button
-                      type="button"
-                      onClick={() => openPerson(member.id)}
-                      className="flex w-full cursor-pointer items-center gap-3 px-3.5 py-2.5 text-start transition-colors hover:bg-foreground/[0.025]"
-                    >
-                      <Face seed={member.id} size={30} />
+                    <button type="button" onClick={() => openPerson(member.id)} className={CARD_ROW}>
+                      <Pic id={member.id} name={member.displayName} face={member.face} size={34} />
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-[13.5px] font-medium">{member.displayName}</span>
                         {member.email && <span className="block truncate text-[12px] text-muted-foreground">{member.email}</span>}
@@ -331,6 +332,33 @@ function Office({
                 ))}
               </ul>
             </Section>
+
+            {detail.agents.length > 0 && (
+              <Section title="Agents" aside={detail.agents.length}>
+                <ul className={CARD_LIST}>
+                  {detail.agents.map((agent) => (
+                    <li key={agent.id}>
+                      <button type="button" onClick={() => openPerson(agent.id)} className={CARD_ROW}>
+                        <Pic id={agent.id} name={agent.displayName} face={agent.face} size={34} agent />
+                        <span className="min-w-0 flex-1">
+                          <span className="flex items-center gap-1.5">
+                            <span className="truncate text-[13.5px] font-medium">{agent.displayName}</span>
+                            <AgentTag client={agent.client} name={agent.displayName} />
+                          </span>
+                          <span className="block truncate text-[12px] text-muted-foreground">
+                            {clientName(agent.client)}
+                            {agent.ownerName && ` · added by ${agent.ownerName}`}
+                          </span>
+                        </span>
+                        <span className="w-16 shrink-0 text-end text-[12px] tabular-nums text-muted-foreground">
+                          <Short at={agent.lastActiveAt} />
+                        </span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </Section>
+            )}
           </div>
         </div>
       </div>
@@ -350,8 +378,8 @@ function OfficeChat({ office, ticket, onHide }: { office: AdminOffice; ticket: A
   const { detail, reload, setDetail } = useTicket(id);
   const open = detail?.ticket.status === "open";
   return (
-    <aside className="absolute inset-0 z-20 flex flex-col bg-card lg:static lg:z-auto lg:w-[380px] lg:shrink-0 lg:border-s lg:border-border">
-      <header className="flex min-h-[76px] shrink-0 items-center gap-2 border-b border-border px-4 py-3">
+    <aside className="absolute inset-0 z-20 flex flex-col bg-card min-[1400px]:static min-[1400px]:z-auto min-[1400px]:w-[380px] min-[1400px]:shrink-0 min-[1400px]:border-s min-[1400px]:border-border">
+      <header className="flex min-h-[84px] shrink-0 items-center gap-2 border-b border-border px-4 py-3">
         <div className="min-w-0 flex-1">
           <h3 className="text-[15px] font-semibold tracking-tight">Conversation</h3>
           <p className="truncate text-[12.5px] text-muted-foreground">

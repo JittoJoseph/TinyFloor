@@ -5,6 +5,7 @@ import { HttpError, json, readJson } from "./http";
 import { letter, sendEmail } from "./email";
 import { closeOffice } from "./offices";
 import type { Router } from "./router";
+import type { PresentPerson } from "shared-protocol";
 import { requireAccount } from "./session";
 
 /**
@@ -85,9 +86,37 @@ function lastDays(now: number, timeZone: string, count: number): string[] {
   return Array.from({ length: count }, (_, at) => new Date(today - (count - 1 - at) * DAY_MS).toISOString().slice(0, 10));
 }
 
-/** An account as the admin view lists it. */
+/**
+ * People, not agents. An agent has a row in users too (agents.ts), kept
+ * after it's removed so what it said keeps its name; it's never a guest and
+ * never has an address, while every account signs in by its address. So an
+ * account without one is an agent, present or past: left out of every count
+ * of people, and listed on its own.
+ */
+const HUMAN = "u.is_guest = 0 AND u.email IS NOT NULL";
+const AGENT = "u.is_guest = 0 AND u.email IS NULL";
+
+/** An account as the admin view lists it; an agent with the tool it runs in (`agent`), or "removed" once it's gone. */
 const PERSON = `u.id, u.display_name AS displayName, u.email, u.character, u.face, u.country,
-  u.created_at AS createdAt, u.last_active_at AS lastActiveAt, u.google_sub IS NOT NULL AS google, u.is_guest AS guest`;
+  u.created_at AS createdAt, u.last_active_at AS lastActiveAt, u.google_sub IS NOT NULL AS google, u.is_guest AS guest,
+  CASE WHEN ${AGENT} THEN COALESCE((SELECT ag.client FROM agents ag WHERE ag.id = u.id), 'removed') END AS agent`;
+
+/** Who the admin lists are of: accounts, agents, or guests (kept for a week). */
+const KINDS = {
+  accounts: HUMAN,
+  agents: AGENT,
+  guests: "u.is_guest = 1",
+} as const;
+
+/** Faces by id, for people known only by id and name (the lobby's door, the lobby's chat). */
+async function facesOf(env: Env, ids: string[]): Promise<Map<string, string>> {
+  const unique = [...new Set(ids)].slice(0, 100);
+  if (!unique.length) return new Map();
+  const { results } = await env.DB.prepare(`SELECT id, face FROM users WHERE id IN (${unique.map(() => "?").join(", ")}) AND face IS NOT NULL AND face != ''`)
+    .bind(...unique)
+    .all<{ id: string; face: string }>();
+  return new Map(results.map((row) => [row.id, row.face]));
+}
 
 /** An office as the admin view lists it, with its owner's address and country; this month's usage joined as `um` (bound as ?period). */
 const OFFICE = `o.id, o.name, o.plan, o.seats, o.created_at AS createdAt,
@@ -125,14 +154,15 @@ export function adminRoutes(router: Router): void {
       const [counts, standings, plans, countries, days, busiest, newest] = await env.DB.batch([
         env.DB.prepare(
           `SELECT
-             (SELECT COUNT(*) FROM users WHERE is_guest = 0) AS accounts,
+             (SELECT COUNT(*) FROM users u WHERE ${HUMAN}) AS accounts,
              (SELECT COUNT(*) FROM users WHERE is_guest = 1) AS guests,
+             (SELECT COUNT(*) FROM users u WHERE ${AGENT}) AS agents,
              (SELECT COUNT(*) FROM offices) AS offices,
-             (SELECT COUNT(*) FROM users WHERE is_guest = 0 AND last_active_at > ?1) AS activeDay,
-             (SELECT COUNT(*) FROM users WHERE is_guest = 0 AND last_active_at > ?2) AS activeWeek,
-             (SELECT COUNT(*) FROM users WHERE is_guest = 0 AND created_at > ?2) AS newWeek,
-             (SELECT COUNT(*) FROM users WHERE is_guest = 0 AND created_at > ?3) AS newMonth,
-             (SELECT COUNT(*) FROM users WHERE is_guest = 0 AND google_sub IS NOT NULL) AS withGoogle,
+             (SELECT COUNT(*) FROM users u WHERE ${HUMAN} AND u.last_active_at > ?1) AS activeDay,
+             (SELECT COUNT(*) FROM users u WHERE ${HUMAN} AND u.last_active_at > ?2) AS activeWeek,
+             (SELECT COUNT(*) FROM users u WHERE ${HUMAN} AND u.created_at > ?2) AS newWeek,
+             (SELECT COUNT(*) FROM users u WHERE ${HUMAN} AND u.created_at > ?3) AS newMonth,
+             (SELECT COUNT(*) FROM users u WHERE ${HUMAN} AND u.google_sub IS NOT NULL) AS withGoogle,
              (SELECT COUNT(*) FROM help_messages m JOIN help_tickets t ON t.id = m.ticket_id
                WHERE m.from_team = 0 AND m.id > t.team_seen_id) AS helpUnread`,
         ).bind(now - DAY_MS, now - 7 * DAY_MS, now - 30 * DAY_MS),
@@ -150,7 +180,7 @@ export function adminRoutes(router: Router): void {
             WHERE country IS NOT NULL GROUP BY country ORDER BY people DESC LIMIT 20`,
         ),
         // A day's margin either side, so every calendar day in any time zone is whole.
-        env.DB.prepare(`SELECT created_at AS at FROM users WHERE is_guest = 0 AND created_at > ?1`).bind(now - 32 * DAY_MS),
+        env.DB.prepare(`SELECT u.created_at AS at FROM users u WHERE ${HUMAN} AND u.created_at > ?1`).bind(now - 32 * DAY_MS),
         // The offices meeting the most this month, and the newest accounts: the dashboard's ways in.
         env.DB.prepare(
           `SELECT o.id, o.name, o.plan, ${STANDING} AS standing, o.trial_ends_at AS trialEndsAt, um.meeting_seconds AS meetingSeconds,
@@ -159,8 +189,8 @@ export function adminRoutes(router: Router): void {
             WHERE um.period = ?1 AND um.meeting_seconds > 0 ORDER BY um.meeting_seconds DESC LIMIT 5`,
         ).bind(thisMonth(now).key),
         env.DB.prepare(
-          `SELECT id, display_name AS displayName, email, country, created_at AS createdAt
-             FROM users WHERE is_guest = 0 ORDER BY created_at DESC LIMIT 5`,
+          `SELECT u.id, u.display_name AS displayName, u.email, u.face, u.country, u.created_at AS createdAt
+             FROM users u WHERE ${HUMAN} ORDER BY u.created_at DESC LIMIT 6`,
         ),
       ]);
       // Sign-ups on each of the last 30 calendar days where the viewer is, oldest
@@ -193,19 +223,19 @@ export function adminRoutes(router: Router): void {
     .add("GET", "/v1/admin/users", async ({ request, env, ctx }) => {
       await requireAdmin(env, request, ctx);
       const url = new URL(request.url);
-      const guests = url.searchParams.get("guests") === "1" ? 1 : 0;
+      const asked = url.searchParams.get("kind");
+      const kind = asked === "agents" || asked === "guests" ? asked : "accounts";
       const { search, like } = searchOf(url);
       const page = pageOf(url);
-      const where = `u.is_guest = ?1 AND (?2 = '' OR LOWER(u.display_name) LIKE ?3 ESCAPE '\\' OR LOWER(COALESCE(u.email, '')) LIKE ?3 ESCAPE '\\')`;
+      const where = `${KINDS[kind]} AND (?1 = '' OR LOWER(u.display_name) LIKE ?2 ESCAPE '\\' OR LOWER(COALESCE(u.email, '')) LIKE ?2 ESCAPE '\\')`;
       const [rows, total] = await env.DB.batch([
-        env.DB.prepare(`SELECT ${PERSON} FROM users u WHERE ${where} ORDER BY u.last_active_at DESC, u.id LIMIT ?4 OFFSET ?5`).bind(
-          guests,
+        env.DB.prepare(`SELECT ${PERSON} FROM users u WHERE ${where} ORDER BY u.last_active_at DESC, u.id LIMIT ?3 OFFSET ?4`).bind(
           search,
           like,
           PAGE,
           page * PAGE,
         ),
-        env.DB.prepare(`SELECT COUNT(*) AS total FROM users u WHERE ${where}`).bind(guests, search, like),
+        env.DB.prepare(`SELECT COUNT(*) AS total FROM users u WHERE ${where}`).bind(search, like),
       ]);
       return json({ users: rows.results, page, pageSize: PAGE, total: (total.results[0] as { total: number }).total });
     })
@@ -213,16 +243,22 @@ export function adminRoutes(router: Router): void {
     // One account: everything the list says, and the offices it's in.
     .add("GET", "/v1/admin/users/:id", async ({ request, env, ctx, params }) => {
       await requireAdmin(env, request, ctx);
-      const [person, offices] = await env.DB.batch([
+      const [person, offices, agent] = await env.DB.batch([
         env.DB.prepare(`SELECT ${PERSON} FROM users u WHERE u.id = ?`).bind(params.id),
         env.DB.prepare(
           `SELECT o.id, o.name, o.plan, ${STANDING} AS standing, o.trial_ends_at AS trialEndsAt, m.role, o.owner_id = m.user_id AS owner, m.joined_at AS joinedAt
              FROM memberships m JOIN offices o ON o.id = m.office_id
             WHERE m.user_id = ? ORDER BY o.active_at DESC, m.joined_at`,
         ).bind(params.id),
+        // An agent: the office it works in, who added it, and how it connects.
+        env.DB.prepare(
+          `SELECT a.office_id AS officeId, o.name AS officeName, a.owner_id AS ownerId, ow.display_name AS ownerName, ow.face AS ownerFace,
+                  a.oauth_client IS NOT NULL AS signIn, a.created_at AS createdAt
+             FROM agents a JOIN offices o ON o.id = a.office_id LEFT JOIN users ow ON ow.id = a.owner_id WHERE a.id = ?`,
+        ).bind(params.id),
       ]);
       if (!person.results[0]) throw new HttpError(404, "no_user", "No such account");
-      return json({ person: person.results[0], offices: offices.results });
+      return json({ person: person.results[0], offices: offices.results, agent: agent.results[0] ?? null });
     })
 
     // Offices, a page at a time, the one with someone around most recently first: all of them, or those of one standing; found by name or owner's address.
@@ -255,10 +291,10 @@ export function adminRoutes(router: Router): void {
     // One office: everything the list says, its people (with which of them are on its floor now), and its conversation with the team.
     .add("GET", "/v1/admin/offices/:id", async ({ request, env, ctx, params }) => {
       await requireAdmin(env, request, ctx);
-      const [office, members, ticket] = await env.DB.batch([
+      const [office, members, ticket, agents] = await env.DB.batch([
         env.DB.prepare(`SELECT ${OFFICE} FROM ${OFFICE_FROM.replace("?period", "?2")} WHERE o.id = ?1`).bind(params.id, thisMonth().key),
         env.DB.prepare(
-          `SELECT u.id, u.display_name AS displayName, u.email, m.role, m.joined_at AS joinedAt,
+          `SELECT u.id, u.display_name AS displayName, u.email, u.face, m.role, m.joined_at AS joinedAt,
                   u.last_active_at AS lastActiveAt, u.country, u.id = o.owner_id AS owner
              FROM memberships m JOIN users u ON u.id = m.user_id JOIN offices o ON o.id = m.office_id
             WHERE m.office_id = ?1 ORDER BY u.last_active_at DESC, owner DESC`,
@@ -266,6 +302,12 @@ export function adminRoutes(router: Router): void {
         // The open one, or the latest.
         env.DB.prepare(
           "SELECT id, status FROM help_tickets WHERE office_id = ? AND lobby = 0 ORDER BY status = 'open' DESC, updated_at DESC LIMIT 1",
+        ).bind(params.id),
+        // Its agents, with who added each.
+        env.DB.prepare(
+          `SELECT a.id, u.display_name AS displayName, u.face, a.client, ow.display_name AS ownerName, u.last_active_at AS lastActiveAt
+             FROM agents a JOIN users u ON u.id = a.id LEFT JOIN users ow ON ow.id = a.owner_id
+            WHERE a.office_id = ? ORDER BY u.last_active_at DESC`,
         ).bind(params.id),
       ]);
       const found = office.results[0];
@@ -285,7 +327,50 @@ export function adminRoutes(router: Router): void {
           .map((member) => ({ ...member, here: present.has(member.id) }))
           .sort((a, b) => Number(b.here) - Number(a.here)),
         ticket: ticket.results[0] ?? null,
+        agents: agents.results,
       });
+    })
+
+    // Who is around right now: each office with someone on its floor, with who (from the rooms themselves), and
+    // the lobby. An office's active_at is set as people come and go and every hour while they stay (worker-realtime
+    // usage.ts), so the offices used in the last two hours are the only ones that can have anyone on the floor.
+    .add("GET", "/v1/admin/live", async ({ request, env, ctx }) => {
+      await requireAdmin(env, request, ctx);
+      const now = Date.now();
+      const [candidates, working] = await env.DB.batch([
+        env.DB.prepare(
+          `SELECT o.id, o.name, o.plan, ${STANDING} AS standing, o.trial_ends_at AS trialEndsAt,
+                  (SELECT COUNT(*) FROM memberships m WHERE m.office_id = o.id) AS members
+             FROM offices o WHERE o.active_at > ? ORDER BY o.active_at DESC LIMIT 60`,
+        ).bind(now - 2 * 60 * 60 * 1000),
+        // Agents that called in the last quarter of an hour: the ones at work now.
+        env.DB.prepare("SELECT COUNT(*) AS agents FROM agents a JOIN users u ON u.id = a.id WHERE u.last_active_at > ?").bind(now - 15 * 60 * 1000),
+      ]);
+      const offices = candidates.results as Array<{ id: string } & Record<string, unknown>>;
+      const ids = offices.map((office) => office.id);
+      const rooms = realtime(env);
+      const [present, counts, lobby] = await Promise.all([
+        ids.length ? rooms.officePresence(ids).catch(() => ({}) as Record<string, PresentPerson[]>) : ({} as Record<string, PresentPerson[]>),
+        hereIn(env, ids),
+        rooms.lobbyPeople().catch(() => ({ here: 0, faces: [] })),
+      ]);
+      const faces = await facesOf(env, lobby.faces.map((one) => one.id));
+      const live = offices
+        .map((office) => {
+          const people = present[office.id] ?? [];
+          return { ...office, here: Math.max(counts[office.id] ?? 0, people.length), people };
+        })
+        .filter((office) => office.here > 0)
+        .sort((a, b) => b.here - a.here);
+      return json(
+        {
+          offices: live,
+          lobby: { here: lobby.here, people: lobby.faces.map((one) => ({ ...one, face: faces.get(one.id) ?? null })) },
+          agentsWorking: (working.results[0] as { agents: number }).agents,
+          at: now,
+        },
+        { headers: { "Cache-Control": "no-store" } },
+      );
     })
 
     // An account's name, put right by hand.
@@ -358,7 +443,10 @@ export function adminRoutes(router: Router): void {
       const url = new URL(request.url);
       const before = Number(url.searchParams.get("before"));
       const page = await realtime(env).lobbyChat(url.searchParams.get("channel") ?? "", before > 0 ? before : undefined);
-      return json(page, { headers: { "Cache-Control": "no-store" } });
+      // The chat keeps names, not faces: theirs as they are now, from their accounts.
+      const faces = await facesOf(env, page.messages.map((message) => message.author));
+      const messages = page.messages.map((message) => ({ ...message, authorFace: faces.get(message.author) ?? null }));
+      return json({ ...page, messages }, { headers: { "Cache-Control": "no-store" } });
     })
 
     .add("PATCH", "/v1/admin/lobby-chat/:seq", async ({ request, env, ctx, params }) => {

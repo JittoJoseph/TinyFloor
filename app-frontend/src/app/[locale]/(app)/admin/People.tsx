@@ -1,15 +1,21 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { AtSign, Calendar, Clock, Globe, KeyRound, MoreHorizontal, Office, Pencil, People as PeopleIcon, Trash2 } from "web-shared/components/ui/icons";
+import { AtSign, Calendar, ChevronRight, Clock, Globe, KeyRound, Link2, MoreHorizontal, Pencil, People as PeopleIcon, Trash2, UserRound, Zap } from "web-shared/components/ui/icons";
 import { IconButton } from "@/components/ui/IconButton";
-import { Face } from "web-shared/components/ui/Face";
 import { Dialog } from "@/components/ui/Dialog";
 import { Menu, MenuItem, MenuSeparator } from "@/components/ui/Menu";
 import { ShellView } from "@/components/app/AppShell";
-import { api, type AdminPersonDetail } from "web-shared/lib/api";
+import { api, type AdminKind, type AdminPersonDetail } from "web-shared/lib/api";
+import { ClientLogo, isClientMark } from "@/lib/agentClients";
 import {
+  AgentTag,
   Badge,
+  CARD_LIST,
+  CARD_ROW,
+  clientName,
+  OfficeTile,
+  Pic,
   Column,
   Country,
   DetailHeader,
@@ -33,19 +39,27 @@ import {
 } from "./pieces";
 import type { ViewProps } from "./views";
 
+const KINDS: Array<{ id: AdminKind; label: string }> = [
+  { id: "accounts", label: "Accounts" },
+  { id: "agents", label: "Agents" },
+  { id: "guests", label: "Guests" },
+];
+
 /**
- * Everyone: accounts, and guests (kept for a week), whoever was around most
- * recently first. Picked, a person's page says where they are, how they sign
- * in, when they joined and were last around, and the offices they're in;
- * an account can be renamed or deleted from it.
+ * Everyone: accounts, agents, and guests (kept for a week), whoever was
+ * around most recently first. Picked, a person's page says where they are,
+ * how they sign in, when they joined and were last around, and the offices
+ * they're in; an agent's, where it works and who added it. An account can be
+ * renamed or deleted from it.
  */
 export function People({ summary, picked, pick, open, recount }: ViewProps) {
-  const [guests, setGuests] = useState(false);
+  const [kind, setKind] = useState<AdminKind>("accounts");
   const [typed, search, setTyped] = useSearch();
   const read = useCallback(
-    (page: number) => api.adminPeople({ q: search, guests, page }).then(({ users, ...paging }) => ({ ...paging, items: users })),
-    [search, guests],
+    (page: number) => api.adminPeople({ q: search, kind, page }).then(({ users, ...paging }) => ({ ...paging, items: users })),
+    [search, kind],
   );
+  const guests = kind === "guests";
   const list = usePaged(read);
 
   return (
@@ -56,15 +70,14 @@ export function People({ summary, picked, pick, open, recount }: ViewProps) {
         <Column
           title="People"
           count={summary.counts.accounts + summary.counts.guests}
-          search={{ value: typed, onChange: setTyped, placeholder: guests ? "Search by name" : "Search by name or email" }}
+          search={{ value: typed, onChange: setTyped, placeholder: kind === "accounts" ? "Search by name or email" : "Search by name" }}
           tabs={
             <>
-              <Tab active={!guests} onClick={() => setGuests(false)} count={summary.counts.accounts}>
-                Accounts
-              </Tab>
-              <Tab active={guests} onClick={() => setGuests(true)} count={summary.counts.guests}>
-                Guests
-              </Tab>
+              {KINDS.map((one) => (
+                <Tab key={one.id} active={kind === one.id} onClick={() => setKind(one.id)} count={summary.counts[one.id]}>
+                  {one.label}
+                </Tab>
+              ))}
             </>
           }
           loading={list.items === null}
@@ -76,9 +89,14 @@ export function People({ summary, picked, pick, open, recount }: ViewProps) {
               key={person.id}
               selected={person.id === picked}
               onClick={() => pick(person.id)}
-              lead={<Face seed={person.id} size={38} />}
-              title={<span className="truncate">{person.displayName}</span>}
-              sub={<Flagged country={person.country}>{person.email ?? (guests ? "Guest" : "No email")}</Flagged>}
+              lead={<Pic id={person.id} name={person.displayName} face={person.face} size={38} agent={!!person.agent} />}
+              title={
+                <>
+                  <span className="truncate">{person.displayName}</span>
+                  {person.agent && <AgentTag client={person.agent} name={person.displayName} />}
+                </>
+              }
+              sub={person.agent === "removed" ? "Removed agent" : person.agent ? `Agent · ${clientName(person.agent)}` : <Flagged country={person.country}>{person.email ?? (guests ? "Guest" : "No email")}</Flagged>}
               aside={<Short at={person.lastActiveAt} />}
             />
           ))}
@@ -91,6 +109,7 @@ export function People({ summary, picked, pick, open, recount }: ViewProps) {
           id={picked}
           onBack={() => pick(null)}
           openOffice={(id) => open("offices", id)}
+          openPerson={(id) => open("people", id)}
           onChanged={() => {
             void list.reload();
             recount();
@@ -112,12 +131,14 @@ function Person({
   id,
   onBack,
   openOffice,
+  openPerson,
   onChanged,
   onDeleted,
 }: {
   id: string;
   onBack: () => void;
   openOffice: (id: string) => void;
+  openPerson: (id: string) => void;
   onChanged: () => void;
   onDeleted: () => void;
 }) {
@@ -137,17 +158,18 @@ function Person({
   }, [id, round]);
 
   if (!detail) return <DetailState error={failed ? "Couldn't load them." : undefined} />;
-  const { person, offices } = detail;
+  const { person, offices, agent } = detail;
+  if (agent) return <AgentPage detail={detail} agent={agent} onBack={onBack} openOffice={openOffice} openPerson={openPerson} />;
 
   return (
     <>
       <DetailHeader
         onBack={onBack}
-        lead={<Face seed={person.id} size={44} />}
-        title={person.displayName}
-        sub={person.email ?? "Guest"}
+        lead={<Pic id={person.id} name={person.displayName} face={person.face} size={52} agent={!!person.agent} />}
+        title={<span className="truncate">{person.displayName}</span>}
+        sub={person.agent ? "Removed agent: what it said keeps its name" : (person.email ?? "Guest")}
         actions={
-          !person.guest && (
+          !person.guest && !person.agent && (
             <PersonActions
               id={person.id}
               name={person.displayName}
@@ -162,15 +184,17 @@ function Person({
         }
       />
       <div className="min-h-0 flex-1 overflow-y-auto">
-        <div className="mx-auto w-full max-w-2xl px-4 py-6 sm:px-8">
+        <div className="mx-auto w-full max-w-2xl px-4 pb-10 pt-2 sm:px-8">
           <Section title="About">
             <Properties>
               <Property icon={<Globe />} label="Country">
                 <Country code={person.country} />
               </Property>
-              <Property icon={<KeyRound />} label="Signs in with">
-                {person.guest ? "Nothing: a guest" : person.google ? "Google" : "An email code"}
-              </Property>
+              {!person.agent && (
+                <Property icon={<KeyRound />} label="Signs in with">
+                  {person.guest ? "Nothing: a guest" : person.google ? "Google" : "An email code"}
+                </Property>
+              )}
               {person.email && (
                 <Property icon={<AtSign />} label="Email">
                   <a href={`mailto:${person.email}`} className="truncate hover:underline">
@@ -189,17 +213,13 @@ function Person({
 
           <Section title="Offices" aside={offices.length ? offices.length : undefined}>
             {offices.length === 0 ? (
-              <p className="rounded-xl border border-dashed border-border px-4 py-6 text-center text-[13px] text-muted-foreground">In no office.</p>
+              <p className="squircle rounded-[22px] border border-dashed border-border px-4 py-8 text-center text-[13px] text-muted-foreground">In no office.</p>
             ) : (
-              <ul className="divide-y divide-border rounded-xl border border-border">
+              <ul className={CARD_LIST}>
                 {offices.map((office) => (
                   <li key={office.id}>
-                    <button
-                      type="button"
-                      onClick={() => openOffice(office.id)}
-                      className="flex w-full cursor-pointer items-center gap-3 px-3.5 py-2.5 text-start transition-colors hover:bg-foreground/[0.025]"
-                    >
-                      <Face seed={office.id} size={30} square />
+                    <button type="button" onClick={() => openOffice(office.id)} className={CARD_ROW}>
+                      <OfficeTile name={office.name} size={34} />
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-[13.5px] font-medium">{office.name}</span>
                         <span className="block text-[12px] text-muted-foreground">
@@ -212,12 +232,92 @@ function Person({
                       <Slot width="w-28">
                         <PlanBadge office={office} />
                       </Slot>
-                      <Office className="hidden size-4 text-faint sm:block" />
+                      <ChevronRight className="hidden size-4 text-faint sm:block rtl:rotate-180" />
                     </button>
                   </li>
                 ))}
               </ul>
             )}
+          </Section>
+        </div>
+      </div>
+    </>
+  );
+}
+
+/** An agent's page: the tool it runs in, the office it works in, who added it, and how it connects. */
+function AgentPage({
+  detail,
+  agent,
+  onBack,
+  openOffice,
+  openPerson,
+}: {
+  detail: AdminPersonDetail;
+  agent: NonNullable<AdminPersonDetail["agent"]>;
+  onBack: () => void;
+  openOffice: (id: string) => void;
+  openPerson: (id: string) => void;
+}) {
+  const { person } = detail;
+  const client = person.agent;
+  return (
+    <>
+      <DetailHeader
+        onBack={onBack}
+        lead={<Pic id={person.id} name={person.displayName} face={person.face} size={52} agent />}
+        title={
+          <>
+            <span className="truncate">{person.displayName}</span>
+            <AgentTag client={client} name={person.displayName} />
+          </>
+        }
+        sub={`Agent in ${agent.officeName}`}
+      />
+      <div className="min-h-0 flex-1 overflow-y-auto">
+        <div className="mx-auto w-full max-w-2xl px-4 pb-10 pt-2 sm:px-8">
+          <Section title="About">
+            <Properties>
+              <Property icon={<Zap />} label="Runs in">
+                <span className="inline-flex items-center gap-2">
+                  {isClientMark(client) && client !== "mcp" && <ClientLogo client={client} className="size-4" />}
+                  {clientName(client)}
+                </span>
+              </Property>
+              <Property icon={<Link2 />} label="Connects with">
+                {agent.signIn ? "Sign-in" : "A key"}
+              </Property>
+              <Property icon={<Calendar />} label="Added">
+                <When at={agent.createdAt} />
+              </Property>
+              <Property icon={<Clock />} label="Last called in">
+                <When at={person.lastActiveAt} />
+              </Property>
+            </Properties>
+          </Section>
+
+          <Section title="Works in">
+            <ul className={CARD_LIST}>
+              <li>
+                <button type="button" onClick={() => openOffice(agent.officeId)} className={CARD_ROW}>
+                  <OfficeTile name={agent.officeName} size={34} />
+                  <span className="min-w-0 flex-1 truncate text-[13.5px] font-medium">{agent.officeName}</span>
+                  <ChevronRight className="size-4 text-faint rtl:rotate-180" />
+                </button>
+              </li>
+              {agent.ownerId && (
+                <li>
+                  <button type="button" onClick={() => openPerson(agent.ownerId!)} className={CARD_ROW}>
+                    <Pic id={agent.ownerId} name={agent.ownerName ?? ""} face={agent.ownerFace} size={34} />
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-[13.5px] font-medium">{agent.ownerName}</span>
+                      <span className="block text-[12px] text-muted-foreground">Added it</span>
+                    </span>
+                    <UserRound className="size-4 text-faint" />
+                  </button>
+                </li>
+              )}
+            </ul>
           </Section>
         </div>
       </div>

@@ -129,14 +129,15 @@ async function teamSays(env: Env, ctx: ExecutionContext, id: string, ticket: Pla
 /** A ticket's messages, oldest first, the way both sides show them. */
 async function messagesOf(env: Env, ticketId: string, userId?: string) {
   const { results } = await env.DB.prepare(
-    `SELECT * FROM (SELECT id, from_team, user_id, name, body, created_at FROM help_messages
-       WHERE ticket_id = ? ORDER BY id DESC LIMIT ${SHOWN}) ORDER BY id`,
+    `SELECT * FROM (SELECT m.id, m.from_team, m.user_id, m.name, m.body, m.created_at, u.face FROM help_messages m
+       LEFT JOIN users u ON u.id = m.user_id WHERE m.ticket_id = ? ORDER BY m.id DESC LIMIT ${SHOWN}) ORDER BY id`,
   )
     .bind(ticketId)
-    .all<{ id: number; from_team: number; user_id: string | null; name: string; body: string; created_at: number }>();
+    .all<{ id: number; from_team: number; user_id: string | null; name: string; body: string; created_at: number; face: string | null }>();
   return results.map((row) => ({
     id: row.id,
     author: row.user_id,
+    face: row.face,
     mine: !!userId && row.user_id === userId,
     team: row.from_team === 1,
     name: row.name,
@@ -284,7 +285,7 @@ export function helpRoutes(router: Router): void {
       const [messages, reads] = await Promise.all([
         messagesOf(env, params.id),
         env.DB.prepare(
-          `SELECT r.user_id AS id, u.display_name AS name, r.seen_id AS seen
+          `SELECT r.user_id AS id, u.display_name AS name, u.face, r.seen_id AS seen
              FROM help_reads r JOIN users u ON u.id = r.user_id WHERE r.ticket_id = ? AND r.seen_id > 0`,
         )
           .bind(params.id)

@@ -1,4 +1,5 @@
 export * from "./admin";
+export * from "./agent";
 export * from "./board";
 export * from "./inkPoints";
 export * from "./character";

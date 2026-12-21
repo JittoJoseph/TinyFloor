@@ -11,6 +11,7 @@ import {
 } from "./access";
 import { endBillingForClosing, endTrials, startingPlan } from "./billing";
 import { DOMAIN_ACCESS, type DomainAccess } from "./domains";
+import { agentsOf } from "./agents";
 import { joinRequests } from "./team";
 import { fillSeats, waitForSeat, waitingList } from "./waiting";
 import { hashToken, randomToken } from "./crypto";
@@ -114,14 +115,15 @@ export function officeRoutes(router: Router): void {
       const user = await requireUser(env, request, ctx);
       const office = await requireOffice(env, params.id, user.id);
       const admin = office.role === "admin";
-      const [members, people, requests, waiting] = await Promise.all([
+      const [members, agents, people, requests, waiting] = await Promise.all([
         membersOf(env, params.id),
+        agentsOf(env, params.id),
         headcount(env, params.id),
         // Colleagues asking to join, and anyone waiting for a seat, are for the people who can let them in.
         admin ? joinRequests(env, params.id) : Promise.resolve([]),
         admin ? waitingList(env, params.id) : Promise.resolve([]),
       ]);
-      return json({ office: officeJson(office, members.length), members, people, requests, waiting });
+      return json({ office: officeJson(office, members.length), members, agents, people, requests, waiting });
     })
 
     .add("PATCH", "/v1/offices/:id/members/:userId", async ({ request, env, ctx, params }) => {

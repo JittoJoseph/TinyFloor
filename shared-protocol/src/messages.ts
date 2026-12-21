@@ -1,3 +1,4 @@
+import type { AgentLast, AgentState, AgentVisit } from "./agent";
 import type { BoardDoc } from "./board";
 import type { PieceChange, PieceChanges } from "./office";
 
@@ -139,6 +140,14 @@ export interface PlayerState {
   y: number;
   status: PresenceStatus;
   guest: boolean;
+  /** An AI agent someone added (agent.ts), with the tool it runs in: that tool's mark is on its name tag. */
+  agent?: string;
+  /** An agent's state (agent.ts AgentState): what its tag and card say. */
+  agentState?: AgentState;
+  /** What an agent last got done, for when it's idle (agent.ts AgentLast). */
+  agentLast?: AgentLast | null;
+  /** An agent gone over to someone it asked: standing beside them (agent.ts AgentVisit). */
+  agentVisit?: AgentVisit | null;
   seat: number | null;
   note?: StatusNote | null;
   /** Playing music from Spotify in TinyFloor: a mark on their name tag says so. */
@@ -427,6 +436,10 @@ export type ServerMessage =
   | { t: "meeting_error"; code: MeetingErrorCode }
   | { t: "status"; id: string; status: PresenceStatus }
   | { t: "note"; id: string; note: StatusNote | null }
+  /** An agent's state changed (agent.ts AgentState). */
+  | { t: "agent_state"; id: string; state: AgentState; last?: AgentLast | null }
+  /** An agent gets up and goes over to someone it asked; it comes back with a sat. */
+  | { t: "agent_visit"; id: string; visit: AgentVisit }
   | { t: "listening"; id: string; on: boolean }
   | { t: "calendar"; id: string; busy: CalendarBusy | null }
   | { t: "renamed"; id: string; name: string }

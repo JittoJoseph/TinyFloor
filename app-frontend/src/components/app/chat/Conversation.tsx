@@ -2,9 +2,10 @@
 
 import { Fragment, memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useFormatter, useLocale, useNow, useTranslations } from "next-intl";
-import { AlertCircle, ArrowDown, Check, Copy, Download, FileText, ImagePlus, Pencil, Reply, SmilePlus, Trash2 } from "web-shared/components/ui/icons";
+import { AlertCircle, ArrowDown, Check, CheckCheck, Copy, Download, FileText, ImagePlus, Pencil, Reply, SmilePlus, Trash2 } from "web-shared/components/ui/icons";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { isPicture, isVoice, type ChatFile, type ChatMeeting } from "shared-protocol/chat";
+import { isPicture, isVoice, type AgentCard, type ChatFile, type ChatMeeting } from "shared-protocol/chat";
+import { AgentCardView } from "./AgentCards";
 import { MeetingCard } from "./MeetingCard";
 import { TalkCard } from "./TalkCard";
 import { VoiceMessage } from "./VoiceMessage";
@@ -18,6 +19,7 @@ import { Formatted } from "./Formatted";
 import { formatKey } from "@/lib/chatEditing";
 import { plainMessage } from "shared-protocol/chatFormat";
 import { AvatarOf, AvatarStack } from "@/components/character/Avatar";
+import { DotWave, Sheen } from "@/components/agents/AgentState";
 
 export interface Line {
   id: string;
@@ -43,6 +45,10 @@ export interface Line {
   meeting?: ChatMeeting;
   /** Its author asked to talk, from the floor: a card in place of a message. */
   talk?: boolean;
+  /** An agent's card under its words: its plan, a question with answers, or what it got done. */
+  card?: AgentCard;
+  /** An agent's card that's still going: its plan's step turns while the agent is at work. */
+  live?: boolean;
 }
 
 const QUICK = ["👍", "❤️", "😂", "🎉", "👀", "✅"];
@@ -82,6 +88,8 @@ export function Conversation({
   compact = false,
   typing = [],
   typingLabel = null,
+  seen = false,
+  onAnswer,
 }: {
   lines: Line[];
   me: string;
@@ -119,6 +127,10 @@ export function Conversation({
   /** Who else is writing here now, and that said in words, for those who can't see the faces. */
   typing?: Typist[];
   typingLabel?: string | null;
+  /** An agent has picked up your last message here: said under it. */
+  seen?: boolean;
+  /** One of an agent's answers to its question was pressed: sent as your answer to it. */
+  onAnswer?: (line: Line, answer: string) => void;
 }) {
   const t = useTranslations("chat");
   // One message is edited at a time, so Up in the box can open the right one.
@@ -310,11 +322,14 @@ export function Conversation({
                           me={me}
                           onReact={settled ? onReact : undefined}
                           onEdit={settled && line.author === me ? onEdit : undefined}
+                          onAnswer={line.card?.kind === "ask" && line.live && line.author !== me ? onAnswer : undefined}
                           onDelete={settled && line.author === me ? onDelete : undefined}
                           onReply={settled ? onReply : undefined}
                           onResend={onResend}
                           onDiscard={onDiscard}
                           onOpenReply={openReply}
+                          // An answer right under the question it answers needs no quote of it.
+                          quoted={!(line.reply && previous?.card?.kind === "ask" && previous.id === line.reply.id)}
                           personCard={personCard}
                           editing={editing === line.id}
                           onEditing={onEditing}
@@ -329,6 +344,7 @@ export function Conversation({
             ))}
           </motion.div>
         )}
+        {!loading && seen && typing.length === 0 && <Seen />}
         <AnimatePresence initial={false}>
           {!loading && typing.length > 0 && (
             <motion.div
@@ -427,6 +443,19 @@ function Arrive({ fresh, children }: { fresh: boolean; children: ReactNode }) {
 export interface Typist {
   id: string;
   name: string;
+  /** An AI agent: it shows as thinking, not typing. */
+  agent?: boolean;
+}
+
+/** Under your last message, once the agent you wrote to has picked it up. */
+function Seen() {
+  const t = useTranslations("agentState");
+  return (
+    <p className="flex items-center gap-1 ps-[calc(var(--chat-gutter)+48px)] pt-1 text-[11.5px] text-muted-foreground">
+      <CheckCheck className="size-3.5" />
+      {t("seen")}
+    </p>
+  );
 }
 
 /**
@@ -435,6 +464,22 @@ export interface Typist {
  * Several show a few of their faces stacked, as a meeting card does.
  */
 function Typing({ people, label }: { people: Typist[]; label: string | null }) {
+  const t = useTranslations("agentState");
+  // An agent writing back: thinking, in words with a sheen, the way AI tools say it.
+  if (people.length === 1 && people[0].agent) {
+    return (
+      <div role="status" aria-label={label ?? undefined} className="flex items-center gap-3 px-[var(--chat-gutter)] pt-2">
+        <span className="flex w-9 shrink-0 justify-center">
+          <AvatarOf id={people[0].id} name={people[0].name} size={28} />
+        </span>
+        <span className="squircle flex h-8 items-center gap-2 rounded-[14px] bg-muted px-3 text-[13.5px]">
+          <DotWave className="text-foreground" />
+          <Sheen>{t("thinking")}</Sheen>
+          <Since className="text-muted-foreground" />
+        </span>
+      </div>
+    );
+  }
   return (
     <div role="status" aria-label={label ?? undefined} title={label ?? undefined} className="flex items-center gap-3 px-[var(--chat-gutter)] pt-2">
       {people.length === 1 ? (
@@ -453,6 +498,14 @@ function Typing({ people, label }: { people: Typist[]; label: string | null }) {
       </div>
     </div>
   );
+}
+
+/** Seconds since it showed: how long an agent has been thinking about what you wrote. */
+function Since({ className }: { className?: string }) {
+  const [from] = useState(() => Date.now());
+  const now = useNow({ updateInterval: 1000 });
+  const seconds = Math.max(0, Math.floor((now.getTime() - from) / 1000));
+  return <span className={cn("tabular-nums", className)}>· {seconds < 60 ? `${seconds}s` : `${Math.floor(seconds / 60)}m ${seconds % 60}s`}</span>;
 }
 
 /** How many faces a typing bubble shows; the rest go without saying. */
@@ -541,9 +594,13 @@ const Message = memo(function Message({
   lit,
   onResend,
   onDiscard,
+  onAnswer,
+  quoted = true,
 }: {
   line: Line;
   grouped: boolean;
+  /** Whether a reply shows what it answers above it. */
+  quoted?: boolean;
   me: string;
   onReact?: (line: Line, emoji: string, on: boolean) => void;
   onEdit?: (line: Line, body: string) => void;
@@ -557,6 +614,7 @@ const Message = memo(function Message({
   lit?: boolean;
   onResend?: (line: Line) => void;
   onDiscard?: (line: Line) => void;
+  onAnswer?: (line: Line, answer: string) => void;
 }) {
   const t = useTranslations("chat");
   const format = useFormatter();
@@ -592,7 +650,7 @@ const Message = memo(function Message({
         forMe && "shadow-[inset_2px_0_0_var(--color-brand)]",
       )}
     >
-      {line.reply && <Quote reply={line.reply} onOpen={onOpenReply} />}
+      {line.reply && quoted && <Quote reply={line.reply} onOpen={onOpenReply} />}
       <div className="flex gap-3">
       <div className="w-9 shrink-0">
         {grouped ? (
@@ -659,7 +717,8 @@ const Message = memo(function Message({
             </div>
           </form>
         ) : (
-          line.body && (
+          // A plan's words are its title, on its card.
+          line.body && line.card?.kind !== "plan" && (
             <div dir="auto" data-ph-mask className="break-words text-[14px] leading-[1.45] text-foreground/90 [&>*+*]:mt-1">
               <Formatted
                 text={line.body}
@@ -671,6 +730,7 @@ const Message = memo(function Message({
           )
         )}
         {!!line.files?.length && <Files files={line.files} />}
+        {line.card && <AgentCardView card={line.card} title={line.body} working={!!line.live} onAnswer={onAnswer && ((answer) => onAnswer(line, answer))} />}
 
         {line.sending === "failed" && (
           <p role="alert" className="mt-0.5 flex items-center gap-1.5 text-[12px] leading-5">

@@ -204,9 +204,29 @@ export interface Member {
   status?: StatusNote | null;
 }
 
+/**
+ * An AI agent someone brought into the office (shared-protocol agent.ts): it
+ * has a desk and talks in chat like anyone, connects over MCP with a key, and
+ * never takes a seat.
+ */
+export interface Agent {
+  id: string;
+  displayName: string;
+  character: string;
+  face?: string;
+  /** Who added it. */
+  owner: { id: string; name: string };
+  createdAt: number;
+  /** When it last connected, if it has. */
+  usedAt: number | null;
+  status?: StatusNote | null;
+}
+
 export interface OfficeOverview {
   office: Office;
   members: Member[];
+  /** The office's agents, oldest first; missing from an API before agents. */
+  agents?: Agent[];
   /** How many people are on the floor right now. */
   people: number;
   /** Colleagues asking to join, for an admin; always empty for a member. */
@@ -663,6 +683,10 @@ export const api = {
   resumePlan: (officeId: string) => post<OfficeBilling>(`/offices/${id(officeId)}/billing/resume`),
   setRole: (officeId: string, userId: string, role: OfficeRole) =>
     patch<{ ok: true }>(`/offices/${id(officeId)}/members/${id(userId)}`, { role }),
+  addAgent: (officeId: string, body: { name: string; character?: string }) =>
+    post<{ agent: Agent; key: string }>(`/offices/${id(officeId)}/agents`, body),
+  newAgentKey: (officeId: string, agentId: string) => post<{ key: string }>(`/offices/${id(officeId)}/agents/${id(agentId)}/key`),
+  removeAgent: (officeId: string, agentId: string) => del<{ ok: true }>(`/offices/${id(officeId)}/agents/${id(agentId)}`),
   removeMember: (officeId: string, userId: string) =>
     del<{ ok: true }>(`/offices/${id(officeId)}/members/${id(userId)}`),
   handOver: (officeId: string, userId: string) => post<{ ok: true }>(`/offices/${id(officeId)}/transfer`, { userId }),

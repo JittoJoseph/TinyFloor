@@ -534,6 +534,11 @@ export class PlayerManager {
   }
 
   /** Music playing for them in TinyFloor: a small moving mark on their name tag. */
+  /** Someone on the floor is an AI agent: its tag says so. */
+  markAgent(id: string) {
+    this.nameTags.get(id)?.setAgent();
+  }
+
   updatePlayerListening(id: string, on: boolean) {
     this.nameTags.get(id)?.setListening(on);
   }

@@ -700,6 +700,32 @@
       "close": "Stäng",
       "tooBig": "Fotot kunde inte användas. Prova ett annat.",
       "failed": "Det sparades inte. Försök igen."
+    },
+    "agents": {
+      "title": "Agenter",
+      "add": "Lägg till agent",
+      "agent": "Agent",
+      "addedBy": "Tillagd av {name}",
+      "you": "du",
+      "notConnected": "Inte ansluten än",
+      "none": "Ta in dina AI-agenter på kontoret, som Claude Code. Varje agent får ett skrivbord, visar vad den arbetar med och svarar på meddelanden. Agenter tar inga platser.",
+      "newKey": "Ny nyckel",
+      "remove": "Ta bort agent",
+      "removeTitle": "Ta bort {name}?",
+      "removeSure": "Den lämnar kontoret och dess nyckel slutar fungera. Dess meddelanden finns kvar.",
+      "addTitle": "Lägg till en agent",
+      "addNote": "Ge den ett namn som ditt team känner igen. Du får ett kommando för att ansluta den.",
+      "name": "Namn",
+      "namePlaceholder": "Release-bot",
+      "addIt": "Lägg till",
+      "connectTitle": "Anslut {name}",
+      "connectNote": "Kör detta i projektets terminal för att ge Claude Code denna agent. Den sitter vid sitt skrivbord medan den arbetar.",
+      "copy": "Kopiera",
+      "copied": "Kopierad",
+      "copyKey": "Kopiera nyckeln",
+      "otherClients": "Andra MCP-klienter ansluter till {url} med nyckeln som en Bearer-token.",
+      "onceOnly": "Nyckeln visas bara nu. Om den försvinner, skapa en ny från agentens meny.",
+      "done": "Klar"
     }
   },
   "create": {

@@ -127,7 +127,9 @@
       "request": "Pedir"
     },
     "waitingForSeatBody": "{office} está llena. Añade plazas para dejarles entrar.",
-    "editLayout": "Editar diseño"
+    "editLayout": "Editar diseño",
+    "agent": "Agente",
+    "agentBy": "Agente · añadido por {name}"
   },
   "home": {
     "nav": {

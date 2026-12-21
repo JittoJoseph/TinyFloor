@@ -127,7 +127,9 @@
       "request": "Pyydä"
     },
     "waitingForSeatBody": "{office} on täynnä. Lisää paikkoja, jotta he pääsevät sisään.",
-    "editLayout": "Muokkaa pohjapiirrosta"
+    "editLayout": "Muokkaa pohjapiirrosta",
+    "agent": "Agentti",
+    "agentBy": "Agentti · lisännyt {name}"
   },
   "home": {
     "nav": {

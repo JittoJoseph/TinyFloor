@@ -1,6 +1,7 @@
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
   Airplane01Icon,
+  BotIcon,
   BeachIcon,
   BubbleChatIcon,
   Bus01Icon,
@@ -67,4 +68,30 @@ export function noteIconSvg(icon: NoteIcon | null | undefined, size = 12): strin
     })
     .join("");
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke-width="1.8" aria-hidden="true">${parts.replace(/stroke-width="[^"]*"/g, 'stroke-width="1.8"')}</svg>`;
+}
+
+/** An AI agent's mark (shared-protocol agent.ts), after its name wherever it shows: quiet, in the text's own colour. */
+export function AgentGlyph({ className, label }: { className?: string; label?: string }) {
+  return (
+    <HugeiconsIcon
+      icon={BotIcon}
+      strokeWidth={1.8}
+      className={cn("size-3.5 shrink-0 text-muted-foreground", className)}
+      {...(label ? { "aria-label": label, role: "img" } : { "aria-hidden": true })}
+    />
+  );
+}
+
+/** The same mark as SVG markup, for the floor's name tags (SceneLabel.setAgent). */
+export function agentSvg(size = 10): string {
+  const parts = (BotIcon as unknown as Array<[string, Record<string, string>]>)
+    .map(([tag, attributes]) => {
+      const written = Object.entries(attributes)
+        .filter(([name]) => name !== "key")
+        .map(([name, value]) => `${name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)}="${value}"`)
+        .join(" ");
+      return `<${tag} ${written}/>`;
+    })
+    .join("");
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" aria-hidden="true">${parts.replace(/stroke-width="[^"]*"/g, 'stroke-width="2"')}</svg>`;
 }

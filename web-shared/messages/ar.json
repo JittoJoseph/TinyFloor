@@ -127,7 +127,9 @@
       "request": "طلب"
     },
     "waitingForSeatBody": "{office} ممتلئ. أضف مقاعد للسماح لهم بالدخول.",
-    "editLayout": "تعديل التخطيط"
+    "editLayout": "تعديل التخطيط",
+    "agent": "وكيل",
+    "agentBy": "وكيل · أضافه {name}"
   },
   "home": {
     "nav": {

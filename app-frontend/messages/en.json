@@ -700,6 +700,32 @@
       "close": "Close",
       "tooBig": "That photo couldn't be used. Try another one.",
       "failed": "That didn't save. Try again."
+    },
+    "agents": {
+      "title": "Agents",
+      "add": "Add agent",
+      "agent": "Agent",
+      "addedBy": "Added by {name}",
+      "you": "you",
+      "notConnected": "Not connected yet",
+      "none": "Bring your AI agents into the office, like Claude Code. Each one gets a desk, shows what it's working on, and answers messages. Agents don't take seats.",
+      "newKey": "New key",
+      "remove": "Remove agent",
+      "removeTitle": "Remove {name}?",
+      "removeSure": "It leaves the office and its key stops working. Its messages stay.",
+      "addTitle": "Add an agent",
+      "addNote": "Give it a name your team will recognise. You'll get a command to connect it.",
+      "name": "Name",
+      "namePlaceholder": "Release bot",
+      "addIt": "Add",
+      "connectTitle": "Connect {name}",
+      "connectNote": "Run this in the project's terminal to give Claude Code this agent. It sits at its desk while it works.",
+      "copy": "Copy",
+      "copied": "Copied",
+      "copyKey": "Copy the key",
+      "otherClients": "Other MCP clients connect to {url} with the key as a Bearer token.",
+      "onceOnly": "The key is shown only now. If it's lost, make a new one from the agent's menu.",
+      "done": "Done"
     }
   },
   "create": {

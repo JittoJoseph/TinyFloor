@@ -24,6 +24,7 @@ import {
   type StatusNote,
   isInsideMap,
   deskSeats,
+  seatTile,
   CAMPUS,
   type Floor,
   LOBBY_PIECE_MS,
@@ -120,6 +121,8 @@ interface Attachment {
   /** Their photo or colour, off the floor (shared-protocol profile.ts). */
   face?: string;
   guest: boolean;
+  /** An AI agent (shared-protocol agent.ts): on the floor like anyone, but never counted as a person here. */
+  agent?: true;
   role: RoomRole;
   x: number;
   y: number;
@@ -322,7 +325,7 @@ export class Room extends DurableObject<Env> {
   }
 
   presenceCount(): number {
-    return this.present().length;
+    return this.people().length;
   }
 
   /** Who is here, once each, for a door or a dashboard that shows them before you walk in. */
@@ -393,6 +396,25 @@ export class Room extends DurableObject<Env> {
     if (name) await Promise.all(this.boardObjects(name).map((board) => board.disconnect(userId).catch(() => {})));
   }
 
+  /**
+   * An agent's desk (agent.ts), claimed for it the first time it comes in: a
+   * free desk nobody is sitting at, so it has its own place on the floor like
+   * everyone else. Null when every desk is someone's.
+   */
+  agentDesk(userId: string, name: string): { seat: number; x: number; y: number; arrival: { x: number; y: number } | null } | null {
+    let seat = this.desks.of(userId);
+    if (seat === null) {
+      const claimed = new Set(this.desks.list().map((one) => one.seat));
+      const taken = new Set(this.present().map((socket) => this.attachmentOf(socket).seat));
+      const free = deskSeats(this.floor).filter((one) => !claimed.has(one) && !taken.has(one));
+      if (!free.length) return null;
+      seat = free[Math.floor(Math.random() * free.length)];
+      if (!this.desks.claim(seat, userId, name, Date.now())) return null;
+      this.broadcastDesks();
+    }
+    return { seat, ...seatTile(seat, this.floor), arrival: deskArrival(seat, this.floor) };
+  }
+
   /** When someone's membership here was taken away, if lately (within REVOKED_FOR_MS); older records are let go. */
   private async revokedAt(userId: string): Promise<number | undefined> {
     const at = await this.ctx.storage.get<number>(revokedKey(userId));
@@ -424,7 +446,7 @@ export class Room extends DurableObject<Env> {
       this.closeQuietly(previous, CloseCode.Replaced, "replaced");
     }
 
-    if (this.present().length >= ticket.cap) {
+    if (!ticket.agent && this.people().length >= ticket.cap) {
       server.accept();
       server.close(CloseCode.RoomFull, "room_full");
       await this.headcountChanged(room);
@@ -439,6 +461,7 @@ export class Room extends DurableObject<Env> {
       character: ticket.character,
       face: isFace(ticket.face) ? ticket.face : "",
       guest: ticket.role === "guest",
+      ...(ticket.agent ? { agent: true as const } : {}),
       role: ticket.role,
       ...spawn,
       status: "available",
@@ -498,7 +521,8 @@ export class Room extends DurableObject<Env> {
     this.broadcast({ t: "player_joined", player: playerState(attachment), ...(announced ? { arrived: true } : {}) }, server);
     if (renamed) this.broadcastDesks(server);
     this.reportToDiscord(room, attachment.name, attachment.character, request.headers.get(WHERE_HEADER));
-    this.ctx.waitUntil(this.noteActive(room, ticket.sub, now));
+    // An office is in use when its people are: an agent working alone doesn't count.
+    if (!ticket.agent) this.ctx.waitUntil(this.noteActive(room, ticket.sub, now));
     await this.headcountChanged(room);
 
     return new Response(null, { status: 101, webSocket: client });
@@ -1738,7 +1762,7 @@ export class Room extends DurableObject<Env> {
 
   private async headcountChanged(room: string): Promise<void> {
     const now = Date.now();
-    const present = this.present().length;
+    const present = this.people().length;
     if (this.usage.due(present, now)) this.ctx.waitUntil(this.usage.flush(room, present, now));
   }
 
@@ -1761,10 +1785,11 @@ export class Room extends DurableObject<Env> {
 
   /** Counts this person's time in the room, once, as their socket ends. */
   private endStay(attachment: Attachment): void {
+    if (attachment.agent) return;
     const now = Date.now();
     this.closeCallTime(attachment, now);
     // Everyone else still here, plus the one leaving: how full the room was.
-    const others = this.present().filter((socket) => this.attachmentOf(socket).userId !== attachment.userId);
+    const others = this.people().filter((socket) => this.attachmentOf(socket).userId !== attachment.userId);
     this.usage.stayed(now - attachment.joinedAt, 0, others.length + 1, now);
     this.ctx.waitUntil(this.noteActive(attachment.room, attachment.userId, now));
   }
@@ -1808,6 +1833,11 @@ export class Room extends DurableObject<Env> {
     return this.ctx.getWebSockets().filter((socket) => !this.attachmentOf(socket).leaving);
   }
 
+  /** Who's here that's a person: what a floor's limit and its usage count. Agents are on top. */
+  private people(): WebSocket[] {
+    return this.present().filter((socket) => !this.attachmentOf(socket).agent);
+  }
+
   private broadcast(message: ServerMessage, except?: WebSocket, exceptUserId?: string): void {
     const text = JSON.stringify(message);
     for (const socket of this.present()) {
@@ -1832,6 +1862,7 @@ function playerState(attachment: Attachment): PlayerState {
     y: attachment.y,
     status: attachment.status,
     guest: attachment.guest,
+    ...(attachment.agent ? { agent: true as const } : {}),
     seat: attachment.seat,
     note: liveNote(attachment.note),
     ...(attachment.listening ? { listening: true } : {}),

@@ -1,5 +1,6 @@
 "use client";
 
+import { AgentGlyph } from "@/lib/noteIcons";
 import { plainMessage } from "shared-protocol/chatFormat";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
 import { useLocale, useTranslations } from "next-intl";
@@ -412,6 +413,7 @@ export function ChatView({ channel }: { channel?: string }) {
                 <button type="button" className="flex min-w-0 cursor-pointer items-center gap-2.5 squircle rounded-[11px] px-1 py-1 hover:bg-muted">
                   <AvatarOf id={other.id} size={24} presence={presenceOf(other.id)} />
                   <span className="truncate text-[15px] font-semibold text-foreground">{title}</span>
+                  {other.agent && <AgentGlyph label={ts("agent")} />}
                   <ChevronDown className="size-3.5 shrink-0 text-muted-foreground" />
                 </button>,
               )
@@ -753,7 +755,7 @@ function PersonCardBody({
         <AvatarOf id={id} size={56} presence={presence} className="[--face-ring:var(--ui-popover)]" />
         <p className="mt-3 truncate text-[15px] font-semibold text-foreground">{name}</p>
         <p className="truncate text-[12.5px] text-muted-foreground">
-          {[role ? tr(role as "admin" | "member") : null, presence ? t("onFloorShort") : t("notOnFloor")]
+          {[person?.agent ? t("agentBy", { name: person.agent.owner }) : role ? tr(role as "admin" | "member") : null, presence ? t("onFloorShort") : t("notOnFloor")]
             .filter(Boolean)
             .join(" · ")}
         </p>

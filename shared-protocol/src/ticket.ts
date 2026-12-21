@@ -23,6 +23,8 @@ export interface RoomTicket {
   note?: StatusNote;
   /** A chat's: how many days back its messages can be read and searched (the office's plan); none is all of them. */
   history?: number;
+  /** An AI agent (agent.ts), not a person: marked on the floor, and never counted toward a floor's limit. */
+  agent?: true;
   /** The session it's for: a chat knows which of someone's devices have it open, and pushes only to the others. */
   sid?: string;
   exp: number;

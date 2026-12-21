@@ -16,7 +16,7 @@ import { cn } from "web-shared/lib/utils";
 import type { StatusNote } from "shared-protocol/messages";
 import { usePerson } from "@/lib/people";
 import { NoteText } from "@/components/app/StatusNote";
-import { NoteGlyph } from "@/lib/noteIcons";
+import { AgentGlyph, NoteGlyph } from "@/lib/noteIcons";
 import { Tooltip } from "@/components/motion/tooltip";
 import { Menu } from "@/components/ui/Menu";
 import { SpotifyActivity, SpotifyMark } from "@/components/app/SpotifyActivity";
@@ -67,8 +67,9 @@ export const ProximityActions = memo(function ProximityActions({
   // Already talking to someone else: a third person makes it a meeting, in offices.
   const meetingPath = place.paths.meetings;
   const asMeeting = peers.length > 0 && !!meetingPath;
-  // On a call with others: only a message reaches them.
-  const busy = player.status === "in_call";
+  // An agent only chats; someone on a call with others only gets messages too.
+  const agent = place.people.find((one) => one.id === player.id)?.agent ?? null;
+  const busy = player.status === "in_call" || !!agent;
   const status = STATUSES.has(player.status) ? tStatus(`${player.status as "available"}.label`) : null;
   // What they're listening to, if they share it: a mark by their name, the rest a press away.
   const spotify = usePerson(player.guest ? null : player.id)?.spotify ?? null;
@@ -91,6 +92,8 @@ export const ProximityActions = memo(function ProximityActions({
             <NoteGlyph icon={player.note.icon} className="size-3 shrink-0" />
             <span className="truncate">{player.note.text}</span>
           </>
+        ) : agent ? (
+          <span className="truncate">{tShell("agentBy", { name: agent.owner })}</span>
         ) : player.status !== "available" && status ? (
           <span className="truncate">{status}</span>
         ) : null;
@@ -98,6 +101,7 @@ export const ProximityActions = memo(function ProximityActions({
           <span className="flex min-w-0 flex-col justify-center pe-2 leading-tight">
             <span className="flex min-w-0 items-center gap-1.5">
               <span className={cn("max-w-[10rem] truncate font-semibold text-foreground", touch ? "text-[15px]" : "text-[13.5px]")}>{player.name}</span>
+              {agent && <AgentGlyph label={tShell("agent")} className="size-3" />}
               {spotify && (
                 <Menu
                   side="top"

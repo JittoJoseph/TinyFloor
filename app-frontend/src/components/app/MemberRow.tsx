@@ -34,6 +34,7 @@ export function MemberRow({
   role,
   joinedAt,
   isMe,
+  mark,
   menu,
   onMessage,
   onWalk,
@@ -51,6 +52,8 @@ export function MemberRow({
   role?: string;
   joinedAt?: number;
   isMe: boolean;
+  /** After the name: what kind of member it is, like an agent's mark. */
+  mark?: ReactNode;
   /** An admin's menu for this person. */
   menu?: ReactNode;
   onMessage?: () => void;
@@ -66,9 +69,12 @@ export function MemberRow({
     <li className="flex min-h-[60px] items-center gap-3 px-4 py-2.5 transition-colors hover:bg-muted/50 [--face-ring:var(--ui-background)] sm:gap-4">
       <AvatarOf id={id} size={36} presence={onFloor ? presence : null} />
       <div className="min-w-0 flex-1">
-        <p className="truncate text-[14px] font-medium text-foreground">
-          {name}
-          {isMe && <span className="font-normal text-muted-foreground"> · {t("youLower")}</span>}
+        <p className="flex min-w-0 items-center gap-1.5 text-[14px] font-medium text-foreground">
+          <span className="truncate">
+            {name}
+            {isMe && <span className="font-normal text-muted-foreground"> · {t("youLower")}</span>}
+          </span>
+          {mark}
         </p>
         <p data-ph-mask className="truncate text-[12.5px] text-muted-foreground">
           {detail || t("guest")}

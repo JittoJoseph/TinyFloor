@@ -21,6 +21,8 @@ export interface PlacePerson {
   character?: string | null;
   /** Their photo or colour (shared-protocol profile.ts). */
   face?: string | null;
+  /** An AI agent someone added (shared-protocol agent.ts), with who that was: it chats, but doesn't talk or wave. */
+  agent?: { owner: string } | null;
 }
 
 /** What an office adds, named so the lobby can say which one you reached for. */

@@ -127,7 +127,9 @@
       "request": "Richiedi"
     },
     "waitingForSeatBody": "{office} è al completo. Aggiungi posti per farli entrare.",
-    "editLayout": "Modifica layout"
+    "editLayout": "Modifica layout",
+    "agent": "Agente",
+    "agentBy": "Agente · aggiunto da {name}"
   },
   "home": {
     "nav": {

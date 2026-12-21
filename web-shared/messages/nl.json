@@ -127,7 +127,9 @@
       "request": "Aanvragen"
     },
     "waitingForSeatBody": "{office} zit vol. Voeg plekken toe om ze binnen te laten.",
-    "editLayout": "Indeling bewerken"
+    "editLayout": "Indeling bewerken",
+    "agent": "Agent",
+    "agentBy": "Agent · toegevoegd door {name}"
   },
   "home": {
     "nav": {

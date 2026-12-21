@@ -7,6 +7,7 @@ import { EMOJI, Gesture } from "@/components/ProximityActions";
 import { callManager, type CallFrom } from "@/lib/CallManager";
 import { useFloor, waveAt } from "@/lib/floor";
 import { useCall } from "@/lib/useCall";
+import { usePlace } from "@/components/app/place";
 
 /** A conversation's keys along its top: squircles, faintly filled so they read as keys before they're hovered. */
 export const KEY = "squircle size-8 rounded-[12px] bg-foreground/[0.05] text-muted-foreground hover:bg-foreground/[0.09] hover:text-foreground [&_svg]:size-4";
@@ -24,7 +25,9 @@ export function PersonKeys({ id, name, from, rule = true }: { id: string; name: 
   const free = !!onFloor && onFloor.status !== "in_call";
   const canTalk = free && peers.length === 0;
   const asking = outgoing?.id === id;
-  if (!free) return null;
+  // An agent only chats: no wave or Talk for it.
+  const agent = !!usePlace().people.find((one) => one.id === id)?.agent;
+  if (!free || agent) return null;
   return (
     <>
       <Gesture className={KEY} label={t("wave")} onSend={() => waveAt(id, "chat")}>

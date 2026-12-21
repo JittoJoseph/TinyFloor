@@ -1,6 +1,6 @@
 import * as Phaser from "phaser";
 import type { NoteIcon } from "shared-protocol/messages";
-import { noteIconSvg } from "./noteIcons";
+import { agentSvg, noteIconSvg } from "./noteIcons";
 import { measure, plateLayer } from "./plates";
 
 /** Past this many characters a name tag shortens to a first name and an initial. */
@@ -42,6 +42,7 @@ export class SceneLabel {
   private readonly person: boolean;
   private iconEl?: HTMLSpanElement;
   private musicEl?: HTMLSpanElement;
+  private agentEl?: HTMLSpanElement;
   private icon: NoteIcon | null = null;
   private full = "";
   private crowded = false;
@@ -71,7 +72,8 @@ export class SceneLabel {
     // Padding and the dot, or the note's chip in its place (globals.css .plate-tag), then the music's bars.
     const lead = this.icon ? 27 : 25;
     const music = this.musicEl && !this.musicEl.hidden ? 13 : 0;
-    return measure(this.shown, FONT) + lead + music;
+    const agent = this.agentEl ? 14 : 0;
+    return measure(this.shown, FONT) + lead + music + agent;
   }
   /** The name as shown: kept here, so asking for the width doesn't read the page. */
   private shown = "";
@@ -101,6 +103,16 @@ export class SceneLabel {
       this.root.appendChild(this.musicEl);
     }
     this.musicEl.hidden = !on;
+    return this;
+  }
+
+  /** An AI agent's tag: its mark right after the name, so nobody takes it for a person. */
+  setAgent(): this {
+    if (this.agentEl) return this;
+    this.agentEl = document.createElement("span");
+    this.agentEl.className = "plate-agent";
+    this.agentEl.innerHTML = agentSvg();
+    this.name.after(this.agentEl);
     return this;
   }
 

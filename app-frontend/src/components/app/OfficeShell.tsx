@@ -252,7 +252,11 @@ function Office({ officeId, children }: { officeId: string; children: React.Reac
             id: office.id,
             name: office.name,
             role: office.role,
-            people: overview.members,
+            // Agents are people here too: chat, mentions and avatars find them like anyone.
+            people: [
+              ...overview.members,
+              ...(overview.agents ?? []).map((one) => ({ ...one, agent: { owner: one.owner.name } })),
+            ],
             plan: office.plan,
             owner: office.owner,
             paths: {

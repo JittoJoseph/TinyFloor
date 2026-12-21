@@ -403,6 +403,73 @@ export class Chat extends DurableObject<Env> {
   }
 
   /**
+   * An agent writing (agent.ts), the way a person's tab would: into a channel
+   * the office has, or a direct message with one of the team. It has no tab
+   * of its own, so nothing is sent back to one; whether it went is the answer.
+   */
+  async agentPost(
+    officeId: string,
+    agent: { id: string; name: string },
+    channel: string,
+    body: string,
+    mentions: string[],
+  ): Promise<{ ok: true; seq: number } | { ok: false; code: "no_such_channel" | "empty" }> {
+    if (this.lobby) return { ok: false, code: "no_such_channel" };
+    if (!this.office) {
+      this.office = officeId;
+      await this.ctx.storage.put(OFFICE_KEY, officeId);
+    }
+    const text = body.trim();
+    if (!text) return { ok: false, code: "empty" };
+    // A channel someone made, or #general; an agent doesn't start new ones by writing to a name.
+    const known =
+      isDm(channel) || channel === GENERAL_CHANNEL || this.sql.exec("SELECT 1 FROM channels WHERE id = ?", channel).toArray().length > 0;
+    if (!known || !this.mayPost(agent.id, channel)) return { ok: false, code: "no_such_channel" };
+    const before = Number(this.sql.exec<{ seq: number | null }>("SELECT MAX(seq) AS seq FROM messages").one().seq ?? 0);
+    const tab = { send() {} } as unknown as WebSocket;
+    const me: Attachment = { userId: agent.id, name: agent.name, sends: 0, window: 0 };
+    this.post(tab, me, channel, text, undefined, mentions, undefined, Date.now());
+    const seq = Number(this.sql.exec<{ seq: number | null }>("SELECT MAX(seq) AS seq FROM messages WHERE author = ?", agent.id).one().seq ?? 0);
+    return seq > before ? { ok: true, seq } : { ok: false, code: "empty" };
+  }
+
+  /**
+   * What was said to an agent after `after` (a message's seq): direct messages
+   * with it and mentions of it, from people, oldest first. Its own messages,
+   * cards and meetings aren't for it to answer.
+   */
+  async agentInbox(agentId: string, after: number, limit = 20): Promise<{ messages: ChatMessage[]; last: number }> {
+    const rows = this.sql
+      .exec<MessageRow>(
+        `SELECT ${COLUMNS} FROM messages
+         WHERE seq > ? AND author != ? AND meeting IS NULL AND talk IS NULL
+           AND ((channel LIKE 'dm:%' AND instr(channel, ?) > 0) OR instr(COALESCE(mentions, ''), ?) > 0)
+         ORDER BY seq LIMIT ?`,
+        after,
+        agentId,
+        agentId,
+        JSON.stringify(agentId),
+        limit,
+      )
+      .toArray();
+    const messages = this.withReplies(rows, rows.map((row) => toMessage(row)));
+    const last = Number(this.sql.exec<{ seq: number | null }>("SELECT MAX(seq) AS seq FROM messages").one().seq ?? 0);
+    for (const message of messages) this.markRead(agentId, message.channel, message.seq);
+    return { messages, last: messages.length ? messages[messages.length - 1].seq : Math.max(after, last) };
+  }
+
+  /** Whether an agent is writing a reply in a conversation, shown like anyone's typing. */
+  async agentTyping(agent: { id: string; name: string }, channel: string, on: boolean): Promise<void> {
+    if (this.lobby || !this.mayPost(agent.id, channel)) return;
+    const pair = dmMembers(channel);
+    for (const other of this.ctx.getWebSockets()) {
+      const who = this.attachmentOf(other);
+      if (!who || who.userId === agent.id || (pair && !pair.includes(who.userId))) continue;
+      this.send(other, { t: "chat_typing", channel, userId: agent.id, name: agent.name, on });
+    }
+  }
+
+  /**
    * The main meeting changed: who is in it now, as the floor counts them. The
    * first person in starts a card in #general, the others join it, and the
    * last one out ends it. A card still open from before (the floor restarted

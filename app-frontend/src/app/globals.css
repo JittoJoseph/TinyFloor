@@ -172,6 +172,14 @@
   stroke: #fff;
 }
 
+/* An AI agent's tag (SceneLabel.setAgent): its mark after the name, a step quieter than it. */
+.plate-agent {
+  display: flex;
+  flex: none;
+  margin-inline-start: -1px;
+  opacity: 0.7;
+}
+
 /* Playing music (SceneLabel.setListening): three bars in Spotify's green. */
 .plate-music {
   display: inline-flex;

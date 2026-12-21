@@ -22,6 +22,7 @@ import { Chip, Empty } from "@/components/ui/Empty";
 import { useOffice } from "./OfficeShell";
 import { usePlace, useWalkTo } from "./place";
 import { MemberRow, PRESENCE_ORDER } from "./MemberRow";
+import { Agents } from "./Agents";
 import { Link } from "@/lib/i18n/navigation";
 import { useOpenPlans } from "@/components/billing/openPlans";
 import { dollars, usePlans } from "web-shared/lib/billing";
@@ -294,6 +295,8 @@ function OfficePeople() {
           })}
           {listed.length === 0 && <li className="px-4 py-10 text-center text-[13px] text-muted-foreground">{t("noMatch")}</li>}
         </ul>
+
+        <Agents />
 
         {removing && (
           <Dialog

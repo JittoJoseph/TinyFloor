@@ -1,5 +1,8 @@
 import { WorkerEntrypoint } from "cloudflare:workers";
 import {
+  type AgentAnswer,
+  type AgentCall,
+  type AgentIdentity,
   LOBBY_CHAT,
   LOBBY_COPY_CAPACITY,
   type HelpNews,
@@ -104,6 +107,11 @@ export class RealtimeAdmin extends WorkerEntrypoint<Env> implements RealtimeAdmi
   /** Who's waiting for a seat changed: the office's chat tells its open tabs, and pushes the news to its admins. */
   async seatWaitChanged(officeId: string, joined?: { id: string; name: string }): Promise<void> {
     await this.env.CHAT.getByName(officeId).seatWaitChanged(officeId, joined);
+  }
+
+  /** An agent doing something in its office: its own object keeps it on the floor and talks to the chat (agent.ts). */
+  async agent(identity: AgentIdentity, call: AgentCall): Promise<AgentAnswer> {
+    return this.env.AGENT.getByName(identity.id).act(identity, call);
   }
 
   /** A membership ended: the floor and the office's chat both let go of them. */

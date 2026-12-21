@@ -24,6 +24,7 @@ import {
   type StatusNote,
   isInsideMap,
   deskSeats,
+  seatTile,
   CAMPUS,
   type Floor,
   LOBBY_PIECE_MS,
@@ -62,6 +63,8 @@ import {
   onCallBoard,
   signTicket,
   type BoardDoc,
+  type AgentResident,
+  type AgentVisit,
 } from "shared-protocol";
 
 /** Where a membership taken away lately is remembered, by person (issuedBefore). */
@@ -120,6 +123,8 @@ interface Attachment {
   /** Their photo or colour, off the floor (shared-protocol profile.ts). */
   face?: string;
   guest: boolean;
+  /** An AI agent (shared-protocol agent.ts): on the floor like anyone, but never counted as a person here. */
+  agent?: string;
   role: RoomRole;
   x: number;
   y: number;
@@ -223,6 +228,8 @@ export class Room extends DurableObject<Env> {
       "CREATE TABLE IF NOT EXISTS meeting_chat (id TEXT PRIMARY KEY, meeting TEXT NOT NULL, sender TEXT NOT NULL, name TEXT NOT NULL, text TEXT NOT NULL, at INTEGER NOT NULL)",
     );
     this.ctx.storage.sql.exec("CREATE INDEX IF NOT EXISTS meeting_chat_by_meeting ON meeting_chat (meeting, at)");
+    // The office's agents (agent.ts AgentResident): at their desks for good, with nobody's tab holding them there.
+    this.ctx.storage.sql.exec("CREATE TABLE IF NOT EXISTS agents (id TEXT PRIMARY KEY, data TEXT NOT NULL)");
     // Entries that aren't something said (the board opened): their kind. Added later, so to tables made before.
     try {
       this.ctx.storage.sql.exec("ALTER TABLE meeting_chat ADD COLUMN kind TEXT");
@@ -322,7 +329,7 @@ export class Room extends DurableObject<Env> {
   }
 
   presenceCount(): number {
-    return this.present().length;
+    return this.people().length;
   }
 
   /** Who is here, once each, for a door or a dashboard that shows them before you walk in. */
@@ -393,6 +400,154 @@ export class Room extends DurableObject<Env> {
     if (name) await Promise.all(this.boardObjects(name).map((board) => board.disconnect(userId).catch(() => {})));
   }
 
+  /**
+   * An agent at its desk (realtime agent.ts), for good: the first time, a
+   * free desk nobody is sitting at is claimed for it, and it's on everyone's
+   * floor from then on, whatever it's up to (AgentResident). False when every
+   * desk is someone's: it isn't on the floor until one frees up.
+   */
+  agentHere(update: AgentResident): boolean {
+    const before = this.resident(update.id);
+    const seat = this.residentDesk(update.id, update.name);
+    if (seat === null) return false;
+    // Over with someone only while it waits on them: at work again, or done, it goes back to its desk.
+    const away = before?.visit && update.state === "waiting" ? before.visit : null;
+    const resident: AgentResident = { ...update, visit: away };
+    this.saveResident(resident);
+    if (before?.visit && !away) this.backToDesk(resident, seat);
+    if (!before) {
+      this.broadcast({ t: "player_joined", player: this.residentState(resident, seat) });
+      return true;
+    }
+    if (before.name !== resident.name) {
+      this.desks.rename(resident.id, resident.name);
+      this.broadcast({ t: "renamed", id: resident.id, name: resident.name });
+    }
+    if (before.character !== resident.character || before.face !== resident.face) {
+      this.broadcast({ t: "look", id: resident.id, character: resident.character, face: resident.face });
+    }
+    if (JSON.stringify(before.note) !== JSON.stringify(resident.note)) this.broadcast({ t: "note", id: resident.id, note: resident.note });
+    if (before.state !== resident.state || JSON.stringify(before.last ?? null) !== JSON.stringify(resident.last ?? null)) {
+      this.broadcast({ t: "agent_state", id: resident.id, state: resident.state, last: resident.last ?? null });
+    }
+    return true;
+  }
+
+  /**
+   * An agent that asked someone something goes over to them while it waits:
+   * beside them on the floor, or at their desk while they're in a meeting or
+   * on a call. It stays at its own desk when they're focusing (busy) or not in
+   * the office. False when it stays.
+   */
+  agentVisit(id: string, to: string, ask?: AgentVisit["ask"]): boolean {
+    const resident = this.resident(id);
+    const seat = this.desks.of(id);
+    if (!resident || seat === null || to === id) return false;
+    const socket = this.present().find((one) => this.attachmentOf(one).userId === to);
+    const them = socket ? this.attachmentOf(socket) : null;
+    if (them?.status === "busy") return false;
+    let visit: AgentVisit | null = null;
+    if (them && !them.meeting && !them.callSince && them.status !== "in_call") {
+      visit = { to, x: them.x, y: them.y, seat: them.seat, ...(ask ? { ask } : {}) };
+    } else if (them) {
+      // In a meeting or on a call: it waits at their desk, for when they're back. Not in the office: it stays at its own.
+      const desk = this.desks.of(to);
+      if (desk !== null && desk !== them?.seat) {
+        const at = seatTile(desk, this.floor);
+        visit = { to, x: at.x, y: at.y, seat: desk, ...(ask ? { ask } : {}) };
+      }
+    }
+    if (!visit) return false;
+    this.saveResident({ ...resident, visit });
+    this.broadcast({ t: "agent_visit", id, visit });
+    return true;
+  }
+
+  /** An agent back from someone it went over to, to its desk (no change when it's there already). */
+  agentBack(id: string): void {
+    const resident = this.resident(id);
+    const seat = this.desks.of(id);
+    if (!resident?.visit || seat === null) return;
+    const back = { ...resident, visit: null };
+    this.saveResident(back);
+    this.backToDesk(back, seat);
+  }
+
+  private backToDesk(resident: AgentResident, seat: number): void {
+    const at = seatTile(seat, this.floor);
+    this.broadcast({ t: "sat", id: resident.id, seat, x: at.x, y: at.y });
+  }
+
+  private saveResident(resident: AgentResident): void {
+    this.ctx.storage.sql.exec(
+      "INSERT INTO agents (id, data) VALUES (?, ?) ON CONFLICT (id) DO UPDATE SET data = excluded.data",
+      resident.id,
+      JSON.stringify(resident),
+    );
+  }
+
+  /** An agent taken out of the office: off the floor, its desk let go. */
+  agentGone(id: string): void {
+    if (!this.resident(id)) return;
+    this.ctx.storage.sql.exec("DELETE FROM agents WHERE id = ?", id);
+    const desk = this.desks.of(id);
+    if (this.desks.release(id)) this.broadcastDesks();
+    if (desk !== null) this.resetDesk(desk);
+    this.broadcast({ t: "player_left", id });
+  }
+
+  private resident(id: string): AgentResident | null {
+    const row = this.ctx.storage.sql.exec<{ data: string }>("SELECT data FROM agents WHERE id = ?", id).toArray()[0];
+    return row ? (JSON.parse(row.data) as AgentResident) : null;
+  }
+
+  /** Every agent at its desk, as players on the floor; `except` is whoever's asking. */
+  private residentStates(except?: string): PlayerState[] {
+    const out: PlayerState[] = [];
+    for (const row of this.ctx.storage.sql.exec<{ data: string }>("SELECT data FROM agents").toArray()) {
+      const resident = JSON.parse(row.data) as AgentResident;
+      if (resident.id === except) continue;
+      const seat = this.desks.of(resident.id);
+      if (seat !== null) out.push(this.residentState(resident, seat));
+    }
+    return out;
+  }
+
+  private residentState(resident: AgentResident, seat: number): PlayerState {
+    const visit = resident.visit ?? null;
+    const at = visit ?? seatTile(seat, this.floor);
+    return {
+      id: resident.id,
+      name: resident.name,
+      character: resident.character,
+      face: resident.face,
+      x: at.x,
+      y: at.y,
+      status: "available",
+      guest: false,
+      agent: resident.client || "mcp",
+      agentState: resident.state,
+      agentLast: resident.last ?? null,
+      agentVisit: visit,
+      seat: visit ? null : seat,
+      note: liveNote(resident.note),
+    };
+  }
+
+  /** An agent's own desk, claimed the first time from the free ones nobody is sitting at. */
+  private residentDesk(userId: string, name: string): number | null {
+    let seat = this.desks.of(userId);
+    if (seat !== null) return seat;
+    const claimed = new Set(this.desks.list().map((one) => one.seat));
+    const taken = new Set(this.present().map((socket) => this.attachmentOf(socket).seat));
+    const free = deskSeats(this.floor).filter((one) => !claimed.has(one) && !taken.has(one));
+    if (!free.length) return null;
+    seat = free[Math.floor(Math.random() * free.length)];
+    if (!this.desks.claim(seat, userId, name, Date.now())) return null;
+    this.broadcastDesks();
+    return seat;
+  }
+
   /** When someone's membership here was taken away, if lately (within REVOKED_FOR_MS); older records are let go. */
   private async revokedAt(userId: string): Promise<number | undefined> {
     const at = await this.ctx.storage.get<number>(revokedKey(userId));
@@ -424,7 +579,7 @@ export class Room extends DurableObject<Env> {
       this.closeQuietly(previous, CloseCode.Replaced, "replaced");
     }
 
-    if (this.present().length >= ticket.cap) {
+    if (!ticket.agent && this.people().length >= ticket.cap) {
       server.accept();
       server.close(CloseCode.RoomFull, "room_full");
       await this.headcountChanged(room);
@@ -439,6 +594,7 @@ export class Room extends DurableObject<Env> {
       character: ticket.character,
       face: isFace(ticket.face) ? ticket.face : "",
       guest: ticket.role === "guest",
+      ...(ticket.agent ? { agent: ticket.agent } : {}),
       role: ticket.role,
       ...spawn,
       status: "available",
@@ -471,7 +627,7 @@ export class Room extends DurableObject<Env> {
     if (near) Object.assign(attachment, near);
     const renamed = desk !== null && this.desks.rename(ticket.sub, ticket.name);
 
-    const others = this.present().map((socket) => playerState(this.attachmentOf(socket)));
+    const others = [...this.present().map((socket) => playerState(this.attachmentOf(socket))), ...this.residentStates(ticket.sub)];
     this.nameRoom(room);
     // The plan's hours as the ticket had them, unless the API has said since (a plan changed after it was issued).
     if (typeof ticket.hours === "number" && this.ticketNewerThanAllowance(ticket) && this.clock()?.setAllowance(ticket.hours)) this.clockChanged(room, now);
@@ -498,7 +654,8 @@ export class Room extends DurableObject<Env> {
     this.broadcast({ t: "player_joined", player: playerState(attachment), ...(announced ? { arrived: true } : {}) }, server);
     if (renamed) this.broadcastDesks(server);
     this.reportToDiscord(room, attachment.name, attachment.character, request.headers.get(WHERE_HEADER));
-    this.ctx.waitUntil(this.noteActive(room, ticket.sub, now));
+    // An office is in use when its people are: an agent working alone doesn't count.
+    if (!ticket.agent) this.ctx.waitUntil(this.noteActive(room, ticket.sub, now));
     await this.headcountChanged(room);
 
     return new Response(null, { status: 101, webSocket: client });
@@ -680,11 +837,14 @@ export class Room extends DurableObject<Env> {
     }
     if (!Number.isInteger(seat) || seat < 0 || seat >= this.floor.shell.size[0] * this.floor.shell.size[1] || !isInsideMap(x, y, this.floor)) return;
 
-    const taken = this.present().some((other) => {
-      const them = this.attachmentOf(other);
-      return them.userId !== me.userId && them.seat === seat;
-    });
     const owner = this.desks.ownerOf(seat);
+    // An agent's chair: it sits there for good.
+    const taken =
+      (owner !== null && owner !== me.userId && !!this.resident(owner)) ||
+      this.present().some((other) => {
+        const them = this.attachmentOf(other);
+        return them.userId !== me.userId && them.seat === seat;
+      });
     if (taken || (owner !== null && owner !== me.userId && !this.openToClaim(seat, me, Date.now()))) {
       send(socket, { t: "sit_rejected", seat });
       return;
@@ -1738,7 +1898,7 @@ export class Room extends DurableObject<Env> {
 
   private async headcountChanged(room: string): Promise<void> {
     const now = Date.now();
-    const present = this.present().length;
+    const present = this.people().length;
     if (this.usage.due(present, now)) this.ctx.waitUntil(this.usage.flush(room, present, now));
   }
 
@@ -1761,10 +1921,11 @@ export class Room extends DurableObject<Env> {
 
   /** Counts this person's time in the room, once, as their socket ends. */
   private endStay(attachment: Attachment): void {
+    if (attachment.agent) return;
     const now = Date.now();
     this.closeCallTime(attachment, now);
     // Everyone else still here, plus the one leaving: how full the room was.
-    const others = this.present().filter((socket) => this.attachmentOf(socket).userId !== attachment.userId);
+    const others = this.people().filter((socket) => this.attachmentOf(socket).userId !== attachment.userId);
     this.usage.stayed(now - attachment.joinedAt, 0, others.length + 1, now);
     this.ctx.waitUntil(this.noteActive(attachment.room, attachment.userId, now));
   }
@@ -1808,6 +1969,11 @@ export class Room extends DurableObject<Env> {
     return this.ctx.getWebSockets().filter((socket) => !this.attachmentOf(socket).leaving);
   }
 
+  /** Who's here that's a person: what a floor's limit and its usage count. Agents are on top. */
+  private people(): WebSocket[] {
+    return this.present().filter((socket) => !this.attachmentOf(socket).agent);
+  }
+
   private broadcast(message: ServerMessage, except?: WebSocket, exceptUserId?: string): void {
     const text = JSON.stringify(message);
     for (const socket of this.present()) {
@@ -1832,6 +1998,7 @@ function playerState(attachment: Attachment): PlayerState {
     y: attachment.y,
     status: attachment.status,
     guest: attachment.guest,
+    ...(attachment.agent ? { agent: attachment.agent } : {}),
     seat: attachment.seat,
     note: liveNote(attachment.note),
     ...(attachment.listening ? { listening: true } : {}),

@@ -2,8 +2,8 @@ import { SITE_URL } from "web-shared/lib/site";
 import { localeCodes } from "web-shared/lib/i18n/routing";
 import { localePath } from "web-shared/lib/seo";
 import { HUBS, LANDINGS, LANDINGS_UPDATED } from "web-shared/lib/landings";
-import { GUIDES, GUIDES_PATH, guideLocales, guidePath } from "web-shared/lib/guides";
-import { OUT_OF_OFFICE_PATH, STANDUP_PATH, TEAM_BUILDING_PATH, TOOLS, TOOLS_PATH, TWO_TRUTHS_PATH, WOULD_YOU_RATHER_PATH } from "@/lib/tools/catalog";
+import { GUIDES, GUIDES_PATH, guideCover, guideLocales, guidePath, guidesIn } from "web-shared/lib/guides";
+import { OUT_OF_OFFICE_PATH, STANDUP_PATH, TEAM_BUILDING_PATH, TOOLS, TOOLS_PATH, TWO_TRUTHS_PATH, WOULD_YOU_RATHER_PATH, toolsIn } from "@/lib/tools/catalog";
 import { ICEBREAKERS_PATH, ICEBREAKERS_UPDATED } from "@/lib/tools/icebreakers";
 import { OFFICE_COSTS_PATH, OFFICE_COSTS_UPDATED } from "@/lib/tools/office-costs";
 import { OUT_OF_OFFICE_UPDATED } from "@/lib/tools/out-of-office";
@@ -17,17 +17,20 @@ import { HOW_IT_WORKS_PATH, HOW_IT_WORKS_UPDATED } from "@/lib/how-it-works";
 import { FACTS_LOCALES, FACTS_PATH, FACTS_UPDATED } from "@/lib/facts";
 import { HELP_LOCALES, HELP_PATH, HELP_UPDATED, helpPath } from "@/lib/help";
 import { HELP_PAGES } from "@/lib/help-pages";
-import { BLOG_LOCALES, BLOG_PATH, POSTS, postPath } from "@/lib/blog";
+import { BLOG_LOCALES, BLOG_PATH, POSTS, coverSrc, postPath, postsIn } from "@/lib/blog";
+import { illustrationFor } from "@/lib/illustrations";
 import { PRIVACY_UPDATED } from "@/components/legal/privacy";
 import { REFUNDS_UPDATED } from "@/components/legal/refunds";
 import { TERMS_UPDATED } from "@/components/legal/terms";
 import LANDING_ARTICLES from "../../messages/landing-articles/en.json";
 
 /**
- * The day the home page, pricing, the indexes and about last changed (YYYY-MM-DD).
+ * The day pricing, the older indexes and about last changed (YYYY-MM-DD).
  * Bump it when their words or what they list change.
  */
 const PAGES_UPDATED = "2026-10-25";
+const HOME_UPDATED = "2026-12-25";
+const TOOLS_HUB_UPDATED = "2026-12-25";
 /** The day the download page last changed. */
 const DOWNLOAD_UPDATED = "2026-12-11";
 
@@ -69,7 +72,7 @@ export const SITEMAPS = {
   // language; then the ones in English only (the other languages' copies point to them).
   pages: (): Page[] => [
     ...[
-      { path: "/", updated: PAGES_UPDATED },
+      { path: "/", updated: HOME_UPDATED, images: ["/daylight/office.webp", "/daylight/team-chat.webp", "/daylight/room.webp"] },
       { path: "/pricing", updated: PAGES_UPDATED },
       { path: "/download", updated: DOWNLOAD_UPDATED },
       ...Object.values(HUBS).map((slug) => ({ path: `/${slug}`, updated: PAGES_UPDATED })),
@@ -86,19 +89,25 @@ export const SITEMAPS = {
   ],
   // The guides, the index in every language and each guide in the ones it's written in.
   guides: (): Page[] => [
-    ...everyLanguage({ path: GUIDES_PATH, updated: PAGES_UPDATED }),
-    ...GUIDES.flatMap((guide) => guideLocales(guide).map((locale) => ({ path: localePath(locale, guidePath(guide)), updated: guide.updated }))),
+    ...localeCodes.map((locale) => ({ path: localePath(locale, GUIDES_PATH), updated: newest(guidesIn(locale)) || PAGES_UPDATED })),
+    ...GUIDES.flatMap((guide) =>
+      guideLocales(guide).map((locale) => ({ path: localePath(locale, guidePath(guide)), updated: guide.updated, images: [guideCover(guide)] })),
+    ),
   ],
   // The free tools, the same way.
   tools: (): Page[] => [
-    ...everyLanguage({ path: TOOLS_PATH, updated: PAGES_UPDATED }),
+    ...localeCodes.map((locale) => ({
+      path: localePath(locale, TOOLS_PATH),
+      updated: TOOLS_HUB_UPDATED,
+      images: toolsIn(locale).map(({ path }) => illustrationFor(path)).filter((src): src is string => !!src),
+    })),
     ...TOOLS.flatMap((tool) => tool.locales.map((locale) => ({ path: localePath(locale, tool.path), updated: TOOL_UPDATED[tool.path] }))),
   ],
   // The blog in the languages it has posts in, changing with its newest post, and each post with its cover.
   blog: (): Page[] => [
-    ...BLOG_LOCALES.map((locale) => ({ path: localePath(locale, BLOG_PATH), updated: POSTS[0].updated })),
+    ...BLOG_LOCALES.map((locale) => ({ path: localePath(locale, BLOG_PATH), updated: newest(postsIn(locale)) })),
     ...POSTS.flatMap((post) =>
-      post.locales.map((locale) => ({ path: localePath(locale, postPath(post)), updated: post.updated, images: [`/blog/${post.slug}.webp`] })),
+      post.locales.map((locale) => ({ path: localePath(locale, postPath(post)), updated: post.updated, images: [coverSrc(post)] })),
     ),
   ],
   // The changelog, in English: each of its pages with the pictures of the changes on it (a page's date is
@@ -123,7 +132,7 @@ export type SitemapName = keyof typeof SITEMAPS;
 
 const absolute = (path: string) => `${SITE_URL}${path === "/" ? "" : path}`;
 const escape = (text: string) => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;");
-const newest = (pages: Page[]) => pages.reduce((latest, page) => (page.updated > latest ? page.updated : latest), "");
+const newest = (pages: readonly { updated: string }[]) => pages.reduce((latest, page) => (page.updated > latest ? page.updated : latest), "");
 
 /** Where a part's sitemap is served (app/sitemap-<name>.xml). */
 export const sitemapPath = (name: SitemapName) => `/sitemap-${name}.xml`;

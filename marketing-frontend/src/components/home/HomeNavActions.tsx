@@ -8,16 +8,16 @@ import { SiteLink as Link } from "@/lib/i18n/SiteLink";
  */
 export function HomeNavActions({ signIn, start }: { signIn: string; start: string }) {
   return (
-    <div className="flex items-center justify-end gap-1">
+    <div className="flex items-center justify-end gap-1 xl:gap-1.5">
       <Link
         href="/auth"
-        className="hidden h-9 items-center rounded-[12px] [corner-shape:squircle] px-3.5 text-[14.5px] text-foreground/70 transition-colors hover:bg-foreground/[0.05] hover:text-foreground sm:inline-flex"
+        className="hidden h-9 items-center whitespace-nowrap rounded-[9px] px-3 text-[14px] font-normal text-foreground/90 transition-colors hover:bg-foreground/[0.05] hover:text-foreground sm:inline-flex"
       >
         {signIn}
       </Link>
       <Link
         href="/home?mode=signup"
-        className="inline-flex h-9 items-center whitespace-nowrap rounded-[12px] [corner-shape:squircle] bg-foreground px-4 text-[14.5px] text-background transition-[background-color,transform] hover:bg-foreground/85 active:scale-[0.98]"
+        className="tf-start inline-flex h-[34px] items-center whitespace-nowrap rounded-[10px] bg-[#151515] px-3.5 text-[13px] font-medium text-white transition-[background-color,transform] hover:bg-neutral-700 motion-safe:active:scale-[0.98] sm:h-9 sm:px-4 sm:text-[14px]"
       >
         {start}
       </Link>

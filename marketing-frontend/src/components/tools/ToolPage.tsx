@@ -1,4 +1,8 @@
-import type { ReactNode } from "react";
+import type { ReactElement, ReactNode } from "react";
+import { useTranslations } from "next-intl";
+import type { Locale } from "web-shared/lib/i18n/routing";
+import { landingByKey, type LandingKey } from "web-shared/lib/landings";
+import { ArrowRight } from "web-shared/components/ui/icons";
 import { SiteLink as Link } from "@/lib/i18n/SiteLink";
 import { absoluteUrl, articleNode, faqNode, pageGraph } from "web-shared/lib/structured-data";
 import { JsonLd } from "web-shared/components/JsonLd";
@@ -6,7 +10,19 @@ import { cn } from "web-shared/lib/utils";
 import { emphasised } from "@/lib/words";
 import { CJK_HEADLINE, COLUMN, Closing, INK, LEAD, MarketingShell, Questions } from "@/components/home/Blocks";
 import { READ } from "@/components/guides/ArticleSections";
+import { OUT_OF_OFFICE_PATH, STANDUP_PATH, TOOLS_PATH } from "@/lib/tools/catalog";
+import { OFFICE_COSTS_PATH } from "@/lib/tools/office-costs";
+import { TIME_ZONES_PATH } from "@/lib/tools/time-zones";
+import { TOOLS_HUB } from "@/lib/tools/hub-copy";
 import { RelatedTools } from "./RelatedTools";
+
+/** Question pickers lead to the watercooler. Other tools lead to the specific workflow they support. */
+const workplace: Record<string, LandingKey> = {
+  [STANDUP_PATH]: "standup",
+  [TIME_ZONES_PATH]: "meetingRoom",
+  [OFFICE_COSTS_PATH]: "virtualOffice",
+  [OUT_OF_OFFICE_PATH]: "presence",
+};
 
 /** What every free tool's page says around the tool itself (lib/tools). */
 export interface ToolCopy {
@@ -30,6 +46,7 @@ export function ToolPage({
   path,
   updated,
   copy,
+  island,
   tool,
   children,
 }: {
@@ -38,9 +55,13 @@ export function ToolPage({
   /** YYYY-MM-DD. */
   updated: string;
   copy: ToolCopy;
-  tool: ReactNode;
+  island?: "calculator" | "planner" | "standup" | "writer";
+  tool: ReactElement;
   children: ReactNode;
 }) {
+  const t = useTranslations("landings");
+  const hub = TOOLS_HUB[locale as Locale];
+  const product = landingByKey(workplace[path] ?? "watercooler");
   const date = new Intl.DateTimeFormat(locale, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(
     new Date(`${updated}T00:00:00Z`),
   );
@@ -53,46 +74,61 @@ export function ToolPage({
           path,
           name: copy.meta.title,
           description: copy.meta.description,
+          parents: [{ name: hub.label, path: TOOLS_PATH }],
           mainEntity: `${absoluteUrl(locale, path)}#article`,
           nodes: [
-            articleNode({ locale, path, headline: copy.meta.title, description: copy.meta.description, published: updated, updated }),
+            articleNode({ locale, path, headline: copy.meta.title, description: copy.meta.description, updated }),
             faqNode(locale, path, copy.faq),
           ],
         })}
       />
 
-      <article lang={locale}>
-        <header className={cn(COLUMN, "pt-32 sm:pt-44")}>
-          <div className={READ}>
+      <article lang={locale} className="[overflow-wrap:anywhere]">
+        <header className={cn(COLUMN, "tf-page-start text-center")}>
+          <div className="mx-auto max-w-[57rem]">
             <h1
               className={cn(
-                "text-balance text-[36px] font-normal leading-[1.06] tracking-[-0.04em] min-[400px]:text-[40px] sm:text-[56px]",
+                "tf-article-heading text-balance font-normal leading-[1.05] tracking-[-0.043em]",
                 CJK_HEADLINE,
               )}
             >
-              {emphasised(copy.title, locale, "text-muted-foreground/75")}
+              {emphasised(copy.title, locale, "")}
             </h1>
-            <p className={cn(LEAD, "mt-7")}>{copy.intro}</p>
-            <p className="mt-7 text-[14px] text-muted-foreground">
-              {copy.updated} <time dateTime={updated}>{date}</time>
+            <p className={cn(READ, LEAD, "mt-4 text-balance sm:mt-5")}>{copy.intro}</p>
+            <p className="mt-5 flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 text-[14px] text-muted-foreground">
+              <Link href={TOOLS_PATH} className="font-medium text-foreground underline-offset-4 hover:underline">{hub.label}</Link>
+              <span aria-hidden>·</span>
+              <span>{copy.updated} <time dateTime={updated}>{date}</time></span>
             </p>
           </div>
         </header>
 
-        <div className={cn(COLUMN, "mt-12 sm:mt-14")}>
-          <div className={READ}>{tool}</div>
+        <div className={cn(COLUMN, "mt-7 sm:mt-10")}>
+          <div
+            className="tf-tool mx-auto max-w-[54rem] [&_button]:h-auto [&_button]:min-h-10 [&_button]:whitespace-normal [&_button]:py-2 [&_button]:leading-snug"
+            data-tool-island={island}
+            data-tool-props={island ? JSON.stringify(tool.props) : undefined}
+          >
+            {tool}
+          </div>
         </div>
 
         <div className={cn(COLUMN, "pb-20 sm:pb-28")}>
           <div className={READ}>
             {children}
 
-            <aside className="mt-16 rounded-[24px] bg-brand/[0.07] p-6 sm:mt-20 sm:p-8">
-              <h2 className="text-[22px] font-semibold tracking-[-0.02em]">{copy.fit.title}</h2>
-              <p className="mt-3 text-[16px] leading-[1.7] text-foreground/80">{copy.fit.body}</p>
-              <div className="mt-6">
-                <Link href="/lobby" data-cta="tool" className={INK}>
+            <aside className="mt-16 border-y border-border py-10 sm:mt-20 sm:py-12">
+              <h2 className={cn("text-balance font-[family-name:var(--tf-serif)] text-[34px] leading-[1.08] tracking-[-0.035em] sm:text-[42px]", CJK_HEADLINE)}>
+                {copy.fit.title}
+              </h2>
+              <p className="mt-4 text-pretty text-[17px] leading-[1.7] text-muted-foreground">{copy.fit.body}</p>
+              <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-4">
+                <Link href="/lobby" data-cta="tool" className={cn(INK, "h-auto min-h-11 whitespace-normal py-3 text-center sm:h-auto")}>
                   {copy.fit.cta}
+                </Link>
+                <Link href={`/${product.slug}`} className="inline-flex items-center gap-1.5 text-[15px] font-medium underline-offset-4 hover:underline">
+                  {t(`pages.${product.key}.label`)}
+                  <ArrowRight className="size-4 shrink-0 rtl:rotate-180" />
                 </Link>
               </div>
             </aside>

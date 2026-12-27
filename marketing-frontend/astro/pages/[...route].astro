@@ -1,0 +1,100 @@
+---
+import '@/app/globals.css'
+import {routes} from '../routes.mjs'
+import {render} from '../render.mjs'
+import InitialLayout from '../InitialLayout.astro'
+import {AUTHOR, SITE_URL, X_HANDLE} from 'web-shared/lib/site'
+import {CHANGELOG_FEED} from '@/lib/changelog'
+
+export const getStaticPaths = routes
+const {locale,path,key}=Astro.props
+const {html:body,meta,title,description,keywords,dir,graph}=await render(Astro.props)
+const url=(path:string)=>new URL(path,SITE_URL).href
+const {alternates,openGraph:og,twitter}=meta
+const canonical=alternates?.canonical && url(alternates.canonical)
+const image=og?.images?.[0]
+const preventIndex = key==='missing'||meta.robots?.index===false||new URL(SITE_URL).hostname!=='www.tinyfloor.com'
+// Move React's resource hints in front of the navigation, after the viewport.
+const hints:string[]=[]
+const structured:string[]=[]
+const html=body.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/g,tag=>{
+  structured.push(tag)
+  return ''
+}).replace(/<link rel="preload" as="(?:image|font)"[^>]*>/g,tag=>{
+  hints.push(tag)
+  return ''
+})
+---
+<!doctype html>
+<html lang={locale} dir={dir} class="scroll-smooth">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    {/^\/(?:pricing|guides)(?:\/|$)/.test(path) && <link rel="preload" href="/daylight/newsreader.woff2" as="font" type="font/woff2" crossorigin="anonymous"/>}
+    {path !== '/' && key !== 'missing' && <link rel="preload" href="/fonts/geist-v5-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"/>}
+    <Fragment set:html={hints.join('')}/>
+    <!-- Run before the blocking stylesheet so the parser can build the page during its download. -->
+    <script is:inline>
+      // Reserve the closing section at its natural size. Only its decoration waits.
+      if ("IntersectionObserver" in window) {
+        const root = document.documentElement;
+        // Arm the below-fold transitions before the first paint. The CSS
+        // fallback keeps content visible if the client never starts.
+        root.classList.add("defer-lawn", "reveals");
+        addEventListener("DOMContentLoaded", () => {
+          const end = document.getElementById("invites");
+          if (!end) return;
+          const observer = new IntersectionObserver(([entry]) => {
+            if (!entry.isIntersecting) return;
+            root.classList.remove("defer-lawn");
+            observer.disconnect();
+          }, {rootMargin: "1250px 0px"});
+          observer.observe(end);
+        }, {once: true});
+      }
+    </script>
+    {(path === '/' || path === '/pricing' || path.startsWith('/guides/')) && <InitialLayout />}
+    <title>{title}</title>
+    <meta name="description" content={description}/>
+    <meta name="keywords" content={keywords}/>
+    <meta name="author" content={AUTHOR.name}/>
+    <meta name="creator" content={AUTHOR.name}/>
+    <meta name="application-name" content="TinyFloor" />
+    <meta name="robots" content={preventIndex?'noindex, nofollow':'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'}/>
+    {canonical && <link rel="canonical" href={canonical}/>}
+    {Object.entries(alternates?.languages||{}).map(([code,href])=><link rel="alternate" hreflang={code} href={url(String(href))}/>)}
+    <link rel="alternate" type="application/rss+xml" title="TinyFloor changelog" href={url(CHANGELOG_FEED)}/>
+    <meta property="og:title" content={og?.title||title}/>
+    <meta property="og:type" content={og?.type||'website'}/>
+    <meta property="og:site_name" content="TinyFloor"/>
+    {og?.locale && <meta property="og:locale" content={og.locale}/>}
+    {og?.alternateLocale?.map((code:string)=><meta property="og:locale:alternate" content={code}/>)}
+    {canonical && <meta property="og:url" content={canonical}/>}
+    <meta property="og:description" content={og?.description||description}/>
+    {image && <>
+      <meta property="og:image" content={image.url}/>
+      <meta property="og:image:width" content={image.width}/>
+      <meta property="og:image:height" content={image.height}/>
+      <meta property="og:image:type" content={image.type}/>
+      <meta property="og:image:alt" content={image.alt||title}/>
+    </>}
+    {og?.publishedTime && <meta property="article:published_time" content={og.publishedTime}/>}
+    {og?.modifiedTime && <meta property="article:modified_time" content={og.modifiedTime}/>}
+    <meta name="twitter:site" content={twitter?.site||X_HANDLE}/>
+    <meta name="twitter:card" content="summary_large_image"/>
+    <meta name="twitter:title" content={twitter?.title||title}/>
+    <meta name="twitter:description" content={twitter?.description||description}/>
+    {image && <meta name="twitter:image" content={image.url}/>}
+    {image && <meta name="twitter:image:alt" content={image.alt||title}/>}
+    <link rel="manifest" href="/manifest.webmanifest"/>
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/icon.svg" sizes="any" type="image/svg+xml"/>
+    <link rel="apple-touch-icon" href="/apple-icon.png" sizes="180x180"/>
+  </head>
+  <body class="antialiased">
+    <Fragment set:html={html}/>
+    <Fragment set:html={structured.join('')}/>
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(graph).replaceAll('<','\\u003c')}/>
+    <script>import '../client.js'</script>
+  </body>
+</html>

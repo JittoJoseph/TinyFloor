@@ -1,8 +1,8 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, useSyncExternalStore } from "react";
 import { cn } from "web-shared/lib/utils";
-import { STONE } from "@/components/home/Blocks";
+import { INK, STONE } from "@/components/home/pills";
 import {
   SLOT,
   ZONES,
@@ -29,6 +29,9 @@ const START: Member[] = [
 ];
 const MAX = 12;
 const HOURS = Array.from({ length: 25 }, (_, hour) => hour);
+const subscribeOnce = () => () => {};
+const browserReady = () => true;
+const prerendering = () => false;
 
 /**
  * Each person's time zone and working hours, a day of half hours in the first
@@ -38,13 +41,17 @@ const HOURS = Array.from({ length: 25 }, (_, hour) => hour);
 export function TimeZonePlanner({
   locale,
   labels,
+  initialDate,
 }: {
   locale: string;
   labels: TimeZonesContent["planner"];
+  initialDate: string;
 }) {
   const [members, setMembers] = useState<Member[]>(START);
-  // Offsets for today, so summer time is counted; the day doesn't change while the page is open.
-  const [now] = useState(() => new Date());
+  // Reuse the generated date for hydration, then use the visitor's current
+  // instant so cached HTML never leaves daylight saving offsets out of date.
+  const ready = useSyncExternalStore(subscribeOnce, browserReady, prerendering);
+  const now = useMemo(() => ready ? new Date() : new Date(initialDate + "T12:00:00Z"), [ready, initialDate]);
   const result = useMemo(() => overlap(members, now), [members, now]);
   const city = cityOf(members[0].zone);
 
@@ -106,7 +113,7 @@ export function TimeZonePlanner({
     "h-9 min-w-0 cursor-pointer rounded-full bg-background/80 px-3 text-[13.5px] text-foreground";
 
   return (
-    <div className="rounded-[28px] bg-muted/80 p-5 sm:p-8">
+    <div className="rounded-[28px] border border-border bg-muted/70 p-5 sm:p-8">
       <ol className="grid gap-2">
         {members.map((member, index) => (
           <li
@@ -189,7 +196,7 @@ export function TimeZonePlanner({
             ])
           }
           className={cn(
-            STONE,
+            INK,
             "cursor-pointer disabled:cursor-default disabled:opacity-40",
           )}
         >

@@ -21,7 +21,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const post = postBySlug(slug);
   if (!post || !post.locales.includes(locale as Locale)) return {};
   const { meta, coverAlt } = await postCopy(locale, post.slug);
-  return pageMetadata({ locale, path: postPath(post), title: meta.title, description: meta.description, locales: post.locales, imageAlt: coverAlt });
+  const metadata = pageMetadata({ locale, path: postPath(post), title: meta.title, description: meta.description, locales: post.locales, imageAlt: coverAlt });
+  return {
+    ...metadata,
+    openGraph: {
+      ...metadata.openGraph,
+      type: "article",
+      publishedTime: post.published,
+      modifiedTime: post.updated,
+    },
+  };
 }
 
 export default async function Page({ params }: Props) {

@@ -1,3 +1,4 @@
+import { Contents } from "./Contents";
 import type { ReactNode } from "react";
 import type { GuideSection } from "web-shared/lib/guides";
 import { SiteLink as Link } from "@/lib/i18n/SiteLink";
@@ -46,9 +47,8 @@ export function linked(text: string): ReactNode {
 /** A list of the sections, each linking to its place below. */
 export function ArticleContents({ sections, label }: { sections: GuideSection[]; label: string }) {
   return (
-    <div className={cn(READ, "rounded-[22px] bg-muted/80 p-6 sm:p-7 [corner-shape:squircle]")}>
-      <p className="text-[15px] font-semibold tracking-[-0.01em]">{label}</p>
-      <ol className="mt-4 grid gap-2.5 text-[15px]">
+    <Contents label={label}>
+      <ol className="grid gap-2 pb-5 text-[15px]">
         {sections.map((section, index) => (
           <li key={section.title} className="flex gap-3">
             <span className="w-5 shrink-0 tabular-nums text-faint">{index + 1}</span>
@@ -58,7 +58,7 @@ export function ArticleContents({ sections, label }: { sections: GuideSection[];
           </li>
         ))}
       </ol>
-    </div>
+    </Contents>
   );
 }
 
@@ -70,7 +70,7 @@ export function ArticleContents({ sections, label }: { sections: GuideSection[];
  */
 export function ArticleSections({ sections, first = 1 }: { sections: Numbered[]; /** The number the first section's anchor takes, when other sections come before it. */ first?: number }) {
   return sections.map((section, index) => (
-    <section key={section.title} id={`section-${index + first}`} className="scroll-mt-24 pt-16 sm:pt-20">
+    <section key={section.title} id={`section-${index + first}`} className="tf-article-part scroll-mt-24 pt-10 sm:pt-14">
       <h2 className={cn("text-balance text-[27px] font-normal leading-[1.12] tracking-[-0.035em] sm:text-[34px]", CJK_HEADLINE)}>{section.title}</h2>
       {section.body?.map((paragraph) => (
         <p key={paragraph} className="mt-5 text-pretty text-[17px] leading-[1.75] text-foreground/80">
@@ -125,7 +125,7 @@ export function ArticleSections({ sections, first = 1 }: { sections: Numbered[];
       {section.table && (
         <figure className="mt-8">
           {/* Wide on a phone: the table scrolls inside its card rather than the page. */}
-          <div className="overflow-x-auto rounded-[20px] bg-muted/80 [corner-shape:squircle]">
+          <div tabIndex={0} className="tf-table overflow-x-auto rounded-[18px] bg-muted/80">
             <table className="w-full min-w-[34rem] border-collapse text-start text-[14.5px] leading-[1.5]">
               <thead>
                 <tr>

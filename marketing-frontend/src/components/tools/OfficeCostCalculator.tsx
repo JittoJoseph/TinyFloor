@@ -27,9 +27,9 @@ export function OfficeCostCalculator({ locale, labels }: { locale: string; label
     tinyfloor.cost && fill(labels.perMonth, { amount: usd(people <= tinyfloor.product.free!.upTo ? 0 : tinyfloor.cost.amount, locale) });
 
   return (
-    <div className="rounded-[28px] bg-muted/80 p-5 sm:p-8">
+    <div className="rounded-[28px] border border-border bg-muted/70 p-5 sm:p-8">
       <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-5">
-        <label className="grid min-w-[14rem] flex-1 gap-3">
+        <label className="grid min-w-0 basis-full gap-3 sm:min-w-[14rem] sm:flex-1">
           <span className="text-[13.5px] font-medium text-muted-foreground">{labels.people}</span>
           <span className="text-[30px] font-normal leading-none tracking-[-0.03em] tabular-nums sm:text-[36px]">
             {fill(labels.count, { count: people })}
@@ -43,7 +43,7 @@ export function OfficeCostCalculator({ locale, labels }: { locale: string; label
             className="w-full cursor-pointer accent-foreground"
           />
         </label>
-        <div role="group" className="flex gap-2">
+        <div role="group" className="flex flex-wrap gap-2">
           {(["yearly", "monthly"] as const).map((option) => (
             <button
               key={option}

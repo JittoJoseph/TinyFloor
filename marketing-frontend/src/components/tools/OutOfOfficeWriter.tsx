@@ -1,9 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Copy } from "web-shared/components/ui/icons";
 import { cn } from "web-shared/lib/utils";
-import { STONE } from "@/components/home/Blocks";
+import { CopyAction } from "./CopyAction";
 import { composeOoo, type OooReason, type OooTone } from "@/lib/tools/out-of-office/compose";
 import type { OooContent } from "@/lib/tools/out-of-office";
 
@@ -19,19 +18,8 @@ export function OutOfOfficeWriter({ locale, copy }: { locale: string; copy: OooC
   const [name, setName] = useState("");
   const [contact, setContact] = useState("");
   const [email, setEmail] = useState("");
-  const [copied, setCopied] = useState<"email" | "status" | null>(null);
 
   const message = composeOoo(locale, { reason, tone, back, name, contact, email });
-
-  const copyText = async (which: "email" | "status") => {
-    try {
-      await navigator.clipboard.writeText(message[which]);
-      setCopied(which);
-      setTimeout(() => setCopied(null), 1800);
-    } catch {
-      // The text is on screen to copy by hand.
-    }
-  };
 
   const chip = (on: boolean) =>
     cn(
@@ -41,15 +29,9 @@ export function OutOfOfficeWriter({ locale, copy }: { locale: string; copy: OooC
   const label = "text-[13px] font-medium text-muted-foreground";
   const field =
     "mt-2 h-10 w-full rounded-xl border border-border bg-background px-3 text-[16px] text-foreground outline-none transition-colors focus:border-foreground/35 sm:text-[14.5px]";
-  const button = (which: "email" | "status") => (
-    <button type="button" onClick={() => copyText(which)} className={cn(STONE, "cursor-pointer")}>
-      {copied === which ? <Check className="size-4" /> : <Copy className="size-4" />}
-      {copied === which ? copy.copied : copy.copy}
-    </button>
-  );
 
   return (
-    <div className="rounded-[28px] bg-muted/80 p-5 sm:p-8">
+    <div className="rounded-[28px] border border-border bg-muted/70 p-5 sm:p-8">
       <div className="grid gap-6">
         <div>
           <p className={label}>{copy.reason}</p>
@@ -105,7 +87,7 @@ export function OutOfOfficeWriter({ locale, copy }: { locale: string; copy: OooC
         <p aria-live="polite" className="mt-4 whitespace-pre-wrap text-[15.5px] leading-[1.75] text-foreground/85">
           {message.email}
         </p>
-        <div className="mt-5">{button("email")}</div>
+        <div className="mt-5"><CopyAction text={message.email} labels={copy} /></div>
       </div>
 
       <div className="mt-3 rounded-[20px] bg-background p-5 sm:p-6">
@@ -114,7 +96,7 @@ export function OutOfOfficeWriter({ locale, copy }: { locale: string; copy: OooC
           {message.status}
         </p>
         <p className="mt-2 text-[12.5px] text-faint">{copy.statusNote}</p>
-        <div className="mt-4">{button("status")}</div>
+        <div className="mt-4"><CopyAction text={message.status} labels={copy} secondary /></div>
       </div>
     </div>
   );

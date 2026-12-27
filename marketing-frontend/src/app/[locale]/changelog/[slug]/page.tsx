@@ -93,12 +93,12 @@ export default async function ChangelogEntryPage({ params }: Props) {
               <span aria-hidden>·</span>
               <time dateTime={entry.date}>{changeDate(entry.date)}</time>
             </p>
-            <h1 className="mt-4 text-balance text-[34px] font-normal leading-[1.06] tracking-[-0.04em] min-[400px]:text-[40px] sm:text-[52px]">{entry.title}</h1>
+            <h1 className="mt-4 text-balance tf-article-heading text-[34px] font-normal leading-[1.06] tracking-[-0.04em] min-[400px]:text-[40px] sm:text-[52px]">{entry.title}</h1>
             {locale !== "en" && <p className="mt-4 text-[13.5px] text-faint">{t("englishOnly")}</p>}
           </div>
         </header>
 
-        <div className={cn(COLUMN, "mt-10 sm:mt-14")}>
+        <div className={cn(COLUMN, "mt-7 sm:mt-10")}>
           <div className="mx-auto max-w-[56rem]">
             <ChangeImage entry={entry} priority />
           </div>
@@ -109,7 +109,7 @@ export default async function ChangelogEntryPage({ params }: Props) {
             <p className={cn(LEAD, "mt-10 text-pretty sm:mt-12")}>{linked(entry.summary)}</p>
             {entry.body.map((section) => (
               <section key={section.title} className="pt-12 sm:pt-14">
-                <h2 className="text-balance text-[24px] font-normal leading-[1.15] tracking-[-0.03em] sm:text-[28px]">{section.title}</h2>
+                <h2 className="tf-section-title text-balance text-[24px] font-normal leading-[1.15] tracking-[-0.03em] sm:text-[28px]">{section.title}</h2>
                 {section.paragraphs.map((paragraph) => (
                   <p key={paragraph} className="mt-4 text-pretty text-[17px] leading-[1.75] text-foreground/80">
                     {linked(paragraph)}

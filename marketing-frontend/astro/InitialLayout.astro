@@ -1,0 +1,43 @@
+<!-- Let the browser size the first screen before laying out distant tables,
+     illustrations and the footer. Don't estimate positions on restored visits. -->
+<style is:inline>
+  .defer-sections main.tf-page > :is(article, section) ~ section,
+  .defer-sections main.tf-page article aside,
+  .defer-sections main .tf-article-part,
+  .defer-sections main.tf-page + footer {
+    content-visibility: auto;
+    contain-intrinsic-block-size: auto 42rem;
+  }
+  .defer-sections main .tf-article-part {
+    contain-intrinsic-block-size: auto 30rem;
+  }
+  .defer-sections main.tf-page > #invites {
+    contain-intrinsic-block-size: auto 11rem;
+  }
+  /* Keep both ends of the homepage and the first preview at natural
+     height. Reserve only the expensive middle panels at phone sizes. */
+  @media (max-width: 639px) {
+    .defer-sections main:not(.tf-page) :is(#meet, #plans, #source, #faq, #faq + section) {
+      content-visibility: auto;
+      contain-intrinsic-block-size: auto var(--panel-height, 43rem);
+    }
+    #plans { --panel-height: 67rem; }
+    #faq { --panel-height: 40rem; }
+    #faq + section { --panel-height: 27.5rem; }
+  }
+</style>
+<script is:inline>
+  if (!location.hash && performance.getEntriesByType("navigation")[0]?.type === "navigate" &&
+      CSS.supports("content-visibility", "auto")) {
+    const root = document.documentElement;
+    const restore = () => root.classList.remove("defer-sections");
+    root.classList.add("defer-sections");
+    // Release estimates after paint so the scrollbar and anchor offsets use
+    // real heights. A section that comes into view earlier renders normally.
+    addEventListener("load", () => requestAnimationFrame(() => {
+      if ("requestIdleCallback" in window) requestIdleCallback(restore, { timeout: 1800 });
+      else setTimeout(restore, 200);
+    }), { once: true });
+    addEventListener("pagehide", restore, { once: true });
+  }
+</script>

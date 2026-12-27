@@ -9,8 +9,6 @@ import { AUTHOR, SOCIALS } from "web-shared/lib/site";
 import { JsonLd } from "web-shared/components/JsonLd";
 import { COLUMN, CJK_HEADLINE, Closing, LEAD, MarketingShell } from "@/components/home/Blocks";
 import { GitHubMark } from "@/components/home/SiteFooter";
-import { FloorScene } from "web-shared/components/floor/FloorScene";
-import { EVERYONE } from "@/components/floor/scenes";
 import { SUPPORT_EMAIL } from "@/components/legal/LegalPage";
 import { cn } from "web-shared/lib/utils";
 
@@ -29,7 +27,7 @@ const PILL =
   "inline-flex h-9 items-center gap-1.5 rounded-full border border-border px-3.5 text-[13.5px] font-medium text-foreground transition-colors hover:bg-foreground/[0.05]";
 /** A card in the team row. */
 const CARD = "flex flex-col rounded-[22px] border border-border p-6 sm:p-7";
-const H2 = "text-[22px] font-normal tracking-[-0.025em] text-foreground sm:text-[26px]";
+const H2 = "tf-section-title text-[22px] font-normal tracking-[-0.025em] text-foreground sm:text-[26px]";
 
 function Out({ href, children }: { href: string; children: ReactNode }) {
   return (
@@ -78,20 +76,25 @@ export default async function AboutPage({ params }: Props) {
         })}
       />
 
-      <header className={cn(COLUMN, "pt-32 sm:pt-40")}>
+      <header className={cn(COLUMN, "tf-page-start text-center")}>
         <h1
           className={cn(
-            "max-w-[17ch] text-balance text-[38px] font-normal leading-[1.05] tracking-[-0.045em] min-[400px]:text-[42px] sm:text-[60px]",
+            "mx-auto max-w-[23ch] text-balance text-[38px] font-normal leading-[1.05] tracking-[-0.045em] min-[400px]:text-[42px] sm:text-[60px]",
             CJK_HEADLINE,
           )}
         >
           {t("title")}
         </h1>
-        <p className={cn(LEAD, "mt-6 max-w-[36rem]")}>{t("intro")}</p>
+        <p className={cn(LEAD, "mx-auto mt-5 max-w-[36rem]")}>{t("intro")}</p>
       </header>
 
-      <div className={cn(COLUMN, "mt-12 sm:mt-16")}>
-        <FloorScene {...EVERYONE} view={[6, 3, 35, 14]} className="aspect-[5/2] w-full rounded-[22px] sm:rounded-[28px]" />
+      <div className={COLUMN}>
+        <div className="tf-office-team">
+          <picture>
+            <source media="(max-width: 639px)" srcSet="/daylight/office-mobile.webp" width="736" height="768" />
+            <img src="/daylight/office.webp" width="1184" height="832" alt="" fetchPriority="high" />
+          </picture>
+        </div>
       </div>
 
       <Section title={t("why.title")}>

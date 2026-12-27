@@ -1,9 +1,8 @@
 // The site's worker (wrangler.jsonc `main`). Every page is built ahead of time
-// and deployed as a file at its own address (scripts/site-files.mjs), which
+// and deployed as a file at its own address (Astro), which
 // Cloudflare serves without running this at all. What reaches it is every
 // address with no file: the analytics relay, the redirects (old app links,
-// retired pages, `/en/...`), and the 404 page. src/proxy.ts does the same
-// for `next dev`; keep the two in step.
+// retired pages, `/en/...`), and the 404 page. Run the Worker locally for production redirect and error checks.
 import { defaultLocale, localeCodes } from "../web-shared/src/lib/i18n/routing";
 import { PROBE } from "../web-shared/src/lib/probe";
 import { RELAY_PATH } from "../web-shared/src/lib/relay";
@@ -53,8 +52,13 @@ function route(request: Request, url: URL, env: Env): Response | Promise<Respons
   // The app moved to its own address: its links, including every one shared before the move, go on there as they are.
   if (APP_PATH.test(rest)) return redirect(`${pathname}${search}`, new URL(env.APP_URL), 308);
 
+  // The retired public directories no longer have page modules in the static output.
+  const prefix = locale && locale !== defaultLocale ? `/${locale}` : "";
+  if (rest === "/people") return redirect(`${prefix || "/"}${search}`, url, 308);
+  if (rest === "/rooms") return redirect(`${prefix}/lobby${search}`, new URL(env.APP_URL), 308);
+
   const retired = RETIRED[rest];
-  if (retired) return redirect(`${locale && locale !== defaultLocale ? `/${locale}` : ""}${retired}${search}`, url, 308);
+  if (retired) return redirect(`${prefix}${retired}${search}`, url, 308);
 
   // English is never prefixed: `/en/pricing` is `/pricing`.
   if (locale === defaultLocale) return redirect(`${rest}${search}`, url, 308);

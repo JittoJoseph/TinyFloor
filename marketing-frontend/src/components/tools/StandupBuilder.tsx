@@ -1,9 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Copy } from "web-shared/components/ui/icons";
 import { cn } from "web-shared/lib/utils";
-import { STONE } from "@/components/home/Blocks";
+import { CopyAction } from "./CopyAction";
 import { standupMinutes, type StandupContent, type StandupFormat } from "@/lib/tools/standup";
 
 const fill = (text: string, values: Record<string, string | number>) =>
@@ -20,7 +19,6 @@ export function StandupBuilder({ copy }: { copy: StandupContent["builder"] }) {
   const [format, setFormat] = useState<StandupFormat>("live");
   const [set, setSet] = useState(copy.sets[0].key);
   const [icebreaker, setIcebreaker] = useState(false);
-  const [copied, setCopied] = useState(false);
 
   const questions = (copy.sets.find((one) => one.key === set) ?? copy.sets[0]).questions;
   const minutes = standupMinutes(format, people, icebreaker);
@@ -50,15 +48,7 @@ export function StandupBuilder({ copy }: { copy: StandupContent["builder"] }) {
     .map((row) => [row.at ? `${row.at}  ${row.text}` : row.text, ...(row.under ?? []).map((line) => (row.at ? `      ${line}` : line))].join("\n"))
     .join(format === "async" ? "\n\n" : "\n");
 
-  const copyText = async () => {
-    try {
-      await navigator.clipboard.writeText(format === "async" ? text : `${fill(copy.minutes, { count: minutes })}\n${text}`);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1800);
-    } catch {
-      // The text is on screen to copy by hand.
-    }
-  };
+  const copyText = format === "async" ? text : `${fill(copy.minutes, { count: minutes })}\n${text}`;
 
   const chip = (on: boolean) =>
     cn(
@@ -68,8 +58,8 @@ export function StandupBuilder({ copy }: { copy: StandupContent["builder"] }) {
   const label = "text-[13px] font-medium text-muted-foreground";
 
   return (
-    <div className="rounded-[28px] bg-muted/80 p-5 sm:p-8">
-      <div className="grid gap-6">
+    <div className="grid gap-7 rounded-[28px] border border-border bg-muted/70 p-5 sm:p-8 lg:grid-cols-[1fr_1.12fr] lg:items-center lg:gap-9">
+      <div className="grid min-w-0 gap-6">
         {/* Written, it takes as long as each person takes to write: no size to set. */}
         {format !== "async" && (
           <div>
@@ -84,7 +74,7 @@ export function StandupBuilder({ copy }: { copy: StandupContent["builder"] }) {
                 max={15}
                 value={people}
                 onChange={(event) => setPeople(Number(event.target.value))}
-                className="w-full max-w-[18rem] cursor-pointer accent-[var(--color-foreground)]"
+                className="min-w-0 flex-1 cursor-pointer accent-[var(--color-foreground)]"
               />
               <span className="shrink-0 whitespace-nowrap text-[15px] font-medium tabular-nums">{fill(copy.people, { count: people })}</span>
             </div>
@@ -123,7 +113,7 @@ export function StandupBuilder({ copy }: { copy: StandupContent["builder"] }) {
         )}
       </div>
 
-      <div className="mt-8 rounded-[20px] bg-background p-5 sm:p-6">
+      <div className="min-w-0 rounded-[20px] bg-background p-5 shadow-sm sm:p-6">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <p className="text-[13px] font-medium text-muted-foreground">{format === "async" ? copy.template : copy.agenda}</p>
           {format !== "async" && (
@@ -149,10 +139,7 @@ export function StandupBuilder({ copy }: { copy: StandupContent["builder"] }) {
         </ol>
         <p className="mt-4 text-[13px] leading-[1.6] text-muted-foreground">{copy.note[format]}</p>
         <div className="mt-5">
-          <button type="button" onClick={copyText} className={cn(STONE, "cursor-pointer")}>
-            {copied ? <Check className="size-4" /> : <Copy className="size-4" />}
-            {copied ? copy.copied : copy.copy}
-          </button>
+          <CopyAction text={copyText} labels={copy} />
         </div>
       </div>
     </div>

@@ -37,7 +37,8 @@ const { routes } = JSON.parse(await readFile(join(root, ".next/prerender-manifes
 let pages = 0;
 const notFound = [];
 const files = [];
-const rules = [];
+// Homepage artwork uses stable URLs. Reuse it across visits and refresh it in the background.
+const rules = ["/daylight/*\n  Cache-Control: public,max-age=3600,stale-while-revalidate=86400"];
 for (const route of Object.keys(routes)) {
   const [, first, ...rest] = route.split("/");
 

@@ -11,31 +11,31 @@
     ]
   },
   "faq": {
-    "title": "Before you <em>walk in.</em>",
+    "title": "Common questions",
     "items": [
       {
-        "q": "What is TinyFloor?",
-        "a": "TinyFloor is a virtual office for focused remote teams. Everyone has a desk on one shared floor, so you can see who's free, talk to a teammate in one click instead of scheduling a call, meet in the meeting room and keep decisions in team chat."
+        "q": "What is a virtual office?",
+        "a": "A virtual office is a shared online workspace for a remote team. In TinyFloor, everyone has a desk. You can see who’s around, ask to talk, send a message or join a meeting on the same floor."
       },
       {
-        "q": "How does proximity video chat work?",
-        "a": "Walk up to a teammate and stop: their name tag opens into Wave, Poke, Message and Talk. Press Talk and they see that you want to talk; once they say yes, it starts with voice in under a second, and you can turn on your camera or share your screen. Talks run over WebRTC through Cloudflare's network, so they connect on any office or home network, and they last until one of you leaves. For a group, join a meeting and your character walks into the meeting room."
+        "q": "How does proximity chat work?",
+        "a": "Walk up to a teammate and choose Talk. They can accept when they’re ready. Start with voice, then turn on your camera or share your screen if you need to."
       },
       {
         "q": "Won't a virtual office interrupt focused work?",
         "a": "It's built not to. Nobody can drop into your call: Talk asks first, and your teammate says yes. Set your status to Heads down, and TinyFloor never marks you away for working in another tab. Calls are never recorded."
       },
       {
-        "q": "Is TinyFloor free?",
-        "a": "Yes, for an office of up to 3 people, with everything included. After that, Pro is $29 a month for the whole team, not per person."
+        "q": "How much does TinyFloor cost?",
+        "a": "Free covers up to 3 people. Pro costs $29 a month for an office of up to 15 people. Each additional group of 5 costs $10 a month, up to 30 people."
       },
       {
         "q": "Do I need to install anything?",
         "a": "No. TinyFloor runs in the browser on desktop and mobile. Open your office's link and you are inside."
       },
       {
-        "q": "Do I need an account to join an office?",
-        "a": "Yes, a free one. An office is private: teammates join through its invite link and sign in with Google or email. To look around first, the demo office needs only a name."
+        "q": "Can I try it before inviting my team?",
+        "a": "Yes. Enter the demo office with just a name. To join a private office, use its invite link and sign in with Google or email."
       },
       {
         "q": "Is TinyFloor private and secure?",
@@ -1175,10 +1175,10 @@
       "main": "Main"
     },
     "hero": {
-      "title": "A virtual office",
-      "muted": "for focused remote teams.",
-      "body": "See who’s free, ask a quick question in one click and meet without sending a link. Fewer meetings, and focus time that stays quiet.",
-      "cta": "Make your office",
+      "title": "A virtual office for",
+      "muted": "focused remote teams.",
+      "body": "Everyone has a desk. See who’s free, stop by for a chat or meet without a link.",
+      "cta": "Create your office",
       "lobby": "Try the demo office",
       "film": "TinyFloor: the whole office at work, a message comes in and the chat opens, then you walk over to a teammate and ask to talk"
     },
@@ -1240,7 +1240,7 @@
       "grow": "Move to Pro when your team grows, from inside your office."
     },
     "source": {
-      "star": "Star on GitHub",
+      "star": "View on GitHub",
       "open": "Open source"
     },
     "faq": {
@@ -1249,9 +1249,9 @@
       "more": "Still wondering? <lobby>Try the demo office</lobby> and see for yourself."
     },
     "closing": {
-      "title": "Give your team",
-      "muted": "a floor to share.",
-      "note": "14 days of Pro for every new office"
+      "title": "Come take a",
+      "muted": "look around.",
+      "note": "Walk through the demo office or set up a floor for your team."
     },
     "countries": {
       "label": "Teams are working on TinyFloor in"
@@ -1279,14 +1279,14 @@
       "wave": "Wave"
     },
     "meet": {
-      "title": "A virtual meeting room, always open.",
-      "body": "When three or more of you need to talk, meet in the meeting room, with HD video, screen sharing and a whiteboard on the wall. Walk in to join and walk out to leave. No links to send, nothing to schedule.",
-      "more": "More about the meeting room",
+      "title": "Your meeting room is always open.",
+      "body": "Join a standup or a design review right from the floor. Share your screen or sketch on the whiteboard.",
+      "more": "Explore the meeting room",
       "meeting": "Standup"
     },
     "chat": {
-      "title": "Team chat, right beside the floor.",
-      "body": "Channels and direct messages for everything that isn’t a call, so what was decided is written down and easy to find. Reply to a message, react, and share a screenshot.",
+      "title": "Team chat, right beside your desk.",
+      "body": "Share a file, leave a voice note or catch up in a channel.",
       "more": "More about team chat",
       "lines": {
         "morning": "Morning! Launch is still on for 2pm, notes are in #design",
@@ -1294,7 +1294,7 @@
       }
     },
     "extras": {
-      "title": "Everything else a remote team needs.",
+      "title": "It’s the little things.",
       "text": "Share your <b>screen</b> in any call and sketch it out on the <b>whiteboard</b>. <b>Noise removal</b> keeps the barking dog out of the call. Put your <b>music</b> on your card, leave a <b>note</b> under your name, keep a <b>desk of your own</b>, <b>wave</b> hello, and bring the office along on your <b>phone</b>.",
       "moments": {
         "screen": "{name}’s screen",
@@ -1328,19 +1328,19 @@
     },
     "open": {
       "title": "Open source. Private by default.",
-      "body": "TinyFloor is an open source virtual office. Its code is public on GitHub, so anyone can read how it works and what it does with your team’s data.",
+      "body": "Anyone can read the code. You choose who joins your office.",
       "facts": {
         "members": {
-          "title": "Members only",
-          "body": "An office is only for its members. Nothing inside it is public or indexed."
+          "title": "Invite your team",
+          "body": "Only members can see what’s happening on your floor."
         },
         "calls": {
-          "title": "Encrypted calls",
-          "body": "Calls and meetings are encrypted in transit, on any network."
+          "title": "Private calls",
+          "body": "Calls are encrypted in transit. TinyFloor never records them."
         },
         "code": {
-          "title": "Code you can read",
-          "body": "See exactly what TinyFloor does with your team’s data."
+          "title": "Read the source",
+          "body": "TinyFloor’s code is on GitHub under the AGPL-3.0 license."
         }
       }
     }

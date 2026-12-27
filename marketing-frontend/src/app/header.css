@@ -1,0 +1,300 @@
+/* These rows occur dozens of times before <main> on every page. */
+@layer components {
+  .tf-menu-link {
+    @apply flex min-h-9 items-center gap-2.5 rounded-[10px] px-2 py-1 text-[13.5px] leading-tight text-foreground/85 transition-colors hover:bg-foreground/[0.05] hover:text-foreground focus-visible:bg-foreground/[0.05];
+    corner-shape: squircle;
+  }
+  .tf-menu-icon {
+    @apply flex size-7 shrink-0 items-center justify-center rounded-[8px] bg-foreground/[0.06] text-foreground/70 transition-colors group-hover/item:bg-foreground/[0.1] group-hover/item:text-foreground [&_svg]:size-[15px];
+  }
+  .tf-menu-arrow {
+    @apply size-3 shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover/item:opacity-100 rtl:rotate-180;
+  }
+  .tf-mobile-link {
+    @apply flex min-h-12 items-center gap-3 rounded-2xl px-2 py-1 text-[15px] text-foreground active:bg-foreground/[0.05];
+  }
+  .tf-mobile-icon {
+    @apply flex size-8 shrink-0 items-center justify-center rounded-[10px] [&_svg]:size-4;
+    corner-shape: squircle;
+  }
+  .tf-menu-label {
+    @apply min-w-0 flex-1 [overflow-wrap:anywhere];
+  }
+}
+
+/* The marketing header floats clear of the artwork as the page moves. */
+.tf-header {
+  pointer-events: none;
+  padding-block-start: 10px;
+}
+.tf-header::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 100px;
+  z-index: -1;
+  background: linear-gradient(#ffffffd6, #ffffff85 34%, transparent);
+  opacity: 0;
+}
+.tf-header > nav {
+  pointer-events: auto;
+  border-radius: 26px;
+  width: calc(100% - 40px);
+  max-width: 1080px;
+  padding-inline: 20px 10px;
+  height: 56px;
+}
+/* Keep the grid at its floating size. Move the outer controls to the
+   original 1200px edges without relaying out the menus on every frame. */
+@media (min-width: 640px) {
+  .tf-header[data-scrolled="false"] > nav {
+    --spread: clamp(0px, 50vw - 560px, 60px);
+    --direction: 1;
+  }
+  .tf-header[data-scrolled="false"]:dir(rtl) > nav {
+    --direction: -1;
+  }
+  .tf-header[data-scrolled="false"] > nav > :first-child {
+    translate: calc((-8px - var(--spread)) * var(--direction));
+  }
+  .tf-header[data-scrolled="false"] .tf-links {
+    translate: calc(-5px * var(--direction));
+  }
+  .tf-header[data-scrolled="false"] .tf-account {
+    translate: calc((var(--spread) - 2px) * var(--direction));
+  }
+}
+.tf-header .tf-links {
+  padding: 3px;
+  border-radius: 30px;
+  background: #f5f6f7;
+  box-shadow: inset 0 0 0 1px #12162108;
+}
+/* The four flyouts are already invisible and unfocusable until the
+   trigger receives hover or focus. Skip their grids during initial layout. */
+@supports (transition-behavior: allow-discrete) {
+  .tf-links > div:not(:hover, :focus-within) > div > div {
+    content-visibility: hidden;
+    /* Delay hiding only. Opening must expose links in the same frame
+       so a fast second Tab can enter the menu. */
+    transition: content-visibility 0s 225ms allow-discrete;
+  }
+}
+.tf-header .tf-links > div > button,
+.tf-header .tf-links > a {
+  border-radius: 24px;
+  color: #353539;
+  font-weight: 500;
+  font-size: 13.5px;
+}
+.tf-header .tf-links > div:is(:hover, :focus-within) > button,
+.tf-header .tf-links > a:is(:hover, :focus-visible) {
+  color: #121213;
+  background: white;
+  box-shadow:
+    0 1px 3px #12151d15,
+    0 0 0 1px #12151d08;
+}
+.tf-header .tf-account > div:first-child > a {
+  border-radius: 30px;
+}
+
+.tf-header[data-scrolled="true"]::before {
+  opacity: 1;
+}
+.tf-header[data-scrolled="true"] > nav {
+  border-radius: 32px;
+  background: rgb(255 255 255 / 94%);
+  box-shadow:
+    0 0 0 1px #17192112,
+    0 3px 4px -2px #0f1b3610,
+    0 12px 32px -10px #121d3824,
+    inset 0 1px #fff;
+  backdrop-filter: blur(16px);
+}
+.tf-header[data-scrolled="true"] .tf-links {
+  background: transparent;
+  box-shadow: none;
+}
+.tf-header[data-scrolled="true"] .tf-links > div:is(:hover, :focus-within) > button,
+.tf-header[data-scrolled="true"] .tf-links > a:is(:hover, :focus-visible) {
+  background: #1318240c;
+  box-shadow: none;
+}
+.tf-header button[aria-haspopup="dialog"] {
+  border-radius: 50%;
+}
+.tf-header button[aria-haspopup="dialog"] svg {
+  display: none;
+}
+.tf-header button[aria-haspopup="dialog"]::before {
+  content: "";
+  width: 17px;
+  height: 2px;
+  border-radius: 12px;
+  box-shadow:
+    0 -3px currentColor,
+    0 3px currentColor;
+}
+@media (max-width: 1199px) {
+  .tf-header > nav {
+    column-gap: 4px;
+  }
+  .tf-header .tf-links > div > button,
+  .tf-header .tf-links > a {
+    padding-inline: 9px;
+  }
+}
+@media (max-width: 639px) {
+  .tf-header {
+    padding-block-start: 6px;
+  }
+  .tf-header > nav,
+  .tf-header[data-scrolled="true"] > nav {
+    width: calc(100% - 20px);
+    height: 52px;
+    padding-inline: 11px 1px;
+    column-gap: 0;
+  }
+  .tf-header .tf-account {
+    gap: 1px;
+    justify-self: end;
+    padding-inline-start: 4px;
+  }
+  .tf-header[data-scrolled="false"] .tf-account {
+    border-radius: 25px;
+    background: #f5f6f7;
+    box-shadow: inset 0 0 0 1px #1018240a;
+  }
+  .marketing .tf-header[data-scrolled="false"] .tf-start {
+    background: #fff;
+    box-shadow:
+      0 1px 3px #0a183317,
+      0 0 0 1px #0a18330b;
+  }
+  .tf-header::before {
+    height: 78px;
+  }
+}
+@media (max-width: 359px) {
+  .tf-header > nav,
+  .tf-header[data-scrolled="true"] > nav {
+    padding-inline-start: 8px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tf-header .tf-start {
+    transition:
+      filter 180ms,
+      transform 130ms;
+  }
+  .tf-header::before {
+    transition: opacity 200ms;
+  }
+  .tf-header > nav {
+    transition:
+      background-color 200ms,
+      box-shadow 240ms;
+  }
+  .tf-header > nav > :first-child,
+  .tf-header .tf-links,
+  .tf-header .tf-account {
+    transition:
+      translate 360ms cubic-bezier(0.22, 0.8, 0.3, 1),
+      background-color 220ms,
+      box-shadow 220ms;
+  }
+  .tf-header .tf-wordmark > svg:first-child {
+    transition: transform 300ms cubic-bezier(0.2, 0.95, 0.3, 1.55);
+  }
+  .tf-header a:is(:hover, :focus-visible) .tf-wordmark > svg:first-child {
+    transform: rotate(-7deg);
+  }
+}
+
+/* Keep native scrolling, including scrollbars inside menus and dialogs. */
+html:root {
+  background-color: #fff;
+}
+.tf-scroll {
+  display: none;
+}
+@supports selector(html:has(.tf-scroll)) and (scrollbar-width: none) {
+  @media (scripting: enabled) and (forced-colors: none) and (prefers-contrast: no-preference) {
+    html:has(.tf-scroll) {
+      scrollbar-width: none;
+      scrollbar-gutter: auto;
+    }
+    .tf-scroll {
+      display: block;
+      visibility: hidden;
+      position: fixed;
+      inset-block: 0;
+      inset-inline-end: 0;
+      width: 14px;
+      z-index: 41;
+      opacity: 0;
+      user-select: none;
+      touch-action: none;
+    }
+    .tf-scroll:is(:hover, [data-moving], [data-dragging]) {
+      opacity: 1;
+    }
+    .tf-scroll > div {
+      padding: 4px 5px;
+    }
+    .tf-scroll > div::before {
+      content: "";
+      display: block;
+      height: 100%;
+      border-radius: 10px;
+      background: rgb(37 43 54 / 40%);
+      box-shadow: 0 0 0 1px #ffffff50;
+    }
+    .tf-scroll:is(:hover, [data-dragging]) > div {
+      padding-inline: 3px;
+    }
+    .tf-scroll:is(:hover, [data-dragging]) > div::before {
+      background: rgb(37 43 54 / 65%);
+    }
+  }
+}
+@media (pointer: coarse) {
+  .tf-scroll {
+    pointer-events: none;
+    width: 12px;
+  }
+}
+@supports (animation-timeline: scroll(root)) {
+  @keyframes tf-thumb {
+    from { transform: translateY(0); }
+    to { transform: translateY(var(--travel)); }
+  }
+  .tf-scroll > div {
+    animation: tf-thumb linear both;
+    animation-timeline: scroll(root);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tf-scroll {
+    transition: opacity 180ms;
+  }
+  .tf-scroll > div {
+    transition: padding 130ms;
+  }
+}
+@media (forced-colors: active) {
+  html {
+    scrollbar-color: auto;
+  }
+  .tf-header > nav {
+    background: Canvas;
+    border: 1px solid CanvasText;
+  }
+  .tf-header button[aria-haspopup="dialog"] svg {
+    display: block;
+  }
+  .tf-header button[aria-haspopup="dialog"]::before {
+    display: none;
+  }
+}

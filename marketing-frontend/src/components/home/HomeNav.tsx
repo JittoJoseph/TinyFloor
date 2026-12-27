@@ -15,7 +15,6 @@ import {
   HelpCircle,
   Globe,
   Hash,
-  KeyRound,
   MessagesSquare,
   MonitorUp,
   NewReleases,
@@ -38,11 +37,10 @@ import { FEW_TOOL_NAMES } from "@/lib/tools/hub-copy";
 import { ICEBREAKERS_PATH } from "@/lib/tools/icebreakers";
 import { OFFICE_COSTS_PATH } from "@/lib/tools/office-costs";
 import { TIME_ZONES_PATH } from "@/lib/tools/time-zones";
-import { Logo } from "web-shared/components/app/Logo";
+import { Wordmark } from "./Wordmark";
 import { cn } from "web-shared/lib/utils";
 import { HomeNavActions } from "./HomeNavActions";
 import { MobileMenu, MobileSection } from "./MobileMenu";
-import { Later } from "./Later";
 import { ScrollHeader } from "./ScrollHeader";
 import { BLOG_LOCALES, BLOG_PATH, coverSrc, postsIn } from "@/lib/blog";
 import { blogUi, postCopy } from "@/lib/blog-copy";
@@ -94,8 +92,7 @@ export const TOP_TOOLS: Array<{ path: string; icon: ReactNode; name?: "officeCos
 ];
 
 /**
- * The site's nav. At the top of a page it lies flat; once the page moves it
- * floats (ScrollHeader). Wider screens get four menus that open on hover or
+ * The site's navigation. Wider screens get four menus that open on hover or
  * focus: the product (its features, and the demo office to try it), who it's
  * for (teams and use cases), how it compares (the alternatives people search
  * for, the head-to-heads, and the guide that compares them all), and
@@ -103,7 +100,7 @@ export const TOP_TOOLS: Array<{ path: string; icon: ReactNode; name?: "officeCos
  * full-screen menu with the same links in sections that fold, and the two
  * ways in at the bottom where a thumb is.
  */
-export async function HomeNav({ fade = true }: { fade?: boolean }) {
+export async function HomeNav({ home }: { home: boolean }) {
   const t = await getTranslations("home");
   const tl = await getTranslations("landings");
   const tg = await getTranslations("guides");
@@ -114,7 +111,7 @@ export async function HomeNav({ fade = true }: { fade?: boolean }) {
   const toolName = (tool: (typeof TOP_TOOLS)[number]) => (tool.name ? t(`footer.${tool.name}`) : (FEW_TOOL_NAMES[locale as Locale]?.[tool.path] ?? ""));
   const tools = TOP_TOOLS.filter((tool) => toolName(tool));
   const plain =
-    "flex h-9 items-center rounded-[12px] [corner-shape:squircle] px-3.5 text-[14.5px] text-foreground/70 transition-colors hover:bg-foreground/[0.05] hover:text-foreground";
+    "flex h-9 items-center rounded-[9px] px-3 text-[14px] font-normal text-neutral-700 xl:px-3.5 transition-colors hover:bg-foreground/[0.05] hover:text-foreground";
   const demoStrip = <MenuStrip href="/lobby" title={t("nav.lobbyTitle")} line={t("nav.lobbyLine")} image="/illustrations/demo-office.webp" />;
   // Where the language has a blog, resources lead with it: its name and its newest post.
   const blog = BLOG_LOCALES.includes(locale as Locale) ? await blogUi(locale) : null;
@@ -126,24 +123,21 @@ export async function HomeNav({ fade = true }: { fade?: boolean }) {
     return name ? t("footer.vs", { name }) : tl(`pages.${page.key}.label`);
   };
 
+  const brand = (
+    <Link href="/" className="flex w-fit items-center py-1">
+      <Wordmark />
+    </Link>
+  );
+
   return (
-    <ScrollHeader fade={fade}>
+    <ScrollHeader>
       <nav
         aria-label={t("nav.main")}
-        className={cn(
-          "mx-auto grid h-16 max-w-[1200px] grid-cols-[1fr_auto_1fr] items-center gap-4 border border-transparent bg-background px-5 sm:px-8",
-          "transition-[max-width,height,border-radius,background-color,border-color,box-shadow,padding] duration-300 ease-out",
-          "group-data-[scrolled=true]/header:h-14 group-data-[scrolled=true]/header:max-w-[1100px] group-data-[scrolled=true]/header:rounded-[22px] [corner-shape:squircle]",
-          "group-data-[scrolled=true]/header:border-border/80 group-data-[scrolled=true]/header:bg-background/85 group-data-[scrolled=true]/header:backdrop-blur-xl",
-          "group-data-[scrolled=true]/header:px-3 group-data-[scrolled=true]/header:shadow-[0_8px_24px_-10px_rgb(0_0_0/0.18)] sm:group-data-[scrolled=true]/header:px-4 sm:group-data-[scrolled=true]/header:ps-5",
-        )}
+        className="mx-auto grid max-w-[1200px] grid-cols-[1fr_auto_1fr] items-center gap-1 text-foreground sm:gap-3"
       >
-        <Link href="/" className="flex w-fit items-center gap-2.5 text-[17px] font-bold tracking-tight">
-          <Logo size={28} />
-          TinyFloor
-        </Link>
+        {home ? <h1 className="w-fit">{brand}</h1> : brand}
 
-        <div className="hidden items-center lg:flex">
+        <div className="tf-links hidden items-center lg:flex">
           <Menu label={t("footer.product")} strip={demoStrip}>
             <MenuColumn title={tl("features")} all={{ href: `/${HUBS.features}`, label: tl("all") }}>
               {FEATURES.map((page) => (
@@ -151,13 +145,11 @@ export async function HomeNav({ fade = true }: { fade?: boolean }) {
               ))}
             </MenuColumn>
             <MenuColumn title={t("nav.getStarted")}>
-              <MenuLink href="/lobby" icon={<DoorOpen className="rtl:-scale-x-100" />} label={t("nav.lobbyTitle")} />
               <MenuLink href="/home?mode=signup" icon={<UserPlus />} label={t("nav.start")} />
-              <MenuLink href="/pricing" icon={<CreditCard />} label={t("nav.pricing")} />
               <MenuLink href="/download" icon={<MonitorDown />} label={t("footer.download")} />
+              <MenuLink href="/help" icon={<BookOpen />} label={t("footer.help")} />
               <MenuLink href="/#faq" icon={<HelpCircle />} label={t("nav.faq")} />
               <MenuLink href="/changelog" icon={<NewReleases />} label={t("footer.changelog")} />
-              <MenuLink href="/auth" icon={<KeyRound />} label={t("nav.signIn")} />
             </MenuColumn>
           </Menu>
 
@@ -210,7 +202,7 @@ export async function HomeNav({ fade = true }: { fade?: boolean }) {
           </Link>
         </div>
 
-        <div className="col-start-3 flex items-center justify-end gap-2">
+        <div className="tf-account col-start-3 flex items-center justify-end gap-1.5">
           <HomeNavActions signIn={t("nav.signIn")} start={t("nav.getStarted")} />
           <MobileMenu
             label={t("nav.menu")}
@@ -218,13 +210,13 @@ export async function HomeNav({ fade = true }: { fade?: boolean }) {
               <>
                 <Link
                   href="/home?mode=signup"
-                  className="flex h-12 w-full items-center justify-center rounded-[16px] [corner-shape:squircle] bg-foreground text-[15px] font-medium text-background active:scale-[0.98]"
+                  className="flex h-12 w-full items-center justify-center rounded-full bg-[#151515] text-[15px] font-medium text-white active:bg-neutral-700"
                 >
                   {t("nav.start")}
                 </Link>
                 <Link
                   href="/auth"
-                  className="flex h-12 w-full items-center justify-center rounded-[16px] [corner-shape:squircle] bg-foreground/[0.07] text-[15px] font-medium text-foreground active:scale-[0.98]"
+                  className="flex h-12 w-full items-center justify-center rounded-full bg-neutral-100 text-[15px] font-medium text-foreground active:bg-neutral-200"
                 >
                   {t("nav.signIn")}
                 </Link>
@@ -267,6 +259,7 @@ export async function HomeNav({ fade = true }: { fade?: boolean }) {
             </MobileSection>
             <div className="divide-y divide-border border-b border-border">
               <MobileLink href="/pricing">{t("nav.pricing")}</MobileLink>
+              <MobileLink href="/help">{t("footer.help")}</MobileLink>
               <MobileLink href="/#faq">{t("nav.faq")}</MobileLink>
             </div>
           </MobileMenu>
@@ -283,8 +276,8 @@ export async function HomeNav({ fade = true }: { fade?: boolean }) {
 function MenuColumn({ title, all, wide, children }: { title: string; all?: { href: string; label: string }; wide?: boolean; children: ReactNode }) {
   return (
     <div className={cn("min-w-0", wide && "col-span-2")}>
-      <div className="flex h-8 items-center justify-between gap-2 px-2">
-        <p className="text-[12px] font-medium text-muted-foreground">{title}</p>
+      <div className="flex min-h-9 items-center justify-between gap-2 px-2">
+        <p className="text-[19px] leading-tight tracking-tight text-foreground [font-family:var(--tf-serif)]">{title}</p>
         {all && (
           <Link href={all.href} className="flex items-center gap-1 text-[12px] font-medium text-muted-foreground transition-colors hover:text-foreground">
             {all.label}
@@ -301,15 +294,10 @@ function MenuColumn({ title, all, wide, children }: { title: string; all?: { hre
 function MenuLink({ href, icon, label }: { href: string; icon: ReactNode; label: string }) {
   return (
     <li>
-      <Link
-        href={href}
-        className="group/item flex h-10 items-center gap-2.5 rounded-[10px] px-2 text-[13.5px] text-foreground/85 transition-colors hover:bg-foreground/[0.05] hover:text-foreground focus-visible:bg-foreground/[0.05] [corner-shape:squircle]"
-      >
-        <span className="flex size-7 shrink-0 items-center justify-center rounded-[8px] bg-foreground/[0.06] text-foreground/70 transition-colors group-hover/item:bg-foreground/[0.1] group-hover/item:text-foreground [&_svg]:size-[15px]">
-          {icon}
-        </span>
-        <span className="min-w-0 flex-1 truncate">{label}</span>
-        <ArrowRight className="size-3 shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover/item:opacity-100 rtl:rotate-180" />
+      <Link href={href} className="group/item tf-menu-link">
+        <span className="tf-menu-icon">{icon}</span>
+        <span className="tf-menu-label">{label}</span>
+        <ArrowRight className="tf-menu-arrow" />
       </Link>
     </li>
   );
@@ -329,7 +317,7 @@ function MenuStrip({ href, title, line, image }: { href: string; title: string; 
   return (
     <Link href={href} className="group/strip flex items-center gap-3.5 rounded-[12px] bg-foreground/[0.04] p-2 pe-4 transition-colors hover:bg-foreground/[0.07] [corner-shape:squircle]">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={image} alt="" width={128} height={72} loading="lazy" decoding="async" className="h-[72px] w-[128px] shrink-0 rounded-[8px] object-cover" />
+      <img src={image} alt="" width={128} height={72} loading="lazy" decoding="async" className="hidden h-[63px] w-[112px] shrink-0 rounded-[8px] object-cover group-hover/menu:block group-focus-within/menu:block" />
       <span className="min-w-0 flex-1">
         <span className="block text-[13.5px] font-medium leading-tight">{title}</span>
         <span className="mt-1 line-clamp-2 block text-[12.5px] leading-snug text-muted-foreground">{line}</span>
@@ -352,24 +340,22 @@ function Menu({ label, strip, children }: { label: string; strip?: ReactNode; ch
       <button
         type="button"
         aria-haspopup="true"
-        className="flex h-9 cursor-default items-center gap-1 rounded-[12px] [corner-shape:squircle] px-3.5 text-[14.5px] text-foreground/70 transition-colors group-focus-within/menu:bg-foreground/[0.05] group-focus-within/menu:text-foreground group-hover/menu:bg-foreground/[0.05] group-hover/menu:text-foreground"
+        className="flex h-9 cursor-pointer items-center gap-1 rounded-[9px] px-3 text-[14px] font-normal text-neutral-700 xl:px-3.5 transition-colors group-focus-within/menu:bg-foreground/[0.05] group-focus-within/menu:text-foreground group-hover/menu:bg-foreground/[0.05] group-hover/menu:text-foreground"
       >
         {label}
-        <ChevronDown className="size-3.5 opacity-60 transition-transform duration-200 group-focus-within/menu:rotate-180 group-hover/menu:rotate-180" />
+        <ChevronDown className="size-3 opacity-50 transition-transform duration-200 group-focus-within/menu:rotate-180 group-hover/menu:rotate-180" />
       </button>
       <div
         className={cn(
-          "invisible absolute start-1/2 top-full w-[520px] -translate-x-1/2 pt-2.5 opacity-0 rtl:translate-x-1/2",
-          "translate-y-1 scale-[0.98] transition-[opacity,visibility,translate,scale] delay-100 duration-200 ease-out [transform-origin:top_center]",
+          "invisible absolute start-1/2 top-full w-[488px] -translate-x-1/2 pt-2.5 opacity-0 rtl:translate-x-1/2",
+          "translate-y-1 scale-[0.99] transition-[opacity,visibility,translate,scale] delay-75 duration-150 motion-reduce:transition-none ease-out [transform-origin:top_center]",
           "group-focus-within/menu:visible group-focus-within/menu:translate-y-0 group-focus-within/menu:scale-100 group-focus-within/menu:opacity-100 group-focus-within/menu:delay-0",
           "group-hover/menu:visible group-hover/menu:translate-y-0 group-hover/menu:scale-100 group-hover/menu:opacity-100 group-hover/menu:delay-0",
         )}
       >
-        <div className="rounded-[18px] border border-border bg-card p-2 shadow-[0_24px_60px_-24px_rgb(0_0_0/0.3),0_2px_6px_-2px_rgb(0_0_0/0.08)] [corner-shape:squircle]">
-          <Later>
-            <div className="grid grid-cols-2 gap-2">{children}</div>
-            {strip && <div className="mt-2.5">{strip}</div>}
-          </Later>
+        <div className="max-h-[calc(100dvh-6rem)] overflow-y-auto overscroll-contain rounded-[18px] border border-border bg-white p-2.5 shadow-[0_24px_60px_-24px_rgb(0_0_0/0.3),0_2px_6px_-2px_rgb(0_0_0/0.08)] [corner-shape:squircle]">
+          <div className="grid grid-cols-2 gap-2">{children}</div>
+          {strip && <div className="mt-2.5">{strip}</div>}
         </div>
       </div>
     </div>
@@ -380,18 +366,18 @@ function Menu({ label, strip, children }: { label: string; strip?: ReactNode; ch
 function MobileItem({ href, icon, title, accent }: { href: string; icon?: ReactNode; title: string; accent?: boolean }) {
   return (
     <li>
-      <Link href={href} className="flex h-12 items-center gap-3 rounded-2xl px-2 text-[15px] text-foreground active:bg-foreground/[0.05]">
+      <Link href={href} className="tf-mobile-link">
         {icon && (
           <span
             className={cn(
-              "flex size-8 shrink-0 items-center justify-center rounded-[10px] [&_svg]:size-4 [corner-shape:squircle]",
+              "tf-mobile-icon",
               accent ? "bg-brand/12 text-brand" : "bg-foreground/[0.06] text-foreground/75",
             )}
           >
             {icon}
           </span>
         )}
-        <span className={cn("flex-1 truncate", !icon && "ps-1")}>{title}</span>
+        <span className={cn("tf-menu-label", !icon && "ps-1")}>{title}</span>
       </Link>
     </li>
   );

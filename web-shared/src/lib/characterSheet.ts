@@ -19,16 +19,16 @@ const STEPS = 6;
 export const SHEET_FRAMES = MOVING + SIT_ORDER.length * STEPS;
 /**
  * Seated: the pack draws sitting only side on, and nobody sits sideways
- * here, so it's the standing idle for that direction, nudged: sitting facing
- * up sinks into the chair, side views lean towards the desk. The desk and the
- * chair hide the legs, so what shows is the idle's breathing and the turn of
- * the head: someone at their desk, not a picture of one.
+ * here, so it's the standing idle for that direction, side views nudged to
+ * lean towards the desk. The desk and the chair hide the legs, so what shows is
+ * the idle's breathing and the turn of the head, and facing up, the shirt over
+ * the chair's back: someone at their desk, not a picture of one.
  */
 const SIT: Record<Facing, { frame: number; dx: number; dy: number }> = {
   down: { frame: 18, dx: 0, dy: 0 },
   left: { frame: 12, dx: -4, dy: 0 },
   right: { frame: 0, dx: 4, dy: 0 },
-  up: { frame: 6, dx: 0, dy: 14 },
+  up: { frame: 6, dx: 0, dy: 0 },
 };
 
 /**

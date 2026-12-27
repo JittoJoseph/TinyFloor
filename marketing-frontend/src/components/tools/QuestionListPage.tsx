@@ -44,7 +44,7 @@ export function QuestionListPage({
 
       {groups.map((group, index) => (
         <section key={group.key} id={`section-${listed + index}`} className="scroll-mt-24 pt-16 sm:pt-20">
-          <h2 className={cn("text-balance font-[family-name:var(--tf-serif)] text-[30px] font-normal leading-[1.12] tracking-[-0.035em] sm:text-[40px]", CJK_HEADLINE)}>
+          <h2 className={cn("text-balance tf-display text-[30px] leading-[1.12] tracking-[-0.035em] sm:text-[40px]", CJK_HEADLINE)}>
             {group.title}
           </h2>
           <p className="mt-5 text-pretty text-[17px] leading-[1.75] text-foreground/80">{group.when}</p>

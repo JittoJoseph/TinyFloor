@@ -25,7 +25,7 @@ export function PricingPage() {
         <div className="flex flex-col items-center text-center">
           <h1
             className={cn(
-              "font-(family-name:--tf-serif) max-w-[21ch] text-balance text-[40px] font-normal leading-[1.04] tracking-[-0.045em] min-[400px]:text-[44px] sm:text-[64px] lg:text-[72px]",
+              "tf-display max-w-[21ch] text-balance text-[40px] leading-[1.07] tracking-[-0.045em] min-[400px]:text-[44px] sm:text-[64px] lg:text-[72px]",
               CJK_HEADLINE,
             )}
           >

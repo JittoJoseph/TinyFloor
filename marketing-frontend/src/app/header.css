@@ -166,11 +166,16 @@
     background: #f5f6f7;
     box-shadow: inset 0 0 0 1px #1018240a;
   }
-  .marketing .tf-header[data-scrolled="false"] .tf-start {
+  .marketing .tf-header[data-scrolled="false"] .tf-start.tf-button {
+    --light: #dfe6f2;
+    color: #18181b;
     background: #fff;
     box-shadow:
       0 1px 3px #0a183317,
       0 0 0 1px #0a18330b;
+  }
+  .marketing .tf-header[data-scrolled="false"] .tf-start:active {
+    box-shadow: inset 0 2px 4px #15203924;
   }
   .tf-header::before {
     height: 78px;
@@ -183,11 +188,6 @@
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .tf-header .tf-start {
-    transition:
-      filter 180ms,
-      transform 130ms;
-  }
   .tf-header::before {
     transition: opacity 200ms;
   }

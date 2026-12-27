@@ -69,21 +69,35 @@ export async function pageStyles(output) {
   });
   for (const { href, name, files, classes } of groups.values()) {
     let target = href;
+    let embedded;
     if (name !== "tools") {
       if (!styles.has(href)) styles.set(href, postcss.parse(await readFile(join(root, href), "utf8")));
       const css = compact(styles.get(href), classes);
-      const hash = createHash("sha256").update(css).digest("hex").slice(0, 16);
-      target = "/_astro/" + name + "." + hash + ".css";
-      await writeFile(join(root, target), css);
+      // These single-page families have a dedicated sheet per route. Ship it
+      // with the document so first paint doesn't wait on a second response.
+      // Multi-page families still share a cacheable CSS file across visits.
+      if (name === "home" || name === "pricing") {
+        if (/<\/style/i.test(css)) throw new Error("Unsafe closing style tag in " + href);
+        embedded = '<style data-page="' + name + '">' + css + "</style>";
+      } else {
+        const hash = createHash("sha256").update(css).digest("hex").slice(0, 16);
+        target = "/_astro/" + name + "." + hash + ".css";
+        await writeFile(join(root, target), css);
+      }
     }
     await batch(files, async (file) => {
       const path = join(root, file);
       const html = await readFile(path, "utf8");
+      if (embedded) {
+        // Keep image hints and metadata first. Use a callback so CSS dollar
+        // signs cannot be interpreted as string replacement patterns.
+        await writeFile(path, html.replace(stylesheet, () => embedded));
+        return;
+      }
       // Start CSS with the first bytes of HTML. Apply it after the inline
       // setup scripts so the parser doesn't wait for the network.
       const link = '<link rel="stylesheet" href="' + target + '">';
-      const priority = name === "home" ? ' fetchpriority="high"' : "";
-      const hint = '<link rel="preload" as="style" href="' + target + '"' + priority + '>';
+      const hint = '<link rel="preload" as="style" href="' + target + '">';
       await writeFile(path, html.replace(stylesheet, "").replace(viewport, "$&" + hint).replace("<title>", link + "<title>"));
     });
   }

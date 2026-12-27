@@ -34,6 +34,40 @@ for (const [selector, media] of [
   reset();
   media.addEventListener("change", reset);
 }
+// Glass bounds in floor-export pixels [left, top, width, optional height under blinds].
+// Only the visible office runs the CSS cycle. No timers or per-frame JS.
+const glass = document.querySelector("[data-glass]");
+if (glass) {
+  const phone = matchMedia("(max-width: 639px)");
+  const wide = [[168,102,80,12], [488,22,48], [840,86,80], [1000,86,80],
+    [40,790,48], [424,790,48], [712,790,80], [1032,790,80]];
+  const narrow = [[104,22,48], [520,86,80], [40,726,80], [200,726,80], [488,742,48,12], [616,726,48]];
+  let remaining = [];
+  let last;
+  function nextPane() {
+    if (!remaining.length) remaining = (phone.matches ? narrow : wide).slice();
+    let index = Math.floor(Math.random() * remaining.length);
+    if (remaining[index] === last) index = (index + 1) % remaining.length;
+    last = remaining.splice(index, 1)[0];
+    const [x, y, w, h = 28] = last;
+    const sx = 100 / (phone.matches ? 736 : 1184);
+    const sy = 100 / (phone.matches ? 768 : 832);
+    // A transform keeps each window change out of layout-shift accounting.
+    // Both axes use the office width because the floor always keeps its aspect ratio.
+    Object.assign(glass.style, {
+      transform: `translate(${x * sx}cqw, ${y * sx}cqw)`,
+      width: w * sx + "%",
+      height: h * sy + "%",
+    });
+  }
+  nextPane();
+  glass.addEventListener("animationiteration", nextPane);
+  phone.addEventListener("change", () => {
+    remaining = [];
+    nextPane();
+  });
+}
+
 const parts = "[data-reveal],[data-reveal-words],[data-reveal-laurel]";
 let revealEnd = false;
 if ("IntersectionObserver" in window) {

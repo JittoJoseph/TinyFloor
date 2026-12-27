@@ -1,4 +1,4 @@
-import { CAST } from "web-shared/components/home/previews/Frame";
+import { team, type Person } from "../home/officeTeam";
 import type { Sitter, Stander } from "web-shared/components/floor/FloorScene";
 
 /*
@@ -10,11 +10,19 @@ import type { Sitter, Stander } from "web-shared/components/floor/FloorScene";
  * in the hall's top right with the sofa and the speaker.
  */
 
-const [emma, jack, olivia, sam, lily, noah] = CAST;
-const ryan = { id: "ryan-4", name: "Ryan", character: "Ash" };
-const grace = { id: "grace-9", name: "Grace", character: "Alex" };
-
-export const PEOPLE = { emma, jack, olivia, sam, lily, noah, ryan, grace };
+// The keys are shared with translated presence and notification strings.
+const colleague = (id: Person, character: string) => ({ id, name: team[id][0].split(" ")[0], character });
+export const PEOPLE = {
+  emma: colleague("MS", "Ash"),
+  jack: colleague("JH", "Lucy"),
+  olivia: colleague("PB", "Alex"),
+  sam: colleague("DS", "Rob"),
+  lily: colleague("AM", "Molly"),
+  noah: colleague("OH", "Dan"),
+  ryan: { id: "RH", name: "Ryan", character: "Bob" },
+  grace: colleague("KM", "Edward"),
+};
+const { emma, jack, olivia, sam, lily, noah, ryan, grace } = PEOPLE;
 
 type Scene = { view: [number, number, number, number]; standing?: Stander[]; sitting?: Sitter[] };
 
@@ -52,15 +60,15 @@ export const MEETING: Scene = {
 export const EVERYONE: Scene = {
   view: [0, 0, 48, 32],
   sitting: [
-    { name: "Ava", character: "Amelia", chair: [4, 11], status: "in_call" },
-    { name: "Leo", character: "Adam", chair: [6, 8], status: "in_call" },
-    { name: "Zoe", character: "Lucy", chair: [8, 11], status: "in_call" },
-    { name: "Ben", character: "Bob", chair: [4, 8], status: "in_call" },
+    { name: "Kelly", character: "Amelia", chair: [4, 11], status: "in_call" },
+    { name: "Andy", character: "Adam", chair: [6, 8], status: "in_call" },
+    { name: "Erin", character: "Lucy", chair: [8, 11], status: "in_call" },
+    { name: "Stanley", character: "Bob", chair: [4, 8], status: "in_call" },
     { ...person(noah), chair: [7, 24], status: "busy" },
     { ...person(sam), chair: [20, 11], status: "busy" },
-    { name: "Mia", character: "Molly", chair: [34, 16], status: "available" },
+    { name: "Phyllis", character: "Molly", chair: [34, 16], status: "available" },
     { ...person(grace), chair: [40, 13], status: "busy" },
-    { name: "Max", character: "Dan", chair: [27, 23], status: "available" },
+    { name: "Toby", character: "Dan", chair: [27, 23], status: "available" },
   ],
   standing: [
     { ...person(jack), at: [36, 10], face: "right", status: "available" },
@@ -68,8 +76,8 @@ export const EVERYONE: Scene = {
     { ...person(lily), at: [38, 4], face: "right", status: "away" },
     { ...person(ryan), at: [40, 4], face: "left", status: "away" },
     { ...person(emma), at: [22, 6], face: "down", status: "available" },
-    { name: "Kai", character: "Ash", at: [43, 21], face: "left", status: "available" },
-    { name: "Nora", character: "Alex", at: [18, 27], face: "right", status: "available" },
+    { name: "Creed", character: "Ash", at: [43, 21], face: "left", status: "available" },
+    { name: "Meredith", character: "Alex", at: [18, 27], face: "right", status: "available" },
   ],
 };
 

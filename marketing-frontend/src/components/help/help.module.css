@@ -7,8 +7,8 @@
 
 .shell h1,
 .shell h2 {
-  font-family: var(--tf-serif);
-  font-weight: 400;
+  font-family: var(--tf-font);
+  font-weight: 535;
   line-height: 1.08;
   letter-spacing: -0.036em;
 }

@@ -102,7 +102,7 @@ export async function GuidePage({ guide, locale }: { guide: Guide; locale: strin
                     <Link
                       key={key}
                       href={`/${landingByKey(key).slug}`}
-                      className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-background/70 px-4 py-2 text-[14px] font-medium transition-colors hover:bg-background"
+                      className="tf-button inline-flex min-h-11 items-center gap-1.5 rounded-full bg-background/70 px-4 py-2 text-[14px] font-medium transition-colors hover:bg-background"
                     >
                       {tl(`pages.${key}.label`)}
                       <ArrowRight className="size-3.5 text-muted-foreground rtl:rotate-180" />

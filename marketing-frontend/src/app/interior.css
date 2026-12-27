@@ -10,9 +10,9 @@
 }
 .tf-page h1,
 .tf-page .tf-section-title {
-  font-family: var(--tf-serif);
+  font-family: var(--tf-font);
   letter-spacing: -0.04em;
-  font-weight: 400;
+  font-weight: 535;
   line-height: 1.055;
   overflow-wrap: anywhere;
 }
@@ -23,7 +23,7 @@
   font-size: clamp(1.75rem, 2.5vw, 2.18rem);
 }
 .tf-page .tf-article-part > h2 {
-  font: 400 clamp(1.7rem, 2.5vw, 2.24rem)/1.13 var(--tf-serif);
+  font: 535 clamp(1.7rem, 2.5vw, 2.24rem)/1.13 var(--tf-font);
   letter-spacing: -0.03em;
 }
 .tf-page .tf-article-part > p {
@@ -59,7 +59,7 @@
   font-size: var(--headline);
 }
 .tf-legal h2 {
-  font-family: var(--tf-serif);
+  font-family: var(--tf-font);
   font-size: clamp(1.65rem, 2.5vw, 2rem);
   line-height: 1.15;
   letter-spacing: -0.028em;
@@ -114,15 +114,6 @@
   min-height: 46px;
   border-radius: 2rem;
   corner-shape: round;
-}
-.tf-page .tf-hero-links a:first-child {
-  background: radial-gradient(ellipse at 68% -30%, #57595d, transparent 66%), linear-gradient(#27272a, #0a0a0b 93%);
-  box-shadow:
-    inset 0 2px 1px #ffffff26,
-    0 2px 4px #0002;
-}
-.tf-page .tf-hero-links a:first-child:hover {
-  filter: brightness(1.14);
 }
 @media (max-width: 767px) {
   .tf-page {
@@ -279,15 +270,6 @@
 }
 .tf-page .tf-plans section:first-child > p:first-of-type {
   padding-inline-end: 64px;
-}
-.tf-page .tf-plans section:first-child > a {
-  background: linear-gradient(170deg, #36373b, #101011);
-  box-shadow:
-    inset 0 1px 1px #ffffff24,
-    0 2px 3px #0001;
-}
-.tf-page .tf-plans section:first-child > a:hover {
-  filter: brightness(1.2);
 }
 @media (max-width: 767px) {
   .tf-page .tf-directory {

@@ -8,6 +8,7 @@ import { LatestPosts } from "@/components/blog/FromTheBlog";
 import { GitHubMark } from "./SiteFooter";
 import { MarketingShell, Questions } from "./Blocks";
 import { Laurel } from "./Laurel";
+import { team, type Person } from "./officeTeam";
 import { OfficePricing } from "./OfficePricing";
 import { ChatPreview, MeetingPreview } from "./ProductPreviews";
 import { CountryNames } from "./CountryNames";
@@ -15,12 +16,13 @@ import { Actions, DaylightClosing } from "./Lawn";
 import s from "./Daylight.module.css";
 
 // Desk positions in the layout builder's desktop and phone exports, in source pixels.
-const occupants = [
-  { name: "Tom", x: 592, y: 130, mx: 208, my: 130, above: true },
-  { name: "Maya", x: 272, y: 536, mx: 112, my: 415, busy: true },
-  { name: "Nia", x: 689, y: 470, mx: 364, my: 455, above: true },
-  { name: "Clara", x: 784, y: 536, mx: 496, my: 415 },
-  { name: "Jae", x: 784, y: 696, mx: 624, my: 575 },
+// Each row of the breathing sheet follows this order. Labels and feet have independent anchors.
+const occupants: { id: Person; x: number; y: number; feet: number; mx: number; my: number; mobileFeet: number; above?: boolean }[] = [
+  { id: "MS", x: 592, y: 118, feet: 180, mx: 208, my: 118, mobileFeet: 180, above: true },
+  { id: "DS", x: 272, y: 536, feet: 492, mx: 112, my: 415, mobileFeet: 492 },
+  { id: "JH", x: 689, y: 470, feet: 526, mx: 364, my: 455, mobileFeet: 522, above: true },
+  { id: "PB", x: 784, y: 536, feet: 492, mx: 496, my: 415, mobileFeet: 492 },
+  { id: "OH", x: 784, y: 696, feet: 652, mx: 624, my: 575, mobileFeet: 652 },
 ];
 
 function Lawn() {
@@ -28,29 +30,24 @@ function Lawn() {
   const locale = useLocale();
   return (
     <section className={s.hero}>
-      {/* Start phone and large-screen images from HTML, not HTTP hints.
-          Mobile preload scanners can start at 980px before the viewport is resolved.
-          Native lazy selection keeps that speculative pass from fetching a second
-          floor. On tablets the visible picture loads directly at high priority. */}
+      {/* Match the phone preload to the picture's source. Keep the desktop
+          hint above the speculative 980px viewport used by mobile scanners. */}
       <link
         rel="preload"
         as="image"
         type="image/webp"
-        imageSrcSet="/daylight/office-mobile.webp"
+        imageSrcSet="/daylight/office-mobile.webp?v=4"
         media="(max-width: 639px)"
+        fetchPriority="high"
       />
       <link
         rel="preload"
         as="image"
         type="image/webp"
-        imageSrcSet="/daylight/office.webp"
+        imageSrcSet="/daylight/office.webp?v=4"
         media="(min-width: 1024px)"
         fetchPriority="high"
       />
-      {/* On narrow screens let CSS discover the fonts after the first
-          stylesheet transfer, leaving room for the floor and lawn. */}
-      <link rel="preload" as="font" type="font/woff2" href="/daylight/newsreader.woff2" media="(min-width: 1024px)" crossOrigin="anonymous" />
-      <link rel="preload" as="font" type="font/woff2" href="/fonts/geist-v5-latin.woff2" media="(min-width: 1024px)" crossOrigin="anonymous" />
       <link
         rel="preload"
         as="image"
@@ -69,33 +66,36 @@ function Lawn() {
       <div className={s.garden}>
         <div className={s.office}>
           <picture>
-            <source media="(max-width: 639px)" srcSet="/daylight/office-mobile.webp" width="736" height="768" />
+            <source media="(max-width: 639px)" srcSet="/daylight/office-mobile.webp?v=4" width="736" height="768" />
             <img
-              src="/daylight/office.webp"
-              loading="lazy"
+              src="/daylight/office.webp?v=4"
+              loading="eager"
               alt={locale === "en" ? "TinyFloor office floor with team desks, availability and a shared meeting room" : ""}
               width="1184"
               height="832"
               fetchPriority="high"
             />
           </picture>
-          <div className={s.people} aria-hidden="true" dir="ltr">
-            {occupants.map(({ name, x, y, mx, my, above, busy }) => (
+          <div className={s.people} data-loop="" aria-hidden="true" data-nosnippet="" translate="no" dir="ltr">
+            <i className={s.glint} data-glass="" />
+            {occupants.map(({ id, x, y, feet, mx, my, mobileFeet, above }, row) => (
               <span
-                key={name}
-                className={s.person}
-                data-above={above}
-                data-busy={busy}
+                key={id}
                 style={
                   {
+                    "--row": row,
                     "--x": (x / 1184) * 100 + "%",
                     "--y": (y / 832) * 100 + "%",
+                    "--feet": (feet / 832) * 100 + "%",
                     "--mx": (mx / 736) * 100 + "%",
                     "--my": (my / 768) * 100 + "%",
+                    "--mfeet": (mobileFeet / 768) * 100 + "%",
                   } as CSSProperties
                 }
               >
-                {name}
+                <span className={s.person} data-above={above} data-busy={team[id][2] === "busy" || undefined}>
+                  {team[id][0].split(" ")[0]}
+                </span>
               </span>
             ))}
           </div>
@@ -253,20 +253,23 @@ function Source() {
   const label = useTranslations("homepage.source");
   return (
     <section id="source" className={s.source}>
-      <div className={s.haze}>
-        <h2>{t("title")}</h2>
+      <div className={s.repository}>
+        <h2>{t("title").replace("。", "。\n")}</h2>
         <p>{t("body")}</p>
-        <a href={SOCIALS.github} className={s.primary}>
+        <a href={SOCIALS.github} className={`${s.primary} tf-button tf-ink`}>
           <GitHubMark className="size-5" />
           {label("star")}
+          <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M3.5 12.5 12 4m-7 0h7v7" />
+          </svg>
         </a>
       </div>
       <ul>
         {(["members", "calls", "code"] as const).map((key, i) => {
           const Icon = [DoorOpen, Lock, SourceCode][i];
           return (
-            <li key={key}>
-              <Icon aria-hidden size={24} />
+            <li key={key} data-motion="">
+              <Icon aria-hidden size={22} />
               <h3>{t(`facts.${key}.title`)}</h3>
               <p>{t(`facts.${key}.body`)}</p>
             </li>

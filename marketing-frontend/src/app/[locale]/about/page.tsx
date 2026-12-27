@@ -24,7 +24,7 @@ const BELIEFS = ["presence", "price", "browser"] as const;
 
 /** A link out: a quiet outlined pill. */
 const PILL =
-  "inline-flex h-9 items-center gap-1.5 rounded-full border border-border px-3.5 text-[13.5px] font-medium text-foreground transition-colors hover:bg-foreground/[0.05]";
+  "tf-button inline-flex h-9 items-center gap-1.5 rounded-full border border-border px-3.5 text-[13.5px] font-medium text-foreground transition-colors hover:bg-foreground/[0.05]";
 /** A card in the team row. */
 const CARD = "flex flex-col rounded-[22px] border border-border p-6 sm:p-7";
 const H2 = "tf-section-title text-[22px] font-normal tracking-[-0.025em] text-foreground sm:text-[26px]";
@@ -91,8 +91,8 @@ export default async function AboutPage({ params }: Props) {
       <div className={COLUMN}>
         <div className="tf-office-team">
           <picture>
-            <source media="(max-width: 639px)" srcSet="/daylight/office-mobile.webp" width="736" height="768" />
-            <img src="/daylight/office.webp" width="1184" height="832" alt="" fetchPriority="high" />
+            <source media="(max-width: 639px)" srcSet="/daylight/office-mobile.webp?v=4" width="736" height="768" />
+            <img src="/daylight/office.webp?v=4" width="1184" height="832" alt="" fetchPriority="high" />
           </picture>
         </div>
       </div>
@@ -147,7 +147,7 @@ export default async function AboutPage({ params }: Props) {
                 href={SOCIALS.github}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex h-9 items-center gap-2 rounded-full bg-foreground px-4 text-[13.5px] font-medium text-background transition-colors hover:bg-foreground/85"
+                className="tf-button tf-ink inline-flex h-9 items-center gap-2 rounded-full bg-foreground px-4 text-[13.5px] font-medium text-background transition-colors hover:bg-foreground/85"
               >
                 <GitHubMark className="size-4" />
                 {t("source.star")}

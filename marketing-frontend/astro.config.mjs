@@ -45,6 +45,8 @@ export default defineConfig({
           const lines = [
             "/_astro/*",
             "  Cache-Control: public,max-age=31536000,immutable",
+            "/type/*",
+            "  Cache-Control: public,max-age=31536000,immutable",
             "/daylight/*",
             "  Cache-Control: public,max-age=3600,stale-while-revalidate=86400",
             ...["/sitemap*.xml", "/llms*.txt", "/robots.txt", "/changelog.xml"].flatMap((p) => [p, "  Cache-Control: public,max-age=3600"]),

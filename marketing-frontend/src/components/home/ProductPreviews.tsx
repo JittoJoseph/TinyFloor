@@ -36,22 +36,10 @@ import {
   VideoOff,
 } from "web-shared/components/ui/icons";
 import s from "./ProductPreviews.module.css";
-
-// A staged Northwind conversation. Keep these demo faces consistent with the
-// app's profile tones without pulling its session or picture API into the site.
-const faces = {
-  TB: ["Tom Becker", "#0090ff", "busy"],
-  CH: ["Clara Holt", "#ab4aba", "away"],
-  ER: ["Eli Ross", "#6e56cf", "available"],
-  AK: ["Asha Kapoor", "#e5484d", null],
-  MB: ["Maya Bose", "#f76b15", "available"],
-  RL: ["Ruth Levin", "#d6409f", "available"],
-  NB: ["Nia Brooks", "#3e63dd", "available"],
-} as const;
-type Person = keyof typeof faces;
+import { team, type Person } from "./officeTeam";
 
 function Face({ id, presence = false }: { id: Person; presence?: boolean }) {
-  const [, color, status] = faces[id];
+  const [, color, status] = team[id];
   return (
     <span className={s.face} style={{ backgroundColor: color }} data-status={presence ? status : undefined}>
       {id}
@@ -121,7 +109,7 @@ function Rail() {
         </span>
         <Gear size={19} />
       </div>
-      <Face id="NB" />
+      <Face id="JH" />
     </div>
   );
 }
@@ -130,7 +118,7 @@ function Sidebar() {
   return (
     <div className={s.sidebar}>
       <div className={s.office}>
-        Northwind <SquarePen size={14} />
+        Scranton <SquarePen size={14} />
       </div>
       <div className={s.search}>
         <Search size={14} />
@@ -154,10 +142,10 @@ function Sidebar() {
       <div className={s.group}>
         <ChevronDown size={10} /> Direct messages
       </div>
-      {(["TB", "CH", "ER", "AK", "MB", "RL"] as const).map((id) => (
+      {(["MS", "PB", "OH", "KM", "DS", "AM"] as const).map((id) => (
         <div key={id}>
           <Face id={id} presence />
-          {faces[id][0]}
+          {team[id][0]}
         </div>
       ))}
       <div>
@@ -165,9 +153,9 @@ function Sidebar() {
         Invite people
       </div>
       <div className={s.current}>
-        <Face id="NB" presence />
+        <Face id="JH" presence />
         <span>
-          Nia Brooks<small>Available</small>
+          {team.JH[0]}<small>Available</small>
         </span>
         <Mic size={15} />
         <Headphones size={15} />
@@ -256,31 +244,31 @@ export function ChatPreview() {
               <Hash size={14} />
               design
               <span>
-                <Stack ids={["NB", "TB", "CH"]} />
+                <Stack ids={["JH", "MS", "PB"]} />
                 10
               </span>
             </div>
             <div className={s.thread}>
               <div>
-                <Face id="TB" />
+                <Face id="MS" />
                 <div>
-                  Tom Becker <small>9:33 AM</small>
+                  {team.MS[0]} <small>9:33 AM</small>
                 </div>
-                Which image did we pick for the team guide?
+                Which cover did we pick for the paper catalog?
               </div>
               <div>
-                <Face id="NB" />
+                <Face id="JH" />
                 <div>
-                  Nia Brooks <small>9:37 AM</small>
+                  {team.JH[0]} <small>9:37 AM</small>
                 </div>
                 <VoiceNote />
               </div>
               <div>
-                <Face id="CH" />
+                <Face id="PB" />
                 <div>
-                  Clara Holt <small>9:42 AM</small>
+                  {team.PB[0]} <small>9:42 AM</small>
                 </div>
-                The hillside from our call. Here it is.
+                The meadow. Dwight has the paper copy.
                 <Meadow />
                 <div className={s.reactions}>
                   <span>🔥 2</span>
@@ -299,22 +287,22 @@ export function ChatPreview() {
 function Participants() {
   return (
     <div className={s.participants}>
-      {(["TB", "CH", "MB", "NB"] as const).map((id) => (
+      {(["MS", "PB", "DS", "JH"] as const).map((id) => (
         <div key={id}>
           <Face id={id} />
-          {id === "TB" && (
+          {id === "MS" && (
             <span className={s.speaking}>
               <i />
               <i />
               <i />
             </span>
           )}
-          {id === "MB" && <MicOff size={13} />}
-          <span>{id === "NB" ? "You" : faces[id][0]}</span>
+          {id === "DS" && <MicOff size={13} />}
+          <span>{id === "JH" ? "You" : team[id][0]}</span>
         </div>
       ))}
       <div className={s.others}>
-        <Stack ids={["CH", "MB"]} />
+        <Stack ids={["PB", "DS"]} />
         <span>2 more</span>
       </div>
     </div>
@@ -329,12 +317,12 @@ export function MeetingPreview({ label }: { label: string }) {
           <Meadow />
           <div>
             <MonitorUp size={13} />
-            Clara Holt&apos;s screen
+            {team.PB[0]}&apos;s screen
           </div>
         </div>
         <Participants />
         <div className={s.time}>
-          12:39 <span>Design review</span>
+          12:39 <span>Catalog review</span>
         </div>
         <div className={s.dock}>
           <Mic size={17} />
@@ -352,7 +340,7 @@ export function MeetingPreview({ label }: { label: string }) {
         <div className={s.roster}>
           <MessageSquare size={17} />
           <span>
-            <Stack ids={["NB", "TB", "CH"]} />4
+            <Stack ids={["JH", "MS", "PB"]} />4
           </span>
         </div>
       </div>

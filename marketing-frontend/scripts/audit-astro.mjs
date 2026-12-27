@@ -168,14 +168,24 @@ function auditPage(path, file, missingLocale) {
   const preload = head.indexOf('<link rel="preload"');
   const css = head.match(/<link rel="stylesheet" href="([^"]+)"/)?.[1];
   const hint = attrs(head.match(/<link rel="preload"[^>]*>/)?.[0] || "");
-  if (style < 0 || preload < 0 || preload >= style || hint.as !== "style" || hint.href !== css) {
-    issue("Missing or late page stylesheet preload", path);
-  }
-  if (slug === "/") {
-    if (hint.fetchpriority !== "high") issue("Missing home CSS priority", path);
-    for (const [tag] of head.matchAll(/<link rel="preload" as="font"[^>]*>/g)) {
-      if (attrs(tag).media !== "(min-width: 1024px)") issue("Unconditional home font preload", path);
+  const embedded = head.match(/<style data-page="([^"]+)">([\s\S]*?)<\/style>/);
+  if (slug === "/" || slug === "/pricing") {
+    const family = slug === "/" ? "home" : "pricing";
+    if (embedded?.[1] !== family || !embedded[2].includes(".tf-header") || !embedded[2].includes("@font-face")) {
+      issue("Missing embedded page styles", path);
+    } else {
+      auditCss(embedded[2], path);
     }
+    if (style >= 0 || /<link rel="preload" as="style"/.test(head)) issue("Duplicate page stylesheet", path);
+    if (slug === "/") {
+      const phone = head.match(/<link[^>]*office-mobile\.webp[^>]*>/)?.[0] || "";
+      if (attrs(phone.toLowerCase()).fetchpriority !== "high") issue("Missing mobile floor priority", path);
+      if (!/<img [^>]*office\.webp[^>]*loading="eager"/.test(html)) issue("Office image deferred", path);
+    }
+    const font = head.match(/<link [^>]*href="\/type\/figtree-v6-latin\.woff2"[^>]*>/)?.[0] || "";
+    if (attrs(font).media !== "(min-width: 1024px)") issue("Unconditional font preload", path);
+  } else if (style < 0 || preload < 0 || preload >= style || hint.as !== "style" || hint.href !== css) {
+    issue("Missing or late page stylesheet preload", path);
   }
   // An inline classic script following a stylesheet can stall the HTML
   // parser until CSS arrives, even when the script doesn't read layout.
@@ -187,8 +197,8 @@ function auditPage(path, file, missingLocale) {
       if (!script.type && !/\s(?:defer|async)\b/i.test(tag)) issue("Parser-blocking script before main", path);
     }
   }
-  if (/^\/(pricing|guides)(\/|$)/.test(slug) && !head.includes('href="/daylight/newsreader.woff2"')) {
-    issue("Missing heading font preload", path);
+  if (!head.includes('href="/type/figtree-v6-latin.woff2"')) {
+    issue("Missing Figtree preload", path);
   }
   const meta = new Map();
   const alternates = new Map();
@@ -312,13 +322,15 @@ for (const path of ["/llms.txt", "/llms-full.txt"]) {
 for (const [hash, { key, id, from }] of fragments) {
   if (!anchors.get(key)?.has(id)) issue("Missing link target", from, hash);
 }
-for (const path of files) {
-  if (!path.endsWith(".css")) continue;
+function auditCss(source, path) {
   // Feature queries test syntax without making a request. Inspect the declarations inside them.
-  const css = read(path).replace(/@supports\s+[^{]+\{/gi, "{");
+  const css = source.replace(/@supports\s+[^{]+\{/gi, "{");
   for (const [, raw] of css.matchAll(/url\(\s*["']?([^)'"]+)["']?\s*\)/gi)) {
     if (!raw.startsWith("#")) checkLink(raw.trim(), path, true);
   }
+}
+for (const path of files) {
+  if (path.endsWith(".css")) auditCss(read(path), path);
 }
 console.log(`Checked ${pages.size} HTML routes, ${indexed.size} sitemap URLs, ${locales.size} locales and ${files.size} files for ${origin}.`);
 for (const [kind, { count, samples }] of failures) console.error(`${kind} (${count})\n  ${[...samples].join("\n  ")}`);

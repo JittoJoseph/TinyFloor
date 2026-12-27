@@ -37,7 +37,7 @@ export { INK, STONE } from "./pills";
 
 /** A section heading: the claim, then its quieter second half. */
 export const H2 =
-  "font-(family-name:--tf-serif) text-balance text-[30px] font-normal leading-[1.08] tracking-[-0.04em] min-[400px]:text-[34px] sm:text-[clamp(36px,3.5vw,46px)] sm:leading-[1.04]";
+  "tf-display text-balance text-[30px] leading-[1.08] tracking-[-0.04em] min-[400px]:text-[34px] sm:text-[clamp(36px,3.5vw,46px)] sm:leading-[1.07]";
 
 /** The sentence under a heading. */
 export const LEAD = "text-pretty text-[16.5px] leading-[1.6] text-muted-foreground sm:text-[18px]";
@@ -57,7 +57,7 @@ export const STAGE =
 export const quiet = (chunks: ReactNode) => <span className="text-muted-foreground/75">{chunks}</span>;
 
 /**
- * A marketing page: the app's face (Geist) and theme, the site's nav, and the
+ * A marketing page: the site's type and theme, the site's nav, and the
  * footer with its language links pointing at `path`. Only the homepage uses the wordmark as its heading.
  */
 export function MarketingShell({ path = "/", oneTap = false, children }: { path?: string; oneTap?: boolean; children: ReactNode }) {
@@ -94,8 +94,8 @@ export function Hero({
       <div className={cn(COLUMN, "flex flex-col items-center text-center")}>
         <h1
           className={cn(
-            "words-now text-balance font-normal tracking-[-0.045em]",
-            "font-(family-name:--tf-serif)",
+            "words-now text-balance tracking-[-0.045em]",
+            "tf-display",
             size === "home"
               ? "text-[44px] leading-[1.02] min-[400px]:text-[48px] sm:text-[76px] lg:text-[92px]"
               : "max-w-[18ch] text-[40px] leading-[1.04] min-[400px]:text-[44px] sm:text-[64px] lg:text-[72px]",
@@ -135,16 +135,15 @@ export function Hero({
  * the demo office first, the step most people take before making their own
  * (docs/analytics.md), then a quiet stone for making an office straight
  * away. On a phone they stack, whole width, the demo office on top; the text
- * may wrap there rather than run off the edge. A glare runs across the demo
- * office's now and then, as on the doors' buttons (shared.css).
+ * may wrap there rather than run off the edge.
  */
 export function Joined({ placement, className, style }: { placement: string; className?: string; style?: CSSProperties }) {
   const t = useTranslations("homepage.hero");
   const button =
-    "inline-flex min-h-12 items-center justify-center rounded-full px-6 py-3 text-center text-[15px] font-medium leading-tight transition-[background-color,transform] active:scale-[0.98] sm:whitespace-nowrap";
+    "tf-button inline-flex min-h-12 items-center justify-center rounded-full px-6 py-3 text-center text-[15px] font-medium leading-tight transition-[background-color,transform] active:scale-[0.98] sm:whitespace-nowrap";
   return (
     <div data-cta={placement} style={style} className={cn("flex w-full max-w-[22rem] flex-col gap-2.5 sm:w-auto sm:max-w-none sm:flex-row", className)}>
-      <Link href="/lobby" className={cn(button, "shine", "bg-foreground text-background hover:bg-foreground/85")}>
+      <Link href="/lobby" className={cn(button, "tf-ink", "bg-foreground text-background hover:bg-foreground/85")}>
         {t("lobby")}
       </Link>
       <Link href="/create" className={cn(button, "bg-foreground/[0.07] text-foreground hover:bg-foreground/[0.11]")}>
@@ -284,7 +283,7 @@ export function PlanCards({ className, level = "h3" }: { className?: string; lev
           <PlanAction fallback={th("cta")}
             choose={t("choose", { plan: t("pro.name") })}
             soon={t("soon")}
-            className={cn(action, "mt-5 bg-foreground text-background hover:bg-foreground/85")}
+            className={cn(action, "tf-button tf-ink tf-forward mt-5 bg-foreground text-background hover:bg-foreground/85")}
             soonClassName={cn(action, "mt-6 bg-foreground/[0.07] text-muted-foreground")}
           />
           <p className="mt-3 text-center text-[13px] text-muted-foreground">{t("assurance")}</p>
@@ -304,7 +303,7 @@ export function PlanCards({ className, level = "h3" }: { className?: string; lev
             per={t("forever")}
             size={t("list.people", { people: free.people })}
           />
-          <Link href="/create" className={cn(action, "mt-5 bg-white text-foreground shadow-xs hover:bg-white/70")}>
+          <Link href="/create" className={cn(action, "tf-button tf-forward mt-5 bg-white text-foreground shadow-xs hover:bg-white/70")}>
             {th("cta")}
           </Link>
           <PlanList lead={t("list.included")} items={[t("list.floor"), t("list.meetings"), t("list.desks")]} />

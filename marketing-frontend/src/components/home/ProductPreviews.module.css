@@ -12,10 +12,7 @@
   margin: auto;
   color: var(--ink);
   text-align: left;
-  font:
-    400 12px/1.45 Geist,
-    system-ui,
-    sans-serif;
+  font: 435 12px/1.45 var(--tf-font);
   letter-spacing: normal;
   user-select: none;
 }

@@ -4,7 +4,7 @@
   .defer-sections main.tf-page > :is(article, section) ~ section,
   .defer-sections main.tf-page article aside,
   .defer-sections main .tf-article-part,
-  .defer-sections main.tf-page + footer {
+  .defer-sections main + footer {
     content-visibility: auto;
     contain-intrinsic-block-size: auto 42rem;
   }
@@ -14,10 +14,11 @@
   .defer-sections main.tf-page > #invites {
     contain-intrinsic-block-size: auto 11rem;
   }
-  /* Keep both ends of the homepage and the first preview at natural
-     height. Reserve only the expensive middle panels at phone sizes. */
+  /* Keep the first screen at natural height. On phones the free plan
+     stacks below Pro, and the detailed office scenes are farther down. */
   @media (max-width: 639px) {
-    .defer-sections main:not(.tf-page) :is(#meet, #plans, #source, #faq, #faq + section) {
+    .defer-sections main.tf-page .tf-plans > section:nth-child(2),
+    .defer-sections main:not(.tf-page) :is(#little-things, #meet, #plans, #source, #faq, #faq + section) {
       content-visibility: auto;
       contain-intrinsic-block-size: auto var(--panel-height, 43rem);
     }

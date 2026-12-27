@@ -83,7 +83,7 @@ export function MobileMenu({ label, actions, children }: { label: string; action
 export function MobileSection({ title, open = false, children }: { title: string; open?: boolean; children: ReactNode }) {
   return (
     <details name="nav-section" open={open} className="group/section border-b border-border py-1">
-      <summary className="flex h-14 cursor-pointer list-none items-center justify-between px-1 text-[24px] tracking-tight text-foreground [font-family:var(--tf-serif)] [&::-webkit-details-marker]:hidden">
+      <summary className="flex h-14 cursor-pointer list-none items-center justify-between px-1 text-[24px] tracking-tight text-foreground tf-display [&::-webkit-details-marker]:hidden">
         {title}
         <ChevronDown className="size-4 text-faint motion-safe:transition-transform duration-200 group-open/section:rotate-180" />
       </summary>

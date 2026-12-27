@@ -67,7 +67,7 @@ export function IcebreakerPicker({ groups, labels }: { groups: IcebreakerGroup[]
         ))}
       </div>
 
-      <p aria-live="polite" className="mt-8 min-h-[3.2em] text-balance font-[family-name:var(--tf-serif)] text-[30px] font-normal leading-[1.14] tracking-[-0.03em] sm:mt-10 sm:text-[42px]">
+      <p aria-live="polite" className="mt-8 min-h-[3.2em] text-balance tf-display text-[30px] leading-[1.14] tracking-[-0.03em] sm:mt-10 sm:text-[42px]">
         {question}
       </p>
 

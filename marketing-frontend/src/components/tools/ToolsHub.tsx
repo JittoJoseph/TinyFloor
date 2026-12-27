@@ -82,8 +82,8 @@ function ToolLink({ card, large }: { card: Awaited<ReturnType<typeof cards>>[num
         <h2 className={cn(
           "flex items-start justify-between gap-3 text-balance",
           large
-            ? "font-[family-name:var(--tf-serif)] text-[27px] leading-[1.08] tracking-[-0.035em] sm:text-[33px]"
-            : "[font-family:var(--tf-serif)] text-[22px] leading-[1.15] tracking-[-0.03em] sm:text-[26px]",
+            ? "tf-display text-[27px] leading-[1.08] tracking-[-0.035em] sm:text-[33px]"
+            : "tf-display text-[22px] leading-[1.15] tracking-[-0.03em] sm:text-[26px]",
           CJK_HEADLINE,
         )}>
           {card.name}
@@ -133,7 +133,7 @@ export async function ToolsHub({ params }: Props) {
         <div className="flex flex-col items-center text-center">
           <h1
             className={cn(
-              "max-w-[23ch] text-balance font-[family-name:var(--tf-serif)] text-[clamp(2.75rem,6.1vw,5.5rem)] font-normal leading-[1.02] tracking-[-0.045em] [overflow-wrap:anywhere]",
+              "max-w-[23ch] text-balance tf-display text-[clamp(2.75rem,6.1vw,5.5rem)] leading-[1.02] tracking-[-0.045em] [overflow-wrap:anywhere]",
               CJK_HEADLINE,
             )}
           >

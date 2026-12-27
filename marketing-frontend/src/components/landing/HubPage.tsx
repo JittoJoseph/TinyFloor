@@ -67,7 +67,7 @@ export async function HubPage({ group, params }: { group: LandingGroup; params: 
         <div className="flex flex-col items-center text-center">
           <h1
             className={cn(
-              "[font-family:var(--tf-serif)] max-w-[22ch] text-balance text-[clamp(2.8rem,6vw,5rem)] font-normal leading-[1.04] tracking-[-0.045em] [overflow-wrap:anywhere]",
+              "tf-display max-w-[22ch] text-balance text-[clamp(2.8rem,6vw,5rem)] leading-[1.07] tracking-[-0.045em] [overflow-wrap:anywhere]",
               CJK_HEADLINE,
             )}
           >
@@ -106,7 +106,7 @@ export async function HubPage({ group, params }: { group: LandingGroup; params: 
                     </div>
                   )}
                   <h2 className={cn(
-                    "[font-family:var(--tf-serif)] flex items-start justify-between gap-4 text-balance text-[27px] font-normal leading-[1.12] tracking-[-0.035em] [overflow-wrap:anywhere]",
+                    "tf-display flex items-start justify-between gap-4 text-balance text-[27px] leading-[1.12] tracking-[-0.035em] [overflow-wrap:anywhere]",
                     CJK_HEADLINE,
                   )}>
                     {t(`pages.${page.key}.label`)}
@@ -120,7 +120,7 @@ export async function HubPage({ group, params }: { group: LandingGroup; params: 
         </ul>
 
         {article && (
-          <div className={cn(READ, "mt-10 border-t border-border sm:mt-16 [&_h2]:[font-family:var(--tf-serif)]")}>
+          <div className={cn(READ, "mt-10 border-t border-border sm:mt-16 [&_h2]:font-[535]")}>
             <ArticleSections sections={numberItems(article)} />
           </div>
         )}
@@ -130,7 +130,7 @@ export async function HubPage({ group, params }: { group: LandingGroup; params: 
             <Link
               key={other}
               href={`/${HUBS[other]}`}
-              className="inline-flex h-10 items-center gap-1.5 rounded-full bg-foreground/[0.06] px-4 text-[14px] font-medium transition-colors hover:bg-foreground/[0.1]"
+              className="tf-button inline-flex h-10 items-center gap-1.5 rounded-full bg-foreground/[0.06] px-4 text-[14px] font-medium transition-colors hover:bg-foreground/[0.1]"
             >
               {t(other)}
               <ArrowRight className="size-3.5 text-muted-foreground rtl:rotate-180" />

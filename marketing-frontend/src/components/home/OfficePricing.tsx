@@ -49,7 +49,7 @@ export function OfficePricing() {
               <bdi>{money.format(plan.price)}</bdi>
               {english ? "per office / month" : plans("month")}
             </p>
-            <ul>
+            <ul data-motion="">
               {features[plan.key].map((feature) => (
                 <li key={feature}>
                   <Check size={17} strokeWidth={1.9} aria-hidden />
@@ -58,7 +58,7 @@ export function OfficePricing() {
               ))}
             </ul>
             {isFree ? (
-              <Link href="/create" className={s.action}>
+              <Link href="/create" className={`${s.action} tf-button tf-forward`}>
                 {english ? `Start with ${name}` : plans("choose", { plan: name })}
               </Link>
             ) : (
@@ -66,7 +66,7 @@ export function OfficePricing() {
                 fallback={hero("cta")}
                 choose={english ? `Try ${name} for 14 days` : plans("choose", { plan: name })}
                 soon={plans("soon")}
-                className={s.action}
+                className={`${s.action} tf-button tf-ink tf-forward`}
                 soonClassName={`${s.action} text-white`}
               />
             )}

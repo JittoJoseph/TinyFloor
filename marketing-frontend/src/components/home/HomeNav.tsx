@@ -210,13 +210,13 @@ export async function HomeNav({ home }: { home: boolean }) {
               <>
                 <Link
                   href="/home?mode=signup"
-                  className="flex h-12 w-full items-center justify-center rounded-full bg-[#151515] text-[15px] font-medium text-white active:bg-neutral-700"
+                  className="tf-button tf-ink flex h-12 w-full items-center justify-center rounded-full bg-[#151515] text-[15px] font-medium text-white active:bg-neutral-700"
                 >
                   {t("nav.start")}
                 </Link>
                 <Link
                   href="/auth"
-                  className="flex h-12 w-full items-center justify-center rounded-full bg-neutral-100 text-[15px] font-medium text-foreground active:bg-neutral-200"
+                  className="tf-button flex h-12 w-full items-center justify-center rounded-full bg-neutral-100 text-[15px] font-medium text-foreground active:bg-neutral-200"
                 >
                   {t("nav.signIn")}
                 </Link>
@@ -277,7 +277,7 @@ function MenuColumn({ title, all, wide, children }: { title: string; all?: { hre
   return (
     <div className={cn("min-w-0", wide && "col-span-2")}>
       <div className="flex min-h-9 items-center justify-between gap-2 px-2">
-        <p className="text-[19px] leading-tight tracking-tight text-foreground [font-family:var(--tf-serif)]">{title}</p>
+        <p className="text-[19px] leading-tight tracking-tight text-foreground tf-display">{title}</p>
         {all && (
           <Link href={all.href} className="flex items-center gap-1 text-[12px] font-medium text-muted-foreground transition-colors hover:text-foreground">
             {all.label}

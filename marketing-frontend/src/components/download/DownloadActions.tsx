@@ -24,7 +24,7 @@ export type ActionWords = {
   macSoon: string;
 };
 
-const LOOK = { lead: cn(INK, "shine"), other: STONE };
+const LOOK = { lead: INK, other: STONE };
 
 export function DownloadActions({ words, className }: { words: ActionWords; className?: string }) {
   const platform = usePlatform();

@@ -140,7 +140,7 @@ export default async function ChangelogEntryPage({ params }: Props) {
               {entry.more && entry.more.href !== "/lobby" && (
                 <Link
                   href={entry.more.href}
-                  className="inline-flex h-11 items-center gap-1.5 rounded-full bg-background/70 px-4 text-[14px] font-medium transition-colors hover:bg-background"
+                  className="tf-button inline-flex h-11 items-center gap-1.5 rounded-full bg-background/70 px-4 text-[14px] font-medium transition-colors hover:bg-background"
                 >
                   {entry.more.label}
                   <ArrowRight className="size-3.5 text-muted-foreground rtl:rotate-180" />

@@ -17,7 +17,7 @@
 .more,
 .cardTitle,
 .directory h3 {
-  font: 400 clamp(2rem, 3.3vw, 2.65rem)/1.08 var(--tf-serif);
+  font: 535 clamp(2rem, 3.3vw, 2.65rem)/1.08 var(--tf-font);
   letter-spacing: -0.035em;
   text-wrap: balance;
 }

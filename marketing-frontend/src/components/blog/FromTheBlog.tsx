@@ -51,7 +51,7 @@ export async function LatestPosts() {
           <li key={post.slug}>
             <Link href={postPath(post)} className="group block">
               <Cover post={post} alt={copies[i].coverAlt} className="rounded-[20px]" />
-              <h3 className="mt-4 [font-family:var(--tf-serif)] text-[25px] leading-[1.1] tracking-[-0.03em] text-balance">
+              <h3 className="mt-4 tf-display text-[25px] leading-[1.1] tracking-[-0.03em] text-balance">
                 {(locale === "en" && titles[post.slug]) || copies[i].label}
               </h3>
             </Link>

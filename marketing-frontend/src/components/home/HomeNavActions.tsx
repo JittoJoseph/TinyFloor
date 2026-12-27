@@ -17,7 +17,7 @@ export function HomeNavActions({ signIn, start }: { signIn: string; start: strin
       </Link>
       <Link
         href="/home?mode=signup"
-        className="tf-start inline-flex h-[34px] items-center whitespace-nowrap rounded-[10px] bg-[#151515] px-3.5 text-[13px] font-medium text-white transition-[background-color,transform] hover:bg-neutral-700 motion-safe:active:scale-[0.98] sm:h-9 sm:px-4 sm:text-[14px]"
+        className="tf-start tf-button tf-ink inline-flex h-[34px] items-center whitespace-nowrap px-3.5 text-[13px] font-medium sm:h-9 sm:px-4 sm:text-[14px]"
       >
         {start}
       </Link>

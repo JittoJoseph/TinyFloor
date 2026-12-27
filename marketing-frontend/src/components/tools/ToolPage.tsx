@@ -118,7 +118,7 @@ export function ToolPage({
             {children}
 
             <aside className="mt-16 border-y border-border py-10 sm:mt-20 sm:py-12">
-              <h2 className={cn("text-balance font-[family-name:var(--tf-serif)] text-[34px] leading-[1.08] tracking-[-0.035em] sm:text-[42px]", CJK_HEADLINE)}>
+              <h2 className={cn("text-balance tf-display text-[34px] leading-[1.08] tracking-[-0.035em] sm:text-[42px]", CJK_HEADLINE)}>
                 {copy.fit.title}
               </h2>
               <p className="mt-4 text-pretty text-[17px] leading-[1.7] text-muted-foreground">{copy.fit.body}</p>

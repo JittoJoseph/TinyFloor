@@ -72,7 +72,7 @@ export default async function Page({ params }: Props) {
         <div className="flex flex-col items-center text-center">
           <h1
             className={cn(
-              "max-w-[24ch] text-balance [font-family:var(--tf-serif)] text-[clamp(2.8rem,6vw,5rem)] font-normal leading-[1.04] tracking-[-0.045em] [overflow-wrap:anywhere]",
+              "max-w-[24ch] text-balance tf-display text-[clamp(2.8rem,6vw,5rem)] leading-[1.07] tracking-[-0.045em] [overflow-wrap:anywhere]",
               CJK_HEADLINE,
             )}
           >
@@ -97,7 +97,7 @@ export default async function Page({ params }: Props) {
       </section>
 
       <section className={cn(COLUMN, "pb-24 sm:pb-32")}>
-        <h2 className={cn(H2, CJK_HEADLINE, "[font-family:var(--tf-serif)] text-center")}>{tg.rich("moreTitle", { em: quiet })}</h2>
+        <h2 className={cn(H2, CJK_HEADLINE, "tf-display text-center")}>{tg.rich("moreTitle", { em: quiet })}</h2>
         <ul className="tf-bookmarks mx-auto grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
           {guides.map((guide) => (
             <li key={guide.slug}>

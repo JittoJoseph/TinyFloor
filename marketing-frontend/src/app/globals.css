@@ -290,15 +290,37 @@
 }
 /* Marketing pages have their own light canvas. App surfaces may still opt into .dark. */
 @font-face {
-  font-family: Newsreader;
-  src: url("/daylight/newsreader.woff2") format("woff2");
+  font-family: Figtree;
   font-style: normal;
-  font-weight: 400;
   font-display: swap;
+  font-weight: 300 900;
+  src: url(/type/figtree-v6-latin-ext.woff2) format('woff2');
+  unicode-range: U+D, U+20, U+A0, U+100-113, U+116-127, U+12A-12B, U+12E-130, U+132-137, U+139-13E, U+141-148, U+14A-14D, U+150-151, U+154-161, U+164-165, U+16A-17E, U+1CD-1CE, U+218-21B, U+237, U+2C7, U+2DD, U+300-301, U+303-304, U+308, U+1E80-1E85, U+1E9E, U+1EF2-1EF3, U+2020, U+20B9;
+}
+@font-face {
+  font-family: Figtree;
+  font-style: normal;
+  font-display: swap;
+  font-weight: 300 900;
+  src: url(/type/figtree-v6-latin.woff2) format('woff2');
+  unicode-range: U+D, U+20-7E, U+A0-AC, U+AE-FF, U+131, U+152-153, U+2C6, U+2DA, U+2DC, U+300-301, U+303-304, U+308, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+2044, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215;
 }
 :root {
-  --tf-serif: Newsreader, Georgia, "Times New Roman", serif;
+  --tf-font: Figtree, system-ui, sans-serif;
 }
+/* Figtree covers Latin. Prefer the reader's native UI face for other scripts. */
+:root:lang(ja) { --tf-font: Figtree, "Hiragino Sans", "Yu Gothic Medium", Meiryo, "Noto Sans JP", sans-serif; }
+:root:lang(zh) { --tf-font: Figtree, "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif; }
+:root:lang(ko) { --tf-font: Figtree, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif; }
+:root:lang(ar) { --tf-font: Figtree, "Geeza Pro", "Segoe UI", "Noto Sans Arabic", sans-serif; }
+:root:lang(he) { --tf-font: Figtree, "Arial Hebrew", "Segoe UI", "Noto Sans Hebrew", sans-serif; }
+body {
+  --font-sans: var(--tf-font);
+  --font-app: var(--tf-font);
+  --font-body: var(--tf-font);
+  font-family: var(--tf-font);
+}
+.tf-display { font-weight: 535; }
 html:root, .marketing {
   color-scheme: light;
   --ui-background: #fff;
@@ -315,41 +337,124 @@ html:root, .marketing {
   --ui-brand: #141414;
   --ui-brand-foreground: #fff;
 }
-.marketing { font-family: "Geist", system-ui, sans-serif; }
+.marketing { font-family: var(--tf-font); font-weight: 435; }
+.marketing :is(h1,h2,h3) { overflow-wrap: anywhere; }
+.marketing :is(h1,h2,h3):lang(ko) { word-break: keep-all; }
+.marketing :is(p,li):is(:lang(ja),:lang(ko),:lang(zh),:lang(ar),:lang(he)) { letter-spacing: normal; }
+.marketing:lang(ru) :is(h1,h2,h3) { letter-spacing: -.025em; }
 .marketing :is(h1,h2) { text-wrap:balance; }
-.marketing :is(h1,h2):is(:lang(zh),:lang(ko),:lang(ja),:lang(ar),:lang(he)) { letter-spacing: normal; line-height:1.22 }
+.marketing :is(h1,h2,h3):is(:lang(zh),:lang(ko),:lang(ja),:lang(ar),:lang(he)) { letter-spacing: normal; line-height:1.22 }
 .marketing a:focus-visible,.marketing button:focus-visible,.marketing summary:focus-visible { outline:2px solid currentColor; outline-offset:4px; }
 
 .tf-wordmark {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
   color: #141414;
   vertical-align: middle;
+  white-space: nowrap;
+  font: 770 26px/1 var(--tf-font);
+  letter-spacing: -.044em;
 }
-.tf-letters {
-  width: 114px;
-  height: auto;
-}
+.tf-letters { padding-bottom: .055em; }
 @media (max-width: 639px) {
-  .tf-wordmark { gap: 7px; }
-  .tf-letters { width: 104px; }
+  .tf-wordmark { font-size: 24px; }
 }
 @media (max-width: 359px) {
-  .tf-letters { width: 91px; }
+  .tf-wordmark { font-size: 20px; }
 }
 
-.marketing .tf-start {
-  border-radius: 999px;
-  background: radial-gradient(ellipse at 68% -32%, #55565b, transparent 68%), linear-gradient(#27272a, #101010);
-  box-shadow: inset 0 1px 0 #ffffff21, 0 1px 2px #0002;
+
+/* Shared surfaces for live actions. Static "coming soon" labels keep their own styling. */
+.marketing .tf-start { border-radius: 999px; }
+.marketing :is(a, button).tf-button {
+  position: relative;
+  isolation: isolate;
+  --rim: #19233b16;
+  --gloss: #fff9;
+  --depth: #1020380d;
+  --light: #fff9;
+  box-shadow: inset 0 0 0 1px var(--rim), inset 0 2px 1px var(--gloss), 0 2px 3px var(--depth);
 }
-.marketing .tf-start:hover { filter: brightness(1.18); }
+.marketing :is(a, button).tf-button.tf-ink {
+  --rim: #0007;
+  --gloss: #ffffff30;
+  --depth: #0002;
+  --light: #ffffff2e;
+  background: radial-gradient(ellipse at 68% -30%, #57595d, transparent 66%), linear-gradient(#27272a, #0a0a0b 93%);
+  color: white;
+}
+.marketing :is(a, button).tf-button::before {
+  content: "";
+  position: absolute;
+  inset: 1px;
+  pointer-events: none;
+  border-radius: inherit;
+  corner-shape: inherit;
+  z-index: -1;
+  background: radial-gradient(ellipse at 80% 0%, var(--light), transparent 74%);
+  opacity: 0;
+}
+.marketing .tf-button:is(:hover,:focus-visible):not(:disabled,[aria-disabled=true]) {
+  box-shadow: inset 0 0 0 1px #05091b33, inset 0 2px 1px var(--gloss), 0 3px 7px #11182720;
+}
+.marketing .tf-button:is(:hover,:focus-visible):not(:disabled,[aria-disabled=true])::before {
+  opacity: 1;
+}
+.marketing .tf-button:focus-visible,
+.marketing button[aria-pressed]:focus-visible {
+  outline: 2px solid #17191e;
+  outline-offset: 3px;
+}
+.marketing .tf-button:active:not(:disabled,[aria-disabled=true]) {
+  box-shadow: inset 0 2px 5px #0003, inset 0 0 0 1px var(--rim);
+  transition-duration: 85ms;
+}
+.marketing .tf-button:is(:disabled,[aria-disabled=true]) {
+  box-shadow: none;
+  cursor: default;
+}
+.marketing .tf-forward {
+  padding-inline: 36px;
+}
+.marketing .tf-forward::after {
+  content: "→" / "";
+  position: absolute;
+  inset-inline-end: 17px;
+  font-size: 1.25em;
+  opacity: 0;
+  transform: translateX(-6px);
+}
+.marketing .tf-forward:dir(rtl)::after { rotate: 180deg; }
+.marketing .tf-forward:is(:hover,:focus-visible)::after {
+  opacity: 1;
+  transform: none;
+}
+.marketing button[aria-pressed]:enabled:hover,
+.marketing .tf-account > div > a:not(.tf-button):hover {
+  box-shadow: inset 0 0 0 1px #17191e20;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .marketing :is(a, button).tf-button,
+  .marketing button[aria-pressed] {
+    transition: box-shadow 190ms, background-color 190ms, scale 155ms;
+  }
+  .marketing .tf-button::before { transition: opacity 220ms; }
+  .marketing .tf-forward::after {
+    transition: opacity 180ms, transform 280ms cubic-bezier(.2,.8,.25,1.3);
+  }
+  .marketing :is(.tf-button,button[aria-pressed],.tf-account > div > a):active:not(:disabled,[aria-disabled=true]) {
+    scale: .975;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .marketing .tf-button, .marketing .tf-button:active, .marketing button[aria-pressed] {
+    transition: none;
+    scale: none;
+  }
+}
 @media (max-width: 639px) {
   .marketing .tf-start { min-height: 36px; padding-inline: 13px; }
-  .marketing header[data-scrolled="false"] .tf-start {
-    color: #18181b;
-  }
 }
 @media (max-width: 359px) {
   .marketing .tf-start { padding-inline: 10px; font-size: 12px; }

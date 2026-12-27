@@ -113,7 +113,7 @@ export async function BlogPostPage({ post, copy, ui, locale }: { post: BlogPost;
           <div className={READ}>
             <p className={cn(LEAD, "mt-7 text-pretty text-foreground/85 sm:mt-10 sm:text-[20px] sm:leading-[1.7]")}>{linked(copy.intro)}</p>
             <section aria-labelledby="takeaways" className="mt-9 rounded-[22px] bg-[#f2f6ff] p-5 sm:p-8">
-              <h2 id="takeaways" className="[font-family:var(--tf-serif)] text-[29px] leading-tight tracking-[-0.03em]">
+              <h2 id="takeaways" className="tf-display text-[29px] leading-tight tracking-[-0.03em]">
                 {ui.takeaways}
               </h2>
               <ul className="mt-4 grid gap-3">
@@ -146,7 +146,7 @@ export async function BlogPostPage({ post, copy, ui, locale }: { post: BlogPost;
         </nav>
 
         <div className={cn(COLUMN, "pb-20 sm:pb-24")}>
-          <div className={cn(READ, "[&_h2]:[font-family:var(--tf-serif)]")}>
+          <div className={cn(READ, "[&_h2]:font-[535]")}>
             <ArticleSections sections={sections} />
 
             <aside className="mt-16 rounded-[24px] bg-muted/80 p-6 sm:mt-20 sm:p-8">
@@ -160,7 +160,7 @@ export async function BlogPostPage({ post, copy, ui, locale }: { post: BlogPost;
                   <Link
                     key={key}
                     href={`/${landingByKey(key).slug}`}
-                    className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-background/70 px-4 py-2 text-[14px] font-medium transition-colors hover:bg-background"
+                    className="tf-button inline-flex min-h-11 items-center gap-1.5 rounded-full bg-background/70 px-4 py-2 text-[14px] font-medium transition-colors hover:bg-background"
                   >
                     {tl(`pages.${key}.label`)}
                     <ArrowRight className="size-3.5 text-muted-foreground rtl:rotate-180" />
@@ -198,7 +198,7 @@ export async function BlogPostPage({ post, copy, ui, locale }: { post: BlogPost;
 
       {related.length > 0 && (
         <section className={cn(COLUMN, "pb-20 sm:pb-28")}>
-          <h2 className={cn(H2, CJK_HEADLINE, "[font-family:var(--tf-serif)] text-center")}>{ui.related}</h2>
+          <h2 className={cn(H2, CJK_HEADLINE, "tf-display text-center")}>{ui.related}</h2>
           <ul className="mx-auto mt-7 grid gap-x-6 gap-y-6 md:mt-12 md:grid-cols-3">
             {related.map((one) => (
               <li key={one.post.slug}>
@@ -211,7 +211,7 @@ export async function BlogPostPage({ post, copy, ui, locale }: { post: BlogPost;
 
       {guideWords && (
         <section className={cn(COLUMN, "pb-20 sm:pb-28")}>
-          <h2 className={cn(H2, CJK_HEADLINE, "[font-family:var(--tf-serif)] text-center")}>{ui.guides}</h2>
+          <h2 className={cn(H2, CJK_HEADLINE, "tf-display text-center")}>{ui.guides}</h2>
           <ul className="tf-bookmarks mx-auto grid gap-x-6 gap-y-12 md:grid-cols-3">
             {guides.map((guide) => (
               <li key={guide.slug}>
@@ -257,7 +257,7 @@ export function PostCard({
       />
       <div className={cn("min-w-0", row && "max-md:flex-1")}>
         <h3 className={cn(
-          "mt-5 text-balance [font-family:var(--tf-serif)] text-[28px] font-normal leading-[1.12] tracking-[-0.03em] [overflow-wrap:anywhere] transition-colors group-hover:text-foreground/75",
+          "mt-5 text-balance tf-display text-[28px] leading-[1.12] tracking-[-0.03em] [overflow-wrap:anywhere] transition-colors group-hover:text-foreground/75",
           featured && "text-[31px] md:mt-0 lg:text-[41px]",
           row && "max-md:mt-0 max-md:text-[21px]",
           CJK_HEADLINE,

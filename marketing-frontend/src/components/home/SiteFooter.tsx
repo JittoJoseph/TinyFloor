@@ -136,11 +136,11 @@ export async function SiteFooter({ path = "/" }: { path?: string }) {
         <FooterGroups>
           {columns.map((column) => (
             <nav key={column.title} aria-label={column.title} className="min-w-0 max-sm:not-last:border-b max-sm:border-neutral-200">
-              <p className="hidden sm:block text-[21px] leading-[1.15] tracking-[-0.04em] [font-family:var(--tf-serif)] sm:text-[23px]">
+              <p className="hidden sm:block text-[21px] leading-[1.15] tracking-[-0.04em] tf-display sm:text-[23px]">
                 {column.title}
               </p>
               <details open className="group/column">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-3 py-4 text-[21px] leading-tight tracking-[-0.035em] [font-family:var(--tf-serif)] sm:hidden [&::-webkit-details-marker]:hidden">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-3 py-4 text-[21px] leading-tight tracking-[-0.035em] tf-display sm:hidden [&::-webkit-details-marker]:hidden">
                   {column.title}
                   <ChevronDown aria-hidden className="size-4 motion-safe:transition-transform group-open/column:rotate-180" />
                 </summary>

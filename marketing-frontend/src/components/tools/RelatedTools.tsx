@@ -28,7 +28,7 @@ export function RelatedTools({ locale, path }: { locale: string; path: string })
   return (
     <nav aria-label={t("tools")} className="mt-12">
       <h2>
-        <Link href={TOOLS_PATH} className="inline-flex items-center gap-2 font-[family-name:var(--tf-serif)] text-[30px] font-normal leading-[1.1] tracking-[-0.03em] sm:text-[36px]">
+        <Link href={TOOLS_PATH} className="inline-flex items-center gap-2 tf-display text-[30px] leading-[1.1] tracking-[-0.03em] sm:text-[36px]">
           {TOOLS_HUB[locale as Locale]?.label ?? t("tools")}
           <ArrowRight className="size-5 rtl:rotate-180" />
         </Link>

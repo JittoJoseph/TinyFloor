@@ -22,7 +22,7 @@ import { KIND_LABEL, changeDate } from "@/components/changelog/ChangeImage";
 const KIND_DOT: Record<ChangeKind, string> = { new: "bg-[#1fc79c]", improved: "bg-[#5865f2]", fixed: "bg-[#ff6a55]" };
 
 const QUIET =
-  "inline-flex h-10 items-center gap-2 rounded-full border border-border px-4 text-[14px] font-medium text-foreground/80 transition-colors hover:bg-foreground/[0.04] hover:text-foreground";
+  "tf-button inline-flex h-10 items-center gap-2 rounded-full border border-border px-4 text-[14px] font-medium text-foreground/80 transition-colors hover:bg-foreground/[0.04] hover:text-foreground";
 
 /** The entries by the month they went live, newest first. */
 function byMonth(entries: ChangelogEntry[]) {
@@ -96,7 +96,7 @@ export async function ChangelogList({ page, locale }: { page: number; locale: st
             {page < pages && (
               <Link
                 href={changelogListPath(page + 1)}
-                className="inline-flex h-10 items-center gap-2 rounded-full bg-foreground px-5 text-[14px] font-medium text-background transition-colors hover:bg-foreground/85"
+                className="tf-button tf-ink inline-flex h-10 items-center gap-2 rounded-full bg-foreground px-5 text-[14px] font-medium text-background transition-colors hover:bg-foreground/85"
               >
                 Older changes
                 <ArrowRight className="size-3.5 rtl:rotate-180" />
@@ -135,7 +135,7 @@ function Row({ entry }: { entry: ChangelogEntry }) {
       </p>
 
       <div className="min-w-0">
-        <h3 className="text-balance [font-family:var(--tf-serif)] text-[26px] leading-[1.13] tracking-[-0.03em] sm:text-[28px]">
+        <h3 className="text-balance tf-display text-[26px] leading-[1.13] tracking-[-0.03em] sm:text-[28px]">
           {page ? (
             <Link href={page} className="underline decoration-transparent decoration-[1.5px] underline-offset-4 transition-colors hover:decoration-foreground/40">
               {entry.title}

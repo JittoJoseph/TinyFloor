@@ -132,7 +132,7 @@ export async function LandingPage({ page, locale }: { page: Landing; locale: str
         <div className={cn("flex min-w-0 flex-col", !comparison && "items-center text-center", split && "lg:items-start lg:text-start")}>
           <h1
             className={cn(
-              "[font-family:var(--tf-serif)] text-balance text-[clamp(2.5rem,6vw,4.75rem)] font-normal leading-[1.04] tracking-[-0.042em] [overflow-wrap:anywhere]",
+              "tf-display text-balance text-[clamp(2.5rem,6vw,4.75rem)] leading-[1.07] tracking-[-0.042em] [overflow-wrap:anywhere]",
               (split || comparison) && "tf-split-title",
               feature && "max-w-[23ch]",
               CJK_HEADLINE,
@@ -187,7 +187,7 @@ export async function LandingPage({ page, locale }: { page: Landing; locale: str
               </>
             )}
           </p>
-          <div className="[&_h2]:[font-family:var(--tf-serif)] [&>section:first-child]:pt-10">
+          <div className="[&_h2]:font-[535] [&>section:first-child]:pt-10">
             <ArticleSections sections={sections} />
           </div>
         </article>
@@ -219,7 +219,7 @@ export async function LandingPage({ page, locale }: { page: Landing; locale: str
 
       {guideCopy && (
         <section className={cn(COLUMN, "pb-24 sm:pb-32")}>
-          <h2 className={cn(H2, CJK_HEADLINE, "[font-family:var(--tf-serif)] text-center")}>{t.rich("guidesTitle", { em: quiet })}</h2>
+          <h2 className={cn(H2, CJK_HEADLINE, "tf-display text-center")}>{t.rich("guidesTitle", { em: quiet })}</h2>
           <ul className="tf-bookmarks mx-auto grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
             {guides.map((guide) => (
               <li key={guide.slug}>
@@ -231,12 +231,12 @@ export async function LandingPage({ page, locale }: { page: Landing; locale: str
       )}
 
       <section className={cn(COLUMN, "pb-24 sm:pb-32")}>
-        <h2 className={cn(H2, CJK_HEADLINE, "[font-family:var(--tf-serif)] text-center")}>{t.rich("relatedTitle", { em: quiet })}</h2>
+        <h2 className={cn(H2, CJK_HEADLINE, "tf-display text-center")}>{t.rich("relatedTitle", { em: quiet })}</h2>
         <div className="mx-auto mt-12 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
           {/* The page's own group first, then the others; each shows a few and leads to its index for the rest. */}
           {[page.group, ...LANDING_GROUPS.filter((group) => group !== page.group)].map((group) => (
             <nav key={group} aria-label={t(group)}>
-              <p className="[font-family:var(--tf-serif)] text-[26px] leading-tight tracking-[-0.03em]">{t(group)}</p>
+              <p className="tf-display text-[26px] leading-tight tracking-[-0.03em]">{t(group)}</p>
               <ul className="mt-4 divide-y divide-border border-t border-border">
                 {(group === page.group ? relatedLandings(page, 3) : LANDINGS.filter((other) => other.group === group).slice(0, 3)).map(
                   (other) => (
@@ -290,7 +290,7 @@ function Points({ items }: { items: Array<{ icon: ReactNode; title: string; body
             <span className="flex size-11 items-center justify-center rounded-[14px] bg-background text-foreground shadow-[0_1px_2px_rgb(0_0_0/0.06)] [&_svg]:size-5 [corner-shape:squircle]">
               {one.icon}
             </span>
-            <h2 className="mt-5 [font-family:var(--tf-serif)] text-[28px] leading-tight tracking-[-0.025em]">{one.title}</h2>
+            <h2 className="mt-5 tf-display text-[28px] leading-tight tracking-[-0.025em]">{one.title}</h2>
             <p className="mt-2 text-[15px] leading-[1.6] text-muted-foreground">{one.body}</p>
           </li>
         ))}
@@ -315,7 +315,7 @@ function Compare({
   if (!rows.length) return null;
   return (
     <section className={cn(COLUMN, SECTION)}>
-      <h2 id="comparison" className={cn(H2, CJK_HEADLINE, "mx-auto max-w-[23ch] text-center [font-family:var(--tf-serif)]")}>{title}</h2>
+      <h2 id="comparison" className={cn(H2, CJK_HEADLINE, "mx-auto max-w-[23ch] text-center tf-display")}>{title}</h2>
       <div
         className="mx-auto mt-10 max-w-[960px] overflow-x-auto rounded-[22px] border border-border focus-visible:outline-2 focus-visible:outline-offset-4"
         role="region"

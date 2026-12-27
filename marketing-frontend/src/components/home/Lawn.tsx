@@ -6,7 +6,7 @@ export function Actions() {
   const t = useTranslations("homepage.hero");
   return (
     <div className={s.actions}>
-      <Link className={s.primary} href="/create">
+      <Link className={`${s.primary} tf-button tf-ink`} href="/create">
         <span>{t("cta")}</span>
         <svg
           aria-hidden="true"

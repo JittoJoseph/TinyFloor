@@ -14,7 +14,6 @@
 .trust,
 .chat,
 .details,
-.source,
 .closing {
   text-align: center;
 }
@@ -30,29 +29,29 @@
 .chat h2,
 .details h2,
 .description h2,
-.haze h2,
+.repository h2,
 .closing h2,
 .home :global(#faq) h2 {
-  font: 400 var(--heading)/1.04 var(--tf-serif);
+  font: 535 var(--heading)/1.07 var(--tf-font);
   letter-spacing: -0.04em;
   text-wrap: balance;
 }
 .hero .intro h2 {
-  max-width: 18.5ch;
+  max-width: 10.6em;
   margin-inline: auto;
-  font-size: clamp(3.25rem, min(5.1vw, 8svh), 4.375rem);
-  line-height: 1.015;
+  font-size: clamp(3rem, min(4.76vw, 7.65svh), 4.1875rem);
+  line-height: 1.045;
+  letter-spacing: -.042em;
 }
 .intro p,
 .chat p,
-.description p,
-.haze p {
+.description p {
   margin: 1.2rem auto 0;
   max-width: 52rem;
   color: #494d55;
   font-size: clamp(1rem, 1.24vw, 1.09rem);
   line-height: 1.52;
-  letter-spacing: -0.018em;
+  letter-spacing: -.008em;
   text-wrap: pretty;
 }
 .hero {
@@ -76,7 +75,7 @@
   flex-wrap: wrap;
   margin-top: 1.6rem;
   font-size: 15px;
-  font-weight: 500;
+  font-weight: 570;
 }
 .primary,
 .demo,
@@ -93,32 +92,10 @@
   min-height: 44px;
   padding: 0.65rem 1.35rem;
   border-radius: 99px;
-  background: #111;
-  color: white;
-  box-shadow: 0 2px 5px #0001;
 }
 .actions .primary {
-  position: relative;
-  isolation: isolate;
   overflow: hidden;
   padding-inline: 1.6rem;
-  background: radial-gradient(ellipse at 68% -30%, #57595d, transparent 66%), linear-gradient(#27272a, #0a0a0b 93%);
-  box-shadow:
-    inset 0 0 0 1px #0008,
-    inset 0 2px 1px #ffffff2e,
-    0 2px 4px #0002;
-  transition:
-    box-shadow 0.2s,
-    transform 0.24s cubic-bezier(0.2, 0.7, 0.25, 1.3);
-}
-.actions .primary:before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  opacity: 0;
-  background: radial-gradient(ellipse at 80% 0%, #ffffff24, transparent 72%);
-  transition: opacity 0.25s;
 }
 .actions .primary span {
   transition: transform 0.34s cubic-bezier(0.22, 0.85, 0.22, 1);
@@ -140,15 +117,6 @@
 .actions .primary:dir(rtl) {
   --label-offset: 0.72em;
 }
-.actions .primary:is(:hover, :focus-visible) {
-  box-shadow:
-    inset 0 0 0 1px #000a,
-    inset 0 2px 1px #ffffff30,
-    0 3px 7px #0002;
-}
-.actions .primary:is(:hover, :focus-visible):before {
-  opacity: 1;
-}
 .actions .primary:is(:hover, :focus-visible) span {
   transform: translateX(var(--label-offset, -0.72em));
 }
@@ -158,16 +126,6 @@
   transition:
     transform 0.38s 0.045s cubic-bezier(0.18, 0.95, 0.28, 1.4),
     opacity 0.16s 0.055s;
-}
-.actions .primary:active {
-  transform: scale(0.965);
-  box-shadow: inset 0 2px 4px #0009;
-  transition-duration: 0.09s;
-}
-.home .actions .primary:focus-visible,
-.closing .actions .primary:focus-visible {
-  outline: 2px solid #151515;
-  outline-offset: 4px;
 }
 .demo {
   min-height: 44px;
@@ -246,8 +204,12 @@
 .more:dir(rtl) span {
   rotate: 180deg;
 }
-.haze .primary:is(:hover, :focus-visible) {
-  background: #333;
+.demo:focus-visible {
+  outline-color: #17191e;
+  border-radius: 8px;
+}
+.demo:active, .more:active {
+  color: #555963;
 }
 .garden {
   position: relative;
@@ -288,6 +250,22 @@
   display: block;
   aspect-ratio: 1184/832;
 }
+
+/* One narrow reflection at a time. The rest of each cycle is still. */
+@media (prefers-reduced-motion: no-preference) {
+  .people[data-in-view] .glint {
+    position: absolute;
+    top: 0;
+    left: 0;
+    overflow: hidden;
+    animation: reflection 1.65s infinite ease-in-out;
+    background: linear-gradient(120deg, transparent 37%, #fffa 47%, #fff4 50%, transparent 55%, #fff9 58%, transparent 61%) 100% 0 / 320% 100%;
+  }
+}
+@keyframes reflection {
+  0%, 9% { background-position-x: 100%; }
+  82%, 100% { background-position-x: 0%; }
+}
 .office img {
   display: block;
   width: 100%;
@@ -297,6 +275,27 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
+}
+/* The floor already includes the resting pose. Only paint the 40 × 56 patches
+   while visible, using the app's SEATED_BREATH holds (1400/100/200/100/100ms). */
+@media (prefers-reduced-motion: no-preference) {
+  .people[data-in-view] > span::before {
+    content: "";
+    position: absolute;
+    left: calc(var(--x) - 100% * 20 / 1184);
+    top: calc(var(--feet) - 100% * 56 / 832);
+    width: calc(100% * 40 / 1184);
+    height: calc(100% * 56 / 832);
+    background: url("/daylight/breath.webp") 0 calc(var(--row) * 25%) / 500% 500% no-repeat;
+    animation: breathe 1900ms step-end calc(var(--row) * -730ms) infinite;
+  }
+}
+@keyframes breathe {
+  0%, 100% { background-position-x: 0%; }
+  73.684% { background-position-x: 25%; }
+  78.947% { background-position-x: 50%; }
+  89.474% { background-position-x: 75%; }
+  94.737% { background-position-x: 100%; }
 }
 .person {
   position: absolute;
@@ -309,7 +308,7 @@
   padding: 0.26em 0.62em;
   white-space: nowrap;
   font-size: clamp(8px, 1.56cqw, 12.5px);
-  font-weight: 500;
+  font-weight: 570;
   line-height: 1.15;
   letter-spacing: -0.018em;
   color: #fafafa;
@@ -348,8 +347,7 @@
 }
 .trust,
 .chat,
-.description,
-.source ul {
+.description {
   width: var(--measure);
   margin-inline: auto;
 }
@@ -381,7 +379,7 @@
   max-width: 870px;
   overflow: hidden;
   mask-image: linear-gradient(to right, transparent, #000 11% 89%, transparent);
-  font: 400 clamp(1.2rem, 2.1vw, 1.72rem)/1.55 var(--tf-serif);
+  font: 535 clamp(1.2rem, 2.1vw, 1.72rem)/1.55 var(--tf-font);
   letter-spacing: -0.035em;
 }
 .track,
@@ -535,39 +533,81 @@
     linear-gradient(white, transparent 22% 73%, white), radial-gradient(ellipse at 4% 64%, #ff965e, transparent 43%),
     radial-gradient(ellipse at 97% 60%, #ffc1b9, transparent 38%), linear-gradient(#f6faff, #d8e9fe 27%, #ffedc8 53%, #ffacaf);
 }
+
+
 .source {
-  padding-block: 3rem 6.25rem;
+  margin: clamp(60px, 6vw, 100px) auto clamp(84px, 8vw, 124px);
 }
-.haze {
-  padding: 5rem 5%;
-  background:
-    radial-gradient(ellipse 29% 51% at 0 60%, #c5beff, transparent), radial-gradient(ellipse 30% 57% at 99% 55%, #95eddd, transparent),
-    radial-gradient(ellipse 39% 56% at 7% 40%, #cbe7ff, transparent), radial-gradient(ellipse 33% 49% at 91% 40%, #c0d3ff, transparent);
+.repository {
+  text-align: center;
+  padding: clamp(14px, 2vw, 32px) 5vw clamp(36px, 4vw, 56px);
 }
-.haze a {
-  margin-top: 2.2rem;
+.repository h2 {
+  white-space: pre-line;
+  max-width: 16em;
+  margin: auto;
 }
+.repository h2:lang(ja) { word-break: auto-phrase; }
+.repository p {
+  max-width: 46ch;
+  margin: 1rem auto 1.65rem;
+  font-size: clamp(1rem, 1.24vw, 1.09rem);
+  line-height: 1.5;
+  color: #454954;
+  text-wrap: balance;
+}
+.repository a {
+  font-size: 15px;
+  font-weight: 560;
+  gap: 10px;
+}
+.repository a svg:last-child { width: 15px; height: 15px; }
+@media (prefers-reduced-motion: no-preference) {
+  .repository a svg:last-child { transition: translate 250ms cubic-bezier(.22,.8,.23,1.4); }
+  .repository a:is(:hover,:focus-visible) svg:last-child { translate: 2px -2px; }
+}
+
 .source ul {
+  width: var(--measure);
+  margin: 12px auto 0;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  text-align: start;
-  margin-top: 12px;
+  gap: 5%;
 }
 .source li {
-  padding: 0.45rem 1.75rem;
+  display: grid;
+  grid-template-columns: 22px 1fr;
+  align-content: start;
+  gap: 12px 10px;
+  border-top: 1px solid #dfe3e9;
+  padding-top: 22px;
 }
-.source li + li {
-  border-inline-start: 1px solid #e0e2e7;
-}
+.source li svg { margin-top: 1px; }
 .source h3 {
-  font: 500 1.125rem/1.3 var(--font-sans);
+  font: 580 1.105rem/1.3 var(--tf-font);
   letter-spacing: -0.025em;
-  margin: 1rem 0;
 }
 .source li p {
-  color: #555a62;
+  grid-column: 1 / -1;
+  color: #525966;
   font-size: 1rem;
-  line-height: 1.58;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+@media (max-width: 760px) {
+  .source { margin: 42px auto 70px; }
+  .repository { padding: 20px 6vw 36px; }
+  .repository h2 { max-width: 10em; }
+  .repository p { margin-block: 14px 22px; }
+  .source ul {
+    max-width: 420px;
+    grid-template-columns: 1fr;
+    gap: 0;
+    margin-top: 0;
+  }
+  .source li { gap: 5px 12px; padding: 19px 4px; }
+  .source h3 { font-size: 17px; }
+  .source li p { font-size: 15px; grid-column: 2; text-wrap: balance; }
 }
 .home :global(#faq) {
   padding-bottom: clamp(75px, 8vw, 112px);
@@ -582,12 +622,37 @@
   outline-offset: -2px;
 }
 @media (prefers-reduced-motion: no-preference) {
+  /* Open the door, turn the key, then separate the code brackets. */
+  .source li:first-child:is([data-playing], :hover) path:nth-child(-n+2) {
+    transform-origin: 4px 12px;
+    animation: invite 740ms ease-in-out 130ms;
+  }
+  .source li:nth-child(2):is([data-playing], :hover) path:last-child {
+    transform-origin: 12px 12px;
+    animation: lock 620ms ease-in-out 320ms;
+  }
+  .source li:last-child:is([data-playing], :hover) path:nth-child(-n+2) {
+    animation: brackets 580ms ease-in-out 520ms;
+  }
+  .source li:last-child path:nth-child(2) {
+    --spread: -2px;
+  }
+  .source li:hover:not([data-playing]) svg path {
+    animation-delay: 0s;
+  }
   .home details[open] > p {
     animation: answer 185ms ease-out;
   }
-  .haze .primary:active {
-    transform: scale(0.97);
-  }
+}
+@keyframes invite {
+  47% { transform: perspective(48px) rotateY(-56deg); }
+}
+@keyframes lock {
+  48% { transform: rotate(-75deg); }
+  82% { transform: rotate(6deg); }
+}
+@keyframes brackets {
+  45% { transform: translateX(var(--spread, 2px)); }
 }
 @keyframes answer {
   from {
@@ -638,9 +703,6 @@
   .description {
     gap: 6%;
   }
-  .source li {
-    padding-inline: 1.6rem;
-  }
   .closing:before {
     height: 233px;
     background-size: 135% auto;
@@ -656,8 +718,7 @@
   }
   .intro p,
   .chat p,
-  .description p,
-  .haze p {
+  .description p {
     font-size: 0.98rem;
     text-wrap: balance;
   }
@@ -756,23 +817,6 @@
   }
   .sky {
     padding: 25px 4% 46px;
-  }
-  .haze {
-    padding: 80px 6%;
-  }
-  .source {
-    padding: 26px 0 80px;
-  }
-  .source ul {
-    grid-template-columns: 1fr;
-    gap: 1.1rem;
-  }
-  .source li {
-    padding: 1.2rem 0;
-  }
-  .source li + li {
-    border-inline-start: none;
-    border-top: 1px solid #e0e2e7;
   }
   .closing {
     padding: 64px 0 150px;
@@ -968,7 +1012,6 @@
   .more span,
   .demo svg,
   .actions .primary,
-  .actions .primary:before,
   .actions .primary:is(:hover, :focus-visible) svg,
   .actions .primary svg,
   .actions .primary span,
@@ -1032,15 +1075,11 @@
     padding-top: clamp(96px, 13svh, 122px);
   }
   .hero .intro h2 {
-    font-size: clamp(30px, 9.95vw, 50px);
-    /* Georgia wraps the last word onto a third line while Newsreader
-       loads. Use the narrower serif fallback on phones. */
-    font-family: Newsreader, "Times New Roman", serif;
-    min-width: min(100%, 10.4em);
+    font-size: min(8.99vw, 50px);
   }
   .hero .intro p {
     /* The system font's narrower zero would shrink the 34ch measure
-       enough to add a line before Geist arrives on narrow screens. */
+       enough to add a line before Figtree arrives on narrow screens. */
     min-width: min(100%, 22em);
   }
   .hero .intro p,
@@ -1055,6 +1094,9 @@
     margin-top: 23px;
     gap: 8px clamp(10px, 4vw, 19px);
     font-size: clamp(13px, 3.6vw, 15px);
+  }
+  .actions:lang(fr) .primary {
+    padding-inline: 1em;
   }
   .actions .primary {
     min-height: 48px;
@@ -1074,6 +1116,15 @@
   }
   .office {
     width: min(81.5%, 400px);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .people[data-in-view] > span::before {
+      left: calc(var(--mx) - 100% * 20 / 736);
+      top: calc(var(--mfeet) - 100% * 56 / 768);
+      width: calc(100% * 40 / 736);
+      height: calc(100% * 56 / 768);
+      background-image: url("/daylight/breath-mobile.webp");
+    }
   }
   .office picture,
   .office img {
@@ -1137,8 +1188,7 @@
     padding-top: 60px;
   }
   .chat p,
-  .description p,
-  .haze p {
+  .description p {
     margin-top: 14px;
     line-height: 1.48;
     max-width: 32ch;
@@ -1174,40 +1224,6 @@
   }
   .sky {
     padding: 20px 4.5% 46px;
-  }
-  .source {
-    padding: 12px 0 60px;
-  }
-  .haze {
-    padding: 64px 6%;
-    background-size: 100% 100%;
-    mask-image: linear-gradient(transparent, black 18% 82%, transparent);
-  }
-  .haze a {
-    margin-top: 24px;
-    min-height: 46px;
-  }
-  .source ul {
-    gap: 0;
-    margin-top: 6px;
-  }
-  .source li {
-    display: grid;
-    grid-template-columns: 24px 1fr;
-    column-gap: 14px;
-    row-gap: 6px;
-    padding: 22px 0;
-  }
-  .source h3 {
-    font-size: 17px;
-    margin: 0;
-    align-self: center;
-  }
-  .source li p {
-    grid-column: 2;
-    line-height: 1.5;
-    font-size: 15px;
-    text-wrap: pretty;
   }
   .home :global(#faq) {
     padding-bottom: 68px;

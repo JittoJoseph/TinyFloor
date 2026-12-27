@@ -148,7 +148,7 @@ TinyFloor runs on Cloudflare: Workers for the sites and the API, Durable Objects
 | Folder | What it is |
 |---|---|
 | [`app-frontend`](app-frontend) | The app: the floor, calls, meetings and chat (Next.js, Phaser) |
-| [`marketing-frontend`](marketing-frontend) | The website at tinyfloor.com, in 18 languages (Next.js) |
+| [`marketing-frontend`](marketing-frontend) | The website at tinyfloor.com, in 18 languages (Astro) |
 | [`worker-api`](worker-api) | Accounts, sign-in, offices, billing and files (Workers, D1) |
 | [`worker-realtime`](worker-realtime) | Each office's live floor: where everyone is, chat, desks, the boards and calls (Durable Objects, Realtime SFU) |
 | [`shared-protocol`](shared-protocol) | Messages and data shared by the app and the workers |

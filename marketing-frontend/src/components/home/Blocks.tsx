@@ -13,9 +13,8 @@ import { MORE_SEATS, PLANS } from "@/lib/plans";
 import { foundingOpen } from "web-shared/lib/founding";
 import { GoogleOneTap } from "@/components/auth/GoogleOneTap";
 import { GitHubMark, SiteFooter } from "./SiteFooter";
-import { SiteTheme } from "web-shared/components/home/SiteTheme";
 import { Reveals } from "./Motion";
-import { lit } from "./ColorStage";
+export { DaylightClosing as Closing } from "./Lawn";
 import { countWords, rise, Split } from "./Split";
 
 /*
@@ -38,7 +37,7 @@ export { INK, STONE } from "./pills";
 
 /** A section heading: the claim, then its quieter second half. */
 export const H2 =
-  "text-balance text-[30px] font-normal leading-[1.08] tracking-[-0.04em] min-[400px]:text-[34px] sm:text-[52px] sm:leading-[1.04]";
+  "font-(family-name:--tf-serif) text-balance text-[30px] font-normal leading-[1.08] tracking-[-0.04em] min-[400px]:text-[34px] sm:text-[clamp(36px,3.5vw,46px)] sm:leading-[1.04]";
 
 /** The sentence under a heading. */
 export const LEAD = "text-pretty text-[16.5px] leading-[1.6] text-muted-foreground sm:text-[18px]";
@@ -59,18 +58,16 @@ export const quiet = (chunks: ReactNode) => <span className="text-muted-foregrou
 
 /**
  * A marketing page: the app's face (Geist) and theme, the site's nav, and the
- * footer with its language links pointing at `path`. The nav floats without
- * a fade behind it, since pages have dark panels it passes over.
+ * footer with its language links pointing at `path`. Only the homepage uses the wordmark as its heading.
  */
 export function MarketingShell({ path = "/", oneTap = false, children }: { path?: string; oneTap?: boolean; children: ReactNode }) {
   return (
-    <div className="min-h-dvh overflow-x-clip bg-background font-sans text-foreground antialiased">
-      <SiteTheme />
+    <div className="marketing min-h-dvh overflow-x-clip bg-background font-sans text-foreground antialiased">
       {/* Google's account chooser for people without an account yet, on the pages meant to win them. */}
       {oneTap && <GoogleOneTap />}
       <Reveals />
-      <HomeNav fade={false} />
-      <main>{children}</main>
+      <HomeNav home={path === "/"} />
+      <main className={path === "/" ? undefined : "tf-page"}>{children}</main>
       <SiteFooter path={path} />
     </div>
   );
@@ -98,6 +95,7 @@ export function Hero({
         <h1
           className={cn(
             "words-now text-balance font-normal tracking-[-0.045em]",
+            "font-(family-name:--tf-serif)",
             size === "home"
               ? "text-[44px] leading-[1.02] min-[400px]:text-[48px] sm:text-[76px] lg:text-[92px]"
               : "max-w-[18ch] text-[40px] leading-[1.04] min-[400px]:text-[44px] sm:text-[64px] lg:text-[72px]",
@@ -143,7 +141,7 @@ export function Hero({
 export function Joined({ placement, className, style }: { placement: string; className?: string; style?: CSSProperties }) {
   const t = useTranslations("homepage.hero");
   const button =
-    "inline-flex min-h-12 items-center justify-center rounded-[16px] [corner-shape:squircle] px-6 py-3 text-center text-[15px] font-medium leading-tight transition-[background-color,transform] active:scale-[0.98] sm:whitespace-nowrap";
+    "inline-flex min-h-12 items-center justify-center rounded-full px-6 py-3 text-center text-[15px] font-medium leading-tight transition-[background-color,transform] active:scale-[0.98] sm:whitespace-nowrap";
   return (
     <div data-cta={placement} style={style} className={cn("flex w-full max-w-[22rem] flex-col gap-2.5 sm:w-auto sm:max-w-none sm:flex-row", className)}>
       <Link href="/lobby" className={cn(button, "shine", "bg-foreground text-background hover:bg-foreground/85")}>
@@ -268,13 +266,13 @@ export function PlanCards({ className, level = "h3" }: { className?: string; lev
   const th = useTranslations("homepage.hero");
   const [free, pro] = PLANS;
   const action =
-    "inline-flex h-11 w-full items-center justify-center rounded-[14px] [corner-shape:squircle] text-[14.5px] font-medium transition-[background-color,transform] active:scale-[0.98]";
-  const side = "flex flex-col p-6 sm:p-8";
+    "inline-flex min-h-12 w-full items-center justify-center rounded-full px-4 py-2 text-center text-[15px] font-medium transition-[background-color,transform] active:scale-[0.98]";
+  const side = "flex flex-col rounded-[22px] p-6 lg:p-8";
 
   return (
     <div className={className}>
-      <div className="mx-auto grid max-w-[460px] overflow-hidden rounded-[28px] border border-border lg:max-w-[860px] lg:grid-cols-2 [corner-shape:squircle]">
-        <section className={cn(side, "lg:order-2")}>
+      <div className="tf-plans mx-auto grid max-w-[480px] gap-4 md:max-w-[920px] md:grid-cols-2 md:gap-5">
+        <section className={cn(side, "md:order-2 bg-[#eef4ff]")}>
           <PlanTop
             level={level}
             name={t("pro.name")}
@@ -283,13 +281,13 @@ export function PlanCards({ className, level = "h3" }: { className?: string; lev
             per={t("month")}
             size={`${t("list.people", { people: pro.people })} · ${t("list.more", { price: `$${MORE_SEATS.price}` })}`}
           />
-          <PlanAction
+          <PlanAction fallback={th("cta")}
             choose={t("choose", { plan: t("pro.name") })}
             soon={t("soon")}
-            className={cn(action, "mt-6 bg-foreground text-background hover:bg-foreground/85")}
+            className={cn(action, "mt-5 bg-foreground text-background hover:bg-foreground/85")}
             soonClassName={cn(action, "mt-6 bg-foreground/[0.07] text-muted-foreground")}
           />
-          <p className="mt-3 text-center text-[12.5px] text-muted-foreground">{t("assurance")}</p>
+          <p className="mt-3 text-center text-[13px] text-muted-foreground">{t("assurance")}</p>
           <PlanList warm lead={t("list.everything")} items={[t("list.team"), t("list.often"), t("list.history"), t("list.help")]} />
           <PlanFoot>
             <Zap className="mt-px size-3.5 shrink-0 text-brand" />
@@ -297,7 +295,7 @@ export function PlanCards({ className, level = "h3" }: { className?: string; lev
           </PlanFoot>
         </section>
 
-        <section className={cn(side, "border-t border-border lg:order-1 lg:border-e lg:border-t-0")}>
+        <section className={cn(side, "md:order-1 bg-[#f5f6f8]")}>
           <PlanTop
             level={level}
             name={t("free.name")}
@@ -306,7 +304,7 @@ export function PlanCards({ className, level = "h3" }: { className?: string; lev
             per={t("forever")}
             size={t("list.people", { people: free.people })}
           />
-          <Link href="/create" className={cn(action, "mt-6 bg-foreground/[0.07] text-foreground hover:bg-foreground/[0.12]")}>
+          <Link href="/create" className={cn(action, "mt-5 bg-white text-foreground shadow-xs hover:bg-white/70")}>
             {th("cta")}
           </Link>
           <PlanList lead={t("list.included")} items={[t("list.floor"), t("list.meetings"), t("list.desks")]} />
@@ -327,10 +325,10 @@ export function PlanCards({ className, level = "h3" }: { className?: string; lev
 function PlanTop({ level: Name, name, tagline, amount, per, size }: { level: "h2" | "h3"; name: string; tagline: string; amount: number; per: string; size: string }) {
   return (
     <>
-      <Name className="text-[16px] font-semibold tracking-[-0.01em]">{name}</Name>
+      <Name className="text-[22px] font-medium tracking-[-0.035em]">{name}</Name>
       <p className="mt-1 text-[13.5px] text-muted-foreground">{tagline}</p>
-      <p className="mt-6 flex items-baseline gap-1.5">
-        <span className="text-[44px] font-semibold leading-none tracking-[-0.045em] sm:text-[52px]">${amount}</span>
+      <p className="mt-4 flex items-baseline gap-2">
+        <span className="text-[44px] font-medium leading-none tracking-[-0.045em] sm:text-[52px]">${amount}</span>
         <span className="text-[14px] text-muted-foreground">{per}</span>
       </p>
       <p className="mt-3 text-[13px] font-medium text-foreground">{size}</p>
@@ -340,17 +338,17 @@ function PlanTop({ level: Name, name, tagline, amount, per, size }: { level: "h2
 
 /** A plan's last line, pinned to the bottom so both sides end level. */
 function PlanFoot({ children }: { children: ReactNode }) {
-  return <p className="mt-7 flex items-start gap-2 text-[12.5px] leading-[1.5] text-muted-foreground">{children}</p>;
+  return <p className="mt-5 flex items-start gap-2 text-[13px] leading-[1.5] text-muted-foreground">{children}</p>;
 }
 
 /** What a plan comes with, ticked, under a hairline; Pro's ticks are warm. */
 function PlanList({ lead, items, warm = false }: { lead?: string; items: string[]; warm?: boolean }) {
   return (
-    <div className="mt-6 flex-1 border-t border-border pt-6">
+    <div className="mt-5 flex-1 border-t border-foreground/10 pt-5">
       {lead && <p className="mb-4 text-[13px] font-medium">{lead}</p>}
       <ul className="space-y-3.5">
         {items.map((item) => (
-          <li key={item} className="flex items-start gap-3 text-pretty text-[14px] leading-[1.45]">
+          <li key={item} className="flex items-start gap-3 text-pretty text-[15px] leading-[1.45]">
             <span
               className={cn(
                 "mt-px flex size-[19px] shrink-0 items-center justify-center rounded-full [&_svg]:size-3",
@@ -432,12 +430,16 @@ export function OpenSource({ className }: { className?: string }) {
   );
 }
 
-export function Questions({ items, title }: { items: Array<{ q: string; a: string }>; title?: ReactNode }) {
+export function Questions({ items, title, more, reveal = true }: { items: Array<{ q: string; a: string }>; title?: ReactNode; more?: ReactNode; reveal?: boolean }) {
   const t = useTranslations("homepage.faq");
   return (
     <section id="faq" className={cn(COLUMN, ANCHOR, "pb-28 sm:pb-40")}>
       <div className="mx-auto max-w-[44rem]">
-        <h2 data-reveal-words className={cn(H2, CJK_HEADLINE, "text-center")}>
+        <h2
+          data-reveal={title != null ? "" : undefined}
+          data-reveal-words={title == null ? "" : undefined}
+          className={cn(H2, CJK_HEADLINE, "text-center")}
+        >
           {title ?? (
             <>
               <Split text={t("title")} />
@@ -450,17 +452,17 @@ export function Questions({ items, title }: { items: Array<{ q: string; a: strin
         </h2>
         <div className="mt-12 sm:mt-16">
           {items.map((one, i) => (
-            <details key={one.q} data-reveal style={rise(30 * Math.min(i, 6), { y: 10 })} className="group">
+            <details key={one.q} data-reveal={reveal ? "" : undefined} style={reveal ? rise(30 * Math.min(i, 6), { y: 10 }) : undefined} className="group">
               <summary className="-mx-4 flex cursor-pointer list-none items-center justify-between gap-6 rounded-[16px] px-4 py-4 text-[16.5px] font-medium tracking-[-0.01em] transition-colors hover:bg-foreground/[0.035] sm:text-[17px] [&::-webkit-details-marker]:hidden [corner-shape:squircle]">
                 {one.q}
-                <Plus className="size-4 shrink-0 text-faint transition-transform duration-200 group-open:rotate-45" />
+                <Plus className="size-4 shrink-0 text-faint motion-safe:transition-transform duration-200 group-open:rotate-45" />
               </summary>
               <p className="max-w-[40rem] pb-5 pt-1 text-[15.5px] leading-[1.65] text-muted-foreground">{one.a}</p>
             </details>
           ))}
         </div>
         <p className="mt-10 text-center text-[15px] text-muted-foreground">
-          {t.rich("more", {
+          {more ?? t.rich("more", {
             lobby: (chunks) => (
               <Link href="/lobby" data-cta="faq" className="font-medium text-foreground hover:underline hover:underline-offset-4">
                 {chunks}
@@ -468,63 +470,6 @@ export function Questions({ items, title }: { items: Array<{ q: string; a: strin
             ),
           })}
         </p>
-      </div>
-    </section>
-  );
-}
-
-/**
- * The last ask, on one of the sections' colour stages, in clay like the
- * blog's covers: the logo's rounded tiles, gathered at either end like pieces
- * of one floor coming together, a few with something from a desk on them, and
- * the middle left clear for one statement in the regular weight and the two
- * ways in. The picture has no background of its own and no tile in the
- * stage's colour (public/home/closing.webp is drawn for blurple). It carries
- * the nav's #invites anchor.
- */
-/** The last ask's colour: one of the sections' stages (ColorStage). */
-const CLOSING_TONE = "blurple";
-
-export function Closing() {
-  const t = useTranslations("homepage.closing");
-  const tHero = useTranslations("homepage.hero");
-  return (
-    <section id="invites" className={cn(COLUMN, ANCHOR, "pb-12 pt-20 sm:pb-16 sm:pt-28")}>
-      <div className="relative isolate flex flex-col overflow-hidden rounded-[32px] sm:rounded-[44px] [corner-shape:squircle]" style={lit(CLOSING_TONE)}>
-        {/* Wide screens set the words between its two ends, along the bottom; narrower ones show it whole under them. */}
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/home/closing.webp"
-          alt=""
-          width={2172}
-          height={724}
-          loading="lazy"
-          decoding="async"
-          className="order-last h-auto w-full lg:absolute lg:inset-x-0 lg:bottom-0 lg:-z-10"
-        />
-        <div className="flex flex-col items-center px-6 pt-14 text-center text-white sm:px-10 sm:pt-20 lg:py-28">
-          <h2
-            data-reveal-words
-            style={rise(0)}
-            className={cn("max-w-[14ch] text-balance text-[38px] font-normal leading-[1.04] tracking-[-0.045em] min-[400px]:text-[44px] sm:text-[60px] lg:text-[72px]", CJK_HEADLINE)}
-          >
-            <Split text={t("title")} />
-            <span className="block text-white/75">
-              <Split text={t("muted")} from={countWords(t("title"))} />
-            </span>
-          </h2>
-          <div data-reveal style={rise(120, { y: 10 })} className="mt-9 flex w-full flex-col items-center sm:mt-10">
-            <div data-cta="closing" className="flex w-full max-w-[22rem] flex-col gap-2 sm:w-auto sm:max-w-none sm:flex-row">
-              <Link href="/lobby" className="inline-flex min-h-12 items-center justify-center rounded-[16px] [corner-shape:squircle] bg-white px-6 text-[15px] font-medium text-[#16172e] transition-colors hover:bg-white/90">
-                {tHero("lobby")}
-              </Link>
-              <Link href="/create" className="inline-flex min-h-12 items-center justify-center rounded-[16px] [corner-shape:squircle] bg-[#16172e]/25 px-6 text-[15px] font-medium text-white transition-colors hover:bg-[#16172e]/35">
-                {tHero("cta")}
-              </Link>
-            </div>
-            <p className="mt-5 text-balance text-[14px] font-medium text-white">{t("note")}</p>
-          </div>
-        </div>
       </div>
     </section>
   );

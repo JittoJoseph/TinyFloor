@@ -38,7 +38,7 @@ and a landing-page change doesn't rebuild the app.
   `pnpm-workspace.yaml`, so their installs stay small. Before this,
   `web-shared/node_modules` was a link to whichever frontend last ran, and
   only webpack's custom resolving kept one copy of React.
-- **Both frontends build and run on Turbopack.** Its root is the
+- **The app builds and runs on Turbopack.** Its root is the
   repository's (`turbopack.root`, and `outputFileTracingRoot` with it).
   Packages the server build leaves out (Phaser) are aliased to
   `web-shared/empty.cjs`: CommonJS, because Turbopack rejects a named import
@@ -107,12 +107,46 @@ Measured from Workers Builds' own records, the last ten builds of each:
   app took `next-intl`, `posthog-js` and others from the site's copies,
   which is why the workspace came first.
 
-## The site has no Next server (8 December)
+## The marketing site runs on Astro
+
+Run these commands from `marketing-frontend` after installing the workspace dependencies.
+
+- `pnpm run dev` starts Astro on port 3000 and reads the local URLs in `.env`.
+- `pnpm run build:worker` prepares the licensed assets, builds static pages in
+  `dist/` and audits the result. The Worker serves the output directly.
+  Run `pnpm exec wrangler dev --local` to test its redirects and error pages.
+- Workers Builds uses the existing branch routing. Master builds for www, app
+  and api. Other branches build for preview, app-preview and api-preview.
+  Use `pnpm run build:preview` for a preview build on a laptop. Preview pages
+  have noindex headers and metadata, and robots.txt blocks crawling.
+- Set the public Google client ID, GA ID, PostHog project token and PostHog
+  host in the build environment using the existing `NEXT_PUBLIC_*` names.
+  The allowlist in `astro.config.mjs` controls which values can reach the browser.
+  The asset fetch still needs the same R2 access as the app.
+- `pnpm run audit:site` checks the built files offline. For migration checks
+  use `node scripts/audit-astro.mjs dist .site` with a previous Next build.
+  The historical `build:next` and `dev:next` commands are for local comparison.
+  Use `dev:next` for the internal `/og-render` canvas used by
+  `scripts/pictures.mjs`. Astro publishes the finished cards in `public/og`.
+  Only `dist/` is deployed. Each deploy script checks the built canonical,
+  app link, crawl directives and sitemap against its target before uploading.
+
+The existing TSX page modules in `src/app/[locale]` still own the page content,
+route parameters and metadata. `astro/routes.mjs` expands them for the published
+languages. `astro/render.mjs` renders the React templates at build time. The
+Astro document supplies the head and uses the existing site graph, feeds,
+manifest and sitemap sources. A page with an English-only article can have
+a translated shell and an English canonical. Only original, published
+language versions belong in the sitemap and hreflang links.
+
+Browser enhancements live in `astro/client.js`, `astro/tools` and
+`astro/integrations`. Keep the ordinary anchors usable before scripts run.
+Only the calculator, planner, standup and out-of-office forms hydrate React.
+Add a browser behavior explicitly when introducing a new interactive template.
 
 - **Every built page is a file at its own address** (`pricing.html`,
-  `de/pricing.html`, the English home `index.html`), laid out in `.site` by
-  `marketing-frontend/scripts/site-files.mjs` after `next build`, with
-  `robots.txt`, the sitemaps, the icons and Next's scripts and styles.
+  `de/pricing.html`, the English home `index.html`), laid out in `dist` by
+  Astro with `robots.txt`, sitemaps, icons and fingerprinted scripts and styles.
   Cloudflare serves them from its cache without running the worker, so they
   are edge cache hits, cost nothing against the Workers Free plan's 100,000
   requests a day, and never wait for a worker to start.
@@ -120,7 +154,7 @@ Measured from Workers Builds' own records, the last ten builds of each:
   addresses with no file: the PostHog relay, `/en/...`, app and retired
   addresses (redirects), and the 404 page in the address's language, read from
   `/cdn-cgi/_pages/<locale>/missing.html`, where only the worker can reach it.
-  `src/proxy.ts` does the same for `next dev`; keep the two in step. A
+  Use local Wrangler to test the production routing behavior. A
   trailing slash or `.html` on a page is redirected by Cloudflare (307).
 - **Why:** OpenNext's worker was ~58 MB (11.5 MB gzipped), most of it Next and
   translations for rendering pages that are all built ahead of time. Started
@@ -128,10 +162,8 @@ Measured from Workers Builds' own records, the last ten builds of each:
   uploaded a cache entry for every page next to the page itself. The site
   never renders per request (no server actions, no `next/image`), so nothing
   needed it. The app still runs on OpenNext.
-- **The site's links are plain links** (`lib/i18n/navigation`, `PageAnchor`):
-  a click loads the next page whole. Next's in-page navigation would ask the
-  page's address for its data, and the file answers with HTML. Nothing is
-  prefetched, and only the HTML goes up on a deploy.
+- **The site's links are plain links** (`astro/links.jsx`). A click loads
+  the next document in the reader's language.
 - **Only at its own address:** `workers_dev` and preview URLs are off, and the
   bare domain and the old spatialmeet address are redirected to www by
   Cloudflare redirect rules before the files or the worker.

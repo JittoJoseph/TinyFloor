@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { cn } from "web-shared/lib/utils";
 
 /**
  * The blog index's categories as a row of choices: picking one hides the
@@ -21,18 +20,17 @@ export function CategoryFilter({ list, all, categories }: { list: string; all: s
     <button
       key={key ?? "all"}
       type="button"
+      data-filter={key ?? ""}
       aria-pressed={current === key}
+      aria-controls={list}
       onClick={() => pick(key)}
-      className={cn(
-        "h-9 rounded-full px-4 text-[14px] font-medium transition-colors",
-        current === key ? "bg-foreground text-background" : "bg-foreground/[0.06] text-foreground/75 hover:bg-foreground/[0.1] hover:text-foreground",
-      )}
+      className="min-h-10 rounded-full px-4 py-2 text-[14px] font-medium transition-colors aria-pressed:bg-foreground aria-pressed:text-background aria-[pressed=false]:text-muted-foreground aria-[pressed=false]:hover:bg-muted aria-[pressed=false]:hover:text-foreground"
     >
       {label}
     </button>
   );
   return (
-    <div role="group" className="flex flex-wrap justify-center gap-2">
+    <div role="group" aria-label={all} className="tf-filters">
       {chip(null, all)}
       {categories.map(({ key, label }) => chip(key, label))}
     </div>

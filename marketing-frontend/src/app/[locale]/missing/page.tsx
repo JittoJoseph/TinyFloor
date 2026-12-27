@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import type { Locale } from "web-shared/lib/i18n/routing";
-import LocaleNotFound from "../not-found";
+import LocaleNotFound from "web-shared/shell/locale-not-found";
 
 type Props = { params: Promise<{ locale: string }> };
 

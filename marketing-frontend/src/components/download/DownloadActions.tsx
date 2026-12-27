@@ -34,6 +34,7 @@ export function DownloadActions({ words, className }: { words: ActionWords; clas
   const download = (
     <a
       href={MICROSOFT_STORE.installer}
+      data-installer="store"
       onClick={() => track("desktop_download", { platform, source: "store" })}
       className={windowsFirst ? LOOK.lead : LOOK.other}
     >
@@ -49,7 +50,7 @@ export function DownloadActions({ words, className }: { words: ActionWords; clas
   const [before, direct, after] = words.requirements.split(/<\/?direct>/);
 
   return (
-    <div className={cn("flex flex-col items-center", className)}>
+    <div className={cn("flex flex-col items-center", className)} data-download-mac={words.macSoon}>
       <div className="flex w-full max-w-[22rem] flex-col gap-2.5 sm:w-auto sm:max-w-none sm:flex-row">
         {windowsFirst ? download : browser}
         {windowsFirst ? browser : download}
@@ -63,6 +64,7 @@ export function DownloadActions({ words, className }: { words: ActionWords; clas
             {direct && (
               <a
                 href={release?.windows ?? RELEASES_URL}
+                data-installer="github"
                 onClick={() => track("desktop_download", { platform, source: "github", version: release?.version ?? null })}
                 className="text-foreground underline underline-offset-4 hover:no-underline"
               >
@@ -80,7 +82,12 @@ export function DownloadActions({ words, className }: { words: ActionWords; clas
 /** A platform card's download: Microsoft's installer, as the card's white button. */
 export function WindowsDownload({ label, className }: { label: string; className?: string }) {
   return (
-    <a href={MICROSOFT_STORE.installer} onClick={() => track("desktop_download", { platform: "card", source: "store" })} className={className ?? STONE}>
+    <a
+      href={MICROSOFT_STORE.installer}
+      data-installer="card"
+      onClick={() => track("desktop_download", { platform: "card", source: "store" })}
+      className={className ?? STONE}
+    >
       <Download className="size-[18px]" />
       {label}
     </a>

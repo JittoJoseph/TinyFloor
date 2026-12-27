@@ -12,6 +12,7 @@ export function OutOfOfficePage({ locale, content }: { locale: string; content: 
       path={OUT_OF_OFFICE_PATH}
       updated={OUT_OF_OFFICE_UPDATED}
       copy={content}
+      island="writer"
       tool={<OutOfOfficeWriter locale={locale} copy={content.writer} />}
     >
       <ArticleSections sections={numberItems(content.sections)} />

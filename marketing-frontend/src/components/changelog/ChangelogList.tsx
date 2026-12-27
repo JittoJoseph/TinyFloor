@@ -49,8 +49,8 @@ export async function ChangelogList({ page, locale }: { page: number; locale: st
 
   return (
     <>
-      <header className={cn(COLUMN, "pt-32 sm:pt-40")}>
-        <div className="mx-auto flex max-w-[60rem] flex-wrap items-end justify-between gap-x-10 gap-y-6 border-b border-border pb-10 sm:pb-12">
+      <header className={cn(COLUMN, "tf-page-start")}>
+        <div className="mx-auto flex max-w-[60rem] flex-wrap items-end justify-between gap-x-10 gap-y-6 border-b border-border pb-6 sm:pb-8">
           <div>
             <h1 className="text-[44px] font-normal leading-[1] tracking-[-0.045em] sm:text-[60px]">Changelog</h1>
             <p className={cn(LEAD, "mt-4 max-w-[30rem]")}>
@@ -74,8 +74,8 @@ export async function ChangelogList({ page, locale }: { page: number; locale: st
       <div className={cn(COLUMN, "pb-24 pt-4 sm:pb-32")}>
         <div className="mx-auto max-w-[60rem]">
           {byMonth(changelogOnPage(page)).map(({ month, entries }) => (
-            <section key={month} aria-labelledby={`month-${month}`} className="pt-10 sm:pt-12">
-              <h2 id={`month-${month}`} className="text-[14px] font-semibold tracking-[-0.01em] text-muted-foreground">
+            <section key={month} aria-labelledby={`month-${month}`} className="pt-6 sm:pt-9">
+              <h2 id={`month-${month}`} className="text-[14px] font-medium tracking-[-0.01em] text-muted-foreground">
                 {month}
               </h2>
               <ol className="mt-2">
@@ -121,12 +121,12 @@ function Row({ entry }: { entry: ChangelogEntry }) {
     <li
       id={entry.slug}
       className={cn(
-        "grid scroll-mt-28 grid-cols-[1fr_6.5rem] gap-x-5 border-t border-border py-7 first:border-t-0 sm:gap-x-8",
+        "grid scroll-mt-28 grid-cols-1 gap-x-5 border-t border-border py-7 first:border-t-0 sm:gap-x-8",
         "md:grid-cols-[9rem_1fr_13.5rem]",
         !image && "grid-cols-1 md:grid-cols-[9rem_1fr_13.5rem]",
       )}
     >
-      <p className="col-span-full mb-2 flex items-center gap-3 text-[13px] text-muted-foreground md:col-span-1 md:mb-0 md:flex-col md:items-start md:gap-1.5 md:pt-0.5">
+      <p className="col-span-full mb-4 flex items-center gap-3 text-[13px] text-muted-foreground md:col-span-1 md:mb-0 md:flex-col md:items-start md:gap-1.5 md:pt-0.5">
         <time dateTime={entry.date}>{changeDate(entry.date)}</time>
         <span className="inline-flex items-center gap-1.5">
           <span aria-hidden className={cn("size-1.5 rounded-full", KIND_DOT[entry.kind])} />
@@ -135,7 +135,7 @@ function Row({ entry }: { entry: ChangelogEntry }) {
       </p>
 
       <div className="min-w-0">
-        <h3 className="text-balance text-[18px] font-semibold leading-[1.3] tracking-[-0.015em] sm:text-[19px]">
+        <h3 className="text-balance [font-family:var(--tf-serif)] text-[26px] leading-[1.13] tracking-[-0.03em] sm:text-[28px]">
           {page ? (
             <Link href={page} className="underline decoration-transparent decoration-[1.5px] underline-offset-4 transition-colors hover:decoration-foreground/40">
               {entry.title}
@@ -195,10 +195,10 @@ function Thumb({ href, src, alt }: { href: string | null; src: string; alt: stri
     />
   );
   return href ? (
-    <Link href={href} tabIndex={-1} className="group row-start-2 block self-start overflow-hidden rounded-[12px] md:row-start-1 md:col-start-3 sm:rounded-[14px]">
+    <Link href={href} tabIndex={-1} className="group row-start-2 mb-5 md:mb-0 block self-start overflow-hidden rounded-[12px] md:row-start-1 md:col-start-3 sm:rounded-[14px]">
       {picture}
     </Link>
   ) : (
-    <div className="row-start-2 self-start overflow-hidden rounded-[12px] md:row-start-1 md:col-start-3 sm:rounded-[14px]">{picture}</div>
+    <div className="row-start-2 mb-5 md:mb-0 self-start overflow-hidden rounded-[12px] md:row-start-1 md:col-start-3 sm:rounded-[14px]">{picture}</div>
   );
 }

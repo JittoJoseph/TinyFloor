@@ -34,6 +34,7 @@ export default async function LandingPage({ params }: Props) {
           name: t("metadata.title"),
           description: t("metadata.description"),
           crumb: false,
+          image: "/daylight/office.webp",
           mainEntity: app["@id"] as string,
           nodes: [app, faqNode(locale, "/", faqs)],
         })}

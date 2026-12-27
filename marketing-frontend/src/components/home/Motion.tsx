@@ -16,13 +16,21 @@ import { usePathname } from "next/navigation";
 
 const PARTS = "[data-reveal],[data-reveal-words],[data-reveal-laurel]";
 
+// A short preview plays once on arrival. Release its CSS trigger afterwards
+// so each icon can replay independently on hover or keyboard focus.
+function cue(part: Element) {
+  part.setAttribute("data-playing", "");
+  const gestures = part.getAnimations({ subtree: true });
+  void Promise.allSettled(gestures.map((animation) => animation.finished)).then(() => part.removeAttribute("data-playing"));
+}
+
 export function Reveals() {
   // Each page brings its own parts, so look again after a navigation.
   const path = usePathname();
   useEffect(() => {
     const parts = document.querySelectorAll(`:is(${PARTS}):not([data-revealed])`);
     const show = (part: Element) => part.setAttribute("data-revealed", "");
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) {
+    if (!("IntersectionObserver" in window)) {
       parts.forEach(show);
       return;
     }
@@ -30,8 +38,13 @@ export function Reveals() {
     const seen = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
+          if (entry.target.hasAttribute("data-loop")) {
+            entry.target.toggleAttribute("data-in-view", entry.isIntersecting);
+            continue;
+          }
           if (!entry.isIntersecting) continue;
-          show(entry.target);
+          if (entry.target.hasAttribute("data-motion")) cue(entry.target);
+          else show(entry.target);
           seen.unobserve(entry.target);
         }
       },
@@ -40,6 +53,7 @@ export function Reveals() {
       { rootMargin: "0px", threshold: 0 },
     );
     parts.forEach((part) => seen.observe(part));
+    document.querySelectorAll("[data-motion],[data-loop]").forEach((part) => seen.observe(part));
     // The last parts of a page may never get that high: at the bottom, show what's left.
     const end = () => {
       if (innerHeight + scrollY < document.documentElement.scrollHeight - 4) return;

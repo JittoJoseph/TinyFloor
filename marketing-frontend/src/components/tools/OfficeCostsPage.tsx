@@ -46,6 +46,7 @@ export function OfficeCostsPage({ locale, content: copy }: { locale: string; con
       path={OFFICE_COSTS_PATH}
       updated={OFFICE_COSTS_UPDATED}
       copy={copy}
+      island="calculator"
       tool={<OfficeCostCalculator locale={locale} labels={copy.calculator} />}
     >
       <ArticleSections sections={numberItems([...copy.sections, sizesTable(copy, locale), ...copy.after])} />

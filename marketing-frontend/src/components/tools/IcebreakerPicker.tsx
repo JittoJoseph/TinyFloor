@@ -3,13 +3,13 @@
 import { useState } from "react";
 import { Check, Copy, Refresh } from "web-shared/components/ui/icons";
 import { cn } from "web-shared/lib/utils";
-import { INK, STONE } from "@/components/home/Blocks";
+import { INK, STONE } from "@/components/home/pills";
 import type { IcebreakerGroup } from "@/lib/tools/icebreakers";
 
 /** Any question from the list but the one showing, so the same never comes twice in a row. */
 function another(questions: string[], current: string) {
   const candidates = questions.filter((one) => one !== current);
-  return candidates[Math.floor(Math.random() * candidates.length)];
+  return candidates[Math.floor(Math.random() * candidates.length)] ?? current;
 }
 
 interface Labels {
@@ -48,39 +48,37 @@ export function IcebreakerPicker({ groups, labels }: { groups: IcebreakerGroup[]
   };
 
   return (
-    <div className="rounded-[28px] bg-muted/80 p-5 sm:p-8">
+    <div data-question-picker="" className="rounded-[28px] border border-border bg-muted/70 p-5 sm:p-8">
       <div role="group" className="flex flex-wrap gap-2">
         {[{ key: null, label: labels.all }, ...groups.map((one) => ({ key: one.key, label: one.label }))].map((option) => (
           <button
             key={option.label}
             type="button"
+            data-choice={option.key ?? ""}
             aria-pressed={group === option.key}
             onClick={() => {
               setGroup(option.key);
               draw(option.key);
             }}
-            className={cn(
-              "h-9 cursor-pointer rounded-full px-3.5 text-[13.5px] font-medium transition-colors",
-              group === option.key ? "bg-foreground text-background" : "bg-background/70 text-muted-foreground hover:text-foreground",
-            )}
+            className="h-9 cursor-pointer rounded-full px-3.5 text-[13.5px] font-medium transition-colors aria-pressed:bg-foreground aria-pressed:text-background aria-[pressed=false]:bg-background/70 aria-[pressed=false]:text-muted-foreground aria-[pressed=false]:hover:text-foreground"
           >
             {option.label}
           </button>
         ))}
       </div>
 
-      <p aria-live="polite" className="mt-8 min-h-[3.2em] text-balance text-[26px] font-normal leading-[1.2] tracking-[-0.03em] sm:mt-10 sm:text-[36px]">
+      <p aria-live="polite" className="mt-8 min-h-[3.2em] text-balance font-[family-name:var(--tf-serif)] text-[30px] font-normal leading-[1.14] tracking-[-0.03em] sm:mt-10 sm:text-[42px]">
         {question}
       </p>
 
       <div className="mt-8 flex flex-wrap gap-2 sm:mt-10">
-        <button type="button" onClick={() => draw(group)} className={cn(INK, "cursor-pointer")}>
+        <button data-draw="" type="button" onClick={() => draw(group)} className={cn(INK, "cursor-pointer")}>
           <Refresh className="size-4" />
           {labels.another}
         </button>
-        <button type="button" onClick={copy} className={cn(STONE, "cursor-pointer")}>
-          {copied ? <Check className="size-4" /> : <Copy className="size-4" />}
-          {copied ? labels.copied : labels.copy}
+        <button data-copy="" type="button" onClick={copy} className={cn(STONE, "cursor-pointer")} aria-live="polite">
+          <span data-idle="" hidden={copied} className="inline-flex items-center gap-2"><Copy className="size-4" />{labels.copy}</span>
+          <span data-success="" hidden={!copied} className="inline-flex items-center gap-2"><Check className="size-4" />{labels.copied}</span>
         </button>
       </div>
     </div>

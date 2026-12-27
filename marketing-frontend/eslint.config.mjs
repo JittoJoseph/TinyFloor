@@ -21,6 +21,11 @@ const eslintConfig = defineConfig([
   globalIgnores([
     // Default ignores of eslint-config-next:
     ".next/**",
+    ".astro/**",
+    "dist/**",
+    "astro-prototype/**",
+    ".site/**",
+    ".wrangler/**",
     "out/**",
     "build/**",
     "next-env.d.ts",

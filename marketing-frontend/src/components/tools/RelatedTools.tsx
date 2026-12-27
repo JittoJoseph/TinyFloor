@@ -28,17 +28,17 @@ export function RelatedTools({ locale, path }: { locale: string; path: string })
   return (
     <nav aria-label={t("tools")} className="mt-12">
       <h2>
-        <Link href={TOOLS_PATH} className="inline-flex items-center gap-1 text-[13px] font-medium text-muted-foreground hover:text-foreground">
+        <Link href={TOOLS_PATH} className="inline-flex items-center gap-2 font-[family-name:var(--tf-serif)] text-[30px] font-normal leading-[1.1] tracking-[-0.03em] sm:text-[36px]">
           {TOOLS_HUB[locale as Locale]?.label ?? t("tools")}
-          <ArrowRight className="size-3 rtl:rotate-180" />
+          <ArrowRight className="size-5 rtl:rotate-180" />
         </Link>
       </h2>
-      <ul className="mt-4 grid gap-2 sm:grid-cols-2">
+      <ul className="mt-5 grid gap-x-8 sm:grid-cols-2">
         {others.map((tool) => (
           <li key={tool.path}>
-            <Link href={tool.path} className="group flex items-center justify-between gap-3 rounded-2xl bg-muted/80 px-4 py-3 text-[15px] transition-colors hover:bg-muted">
+            <Link href={tool.path} className="group flex h-full items-center justify-between gap-3 border-b border-border py-4 text-[15px] underline-offset-4 hover:underline">
               {tool.name}
-              <ArrowRight className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 rtl:rotate-180" />
+              <ArrowRight className="size-4 shrink-0 text-muted-foreground rtl:rotate-180 motion-safe:transition-transform motion-safe:group-hover:translate-x-0.5 motion-safe:rtl:group-hover:-translate-x-0.5" />
             </Link>
           </li>
         ))}

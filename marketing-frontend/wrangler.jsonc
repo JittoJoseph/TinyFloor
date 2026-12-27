@@ -3,13 +3,13 @@
   "name": "tinyfloor",
   // The marketing site (www.tinyfloor.com): the home page, pricing, guides, the
   // legal pages. The app is ../app-frontend, a Worker of its own (docs/sites.md).
-  // Every page is a file in .site (scripts/site-files.mjs), served without
+  // Every page is a file in dist (Astro), served without
   // running the worker; worker.ts answers only addresses with no file.
   "main": "worker.ts",
   "compatibility_date": "2026-09-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "assets": {
-    "directory": ".site",
+    "directory": "dist",
     "binding": "ASSETS"
   },
   "vars": { "APP_URL": "https://app.tinyfloor.com" },

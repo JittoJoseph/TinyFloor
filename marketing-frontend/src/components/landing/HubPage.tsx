@@ -5,14 +5,13 @@ import { SiteLink as Link } from "@/lib/i18n/SiteLink";
 import type { Locale } from "web-shared/lib/i18n/routing";
 import { HUBS, LANDINGS, LANDING_GROUPS, type LandingGroup } from "web-shared/lib/landings";
 import { pageMetadata } from "web-shared/lib/seo";
-import { pageGraph } from "web-shared/lib/structured-data";
+import { absoluteUrl, pageGraph } from "web-shared/lib/structured-data";
 import { emphasised } from "@/lib/words";
 import { cn } from "web-shared/lib/utils";
 import { hubArticle } from "@/lib/landing-articles";
 import { JsonLd } from "web-shared/components/JsonLd";
 import { ArticleSections, READ, numberItems } from "@/components/guides/ArticleSections";
 import { CJK_HEADLINE, COLUMN, Closing, LEAD, MarketingShell } from "@/components/home/Blocks";
-import { PageCard } from "@/components/home/PageCard";
 import { illustrationFor } from "@/lib/illustrations";
 
 type Props = { params: Promise<{ locale: string }> };
@@ -39,6 +38,8 @@ export async function HubPage({ group, params }: { group: LandingGroup; params: 
   const pages = LANDINGS.filter((page) => page.group === group);
   // What's behind the list, where this language has it: a few short sections under the cards.
   const article = await hubArticle(locale, group);
+  const comparison = group === "compare";
+  const listId = `${absoluteUrl(locale, path)}#pages`;
 
   return (
     <MarketingShell path={path}>
@@ -49,31 +50,77 @@ export async function HubPage({ group, params }: { group: LandingGroup; params: 
           type: "CollectionPage",
           name: t(`hubs.${group}.meta.title`),
           description: t(`hubs.${group}.meta.description`),
+          mainEntity: listId,
+          nodes: [{
+            "@type": "ItemList",
+            "@id": listId,
+            itemListElement: pages.map((page, index) => ({
+              "@type": "ListItem",
+              position: index + 1,
+              name: t(`pages.${page.key}.label`),
+              url: absoluteUrl(locale, `/${page.slug}`),
+            })),
+          }],
         })}
       />
-      <section className={cn(COLUMN, "pb-24 pt-32 sm:pb-32 sm:pt-44")}>
+      <section className={cn(COLUMN, "tf-page-start pb-16 sm:pb-24")}>
         <div className="flex flex-col items-center text-center">
           <h1
             className={cn(
-              "max-w-[18ch] text-balance text-[40px] font-normal leading-[1.04] tracking-[-0.045em] min-[400px]:text-[44px] sm:text-[64px]",
+              "[font-family:var(--tf-serif)] max-w-[22ch] text-balance text-[clamp(2.8rem,6vw,5rem)] font-normal leading-[1.04] tracking-[-0.045em] [overflow-wrap:anywhere]",
               CJK_HEADLINE,
             )}
           >
-            {emphasised(t.raw(`hubs.${group}.title`) as string, locale, "text-foreground/55")}
+            {emphasised(t.raw(`hubs.${group}.title`) as string, locale, "")}
           </h1>
-          <p className={cn(LEAD, "mt-7 max-w-[34rem] text-balance")}>{t(`hubs.${group}.body`)}</p>
+          <p className={cn(LEAD, "mt-5 max-w-[37rem] text-balance")}>{t(`hubs.${group}.body`)}</p>
         </div>
 
-        <ul className={cn("mx-auto mt-14 grid sm:mt-20 md:grid-cols-2 lg:grid-cols-3", illustrationFor(pages[0]?.slug ?? "") ? "gap-x-6 gap-y-12" : "max-w-[1040px] gap-3")}>
-          {pages.map((page) => (
-            <li key={page.slug}>
-              <PageCard href={`/${page.slug}`} title={t(`pages.${page.key}.label`)} description={t(`pages.${page.key}.meta.description`)} image={illustrationFor(page.slug)} />
-            </li>
-          ))}
+        <ul
+          id="pages"
+          className={cn(
+            "tf-directory mx-auto mt-8 grid gap-x-7 sm:mt-12 md:grid-cols-2",
+            comparison ? "max-w-[1056px] lg:gap-x-16" : "gap-y-12 lg:grid-cols-3",
+          )}
+        >
+          {pages.map((page, index) => {
+            const image = illustrationFor(page.slug);
+            return (
+              <li key={page.slug} className="min-w-0">
+                <Link
+                  href={`/${page.slug}`}
+                  className={cn("group block h-full", comparison && "border-t border-border py-7")}
+                >
+                  {image && (
+                    <div className="mb-5 overflow-hidden rounded-[20px] bg-muted">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={image}
+                        alt=""
+                        width={1600}
+                        height={900}
+                        loading={index < 3 ? "eager" : "lazy"}
+                        decoding="async"
+                        className="aspect-video w-full object-cover motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-[1.025]"
+                      />
+                    </div>
+                  )}
+                  <h2 className={cn(
+                    "[font-family:var(--tf-serif)] flex items-start justify-between gap-4 text-balance text-[27px] font-normal leading-[1.12] tracking-[-0.035em] [overflow-wrap:anywhere]",
+                    CJK_HEADLINE,
+                  )}>
+                    {t(`pages.${page.key}.label`)}
+                    <ArrowRight className="mt-1 size-[18px] shrink-0 rtl:rotate-180 motion-safe:transition-transform motion-safe:group-hover:translate-x-1 rtl:motion-safe:group-hover:-translate-x-1" />
+                  </h2>
+                  <p className="mt-2 text-pretty text-[15px] leading-relaxed text-muted-foreground">{t(`pages.${page.key}.meta.description`)}</p>
+                </Link>
+              </li>
+            );
+          })}
         </ul>
 
         {article && (
-          <div className={cn(READ, "mt-4 sm:mt-8")}>
+          <div className={cn(READ, "mt-10 border-t border-border sm:mt-16 [&_h2]:[font-family:var(--tf-serif)]")}>
             <ArticleSections sections={numberItems(article)} />
           </div>
         )}

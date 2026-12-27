@@ -9,7 +9,6 @@ import { cn } from "web-shared/lib/utils";
 import { PEOPLE } from "@/components/floor/scenes";
 import { ANCHOR, CJK_HEADLINE, COLUMN, MarketingShell, Questions } from "@/components/home/Blocks";
 import { Clay, lit, type Tone } from "@/components/home/ColorStage";
-import { HeroFilm } from "@/components/home/HeroFilm";
 import { PANEL_SECTION, Stage, Words } from "@/components/home/HomeSections";
 import { PILL_SHAPE } from "@/components/home/pills";
 import { rise } from "@/components/home/Split";
@@ -75,9 +74,8 @@ export function DownloadPage() {
  */
 function Hero() {
   const t = useTranslations("downloadPage");
-  const th = useTranslations("homepage.hero");
   return (
-    <section className={cn(COLUMN, "pt-28 sm:pt-36")}>
+    <section className={cn(COLUMN, "tf-page-start")}>
       <div className="flex flex-col items-center text-center">
         <h1
           className={cn(
@@ -89,7 +87,7 @@ function Hero() {
         </h1>
         <p className="mt-6 max-w-[34rem] text-balance text-[16px] leading-[1.6] text-muted-foreground sm:text-[18px]">{t("body")}</p>
         <DownloadActions
-          className="mt-9"
+          className="tf-download mt-7"
           words={{
             windows: t("windows"),
             browser: t("browser"),
@@ -99,13 +97,13 @@ function Hero() {
         />
       </div>
       <div
-        data-reveal
-        style={{ ...lit("blurple"), ...(rise(120, { y: 32 }) as CSSProperties) }}
-        className="mt-12 overflow-hidden rounded-[24px] [corner-shape:squircle] sm:mt-14 sm:rounded-[40px]"
+        style={lit("blurple")}
+        className="mt-9 overflow-hidden rounded-[22px] [corner-shape:squircle] sm:mt-12 sm:rounded-[28px]"
       >
         <div className="px-3 pb-4 pt-5 sm:px-14 sm:pb-9 sm:pt-12 lg:px-20">
           <AppWindow>
-            <HeroFilm label={th("film")} />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/hero/poster.webp" width="1920" height="1080" fetchPriority="high" alt={`TinyFloor — ${t("title")} ${t("muted")}`} className="block h-auto w-full" />
           </AppWindow>
         </div>
         <Taskbar running />
@@ -268,7 +266,7 @@ function Platforms() {
     <section className={cn(COLUMN, "pt-20 sm:pt-28")}>
       <div className="mx-auto max-w-[40rem] text-center">
         <h2
-          data-reveal-words
+          data-reveal
           className={cn("text-balance text-[30px] font-normal leading-[1.08] tracking-[-0.04em] min-[400px]:text-[34px] sm:text-[52px] sm:leading-[1.04]", CJK_HEADLINE)}
         >
           {t("title")}

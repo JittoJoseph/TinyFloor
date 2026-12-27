@@ -13,8 +13,9 @@ import { CJK_HEADLINE, COLUMN, Closing, H2, INK, LEAD, MarketingShell, Questions
 import { RelatedTools } from "@/components/tools/RelatedTools";
 import { postsForGuide } from "@/lib/blog";
 import { FromTheBlog } from "@/components/blog/FromTheBlog";
-import { ArticleContents, ArticleSections, READ, numberItems } from "./ArticleSections";
+import { ArticleContents, ArticleSections, numberItems } from "./ArticleSections";
 import { byline } from "./Byline";
+import styles from "./guides.module.css";
 
 const dateIn = (locale: string, date: string) =>
   new Intl.DateTimeFormat(locale, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${date}T00:00:00Z`));
@@ -45,70 +46,73 @@ export async function GuidePage({ guide, locale }: { guide: Guide; locale: strin
           name: copy.meta.title,
           description: copy.meta.description,
           parents: [{ name: t("label"), path: GUIDES_PATH }],
+          image: guideCover(guide),
           mainEntity: `${absoluteUrl(locale, path)}#article`,
           nodes: [
-            articleNode({ locale, path, headline: copy.meta.title, description: copy.meta.description, published: guide.published, updated: guide.updated }),
+            articleNode({ locale, path, headline: copy.meta.title, description: copy.meta.description, published: guide.published, updated: guide.updated, image: guideCover(guide) }),
             faqNode(locale, path, copy.faq),
           ],
         })}
       />
 
       <article>
-        <header className={cn(COLUMN, "pt-32 sm:pt-44")}>
-          <div className={READ}>
+        <header className={cn(COLUMN, styles.cover)}>
+          <div>
+            <nav className={styles.trail} aria-label={t("label")}>
+              <Link href="/">TinyFloor</Link>
+              <span aria-hidden>/</span>
+              <Link href={GUIDES_PATH}>{t("label")}</Link>
+            </nav>
             <h1
               className={cn(
                 "text-balance text-[36px] font-normal leading-[1.06] tracking-[-0.04em] min-[400px]:text-[40px] sm:text-[56px]",
                 CJK_HEADLINE,
               )}
             >
-              {emphasised(copy.title, locale, "text-muted-foreground/75")}
+              {emphasised(copy.title, locale, "text-foreground")}
             </h1>
-            <p className={cn(LEAD, "mt-7")}>{copy.intro}</p>
-            <p className="mt-7 flex flex-wrap items-center gap-x-2 gap-y-1 text-[14px] text-muted-foreground">
+            <p className="tf-byline mt-5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[14px] text-muted-foreground">
               <span>{byline(t("by", { name: AUTHOR.name }))}</span>
               <span aria-hidden>·</span>
               <span>{t("minutes", { count: minutes })}</span>
               <span aria-hidden>·</span>
               <time dateTime={guide.updated}>{t("updated", { date: dateIn(locale, guide.updated) })}</time>
-              <span aria-hidden>·</span>
-              <Link href={GUIDES_PATH} className="transition-colors hover:text-foreground">
-                {t("label")}
-              </Link>
             </p>
-            <GuideImage guide={guide} alt="" priority className="mt-10 sm:mt-12" />
           </div>
+          <GuideImage guide={guide} alt="" priority />
         </header>
 
-        <nav aria-label={t("contents")} className={cn(COLUMN, "mt-12 sm:mt-14")}>
-          <ArticleContents sections={sections} label={t("contents")} />
-        </nav>
-
         <div className={cn(COLUMN, "pb-20 sm:pb-28")}>
-          <div className={READ}>
-            <ArticleSections sections={sections} />
+          <div className={styles.reading}>
+            <nav aria-label={t("contents")} className={styles.contents}>
+              <ArticleContents sections={sections} label={t("contents")} />
+            </nav>
+            <div className={styles.story}>
+              <p className={cn(LEAD, styles.introduction)}>{copy.intro}</p>
+              <ArticleSections sections={sections} />
 
-            <aside className="mt-16 rounded-[24px] bg-brand/[0.07] p-6 sm:mt-20 sm:p-8 [corner-shape:squircle]">
-              <h2 className="text-[22px] font-semibold tracking-[-0.02em]">{copy.fit.title}</h2>
-              <p className="mt-3 text-[16px] leading-[1.7] text-foreground/80">{copy.fit.body}</p>
-              <div className="mt-6 flex flex-wrap items-center gap-2">
-                <Link href="/lobby" data-cta="guide" className={INK}>
-                  {t("fitCta")}
-                </Link>
-                {guide.pages.map((key) => (
-                  <Link
-                    key={key}
-                    href={`/${landingByKey(key).slug}`}
-                    className="inline-flex h-11 items-center gap-1.5 rounded-full bg-background/70 px-4 text-[14px] font-medium transition-colors hover:bg-background"
-                  >
-                    {tl(`pages.${key}.label`)}
-                    <ArrowRight className="size-3.5 text-muted-foreground rtl:rotate-180" />
+              <aside className="mt-16 rounded-[24px] bg-muted p-6 sm:mt-20 sm:p-8 [corner-shape:squircle]">
+                <h2 className="tf-section-title">{copy.fit.title}</h2>
+                <p className="mt-3 text-[16px] leading-[1.7] text-foreground/80">{copy.fit.body}</p>
+                <div className="mt-6 flex flex-wrap items-center gap-2">
+                  <Link href="/lobby" data-cta="guide" className={cn(INK, "h-auto min-h-11 whitespace-normal rounded-full text-center")}>
+                    {t("fitCta")}
                   </Link>
-                ))}
-              </div>
-            </aside>
+                  {guide.pages.map((key) => (
+                    <Link
+                      key={key}
+                      href={`/${landingByKey(key).slug}`}
+                      className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-background/70 px-4 py-2 text-[14px] font-medium transition-colors hover:bg-background"
+                    >
+                      {tl(`pages.${key}.label`)}
+                      <ArrowRight className="size-3.5 text-muted-foreground rtl:rotate-180" />
+                    </Link>
+                  ))}
+                </div>
+              </aside>
 
-            <RelatedTools locale={locale} path={path} />
+              <RelatedTools locale={locale} path={path} />
+            </div>
           </div>
         </div>
       </article>
@@ -119,7 +123,7 @@ export async function GuidePage({ guide, locale }: { guide: Guide; locale: strin
 
       <section className={cn(COLUMN, "pb-24 sm:pb-32")}>
         <h2 className={cn(H2, CJK_HEADLINE, "text-center")}>{t.rich("moreTitle", { em: quiet })}</h2>
-        <ul className="mx-auto mt-12 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
+        <ul className="tf-bookmarks mx-auto grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
           {/* The closest guides first, then the ones after it, round the list: every guide is linked from others, the newest too. */}
           {guidesAfter(guide, locale, 4).map((other) => (
               <li key={other.slug}>
@@ -152,19 +156,19 @@ export function GuideImage({ guide, alt, priority = false, className }: { guide:
         height={900}
         loading={priority ? "eager" : "lazy"}
         fetchPriority={priority ? "high" : "auto"}
-        decoding="async"
-        className="aspect-video h-auto w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.015]"
+        decoding={priority ? "auto" : "async"}
+        className="aspect-video h-auto w-full object-cover transition-transform duration-500 ease-out motion-safe:group-hover:scale-[1.025]"
       />
     </div>
   );
 }
 
 /** A guide on an index or under another guide: its cover, its name and what it covers. */
-export function GuideCard({ guide, title, description }: { guide: Guide; title: string; description: string }) {
+export function GuideCard({ guide, title, description, priority = false }: { guide: Guide; title: string; description: string; priority?: boolean }) {
   return (
     <Link href={guidePath(guide)} className="group flex h-full flex-col">
-      <GuideImage guide={guide} alt="" />
-      <span className="mt-5 text-[18px] font-semibold leading-[1.3] tracking-[-0.015em] transition-colors group-hover:text-foreground/80">{title}</span>
+      <GuideImage guide={guide} alt="" priority={priority} />
+      <span className={styles.cardTitle}>{title}</span>
       <span className="mt-2 line-clamp-2 text-[14.5px] leading-[1.55] text-muted-foreground">{description}</span>
     </Link>
   );

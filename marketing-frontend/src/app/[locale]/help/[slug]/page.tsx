@@ -2,9 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { setRequestLocale } from "next-intl/server";
 import type { Locale } from "web-shared/lib/i18n/routing";
-import { LegalPage } from "@/components/legal/LegalPage";
-import { Linked } from "@/components/legal/Linked";
-import { Link } from "@/lib/i18n/navigation";
+import { HelpAnswer } from "@/components/help/Help";
 import { JsonLd } from "web-shared/components/JsonLd";
 import { faqNode, pageGraph } from "web-shared/lib/structured-data";
 import { HELP_PAGES } from "@/lib/help-pages";
@@ -42,7 +40,6 @@ export default async function HelpArticlePage({ params }: Props) {
   const articles = await helpIn(locale);
   const article = articles.find((one) => one.slug === slug);
   if (!article) notFound();
-  const related = article.related.map((one) => articles.find((other) => other.slug === one)).filter((one) => !!one);
   const page = await translatedPage(locale, HELP_LOCALES, HELP_UPDATED);
   const details = [...(article.paragraphs ?? []), ...(article.items ?? [])];
   return (
@@ -51,69 +48,13 @@ export default async function HelpArticlePage({ params }: Props) {
         schema={pageGraph({
           locale: page.language,
           path: helpPath(article),
+          parents: [{ name: copy.title, path: HELP_PATH }],
           name: article.q,
           description: unlinked(article.answer),
           nodes: [faqNode(page.language, helpPath(article), [{ q: article.q, a: unlinked([article.answer, ...details].join(" ")) }])],
         })}
       />
-      <LegalPage
-        path={helpPath(article)}
-        title={article.q}
-        updated={page.updated}
-        updatedLine={page.updatedLine}
-        lang={page.language}
-        dir={page.dir}
-        intro={
-          <p>
-            <Linked text={article.answer} />
-          </p>
-        }
-        note={page.note}
-        sections={[
-          ...(details.length
-            ? [
-                {
-                  id: "details",
-                  title: copy.details,
-                  body: (
-                    <>
-                      {article.paragraphs?.map((paragraph) => (
-                        <p key={paragraph}>
-                          <Linked text={paragraph} />
-                        </p>
-                      ))}
-                      {article.items && (
-                        <ul>
-                          {article.items.map((item) => (
-                            <li key={item}>
-                              <Linked text={item} />
-                            </li>
-                          ))}
-                        </ul>
-                      )}
-                    </>
-                  ),
-                },
-              ]
-            : []),
-          {
-            id: "related",
-            title: copy.related,
-            body: (
-              <ul>
-                {related.map((one) => (
-                  <li key={one.slug}>
-                    <Link href={helpPath(one)}>{one.q}</Link>
-                  </li>
-                ))}
-                <li>
-                  <Link href={HELP_PATH}>{copy.all}</Link>
-                </li>
-              </ul>
-            ),
-          },
-        ]}
-      />
+      <HelpAnswer copy={copy} articles={articles} article={article} page={page} />
     </>
   );
 }

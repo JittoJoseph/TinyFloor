@@ -15,7 +15,8 @@ export function TimeZonesPage({ locale, content: copy }: { locale: string; conte
       path={TIME_ZONES_PATH}
       updated={TIME_ZONES_UPDATED}
       copy={copy}
-      tool={<TimeZonePlanner locale={locale} labels={copy.planner} />}
+      island="planner"
+      tool={<TimeZonePlanner locale={locale} labels={copy.planner} initialDate={new Date().toISOString().slice(0, 10)} />}
     >
       <ArticleSections sections={numberItems(copy.sections)} />
     </ToolPage>

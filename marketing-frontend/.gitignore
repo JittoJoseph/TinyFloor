@@ -45,3 +45,10 @@ next-env.d.ts
 .wrangler
 .dev.vars
 
+
+# Astro output and generated route types
+/dist/
+/dist-preview/
+/.astro/
+# Retired local comparison harness and its independent npm installation
+/astro-prototype/

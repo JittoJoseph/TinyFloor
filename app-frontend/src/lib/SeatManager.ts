@@ -116,7 +116,7 @@ export class SeatManager {
       const y = up ? seat.y - 38 : seat.baseY - 2;
       // The claim chip on the desk, clear of whoever stands at the chair and their name: at the back of a
       // desk south of its chair, growing up when it asks; just under a chair north of its desk, growing down.
-      const chip = up ? { y: seat.y - 50, hang: "bottom" as const } : { y: seat.baseY - 6, hang: "top" as const };
+      const chip = up ? { y: seat.y - 64, hang: "bottom" as const } : { y: seat.baseY - 6, hang: "top" as const };
       this.plates.set(
         seat.id,
         new DeskPlate(

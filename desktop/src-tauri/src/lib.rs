@@ -347,7 +347,13 @@ pub fn run() {
             bring_forward(app);
         }))
         .plugin(tauri_plugin_deep_link::init())
-        .plugin(tauri_plugin_opener::init())
+        // Without its own click handler: it asks the page for a permission the page doesn't have,
+        // so target="_blank" links did nothing. They go through on_new_window (build_window).
+        .plugin(
+            tauri_plugin_opener::Builder::new()
+                .open_js_links_on_click(false)
+                .build(),
+        )
         .plugin(tauri_plugin_autostart::init(
             MacosLauncher::LaunchAgent,
             Some(vec![HIDDEN]),

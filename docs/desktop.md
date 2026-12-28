@@ -149,6 +149,10 @@ keeps you in your office.
 - The page knows it's in the app by `window.tinyfloorDesktop`, which the shell
   sets on app.tinyfloor.com only. One Tap and "connect Google" are off there.
 - Links to other sites and pop-ups open in the browser.
+  The opener plugin's own click handler is off (`open_js_links_on_click`): it
+  calls a command the page isn't allowed, so until 0.1.5 links that open a new
+  tab did nothing. For those copies the page opens them itself
+  (`openLinksInBrowser`, web-shared `lib/desktop.ts`).
 - Not yet: Google Calendar's connect (a Google pop-up) doesn't work in the app.
 - **Test the Creem checkout** inside the window (it's an overlay iframe). The
   billing portal opens in the browser.

@@ -101,7 +101,11 @@ if (track) {
   // Read geometry only on resize. During a scroll the browser moves the
   // thumb, and the header changes state only when crossing its threshold.
   function position(y) {
-    if (header && header.dataset.scrolled !== String(y > 8)) header.dataset.scrolled = String(y > 8);
+    // Allow small reversals near the top without restarting the transition.
+    if (header && (y >= 28 || y <= 6)) {
+      const next = String(y >= 28);
+      if (header.dataset.scrolled !== next) header.dataset.scrolled = next;
+    }
     if (revealEnd && range && y >= range - 4) {
       revealEnd = false;
       document.querySelectorAll(parts).forEach((el) => el.setAttribute("data-revealed", ""));

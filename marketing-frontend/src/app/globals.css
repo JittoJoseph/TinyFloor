@@ -353,8 +353,8 @@ html:root, .marketing {
   color: #141414;
   vertical-align: middle;
   white-space: nowrap;
-  font: 770 26px/1 var(--tf-font);
-  letter-spacing: -.044em;
+  font: 650 26px/1 var(--tf-font);
+  letter-spacing: -.039em;
 }
 .tf-letters { padding-bottom: .055em; }
 @media (max-width: 639px) {

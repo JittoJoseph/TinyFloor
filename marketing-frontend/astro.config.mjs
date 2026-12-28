@@ -2,7 +2,7 @@ import { defineConfig } from "astro/config";
 import { loadEnv } from "vite";
 import tailwind from "@tailwindcss/vite";
 import { fileURLToPath } from "node:url";
-import { appendFile } from "node:fs/promises";
+import { writeFile } from "node:fs/promises";
 import { pageStyles } from "./astro/styles.mjs";
 
 const local = (path) => fileURLToPath(new URL(path, import.meta.url)).replaceAll("\\", "/");
@@ -42,21 +42,31 @@ export default defineConfig({
       hooks: {
         "astro:build:done": async ({ dir }) => {
           await pageStyles(dir);
+          // Workers caches static files at the edge by deployment. Keep the
+          // browser's HTML window short: a release can replace its JS/CSS URLs.
           const lines = [
-            "/_astro/*",
-            "  Cache-Control: public,max-age=31536000,immutable",
-            "/type/*",
-            "  Cache-Control: public,max-age=31536000,immutable",
-            "/daylight/*",
-            "  Cache-Control: public,max-age=3600,stale-while-revalidate=86400",
-            ...["/sitemap*.xml", "/llms*.txt", "/robots.txt", "/changelog.xml"].flatMap((p) => [p, "  Cache-Control: public,max-age=3600"]),
             "/*",
+            "  Cache-Control: public, max-age=60, must-revalidate",
             "  Strict-Transport-Security: max-age=31536000",
             "  X-Content-Type-Options: nosniff",
             "  Referrer-Policy: strict-origin-when-cross-origin",
           ];
           if (new URL(site).hostname !== "www.tinyfloor.com") lines.push("  X-Robots-Tag: noindex");
-          await appendFile(new URL("_headers", dir), "\n" + lines.join("\n") + "\n");
+          // Matching _headers rules accumulate. Replace the default rather
+          // than sending two max-age values. Match media by extension because
+          // /blog/ and /guides/ contain both articles and images.
+          function cache(patterns, policy) {
+            for (const pattern of patterns) lines.push(pattern, "  ! Cache-Control", "  Cache-Control: public, " + policy);
+          }
+          cache(["/_astro/*", "/type/*.woff2", "/fonts/*.woff2"], "max-age=31536000, immutable");
+          cache(
+            ["/*.avif", "/*.webp", "/*.jpg", "/*.jpeg", "/*.png", "/*.svg", "/*.ico", "/*.mp4", "/daylight/*.woff2"],
+            "max-age=3600, stale-while-revalidate=86400",
+          );
+          cache(["/*.xml", "/*.txt", "/manifest.webmanifest"], "max-age=3600");
+          lines.push("/credits.txt", "  X-Robots-Tag: noindex");
+          // Replace the legacy Next build's public/_headers in this output only.
+          await writeFile(new URL("_headers", dir), lines.join("\n") + "\n");
         },
       },
     },

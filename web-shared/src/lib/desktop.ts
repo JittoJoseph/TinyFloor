@@ -29,6 +29,24 @@ export function shell<T = unknown>(command: string, args?: Record<string, unknow
   return bridge ? (bridge.invoke(command, args) as Promise<T>).catch(() => undefined) : Promise.resolve(undefined);
 }
 
+/**
+ * Links that open a new tab open in the person's browser. Apps up to 0.1.5
+ * catch those clicks themselves and then may not open them, so the page takes
+ * them first: on the document, after the page's own handlers and before the
+ * app's on the window.
+ */
+export function openLinksInBrowser(): void {
+  if (!isDesktopApp()) return;
+  document.addEventListener("click", (event) => {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.altKey) return;
+    const link = event.composedPath().find((node): node is HTMLAnchorElement => node instanceof HTMLAnchorElement);
+    if (!link || (link.target !== "_blank" && !event.ctrlKey && !event.shiftKey)) return;
+    if (!["http:", "https:", "mailto:"].includes(link.protocol)) return;
+    event.preventDefault();
+    window.open(link.href, "_blank", "noopener");
+  });
+}
+
 const SECRET = "tf_desktop_secret";
 const RETURN = "tf_desktop_return";
 

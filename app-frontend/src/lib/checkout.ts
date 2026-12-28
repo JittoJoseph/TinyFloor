@@ -2,6 +2,7 @@
 
 import { api } from "web-shared/lib/api";
 import { track } from "web-shared/lib/analytics";
+import { isDesktopApp } from "web-shared/lib/desktop";
 
 /**
  * Paying for a plan: Creem's checkout over the page, loaded only when someone
@@ -62,9 +63,15 @@ export async function waitForPlan(officeId: string, checkoutId: string, has: (pl
 /**
  * Creem's customer portal, where the payer changes the card and downloads
  * invoices, in a new tab. The tab opens before asking, so the browser treats
- * it as the click's own.
+ * it as the click's own. The desktop app would make a blank tab its small window
+ * that stays on top, so there it opens once the address is known.
  */
 export async function openPortal(officeId: string): Promise<void> {
+  if (isDesktopApp()) {
+    const { url } = await api.billingPortal(officeId);
+    window.open(url, "_blank", "noopener");
+    return;
+  }
   const tab = window.open("about:blank", "_blank");
   try {
     const { url } = await api.billingPortal(officeId);

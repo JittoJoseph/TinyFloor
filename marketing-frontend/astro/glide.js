@@ -11,18 +11,24 @@ let frame = 0;
 let from = 0;
 let to = 0;
 let at = 0;
-let began = 0;
+let last = 0;
+let elapsed = 0;
 
 const stop = () => {
   cancelAnimationFrame(frame);
-  frame = 0;
+  frame = last = 0;
 };
 
+// Time runs from frame to frame, never from the wheel event: an event lands
+// after its frame's own time, and would hold the page still for that frame.
 function step(now) {
-  const t = Math.min(1, Math.max(0, now - began) / DURATION);
+  elapsed += last ? now - last : 1000 / 60;
+  last = now;
+  const t = Math.min(1, elapsed / DURATION);
   at = from + (to - from) * ease(t);
   scrollTo({ top: at, behavior: "instant" });
-  frame = t < 1 ? requestAnimationFrame(step) : 0;
+  if (t < 1) frame = requestAnimationFrame(step);
+  else stop();
 }
 
 /** Whether something under the pointer scrolls by itself that way: it keeps the wheel. */
@@ -49,7 +55,7 @@ addEventListener(
     if (!frame) at = to = scrollY;
     to = Math.min(end, Math.max(0, to + event.deltaY * unit));
     from = at;
-    began = performance.now();
+    elapsed = 0;
     if (!frame && to !== at) frame = requestAnimationFrame(step);
   },
   { passive: false },

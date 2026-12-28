@@ -144,6 +144,10 @@ Browser enhancements live in `astro/client.js`, `astro/tools` and
 Only the calculator, planner, standup and out-of-office forms hydrate React.
 Add a browser behavior explicitly when introducing a new interactive template.
 
+The landing page alone also loads `astro/glide.js`: the mouse wheel carries the
+page on for about a second and settles. Touch, keys, links and the scrollbar
+stay native, and it is off with reduced motion.
+
 - **Every built page is a file at its own address** (`pricing.html`,
   `de/pricing.html`, the English home `index.html`), laid out in `dist` by
   Astro with `robots.txt`, sitemaps, icons and fingerprinted scripts and styles.

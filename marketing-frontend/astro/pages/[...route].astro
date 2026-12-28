@@ -95,5 +95,6 @@ const html=body.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>
     <Fragment set:html={structured.join('')}/>
     <script type="application/ld+json" is:inline set:html={JSON.stringify(graph).replaceAll('<','\\u003c')}/>
     <script>import '../client.js'</script>
+    {path === '/' && <script>import '../glide.js'</script>}
   </body>
 </html>

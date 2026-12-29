@@ -12,8 +12,9 @@ interface Pending {
 /** One report never adds more than this: a socket that went quiet without closing doesn't count for days. */
 const MAX_CALL_MS = 12 * 60 * 60_000;
 
+export const HOUR_MS = 60 * 60_000;
 /** A busy room that never empties still writes at least this often. */
-const FLUSH_EVERY_MS = 60 * 60_000;
+const FLUSH_EVERY_MS = HOUR_MS;
 
 /**
  * Usage totals for one room, kept in its own SQLite and added to D1 when the
@@ -58,10 +59,10 @@ export class Usage {
   }
 
   /**
-   * Adds what is pending to today's row. The pending totals are cleared first
+   * Adds what is pending to the day's row: today's, unless told otherwise. The pending totals are cleared first
    * and put back if the write fails, so nothing is counted twice.
    */
-  async flush(room: string, present: number, now: number): Promise<void> {
+  async flush(room: string, present: number, now: number, day = dayOf(now)): Promise<void> {
     const pending = this.peek();
     if (!pending) return;
     // Whole minutes are written; what's left over waits for the next write, so short visits add up instead of rounding away.
@@ -92,7 +93,7 @@ export class Usage {
                call_minutes = call_minutes + excluded.call_minutes,
                call_video_minutes = call_video_minutes + excluded.call_video_minutes`,
           )
-          .bind(dayOf(now), room, pending.peak, personMinutes, sfuMinutes, callMinutes, callVideoMinutes),
+          .bind(day, room, pending.peak, personMinutes, sfuMinutes, callMinutes, callVideoMinutes),
         // Someone was just there (or still is). The lobby isn't an office, so it changes nothing.
         markActive(this.db, room, now),
       ]);

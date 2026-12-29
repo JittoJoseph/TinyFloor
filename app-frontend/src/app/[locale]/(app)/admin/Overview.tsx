@@ -8,6 +8,7 @@ import { Loader } from "@/components/motion/loader";
 import { api, type AdminLive, type AdminSummary } from "web-shared/lib/api";
 import { cn } from "web-shared/lib/utils";
 import { CARD, Flag, hours, Live, OfficeTile, Pic, Pics, PlanBadge, Short, useCountryName } from "./pieces";
+import { UsageChart } from "./UsageChart";
 import type { View } from "./views";
 
 /**
@@ -83,6 +84,10 @@ export function Overview({ summary, recount, open }: { summary: AdminSummary; re
               <Plans offices={counts.offices} standings={summary.standings} />
             </Card>
           </div>
+
+          <Card title="Time together" note="Hours added up across everyone, each day in UTC" className="lg:col-span-3">
+            <UsageChart />
+          </Card>
 
           <Card title="Meeting the most" note={`${hours(summary.meetingSeconds)} meeting hours across every office this month`} className="lg:col-span-2">
             <Busiest offices={summary.busiest} open={(id) => open("offices", id)} />

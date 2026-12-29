@@ -14,6 +14,7 @@ import { cn } from "web-shared/lib/utils";
 import {
   AgentTag,
   Badge,
+  CARD,
   CARD_LIST,
   CARD_ROW,
   clientName,
@@ -45,6 +46,7 @@ import {
   useSearch,
   When,
 } from "./pieces";
+import { UsageChart } from "./UsageChart";
 import { CloseTicket, Messages, Reply, useTicket } from "./Thread";
 import type { ViewProps } from "./views";
 
@@ -264,6 +266,12 @@ function Office({
               <Figure label="On the floor" value={office.here > 0 ? <span className="text-ok">{office.here}</span> : "0"} note={office.here > 0 ? "Right now" : "Nobody now"} />
               <Figure label="Last active" value={office.here > 0 ? "Now" : office.lastActiveAt ? <When at={office.lastActiveAt} /> : "Never"} />
             </Figures>
+
+            <Section title="Time together">
+              <div className={cn(CARD, "p-4 sm:p-5")}>
+                <UsageChart key={office.id} office={office.id} />
+              </div>
+            </Section>
 
             <Section title="Plan">
               <Properties>

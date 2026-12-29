@@ -1,7 +1,7 @@
-import { runInDurableObject } from "cloudflare:test";
+import { runDurableObjectAlarm, runInDurableObject } from "cloudflare:test";
 import { env, exports } from "cloudflare:workers";
 import { describe, expect, it, vi } from "vitest";
-import { dayOf } from "../src/usage";
+import { dayOf, HOUR_MS } from "../src/usage";
 import { Client, settle, uniqueRoom } from "./client";
 
 interface UsageRow {
@@ -86,6 +86,46 @@ describe("usage totals", () => {
             .bind(dayOf(Date.now()), room)
             .first(),
         ).toEqual({ call_minutes: 30, call_video_minutes: 10 }),
+      { timeout: 5000 },
+    );
+  }, 20_000);
+
+  it("counts everyone's time on the hour, and only the rest of it when they leave", async () => {
+    const room = uniqueRoom();
+    const stub = env.ROOM.getByName(room);
+    const ava = await Client.open(room);
+    await ava.next("welcome");
+    ava.send({ t: "call_usage", call: true, video: false });
+    await settle();
+    // An alarm is waiting for the next hour.
+    const hour = Date.now() - (Date.now() % HOUR_MS);
+    expect(await runInDurableObject(stub, (_, state) => state.storage.getAlarm())).toBe(hour + HOUR_MS);
+    // Here since ninety minutes before this hour, in a call for the last thirty of them.
+    await runInDurableObject(stub, (instance, state) => {
+      for (const socket of state.getWebSockets()) {
+        const attachment = (instance as unknown as { attachmentOf(socket: WebSocket): { joinedAt: number; callSince?: number | null } }).attachmentOf(socket);
+        attachment.joinedAt = hour - 90 * 60_000;
+        attachment.callSince = hour - 30 * 60_000;
+      }
+    });
+    const written = () =>
+      env.DB.prepare("SELECT day, person_minutes, call_minutes FROM usage_daily WHERE office_id = ? ORDER BY day").bind(room).all<{ day: string; person_minutes: number; call_minutes: number }>();
+    await runDurableObjectAlarm(stub);
+    await vi.waitFor(async () => expect((await written()).results).toEqual([{ day: dayOf(hour - 1), person_minutes: 90, call_minutes: 30 }]), { timeout: 5000 });
+
+    // Woken again in the same hour, nothing is counted twice.
+    await runDurableObjectAlarm(stub);
+    await settle();
+    expect((await written()).results).toHaveLength(1);
+    ava.socket.close(1000, "bye");
+    const since = Math.floor((Date.now() - hour) / 60_000);
+    await vi.waitFor(
+      async () => {
+        const rows = (await written()).results;
+        const minutes = rows.reduce((sum, row) => sum + row.person_minutes, 0);
+        expect(minutes).toBeGreaterThanOrEqual(90 + since);
+        expect(minutes).toBeLessThanOrEqual(91 + since);
+      },
       { timeout: 5000 },
     );
   }, 20_000);

@@ -100,6 +100,31 @@ export function track(event: string, properties?: Record<string, string | number
   withPostHog((posthog) => posthog.capture(event, properties));
 }
 
+/** What Google Analytics calls each outcome; `sign_up` is its own name for one. */
+const GOOGLE_NAMES = { account_signed_up: "sign_up", office_created: "office_created", plan_bought: "plan_bought" } as const;
+
+/** Where this browser first came from: the link's utm_source, else the site that sent it, else "direct". */
+function firstSource(posthog: PostHog): string {
+  const first = posthog.persistence?.get_initial_props() ?? {};
+  const source: unknown = first.$initial_utm_source || first.$initial_referring_domain;
+  return typeof source === "string" && source !== "$direct" ? source : "direct";
+}
+
+/**
+ * Records what a visit was for: an account, an office, a plan. PostHog gets it
+ * with where they first came from, and Google Analytics gets it too, to set
+ * against its own sources (key events there). `details` go to both, `ours`
+ * (ids, say) to PostHog alone.
+ */
+export function trackOutcome(event: keyof typeof GOOGLE_NAMES, details: Record<string, string> = {}, ours: Record<string, string> = {}) {
+  withPostHog((posthog) => posthog.capture(event, { ...details, ...ours, first_source: firstSource(posthog) }));
+  if (typeof window === "undefined" || !analyticsConfigured) return;
+  // Google's script comes late (components/GoogleAnalytics), and takes what's waiting here.
+  type Waiting = Array<[name: string, details: Record<string, string>]>;
+  const page = window as { googleEvents?: Pick<Waiting, "push"> };
+  (page.googleEvents ??= [] as Waiting).push([GOOGLE_NAMES[event], details]);
+}
+
 /**
  * Records something as the page goes (a tab closed, a reload): sent there and
  * then, by beacon, rather than waiting in PostHog's queue, which has already

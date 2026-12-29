@@ -18,6 +18,9 @@ export function GoogleAnalytics() {
           function gtag(){dataLayer.push(arguments);}
           gtag('js', new Date());
           gtag('config', '${GA_ID}');
+          var waiting = window.googleEvents || [];
+          window.googleEvents = { push: function (event) { gtag('event', event[0], event[1]); } };
+          waiting.forEach(window.googleEvents.push);
         `}
       </Script>
     </>

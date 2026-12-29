@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { useRouter } from "@/lib/i18n/navigation";
 import { useAuth } from "@/contexts/AuthContext";
 import { api } from "web-shared/lib/api";
-import { track } from "web-shared/lib/analytics";
+import { track, trackOutcome } from "web-shared/lib/analytics";
 import { saveIdentity } from "@/lib/identity";
 import { lobbyPath, officePath } from "@/lib/links";
 import { openOfficeAhead } from "@/lib/officeAhead";
@@ -153,7 +153,7 @@ function OfficePrompt({ open, onClose }: { open: boolean; onClose: () => void })
     setError("");
     try {
       const { office } = await api.createOffice(typed);
-      track("office_created", { office_id: office.id, from: "demo_prompt" });
+      trackOutcome("office_created", { from: "demo_prompt" }, { office_id: office.id });
       openOfficeAhead(office.id);
       router.push(officePath(office.id));
     } catch (err) {

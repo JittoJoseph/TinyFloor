@@ -77,7 +77,7 @@ import { Pieces } from "./pieces";
 import { MeetingClock } from "./meeting-clock";
 import { qualityOf, SfuApi } from "./sfu";
 import { GRANT_LIFETIME_MS, signSfu, verifySfu } from "./sfu-token";
-import { markActive, markPersonActive, Usage } from "./usage";
+import { dayOf, HOUR_MS, markActive, markPersonActive, Usage } from "./usage";
 
 const DEFAULT_SPAWN = { x: 5, y: 5 };
 const HEARTBEAT_TIMEOUT_MS = 90_000;
@@ -143,6 +143,8 @@ interface Attachment {
   /** Since when they've been in a call on the floor, and seeing video in it, as they report (docs/costs.md). */
   callSince?: number | null;
   videoSince?: number | null;
+  /** Their time up to here is in the usage totals already (countHour); what's left to count starts here. */
+  countedAt?: number;
   /**
    * What they publish, on their own SFU session (their client makes its own
    * SFU requests: sfu-route.ts), as their client told the room (`tracks`).
@@ -167,6 +169,9 @@ interface Attachment {
   speakingOps?: number;
   messages: number;
 }
+
+/** Where what's still to count of someone's time since `since` starts. */
+const uncounted = (me: Attachment, since: number) => Math.max(since, me.countedAt ?? 0);
 
 /**
  * One workspace room, or one copy of the public lobby.
@@ -662,7 +667,10 @@ export class Room extends DurableObject<Env> {
     if (renamed) this.broadcastDesks(server);
     this.reportToDiscord(room, attachment.name, attachment.character, request.headers.get(WHERE_HEADER));
     // An office is in use when its people are: an agent working alone doesn't count.
-    if (!ticket.agent) this.ctx.waitUntil(this.noteActive(room, ticket.sub, now));
+    if (!ticket.agent) {
+      this.ctx.waitUntil(this.noteActive(room, ticket.sub, now));
+      this.rearm(now);
+    }
     await this.headcountChanged(room);
 
     return new Response(null, { status: 101, webSocket: client });
@@ -1314,7 +1322,7 @@ export class Room extends DurableObject<Env> {
     this.meetingCounted(me.room, meeting);
     if (me.meetingSince !== null) {
       const now = Date.now();
-      this.usage.stayed(0, now - me.meetingSince, 0, now);
+      this.usage.stayed(0, now - uncounted(me, me.meetingSince), 0, now);
       me.meetingSince = null;
     }
     this.closeMedia(me);
@@ -1863,6 +1871,7 @@ export class Room extends DurableObject<Env> {
     const room = this.roomName();
     if (!room) return;
     const now = Date.now();
+    this.countHour(room, now);
     // Anyone gone quiet without closing is let go first: a meeting of people no longer there mustn't keep counting
     // its hours, or keep the room waking for it.
     if (this.dropStaleSockets(now)) await this.headcountChanged(room);
@@ -1879,11 +1888,11 @@ export class Room extends DurableObject<Env> {
     } else this.rearm(now);
   }
 
-  /** The room's one alarm, for whatever comes first: the meeting clock's next turn, or a demo office change going back. */
+  /** The room's one alarm, for whatever comes first: the meeting clock's next turn, a demo office change going back, or, with people here, the hour. */
   private rearm(now: number): void {
     const room = this.roomName();
     const oldest = room && lobbyCopyNumber(room) !== null ? this.pieces.oldest() : null;
-    const wakes = [this.clock()?.nextWake(now) ?? null, oldest === null ? null : oldest + LOBBY_PIECE_MS].filter((at): at is number => at !== null);
+    const wakes = [this.clock()?.nextWake(now) ?? null, oldest === null ? null : oldest + LOBBY_PIECE_MS, this.people().length ? now - (now % HOUR_MS) + HOUR_MS : null].filter((at): at is number => at !== null);
     if (wakes.length) this.ctx.waitUntil(this.ctx.storage.setAlarm(Math.max(Math.min(...wakes), now + 1000)));
   }
 
@@ -1921,9 +1930,34 @@ export class Room extends DurableObject<Env> {
 
   private closeCallTime(me: Attachment, now: number): void {
     if (!me.callSince) return;
-    this.usage.called(now - me.callSince, me.videoSince ? now - me.videoSince : 0, now);
+    this.usage.called(now - uncounted(me, me.callSince), me.videoSince ? now - uncounted(me, me.videoSince) : 0, now);
     me.callSince = null;
     me.videoSince = null;
+  }
+
+  /**
+   * On the hour, while people are here: their time so far is counted and
+   * written, so each day's row holds what happened that day. Counted only as
+   * they left, a call overnight was all the next day's, and a restart, which
+   * lets go of sockets without their departures, lost the whole stay.
+   */
+  private countHour(room: string, now: number): void {
+    const hour = now - (now % HOUR_MS);
+    const people = this.people();
+    let counted = false;
+    for (const socket of people) {
+      const me = this.attachmentOf(socket);
+      const upToHour = (since: number | null | undefined) => (since ? Math.max(0, hour - uncounted(me, since)) : 0);
+      const stayed = upToHour(me.joinedAt);
+      if (!stayed) continue;
+      counted = true;
+      this.usage.stayed(stayed, upToHour(me.meetingSince), people.length, now);
+      this.usage.called(upToHour(me.callSince), upToHour(me.videoSince), now);
+      me.countedAt = hour;
+      this.remember(socket, me);
+    }
+    // At midnight, the hour just over is the day before's.
+    if (counted) this.ctx.waitUntil(this.usage.flush(room, people.length, now, dayOf(hour - 1)));
   }
 
   /** Counts this person's time in the room, once, as their socket ends. */
@@ -1933,7 +1967,7 @@ export class Room extends DurableObject<Env> {
     this.closeCallTime(attachment, now);
     // Everyone else still here, plus the one leaving: how full the room was.
     const others = this.people().filter((socket) => this.attachmentOf(socket).userId !== attachment.userId);
-    this.usage.stayed(now - attachment.joinedAt, 0, others.length + 1, now);
+    this.usage.stayed(now - uncounted(attachment, attachment.joinedAt), 0, others.length + 1, now);
     this.ctx.waitUntil(this.noteActive(attachment.room, attachment.userId, now));
   }
 

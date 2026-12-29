@@ -331,6 +331,26 @@ export function adminRoutes(router: Router): void {
       });
     })
 
+    // Time on the floors on each of the last 30 days, every office together (or the one asked for) and the lobby,
+    // as the rooms count it (worker-realtime usage.ts), whose days are UTC.
+    .add("GET", "/v1/admin/usage", async ({ request, env, ctx }) => {
+      await requireAdmin(env, request, ctx);
+      const days = lastDays(Date.now(), "UTC", 30);
+      const { results } = await env.DB.prepare(
+        `SELECT day, office_id LIKE 'lobby-%' AS lobby, SUM(person_minutes) AS here,
+                SUM(sfu_minutes + call_minutes) AS talking, MAX(peak_people) AS peak
+           FROM usage_daily WHERE day >= ?1 AND (?2 = '' OR office_id = ?2) GROUP BY day, lobby`,
+      )
+        .bind(days[0], new URL(request.url).searchParams.get("office") ?? "")
+        .all<{ day: string; lobby: number; here: number; talking: number; peak: number }>();
+      const each = (lobby: boolean) => {
+        const found = new Map(results.filter((row) => !!row.lobby === lobby).map((row) => [row.day, row]));
+        const of = (key: "here" | "talking" | "peak") => days.map((day) => found.get(day)?.[key] ?? 0);
+        return { here: of("here"), talking: of("talking"), peak: of("peak") };
+      };
+      return json({ days, offices: each(false), lobby: each(true) });
+    })
+
     // Who is around right now: each office with someone on its floor, with who (from the rooms themselves), and
     // the lobby. An office's active_at is set as people come and go and every hour while they stay (worker-realtime
     // usage.ts), so the offices used in the last two hours are the only ones that can have anyone on the floor.

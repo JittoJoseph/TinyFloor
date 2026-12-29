@@ -299,6 +299,23 @@ export interface AdminLive {
   at: number;
 }
 
+/** What happened on the floors on each of the last 30 days (UTC), oldest first, as the rooms counted it. */
+export interface AdminUsage {
+  /** The days, as YYYY-MM-DD. */
+  days: string[];
+  /** Every office together, or the one asked for. */
+  offices: AdminUsageDays;
+  lobby: AdminUsageDays;
+}
+export interface AdminUsageDays {
+  /** Minutes on the floor, added up across everyone. */
+  here: number[];
+  /** The part of them in a call or a meeting. */
+  talking: number[];
+  /** The most people at once; across offices, the busiest one's. */
+  peak: number[];
+}
+
 export type AdminKind = "accounts" | "agents" | "guests";
 
 export interface AdminPerson {
@@ -629,6 +646,7 @@ export const api = {
   adminSummary: () =>
     get<AdminSummary>(`/admin/summary?${new URLSearchParams({ tz: Intl.DateTimeFormat().resolvedOptions().timeZone })}`),
   adminLive: () => get<AdminLive>("/admin/live"),
+  adminUsage: (officeId?: string) => get<AdminUsage>(`/admin/usage${officeId ? `?office=${id(officeId)}` : ""}`),
   adminPeople: (params: { q?: string; kind?: AdminKind; page?: number }) =>
     get<AdminPage & { users: AdminPerson[] }>(
       `/admin/users?${new URLSearchParams({

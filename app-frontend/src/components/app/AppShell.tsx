@@ -226,7 +226,7 @@ const RailItem = memo(function RailItem({
       {!quiet && (
         <span
           className={cn(
-            "max-w-full truncate px-1 text-[10.5px] leading-none tracking-tight transition-colors",
+            "-mb-0.5 max-w-full truncate px-1 pb-0.5 text-[10.5px] leading-none tracking-tight transition-colors",
             active ? "font-semibold text-foreground" : "text-muted-foreground group-hover:text-foreground",
           )}
         >
@@ -308,9 +308,9 @@ const BarItem = memo(function BarItem({ destination, indicator }: { destination:
     <Link
       href={href}
       aria-current={active ? "page" : undefined}
-      className="group flex min-w-14 flex-1 cursor-pointer flex-col items-center gap-1 py-0.5 outline-none"
+      className="group flex min-w-0 flex-1 cursor-pointer flex-col items-center gap-1 py-0.5 outline-none"
     >
-      <span className="relative flex h-8 w-14 items-center justify-center">
+      <span className="relative flex h-8 w-full max-w-14 items-center justify-center">
         {active && (
           <motion.span
             layoutId={indicator}

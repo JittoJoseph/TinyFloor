@@ -39,7 +39,7 @@ describe("admin", () => {
     await env.DB.batch([add("usage-a", day, 3, 100, 20, 5), add("usage-b", day, 5, 50, 0, 10), add("lobby-1", day, 2, 80, 0, 60), add("lobby-2", day, 1, 7, 0, 0), add("usage-a", "2020-01-01", 9, 999, 9, 9)]);
     type Days = { here: number[]; talking: number[]; peak: number[]; people: number[]; open: number[] };
     const all = await call<{ days: string[]; offices: Days; lobby: Days }>(boss, "GET", "/v1/admin/usage");
-    expect(all.body.days).toHaveLength(61);
+    expect(all.body.days).toHaveLength(181);
     expect(all.body.days.at(-1)).toBe(day);
     const today = (one: Days) => [one.here.at(-1), one.talking.at(-1), one.peak.at(-1), one.people.at(-1), one.open.at(-1)];
     expect(today(all.body.offices)).toEqual([150, 35, 5, 10, 2]);
@@ -50,6 +50,36 @@ describe("admin", () => {
     expect(today(one.body.lobby)).toEqual([0, 0, 0, 0, 0]);
     expect((await call(await makeUser("Nosy"), "GET", "/v1/admin/usage")).status).toBe(404);
     await env.DB.prepare("DELETE FROM usage_daily WHERE office_id LIKE 'usage-%' OR office_id LIKE 'lobby-%'").run();
+    await env.DB.prepare("DELETE FROM users WHERE email = 'boss@example.com'").run();
+  });
+
+  it("gives the analytics page each office's own days, and leaves out the lobby and offices since closed", async () => {
+    const boss = await admin();
+    const now = Date.now();
+    const on = (ago: number) => new Date(now - ago * 86_400_000).toISOString().slice(0, 10);
+    const office = (id: string, ago: number) => env.DB.prepare("INSERT INTO offices (id, name, owner_id, created_at) VALUES (?, ?, ?, ?)").bind(id, id, boss.id, now - ago * 86_400_000);
+    const use = (room: string, ago: number, here: number, people: number | null) =>
+      env.DB.prepare("INSERT INTO usage_daily (day, office_id, peak_people, person_minutes, sfu_minutes, call_minutes, people) VALUES (?, ?, 2, ?, 10, 5, ?)").bind(on(ago), room, here, people);
+    await env.DB.batch([office("an-new", 3), office("an-old-used", 150), office("an-old-quiet", 150)]);
+    await env.DB.batch([use("an-new", 1, 60, 2), use("an-old-used", 90, 30, null), use("an-old-quiet", 91, 45, null), use("an-new", 0, 0, 0), use("an-closed", 1, 20, 1), use("lobby-1", 1, 99, 4)]);
+    type Row = [number, number, number, number, number, number];
+    const { status, body } = await call<{ days: string[]; teams: Array<{ id: string; standing: string; members: number }>; used: Row[]; accounts: number[]; offices: { here: number[] }; lobby: { here: number[] } }>(boss, "GET", "/v1/admin/analytics");
+    expect(status).toBe(200);
+    expect(body.days).toHaveLength(181);
+    // Made lately, or used lately; one from before that nobody has been in since isn't there.
+    const teams = body.teams.map((team) => team.id);
+    expect(teams).toEqual(expect.arrayContaining(["an-new", "an-old-used"]));
+    expect(teams).not.toContain("an-old-quiet");
+    // A day with nobody on the floor isn't a day it was used.
+    const used = body.used.map(([team, day, ...numbers]) => [teams[team], body.days[day], ...numbers]);
+    expect(used).toEqual(expect.arrayContaining([["an-new", on(1), 60, 15, 2, 2], ["an-old-used", on(90), 30, 15, 2, 0]]));
+    expect(used).toHaveLength(2);
+    // Every day still adds up in full, the closed office's time included.
+    expect([body.offices.here.at(-2), body.lobby.here.at(-2)]).toEqual([80, 99]);
+    expect(body.accounts.at(-1)).toBeGreaterThanOrEqual(1);
+    expect((await call(await makeUser("Nosy"), "GET", "/v1/admin/analytics")).status).toBe(404);
+    await env.DB.prepare("DELETE FROM usage_daily WHERE office_id LIKE 'an-%' OR office_id LIKE 'lobby-%'").run();
+    await env.DB.prepare("DELETE FROM offices WHERE id LIKE 'an-%'").run();
     await env.DB.prepare("DELETE FROM users WHERE email = 'boss@example.com'").run();
   });
 

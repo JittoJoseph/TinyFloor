@@ -271,12 +271,10 @@ export interface AdminSummary {
     /** Paying offices whose plan has been cancelled and is running out. */
     ending: number;
   };
-  /** The offices meeting the most this month. */
-  busiest: Array<{ id: string; name: string; plan: string; standing: AdminStanding; trialEndsAt: number | null; meetingSeconds: number; members: number }>;
+  /** The offices used the most over the last 30 days: minutes on the floor and in calls and meetings, across everyone, and the days they were used. */
+  busiest: Array<{ id: string; name: string; plan: string; standing: AdminStanding; trialEndsAt: number | null; here: number; talking: number; days: number; members: number }>;
   /** The newest accounts. */
   newest: Array<{ id: string; displayName: string; email: string | null; face: string | null; country: string | null; createdAt: number }>;
-  /** Meeting seconds used this month across every office. */
-  meetingSeconds: number;
 }
 
 /** Who is on a floor right now, office by office, and in the lobby (the admin view's Home). */
@@ -299,7 +297,7 @@ export interface AdminLive {
   at: number;
 }
 
-/** What happened on the floors on each of the last 30 days (UTC), oldest first, as the rooms counted it. */
+/** What happened on the floors on each of the last 61 days (UTC), oldest first, as the rooms counted it. */
 export interface AdminUsage {
   /** The days, as YYYY-MM-DD. */
   days: string[];
@@ -314,6 +312,10 @@ export interface AdminUsageDays {
   talking: number[];
   /** The most people at once; across offices, the busiest one's. */
   peak: number[];
+  /** Different people on each floor, added up across floors; 0 on days before they were counted. */
+  people: number[];
+  /** How many floors anyone was on. */
+  open: number[];
 }
 
 export type AdminKind = "accounts" | "agents" | "guests";
@@ -558,7 +560,11 @@ export interface BillingDetails {
   history: Payment[];
 }
 
-async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
+/** How long signing in waits for an answer: on a connection that hangs, it says so rather than spinning for good. */
+const SIGN_IN_WAIT_MS = 20_000;
+
+async function request<T>(method: string, path: string, body?: unknown, waitMs?: number): Promise<T> {
+  const signal = waitMs ? AbortSignal.timeout(waitMs) : undefined;
   let response: Response;
   try {
     response = await fetch(`${API_URL}${path}`, {
@@ -566,12 +572,14 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
       credentials: "include",
       headers: body === undefined ? undefined : { "Content-Type": "application/json" },
       body: body === undefined ? undefined : JSON.stringify(body),
+      signal,
     });
   } catch {
-    throw new ApiError(0, "network", "Can't reach TinyFloor. Check your connection and try again.");
+    throw unreachable();
   }
 
   const data = await response.json().catch(() => null);
+  if (data === null && signal?.aborted) throw unreachable();
   if (!response.ok) {
     const error = data?.error;
     throw new ApiError(
@@ -585,8 +593,10 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
   return data as T;
 }
 
+const unreachable = () => new ApiError(0, "network", "Can't reach TinyFloor. Check your connection and try again.");
+
 const get = <T>(path: string) => request<T>("GET", path);
-const post = <T>(path: string, body: unknown = {}) => request<T>("POST", path, body);
+const post = <T>(path: string, body: unknown = {}, waitMs?: number) => request<T>("POST", path, body, waitMs);
 const patch = <T>(path: string, body: unknown) => request<T>("PATCH", path, body);
 const put = <T>(path: string, body: unknown) => request<T>("PUT", path, body);
 const del = <T>(path: string) => request<T>("DELETE", path, {});
@@ -598,18 +608,18 @@ export const api = {
   /** Emails a sign-in code to the address; the answer is the same whether or not it has an account. */
   /** Which ways in work right now: email is off while the day's sending allowance is used up. */
   authMethods: () => get<{ email: boolean }>("/auth/methods"),
-  sendCode: (body: { email: string; turnstileToken: string }) => post<{ ok: true }>("/auth/code", body),
+  sendCode: (body: { email: string; turnstileToken: string }) => post<{ ok: true }>("/auth/code", body, SIGN_IN_WAIT_MS),
   /** Signs in with the code, making the account the first time. */
-  verifyCode: (body: { email: string; code: string }) => post<{ user: SessionUser; created: boolean }>("/auth/code/verify", body),
+  verifyCode: (body: { email: string; code: string }) => post<{ user: SessionUser; created: boolean }>("/auth/code/verify", body, SIGN_IN_WAIT_MS),
   /** Signs in with the one-time code from Google's popup, making an account the first time. */
   /** Google's popup code (the button), or One Tap's signed ID token. */
-  signInWithGoogle: (from: { code: string } | { credential: string }) => post<{ user: SessionUser; created: boolean }>("/auth/google", from),
+  signInWithGoogle: (from: { code: string } | { credential: string }) => post<{ user: SessionUser; created: boolean }>("/auth/google", from, SIGN_IN_WAIT_MS),
   /** A browser signed in makes a one-time code for the desktop app that sent the challenge (lib/desktop.ts). */
   desktopCode: (challenge: string) => post<{ code: string }>("/auth/desktop/codes", { challenge }),
   /** The desktop app trades that code and its secret for a session. */
   signInFromBrowser: (code: string, verifier: string) => post<{ user: SessionUser }>("/auth/desktop/exchange", { code, verifier }),
   continueAsGuest: (body: { name: string; character: string; turnstileToken: string }) =>
-    post<{ user: SessionUser; lobby?: RoomTicket }>("/auth/guest", body),
+    post<{ user: SessionUser; lobby?: RoomTicket }>("/auth/guest", body, SIGN_IN_WAIT_MS),
   signOut: () => post<{ ok: true }>("/auth/logout"),
 
   // The signed-in person

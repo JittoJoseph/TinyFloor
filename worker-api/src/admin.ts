@@ -22,6 +22,8 @@ import { requireAccount } from "./session";
 
 const PAGE = 50;
 const DAY_MS = 24 * 60 * 60 * 1000;
+/** Today, the month before it, and the month before that to compare with. */
+const USAGE_DAYS = 61;
 const LIVE = [...HOLDS_PLAN].map((status) => `'${status}'`).join(", ");
 
 /**
@@ -172,22 +174,23 @@ export function adminRoutes(router: Router): void {
         env.DB.prepare(
           `SELECT
              (SELECT COUNT(*) FROM subscriptions WHERE provider_subscription_id IS NOT NULL AND status = 'past_due') AS pastDue,
-             (SELECT COUNT(*) FROM subscriptions WHERE provider_subscription_id IS NOT NULL AND status IN (${LIVE}) AND cancel_at IS NOT NULL) AS ending,
-             (SELECT COALESCE(SUM(meeting_seconds), 0) FROM usage_monthly WHERE period = ?1) AS meetingSeconds`,
-        ).bind(thisMonth(now).key),
+             (SELECT COUNT(*) FROM subscriptions WHERE provider_subscription_id IS NOT NULL AND status IN (${LIVE}) AND cancel_at IS NOT NULL) AS ending`,
+        ),
         env.DB.prepare(
           `SELECT country, COUNT(*) AS people FROM users
             WHERE country IS NOT NULL GROUP BY country ORDER BY people DESC LIMIT 20`,
         ),
         // A day's margin either side, so every calendar day in any time zone is whole.
         env.DB.prepare(`SELECT u.created_at AS at FROM users u WHERE ${HUMAN} AND u.created_at > ?1`).bind(now - 32 * DAY_MS),
-        // The offices meeting the most this month, and the newest accounts: the dashboard's ways in.
+        // The offices used the most over the last 30 days, and the newest accounts: the dashboard's ways in.
         env.DB.prepare(
-          `SELECT o.id, o.name, o.plan, ${STANDING} AS standing, o.trial_ends_at AS trialEndsAt, um.meeting_seconds AS meetingSeconds,
+          `SELECT o.id, o.name, o.plan, ${STANDING} AS standing, o.trial_ends_at AS trialEndsAt, used.here, used.talking, used.days,
                   (SELECT COUNT(*) FROM memberships m WHERE m.office_id = o.id) AS members
-             FROM usage_monthly um JOIN offices o ON o.id = um.office_id
-            WHERE um.period = ?1 AND um.meeting_seconds > 0 ORDER BY um.meeting_seconds DESC LIMIT 5`,
-        ).bind(thisMonth(now).key),
+             FROM (SELECT office_id, SUM(person_minutes) AS here, SUM(sfu_minutes + call_minutes) AS talking, SUM(person_minutes > 0) AS days
+                     FROM usage_daily WHERE day > ?1 GROUP BY office_id) used
+             JOIN offices o ON o.id = used.office_id
+            WHERE used.here > 0 ORDER BY used.here DESC LIMIT 8`,
+        ).bind(new Date(now - 30 * DAY_MS).toISOString().slice(0, 10)),
         env.DB.prepare(
           `SELECT u.id, u.display_name AS displayName, u.email, u.face, u.country, u.created_at AS createdAt
              FROM users u WHERE ${HUMAN} ORDER BY u.created_at DESC LIMIT 6`,
@@ -205,7 +208,6 @@ export function adminRoutes(router: Router): void {
         if (at !== undefined) signups[at]++;
       }
       const byStanding = new Map((standings.results as Array<{ standing: string; offices: number }>).map((row) => [row.standing, row.offices]));
-      const { meetingSeconds, ...plansNow } = plans.results[0] as { pastDue: number; ending: number; meetingSeconds: number };
       return json({
         counts: counts.results[0],
         standings: Object.fromEntries(STANDINGS.map((standing) => [standing, byStanding.get(standing) ?? 0])),
@@ -214,8 +216,7 @@ export function adminRoutes(router: Router): void {
         signupDays,
         busiest: busiest.results,
         newest: newest.results,
-        plans: plansNow,
-        meetingSeconds,
+        plans: plans.results[0],
       });
     })
 
@@ -335,18 +336,19 @@ export function adminRoutes(router: Router): void {
     // as the rooms count it (worker-realtime usage.ts), whose days are UTC.
     .add("GET", "/v1/admin/usage", async ({ request, env, ctx }) => {
       await requireAdmin(env, request, ctx);
-      const days = lastDays(Date.now(), "UTC", 30);
+      const days = lastDays(Date.now(), "UTC", USAGE_DAYS);
       const { results } = await env.DB.prepare(
         `SELECT day, office_id LIKE 'lobby-%' AS lobby, SUM(person_minutes) AS here,
-                SUM(sfu_minutes + call_minutes) AS talking, MAX(peak_people) AS peak
+                SUM(sfu_minutes + call_minutes) AS talking, MAX(peak_people) AS peak,
+                SUM(people) AS people, SUM(person_minutes > 0) AS open
            FROM usage_daily WHERE day >= ?1 AND (?2 = '' OR office_id = ?2) GROUP BY day, lobby`,
       )
         .bind(days[0], new URL(request.url).searchParams.get("office") ?? "")
-        .all<{ day: string; lobby: number; here: number; talking: number; peak: number }>();
+        .all<{ day: string; lobby: number; here: number; talking: number; peak: number; people: number | null; open: number }>();
       const each = (lobby: boolean) => {
         const found = new Map(results.filter((row) => !!row.lobby === lobby).map((row) => [row.day, row]));
-        const of = (key: "here" | "talking" | "peak") => days.map((day) => found.get(day)?.[key] ?? 0);
-        return { here: of("here"), talking: of("talking"), peak: of("peak") };
+        const of = (key: "here" | "talking" | "peak" | "people" | "open") => days.map((day) => found.get(day)?.[key] ?? 0);
+        return { here: of("here"), talking: of("talking"), peak: of("peak"), people: of("people"), open: of("open") };
       };
       return json({ days, offices: each(false), lobby: each(true) });
     })

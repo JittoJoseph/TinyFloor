@@ -109,9 +109,9 @@ describe("usage totals", () => {
       }
     });
     const written = () =>
-      env.DB.prepare("SELECT day, person_minutes, call_minutes FROM usage_daily WHERE office_id = ? ORDER BY day").bind(room).all<{ day: string; person_minutes: number; call_minutes: number }>();
+      env.DB.prepare("SELECT day, person_minutes, call_minutes, people FROM usage_daily WHERE office_id = ? ORDER BY day").bind(room).all<{ day: string; person_minutes: number; call_minutes: number; people: number }>();
     await runDurableObjectAlarm(stub);
-    await vi.waitFor(async () => expect((await written()).results).toEqual([{ day: dayOf(hour - 1), person_minutes: 90, call_minutes: 30 }]), { timeout: 5000 });
+    await vi.waitFor(async () => expect((await written()).results).toEqual([{ day: dayOf(hour - 1), person_minutes: 90, call_minutes: 30, people: 1 }]), { timeout: 5000 });
 
     // Woken again in the same hour, nothing is counted twice.
     await runDurableObjectAlarm(stub);
@@ -128,6 +128,22 @@ describe("usage totals", () => {
       },
       { timeout: 5000 },
     );
+  }, 20_000);
+
+  it("counts each person once a day, however often they come and go", async () => {
+    const room = uniqueRoom();
+    const people = async () => (await env.DB.prepare("SELECT people FROM usage_daily WHERE office_id = ?").bind(room).first<{ people: number }>())?.people;
+    const ava = await Client.open(room, { sub: "ava-once" });
+    const ben = await Client.open(room, { sub: "ben-once" });
+    await ben.next("welcome");
+    ben.socket.close(1000, "bye");
+    ava.socket.close(1000, "bye");
+    await vi.waitFor(async () => expect(await people()).toBe(2), { timeout: 5000 });
+    const again = await Client.open(room, { sub: "ava-once" });
+    await again.next("welcome");
+    again.socket.close(1000, "bye");
+    await settle();
+    expect(await people()).toBe(2);
   }, 20_000);
 
   it("counts people removed by the room, in the lobby copy's own row", async () => {

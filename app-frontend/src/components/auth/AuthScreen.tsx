@@ -31,9 +31,11 @@ export function safeRedirect(value: string | null): string {
 /**
  * Signing in and up are the same: Google, or an email and the code sent to it,
  * which makes the account the first time (docs/product.md). The mode only
- * changes the words, for people who came to make an account.
+ * changes the words, for people who came to make an account. `byEmail`: they
+ * asked for email on the way here, so its form is open. It opens by itself
+ * too where Google can't be reached, in place of a button that can't work.
  */
-export function AuthScreen({ initialMode, redirect }: { initialMode: AuthMode; redirect: string }) {
+export function AuthScreen({ initialMode, redirect, byEmail = false }: { initialMode: AuthMode; redirect: string; byEmail?: boolean }) {
   const t = useTranslations("auth");
   const tCreate = useTranslations("create");
   const tPrompt = useTranslations("lobby.officePrompt");
@@ -54,9 +56,13 @@ export function AuthScreen({ initialMode, redirect }: { initialMode: AuthMode; r
   const [resendAt, setResendAt] = useState(0);
   const [now, setNow] = useState(() => Date.now());
   // Google is the way in we'd like most people to take (docs/product.md): the email form waits behind a button.
-  const [withEmail, setWithEmail] = useState(!googleAvailable);
+  const [emailAsked, setEmailAsked] = useState(byEmail);
+  const [googleDown, setGoogleDown] = useState(!googleAvailable);
+  const withEmail = emailAsked || googleDown;
   // Email can't go out today (the sending allowance is used up): the page offers Google alone, and says so.
   const [emailOff, setEmailOff] = useState(false);
+  // With email off too, Google's button stays: pressing it tries again.
+  const withGoogleButton = googleAvailable && (!googleDown || emailOff);
   const turnstile = useTurnstileToken();
   const codeRef = useRef<HTMLInputElement>(null);
 
@@ -178,6 +184,7 @@ export function AuthScreen({ initialMode, redirect }: { initialMode: AuthMode; r
     const problem = !address ? t("errors.email_required") : !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address) ? t("errors.bad_email") : "";
     setEmailError(problem);
     if (problem) {
+      track("sign_in_failed", { reason: address ? "bad_email" : "email_required", step: "email", mode });
       document.getElementById(`${ids}-email`)?.focus();
       return;
     }
@@ -275,7 +282,9 @@ export function AuthScreen({ initialMode, redirect }: { initialMode: AuthMode; r
                 : signingUp && office
                   ? tPrompt("accountBody")
                   : signingUp
-                  ? t("signUpSubtitle")
+                  ? googleDown
+                    ? undefined
+                    : t("signUpSubtitle")
                   : t("signInSubtitle")
           }
         />
@@ -318,7 +327,7 @@ export function AuthScreen({ initialMode, redirect }: { initialMode: AuthMode; r
             {t("emailUnavailable")}
           </p>
         )}
-        {googleAvailable && !onCode && (
+        {withGoogleButton && !onCode && (
           <>
             <GoogleButton
               label={t("continueWithGoogle")}
@@ -329,6 +338,10 @@ export function AuthScreen({ initialMode, redirect }: { initialMode: AuthMode; r
                 track("sign_in_failed", { reason: "google_popup", step: "google", mode });
                 setFormError(t("errors.google_failed"));
               }}
+              onUnavailable={() => {
+                track("sign_in_google_unavailable", { mode });
+                setGoogleDown(true);
+              }}
             />
             {withEmail && !emailOff && (
               <p className="my-5 flex items-center gap-3 text-[12px] text-muted-foreground before:h-px before:flex-1 before:bg-border after:h-px after:flex-1 after:bg-border">
@@ -338,7 +351,7 @@ export function AuthScreen({ initialMode, redirect }: { initialMode: AuthMode; r
             {!withEmail && !emailOff && (
               <ActionButton tone="secondary" icon={null} onClick={() => {
                 track("sign_in_email_opened", { mode });
-                setWithEmail(true);
+                setEmailAsked(true);
               }} className={`mt-3 ${doorButtonClass}`}>
                 {t("continueWithEmail")}
               </ActionButton>
@@ -360,6 +373,7 @@ export function AuthScreen({ initialMode, redirect }: { initialMode: AuthMode; r
                 id={`${ids}-email`}
                 type="email"
                 inputMode="email"
+                autoFocus={emailAsked}
                 autoComplete="email"
                 autoCapitalize="none"
                 spellCheck={false}

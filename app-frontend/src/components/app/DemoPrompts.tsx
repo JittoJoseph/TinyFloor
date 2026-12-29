@@ -146,6 +146,8 @@ function OfficePrompt({ open, onClose }: { open: boolean; onClose: () => void })
   const [step, setStep] = useState<"name" | "account">("name");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  // Until it turns out Google can't be reached from here.
+  const [google, setGoogle] = useState(googleAvailable);
   const typed = name.trim();
 
   const make = async () => {
@@ -193,7 +195,7 @@ function OfficePrompt({ open, onClose }: { open: boolean; onClose: () => void })
   const byEmail = () => {
     // /create makes it as soon as there is an account to own it.
     track("office_prompt_email_chosen");
-    router.push(makeOfficeHref({ account: false, name: typed, fromDemo: true }));
+    router.push(makeOfficeHref({ account: false, name: typed, fromDemo: true, byEmail: true }));
   };
 
   return (
@@ -240,12 +242,18 @@ function OfficePrompt({ open, onClose }: { open: boolean; onClose: () => void })
                 </>
               ) : (
                 <>
-                  {googleAvailable ? (
-                    <GoogleButton label={tAuth("continueWithGoogle")} busy={busy} onCode={withGoogle} onError={() => setError(tAuth("errors.google_failed"))} />
+                  {google ? (
+                    <GoogleButton
+                      label={tAuth("continueWithGoogle")}
+                      busy={busy}
+                      onCode={withGoogle}
+                      onError={() => setError(tAuth("errors.google_failed"))}
+                      onUnavailable={() => setGoogle(false)}
+                    />
                   ) : (
                     <ActionButton onClick={byEmail}>{tInvite("createAccount")}</ActionButton>
                   )}
-                  {googleAvailable && (
+                  {google && (
                     <div className="mt-2 flex justify-center">
                       <QuietChoice onClick={byEmail}>{tInvite("useEmail")}</QuietChoice>
                     </div>

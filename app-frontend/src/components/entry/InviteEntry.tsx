@@ -83,6 +83,8 @@ export function InviteEntry({ token, initialPreview }: { token: string; initialP
     router.prefetch(officePath(officeId));
   }, [officeId, router]);
 
+  // Google offered first, unless it can't be reached from here: then making an account by email is.
+  const [google, setGoogle] = useState(googleAvailable);
   const account = !!user && !user.guest;
   const introduced = account && user.introduced !== false;
   const step: Step = !account ? "account" : introduced ? "join" : "you";
@@ -159,7 +161,7 @@ export function InviteEntry({ token, initialPreview }: { token: string; initialP
   }
 
   const here = invitePath(token);
-  const emailHref = `/auth?${new URLSearchParams({ mode: "signup", redirect: here })}`;
+  const emailHref = `/auth?${new URLSearchParams({ mode: "signup", with: "email", redirect: here })}`;
   const full = !!invite.full;
   const team = invite.team ?? [];
 
@@ -205,13 +207,19 @@ export function InviteEntry({ token, initialPreview }: { token: string; initialP
           )}
           {step === "account" && (
             <div className="flex flex-col items-center">
-              {googleAvailable ? (
-                <GoogleButton label={tAuth("continueWithGoogle")} busy={googling} onCode={withGoogle} onError={() => setError(tAuth("errors.google_failed"))} />
+              {google ? (
+                <GoogleButton
+                  label={tAuth("continueWithGoogle")}
+                  busy={googling}
+                  onCode={withGoogle}
+                  onError={() => setError(tAuth("errors.google_failed"))}
+                  onUnavailable={() => setGoogle(false)}
+                />
               ) : (
                 <ActionLink href={emailHref}>{t("createAccount")}</ActionLink>
               )}
               <div className="mt-2">
-                {googleAvailable ? (
+                {google ? (
                   <QuietChoice href={emailHref}>{t("useEmail")}</QuietChoice>
                 ) : (
                   <QuietChoice href={`/auth?${new URLSearchParams({ redirect: here })}`}>{t("signIn")}</QuietChoice>

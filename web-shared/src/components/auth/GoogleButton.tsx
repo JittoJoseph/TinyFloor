@@ -54,14 +54,25 @@ declare global {
 
 let loading: Promise<GoogleAccounts> | null = null;
 
+/** How long Google's script gets to load. Where Google is blocked it can hang rather than fail. */
+const SCRIPT_WAIT_MS = 10_000;
+
 /** Loads Google's script once, the first time a button or One Tap needs it. */
 export function loadGoogle(): Promise<GoogleAccounts> {
+  // It came after all, once the wait for it was over.
+  if (!loading && window.google?.accounts?.oauth2) return Promise.resolve(window.google.accounts);
   loading ??= new Promise<GoogleAccounts>((resolve, reject) => {
+    const waited = setTimeout(() => {
+      if (window.google?.accounts?.oauth2) return;
+      loading = null; // the next button can try again
+      reject(new Error("gsi"));
+    }, SCRIPT_WAIT_MS);
     const script = document.createElement("script");
     script.src = SCRIPT;
     script.async = true;
     script.onload = () => (window.google?.accounts?.oauth2 ? resolve(window.google.accounts) : reject(new Error("gsi")));
     script.onerror = () => {
+      clearTimeout(waited);
       loading = null; // the next button can try again
       reject(new Error("gsi"));
     };
@@ -78,25 +89,32 @@ const SIGN_IN = "openid email profile";
 /**
  * Google's popup code flow, for a button of any look: `request` opens the
  * popup (on a click, so it isn't blocked), and the one-time code comes back
- * to `onCode`. `ready` once Google's script is in.
+ * to `onCode`. `ready` once it can be pressed. Where Google can't be reached
+ * (blocked by a country or a network), `onUnavailable` says so without an
+ * error, since nobody asked for Google yet; pressing the button tries again,
+ * and only then is failing an error.
  */
 export function useGoogleCode({
   clientId = CLIENT_ID,
   scope = SIGN_IN,
   onCode,
   onError,
+  onUnavailable,
 }: {
   clientId?: string;
   scope?: string;
   onCode: (code: string) => void;
   onError: () => void;
+  onUnavailable?: () => void;
 }): { ready: boolean; request: () => void } {
   const client = useRef<CodeClient | null>(null);
   const [ready, setReady] = useState(false);
+  /** Presses with no Google to open: each tries loading it again. */
+  const [tries, setTries] = useState(0);
   // The latest handlers, without making a new client each render.
-  const handlers = useRef({ onCode, onError });
+  const handlers = useRef({ onCode, onError, onUnavailable });
   useEffect(() => {
-    handlers.current = { onCode, onError };
+    handlers.current = { onCode, onError, onUnavailable };
   });
 
   useEffect(() => {
@@ -121,20 +139,31 @@ export function useGoogleCode({
         });
         setReady(true);
       },
-      () => !cancelled && handlers.current.onError(),
+      () => {
+        if (cancelled) return;
+        setReady(true);
+        if (tries) handlers.current.onError();
+        else handlers.current.onUnavailable?.();
+      },
     );
     return () => {
       cancelled = true;
     };
-  }, [scope, clientId]);
+  }, [scope, clientId, tries]);
 
-  return { ready, request: () => client.current?.requestCode() };
+  const request = () => {
+    if (client.current) return client.current.requestCode();
+    setReady(false);
+    setTries((count) => count + 1);
+  };
+  return { ready, request };
 }
 
 export function GoogleButton({
   label,
   onCode,
   onError,
+  onUnavailable,
   busy,
   scope = SIGN_IN,
   compact = false,
@@ -152,11 +181,13 @@ export function GoogleButton({
   scope?: string;
   /** The one-time code, once the person has picked their account and agreed. */
   onCode: (code: string) => void;
-  /** Google couldn't be reached, or the popup failed. Closing it isn't an error. */
+  /** The popup failed, or Google couldn't be reached when pressed. Closing it isn't an error. */
   onError: () => void;
+  /** Google can't be reached from here, known before anyone pressed: a place to offer another way in. */
+  onUnavailable?: () => void;
   busy: boolean;
 }) {
-  const { ready, request } = useGoogleCode({ scope, onCode, onError });
+  const { ready, request } = useGoogleCode({ scope, onCode, onError, onUnavailable: () => !isDesktopApp() && onUnavailable?.() });
   // Known only in the browser, after the first render, so the server's HTML and the first render agree.
   const [desktop, setDesktop] = useState(false);
   // eslint-disable-next-line react-hooks/set-state-in-effect

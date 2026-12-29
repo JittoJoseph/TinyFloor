@@ -267,7 +267,7 @@ function Office({
               <Figure label="Last active" value={office.here > 0 ? "Now" : office.lastActiveAt ? <When at={office.lastActiveAt} /> : "Never"} />
             </Figures>
 
-            <Section title="Time together">
+            <Section title="Day by day">
               <div className={cn(CARD, "p-4 sm:p-5")}>
                 <UsageChart key={office.id} office={office.id} />
               </div>

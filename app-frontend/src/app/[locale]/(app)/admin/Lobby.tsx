@@ -2,13 +2,13 @@
 
 import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useLocale } from "next-intl";
-import { Hash, Paperclip, Pencil, Reply, Shield, Trash2 } from "web-shared/components/ui/icons";
+import { Chart, Hash, Paperclip, Pencil, Reply, Shield, Trash2 } from "web-shared/components/ui/icons";
 import { IconButton } from "@/components/ui/IconButton";
 import { ShellView } from "@/components/app/AppShell";
 import { api, ApiError, type LobbyChatPage } from "web-shared/lib/api";
 import { cn } from "web-shared/lib/utils";
-import { CARD, Column, DetailHeader, DetailState, Live, Pic, Pics, Row, Section, Short, useRun } from "./pieces";
-import { UsageChart } from "./UsageChart";
+import { Column, DetailHeader, DetailState, Live, Pic, Pics, Row, Short, useRun } from "./pieces";
+import { FloorUsage } from "./Usage";
 import type { ViewProps } from "./views";
 import { Formatted } from "@/components/app/chat/Formatted";
 import { plainMessage } from "shared-protocol/chatFormat";
@@ -16,18 +16,26 @@ import { plainMessage } from "shared-protocol/chatFormat";
 type LobbyMessage = LobbyChatPage["messages"][number];
 type Channel = LobbyChatPage["channels"][number];
 
+/** What's picked for how the lobby is used, beside its channels; it's also what shows before anything is picked. */
+const USAGE = "usage";
+
 /** Messages from one person this close together read as one: their face and name once. */
 const RUN_MS = 5 * 60_000;
 
 /**
  * The public lobby's chat, as its moderators see it: who's in the lobby now,
- * its channels, how it's used day by day, and the channel picked, a week of
- * it, by day and by person, as the lobby shows it. Any message can be changed or taken down, and everyone
- * in the lobby sees it at once; its author opens their page.
+ * how it's used day by day, its channels, and the channel picked, a week of
+ * it, by day and by person, as the lobby shows it. Any message can be changed
+ * or taken down, and everyone in the lobby sees it at once; its author opens
+ * their page.
  */
 export function Lobby({ picked, pick, open }: ViewProps) {
   const [channels, setChannels] = useState<Channel[] | null>(null);
   const [failed, setFailed] = useState(false);
+  const channel = picked === USAGE ? null : picked;
+  // Where the list and what's picked sit side by side, the usage shows before anything is picked.
+  const [beside] = useState(() => window.matchMedia("(min-width: 768px)").matches);
+  const usage = picked === USAGE || (beside && !picked);
   const [people, setPeople] = useState<{ here: number; faces: Array<{ id: string; name: string }> } | null>(null);
 
   // The channels come with any page of the chat; #general's will do.
@@ -56,6 +64,19 @@ export function Lobby({ picked, pick, open }: ViewProps) {
               </span>
             </li>
           )}
+          {channels && (
+            <Row
+              selected={usage}
+              onClick={() => pick(USAGE)}
+              lead={
+                <span className={cn("squircle flex size-[38px] items-center justify-center rounded-[12px]", usage ? "bg-foreground text-background" : "bg-muted text-muted-foreground")}>
+                  <Chart className="size-4" />
+                </span>
+              }
+              title="Usage"
+              sub="Time on the floor and in calls"
+            />
+          )}
           {channels?.map((one) => (
             <Row
               key={one.id}
@@ -74,24 +95,25 @@ export function Lobby({ picked, pick, open }: ViewProps) {
         </Column>
       }
     >
-      {picked ? (
+      {channel ? (
         <ChannelView
-          key={picked}
-          channel={channels?.find((one) => one.id === picked) ?? { id: picked, messages: 0, lastAt: null }}
+          key={channel}
+          channel={channels?.find((one) => one.id === channel) ?? { id: channel, messages: 0, lastAt: null }}
           onBack={() => pick(null)}
           openPerson={(id) => open("people", id)}
           onCount={loadChannels}
         />
       ) : (
-        <div className="min-h-0 flex-1 overflow-y-auto">
-          <div className="mx-auto w-full max-w-2xl px-4 pb-10 pt-6 sm:px-8">
-            <Section title="Day by day">
-              <div className={cn(CARD, "p-4 sm:p-5")}>
-                <UsageChart lobby />
-              </div>
-            </Section>
+        <>
+          <div className="md:hidden">
+            <DetailHeader onBack={() => pick(null)} title="Lobby" />
           </div>
-        </div>
+          <div className="min-h-0 flex-1 overflow-y-auto">
+            <div className="mx-auto w-full max-w-2xl px-4 pb-10 pt-2 sm:px-8 md:pt-6">
+              <FloorUsage />
+            </div>
+          </div>
+        </>
       )}
     </ShellView>
   );

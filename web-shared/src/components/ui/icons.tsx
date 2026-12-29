@@ -38,6 +38,7 @@ import {
   CallEnd01Icon,
   CallMissed01Icon,
   Cancel01Icon,
+  ChartLineData01Icon,
   Coffee01Icon,
   ComputerArrowDownIcon,
   ComputerIcon,
@@ -221,6 +222,7 @@ export const Calendar = icon(Calendar03Icon, "Calendar");
 export const BookOpen = icon(BookOpen01Icon, "BookOpen");
 export const Building2 = icon(Building03Icon, "Building2");
 export const CalendarOff = icon(CalendarRemove01Icon, "CalendarOff");
+export const Chart = icon(ChartLineData01Icon, "Chart");
 export const Chats = icon(BubbleChatIcon, "Chats");
 export const Clock = icon(Clock01Icon, "Clock");
 export const Check = icon(Tick02Icon, "Check");

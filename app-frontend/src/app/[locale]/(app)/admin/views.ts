@@ -1,7 +1,7 @@
 import type { AdminSummary } from "web-shared/lib/api";
 
-export type View = "overview" | "inbox" | "people" | "offices" | "lobby";
-export const VIEWS: View[] = ["overview", "inbox", "people", "offices", "lobby"];
+export type View = "overview" | "analytics" | "inbox" | "people" | "offices" | "lobby";
+export const VIEWS: View[] = ["overview", "analytics", "inbox", "people", "offices", "lobby"];
 
 /** Where the admin view is: a view, and what's picked in it. */
 export const adminPath = (view: View, id?: string | null) => `/admin?${new URLSearchParams({ view, ...(id ? { id } : {}) })}`;

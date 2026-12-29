@@ -271,8 +271,6 @@ export interface AdminSummary {
     /** Paying offices whose plan has been cancelled and is running out. */
     ending: number;
   };
-  /** The offices used the most over the last 30 days: minutes on the floor and in calls and meetings, across everyone, and the days they were used. */
-  busiest: Array<{ id: string; name: string; plan: string; standing: AdminStanding; trialEndsAt: number | null; here: number; talking: number; days: number; members: number }>;
   /** The newest accounts. */
   newest: Array<{ id: string; displayName: string; email: string | null; face: string | null; country: string | null; createdAt: number }>;
 }
@@ -297,7 +295,7 @@ export interface AdminLive {
   at: number;
 }
 
-/** What happened on the floors on each of the last 61 days (UTC), oldest first, as the rooms counted it. */
+/** What happened on the floors on each of the last 181 days (UTC), oldest first, as the rooms counted it. */
 export interface AdminUsage {
   /** The days, as YYYY-MM-DD. */
   days: string[];
@@ -316,6 +314,26 @@ export interface AdminUsageDays {
   people: number[];
   /** How many floors anyone was on. */
   open: number[];
+}
+
+/** An office on the analytics page. */
+export interface AdminTeam {
+  id: string;
+  name: string;
+  plan: string;
+  standing: AdminStanding;
+  trialEndsAt: number | null;
+  createdAt: number;
+  members: number;
+}
+
+/** The analytics page: the floors day by day, accounts made, and every office made or used in the last 91 days with its own days. */
+export interface AdminAnalytics extends AdminUsage {
+  /** Accounts made on each day. */
+  accounts: number[];
+  teams: AdminTeam[];
+  /** One for each day an office was used: which of `teams`, which of `days`, then minutes on the floor, the part in calls, the most at once, and different people (0 before they were counted). */
+  used: Array<[team: number, day: number, here: number, talking: number, peak: number, people: number]>;
 }
 
 export type AdminKind = "accounts" | "agents" | "guests";
@@ -656,6 +674,7 @@ export const api = {
   adminSummary: () =>
     get<AdminSummary>(`/admin/summary?${new URLSearchParams({ tz: Intl.DateTimeFormat().resolvedOptions().timeZone })}`),
   adminLive: () => get<AdminLive>("/admin/live"),
+  adminAnalytics: () => get<AdminAnalytics>("/admin/analytics"),
   adminUsage: (officeId?: string) => get<AdminUsage>(`/admin/usage${officeId ? `?office=${id(officeId)}` : ""}`),
   adminPeople: (params: { q?: string; kind?: AdminKind; page?: number }) =>
     get<AdminPage & { users: AdminPerson[] }>(

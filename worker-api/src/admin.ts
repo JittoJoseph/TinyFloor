@@ -22,8 +22,10 @@ import { requireAccount } from "./session";
 
 const PAGE = 50;
 const DAY_MS = 24 * 60 * 60 * 1000;
-/** Today, the month before it, and the month before that to compare with. */
-const USAGE_DAYS = 61;
+/** Today, the 90 days before it, and the 90 before those to compare with. */
+const USAGE_DAYS = 181;
+/** Each office's own days: today and the 90 before it, the longest the analytics shows. */
+const OFFICE_DAYS = 91;
 const LIVE = [...HOLDS_PLAN].map((status) => `'${status}'`).join(", ");
 
 /**
@@ -86,6 +88,27 @@ function dayFormat(timeZone: string): (at: number) => string {
 function lastDays(now: number, timeZone: string, count: number): string[] {
   const today = Date.parse(`${dayFormat(timeZone)(now)}T00:00:00Z`);
   return Array.from({ length: count }, (_, at) => new Date(today - (count - 1 - at) * DAY_MS).toISOString().slice(0, 10));
+}
+
+type UsageRow = { day: string; lobby: number; here: number; talking: number; peak: number; people: number | null; open: number };
+
+/** Time on the floors since a day, as the rooms count it (worker-realtime usage.ts), whose days are UTC: offices apart from the lobby, or one office. */
+const usageFrom = (env: Env, since: string, office = "") =>
+  env.DB.prepare(
+    `SELECT day, office_id LIKE 'lobby-%' AS lobby, SUM(person_minutes) AS here,
+            SUM(sfu_minutes + call_minutes) AS talking, MAX(peak_people) AS peak,
+            SUM(people) AS people, SUM(person_minutes > 0) AS open
+       FROM usage_daily WHERE day >= ?1 AND (?2 = '' OR office_id = ?2) GROUP BY day, lobby`,
+  ).bind(since, office);
+
+/** Those rows as a number for each day, zeros included. */
+function usageOn(days: string[], rows: UsageRow[]) {
+  const each = (lobby: boolean) => {
+    const found = new Map(rows.filter((row) => !!row.lobby === lobby).map((row) => [row.day, row]));
+    const of = (key: "here" | "talking" | "peak" | "people" | "open") => days.map((day) => found.get(day)?.[key] ?? 0);
+    return { here: of("here"), talking: of("talking"), peak: of("peak"), people: of("people"), open: of("open") };
+  };
+  return { offices: each(false), lobby: each(true) };
 }
 
 /**
@@ -153,7 +176,7 @@ export function adminRoutes(router: Router): void {
     .add("GET", "/v1/admin/summary", async ({ request, env, ctx }) => {
       await requireAdmin(env, request, ctx);
       const now = Date.now();
-      const [counts, standings, plans, countries, days, busiest, newest] = await env.DB.batch([
+      const [counts, standings, plans, countries, days, newest] = await env.DB.batch([
         env.DB.prepare(
           `SELECT
              (SELECT COUNT(*) FROM users u WHERE ${HUMAN}) AS accounts,
@@ -182,15 +205,7 @@ export function adminRoutes(router: Router): void {
         ),
         // A day's margin either side, so every calendar day in any time zone is whole.
         env.DB.prepare(`SELECT u.created_at AS at FROM users u WHERE ${HUMAN} AND u.created_at > ?1`).bind(now - 32 * DAY_MS),
-        // The offices used the most over the last 30 days, and the newest accounts: the dashboard's ways in.
-        env.DB.prepare(
-          `SELECT o.id, o.name, o.plan, ${STANDING} AS standing, o.trial_ends_at AS trialEndsAt, used.here, used.talking, used.days,
-                  (SELECT COUNT(*) FROM memberships m WHERE m.office_id = o.id) AS members
-             FROM (SELECT office_id, SUM(person_minutes) AS here, SUM(sfu_minutes + call_minutes) AS talking, SUM(person_minutes > 0) AS days
-                     FROM usage_daily WHERE day > ?1 GROUP BY office_id) used
-             JOIN offices o ON o.id = used.office_id
-            WHERE used.here > 0 ORDER BY used.here DESC LIMIT 8`,
-        ).bind(new Date(now - 30 * DAY_MS).toISOString().slice(0, 10)),
+        // The newest accounts: a way in.
         env.DB.prepare(
           `SELECT u.id, u.display_name AS displayName, u.email, u.face, u.country, u.created_at AS createdAt
              FROM users u WHERE ${HUMAN} ORDER BY u.created_at DESC LIMIT 6`,
@@ -214,7 +229,8 @@ export function adminRoutes(router: Router): void {
         countries: countries.results,
         signups,
         signupDays,
-        busiest: busiest.results,
+        // Nothing reads it since the analytics page; an admin tab left open from before then still expects a list.
+        busiest: [],
         newest: newest.results,
         plans: plans.results[0],
       });
@@ -332,25 +348,51 @@ export function adminRoutes(router: Router): void {
       });
     })
 
-    // Time on the floors on each of the last 30 days, every office together (or the one asked for) and the lobby,
-    // as the rooms count it (worker-realtime usage.ts), whose days are UTC.
+    // Time on the floors day by day, every office together (or the one asked for) and the lobby.
     .add("GET", "/v1/admin/usage", async ({ request, env, ctx }) => {
       await requireAdmin(env, request, ctx);
       const days = lastDays(Date.now(), "UTC", USAGE_DAYS);
-      const { results } = await env.DB.prepare(
-        `SELECT day, office_id LIKE 'lobby-%' AS lobby, SUM(person_minutes) AS here,
-                SUM(sfu_minutes + call_minutes) AS talking, MAX(peak_people) AS peak,
-                SUM(people) AS people, SUM(person_minutes > 0) AS open
-           FROM usage_daily WHERE day >= ?1 AND (?2 = '' OR office_id = ?2) GROUP BY day, lobby`,
-      )
-        .bind(days[0], new URL(request.url).searchParams.get("office") ?? "")
-        .all<{ day: string; lobby: number; here: number; talking: number; peak: number; people: number | null; open: number }>();
-      const each = (lobby: boolean) => {
-        const found = new Map(results.filter((row) => !!row.lobby === lobby).map((row) => [row.day, row]));
-        const of = (key: "here" | "talking" | "peak" | "people" | "open") => days.map((day) => found.get(day)?.[key] ?? 0);
-        return { here: of("here"), talking: of("talking"), peak: of("peak"), people: of("people"), open: of("open") };
-      };
-      return json({ days, offices: each(false), lobby: each(true) });
+      const { results } = await usageFrom(env, days[0], new URL(request.url).searchParams.get("office") ?? "").all<UsageRow>();
+      return json({ days, ...usageOn(days, results) });
+    })
+
+    // The analytics page: the same days for every office and the lobby, accounts made on each, and every office made or
+    // used in the last three months with its own days, from which the page works out who comes back and who has gone quiet.
+    .add("GET", "/v1/admin/analytics", async ({ request, env, ctx }) => {
+      await requireAdmin(env, request, ctx);
+      const days = lastDays(Date.now(), "UTC", USAGE_DAYS);
+      const since = days[USAGE_DAYS - OFFICE_DAYS];
+      const [usage, accounts, offices, used] = await env.DB.batch([
+        usageFrom(env, days[0]),
+        env.DB.prepare(
+          `SELECT date(u.created_at / 1000, 'unixepoch') AS day, COUNT(*) AS accounts
+             FROM users u WHERE ${HUMAN} AND u.created_at >= ?1 GROUP BY 1`,
+        ).bind(Date.parse(`${days[0]}T00:00:00Z`)),
+        env.DB.prepare(
+          `SELECT o.id, o.name, o.plan, ${STANDING} AS standing, o.trial_ends_at AS trialEndsAt, o.created_at AS createdAt,
+                  (SELECT COUNT(*) FROM memberships m WHERE m.office_id = o.id) AS members
+             FROM offices o
+            WHERE o.created_at >= ?1 OR o.id IN (SELECT office_id FROM usage_daily WHERE day >= ?2 AND person_minutes > 0)
+            ORDER BY o.created_at DESC`,
+        ).bind(Date.parse(`${since}T00:00:00Z`), since),
+        env.DB.prepare(
+          `SELECT office_id AS id, day, person_minutes AS here, sfu_minutes + call_minutes AS talking, peak_people AS peak, COALESCE(people, 0) AS people
+             FROM usage_daily WHERE day >= ?1 AND person_minutes > 0 AND office_id NOT LIKE 'lobby-%'`,
+        ).bind(since),
+      ]);
+      const dayAt = new Map(days.map((day, at) => [day, at]));
+      const officeAt = new Map((offices.results as Array<{ id: string }>).map((office, at) => [office.id, at]));
+      const made = new Map((accounts.results as Array<{ day: string; accounts: number }>).map((row) => [row.day, row.accounts]));
+      return json({
+        days,
+        ...usageOn(days, usage.results as unknown as UsageRow[]),
+        accounts: days.map((day) => made.get(day) ?? 0),
+        teams: offices.results,
+        // Small rows, as there are many: which office, which day, then its numbers. An office since closed is left out.
+        used: (used.results as unknown as Array<{ id: string; day: string } & Record<"here" | "talking" | "peak" | "people", number>>)
+          .filter((row) => officeAt.has(row.id))
+          .map((row) => [officeAt.get(row.id), dayAt.get(row.day), row.here, row.talking, row.peak, row.people]),
+      });
     })
 
     // Who is around right now: each office with someone on its floor, with who (from the rooms themselves), and

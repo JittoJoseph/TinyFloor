@@ -2,7 +2,7 @@
 
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { Chats, Inbox as InboxIcon, Office, Overview as OverviewIcon, People as PeopleIcon } from "web-shared/components/ui/icons";
+import { Chart, Chats, Inbox as InboxIcon, Office, Overview as OverviewIcon, People as PeopleIcon } from "web-shared/components/ui/icons";
 import { Link, useRouter } from "@/lib/i18n/navigation";
 import { useAuth } from "@/contexts/AuthContext";
 import { api, ApiError, type AdminSummary } from "web-shared/lib/api";
@@ -11,6 +11,7 @@ import { AppShell, Logo } from "@/components/app/AppShell";
 import { YouMenu } from "@/components/app/YouMenu";
 import { Loader } from "@/components/motion/loader";
 import { Overview } from "./Overview";
+import { Analytics } from "./Analytics";
 import { Inbox } from "./Inbox";
 import { People } from "./People";
 import { Offices } from "./Offices";
@@ -19,7 +20,8 @@ import { adminPath, VIEWS, type View, type ViewProps } from "./views";
 
 /*
  * The admin view, for the team, in the frame every place in the app has: the
- * rail, and one panel. Overview is the numbers; Inbox is Help and feedback;
+ * rail, and one panel. Overview is who's around and what needs someone;
+ * Analytics is how it's used, day by day; Inbox is Help and feedback;
  * People, Offices and the Lobby's chat are each a list beside the one picked
  * from it. Where you are (the view, and what's picked) is in the address, so
  * a refresh, the back button and a link to a person or an office all work.
@@ -80,9 +82,10 @@ function Admin() {
   }
 
   const props: ViewProps = { summary, picked, pick, open, recount };
-  const labels: Record<View, string> = { overview: "Home", inbox: "Inbox", people: "People", offices: "Offices", lobby: "Lobby" };
+  const labels: Record<View, string> = { overview: "Home", analytics: "Analytics", inbox: "Inbox", people: "People", offices: "Offices", lobby: "Lobby" };
   const icons: Record<View, React.ReactNode> = {
     overview: <OverviewIcon />,
+    analytics: <Chart />,
     inbox: <InboxIcon />,
     people: <PeopleIcon />,
     offices: <Office />,
@@ -110,6 +113,7 @@ function Admin() {
         floor={null}
       >
         {view === "overview" && <Overview summary={summary} recount={recount} open={open} />}
+        {view === "analytics" && <Analytics open={open} />}
         {view === "inbox" && <Inbox {...props} onUnread={unread} />}
         {view === "people" && <People {...props} />}
         {view === "offices" && <Offices {...props} />}

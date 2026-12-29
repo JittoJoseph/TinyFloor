@@ -35,19 +35,19 @@ describe("admin", () => {
     const boss = await admin();
     const day = new Date().toISOString().slice(0, 10);
     const add = (room: string, on: string, peak: number, here: number, meeting: number, call: number) =>
-      env.DB.prepare("INSERT INTO usage_daily (day, office_id, peak_people, person_minutes, sfu_minutes, call_minutes) VALUES (?, ?, ?, ?, ?, ?)").bind(on, room, peak, here, meeting, call);
+      env.DB.prepare("INSERT INTO usage_daily (day, office_id, peak_people, person_minutes, sfu_minutes, call_minutes, people) VALUES (?, ?, ?, ?, ?, ?, ?)").bind(on, room, peak, here, meeting, call, peak + 1);
     await env.DB.batch([add("usage-a", day, 3, 100, 20, 5), add("usage-b", day, 5, 50, 0, 10), add("lobby-1", day, 2, 80, 0, 60), add("lobby-2", day, 1, 7, 0, 0), add("usage-a", "2020-01-01", 9, 999, 9, 9)]);
-    type Days = { here: number[]; talking: number[]; peak: number[] };
+    type Days = { here: number[]; talking: number[]; peak: number[]; people: number[]; open: number[] };
     const all = await call<{ days: string[]; offices: Days; lobby: Days }>(boss, "GET", "/v1/admin/usage");
-    expect(all.body.days).toHaveLength(30);
+    expect(all.body.days).toHaveLength(61);
     expect(all.body.days.at(-1)).toBe(day);
-    const today = (one: Days) => [one.here.at(-1), one.talking.at(-1), one.peak.at(-1)];
-    expect(today(all.body.offices)).toEqual([150, 35, 5]);
-    expect(today(all.body.lobby)).toEqual([87, 60, 2]);
+    const today = (one: Days) => [one.here.at(-1), one.talking.at(-1), one.peak.at(-1), one.people.at(-1), one.open.at(-1)];
+    expect(today(all.body.offices)).toEqual([150, 35, 5, 10, 2]);
+    expect(today(all.body.lobby)).toEqual([87, 60, 2, 5, 2]);
     expect(all.body.offices.here.reduce((sum, one) => sum + one)).toBe(150);
     const one = await call<{ offices: Days; lobby: Days }>(boss, "GET", "/v1/admin/usage?office=usage-a");
-    expect(today(one.body.offices)).toEqual([100, 25, 3]);
-    expect(today(one.body.lobby)).toEqual([0, 0, 0]);
+    expect(today(one.body.offices)).toEqual([100, 25, 3, 4, 1]);
+    expect(today(one.body.lobby)).toEqual([0, 0, 0, 0, 0]);
     expect((await call(await makeUser("Nosy"), "GET", "/v1/admin/usage")).status).toBe(404);
     await env.DB.prepare("DELETE FROM usage_daily WHERE office_id LIKE 'usage-%' OR office_id LIKE 'lobby-%'").run();
     await env.DB.prepare("DELETE FROM users WHERE email = 'boss@example.com'").run();
@@ -216,10 +216,9 @@ describe("admin", () => {
       env.DB.prepare("UPDATE offices SET plan = 'pro', seats = 25, trial_ends_at = 0 WHERE id = ?").bind(given),
       env.DB.prepare("UPDATE offices SET plan = 'pro', seats = 15, trial_ends_at = ? WHERE id = ?").bind(Date.now() + 5 * 86_400_000, trial),
     ]);
-    const summary = await call<{ plans: { pastDue: number }; standings: Record<string, number>; meetingSeconds: number }>(boss, "GET", "/v1/admin/summary");
+    const summary = await call<{ plans: { pastDue: number }; standings: Record<string, number> }>(boss, "GET", "/v1/admin/summary");
     expect(summary.body.plans.pastDue).toBeGreaterThanOrEqual(1);
     for (const standing of ["paying", "trial", "given"]) expect(summary.body.standings[standing]).toBeGreaterThanOrEqual(1);
-    expect(summary.body.meetingSeconds).toBeGreaterThanOrEqual(0);
 
     type Listed = { id: string; billing: string | null; standing: string; ownerEmail: string | null };
     const offices = await call<{ offices: Listed[] }>(boss, "GET", "/v1/admin/offices?q=co");

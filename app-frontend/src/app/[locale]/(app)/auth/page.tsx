@@ -15,7 +15,14 @@ function AuthPageContent() {
   useEffect(() => setNewInApp(isDesktopApp() && !accountSeenHere()), []);
   const signup = mode === "signup" || mode === "register" || (!mode && newInApp);
   // Keyed by the mode: the screen starts in it, so it starts over once the window says which.
-  return <AuthScreen key={signup ? "signup" : "signin"} initialMode={signup ? "signup" : "signin"} redirect={safeRedirect(searchParams.get("redirect"))} />;
+  return (
+    <AuthScreen
+      key={signup ? "signup" : "signin"}
+      initialMode={signup ? "signup" : "signin"}
+      redirect={safeRedirect(searchParams.get("redirect"))}
+      byEmail={searchParams.get("with") === "email"}
+    />
+  );
 }
 
 export default function AuthPage() {

@@ -7,7 +7,8 @@ import { IconButton } from "@/components/ui/IconButton";
 import { ShellView } from "@/components/app/AppShell";
 import { api, ApiError, type LobbyChatPage } from "web-shared/lib/api";
 import { cn } from "web-shared/lib/utils";
-import { Column, DetailHeader, DetailState, Live, Pic, Pics, Pick, Row, Short, useRun } from "./pieces";
+import { CARD, Column, DetailHeader, DetailState, Live, Pic, Pics, Row, Section, Short, useRun } from "./pieces";
+import { UsageChart } from "./UsageChart";
 import type { ViewProps } from "./views";
 import { Formatted } from "@/components/app/chat/Formatted";
 import { plainMessage } from "shared-protocol/chatFormat";
@@ -20,8 +21,8 @@ const RUN_MS = 5 * 60_000;
 
 /**
  * The public lobby's chat, as its moderators see it: who's in the lobby now,
- * its channels, and the one picked, a week of it, by day and by person, as
- * the lobby shows it. Any message can be changed or taken down, and everyone
+ * its channels, how it's used day by day, and the channel picked, a week of
+ * it, by day and by person, as the lobby shows it. Any message can be changed or taken down, and everyone
  * in the lobby sees it at once; its author opens their page.
  */
 export function Lobby({ picked, pick, open }: ViewProps) {
@@ -82,7 +83,15 @@ export function Lobby({ picked, pick, open }: ViewProps) {
           onCount={loadChannels}
         />
       ) : (
-        <Pick icon={<Hash />} title="Pick a channel" note="A week of it shows here, as the lobby sees it, each message yours to change or take down." />
+        <div className="min-h-0 flex-1 overflow-y-auto">
+          <div className="mx-auto w-full max-w-2xl px-4 pb-10 pt-6 sm:px-8">
+            <Section title="Day by day">
+              <div className={cn(CARD, "p-4 sm:p-5")}>
+                <UsageChart lobby />
+              </div>
+            </Section>
+          </div>
+        </div>
       )}
     </ShellView>
   );

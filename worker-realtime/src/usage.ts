@@ -28,6 +28,13 @@ export class Usage {
     private readonly db: D1Database,
   ) {
     sql.exec("CREATE TABLE IF NOT EXISTS usage_pending (id INTEGER PRIMARY KEY CHECK (id = 1), value TEXT NOT NULL)");
+    // Who was here today, only to count each person once; gone a day later.
+    sql.exec("CREATE TABLE IF NOT EXISTS usage_people (day TEXT NOT NULL, user_id TEXT NOT NULL, PRIMARY KEY (day, user_id)) WITHOUT ROWID");
+  }
+
+  /** This person was in the room on that day. */
+  was(userId: string, day: string): void {
+    this.sql.exec("INSERT OR IGNORE INTO usage_people (day, user_id) VALUES (?, ?)", day, userId);
   }
 
   /**
@@ -80,20 +87,23 @@ export class Usage {
       callVideoMs: left(pending.callVideoMs),
       since: now,
     });
+    const people = this.sql.exec<{ n: number }>("SELECT COUNT(*) AS n FROM usage_people WHERE day = ?", day).one().n;
+    this.sql.exec("DELETE FROM usage_people WHERE day < ?", dayOf(now - 24 * HOUR_MS));
     try {
       await this.db.batch([
         this.db
           .prepare(
-            `INSERT INTO usage_daily (day, office_id, peak_people, person_minutes, sfu_minutes, call_minutes, call_video_minutes)
-             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)
+            `INSERT INTO usage_daily (day, office_id, peak_people, person_minutes, sfu_minutes, call_minutes, call_video_minutes, people)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)
              ON CONFLICT (day, office_id) DO UPDATE SET
                peak_people = MAX(peak_people, excluded.peak_people),
                person_minutes = person_minutes + excluded.person_minutes,
                sfu_minutes = sfu_minutes + excluded.sfu_minutes,
                call_minutes = call_minutes + excluded.call_minutes,
-               call_video_minutes = call_video_minutes + excluded.call_video_minutes`,
+               call_video_minutes = call_video_minutes + excluded.call_video_minutes,
+               people = MAX(COALESCE(people, 0), excluded.people)`,
           )
-          .bind(day, room, pending.peak, personMinutes, sfuMinutes, callMinutes, callVideoMinutes),
+          .bind(day, room, pending.peak, personMinutes, sfuMinutes, callMinutes, callVideoMinutes, people),
         // Someone was just there (or still is). The lobby isn't an office, so it changes nothing.
         markActive(this.db, room, now),
       ]);

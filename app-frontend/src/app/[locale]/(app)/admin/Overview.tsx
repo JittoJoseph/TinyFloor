@@ -16,7 +16,7 @@ import type { View } from "./views";
  * floor, who, and the lobby), read again every 20 seconds while it's on
  * screen; then the numbers that say how it's going, each against the week
  * before where there's one to compare; sign-ups over a month; what needs
- * someone; how offices split across plans; the offices meeting the most;
+ * someone; how offices split across plans; the floors day by day; the offices used the most;
  * the newest people; and where people come from. Every office and person in
  * it opens their page. Revenue, refunds and history are in Creem's own dashboard.
  */
@@ -85,11 +85,11 @@ export function Overview({ summary, recount, open }: { summary: AdminSummary; re
             </Card>
           </div>
 
-          <Card title="Time together" note="Hours added up across everyone, each day in UTC" className="lg:col-span-3">
+          <Card title="Day by day" note="Hours are added up across everyone. Days are in UTC." className="lg:col-span-3">
             <UsageChart />
           </Card>
 
-          <Card title="Meeting the most" note={`${hours(summary.meetingSeconds)} meeting hours across every office this month`} className="lg:col-span-2">
+          <Card title="Most used offices" note="The last 30 days, hours added up across everyone" className="lg:col-span-2">
             <Busiest offices={summary.busiest} open={(id) => open("offices", id)} />
           </Card>
 
@@ -420,10 +420,10 @@ function Attention({ rows }: { rows: Array<{ icon: React.ReactNode; label: strin
   );
 }
 
-/** The offices meeting the most this month, each with a bar against the busiest. */
+/** The offices used the most over the last 30 days: hours on the floor, the darker part of the bar in calls and meetings. */
 function Busiest({ offices, open }: { offices: AdminSummary["busiest"]; open: (id: string) => void }) {
-  if (offices.length === 0) return <p className="py-8 text-center text-[13px] text-muted-foreground">No meetings yet this month.</p>;
-  const top = Math.max(1, ...offices.map((one) => one.meetingSeconds));
+  if (offices.length === 0) return <p className="py-8 text-center text-[13px] text-muted-foreground">No office used in the last 30 days.</p>;
+  const top = Math.max(1, ...offices.map((one) => one.here));
   return (
     <ul className="-mx-2 flex flex-col">
       {offices.map((office) => (
@@ -431,7 +431,7 @@ function Busiest({ offices, open }: { offices: AdminSummary["busiest"]; open: (i
           <button
             type="button"
             onClick={() => open(office.id)}
-            className="squircle grid w-full cursor-pointer grid-cols-[auto_minmax(0,1fr)_minmax(0,1.2fr)_3.5rem] items-center gap-3 rounded-[14px] px-2 py-2 text-start transition-colors hover:bg-foreground/[0.035]"
+            className="squircle grid w-full cursor-pointer grid-cols-[auto_minmax(0,1fr)_5.5rem] sm:grid-cols-[auto_minmax(0,1fr)_minmax(0,1.2fr)_5.5rem] items-center gap-3 rounded-[14px] px-2 py-2 text-start transition-colors hover:bg-foreground/[0.035]"
           >
             <OfficeTile name={office.name} size={32} />
             <span className="min-w-0">
@@ -439,12 +439,16 @@ function Busiest({ offices, open }: { offices: AdminSummary["busiest"]; open: (i
                 <span className="truncate text-[13px] font-medium">{office.name}</span>
                 <PlanBadge office={office} />
               </span>
-              <span className="block text-[12px] text-muted-foreground">{office.members === 1 ? "1 person" : `${office.members} people`}</span>
+              <span className="block text-[12px] text-muted-foreground">{office.members === 1 ? "1 person" : `${office.members} people`}, used {office.days === 1 ? "1 day" : `${office.days} days`}</span>
             </span>
-            <span className="h-1.5 rounded-full bg-muted">
-              <span className="block h-full rounded-full bg-foreground/70" style={{ width: `${(office.meetingSeconds / top) * 100}%` }} />
+            <span className="relative hidden h-1.5 overflow-hidden rounded-full bg-muted sm:block">
+              <span className="absolute inset-y-0 start-0 rounded-full bg-foreground/30" style={{ width: `${(office.here / top) * 100}%` }} />
+              <span className="absolute inset-y-0 start-0 rounded-full bg-foreground/80" style={{ width: `${(Math.min(office.talking, office.here) / top) * 100}%` }} />
             </span>
-            <span className="text-end text-[13px] font-medium tabular-nums">{hours(office.meetingSeconds)} h</span>
+            <span className="text-end">
+              <span className="block text-[13px] font-medium tabular-nums">{hours(office.here * 60)} h</span>
+              <span className="block whitespace-nowrap text-[11.5px] tabular-nums text-muted-foreground">{hours(office.talking * 60)} h in calls</span>
+            </span>
           </button>
         </li>
       ))}

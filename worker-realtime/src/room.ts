@@ -1953,6 +1953,7 @@ export class Room extends DurableObject<Env> {
       counted = true;
       this.usage.stayed(stayed, upToHour(me.meetingSince), people.length, now);
       this.usage.called(upToHour(me.callSince), upToHour(me.videoSince), now);
+      this.usage.was(me.userId, dayOf(hour - 1));
       me.countedAt = hour;
       this.remember(socket, me);
     }
@@ -1968,6 +1969,7 @@ export class Room extends DurableObject<Env> {
     // Everyone else still here, plus the one leaving: how full the room was.
     const others = this.people().filter((socket) => this.attachmentOf(socket).userId !== attachment.userId);
     this.usage.stayed(now - uncounted(attachment, attachment.joinedAt), 0, others.length + 1, now);
+    this.usage.was(attachment.userId, dayOf(now));
     this.ctx.waitUntil(this.noteActive(attachment.room, attachment.userId, now));
   }
 

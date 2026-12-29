@@ -1,7 +1,7 @@
 "use client";
 
 import { api } from "web-shared/lib/api";
-import { track } from "web-shared/lib/analytics";
+import { track, trackOutcome } from "web-shared/lib/analytics";
 import { isDesktopApp } from "web-shared/lib/desktop";
 
 /**
@@ -31,7 +31,7 @@ export async function openCheckout(options: { url: string; locale: string; dark:
       onComplete: () => {
         if (settled) return;
         settled = true;
-        track("plan_bought", { from: options.from });
+        trackOutcome("plan_bought", { from: options.from });
         resolve(true);
         // Long enough to see it went through, then back to the page (closing
         // also stops Creem's own redirect).

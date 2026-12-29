@@ -22,7 +22,7 @@ import { OfficeTitle } from "@/components/entry/DoorScene";
 import { DoorSteps, QuietChoice, StepError } from "@/components/entry/DoorSteps";
 import { posthogLog } from "@/lib/posthog-log";
 import { cn } from "web-shared/lib/utils";
-import { withPostHog } from "web-shared/lib/analytics";
+import { trackOutcome, withPostHog } from "web-shared/lib/analytics";
 
 /** Plan names stay in English everywhere, like on the pricing page. */
 const NAMES: Record<PlanId, string> = { free: "Free", pro: "Pro" };
@@ -129,7 +129,7 @@ export function CreateOfficeFlow() {
         made = (await api.createOffice(typed)).office;
         // Started from the demo office (its dock, its Your office page): where it came from, on the outcome.
         const fromDemo = new URLSearchParams(window.location.search).get("from") === "demo";
-        withPostHog((posthog) => posthog.capture("office_created", { office_id: made!.id, ...(fromDemo ? { from: "demo" } : {}) }));
+        trackOutcome("office_created", fromDemo ? { from: "demo" } : {}, { office_id: made.id });
         posthogLog.info("Office creation completed");
         setOffice(made);
       } else if (made.name !== typed) {

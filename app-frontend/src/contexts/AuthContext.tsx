@@ -1,7 +1,7 @@
 "use client";
 
 import React, { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { analyticsConfigured, withPostHog } from "web-shared/lib/analytics";
+import { analyticsConfigured, trackOutcome, withPostHog } from "web-shared/lib/analytics";
 import { api, type ProfileChanges, type SessionUser } from "web-shared/lib/api";
 import { readIdentity } from "@/lib/identity";
 import { browserZone } from "@/lib/timeZone";
@@ -41,7 +41,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => adoptMyNote(user && !user.guest ? (user.status ?? null) : null), [user]);
   const [isLoading, setIsLoading] = useState(true);
   const [introduceFailed, setIntroduceFailed] = useState(false);
-  const identifiedUserId = useRef<string | null>(null);
+  const identified = useRef<{ id: string; guest: boolean } | null>(null);
 
   useLayoutEffect(recallSession, []);
   // What you play shows on your card; yours is refreshed the moment it changes.
@@ -91,29 +91,41 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   // Keep PostHog's persisted browser identity in sync with the authenticated
   // session. This runs after initial session restoration as well as sign-in.
-  useEffect(() => {
-    if (!analyticsConfigured) return;
+  const identify = useCallback((next: SessionUser | null) => {
+    const before = identified.current;
+    if (!analyticsConfigured || before?.id === next?.id) return;
+    identified.current = next && { id: next.id, guest: next.guest };
 
-    if (!user) {
-      if (identifiedUserId.current) {
-        withPostHog((posthog) => posthog.reset());
-        identifiedUserId.current = null;
-      }
-      return;
+    if (before) {
+      withPostHog((posthog) => {
+        // A guest who makes an account is the same person: their first visit, and so where they came from, stays.
+        const first = before.guest && next ? posthog.get_property("$initial_person_info") : null;
+        posthog.reset();
+        if (first) posthog.register({ $initial_person_info: first });
+      });
     }
-
-    if (identifiedUserId.current === user.id) return;
-
-    if (identifiedUserId.current) withPostHog((posthog) => posthog.reset());
+    if (!next) return;
 
     const traits = {
-      ...(user.email ? { email: user.email } : {}),
-      name: user.displayName,
-      guest: user.guest,
+      ...(next.email ? { email: next.email } : {}),
+      name: next.displayName,
+      guest: next.guest,
     };
-    withPostHog((posthog) => posthog.identify(user.id, traits));
-    identifiedUserId.current = user.id;
-  }, [user]);
+    withPostHog((posthog) => posthog.identify(next.id, traits));
+  }, []);
+  useEffect(() => identify(user), [identify, user]);
+
+  // An account by code or by Google. PostHog hears who it is first, so the
+  // sign-up is already theirs, with where they came from.
+  const signedIn = useCallback(
+    (next: SessionUser, created: boolean, method: string) => {
+      setUser(next);
+      identify(next);
+      if (created) trackOutcome("account_signed_up", { method }, { sign_in_method: method });
+      else withPostHog((posthog) => posthog.capture("account_signed_in", { sign_in_method: method }));
+    },
+    [identify],
+  );
 
   // A new account in a browser that has walked in before (as a guest, say) is
   // who it was then: that name and character are its introduction, so the
@@ -155,17 +167,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       hasAccount: !!user && !user.guest,
       signInWithCode: async (email, code) => {
         const { user: next, created } = await api.verifyCode({ email, code });
-        setUser(next);
         // The same code makes an account the first time, so a new one counts as a sign-up.
-        withPostHog((posthog) => posthog.capture(created ? "account_signed_up" : "account_signed_in", { sign_in_method: "email" }));
+        signedIn(next, created, "email");
         if (!created) posthogLog.info("Account sign-in completed");
         return { user: next, created };
       },
       signInWithGoogle: async (from, method = "google") => {
         const { user: next, created } = await api.signInWithGoogle(from);
-        setUser(next);
         // Most accounts are made this way, so a new one counts as a sign-up, not a sign-in.
-        withPostHog((posthog) => posthog.capture(created ? "account_signed_up" : "account_signed_in", { sign_in_method: method }));
+        signedIn(next, created, method);
         return { user: next, created };
       },
       continueAsGuest: async (details) => {
@@ -180,7 +190,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           await api.signOut();
         } finally {
           withPostHog((posthog) => posthog.reset());
-          identifiedUserId.current = null;
+          identified.current = null;
           setUser(null);
         }
       },
@@ -192,7 +202,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setFace: (face) => setUser((now) => (now ? { ...now, face } : now)),
       refresh,
     }),
-    [user, isLoading, autoIntroducing, refresh],
+    [user, isLoading, autoIntroducing, refresh, signedIn],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

@@ -198,16 +198,33 @@
 
 /*
  * What an agent is up to (SceneLabel.setAgentState), without words on the tag.
- * Working: a slow sheen passes over its name. Waiting for someone: the tag
+ * Working: the thinking mark after its name. Waiting for someone: the tag
  * turns light, the one state that should catch an eye. Idle: the tag dimmed.
  */
-.plate-tag[data-agent-state="working"] .plate-name {
-  background: linear-gradient(90deg, #e6e6ea 0%, #e6e6ea 38%, #fff 50%, #e6e6ea 62%, #e6e6ea 100%);
-  background-size: 300% 100%;
-  background-clip: text;
-  -webkit-background-clip: text;
-  color: transparent;
-  animation: agent-sheen 2.4s linear infinite;
+.plate-work {
+  display: flex;
+  flex: none;
+  width: 11px;
+  height: 11px;
+}
+
+.plate-work[hidden] {
+  display: none;
+}
+
+/* An agent thinking (lib/comet): the head and its trail turned as one. */
+.comet {
+  animation: comet 1s linear infinite;
+}
+
+.comet[data-still] {
+  animation: none;
+}
+
+@keyframes comet {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 @keyframes agent-sheen {
@@ -222,6 +239,7 @@
 .plate-tag[data-agent-state="waiting"] {
   background: #fafaf9;
   color: #1b1b20;
+  font-weight: 600;
 }
 
 .plate-tag[data-agent-state="idle"] {
@@ -229,14 +247,12 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .plate-tag[data-agent-state="working"] .plate-name {
+  .comet {
     animation: none;
-    background: none;
-    color: inherit;
   }
 }
 
-/* Off the floor, the same sheen over what an agent is doing or thinking (components/agents/AgentState Sheen). */
+/* Off the floor, a sheen over what an agent is doing or thinking (components/agents/AgentState Sheen). */
 .agent-sheen {
   background: linear-gradient(
     90deg,

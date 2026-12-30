@@ -41,6 +41,8 @@ export function MemberRow({
   onProfile,
   live,
   side,
+  action,
+  dim = false,
 }: {
   id: string;
   name: string;
@@ -59,6 +61,10 @@ export function MemberRow({
   /** An admin's menu for this person. */
   menu?: ReactNode;
   onMessage?: () => void;
+  /** In place of the message and walk buttons: what's asked of you here, like answering an agent. */
+  action?: ReactNode;
+  /** Not running: its picture a step back. */
+  dim?: boolean;
   onWalk?: () => void;
   onProfile?: () => void;
   /** Under the name in place of the detail: an agent's line, what it's on now. */
@@ -73,7 +79,7 @@ export function MemberRow({
 
   return (
     <li className="flex min-h-[60px] items-center gap-3 px-4 py-2.5 transition-colors hover:bg-muted/50 [--face-ring:var(--ui-background)] sm:gap-4">
-      <AvatarOf id={id} size={36} presence={onFloor ? presence : null} />
+      <AvatarOf id={id} size={36} presence={onFloor ? presence : null} className={cn(dim && "opacity-40")} />
       <div className="min-w-0 flex-1">
         <p className="flex min-w-0 items-center gap-1.5 text-[14px] font-medium text-foreground">
           <span className="truncate">
@@ -112,13 +118,14 @@ export function MemberRow({
         </span>
       )}
 
-      <div className="flex w-[7.5rem] shrink-0 items-center justify-end gap-0.5">
+      <div className="flex w-[8.5rem] shrink-0 items-center justify-end gap-0.5">
         {isMe ? (
           onProfile && <IconButton label={t("yourProfile")} size="sm" icon={<UserRound />} onClick={onProfile} />
         ) : (
           <>
-            {onMessage && <IconButton label={t("message")} size="sm" icon={<MessageSquare />} onClick={onMessage} />}
-            {onFloor && onWalk && <IconButton label={t("walkTo")} size="sm" icon={<Footprints />} onClick={onWalk} />}
+            {action}
+            {onMessage && !action && <IconButton label={t("message")} size="sm" icon={<MessageSquare />} onClick={onMessage} />}
+            {onFloor && onWalk && !action && <IconButton label={t("walkTo")} size="sm" icon={<Footprints />} onClick={onWalk} />}
           </>
         )}
         {menu}

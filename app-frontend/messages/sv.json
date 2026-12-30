@@ -709,24 +709,10 @@
       "addedBy": "Tillagd av {name}",
       "you": "du",
       "notConnected": "Inte ansluten än",
-      "none": "Ta in dina AI-agenter på kontoret, som Claude Code. Varje agent får ett skrivbord, visar vad den arbetar med och svarar på meddelanden. Agenter tar inga platser.",
-      "newKey": "Ny nyckel",
       "remove": "Ta bort agent",
       "removeTitle": "Ta bort {name}?",
       "removeSure": "Den lämnar kontoret och dess nyckel slutar fungera. Dess meddelanden finns kvar.",
-      "addTitle": "Lägg till en agent",
-      "addNote": "Ge den ett namn som ditt team känner igen. Du får ett kommando för att ansluta den.",
-      "name": "Namn",
-      "namePlaceholder": "Release-bot",
-      "addIt": "Lägg till",
-      "connectTitle": "Anslut {name}",
-      "connectNote": "Kör detta i projektets terminal för att ge Claude Code denna agent. Den sitter vid sitt skrivbord medan den arbetar.",
-      "copy": "Kopiera",
-      "copied": "Kopierad",
-      "copyKey": "Kopiera nyckeln",
-      "otherClients": "Andra MCP-klienter ansluter till {url} med nyckeln som en Bearer-token.",
-      "onceOnly": "Nyckeln visas bara nu. Om den försvinner, skapa en ny från agentens meny.",
-      "done": "Klar"
+      "answer": "Svara"
     }
   },
   "create": {
@@ -1024,6 +1010,36 @@
     "addSeats": "{count, plural, one {Lägg till # plats} other {Lägg till # platser}} · {price} i månaden",
     "moreSeats": "Fler platser"
   },
+  "agentState": {
+    "working": "Arbetar",
+    "needsYou": "Behöver dig",
+    "thinking": "Tänker",
+    "seen": "Sett",
+    "later": "Läser detta nästa gång den körs",
+    "notRunning": "Körs inte",
+    "typeAnswer": "Skriv ditt svar",
+    "forLater": "Lämna ett meddelande till senare",
+    "askFor": "Be {name} göra något",
+    "orType": "Eller skriv ditt svar"
+  },
+  "agentPanel": {
+    "theirs": "{owner} kör den i {tool}",
+    "connect": "Anslut",
+    "itListens": "{name} lyssnar",
+    "severalListen": "{names} lyssnar",
+    "itsOff": "{name} körs inte",
+    "stopTalking": "Sluta prata med {name}",
+    "doNext": "Vad ska {name} göra härnäst?",
+    "doWhat": "Vad ska {name} göra?",
+    "startChanged": "Vad har ändrats sedan igår?",
+    "startBug": "Undersök en bugg",
+    "startExplain": "Förklara hur något fungerar"
+  },
+  "agentCard": {
+    "progress": "{done} av {total}",
+    "steps": "{count, plural, one {# steg} other {# steg}}",
+    "stoppedAt": "Stannade vid steg {step} av {total}"
+  },
   "desk": {
     "claimConfirm": "Flytta hit",
     "goTo": "Gå till ditt skrivbord",
@@ -1157,13 +1173,13 @@
   },
   "welcome": {
     "title": "Välkommen till {office}",
-    "walkIn": "Gå in",
-    "close": "Stäng",
     "teamOne": "{name} jobbar här",
     "teamFew": "{names} jobbar här",
     "teamMany": "{names} och {count, plural, one {# till} other {# till}} jobbar här",
     "talk": "Gå fram till någon för att prata",
-    "meet": "Kliv in i ett mötesrum för att mötas"
+    "meet": "Kliv in i ett mötesrum för att mötas",
+    "walkIn": "Gå in",
+    "close": "Stäng"
   },
   "team": {
     "title": "Ditt team är redan här",
@@ -1187,7 +1203,6 @@
     "open": "Öppna i Spotify",
     "joinJam": "Gå med i Jam",
     "jamOf": "{name}s Jam",
-    "jamNote": "Lyssna tillsammans i Spotify",
     "kinds": {
       "track": "Låt",
       "album": "Album",
@@ -1197,6 +1212,7 @@
       "artist": "Artist",
       "jam": "Jam"
     },
+    "jamNote": "Lyssna tillsammans i Spotify",
     "playing": "Spelas"
   },
   "music": {
@@ -1351,15 +1367,23 @@
       "areas": "Områden"
     },
     "presets": {
+      "huddle": "Huddle-rum",
+      "team": "Teamrum",
+      "office": "Privat kontor",
+      "booth": "Telefonbås",
       "lounge": "Lounge",
       "quiet": "Tyst rum",
       "library": "Bibliotek",
       "cafe": "Café",
-      "office": "Privat kontor",
-      "empty": "Tomt rum",
-      "huddle": "Huddle-rum",
-      "team": "Teamrum",
-      "booth": "Telefonbås"
+      "empty": "Tomt rum"
+    },
+    "areas": {
+      "pair": "Två skrivbord",
+      "team": "Team om 4",
+      "team6": "Team om 6",
+      "desk": "Enskilt skrivbord",
+      "table": "Bord för 4",
+      "sitting": "Sittområde"
     },
     "woods": {
       "maple": "Lönn",
@@ -1413,6 +1437,7 @@
       "deskBlocked": "Ett skrivbord har ingen plats att sitta vid.",
       "deskOverlap": "Två skrivbord ligger ovanpå varandra.",
       "seatOverlap": "Två stolar ligger ovanpå varandra.",
+      "onWall": "Något står på en vägg.",
       "deskUnreachable": "Ett skrivbord går inte att nå.",
       "meetingUnreachable": "Mötesrummet går inte att nå.",
       "closedOff": "En del av golvet är avstängt.",
@@ -1422,8 +1447,7 @@
       "roomTooSmall": "Ett rum är för litet.",
       "doorOut": "En dörr utåt är blockerad.",
       "walls": "Två väggar möts inte.",
-      "other": "Något passar inte. Ångra den senaste ändringen.",
-      "onWall": "Något står på en vägg."
+      "other": "Något passar inte. Ångra den senaste ändringen."
     },
     "items": {
       "mini-fridge": "Dryckeskyl",
@@ -1502,6 +1526,8 @@
     "more": "Mer",
     "shortcuts": "Kortkommandon",
     "discarded": "Ändringar har tagits bort",
+    "resetLayout": "Återställ till standardlayout",
+    "layoutReset": "Layouten har återställts till standard",
     "close": "Stäng",
     "cancel": "Avbryt",
     "leave": "Lämna",
@@ -1540,11 +1566,11 @@
       "thingsAdded": "{count, plural, one {Lade till ett objekt} other {Lade till # objekt}}",
       "thingsRemoved": "{count, plural, one {Tog bort ett objekt} other {Tog bort # objekt}}",
       "thingsMoved": "{count, plural, one {Flyttade ett objekt} other {Flyttade # objekt}}",
+      "thingsResized": "{count, plural, one {Ändrade storlek på ett bord} other {Ändrade storlek på # bord}}",
       "thingsSwapped": "{count, plural, one {Bytte ut ett objekt} other {Bytte ut # objekt}}",
       "decorRemoved": "{count, plural, one {Tog bort en dekoration} other {Tog bort # dekorationer}}",
       "decorMoved": "{count, plural, one {Flyttade en dekoration} other {Flyttade # dekorationer}}",
-      "decorSwapped": "{count, plural, one {Bytte ut en dekoration} other {Bytte ut # dekorationer}}",
-      "thingsResized": "{count, plural, one {Ändrade storlek på ett bord} other {Ändrade storlek på # bord}}"
+      "decorSwapped": "{count, plural, one {Bytte ut en dekoration} other {Bytte ut # dekorationer}}"
     },
     "keys": {
       "select": "Välj",
@@ -1564,16 +1590,6 @@
       "dragKey": "Dra",
       "scrollKey": "Scrolla",
       "spaceKey": "Mellanslag"
-    },
-    "resetLayout": "Återställ till standardlayout",
-    "layoutReset": "Layouten har återställts till standard",
-    "areas": {
-      "team": "Team om 4",
-      "sitting": "Sittområde",
-      "desk": "Enskilt skrivbord",
-      "pair": "Två skrivbord",
-      "team6": "Team om 6",
-      "table": "Bord för 4"
     },
     "carpet": "Matta",
     "presetNotes": {
@@ -1638,40 +1654,5 @@
         "body": "Lägg till ett foto eller behåll dina initialer på en färg du väljer. Den visas i chatt, möten och personlistor."
       }
     }
-  },
-  "agentState": {
-    "working": "Arbetar",
-    "needsYou": "Behöver dig",
-    "ready": "Redo för nästa steg",
-    "idle": "Inaktiv",
-    "thinking": "Tänker",
-    "seen": "Sett",
-    "later": "Läser detta nästa gång den körs",
-    "forLater": "Meddela {name} inför nästa körning",
-    "answer": "Svara {name}"
-  },
-  "agentPanel": {
-    "ready": "Redo när du är",
-    "notRunning": "Körs inte",
-    "theirs": "{owner} kör den i {tool}",
-    "connect": "Anslut",
-    "itListens": "{name} lyssnar",
-    "severalListen": "{names} lyssnar",
-    "itThinks": "{name} tänker",
-    "itWorks": "{name} arbetar",
-    "itNeedsYou": "{name} behöver dig",
-    "itsOff": "{name} körs inte",
-    "stopTalking": "Sluta prata med {name}"
-  },
-  "agentCard": {
-    "progress": "{done} av {total}",
-    "doneSteps": "{count, plural, one {Klar · # steg} other {Klar · # steg}}",
-    "somethingElse": "Något annat",
-    "writeAnswer": "Skriv ditt svar",
-    "send": "Skicka",
-    "steps": "{count, plural, one {# steg} other {# steg}}",
-    "underMinute": "under en minut",
-    "minutes": "{count} min",
-    "hours": "{count} h"
   }
 }

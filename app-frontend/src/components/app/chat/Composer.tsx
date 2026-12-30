@@ -36,6 +36,7 @@ import { RecorderFailure, VoiceRecorder, canRecord } from "@/lib/voiceRecorder";
 import { SPRING_SWAP } from "@/lib/ease";
 import { applyEdit, continueList, format, formatKey, KEYS, type Format } from "@/lib/chatEditing";
 import { AvatarOf } from "@/components/character/Avatar";
+import { Fold, Pick } from "@/components/agents/AgentPanel";
 
 const FOCUS_EVENT = "tinyfloor:focus-composer";
 const FILES_EVENT = "tinyfloor:composer-files";
@@ -124,6 +125,9 @@ export function Composer({
   onAttachBlocked,
   catchKeys = true,
   above,
+  asked = null,
+  onAnswer,
+  plain = false,
   compact = false,
 }: {
   placeholder: string;
@@ -161,6 +165,11 @@ export function Composer({
   catchKeys?: boolean;
   /** Something the box sits in front of, joined to its top edge (NotifyStrip). */
   above?: ReactNode;
+  /** An agent's question, over the words in the box, with its answers to press; what's written answers it too. */
+  asked?: { question: string | null; options: string[] } | null;
+  onAnswer?: (answer: string) => void;
+  /** With an agent: in line with its column, and no formatting row till you ask for it. */
+  plain?: boolean;
   /** In a small window: closer to its edges. */
   compact?: boolean;
 }) {
@@ -192,7 +201,7 @@ export function Composer({
   const [emoji, setEmoji] = useState(false);
   // The formatting row: up in a full chat, down in the small floor window, till you choose.
   const formattingSaid = useSyncExternalStore(formatListen, formatSaid, () => null);
-  const formatting = formattingSaid === null ? !compact : formattingSaid === "1";
+  const formatting = formattingSaid === null ? !compact && !plain : formattingSaid === "1";
   const box = useRef<HTMLTextAreaElement>(null);
   const [pending, setPending] = useState<Pending[]>([]);
   const [problem, setProblem] = useState<string | null>(null);
@@ -479,8 +488,12 @@ export function Composer({
     setMention((was) => (found ? { ...found, at: was && was.start === found.start ? Math.min(was.at, PICKS - 1) : 0 } : null));
   };
 
+  // The question goes as it closes: its words stay while it does.
+  const [kept, setKept] = useState(asked);
+  if (asked && (asked.question !== kept?.question || asked.options.join("\n") !== kept.options.join("\n"))) setKept(asked);
+
   return (
-    <div className={cn("relative shrink-0", compact ? "px-2.5 pb-2.5" : "px-4 pb-4 sm:px-5 sm:pb-5")}>
+    <div className={cn("relative shrink-0", compact ? "px-2.5 pb-2.5" : "px-4 pb-4 sm:px-5 sm:pb-5", plain && !compact && "mx-auto w-full max-w-[47.5rem]")}>
       {shownNote && (
         <p role="status" className="mb-2 px-1 text-[12px] text-muted-foreground">
           {shownNote}
@@ -494,6 +507,27 @@ export function Composer({
           compact ? "rounded-[18px]" : "rounded-[22px]",
         )}
       >
+        {/* Closed, it's gone for whoever tabs through, too. */}
+        <Fold open={!!asked}>
+          {kept && (
+            <div className="flex flex-col gap-[11px] border-b border-border px-4 pb-[13px] pt-[15px]">
+              {kept.question && (
+                <p dir="auto" data-ph-mask className="text-[14.5px] font-semibold leading-snug text-foreground">
+                  {kept.question}
+                </p>
+              )}
+              {kept.options.length > 0 && (
+                <div className="flex flex-wrap gap-1.5">
+                  {kept.options.map((option, index) => (
+                    <Pick key={option} look={index ? "muted" : "first"} onClick={() => onAnswer?.(option)}>
+                      {option}
+                    </Pick>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+        </Fold>
         {replying && (
           <div className="flex h-9 items-center gap-2 squircle rounded-t-[inherit] border-b border-border bg-muted/60 ps-4 pe-1.5 text-[12.5px] text-muted-foreground">
             <Reply className="size-3.5 shrink-0" />

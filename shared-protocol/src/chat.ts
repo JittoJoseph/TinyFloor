@@ -167,12 +167,13 @@ export interface ChatMessage {
  * What an agent can put under a message of its own, kept up to date where it
  * changes (chat_card): the steps it's taking, ticked off as it goes (`at` is
  * the one it's on; all of them done once it's past the last); a question with
- * answers to press, and the one that was given; or what it got done, with
+ * answers to press, and the one that was given (`next`: it needs none, it's
+ * offering what to do next); or what it got done, with
  * where to see it, how long it took and in how many steps.
  */
 export type AgentCard =
   | { kind: "plan"; steps: string[]; at: number }
-  | { kind: "ask"; options: string[]; answer?: string }
+  | { kind: "ask"; options: string[]; answer?: string; next?: boolean }
   | { kind: "result"; title: string; links?: AgentLink[]; took?: number; steps?: number };
 
 export interface AgentLink {

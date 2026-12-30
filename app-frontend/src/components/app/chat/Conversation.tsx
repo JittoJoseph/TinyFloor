@@ -49,13 +49,19 @@ export interface Line {
   talk?: boolean;
   /** An agent's card under its words: its plan, a question with answers, or what it got done. */
   card?: AgentCard;
-  /** An agent's card that's still going: its plan's step turns while the agent is at work. */
+  /** An agent's card that's still going: a plan it's on, a question nobody has answered. */
   live?: boolean;
+  /** Its plan waits on someone's answer. */
+  paused?: boolean;
+  /** Its plan is done with: it has said what it got done since. */
+  over?: boolean;
 }
 
 const QUICK = ["👍", "❤️", "😂", "🎉", "👀", "✅"];
 /** Messages this close together from one person read as one run, under one face. */
 const RUN_MS = 5 * 60_000;
+/** With an agent, a quiet stretch this long gets its own time. */
+const LULL_MS = 60 * 60_000;
 
 /**
  * A conversation, the way Slack lays one out: days under a sticky label, runs
@@ -66,6 +72,10 @@ const RUN_MS = 5 * 60_000;
  * (`editLast` changes each time it's asked), and finishing an edit hands the
  * cursor back to the box. A message that mentions you is marked, and `target`
  * (a search result) is brought into view and lit for a moment.
+ *
+ * With an agent it's laid out as a talk with one (`plain`): a column down the
+ * middle, what you said in bubbles on the right and its words as text, no
+ * faces, resting on the box when there's little of it.
  */
 export function Conversation({
   lines,
@@ -92,6 +102,8 @@ export function Conversation({
   typingLabel = null,
   seen = null,
   onAnswer,
+  plain = false,
+  foot,
 }: {
   lines: Line[];
   me: string;
@@ -136,6 +148,10 @@ export function Conversation({
   seen?: "seen" | "later" | null;
   /** One of an agent's answers to its question was pressed: sent as your answer to it. */
   onAnswer?: (line: Line, answer: string) => void;
+  /** With an agent: its own layout. */
+  plain?: boolean;
+  /** After the last message: an agent at work, or free for what's next. */
+  foot?: ReactNode;
 }) {
   const t = useTranslations("chat");
   // One message is edited at a time, so Up in the box can open the right one.
@@ -155,7 +171,9 @@ export function Conversation({
     focusComposer();
   }, []);
   const box = useRef<HTMLDivElement>(null);
+  const inside = useRef<HTMLDivElement>(null);
   const atEnd = useRef(true);
+  const lastTop = useRef(0);
   const [behind, setBehind] = useState(false);
   const firstId = lines[0]?.id;
   const lastId = lines.at(-1)?.id;
@@ -191,7 +209,8 @@ export function Conversation({
     if (element && typingKey && atEnd.current) element.scrollTop = element.scrollHeight;
   }, [typingKey]);
 
-  // Less room for them (the box growing, a line opening over it): what you were reading at the end stays in view.
+  // Less room for them (the box growing, a line opening over it), or more of them (a plan opening, a picture
+  // arriving): what you were reading at the end stays in view.
   useEffect(() => {
     const element = box.current;
     if (!element) return;
@@ -199,6 +218,7 @@ export function Conversation({
       if (atEnd.current) element.scrollTop = element.scrollHeight;
     });
     watch.observe(element);
+    if (inside.current) watch.observe(inside.current);
     return () => watch.disconnect();
   }, []);
 
@@ -266,16 +286,25 @@ export function Conversation({
   const days = useMemo(() => byDay(lines), [lines]);
 
   return (
-    <div className={cn("relative min-h-0 flex-1", compact ? "[--chat-gutter:1rem]" : "[--chat-gutter:1.25rem] sm:[--chat-gutter:1.5rem]")}>
+    <div
+      className={cn(
+        "relative min-h-0 flex-1",
+        compact ? "[--chat-gutter:1rem]" : plain ? "[--chat-gutter:max(1.25rem,calc((100%-45rem)/2))]" : "[--chat-gutter:1.25rem] sm:[--chat-gutter:1.5rem]",
+      )}
+    >
       <div
         ref={box}
         onScroll={(event) => {
           const element = event.currentTarget;
-          atEnd.current = element.scrollHeight - element.scrollTop - element.clientHeight < 60;
+          // Only moving up leaves the end: more below (a plan opening as it lands) doesn't.
+          if (element.scrollHeight - element.scrollTop - element.clientHeight < 60) atEnd.current = true;
+          else if (element.scrollTop < lastTop.current) atEnd.current = false;
+          lastTop.current = element.scrollTop;
           if (atEnd.current) setBehind(false);
         }}
-        className="absolute inset-0 overflow-y-auto overscroll-contain pb-3"
+        className="absolute inset-0 overflow-y-auto overscroll-contain"
       >
+        <div ref={inside} className={cn("flex min-h-full flex-col", plain ? "justify-end pb-4" : "pb-3")}>
         <div ref={top} />
         {loading ? (
           <Patiently />
@@ -301,9 +330,10 @@ export function Conversation({
 
             {days.map((day) => (
               <section key={day.key}>
-                <DayLabel at={day.at} />
+                {plain ? <Stamp at={day.at} day /> : <DayLabel at={day.at} />}
                 {day.lines.map((line, index) => {
                   const previous = day.lines[index - 1];
+                  const lull = plain && !!previous && line.at - previous.at > LULL_MS;
                   if (line.talk) {
                     return (
                       <Fragment key={line.key ?? line.id}>
@@ -330,11 +360,13 @@ export function Conversation({
                   const settled = !line.sending;
                   return (
                     <Fragment key={line.key ?? line.id}>
-                      {line.id === firstUnread && <NewLine label={t("new")} />}
+                      {lull && <Stamp at={line.at} />}
+                      {line.id === firstUnread && !plain && <NewLine label={t("new")} />}
                       <Arrive fresh={fresh}>
                         <Message
                           line={line}
-                          grouped={grouped && line.id !== firstUnread}
+                          plain={plain}
+                          grouped={grouped && (plain || line.id !== firstUnread)}
                           me={me}
                           onReact={settled ? onReact : undefined}
                           onEdit={settled && line.author === me ? onEdit : undefined}
@@ -360,7 +392,8 @@ export function Conversation({
             ))}
           </motion.div>
         )}
-        {!loading && seen && typing.length === 0 && <Seen later={seen === "later"} />}
+        {!loading && seen && typing.length === 0 && <Seen later={seen === "later"} plain={plain} />}
+        {!loading && foot}
         <AnimatePresence initial={false}>
           {!loading && typing.length > 0 && (
             <motion.div
@@ -375,6 +408,7 @@ export function Conversation({
             </motion.div>
           )}
         </AnimatePresence>
+        </div>
       </div>
 
       <AnimatePresence>
@@ -406,13 +440,13 @@ export function Conversation({
  * face column into the reply, then a small face, the name and how it began,
  * the way Discord shows it. Pressing it brings that message into view.
  */
-function Quote({ reply, onOpen }: { reply: NonNullable<Line["reply"]>; onOpen?: (id: string) => void }) {
+function Quote({ reply, onOpen, plain, mine }: { reply: NonNullable<Line["reply"]>; onOpen?: (id: string) => void; plain: boolean; mine: boolean }) {
   const t = useTranslations("chat");
   return (
     // 20 tall, 4 clear of the name under it; the small face sits on the text column, as the name does.
-    <div className="relative mb-1 flex h-5 items-center ps-12">
+    <div className={cn("relative mb-1 flex h-5 items-center", plain ? mine && "justify-end ps-10" : "ps-12")}>
       {/* From over the middle of the face below (its column is 36 wide) to 4 short of the small face, 3 clear of the face. */}
-      <span aria-hidden className="absolute start-[17px] top-[9px] h-[12px] w-[27px] rounded-ss-[6px] border-s-2 border-t-2 border-border" />
+      {!plain && <span aria-hidden className="absolute start-[17px] top-[9px] h-[12px] w-[27px] rounded-ss-[6px] border-s-2 border-t-2 border-border" />}
       <button
         type="button"
         disabled={reply.gone || reply.held || !onOpen}
@@ -462,10 +496,15 @@ export interface Typist {
 }
 
 /** Under your last message to an agent: picked up, or waiting for its next run. */
-function Seen({ later }: { later: boolean }) {
+function Seen({ later, plain }: { later: boolean; plain: boolean }) {
   const t = useTranslations("agentState");
   return (
-    <p className="flex items-center gap-1 ps-[calc(var(--chat-gutter)+48px)] pt-1 text-[11.5px] text-muted-foreground">
+    <p
+      className={cn(
+        "flex items-center gap-1 pt-1 text-[11.5px] text-muted-foreground",
+        plain ? "justify-end px-[var(--chat-gutter)]" : "ps-[calc(var(--chat-gutter)+48px)]",
+      )}
+    >
       {later ? <Clock className="size-3.5" /> : <CheckCheck className="size-3.5" />}
       {later ? t("later") : t("seen")}
     </p>
@@ -508,7 +547,7 @@ function Patiently() {
     const timer = setTimeout(() => setSlow(true), 400);
     return () => clearTimeout(timer);
   }, []);
-  return <div className="flex h-full items-center justify-center text-muted-foreground">{slow && <Loader variant="dots" size={16} />}</div>;
+  return <div className="flex flex-1 items-center justify-center text-muted-foreground">{slow && <Loader variant="dots" size={16} />}</div>;
 }
 
 function byDay(lines: Line[]) {
@@ -522,7 +561,8 @@ function byDay(lines: Line[]) {
   return days;
 }
 
-function DayLabel({ at }: { at: number }) {
+/** The day in words, as near as it can be said: today, yesterday, or its date. */
+function useDay(at: number) {
   const t = useTranslations("chat");
   const format = useFormatter();
   const now = useNow({ updateInterval: 60_000 });
@@ -530,17 +570,18 @@ function DayLabel({ at }: { at: number }) {
   const today = new Date(now);
   const yesterday = new Date(now);
   yesterday.setDate(today.getDate() - 1);
-  const label =
-    day.toDateString() === today.toDateString()
-      ? t("today")
-      : day.toDateString() === yesterday.toDateString()
-        ? t("yesterday")
-        : format.dateTime(day, {
-            weekday: "long",
-            month: "long",
-            day: "numeric",
-            ...(day.getFullYear() === today.getFullYear() ? {} : { year: "numeric" }),
-          });
+  if (day.toDateString() === today.toDateString()) return t("today");
+  if (day.toDateString() === yesterday.toDateString()) return t("yesterday");
+  return format.dateTime(day, {
+    weekday: "long",
+    month: "long",
+    day: "numeric",
+    ...(day.getFullYear() === today.getFullYear() ? {} : { year: "numeric" }),
+  });
+}
+
+function DayLabel({ at }: { at: number }) {
+  const label = useDay(at);
   // The pill sticks while its day is on screen; the line stays where the day begins.
   return (
     <>
@@ -554,6 +595,14 @@ function DayLabel({ at }: { at: number }) {
       </div>
     </>
   );
+}
+
+/** With an agent: when what follows was said, in the middle, the day with it where one begins. */
+function Stamp({ at, day: withDay = false }: { at: number; day?: boolean }) {
+  const format = useFormatter();
+  const day = useDay(at);
+  const time = format.dateTime(new Date(at), { hour: "numeric", minute: "2-digit" });
+  return <p className="px-[var(--chat-gutter)] pb-1 pt-7 text-center text-[12.5px] tabular-nums text-faint">{withDay ? `${day} ${time}` : time}</p>;
 }
 
 /** Where the new messages start: a line across, the word in a small tag in its middle. */
@@ -586,8 +635,11 @@ const Message = memo(function Message({
   onDiscard,
   onAnswer,
   quoted = true,
+  plain = false,
 }: {
   line: Line;
+  /** With an agent: yours in a bubble on the right, its words as text. */
+  plain?: boolean;
   grouped: boolean;
   /** Whether a reply shows what it answers above it. */
   quoted?: boolean;
@@ -630,20 +682,22 @@ const Message = memo(function Message({
   // Mentioned: marked down its edge, so it stands out in a long channel without shouting.
   const forMe = !!line.mentions?.includes(me);
   const mentioned = (line.mentions ?? []).map((id) => ({ id, displayName: names?.get(id) ?? "" }));
+  const mine = plain && line.author === me;
 
   return (
     <div
       data-line={line.id}
       className={cn(
-        "group relative px-[var(--chat-gutter)] py-0.5 transition-colors duration-700",
-        !grouped && "mt-2 pt-1.5",
-        lit ? "bg-brand/[0.12]" : forMe ? "bg-brand/[0.06] hover:bg-brand/[0.09]" : "hover:bg-muted/50",
-        forMe && "shadow-[inset_2px_0_0_var(--color-brand)]",
+        "group relative px-[var(--chat-gutter)] transition-colors duration-700",
+        plain ? (grouped ? "pt-3" : "pt-5") : "py-0.5",
+        !plain && !grouped && "mt-2 pt-1.5",
+        lit ? "bg-brand/[0.12]" : plain ? null : forMe ? "bg-brand/[0.06] hover:bg-brand/[0.09]" : "hover:bg-muted/50",
+        !plain && forMe && "shadow-[inset_2px_0_0_var(--color-brand)]",
       )}
     >
-      {line.reply && quoted && <Quote reply={line.reply} onOpen={onOpenReply} />}
+      {line.reply && quoted && <Quote reply={line.reply} onOpen={onOpenReply} plain={plain} mine={mine} />}
       <div className="flex gap-3">
-      <div className="w-9 shrink-0">
+      {!plain && <div className="w-9 shrink-0">
         {grouped ? (
           // One line, wider than the face's column if it must: it reaches back into the padding, never under the text.
           <span className="flex justify-end whitespace-nowrap pt-[3px] text-[10.5px] tabular-nums text-faint opacity-0 group-hover:opacity-100">
@@ -658,10 +712,17 @@ const Message = memo(function Message({
             </button>,
           )
         )}
-      </div>
+      </div>}
 
-      <div className={cn("min-w-0 flex-1", line.sending === "sending" && "opacity-55 transition-opacity duration-300")}>
-        {!grouped && (
+      <div
+        className={cn(
+          "min-w-0 flex-1",
+          mine && "flex flex-col items-end",
+          mine && editing === null && "ps-10",
+          line.sending === "sending" && "opacity-55 transition-opacity duration-300",
+        )}
+      >
+        {!grouped && !plain && (
           <div className="flex items-baseline gap-2 leading-5">
             {card(
               <button type="button" className="cursor-pointer text-[14px] font-semibold text-foreground hover:underline">
@@ -674,7 +735,7 @@ const Message = memo(function Message({
         )}
         {editing !== null ? (
           <form
-            className="mt-0.5"
+            className={cn("mt-0.5", plain && "w-full")}
             onSubmit={(event) => {
               event.preventDefault();
               const body = editing.trim();
@@ -711,7 +772,16 @@ const Message = memo(function Message({
         ) : (
           // A plan's words are its title, on its card.
           line.body && line.card?.kind !== "plan" && (
-            <div dir="auto" data-ph-mask className="break-words text-[14px] leading-[1.45] text-foreground/90 [&>*+*]:mt-1">
+            <div
+              dir="auto"
+              data-ph-mask
+              title={plain ? time : undefined}
+              className={cn(
+                "max-w-full break-words text-[14px] [&>*+*]:mt-1",
+                plain ? "leading-[1.5] text-foreground" : "leading-[1.45] text-foreground/90",
+                mine && "squircle rounded-[18px] rounded-ee-[6px] bg-muted px-3.5 py-2",
+              )}
+            >
               <Formatted
                 text={line.body}
                 mentioned={mentioned}
@@ -722,7 +792,10 @@ const Message = memo(function Message({
           )
         )}
         {!!line.files?.length && <Files files={line.files} />}
-        {line.card && <AgentCardView card={line.card} title={line.body} working={!!line.live} onAnswer={onAnswer && ((answer) => onAnswer(line, answer))} />}
+        {/* With the agent alone, a question is answered in the box, and what you answered is your next message. */}
+        {line.card && !(plain && line.card.kind === "ask") && (
+          <AgentCardView card={line.card} title={line.body} live={!!line.live} paused={line.paused} over={line.over} onAnswer={onAnswer && ((answer) => onAnswer(line, answer))} />
+        )}
 
         {line.sending === "failed" && (
           <p role="alert" className="mt-0.5 flex items-center gap-1.5 text-[12px] leading-5">
@@ -768,7 +841,7 @@ const Message = memo(function Message({
       </div>
 
       {/* What you can do to a message, on hover or focus; nothing yet while it's on its way. */}
-      <div className={cn("absolute -top-3.5 end-5 z-[6] hidden items-center gap-0.5 squircle rounded-[16px] border border-border bg-popover p-0.5 shadow-float", !line.sending && "group-focus-within:flex group-hover:flex")}>
+      <div className={cn("absolute z-[6]", "-top-3.5 hidden items-center gap-0.5 squircle rounded-[16px] border border-border bg-popover p-0.5 shadow-float", plain ? "end-[var(--chat-gutter)]" : "end-5", !line.sending && "focus-within:flex group-has-[:focus-visible]:flex group-hover:flex")}>
         {onReact &&
           QUICK.slice(0, 4).map((emoji) => (
             <button

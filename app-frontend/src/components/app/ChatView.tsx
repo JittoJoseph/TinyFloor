@@ -1,7 +1,7 @@
 "use client";
 
 import { AgentMark } from "@/lib/agentClients";
-import { useAgentNow } from "@/components/agents/AgentState";
+import { Comet } from "@/components/agents/Comet";
 import { plainMessage } from "shared-protocol/chatFormat";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
 import { useLocale, useTranslations } from "next-intl";
@@ -30,7 +30,7 @@ import { Link, useRouter } from "@/lib/i18n/navigation";
 import { chat, type Found } from "@/lib/ChatSocket";
 import { useChat } from "@/lib/useChat";
 import { useAuth } from "@/contexts/AuthContext";
-import { useFloorStatus } from "@/lib/floor";
+import { useFloor, useFloorStatus } from "@/lib/floor";
 import { CommandPalette, type CommandItem } from "@/components/motion/command-palette";
 import { type Presence } from "web-shared/components/ui/Face";
 import { IconButton, Kbd } from "@/components/ui/IconButton";
@@ -104,7 +104,8 @@ export function ChatView({ channel }: { channel?: string }) {
   const summary = state.channels.find((one) => one.id === open);
   const pair = dmMembers(open);
   const other = pair ? personById.get(pair[0] === me ? pair[1] : pair[0]) : undefined;
-  const otherAgentNow = useAgentNow(other?.agent ? other.id : null);
+  // What each agent is up to, for the list: at work, or not running.
+  const agentStates = new Map(useFloor().map((one) => [one.id, one.agentReady ? "ready" : one.agentState]));
 
   // A search result picked elsewhere: load back to it here, and point the conversation at it.
   const [target, setTarget] = useState<{ channel: string; seq: number } | null>(null);
@@ -341,8 +342,16 @@ export function ChatView({ channel }: { channel?: string }) {
                   active={open === dmChannelId(me, person.id)}
                   unread={dm?.unread ?? 0}
                   count={dm?.unread ?? 0}
-                  icon={<AvatarOf id={person.id} size={20} presence={presenceOf(person.id)} />}
+                  icon={
+                    <AvatarOf
+                      id={person.id}
+                      size={20}
+                      presence={presenceOf(person.id)}
+                      className={cn(person.agent && agentStates.get(person.id) === "idle" && "opacity-40")}
+                    />
+                  }
                   label={person.displayName}
+                  trailing={person.agent && agentStates.get(person.id) === "working" && !dm?.unread ? <Comet className="text-foreground" /> : undefined}
                 />
               ))}
               {listedDms.length < dms.length && (
@@ -410,7 +419,7 @@ export function ChatView({ channel }: { channel?: string }) {
               personCard(
                 other.id,
                 other.displayName,
-                other.agent && otherAgentNow ? (
+                other.agent ? (
                   // An agent: its mark by its name; what it's up to is in the conversation.
                   <button type="button" className="flex min-w-0 cursor-pointer items-center gap-2.5 squircle rounded-[11px] px-1 py-1 hover:bg-muted">
                     <AvatarOf id={other.id} size={24} />
@@ -472,13 +481,14 @@ export function ChatView({ channel }: { channel?: string }) {
           target={target?.channel === open ? String(target.seq) : null}
           onTarget={(seq) => setTarget({ channel: open, seq })}
           intro={(empty) =>
-            pair && other ? (
+            // An agent's is at the other end of it (AgentRest).
+            other?.agent ? null : pair && other ? (
               <ConversationIntro
                 mark={<AvatarOf id={other.id} size={64} presence={presenceOf(other.id)} />}
                 title={other.displayName}
                 body={lobby ? t("lobbyDmIntro") : t("dmIntro", { name: other.displayName })}
                 actions={
-                  empty && !other.agent && (
+                  empty && (
                     <>
                       <Chip solid icon={<Hand />} onClick={() => chat.say(open, t("starterHi", { name: firstName(other.displayName) }))}>
                         {t("sayHi")}

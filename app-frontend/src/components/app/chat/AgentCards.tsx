@@ -2,248 +2,213 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import type { AgentCard } from "shared-protocol/chat";
-import { ArrowUp, ArrowUpRight, Check, ChevronDown, LoaderCircle } from "web-shared/components/ui/icons";
+import type { AgentCard, AgentLink } from "shared-protocol/chat";
+import { Check, ChevronDown, ExternalLink, GitPullRequest } from "web-shared/components/ui/icons";
 import { cn } from "web-shared/lib/utils";
+import { Fold, Pick } from "@/components/agents/AgentPanel";
 import { Sheen } from "@/components/agents/AgentState";
+import { Comet } from "@/components/agents/Comet";
 import { plainMessage } from "shared-protocol/chatFormat";
 
 /**
  * An agent's card under its words (shared-protocol chat.ts AgentCard): its
- * plan, ticking itself off; a question with answers to press; or what it got
- * done, with where to see it. `working`: the agent is running now, so the
- * step it's on turns; `onAnswer` presses an answer (nothing to press once
- * the question has one).
+ * plan, ticking itself off; a question with answers to press; or where to see
+ * what it got done. `live`: it's still going; `paused`: its plan waits on
+ * someone's answer; `over`: it has said it's done since. `onAnswer` presses an answer (nothing to press once the
+ * question has one).
  */
-export function AgentCardView({ card, title, working, onAnswer }: { card: AgentCard; title: string; working: boolean; onAnswer?: (answer: string) => void }) {
-  if (card.kind === "plan") return <PlanCard title={plainMessage(title).trim()} steps={card.steps} at={card.at} working={working} />;
+export function AgentCardView({
+  card,
+  title,
+  live,
+  paused = false,
+  over = false,
+  onAnswer,
+}: {
+  card: AgentCard;
+  title: string;
+  live: boolean;
+  paused?: boolean;
+  over?: boolean;
+  onAnswer?: (answer: string) => void;
+}) {
+  if (card.kind === "plan") return <PlanCard title={plainMessage(title).trim()} steps={card.steps} at={card.at} live={live} paused={paused} over={over} />;
   if (card.kind === "ask") return <Answers options={card.options} answer={card.answer} onAnswer={onAnswer} />;
-  return <ResultCard card={card} />;
+  return card.links?.length ? <Links links={card.links} /> : null;
 }
 
-/** The shell every agent card shares, so a plan, a result and a question line up in a conversation. */
-const SHELL = "squircle mt-2 w-[24rem] max-w-full rounded-[18px] border border-border bg-card";
-
 /**
- * Its plan: how far along it is, as a bar of one piece per step, then the
- * steps on a rail, the one it's on lit. Finished, it folds to one line (it
- * was finished before you looked), and opens again on a press.
+ * Its plan while it's on it: how far along, as a bar of one piece per step,
+ * then the steps on a thin rail with the thinking mark at the one it's on.
+ * Folded, only that one. Over (finished, or left behind), it's a quiet line
+ * that opens on its steps.
  */
-function PlanCard({ title, steps, at, working }: { title: string; steps: string[]; at: number; working: boolean }) {
+function PlanCard({ title, steps, at, live, paused, over }: { title: string; steps: string[]; at: number; live: boolean; paused: boolean; over: boolean }) {
   const t = useTranslations("agentCard");
-  const done = Math.min(at, steps.length);
+  const done = over ? steps.length : Math.min(at, steps.length);
   const finished = done === steps.length;
-  const [open, setOpen] = useState(!finished);
-  const shown = open || !finished;
+  const going = live && !finished;
+  const [chosen, setChosen] = useState<{ going: boolean; open: boolean } | null>(null);
+  // Open while it's going, a line once it's over; what you chose holds until that changes.
+  const open = chosen?.going === going ? chosen.open : going;
+  const toggle = () => setChosen({ going, open: !open });
+  const chevron = <ChevronDown className={cn("size-3.5 shrink-0 text-faint transition-transform duration-200", open && "rotate-180")} />;
 
-  return (
-    <div className={cn(SHELL, "mt-1.5")}>
-      {finished ? (
-        <button
-          type="button"
-          aria-expanded={shown}
-          onClick={() => setOpen((now) => !now)}
-          className="squircle flex h-11 w-full cursor-pointer items-center gap-2.5 rounded-[18px] px-3.5 text-start transition-colors hover:bg-foreground/[0.03]"
-        >
-          <Mark state="done" />
-          <span className="min-w-0 truncate text-[13.5px] font-semibold text-foreground">{title}</span>
-          <span className="shrink-0 text-[12.5px] tabular-nums text-muted-foreground">{t("doneSteps", { count: steps.length })}</span>
-          <ChevronDown className={cn("ms-auto size-4 shrink-0 text-muted-foreground transition-transform duration-200", shown && "rotate-180")} />
-        </button>
-      ) : (
-        <div className="px-3.5 pb-2 pt-3">
-          <div className="flex items-baseline gap-3">
-            <span className="min-w-0 flex-1 truncate text-[13.5px] font-semibold text-foreground">{title}</span>
-            <span className="shrink-0 text-[12.5px] tabular-nums text-muted-foreground">{t("progress", { done, total: steps.length })}</span>
-          </div>
-          <span className="mt-2.5 flex gap-1" aria-hidden>
-            {steps.map((step, index) => (
-              <span
-                key={`${index}:${step}`}
-                className={cn(
-                  "h-1 flex-1 rounded-full transition-colors duration-500",
-                  index < done ? "bg-foreground/70" : index === done ? "bg-foreground/30" : "bg-foreground/10",
-                )}
-              />
-            ))}
-          </span>
-        </div>
-      )}
-      {shown && (
-        <ol className={cn("flex flex-col px-1.5 pb-1.5", finished && "pt-0")}>
-          {steps.map((step, index) => {
-            const state = index < done ? "done" : index === done ? "now" : "later";
-            return (
-              <li
-                key={`${index}:${step}`}
-                aria-current={state === "now" ? "step" : undefined}
-                className={cn(
-                  "squircle relative flex items-start gap-2.5 rounded-[12px] px-2 py-[7px] text-[13.5px] leading-5 transition-colors duration-300",
-                  state === "now" && "bg-muted",
-                )}
-              >
-                {/* The rail, down to the next step's mark. */}
-                {index < steps.length - 1 && (
-                  <span aria-hidden className={cn("absolute start-[15.5px] top-[29px] -bottom-[5px] w-px", index < done ? "bg-foreground/25" : "bg-border")} />
-                )}
-                <span className="mt-0.5 flex shrink-0">
-                  <Mark state={state} working={working} />
-                </span>
-                <span
-                  className={cn(
-                    "min-w-0 break-words",
-                    state === "done" && "text-muted-foreground",
-                    state === "now" && "font-medium text-foreground",
-                    state === "later" && "text-muted-foreground",
-                  )}
-                >
-                  {state === "now" && working ? <Sheen>{step}</Sheen> : step}
-                </span>
-              </li>
-            );
-          })}
-        </ol>
-      )}
-    </div>
-  );
-}
-
-/** A step's mark: filled with a tick once done, turning while it's on it, an empty ring still to come. */
-function Mark({ state, working = false }: { state: "done" | "now" | "later"; working?: boolean }) {
-  if (state === "done")
-    return (
-      <span className="flex size-4 items-center justify-center rounded-full bg-foreground/75 text-background">
-        <Check className="size-2.5" strokeWidth={3} />
-      </span>
-    );
-  if (state === "now")
-    return working ? (
-      <LoaderCircle className="size-4 animate-spin text-foreground" />
-    ) : (
-      <span className="flex size-4 items-center justify-center rounded-full border-[1.5px] border-foreground">
-        <span className="size-1.5 rounded-full bg-foreground" />
-      </span>
-    );
-  return <span className="size-4 rounded-full border-[1.5px] border-foreground/20" />;
-}
-
-/**
- * Its answers to press, under the question, and a field to write another.
- * Either goes back as a reply to the question, so the card shows what was
- * picked: in ink with a tick, the rest faded (written, it's a chip of its
- * own). A question it has since moved on from (it asked again) keeps its
- * answers, quietly, with nothing to press.
- */
-function Answers({ options, answer, onAnswer }: { options: string[]; answer?: string; onAnswer?: (answer: string) => void }) {
-  const t = useTranslations("agentCard");
-  const [draft, setDraft] = useState("");
-  const answered = answer !== undefined;
-  const live = !answered && !!onAnswer;
-  const written = answered && !options.includes(answer) ? answer : null;
-  if (!options.length && !live && !written) return null;
-  const send = () => {
-    const text = draft.trim();
-    if (!text) return;
-    onAnswer?.(text);
-    setDraft("");
-  };
-  return (
-    <div className="mt-2 flex flex-wrap items-center gap-1.5">
-      {options.map((option) => {
-        const picked = answered && answer === option;
+  const list = (
+    <ol className="flex flex-col">
+      {steps.map((step, index) => {
+        const state = index < done ? "done" : index === done && going ? "now" : "later";
         return (
-          <button
-            key={option}
-            type="button"
-            disabled={!live}
-            onClick={() => onAnswer?.(option)}
-            className={cn(
-              CHOICE,
-              picked ? PICKED : "border-border bg-card text-foreground",
-              live && "cursor-pointer hover:bg-muted active:scale-[0.97]",
-              answered && !picked && "opacity-45",
-              !answered && !live && "text-muted-foreground",
+          <li key={`${index}:${step}`} aria-current={state === "now" ? "step" : undefined} className="relative flex items-start gap-[11px] pb-3 text-[14px] leading-5 last:pb-0">
+            {/* The rail, down to the next step's mark. */}
+            {index < steps.length - 1 && (
+              <span aria-hidden className={cn("absolute bottom-px start-[7.5px] top-[21px] w-px transition-colors duration-500", index < done ? "bg-border-strong" : "bg-border")} />
             )}
-          >
-            {picked && <Check className="-ms-0.5 size-3.5" strokeWidth={2.5} />}
-            {option}
-          </button>
+            <span className="mt-0.5 flex shrink-0 text-foreground">
+              <Mark state={state} turning={!paused} />
+            </span>
+            <span
+              className={cn(
+                "min-w-0 break-words transition-colors duration-300",
+                state === "done" ? "text-muted-foreground" : state === "now" ? "font-medium text-foreground" : "text-faint",
+              )}
+            >
+              {step}
+            </span>
+          </li>
         );
       })}
-      {written && (
-        <span className={cn(CHOICE, PICKED, "max-w-full")}>
-          <Check className="-ms-0.5 size-3.5 shrink-0" strokeWidth={2.5} />
-          <span className="truncate">{written}</span>
+    </ol>
+  );
+
+  if (!going) {
+    return (
+      <div className="mt-1 max-w-[400px]">
+        <button type="button" aria-expanded={open} onClick={toggle} className="flex min-h-7 max-w-full cursor-pointer items-center gap-[11px] text-start text-[14px] leading-5 text-muted-foreground transition-colors hover:text-foreground">
+          <Mark state={finished ? "done" : "later"} />
+          <span className="min-w-0 truncate">{title}</span>
+          <span className="shrink-0 text-[12.5px] tabular-nums text-faint">
+            {finished ? t("steps", { count: steps.length }) : t("stoppedAt", { step: done + 1, total: steps.length })}
+          </span>
+          {chevron}
+        </button>
+        <Fold open={open}>
+          <div className="pt-2">{list}</div>
+        </Fold>
+      </div>
+    );
+  }
+
+  return (
+    <div className="squircle mb-1.5 mt-1.5 max-w-[400px] rounded-[18px] border border-border bg-foreground/[0.025] px-4 pb-[15px] pt-[13px]">
+      <button type="button" aria-expanded={open} onClick={toggle} className="flex w-full cursor-pointer items-center gap-2.5 text-start">
+        <span className="min-w-0 flex-1 truncate text-[14px] font-semibold leading-5 text-foreground">{title}</span>
+        <span className="shrink-0 text-[12.5px] tabular-nums text-muted-foreground">{t("progress", { done: done + 1, total: steps.length })}</span>
+        {chevron}
+      </button>
+      <span className="mt-3 flex gap-1" aria-hidden>
+        {steps.map((step, index) => (
+          <span key={`${index}:${step}`} className="h-[3px] flex-1 overflow-hidden rounded-full bg-border-strong">
+            <span
+              className="block h-full rounded-full bg-foreground transition-[width] duration-500 ease-out"
+              style={{ width: index < done ? "100%" : index === done ? "30%" : 0 }}
+            />
+          </span>
+        ))}
+      </span>
+      <Fold open={open}>
+        <div className="pt-[15px]">{list}</div>
+      </Fold>
+      <Fold open={!open}>
+        <span className="flex items-center gap-2.5 pt-3 text-[13.5px] leading-5 text-foreground">
+          <Mark state="now" turning={!paused} />
+          {paused ? <span className="min-w-0 truncate text-muted-foreground">{steps[done]}</span> : <Sheen className="truncate">{steps[done]}</Sheen>}
         </span>
-      )}
-      {live && (
-        <form
-          className="squircle flex h-8 min-w-[11rem] flex-1 items-center rounded-[12px] border border-border bg-card ps-3 pe-1 focus-within:border-foreground/40"
-          onSubmit={(event) => {
-            event.preventDefault();
-            send();
-          }}
-        >
-          <input
-            value={draft}
-            onChange={(event) => setDraft(event.target.value)}
-            maxLength={200}
-            placeholder={t(options.length ? "somethingElse" : "writeAnswer")}
-            aria-label={t(options.length ? "somethingElse" : "writeAnswer")}
-            className="h-full min-w-0 flex-1 bg-transparent text-[13px] outline-none placeholder:text-muted-foreground"
-          />
-          <button
-            type="submit"
-            aria-label={t("send")}
-            className={cn(
-              "squircle grid size-6 shrink-0 place-items-center rounded-[8px] bg-foreground text-background transition-[opacity,transform] duration-150 active:scale-[0.94]",
-              draft.trim() ? "opacity-100" : "pointer-events-none opacity-0",
-            )}
-          >
-            <ArrowUp className="size-3.5" strokeWidth={2.25} />
-          </button>
-        </form>
-      )}
+      </Fold>
     </div>
   );
 }
 
-const CHOICE = "squircle inline-flex h-8 items-center gap-1.5 rounded-[12px] border px-3 text-[13px] transition-[background-color,opacity,transform] duration-200";
-const PICKED = "border-foreground bg-foreground font-medium text-background";
-
-function ResultCard({ card }: { card: Extract<AgentCard, { kind: "result" }> }) {
-  const t = useTranslations("agentCard");
-  const minutes = card.took !== undefined ? Math.round(card.took / 60_000) : null;
-  const took =
-    minutes === null ? null : minutes < 1 ? t("underMinute") : minutes < 60 ? t("minutes", { count: minutes }) : t("hours", { count: Math.round(minutes / 6) / 10 });
-  const meta = [card.steps ? t("steps", { count: card.steps }) : null, took].filter(Boolean).join(" · ");
+/** A step's mark: a tick in a ring once done, the thinking mark while it's on it (a whole ring while it waits), a dashed ring still to come. */
+function Mark({ state, turning = true }: { state: "done" | "now" | "later"; turning?: boolean }) {
+  if (state === "now" && turning) return <Comet />;
   return (
-    <div className={cn(SHELL, "p-3.5")}>
-      <div className="flex items-center gap-3">
-        <span className="squircle flex size-9 shrink-0 items-center justify-center rounded-[12px] bg-muted text-foreground">
-          <Check className="size-[18px]" strokeWidth={2.25} />
-        </span>
-        <div className="min-w-0 flex-1 leading-tight">
-          <p className="truncate text-[14px] font-semibold text-foreground">{card.title}</p>
-          {meta && <p className="mt-0.5 text-[12.5px] tabular-nums text-muted-foreground">{meta}</p>}
-        </div>
-      </div>
-      {!!card.links?.length && (
-        <div className="mt-3 flex flex-wrap gap-1.5">
-          {card.links.map((link) => (
-            <a
-              key={link.url}
-              href={link.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="squircle inline-flex h-8 max-w-full items-center gap-1 rounded-[11px] bg-muted px-3 text-[13px] text-foreground transition-colors hover:bg-foreground/[0.09]"
-            >
-              <span className="truncate">{link.label}</span>
-              <ArrowUpRight className="size-3.5 shrink-0 text-muted-foreground" />
-            </a>
-          ))}
-        </div>
+    <svg viewBox="0 0 16 16" fill="none" aria-hidden className={cn("size-4 shrink-0", state === "done" ? "text-muted-foreground" : state === "now" ? "text-foreground" : "text-faint")}>
+      {state === "done" ? (
+        <>
+          <circle cx="8" cy="8" r="7" strokeWidth="1.2" className="stroke-border-strong" />
+          <path d="M5 8.2 7 10.2 11.1 5.9" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
+        </>
+      ) : (
+        <circle cx="8" cy="8" r="7" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeDasharray={state === "later" ? "1.6 2.8" : undefined} />
       )}
+    </svg>
+  );
+}
+
+/**
+ * In a channel, a question's answers under it, for whoever knows. Pressed, one
+ * goes back as a reply, so the card shows what was picked, the rest faded
+ * (written instead, it's a chip of its own). A question it has since moved on
+ * from keeps its answers, quietly, with nothing to press.
+ */
+function Answers({ options, answer, onAnswer }: { options: string[]; answer?: string; onAnswer?: (answer: string) => void }) {
+  const answered = answer !== undefined;
+  const written = answer && !options.includes(answer) ? answer : null;
+  if (!options.length && !written) return null;
+  if (!answered && onAnswer) {
+    return (
+      <div className="mt-2 flex flex-wrap gap-1.5">
+        {options.map((option, index) => (
+          <Pick key={option} look={index ? "muted" : "first"} onClick={() => onAnswer(option)}>
+            {option}
+          </Pick>
+        ))}
+      </div>
+    );
+  }
+  return (
+    <div className="mt-2 flex flex-wrap gap-1.5">
+      {[...options, ...(written ? [written] : [])].map((option) => {
+        const picked = answered && answer === option;
+        return (
+          <span
+            key={option}
+            className={cn(
+              "squircle inline-flex min-h-[34px] max-w-full items-center gap-1.5 rounded-[12px] bg-muted px-3.5 text-[13.5px] font-medium",
+              picked ? "text-foreground" : answered ? "text-foreground opacity-40" : "text-muted-foreground",
+            )}
+          >
+            {picked && <Check className="-ms-0.5 size-3.5 shrink-0" strokeWidth={2.25} />}
+            <span className="truncate">{option}</span>
+          </span>
+        );
+      })}
+    </div>
+  );
+}
+
+const isPullRequest = (url: string) => /\/(pull|pull-requests|merge_requests)\/\d+/.test(url);
+
+/** Where to see what it got done, under its words. */
+function Links({ links }: { links: AgentLink[] }) {
+  return (
+    <div className="mt-2.5 flex flex-wrap gap-1.5">
+      {links.map((link) => {
+        const Icon = isPullRequest(link.url) ? GitPullRequest : ExternalLink;
+        return (
+          <a
+            key={link.url}
+            href={link.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="squircle inline-flex h-8 max-w-full items-center gap-2 rounded-[11px] bg-muted pe-3 ps-2.5 text-[13.5px] font-medium text-foreground transition-colors hover:bg-foreground/[0.12]"
+          >
+            <Icon className="size-[15px] shrink-0 text-muted-foreground" />
+            <span className="truncate">{link.label}</span>
+          </a>
+        );
+      })}
     </div>
   );
 }

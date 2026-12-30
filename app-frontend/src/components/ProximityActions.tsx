@@ -99,7 +99,8 @@ export const ProximityActions = memo(function ProximityActions({
       {/* Their name; under it, only what's worth saying: their note, or that they're busy, away or on a call. Available goes without saying. */}
       {(() => {
         const how = agent && agentNow ? (
-          <AgentStateLine now={agentNow} />
+          // Its question is right above, in full: here only that it has one.
+          <AgentStateLine now={ask ? { ...agentNow, asking: null } : agentNow} />
         ) : player.note ? (
           <>
             <NoteGlyph icon={player.note.icon} className="size-3 shrink-0" />
@@ -216,7 +217,8 @@ export const ProximityActions = memo(function ProximityActions({
  * its desk.
  */
 function AskedYou({ ask, touch }: { ask: { channel: string; seq: number; text: string; options: string[] }; touch: boolean }) {
-  const t = useTranslations("agentCard");
+  const t = useTranslations("agentState");
+  const tChat = useTranslations("chat");
   const [sent, setSent] = useState<string | null>(null);
   const [draft, setDraft] = useState("");
   const reduce = useReducedMotion();
@@ -238,7 +240,7 @@ function AskedYou({ ask, touch }: { ask: { channel: string; seq: number; text: s
       <p className={cn("line-clamp-4 text-foreground", touch ? "text-[14px] leading-[1.4]" : "text-[13px] leading-[1.4]")}>{ask.text}</p>
       {!!ask.options.length && (
         <div className="mt-2.5 flex flex-wrap gap-1.5">
-          {ask.options.map((option) => (
+          {ask.options.map((option, index) => (
             <button
               key={option}
               type="button"
@@ -246,13 +248,15 @@ function AskedYou({ ask, touch }: { ask: { channel: string; seq: number; text: s
               onClick={() => answer(option)}
               className={cn(
                 PILL,
-                "border font-medium",
+                "font-medium",
                 touch ? "h-9 rounded-[13px] px-3 text-[13.5px]" : "h-8 rounded-[12px] px-2.5 text-[12.5px]",
                 sent === option
-                  ? "border-foreground bg-foreground text-background"
+                  ? "bg-foreground text-background"
                   : sent !== null
-                    ? "border-border text-foreground opacity-40"
-                    : "border-border text-foreground hover:bg-foreground/[0.06]",
+                    ? "bg-muted text-foreground opacity-40"
+                    : index === 0
+                      ? "bg-foreground text-background hover:bg-foreground/90"
+                      : "bg-muted text-foreground hover:bg-foreground/[0.12]",
               )}
             >
               {option}
@@ -276,13 +280,13 @@ function AskedYou({ ask, touch }: { ask: { channel: string; seq: number; text: s
             onChange={(event) => setDraft(event.target.value)}
             onKeyDown={(event) => event.stopPropagation()}
             maxLength={200}
-            placeholder={t(ask.options.length ? "somethingElse" : "writeAnswer")}
-            aria-label={t(ask.options.length ? "somethingElse" : "writeAnswer")}
+            placeholder={t(ask.options.length ? "orType" : "typeAnswer")}
+            aria-label={t(ask.options.length ? "orType" : "typeAnswer")}
             className={cn("h-full min-w-0 flex-1 bg-transparent outline-none placeholder:text-muted-foreground", touch ? "text-[14px]" : "text-[12.5px]")}
           />
           <button
             type="submit"
-            aria-label={t("send")}
+            aria-label={tChat("send")}
             className={cn(
               "grid size-6 shrink-0 place-items-center rounded-[8px] bg-foreground text-background transition-opacity duration-150 [corner-shape:squircle]",
               draft.trim() ? "opacity-100" : "pointer-events-none opacity-0",

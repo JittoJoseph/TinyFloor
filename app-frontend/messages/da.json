@@ -709,24 +709,10 @@
       "addedBy": "Tilføjet af {name}",
       "you": "dig",
       "notConnected": "Ikke forbundet endnu",
-      "none": "Tag dine AI-agenter med ind på kontoret, som f.eks. Claude Code. Hver agent får et skrivebord, viser hvad den arbejder på, og svarer på beskeder. Agenter optager ikke pladser.",
-      "newKey": "Ny nøgle",
       "remove": "Fjern agent",
       "removeTitle": "Fjern {name}?",
       "removeSure": "Den forlader kontoret, og dens nøgle holder op med at virke. Dens beskeder bliver liggende.",
-      "addTitle": "Tilføj en agent",
-      "addNote": "Giv den et navn, som dit team kan genkende. Du får en kommando til at forbinde den.",
-      "name": "Navn",
-      "namePlaceholder": "Release bot",
-      "addIt": "Tilføj",
-      "connectTitle": "Forbind {name}",
-      "connectNote": "Kør dette i projektets terminal for at give Claude Code denne agent. Den sidder ved sit skrivebord, mens den arbejder.",
-      "copy": "Kopiér",
-      "copied": "Kopieret",
-      "copyKey": "Kopiér nøglen",
-      "otherClients": "Andre MCP-klienter forbinder til {url} med nøglen som et Bearer token.",
-      "onceOnly": "Nøglen vises kun nu. Hvis den mistes, kan du lave en ny fra agentens menu.",
-      "done": "Færdig"
+      "answer": "Svar"
     }
   },
   "create": {
@@ -1024,6 +1010,36 @@
     "addSeats": "{count, plural, one {Tilføj # plads} other {Tilføj # pladser}} · {price} om måneden",
     "moreSeats": "Få flere pladser"
   },
+  "agentState": {
+    "working": "Arbejder",
+    "needsYou": "Har brug for dig",
+    "thinking": "Tænker",
+    "seen": "Set",
+    "later": "Læser dette næste gang den kører",
+    "notRunning": "Kører ikke",
+    "typeAnswer": "Skriv dit svar",
+    "forLater": "Efterlad en besked til senere",
+    "askFor": "Bed {name} om at gøre noget",
+    "orType": "Eller skriv dit svar"
+  },
+  "agentPanel": {
+    "theirs": "{owner} kører den i {tool}",
+    "connect": "Forbind",
+    "itListens": "{name} lytter",
+    "severalListen": "{names} lytter",
+    "itsOff": "{name} kører ikke",
+    "stopTalking": "Stop samtalen med {name}",
+    "doNext": "Hvad skal {name} gøre nu?",
+    "doWhat": "Hvad skal {name} gøre?",
+    "startChanged": "Hvad er ændret siden i går?",
+    "startBug": "Undersøg en fejl",
+    "startExplain": "Forklar hvordan noget virker"
+  },
+  "agentCard": {
+    "progress": "{done} af {total}",
+    "steps": "{count, plural, one {# trin} other {# trin}}",
+    "stoppedAt": "Stoppet ved trin {step} af {total}"
+  },
   "desk": {
     "claimConfirm": "Flyt hertil",
     "goTo": "Gå til dit skrivebord",
@@ -1157,13 +1173,13 @@
   },
   "welcome": {
     "title": "Velkommen til {office}",
-    "walkIn": "Gå ind",
-    "close": "Luk",
     "teamOne": "{name} arbejder her",
     "teamFew": "{names} arbejder her",
     "teamMany": "{names} og {count, plural, one {# anden} other {# andre}} arbejder her",
     "talk": "Gå hen til nogen for at tale sammen",
-    "meet": "Gå ind i et mødelokale for at mødes"
+    "meet": "Gå ind i et mødelokale for at mødes",
+    "walkIn": "Gå ind",
+    "close": "Luk"
   },
   "team": {
     "title": "Dit team er her allerede",
@@ -1187,7 +1203,6 @@
     "open": "Åbn i Spotify",
     "joinJam": "Deltag i Jam",
     "jamOf": "{name}s Jam",
-    "jamNote": "Lyt sammen i Spotify",
     "kinds": {
       "track": "Sang",
       "album": "Album",
@@ -1197,6 +1212,7 @@
       "artist": "Kunstner",
       "jam": "Jam"
     },
+    "jamNote": "Lyt sammen i Spotify",
     "playing": "Afspiller"
   },
   "music": {
@@ -1351,15 +1367,23 @@
       "areas": "Områder"
     },
     "presets": {
+      "huddle": "Møderum",
+      "team": "Teamrum",
+      "office": "Privat kontor",
+      "booth": "Telefonboks",
       "lounge": "Lounge",
       "quiet": "Stillerum",
       "library": "Bibliotek",
       "cafe": "Café",
-      "office": "Privat kontor",
-      "empty": "Tomt rum",
-      "huddle": "Møderum",
-      "team": "Teamrum",
-      "booth": "Telefonboks"
+      "empty": "Tomt rum"
+    },
+    "areas": {
+      "pair": "To skriveborde",
+      "team": "Team på 4",
+      "team6": "Team på 6",
+      "desk": "Enkelt skrivebord",
+      "table": "Bord til 4",
+      "sitting": "Siddeområde"
     },
     "woods": {
       "maple": "Ahorn",
@@ -1413,6 +1437,7 @@
       "deskBlocked": "Et skrivebord har ikke plads til en stol.",
       "deskOverlap": "To skriveborde står oven i hinanden.",
       "seatOverlap": "To stole er placeret oven i hinanden.",
+      "onWall": "Noget står oven på en væg.",
       "deskUnreachable": "Et skrivebord er ikke tilgængeligt.",
       "meetingUnreachable": "Mødelokalet er ikke tilgængeligt.",
       "closedOff": "En del af gulvet er spærret af.",
@@ -1422,8 +1447,7 @@
       "roomTooSmall": "Et rum er for lille.",
       "doorOut": "En dør udenfor er blokeret.",
       "walls": "To vægge mødes ikke.",
-      "other": "Noget passer ikke. Fortryd den seneste ændring.",
-      "onWall": "Noget står oven på en væg."
+      "other": "Noget passer ikke. Fortryd den seneste ændring."
     },
     "items": {
       "mini-fridge": "Minikøleskab",
@@ -1502,6 +1526,8 @@
     "more": "Mere",
     "shortcuts": "Tastaturgenveje",
     "discarded": "Ændringer kasseret",
+    "resetLayout": "Nulstil til standardlayout",
+    "layoutReset": "Layout nulstillet til standard",
     "close": "Luk",
     "cancel": "Annuller",
     "leave": "Forlad",
@@ -1540,11 +1566,11 @@
       "thingsAdded": "{count, plural, one {Tilføjede et objekt} other {Tilføjede # objekter}}",
       "thingsRemoved": "{count, plural, one {Fjernede et objekt} other {Fjernede # objekter}}",
       "thingsMoved": "{count, plural, one {Flyttede et objekt} other {Flyttede # objekter}}",
+      "thingsResized": "{count, plural, one {Ændrede størrelse på et bord} other {Ændrede størrelse på # borde}}",
       "thingsSwapped": "{count, plural, one {Ombyttede et objekt} other {Ombyttede # objekter}}",
       "decorRemoved": "{count, plural, one {Fjernede en dekoration} other {Fjernede # dekorationer}}",
       "decorMoved": "{count, plural, one {Flyttede en dekoration} other {Flyttede # dekorationer}}",
-      "decorSwapped": "{count, plural, one {Ombyttede en dekoration} other {Ombyttede # dekorationer}}",
-      "thingsResized": "{count, plural, one {Ændrede størrelse på et bord} other {Ændrede størrelse på # borde}}"
+      "decorSwapped": "{count, plural, one {Ombyttede en dekoration} other {Ombyttede # dekorationer}}"
     },
     "keys": {
       "select": "Vælg",
@@ -1564,16 +1590,6 @@
       "dragKey": "Træk",
       "scrollKey": "Scroll",
       "spaceKey": "Mellemrum"
-    },
-    "resetLayout": "Nulstil til standardlayout",
-    "layoutReset": "Layout nulstillet til standard",
-    "areas": {
-      "team": "Team på 4",
-      "sitting": "Siddeområde",
-      "desk": "Enkelt skrivebord",
-      "pair": "To skriveborde",
-      "team6": "Team på 6",
-      "table": "Bord til 4"
     },
     "carpet": "Gulvtæppe",
     "presetNotes": {
@@ -1638,40 +1654,5 @@
         "body": "Tilføj et billede, eller behold dine initialer på en farve, du vælger. Det vises i chat, møder og på lister over personer."
       }
     }
-  },
-  "agentState": {
-    "working": "Arbejder",
-    "needsYou": "Har brug for dig",
-    "ready": "Klar til det næste",
-    "idle": "Inaktiv",
-    "thinking": "Tænker",
-    "seen": "Set",
-    "later": "Læser dette næste gang den kører",
-    "forLater": "Besked til {name} til næste kørsel",
-    "answer": "Svar {name}"
-  },
-  "agentPanel": {
-    "ready": "Klar når du er",
-    "notRunning": "Kører ikke",
-    "theirs": "{owner} kører den i {tool}",
-    "connect": "Forbind",
-    "itListens": "{name} lytter",
-    "severalListen": "{names} lytter",
-    "itThinks": "{name} tænker",
-    "itWorks": "{name} arbejder",
-    "itNeedsYou": "{name} har brug for dig",
-    "itsOff": "{name} kører ikke",
-    "stopTalking": "Stop samtalen med {name}"
-  },
-  "agentCard": {
-    "progress": "{done} af {total}",
-    "doneSteps": "{count, plural, one {Færdig · # trin} other {Færdig · # trin}}",
-    "somethingElse": "Noget andet",
-    "writeAnswer": "Skriv dit svar",
-    "send": "Send",
-    "steps": "{count, plural, one {# trin} other {# trin}}",
-    "underMinute": "under et minut",
-    "minutes": "{count} min",
-    "hours": "{count} t"
   }
 }

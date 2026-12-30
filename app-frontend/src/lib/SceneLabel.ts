@@ -3,6 +3,8 @@ import type { NoteIcon } from "shared-protocol/messages";
 import type { AgentState } from "shared-protocol/agent";
 import { noteIconSvg } from "./noteIcons";
 import { agentMarkSvg } from "./agentClients";
+import { cometSvg } from "./comet";
+import { prefs } from "./prefs";
 import { measure, plateLayer } from "./plates";
 
 /** Past this many characters a name tag shortens to a first name and an initial. */
@@ -46,6 +48,8 @@ export class SceneLabel {
   private iconEl?: HTMLSpanElement;
   private musicEl?: HTMLSpanElement;
   private agentEl?: HTMLSpanElement;
+  /** The thinking mark after an agent's name, while it's at work. */
+  private workEl?: HTMLSpanElement;
   private icon: NoteIcon | null = null;
   private full = "";
   private crowded = false;
@@ -76,7 +80,8 @@ export class SceneLabel {
     // An agent's mark leads in the dot's place, a little wider than it.
     const lead = this.agentEl ? 30 : this.icon ? 27 : 25;
     const music = this.musicEl && !this.musicEl.hidden ? 13 : 0;
-    return measure(this.shown, FONT) + lead + music;
+    const work = this.workEl && !this.workEl.hidden ? 16 : 0;
+    return measure(this.shown, FONT) + lead + music + work;
   }
   /** The name as shown: kept here, so asking for the width doesn't read the page. */
   private shown = "";
@@ -131,13 +136,24 @@ export class SceneLabel {
 
   /**
    * What an agent is up to (shared-protocol AgentState), on its tag without
-   * words: what it's on is on its card, its desk and its chat. Working: a slow
-   * sheen over its name, the way AI tools show a model at work. Waiting for
+   * words: what it's on is on its card, its desk and its chat. Working: the
+   * thinking mark after its name. Waiting for
    * someone: the tag turns light, the one state meant to catch the eye. Idle:
    * the tag dimmed.
    */
   setAgentState(state: AgentState | "ready"): this {
-    if (this.root.dataset.agentState !== state) this.root.dataset.agentState = state;
+    if (this.root.dataset.agentState === state) return this;
+    this.root.dataset.agentState = state;
+    const working = state === "working";
+    if (working && !this.workEl) {
+      this.workEl = document.createElement("span");
+      this.workEl.className = "plate-work";
+      this.root.appendChild(this.workEl);
+    }
+    if (this.workEl) {
+      this.workEl.hidden = !working;
+      this.workEl.innerHTML = working ? cometSvg(11, prefs().reduceMotion) : "";
+    }
     return this;
   }
 

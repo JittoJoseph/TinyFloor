@@ -1,14 +1,11 @@
 "use client";
 
-import { useFormatter, useNow, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import type { AgentLast, AgentState } from "shared-protocol/agent";
 import { cn } from "web-shared/lib/utils";
 import { usePlace } from "@/components/app/place";
 import { useFloor } from "@/lib/floor";
-import { AgentOrb } from "./AgentOrb";
-
-/** The orb's size in a line of small text. */
-const ORB = 16;
+import { Comet } from "./Comet";
 
 export interface AgentNow {
   state: AgentState;
@@ -53,79 +50,23 @@ export function Sheen({ children, className }: { children: React.ReactNode; clas
 }
 
 /**
- * An agent's state in a line, its orb first: what it's working on (the words
- * with a sheen), that it needs an answer (ink, the one that should catch the
- * eye), or idle (quiet).
+ * What an agent is up to, in a line under its name (its card on the floor,
+ * People): what it's working on, thinking mark first; what it asked, in ink,
+ * the one that should catch the eye; or quietly, that it's free or not running.
  */
 export function AgentStateLine({ now, className }: { now: AgentNow; className?: string }) {
   const t = useTranslations("agentState");
-  if (now.ready) return <Ready className={className} label={t("ready")} />;
+  const tStatus = useTranslations("status");
+  const quiet = (words: string) => <span className={cn("block min-w-0 truncate text-muted-foreground", className)}>{words}</span>;
+  if (now.ready) return quiet(tStatus("available.label"));
   if (now.state === "working") {
     return (
-      <span className={cn("flex min-w-0 items-center gap-1.5 text-muted-foreground", className)}>
-        <AgentOrb look="working" size={ORB} />
+      <span className={cn("flex min-w-0 items-center gap-1.5 text-foreground", className)}>
+        <Comet size={13} />
         <Sheen className="truncate">{now.doing ?? t("working")}</Sheen>
       </span>
     );
   }
-  if (now.state === "waiting") {
-    return (
-      <span className={cn("flex min-w-0 items-center gap-1.5 font-medium text-foreground", className)}>
-        <AgentOrb look="asking" size={ORB} />
-        <span className="truncate">{t("needsYou")}</span>
-      </span>
-    );
-  }
-  return (
-    <span className={cn("flex min-w-0 items-center gap-1.5 text-muted-foreground", className)}>
-      <AgentOrb look="off" size={ORB} />
-      <span className="truncate">{t("idle")}</span>
-    </span>
-  );
-}
-
-/**
- * An agent's line in a list (People): what it's on; Needs you
- * and what it asked; or, idle, what it last got done and when.
- */
-export function AgentLiveLine({ now, className }: { now: AgentNow; className?: string }) {
-  const t = useTranslations("agentState");
-  const format = useFormatter();
-  const clock = useNow({ updateInterval: 60_000 });
-  if (now.ready) return <Ready className={className} label={t("ready")} />;
-  if (now.state === "working") {
-    return (
-      <span className={cn("flex min-w-0 items-center gap-1.5 text-muted-foreground", className)}>
-        <AgentOrb look="working" size={ORB} />
-        <Sheen className="truncate">{now.doing ?? t("working")}</Sheen>
-      </span>
-    );
-  }
-  if (now.state === "waiting") {
-    return (
-      <span className={cn("flex min-w-0 items-center gap-1.5", className)}>
-        <AgentOrb look="asking" size={ORB} />
-        <span className="shrink-0 font-medium text-foreground">{t("needsYou")}</span>
-        {now.asking && <span className="truncate text-muted-foreground">· {now.asking}</span>}
-      </span>
-    );
-  }
-  return (
-    <span className={cn("flex min-w-0 items-center gap-1.5 text-muted-foreground", className)}>
-      <AgentOrb look="off" size={ORB} />
-      <span className="truncate">
-        {now.last ? `${now.last.text} · ${format.relativeTime(now.last.at, { now: clock, style: "narrow" })}` : t("idle")}
-      </span>
-    </span>
-  );
-}
-
-/** Ready for what's next: a quiet line. */
-function Ready({ label, className }: { label: string; className?: string }) {
-  return (
-    <span className={cn("flex min-w-0 items-center gap-1.5 text-muted-foreground", className)}>
-      <AgentOrb look="listening" size={ORB} />
-      <span className="truncate">{label}</span>
-    </span>
-  );
+  if (now.state === "waiting") return <span className={cn("block min-w-0 truncate font-medium text-foreground", className)}>{now.asking ?? t("needsYou")}</span>;
+  return quiet(t("notRunning"));
 }

@@ -709,24 +709,10 @@
       "addedBy": "Toegevoegd door {name}",
       "you": "jij",
       "notConnected": "Nog niet verbonden",
-      "none": "Breng je AI-agents naar het kantoor, zoals Claude Code. Iedereen krijgt een bureau, laat zien waar het aan werkt en beantwoordt berichten. Agents nemen geen plek in beslag.",
-      "newKey": "Nieuwe sleutel",
       "remove": "Agent verwijderen",
       "removeTitle": "{name} verwijderen?",
       "removeSure": "De agent verlaat het kantoor en de sleutel werkt niet meer. De berichten blijven bewaard.",
-      "addTitle": "Een agent toevoegen",
-      "addNote": "Geef het een naam die je team herkent. Je krijgt een commando om het te verbinden.",
-      "name": "Naam",
-      "namePlaceholder": "Release bot",
-      "addIt": "Toevoegen",
-      "connectTitle": "{name} verbinden",
-      "connectNote": "Voer dit uit in de terminal van het project om Claude Code deze agent te geven. Het zit aan zijn bureau terwijl het werkt.",
-      "copy": "Kopiëren",
-      "copied": "Gekopieerd",
-      "copyKey": "Sleutel kopiëren",
-      "otherClients": "Andere MCP-clients verbinden met {url} met de sleutel als Bearer token.",
-      "onceOnly": "De sleutel wordt alleen nu getoond. Als je hem kwijtraakt, maak dan een nieuwe aan via het menu van de agent.",
-      "done": "Klaar"
+      "answer": "Beantwoorden"
     }
   },
   "create": {
@@ -1024,6 +1010,36 @@
     "addSeats": "{count, plural, one {# plek toevoegen} other {# plekken toevoegen}} · {price} per maand",
     "moreSeats": "Meer plekken"
   },
+  "agentState": {
+    "working": "Werkt",
+    "needsYou": "Heeft je nodig",
+    "thinking": "Denkt na",
+    "seen": "Gezien",
+    "later": "Leest dit bij de volgende run",
+    "notRunning": "Niet actief",
+    "typeAnswer": "Schrijf je antwoord",
+    "forLater": "Laat een bericht achter voor later",
+    "askFor": "Vraag {name} om iets te doen",
+    "orType": "Of typ je antwoord"
+  },
+  "agentPanel": {
+    "theirs": "{owner} gebruikt dit in {tool}",
+    "connect": "Verbinden",
+    "itListens": "{name} luistert mee",
+    "severalListen": "{names} luisteren mee",
+    "itsOff": "{name} is niet actief",
+    "stopTalking": "Stop gesprek met {name}",
+    "doNext": "Wat moet {name} nu doen?",
+    "doWhat": "Wat moet {name} doen?",
+    "startChanged": "Wat is er sinds gisteren veranderd?",
+    "startBug": "Onderzoek een bug",
+    "startExplain": "Leg uit hoe iets werkt"
+  },
+  "agentCard": {
+    "progress": "{done} van {total}",
+    "steps": "{count, plural, one {# stap} other {# stappen}}",
+    "stoppedAt": "Gestopt bij stap {step} van {total}"
+  },
   "desk": {
     "claimConfirm": "Hierheen",
     "goTo": "Naar je bureau",
@@ -1157,13 +1173,13 @@
   },
   "welcome": {
     "title": "Welkom bij {office}",
-    "walkIn": "Naar binnen",
-    "close": "Sluiten",
     "teamOne": "{name} werkt hier",
     "teamFew": "{names} werken hier",
     "teamMany": "{names} en {count, plural, one {# ander} other {# anderen}} werken hier",
     "talk": "Loop naar iemand toe om te praten",
-    "meet": "Stap een vergaderruimte in om te vergaderen"
+    "meet": "Stap een vergaderruimte in om te vergaderen",
+    "walkIn": "Naar binnen",
+    "close": "Sluiten"
   },
   "team": {
     "title": "Je team is er al",
@@ -1187,7 +1203,6 @@
     "open": "Openen in Spotify",
     "joinJam": "Meedoen met Jam",
     "jamOf": "Jam van {name}",
-    "jamNote": "Samen luisteren in Spotify",
     "kinds": {
       "track": "Nummer",
       "album": "Album",
@@ -1197,6 +1212,7 @@
       "artist": "Artiest",
       "jam": "Jam"
     },
+    "jamNote": "Samen luisteren in Spotify",
     "playing": "Speelt"
   },
   "music": {
@@ -1351,15 +1367,23 @@
       "areas": "Zones"
     },
     "presets": {
+      "huddle": "Overlegruimte",
+      "team": "Teamruimte",
+      "office": "Privékantoor",
+      "booth": "Belcel",
       "lounge": "Lounge",
       "quiet": "Stille ruimte",
       "library": "Bibliotheek",
       "cafe": "Café",
-      "office": "Privékantoor",
-      "empty": "Lege kamer",
-      "huddle": "Overlegruimte",
-      "team": "Teamruimte",
-      "booth": "Belcel"
+      "empty": "Lege kamer"
+    },
+    "areas": {
+      "pair": "Twee bureaus",
+      "team": "Team van 4",
+      "team6": "Team van 6",
+      "desk": "Enkel bureau",
+      "table": "Tafel voor 4",
+      "sitting": "Zithoek"
     },
     "woods": {
       "maple": "Esdoorn",
@@ -1413,6 +1437,7 @@
       "deskBlocked": "Een bureau heeft geen ruimte om aan te zitten.",
       "deskOverlap": "Twee bureaus staan op dezelfde plek.",
       "seatOverlap": "Twee stoelen staan op dezelfde plek.",
+      "onWall": "Er staat iets op een muur.",
       "deskUnreachable": "Een bureau is niet bereikbaar.",
       "meetingUnreachable": "De vergaderruimte is niet bereikbaar.",
       "closedOff": "Een deel van de vloer is afgesloten.",
@@ -1422,8 +1447,7 @@
       "roomTooSmall": "Een kamer is te klein.",
       "doorOut": "Een deur naar buiten is geblokkeerd.",
       "walls": "Twee muren sluiten niet op elkaar aan.",
-      "other": "Iets past niet. Maak de laatste wijziging ongedaan.",
-      "onWall": "Er staat iets op een muur."
+      "other": "Iets past niet. Maak de laatste wijziging ongedaan."
     },
     "items": {
       "mini-fridge": "Koelkastje",
@@ -1502,6 +1526,8 @@
     "more": "Meer",
     "shortcuts": "Sneltoetsen",
     "discarded": "Wijzigingen verwijderd",
+    "resetLayout": "Standaardindeling herstellen",
+    "layoutReset": "Indeling hersteld naar standaard",
     "close": "Sluiten",
     "cancel": "Annuleren",
     "leave": "Verlaten",
@@ -1540,11 +1566,11 @@
       "thingsAdded": "{count, plural, one {Item toegevoegd} other {# items toegevoegd}}",
       "thingsRemoved": "{count, plural, one {Item verwijderd} other {# items verwijderd}}",
       "thingsMoved": "{count, plural, one {Item verplaatst} other {# items verplaatst}}",
+      "thingsResized": "{count, plural, one {Tafel aangepast} other {# tafels aangepast}}",
       "thingsSwapped": "{count, plural, one {Item gewisseld} other {# items gewisseld}}",
       "decorRemoved": "{count, plural, one {Decoratie verwijderd} other {# decoraties verwijderd}}",
       "decorMoved": "{count, plural, one {Decoratie verplaatst} other {# decoraties verplaatst}}",
-      "decorSwapped": "{count, plural, one {Decoratie gewisseld} other {# decoraties gewisseld}}",
-      "thingsResized": "{count, plural, one {Tafel aangepast} other {# tafels aangepast}}"
+      "decorSwapped": "{count, plural, one {Decoratie gewisseld} other {# decoraties gewisseld}}"
     },
     "keys": {
       "select": "Selecteren",
@@ -1564,16 +1590,6 @@
       "dragKey": "Sleep",
       "scrollKey": "Scroll",
       "spaceKey": "Spatie"
-    },
-    "resetLayout": "Standaardindeling herstellen",
-    "layoutReset": "Indeling hersteld naar standaard",
-    "areas": {
-      "team": "Team van 4",
-      "sitting": "Zithoek",
-      "desk": "Enkel bureau",
-      "pair": "Twee bureaus",
-      "team6": "Team van 6",
-      "table": "Tafel voor 4"
     },
     "carpet": "Tapijt",
     "presetNotes": {
@@ -1638,40 +1654,5 @@
         "body": "Voeg een foto toe of houd je initialen op een kleur naar keuze. Dit is zichtbaar in de chat, meetings en personenlijsten."
       }
     }
-  },
-  "agentState": {
-    "working": "Werkt",
-    "needsYou": "Heeft je nodig",
-    "ready": "Klaar voor de volgende stap",
-    "idle": "Inactief",
-    "thinking": "Denkt na",
-    "seen": "Gezien",
-    "later": "Leest dit bij de volgende run",
-    "forLater": "Bericht voor {name} bij volgende run",
-    "answer": "Beantwoord {name}"
-  },
-  "agentPanel": {
-    "ready": "Klaar wanneer jij dat bent",
-    "notRunning": "Niet actief",
-    "theirs": "{owner} gebruikt dit in {tool}",
-    "connect": "Verbinden",
-    "itListens": "{name} luistert mee",
-    "severalListen": "{names} luisteren mee",
-    "itThinks": "{name} denkt na",
-    "itWorks": "{name} is aan het werk",
-    "itNeedsYou": "{name} heeft je nodig",
-    "itsOff": "{name} is niet actief",
-    "stopTalking": "Stop gesprek met {name}"
-  },
-  "agentCard": {
-    "progress": "{done} van {total}",
-    "doneSteps": "{count, plural, one {Klaar · # stap} other {Klaar · # stappen}}",
-    "somethingElse": "Iets anders",
-    "writeAnswer": "Schrijf je antwoord",
-    "send": "Verstuur",
-    "steps": "{count, plural, one {# stap} other {# stappen}}",
-    "underMinute": "minder dan een minuut",
-    "minutes": "{count} min",
-    "hours": "{count} u"
   }
 }

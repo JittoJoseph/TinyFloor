@@ -11,9 +11,11 @@ import { track } from "web-shared/lib/analytics";
 import { useRouter } from "@/lib/i18n/navigation";
 import { useAuth } from "@/contexts/AuthContext";
 import { officeChatPath } from "@/lib/links";
+import { useChat } from "@/lib/useChat";
+import { cn } from "web-shared/lib/utils";
 import { useFloor, useFloorStatus } from "@/lib/floor";
 import { AgentMark, CLIENT_NAMES, ClientLogo, isClientMark } from "@/lib/agentClients";
-import { AgentLiveLine, useAgentNow } from "@/components/agents/AgentState";
+import { AgentStateLine, useAgentNow } from "@/components/agents/AgentState";
 import type { ClientMark } from "@/lib/agentMarks";
 import { Button } from "@/components/motion/button/base";
 import { IconButton } from "@/components/ui/IconButton";
@@ -58,19 +60,37 @@ export function Agents() {
 /** What an agent's on now, under its name: the floor knows; until it's here, idle. */
 function AgentLive({ id }: { id: string }) {
   const now = useAgentNow(id) ?? { state: "idle" as const, doing: null, asking: null, last: null, listening: false, ready: false };
-  return <AgentLiveLine now={now} />;
+  return <AgentStateLine now={now} />;
+}
+
+/** A row's own button, when an agent needs something from you: an answer, or connecting. */
+function RowAction({ children, solid = false, onClick }: { children: string; solid?: boolean; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={cn(
+        "squircle me-1 h-[30px] shrink-0 cursor-pointer whitespace-nowrap rounded-[10px] px-3 text-[13px] font-medium transition-colors",
+        solid ? "bg-foreground text-background hover:bg-foreground/90" : "bg-muted text-foreground hover:bg-foreground/[0.12]",
+      )}
+    >
+      {children}
+    </button>
+  );
 }
 
 function AgentList({ onAdd, onConnect }: { onAdd: () => void; onConnect: (agent: string) => void }) {
   const t = useTranslations("office.agents");
   const tPeople = useTranslations("office.people");
+  const tPanel = useTranslations("agentPanel");
   const tc = useTranslations("common");
   const router = useRouter();
   const { user } = useAuth();
   const walkTo = useWalkTo();
   const { office, overview, refresh } = useOffice();
   const floor = useFloorStatus();
-  const liveNotes = new Map(useFloor().map((one) => [one.id, one.note ?? null]));
+  const onFloor = new Map(useFloor().map((one) => [one.id, one]));
+  const { channels } = useChat();
   const agents = overview.agents ?? [];
   const [removing, setRemoving] = useState<Agent | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -103,6 +123,13 @@ function AgentList({ onAdd, onConnect }: { onAdd: () => void; onConnect: (agent:
           const mine = agent.owner.id === user?.id;
           const by = mine ? t("you") : agent.owner.name;
           const client = isClientMark(agent.client) && agent.client !== "mcp" ? CLIENT_NAMES[agent.client] : null;
+          const here = onFloor.get(agent.id);
+          const dm = user ? dmChannelId(user.id, agent.id) : null;
+          // It asked you: beside you on the floor, or last thing in your conversation.
+          const visit = here?.agentVisit?.to === user?.id ? here?.agentVisit : null;
+          const askedIn =
+            here?.agentState === "waiting" ? (visit?.ask?.channel ?? (channels.some((one) => one.id === dm && one.lastBy === agent.displayName) ? dm : null)) : null;
+          const off = !!agent.usedAt && here?.agentState === "idle";
           return (
             <MemberRow
               key={agent.id}
@@ -113,11 +140,21 @@ function AgentList({ onAdd, onConnect }: { onAdd: () => void; onConnect: (agent:
               live={agent.usedAt ? <AgentLive id={agent.id} /> : undefined}
               side={agent.usedAt ? (client ? t("runsIn", { client, name: by }) : t("addedBy", { name: by })) : undefined}
               presence={floor.get(agent.id) ?? null}
-              note={liveNotes.has(agent.id) ? liveNotes.get(agent.id) : (agent.status ?? null)}
+              note={here ? (here.note ?? null) : (agent.status ?? null)}
               role={t("agent")}
               joinedAt={agent.createdAt}
               isMe={false}
-              onMessage={() => user && router.push(officeChatPath(office.id, dmChannelId(user.id, agent.id)))}
+              dim={off}
+              action={
+                askedIn ? (
+                  <RowAction solid onClick={() => router.push(officeChatPath(office.id, askedIn))}>
+                    {t("answer")}
+                  </RowAction>
+                ) : off && (mine || admin) ? (
+                  <RowAction onClick={() => onConnect(agent.id)}>{tPanel("connect")}</RowAction>
+                ) : undefined
+              }
+              onMessage={() => dm && router.push(officeChatPath(office.id, dm))}
               onWalk={() => walkTo(agent.id)}
               menu={
                 mine || admin ? (

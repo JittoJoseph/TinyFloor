@@ -709,24 +709,10 @@
       "addedBy": "أضيف بواسطة {name}",
       "you": "أنت",
       "notConnected": "لم يتم الاتصال بعد",
-      "none": "أحضر وكلاء الذكاء الاصطناعي إلى المكتب، مثل Claude Code. يحصل كل منهم على مكتب، ويعرض ما يعمل عليه، ويرد على الرسائل. لا يشغل الوكلاء مقاعد.",
-      "newKey": "مفتاح جديد",
       "remove": "إزالة الوكيل",
       "removeTitle": "إزالة {name}؟",
       "removeSure": "سيغادر المكتب وسيتوقف مفتاحه عن العمل. ستبقى رسائله موجودة.",
-      "addTitle": "إضافة وكيل",
-      "addNote": "امنحه اسماً يتعرف عليه فريقك. ستحصل على أمر لربطه.",
-      "name": "الاسم",
-      "namePlaceholder": "بوت الإصدارات",
-      "addIt": "إضافة",
-      "connectTitle": "ربط {name}",
-      "connectNote": "شغّل هذا في طرفية المشروع لمنح Claude Code هذا الوكيل. سيجلس على مكتبه أثناء العمل.",
-      "copy": "نسخ",
-      "copied": "تم النسخ",
-      "copyKey": "نسخ المفتاح",
-      "otherClients": "تتصل عملاء MCP الأخرى بـ {url} باستخدام المفتاح كـ Bearer token.",
-      "onceOnly": "يظهر المفتاح الآن فقط. إذا فُقد، أنشئ مفتاحاً جديداً من قائمة الوكيل.",
-      "done": "تم"
+      "answer": "إجابة"
     }
   },
   "create": {
@@ -1024,6 +1010,36 @@
     "addSeats": "{count, plural, one {إضافة # مقعد} few {إضافة # مقاعد} many {إضافة # مقعدًا} other {إضافة # مقعد}} · {price} شهريًا",
     "moreSeats": "الحصول على مقاعد أكثر"
   },
+  "agentState": {
+    "working": "يعمل",
+    "needsYou": "يحتاج إليك",
+    "thinking": "يفكر",
+    "seen": "تمت رؤيته",
+    "later": "سيقرأ هذا في المرة القادمة",
+    "notRunning": "لا يعمل",
+    "typeAnswer": "اكتب إجابتك",
+    "forLater": "اترك رسالة لوقت لاحق",
+    "askFor": "اطلب من {name} القيام بشيء",
+    "orType": "أو اكتب إجابتك"
+  },
+  "agentPanel": {
+    "theirs": "{owner} يشغله في {tool}",
+    "connect": "اتصال",
+    "itListens": "{name} يستمع",
+    "severalListen": "{names} يستمعون",
+    "itsOff": "{name} لا يعمل",
+    "stopTalking": "إيقاف المحادثة مع {name}",
+    "doNext": "ما الخطوة التالية لـ {name}؟",
+    "doWhat": "ماذا يجب أن يفعل {name}؟",
+    "startChanged": "ما الذي تغير منذ الأمس؟",
+    "startBug": "تحقق من وجود خلل",
+    "startExplain": "اشرح كيف يعمل هذا"
+  },
+  "agentCard": {
+    "progress": "{done} من {total}",
+    "steps": "{count, plural, one {خطوة واحدة} few {# خطوات} many {# خطوة} other {# خطوة}}",
+    "stoppedAt": "توقف عند الخطوة {step} من {total}"
+  },
   "desk": {
     "claimConfirm": "انتقل هنا",
     "goTo": "الذهاب إلى مكتبك",
@@ -1157,13 +1173,13 @@
   },
   "welcome": {
     "title": "مرحبًا بك في {office}",
-    "walkIn": "ادخل",
-    "close": "إغلاق",
     "teamOne": "{name} يعمل هنا",
     "teamFew": "{names} يعملون هنا",
     "teamMany": "{names} و{count, plural, one {# آخر} few {# آخرون} many {# آخرًا} other {# آخر}} يعملون هنا",
     "talk": "اقترب من أي شخص لتتحدث معه",
-    "meet": "ادخل غرفة اجتماعات لتعقد اجتماعًا"
+    "meet": "ادخل غرفة اجتماعات لتعقد اجتماعًا",
+    "walkIn": "ادخل",
+    "close": "إغلاق"
   },
   "team": {
     "title": "فريقك موجود هنا بالفعل",
@@ -1187,7 +1203,6 @@
     "open": "افتح في Spotify",
     "joinJam": "انضم إلى Jam",
     "jamOf": "Jam الخاص بـ {name}",
-    "jamNote": "استمعوا معًا في Spotify",
     "kinds": {
       "track": "أغنية",
       "album": "ألبوم",
@@ -1197,6 +1212,7 @@
       "artist": "فنان",
       "jam": "Jam"
     },
+    "jamNote": "استمعوا معًا في Spotify",
     "playing": "قيد التشغيل"
   },
   "music": {
@@ -1351,15 +1367,23 @@
       "areas": "المناطق"
     },
     "presets": {
+      "huddle": "غرفة اجتماعات صغيرة",
+      "team": "غرفة فريق",
+      "office": "مكتب خاص",
+      "booth": "كابينة هاتف",
       "lounge": "صالة",
       "quiet": "غرفة هادئة",
       "library": "مكتبة",
       "cafe": "مقهى",
-      "office": "مكتب خاص",
-      "empty": "غرفة فارغة",
-      "huddle": "غرفة اجتماعات صغيرة",
-      "team": "غرفة فريق",
-      "booth": "كابينة هاتف"
+      "empty": "غرفة فارغة"
+    },
+    "areas": {
+      "pair": "مكتبان",
+      "team": "فريق من 4",
+      "team6": "فريق من 6",
+      "desk": "مكتب فردي",
+      "table": "طاولة لـ 4",
+      "sitting": "منطقة جلوس"
     },
     "woods": {
       "maple": "قيقب",
@@ -1413,6 +1437,7 @@
       "deskBlocked": "لا توجد مساحة للجلوس عند هذا المكتب.",
       "deskOverlap": "هناك مكتبان متداخلان.",
       "seatOverlap": "مقعدان فوق بعضهما",
+      "onWall": "هناك شيء ما فوق الجدار.",
       "deskUnreachable": "لا يمكن الوصول إلى هذا المكتب.",
       "meetingUnreachable": "لا يمكن الوصول إلى غرفة الاجتماعات.",
       "closedOff": "جزء من الأرضية مغلق.",
@@ -1422,8 +1447,7 @@
       "roomTooSmall": "الغرفة صغيرة جداً.",
       "doorOut": "الباب الخارجي مسدود.",
       "walls": "جداران لا يلتقيان.",
-      "other": "هناك شيء غير مناسب. تراجع عن آخر تغيير.",
-      "onWall": "هناك شيء ما فوق الجدار."
+      "other": "هناك شيء غير مناسب. تراجع عن آخر تغيير."
     },
     "items": {
       "mini-fridge": "ثلاجة مشروبات",
@@ -1502,6 +1526,8 @@
     "more": "المزيد",
     "shortcuts": "اختصارات لوحة المفاتيح",
     "discarded": "تم تجاهل التغييرات",
+    "resetLayout": "إعادة التعيين إلى التخطيط الافتراضي",
+    "layoutReset": "تمت إعادة التعيين إلى التخطيط الافتراضي",
     "close": "إغلاق",
     "cancel": "إلغاء",
     "leave": "مغادرة",
@@ -1540,11 +1566,11 @@
       "thingsAdded": "{count, plural, one {تمت إضافة عنصر} few {تمت إضافة # عناصر} many {تمت إضافة # عنصراً} other {تمت إضافة # عنصر}}",
       "thingsRemoved": "{count, plural, one {تمت إزالة عنصر} few {تمت إزالة # عناصر} many {تمت إزالة # عنصراً} other {تمت إزالة # عنصر}}",
       "thingsMoved": "{count, plural, one {تم نقل عنصر} few {تم نقل # عناصر} many {تم نقل # عنصراً} other {تم نقل # عنصر}}",
+      "thingsResized": "{count, plural, one {تم تغيير حجم طاولة} few {تم تغيير حجم # طاولات} many {تم تغيير حجم # طاولة} other {تم تغيير حجم # طاولة}}",
       "thingsSwapped": "{count, plural, one {تم استبدال عنصر} few {تم استبدال # عناصر} many {تم استبدال # عنصراً} other {تم استبدال # عنصر}}",
       "decorRemoved": "{count, plural, one {تمت إزالة زينة} few {تمت إزالة # زينة} many {تمت إزالة # زينة} other {تمت إزالة # زينة}}",
       "decorMoved": "{count, plural, one {تم نقل زينة} few {تم نقل # زينة} many {تم نقل # زينة} other {تم نقل # زينة}}",
-      "decorSwapped": "{count, plural, one {تم استبدال زينة} few {تم استبدال # زينة} many {تم استبدال # زينة} other {تم استبدال # زينة}}",
-      "thingsResized": "{count, plural, one {تم تغيير حجم طاولة} few {تم تغيير حجم # طاولات} many {تم تغيير حجم # طاولة} other {تم تغيير حجم # طاولة}}"
+      "decorSwapped": "{count, plural, one {تم استبدال زينة} few {تم استبدال # زينة} many {تم استبدال # زينة} other {تم استبدال # زينة}}"
     },
     "keys": {
       "select": "تحديد",
@@ -1564,16 +1590,6 @@
       "dragKey": "سحب",
       "scrollKey": "تمرير",
       "spaceKey": "مسافة"
-    },
-    "resetLayout": "إعادة التعيين إلى التخطيط الافتراضي",
-    "layoutReset": "تمت إعادة التعيين إلى التخطيط الافتراضي",
-    "areas": {
-      "team": "فريق من 4",
-      "sitting": "منطقة جلوس",
-      "desk": "مكتب فردي",
-      "pair": "مكتبان",
-      "team6": "فريق من 6",
-      "table": "طاولة لـ 4"
     },
     "carpet": "سجادة",
     "presetNotes": {
@@ -1638,40 +1654,5 @@
         "body": "أضف صورة شخصية، أو استخدم أحرف اسمك الأولى على لون من اختيارك، وستظهر في الدردشة والاجتماعات وقوائم الأشخاص."
       }
     }
-  },
-  "agentState": {
-    "working": "يعمل",
-    "needsYou": "يحتاج إليك",
-    "ready": "مستعد للمهمة التالية",
-    "idle": "خامل",
-    "thinking": "يفكر",
-    "seen": "تمت رؤيته",
-    "later": "سيقرأ هذا في المرة القادمة",
-    "forLater": "أرسل إلى {name} للتشغيل القادم",
-    "answer": "أجب {name}"
-  },
-  "agentPanel": {
-    "ready": "جاهز عندما تكون جاهزاً",
-    "notRunning": "لا يعمل",
-    "theirs": "{owner} يشغله في {tool}",
-    "connect": "اتصال",
-    "itListens": "{name} يستمع",
-    "severalListen": "{names} يستمعون",
-    "itThinks": "{name} يفكر",
-    "itWorks": "{name} يعمل",
-    "itNeedsYou": "{name} يحتاج إليك",
-    "itsOff": "{name} لا يعمل",
-    "stopTalking": "إيقاف المحادثة مع {name}"
-  },
-  "agentCard": {
-    "progress": "{done} من {total}",
-    "doneSteps": "{count, plural, zero {تمت المهمة} one {تم · خطوة واحدة} few {تم · # خطوات} many {تم · # خطوة} other {تم · # خطوة}}",
-    "somethingElse": "شيء آخر",
-    "writeAnswer": "اكتب إجابتك",
-    "send": "إرسال",
-    "steps": "{count, plural, one {خطوة واحدة} few {# خطوات} many {# خطوة} other {# خطوة}}",
-    "underMinute": "أقل من دقيقة",
-    "minutes": "{count} دقيقة",
-    "hours": "{count} ساعة"
   }
 }

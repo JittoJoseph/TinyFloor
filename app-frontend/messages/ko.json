@@ -709,24 +709,10 @@
       "addedBy": "{name} 님이 추가함",
       "you": "나",
       "notConnected": "아직 연결되지 않음",
-      "none": "Claude Code와 같은 AI 에이전트를 사무실로 불러오세요. 각 에이전트는 책상을 배정받아 작업 내용을 표시하고 메시지에 응답합니다. 에이전트는 자리를 차지하지 않습니다.",
-      "newKey": "새 키",
       "remove": "에이전트 제거",
       "removeTitle": "{name}을(를) 제거할까요?",
       "removeSure": "사무실에서 나가게 되며 키는 더 이상 작동하지 않습니다. 메시지는 그대로 유지됩니다.",
-      "addTitle": "에이전트 추가",
-      "addNote": "팀이 알아볼 수 있는 이름을 지정하세요. 연결을 위한 명령어가 제공됩니다.",
-      "name": "이름",
-      "namePlaceholder": "릴리스 봇",
-      "addIt": "추가",
-      "connectTitle": "{name} 연결",
-      "connectNote": "프로젝트 터미널에서 이 명령어를 실행하여 Claude Code에 이 에이전트를 부여하세요. 작업하는 동안 책상에 앉아 있게 됩니다.",
-      "copy": "복사",
-      "copied": "복사됨",
-      "copyKey": "키 복사",
-      "otherClients": "다른 MCP 클라이언트는 이 키를 Bearer 토큰으로 사용하여 {url}에 연결합니다.",
-      "onceOnly": "키는 지금만 표시됩니다. 분실한 경우 에이전트 메뉴에서 새로 만드세요.",
-      "done": "완료"
+      "answer": "답변하기"
     }
   },
   "create": {
@@ -1024,6 +1010,36 @@
     "addSeats": "{count, plural, other {좌석 #개 추가}} · 월 {price}",
     "moreSeats": "좌석 늘리기"
   },
+  "agentState": {
+    "working": "작업 중",
+    "needsYou": "확인 필요",
+    "thinking": "생각 중",
+    "seen": "읽음",
+    "later": "다음에 실행 시 읽음",
+    "notRunning": "실행 중 아님",
+    "typeAnswer": "답변 입력",
+    "forLater": "나중에 확인할 메시지 남기기",
+    "askFor": "{name}에게 요청하기",
+    "orType": "또는 답변 입력"
+  },
+  "agentPanel": {
+    "theirs": "{owner}님이 {tool}에서 실행 중",
+    "connect": "연결",
+    "itListens": "{name}이 듣고 있어요",
+    "severalListen": "{names}이 듣고 있어요",
+    "itsOff": "{name}이 실행 중이 아니에요",
+    "stopTalking": "{name}과 대화 중단",
+    "doNext": "{name}에게 다음에 무엇을 하라고 할까요?",
+    "doWhat": "{name}에게 무엇을 하라고 할까요?",
+    "startChanged": "어제 이후로 무엇이 바뀌었나요?",
+    "startBug": "버그 확인해 줘",
+    "startExplain": "작동 원리 설명해 줘"
+  },
+  "agentCard": {
+    "progress": "{done} / {total}",
+    "steps": "{count, plural, other {#단계}}",
+    "stoppedAt": "{total}단계 중 {step}단계에서 중단됨"
+  },
   "desk": {
     "claimConfirm": "여기로 옮기기",
     "goTo": "내 자리로 가기",
@@ -1157,13 +1173,13 @@
   },
   "welcome": {
     "title": "{office}에 오신 걸 환영해요",
-    "walkIn": "들어가기",
-    "close": "닫기",
     "teamOne": "{name}님이 여기서 일하고 있어요",
     "teamFew": "{names}님이 여기서 일하고 있어요",
     "teamMany": "{names}님 외 {count, plural, other {#명} }이 여기서 일하고 있어요",
     "talk": "누구에게든 다가가면 바로 대화할 수 있어요",
-    "meet": "회의실로 들어가면 회의를 시작할 수 있어요"
+    "meet": "회의실로 들어가면 회의를 시작할 수 있어요",
+    "walkIn": "들어가기",
+    "close": "닫기"
   },
   "team": {
     "title": "팀이 이미 여기 있어요",
@@ -1187,7 +1203,6 @@
     "open": "Spotify에서 열기",
     "joinJam": "Jam 참여",
     "jamOf": "{name}님의 Jam",
-    "jamNote": "Spotify에서 함께 들어요",
     "kinds": {
       "track": "곡",
       "album": "앨범",
@@ -1197,6 +1212,7 @@
       "artist": "아티스트",
       "jam": "Jam"
     },
+    "jamNote": "Spotify에서 함께 들어요",
     "playing": "재생 중"
   },
   "music": {
@@ -1351,15 +1367,23 @@
       "areas": "구역"
     },
     "presets": {
+      "huddle": "소회의실",
+      "team": "팀룸",
+      "office": "개인 사무실",
+      "booth": "폰 부스",
       "lounge": "라운지",
       "quiet": "조용한 방",
       "library": "도서관",
       "cafe": "카페",
-      "office": "개인 사무실",
-      "empty": "빈 방",
-      "huddle": "소회의실",
-      "team": "팀룸",
-      "booth": "폰 부스"
+      "empty": "빈 방"
+    },
+    "areas": {
+      "pair": "2인용 책상",
+      "team": "4인용 팀",
+      "team6": "6인용 팀",
+      "desk": "1인용 책상",
+      "table": "4인용 테이블",
+      "sitting": "휴식 구역"
     },
     "woods": {
       "maple": "단풍나무",
@@ -1413,6 +1437,7 @@
       "deskBlocked": "책상에 앉을 공간이 없습니다.",
       "deskOverlap": "책상 두 개가 겹쳐 있습니다.",
       "seatOverlap": "좌석 두 개가 겹쳐 있습니다.",
+      "onWall": "벽 위에 물건이 놓여 있습니다.",
       "deskUnreachable": "책상으로 이동할 수 없습니다.",
       "meetingUnreachable": "회의실로 이동할 수 없습니다.",
       "closedOff": "바닥 일부가 막혀 있습니다.",
@@ -1422,8 +1447,7 @@
       "roomTooSmall": "방이 너무 작습니다.",
       "doorOut": "외부 문이 막혀 있습니다.",
       "walls": "벽 두 개가 이어지지 않았습니다.",
-      "other": "맞지 않는 항목이 있습니다. 마지막 변경사항을 취소하세요.",
-      "onWall": "벽 위에 물건이 놓여 있습니다."
+      "other": "맞지 않는 항목이 있습니다. 마지막 변경사항을 취소하세요."
     },
     "items": {
       "mini-fridge": "음료 냉장고",
@@ -1502,6 +1526,8 @@
     "more": "더 보기",
     "shortcuts": "단축키",
     "discarded": "변경 사항 취소됨",
+    "resetLayout": "기본 레이아웃으로 초기화",
+    "layoutReset": "레이아웃이 기본값으로 초기화됨",
     "close": "닫기",
     "cancel": "취소",
     "leave": "나가기",
@@ -1540,11 +1566,11 @@
       "thingsAdded": "{count, plural, one {아이템 추가} other {아이템 #개 추가}}",
       "thingsRemoved": "{count, plural, one {아이템 제거} other {아이템 #개 제거}}",
       "thingsMoved": "{count, plural, one {아이템 이동} other {아이템 #개 이동}}",
+      "thingsResized": "{count, plural, one {테이블 크기 조정됨} other {테이블 #개 크기 조정됨}}",
       "thingsSwapped": "{count, plural, one {아이템 교체} other {아이템 #개 교체}}",
       "decorRemoved": "{count, plural, one {장식 제거} other {장식 #개 제거}}",
       "decorMoved": "{count, plural, one {장식 이동} other {장식 #개 이동}}",
-      "decorSwapped": "{count, plural, one {장식 교체} other {장식 #개 교체}}",
-      "thingsResized": "{count, plural, one {테이블 크기 조정됨} other {테이블 #개 크기 조정됨}}"
+      "decorSwapped": "{count, plural, one {장식 교체} other {장식 #개 교체}}"
     },
     "keys": {
       "select": "선택",
@@ -1564,16 +1590,6 @@
       "dragKey": "Drag",
       "scrollKey": "Scroll",
       "spaceKey": "Space"
-    },
-    "resetLayout": "기본 레이아웃으로 초기화",
-    "layoutReset": "레이아웃이 기본값으로 초기화됨",
-    "areas": {
-      "team": "4인용 팀",
-      "sitting": "휴식 구역",
-      "desk": "1인용 책상",
-      "pair": "2인용 책상",
-      "team6": "6인용 팀",
-      "table": "4인용 테이블"
     },
     "carpet": "카펫",
     "presetNotes": {
@@ -1638,40 +1654,5 @@
         "body": "사진을 추가하거나 원하는 색상의 이니셜을 사용하세요. 채팅, 회의, 멤버 목록에 표시됩니다."
       }
     }
-  },
-  "agentState": {
-    "working": "작업 중",
-    "needsYou": "확인 필요",
-    "ready": "다음 작업 대기 중",
-    "idle": "대기 중",
-    "thinking": "생각 중",
-    "seen": "읽음",
-    "later": "다음에 실행 시 읽음",
-    "forLater": "{name}에게 다음 실행 시 메시지 전달",
-    "answer": "{name}에게 답변"
-  },
-  "agentPanel": {
-    "ready": "준비됐어요",
-    "notRunning": "실행 중 아님",
-    "theirs": "{owner}님이 {tool}에서 실행 중",
-    "connect": "연결",
-    "itListens": "{name}이 듣고 있어요",
-    "severalListen": "{names}이 듣고 있어요",
-    "itThinks": "{name}이 생각 중",
-    "itWorks": "{name}이 작업 중",
-    "itNeedsYou": "{name}의 확인이 필요해요",
-    "itsOff": "{name}이 실행 중이 아니에요",
-    "stopTalking": "{name}과 대화 중단"
-  },
-  "agentCard": {
-    "progress": "{done} / {total}",
-    "doneSteps": "{count, plural, other {완료 · #단계}}",
-    "somethingElse": "다른 작업",
-    "writeAnswer": "답변 입력",
-    "send": "보내기",
-    "steps": "{count, plural, other {#단계}}",
-    "underMinute": "1분 미만",
-    "minutes": "{count}분",
-    "hours": "{count}시간"
   }
 }

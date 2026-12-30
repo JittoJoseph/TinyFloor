@@ -709,24 +709,10 @@
       "addedBy": "Dodany przez {name}",
       "you": "ty",
       "notConnected": "Jeszcze niepołączony",
-      "none": "Wprowadź swoich agentów AI do biura, tak jak Claude Code. Każdy z nich otrzymuje biurko, pokazuje nad czym pracuje i odpowiada na wiadomości. Agenci nie zajmują miejsc.",
-      "newKey": "Nowy klucz",
       "remove": "Usuń agenta",
       "removeTitle": "Usunąć {name}?",
       "removeSure": "Opuści biuro, a jego klucz przestanie działać. Jego wiadomości pozostaną.",
-      "addTitle": "Dodaj agenta",
-      "addNote": "Nadaj mu nazwę, którą rozpozna twój zespół. Otrzymasz komendę, aby go połączyć.",
-      "name": "Nazwa",
-      "namePlaceholder": "Bot wydań",
-      "addIt": "Dodaj",
-      "connectTitle": "Połącz {name}",
-      "connectNote": "Uruchom to w terminalu projektu, aby przypisać Claude Code do tego agenta. Będzie siedział przy swoim biurku podczas pracy.",
-      "copy": "Kopiuj",
-      "copied": "Skopiowano",
-      "copyKey": "Skopiuj klucz",
-      "otherClients": "Inni klienci MCP łączą się z {url} używając klucza jako tokena Bearer.",
-      "onceOnly": "Klucz jest wyświetlany tylko teraz. Jeśli go zgubisz, utwórz nowy w menu agenta.",
-      "done": "Gotowe"
+      "answer": "Odpowiedz"
     }
   },
   "create": {
@@ -1024,6 +1010,36 @@
     "addSeats": "{count, plural, one {Dodaj # miejsce} few {Dodaj # miejsca} many {Dodaj # miejsc} other {Dodaj # miejsca}} · {price} miesięcznie",
     "moreSeats": "Więcej miejsc"
   },
+  "agentState": {
+    "working": "Pracuje",
+    "needsYou": "Potrzebuje Cię",
+    "thinking": "Myśli",
+    "seen": "Wyświetlono",
+    "later": "Odczyta to przy następnym uruchomieniu",
+    "notRunning": "Nieaktywny",
+    "typeAnswer": "Napisz odpowiedź",
+    "forLater": "Zostaw wiadomość na później",
+    "askFor": "Poproś {name} o wykonanie zadania",
+    "orType": "Lub wpisz odpowiedź"
+  },
+  "agentPanel": {
+    "theirs": "{owner} używa go w {tool}",
+    "connect": "Połącz",
+    "itListens": "{name} słucha",
+    "severalListen": "{names} słuchają",
+    "itsOff": "{name} nie działa",
+    "stopTalking": "Zakończ rozmowę z {name}",
+    "doNext": "Co {name} ma zrobić dalej?",
+    "doWhat": "Co ma zrobić {name}?",
+    "startChanged": "Co się zmieniło od wczoraj?",
+    "startBug": "Sprawdź błąd",
+    "startExplain": "Wyjaśnij jak to działa"
+  },
+  "agentCard": {
+    "progress": "{done} z {total}",
+    "steps": "{count, plural, one {# krok} few {# kroki} many {# kroków} other {# kroku}}",
+    "stoppedAt": "Zatrzymano na kroku {step} z {total}"
+  },
   "desk": {
     "claimConfirm": "Przenieś się",
     "goTo": "Idź do swojego biurka",
@@ -1157,13 +1173,13 @@
   },
   "welcome": {
     "title": "Witaj w {office}",
-    "walkIn": "Wejdź",
-    "close": "Zamknij",
     "teamOne": "{name} pracuje tutaj",
     "teamFew": "{names} pracują tutaj",
     "teamMany": "{names} i {count, plural, one {# inna osoba} few {# inne osoby} many {# innych osób} other {# innej osoby}} pracują tutaj",
     "talk": "Podejdź do kogoś, żeby porozmawiać",
-    "meet": "Wejdź do sali spotkań, żeby się spotkać"
+    "meet": "Wejdź do sali spotkań, żeby się spotkać",
+    "walkIn": "Wejdź",
+    "close": "Zamknij"
   },
   "team": {
     "title": "Twój zespół już tu jest",
@@ -1187,7 +1203,6 @@
     "open": "Otwórz w Spotify",
     "joinJam": "Dołącz do Jamu",
     "jamOf": "Jam: {name}",
-    "jamNote": "Słuchajcie razem w Spotify",
     "kinds": {
       "track": "Utwór",
       "album": "Album",
@@ -1197,6 +1212,7 @@
       "artist": "Wykonawca",
       "jam": "Jam"
     },
+    "jamNote": "Słuchajcie razem w Spotify",
     "playing": "Gra"
   },
   "music": {
@@ -1351,15 +1367,23 @@
       "areas": "Strefy"
     },
     "presets": {
+      "huddle": "Pokój spotkań",
+      "team": "Pokój zespołu",
+      "office": "Prywatne biuro",
+      "booth": "Budka telefoniczna",
       "lounge": "Strefa relaksu",
       "quiet": "Pokój wyciszenia",
       "library": "Biblioteka",
       "cafe": "Kawiarnia",
-      "office": "Prywatne biuro",
-      "empty": "Pusty pokój",
-      "huddle": "Pokój spotkań",
-      "team": "Pokój zespołu",
-      "booth": "Budka telefoniczna"
+      "empty": "Pusty pokój"
+    },
+    "areas": {
+      "pair": "Dwa biurka",
+      "team": "Zespół 4 osób",
+      "team6": "Zespół 6 osób",
+      "desk": "Pojedyncze biurko",
+      "table": "Stół dla 4 osób",
+      "sitting": "Strefa wypoczynkowa"
     },
     "woods": {
       "maple": "Klon",
@@ -1413,6 +1437,7 @@
       "deskBlocked": "Biurko nie ma miejsca, aby przy nim usiąść.",
       "deskOverlap": "Dwa biurka znajdują się w tym samym miejscu.",
       "seatOverlap": "Dwa miejsca nakładają się na siebie.",
+      "onWall": "Coś stoi na ścianie.",
       "deskUnreachable": "Do biurka nie da się dojść.",
       "meetingUnreachable": "Do sali spotkań nie da się wejść.",
       "closedOff": "Część podłogi jest odcięta.",
@@ -1422,8 +1447,7 @@
       "roomTooSmall": "Pokój jest za mały.",
       "doorOut": "Drzwi na zewnątrz są zablokowane.",
       "walls": "Dwie ściany nie stykają się.",
-      "other": "Coś nie pasuje. Cofnij ostatnią zmianę.",
-      "onWall": "Coś stoi na ścianie."
+      "other": "Coś nie pasuje. Cofnij ostatnią zmianę."
     },
     "items": {
       "mini-fridge": "Lodówka na napoje",
@@ -1502,6 +1526,8 @@
     "more": "Więcej",
     "shortcuts": "Skróty klawiszowe",
     "discarded": "Zmiany odrzucone",
+    "resetLayout": "Przywróć układ domyślny",
+    "layoutReset": "Układ przywrócony do domyślnego",
     "close": "Zamknij",
     "cancel": "Anuluj",
     "leave": "Wyjdź",
@@ -1540,11 +1566,11 @@
       "thingsAdded": "{count, plural, one {Dodano element} few {Dodano # elementy} many {Dodano # elementów} other {Dodano # elementu}}",
       "thingsRemoved": "{count, plural, one {Usunięto element} few {Usunięto # elementy} many {Usunięto # elementów} other {Usunięto # elementu}}",
       "thingsMoved": "{count, plural, one {Przesunięto element} few {Przesunięto # elementy} many {Przesunięto # elementów} other {Przesunięto # elementu}}",
+      "thingsResized": "{count, plural, one {Zmieniono rozmiar stołu} few {Zmieniono rozmiar # stołów} many {Zmieniono rozmiar # stołów} other {Zmieniono rozmiar # stołu}}",
       "thingsSwapped": "{count, plural, one {Zamieniono element} few {Zamieniono # elementy} many {Zamieniono # elementów} other {Zamieniono # elementu}}",
       "decorRemoved": "{count, plural, one {Usunięto dekorację} few {Usunięto # dekoracje} many {Usunięto # dekoracji} other {Usunięto # dekoracji}}",
       "decorMoved": "{count, plural, one {Przesunięto dekorację} few {Przesunięto # dekoracje} many {Przesunięto # dekoracji} other {Przesunięto # dekoracji}}",
-      "decorSwapped": "{count, plural, one {Zamieniono dekorację} few {Zamieniono # dekoracje} many {Zamieniono # dekoracji} other {Zamieniono # dekoracji}}",
-      "thingsResized": "{count, plural, one {Zmieniono rozmiar stołu} few {Zmieniono rozmiar # stołów} many {Zmieniono rozmiar # stołów} other {Zmieniono rozmiar # stołu}}"
+      "decorSwapped": "{count, plural, one {Zamieniono dekorację} few {Zamieniono # dekoracje} many {Zamieniono # dekoracji} other {Zamieniono # dekoracji}}"
     },
     "keys": {
       "select": "Wybierz",
@@ -1564,16 +1590,6 @@
       "dragKey": "Przeciągnij",
       "scrollKey": "Przewiń",
       "spaceKey": "Spacja"
-    },
-    "resetLayout": "Przywróć układ domyślny",
-    "layoutReset": "Układ przywrócony do domyślnego",
-    "areas": {
-      "team": "Zespół 4 osób",
-      "sitting": "Strefa wypoczynkowa",
-      "desk": "Pojedyncze biurko",
-      "pair": "Dwa biurka",
-      "team6": "Zespół 6 osób",
-      "table": "Stół dla 4 osób"
     },
     "carpet": "Dywan",
     "presetNotes": {
@@ -1638,40 +1654,5 @@
         "body": "Dodaj zdjęcie lub zostaw swoje inicjały na wybranym kolorze, które będą widoczne na czacie, podczas spotkań i na listach osób."
       }
     }
-  },
-  "agentState": {
-    "working": "Pracuje",
-    "needsYou": "Potrzebuje Cię",
-    "ready": "Gotowy do działania",
-    "idle": "Bezczynny",
-    "thinking": "Myśli",
-    "seen": "Wyświetlono",
-    "later": "Odczyta to przy następnym uruchomieniu",
-    "forLater": "Wiadomość do {name} na następny raz",
-    "answer": "Odpowiedz {name}"
-  },
-  "agentPanel": {
-    "ready": "Czekam na Ciebie",
-    "notRunning": "Nieaktywny",
-    "theirs": "{owner} używa go w {tool}",
-    "connect": "Połącz",
-    "itListens": "{name} słucha",
-    "severalListen": "{names} słuchają",
-    "itThinks": "{name} myśli",
-    "itWorks": "{name} pracuje",
-    "itNeedsYou": "{name} potrzebuje Cię",
-    "itsOff": "{name} nie działa",
-    "stopTalking": "Zakończ rozmowę z {name}"
-  },
-  "agentCard": {
-    "progress": "{done} z {total}",
-    "doneSteps": "{count, plural, one {Gotowe · # krok} few {Gotowe · # kroki} many {Gotowe · # kroków} other {Gotowe · # kroku}}",
-    "somethingElse": "Coś innego",
-    "writeAnswer": "Napisz odpowiedź",
-    "send": "Wyślij",
-    "steps": "{count, plural, one {# krok} few {# kroki} many {# kroków} other {# kroku}}",
-    "underMinute": "poniżej minuty",
-    "minutes": "{count} min",
-    "hours": "{count} godz"
   }
 }

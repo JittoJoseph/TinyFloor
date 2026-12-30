@@ -576,11 +576,16 @@ export class PlayerManager {
     return this.agentStates.get(id);
   }
 
+  /** Free for what's next: it said so, or it's listening with nothing it says it's on (a tool that waits for messages in one long call). */
+  private agentFree(id: string): boolean {
+    return this.agentReady.has(id) || (this.agentStates.get(id) === "working" && this.agentListening.has(id) && !this.notes.has(id));
+  }
+
   private showAgentState(id: string) {
     const state = this.agentStates.get(id);
     if (!state) return;
     // Ready for what's next: a plain tag, neither working nor needing anyone.
-    this.nameTags.get(id)?.setAgentState(this.agentReady.has(id) ? "ready" : state);
+    this.nameTags.get(id)?.setAgentState(this.agentFree(id) ? "ready" : state);
     const container = this.players.get(id);
     if (container) this.spriteOf(container).setAlpha(state === "idle" ? 0.6 : 1);
   }
@@ -617,6 +622,7 @@ export class PlayerManager {
     const live = written ?? (meeting ? meetingNote(meeting) : null);
     if (live) this.notes.set(id, live);
     else this.notes.delete(id);
+    this.showAgentState(id);
     // Words alone show as a speech bubble, so the tag still says there is a note.
     this.nameTags.get(id)?.setIcon(live ? (live.icon ?? "chat") : null);
     this.showAgentState(id);
@@ -1071,7 +1077,7 @@ export class PlayerManager {
       agentState: this.agentStates.get(id),
       agentLast: this.agentLasts.get(id),
       agentListening: this.agentListening.has(id),
-      agentReady: this.agentReady.has(id),
+      agentReady: this.agentFree(id),
       agentVisit: this.agentVisits.get(id) ?? null,
     }));
   }

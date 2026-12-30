@@ -40,6 +40,17 @@ describe("agents in chat", () => {
     expect(fresh.ok && fresh.seq).not.toBe(posted.message.seq);
   });
 
+  it("marks a question that only offers what's next", async () => {
+    const office = officeId();
+    const agent = agentIn(office);
+    const ada = await ChatClient.open(office, { id: "ada", name: "Ada" });
+    await ada.next("chat_ready");
+    const run = env.AGENT.getByName(agent.id);
+    await run.act(agent, { t: "hello" });
+    await run.act(agent, { t: "ask", channel: dmChannelId("ada", agent.id), text: "What next?", options: ["Tests"], mentions: [], wait: 0, note: null, followUp: true });
+    expect((await ada.next("chat_new")).message.card).toEqual({ kind: "ask", options: ["Tests"], next: true });
+  });
+
   it("waits on a question, takes the answer pressed, and marks the card answered", async () => {
     const office = officeId();
     const agent = agentIn(office);

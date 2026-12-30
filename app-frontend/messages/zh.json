@@ -709,24 +709,10 @@
       "addedBy": "由 {name} 添加",
       "you": "你",
       "notConnected": "尚未连接",
-      "none": "将你的 AI 智能体（如 Claude Code）带入办公室。每个智能体都有自己的工位，可以展示工作状态并回复消息。智能体不占用席位。",
-      "newKey": "新建密钥",
       "remove": "移除智能体",
       "removeTitle": "移除 {name}？",
       "removeSure": "它将离开办公室，其密钥也将失效。它的历史消息会保留。",
-      "addTitle": "添加智能体",
-      "addNote": "给它起一个团队能识别的名字。你将获得一个用于连接的命令。",
-      "name": "名称",
-      "namePlaceholder": "发布机器人",
-      "addIt": "添加",
-      "connectTitle": "连接 {name}",
-      "connectNote": "在项目终端中运行此命令，将 Claude Code 赋予此智能体。它工作时会坐在自己的工位上。",
-      "copy": "复制",
-      "copied": "已复制",
-      "copyKey": "复制密钥",
-      "otherClients": "其他 MCP 客户端使用该密钥作为 Bearer token 连接至 {url}。",
-      "onceOnly": "密钥仅显示一次。如果丢失，请从智能体菜单中重新创建一个。",
-      "done": "完成"
+      "answer": "回答"
     }
   },
   "create": {
@@ -1024,6 +1010,36 @@
     "addSeats": "{count, plural, one {添加 # 个席位} other {添加 # 个席位}} · 每月 {price}",
     "moreSeats": "获取更多席位"
   },
+  "agentState": {
+    "working": "工作中",
+    "needsYou": "需要你",
+    "thinking": "思考中",
+    "seen": "已读",
+    "later": "下次运行时读取",
+    "notRunning": "未运行",
+    "typeAnswer": "输入你的回答",
+    "forLater": "留言待处理",
+    "askFor": "让 {name} 执行任务",
+    "orType": "或输入你的回答"
+  },
+  "agentPanel": {
+    "theirs": "{owner} 在 {tool} 中运行它",
+    "connect": "连接",
+    "itListens": "{name} 正在聆听",
+    "severalListen": "{names} 正在聆听",
+    "itsOff": "{name} 未运行",
+    "stopTalking": "停止与 {name} 对话",
+    "doNext": "接下来让 {name} 做什么？",
+    "doWhat": "让 {name} 做什么？",
+    "startChanged": "自昨天以来有什么变化？",
+    "startBug": "调查一个 Bug",
+    "startExplain": "解释一下运作方式"
+  },
+  "agentCard": {
+    "progress": "{done} / {total}",
+    "steps": "{count, plural, one {# 步} other {# 步}}",
+    "stoppedAt": "停在第 {step} 步（共 {total} 步）"
+  },
   "desk": {
     "claimConfirm": "换过来",
     "goTo": "前往你的工位",
@@ -1157,13 +1173,13 @@
   },
   "welcome": {
     "title": "欢迎来到{office}",
-    "walkIn": "进入",
-    "close": "关闭",
     "teamOne": "{name} 在这里工作",
     "teamFew": "{names} 在这里工作",
     "teamMany": "{names} 和 {count, plural, other {另外 # 人}} 在这里工作",
     "talk": "走到任何人身边就能交谈",
-    "meet": "走进会议室即可开会"
+    "meet": "走进会议室即可开会",
+    "walkIn": "进入",
+    "close": "关闭"
   },
   "team": {
     "title": "你的团队已经在这里了",
@@ -1187,7 +1203,6 @@
     "open": "在 Spotify 中打开",
     "joinJam": "加入 Jam",
     "jamOf": "{name} 的 Jam",
-    "jamNote": "在 Spotify 里一起听",
     "kinds": {
       "track": "歌曲",
       "album": "专辑",
@@ -1197,6 +1212,7 @@
       "artist": "艺人",
       "jam": "Jam"
     },
+    "jamNote": "在 Spotify 里一起听",
     "playing": "正在播放"
   },
   "music": {
@@ -1351,15 +1367,23 @@
       "areas": "区域"
     },
     "presets": {
+      "huddle": "小型会议室",
+      "team": "团队室",
+      "office": "独立办公室",
+      "booth": "电话亭",
       "lounge": "休息室",
       "quiet": "静音室",
       "library": "图书室",
       "cafe": "咖啡厅",
-      "office": "独立办公室",
-      "empty": "空房间",
-      "huddle": "小型会议室",
-      "team": "团队室",
-      "booth": "电话亭"
+      "empty": "空房间"
+    },
+    "areas": {
+      "pair": "双人工位",
+      "team": "4人团队",
+      "team6": "6人团队",
+      "desk": "单人工位",
+      "table": "4人桌",
+      "sitting": "休息区域"
     },
     "woods": {
       "maple": "枫木",
@@ -1413,6 +1437,7 @@
       "deskBlocked": "桌子周围没有空间入座。",
       "deskOverlap": "两张桌子重叠了。",
       "seatOverlap": "有两个工位重叠了",
+      "onWall": "有物体挡在墙上了。",
       "deskUnreachable": "无法走到这张桌子。",
       "meetingUnreachable": "无法进入会议室。",
       "closedOff": "部分地面被封闭了。",
@@ -1422,8 +1447,7 @@
       "roomTooSmall": "房间太小了。",
       "doorOut": "通往户外的门被挡住了。",
       "walls": "两面墙未连接。",
-      "other": "放置不当。请撤销上一步操作。",
-      "onWall": "有物体挡在墙上了。"
+      "other": "放置不当。请撤销上一步操作。"
     },
     "items": {
       "mini-fridge": "饮料冰箱",
@@ -1502,6 +1526,8 @@
     "more": "更多",
     "shortcuts": "键盘快捷键",
     "discarded": "更改已放弃",
+    "resetLayout": "重置为默认布局",
+    "layoutReset": "布局已重置为默认",
     "close": "关闭",
     "cancel": "取消",
     "leave": "离开",
@@ -1540,11 +1566,11 @@
       "thingsAdded": "{count, plural, one {添加了 # 个物品} other {添加了 # 个物品}}",
       "thingsRemoved": "{count, plural, one {移除了 # 个物品} other {移除了 # 个物品}}",
       "thingsMoved": "{count, plural, one {移动了 # 个物品} other {移动了 # 个物品}}",
+      "thingsResized": "{count, plural, one {调整了 1 个桌子大小} other {调整了 # 个桌子大小}}",
       "thingsSwapped": "{count, plural, one {替换了 # 个物品} other {替换了 # 个物品}}",
       "decorRemoved": "{count, plural, one {移除了 # 个装饰} other {移除了 # 个装饰}}",
       "decorMoved": "{count, plural, one {移动了 # 个装饰} other {移动了 # 个装饰}}",
-      "decorSwapped": "{count, plural, one {替换了 # 个装饰} other {替换了 # 个装饰}}",
-      "thingsResized": "{count, plural, one {调整了 1 个桌子大小} other {调整了 # 个桌子大小}}"
+      "decorSwapped": "{count, plural, one {替换了 # 个装饰} other {替换了 # 个装饰}}"
     },
     "keys": {
       "select": "选择",
@@ -1564,16 +1590,6 @@
       "dragKey": "拖拽",
       "scrollKey": "滚动",
       "spaceKey": "空格"
-    },
-    "resetLayout": "重置为默认布局",
-    "layoutReset": "布局已重置为默认",
-    "areas": {
-      "team": "4人团队",
-      "sitting": "休息区域",
-      "desk": "单人工位",
-      "pair": "双人工位",
-      "team6": "6人团队",
-      "table": "4人桌"
     },
     "carpet": "地毯",
     "presetNotes": {
@@ -1638,40 +1654,5 @@
         "body": "你可以上传照片，或选择喜欢的颜色作为姓名首字母背景，头像将显示在聊天、会议和人员列表中。"
       }
     }
-  },
-  "agentState": {
-    "working": "工作中",
-    "needsYou": "需要你",
-    "ready": "准备就绪",
-    "idle": "空闲",
-    "thinking": "思考中",
-    "seen": "已读",
-    "later": "下次运行时读取",
-    "forLater": "给 {name} 留言，下次运行时处理",
-    "answer": "回复 {name}"
-  },
-  "agentPanel": {
-    "ready": "随时待命",
-    "notRunning": "未运行",
-    "theirs": "{owner} 在 {tool} 中运行它",
-    "connect": "连接",
-    "itListens": "{name} 正在聆听",
-    "severalListen": "{names} 正在聆听",
-    "itThinks": "{name} 正在思考",
-    "itWorks": "{name} 正在工作",
-    "itNeedsYou": "{name} 需要你",
-    "itsOff": "{name} 未运行",
-    "stopTalking": "停止与 {name} 对话"
-  },
-  "agentCard": {
-    "progress": "{done} / {total}",
-    "doneSteps": "{count, plural, one {已完成 · # 步} other {已完成 · # 步}}",
-    "somethingElse": "其他事项",
-    "writeAnswer": "输入你的回答",
-    "send": "发送",
-    "steps": "{count, plural, one {# 步} other {# 步}}",
-    "underMinute": "不到一分钟",
-    "minutes": "{count} 分钟",
-    "hours": "{count} 小时"
   }
 }

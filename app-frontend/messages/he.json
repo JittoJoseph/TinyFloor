@@ -709,24 +709,10 @@
       "addedBy": "הוסף על ידי {name}",
       "you": "אתם",
       "notConnected": "טרם חובר",
-      "none": "הביאו את סוכני ה-AI שלכם למשרד, כמו Claude Code. כל אחד מקבל שולחן, מציג על מה הוא עובד ועונה להודעות. סוכנים לא תופסים מקומות ישיבה.",
-      "newKey": "מפתח חדש",
       "remove": "הסרת סוכן",
       "removeTitle": "להסיר את {name}?",
       "removeSure": "הוא יעזוב את המשרד והמפתח שלו יפסיק לעבוד. ההודעות שלו יישארו.",
-      "addTitle": "הוספת סוכן",
-      "addNote": "תנו לו שם שהצוות שלכם יזהה. תקבלו פקודה כדי לחבר אותו.",
-      "name": "שם",
-      "namePlaceholder": "בוט שחרור גרסאות",
-      "addIt": "הוספה",
-      "connectTitle": "חיבור {name}",
-      "connectNote": "הריצו את זה בטרמינל של הפרויקט כדי לתת ל-Claude Code את הסוכן הזה. הוא ישב בשולחן שלו בזמן שהוא עובד.",
-      "copy": "העתקה",
-      "copied": "הועתק",
-      "copyKey": "העתקת המפתח",
-      "otherClients": "לקוחות MCP אחרים מתחברים אל {url} עם המפתח כ-Bearer token.",
-      "onceOnly": "המפתח מוצג רק עכשיו. אם הוא יאבד, צרו אחד חדש מתפריט הסוכן.",
-      "done": "סיום"
+      "answer": "להשיב"
     }
   },
   "create": {
@@ -1024,6 +1010,36 @@
     "addSeats": "{count, plural, one {להוסיף # מקום} few {להוסיף # מקומות} many {להוסיף # מקומות} other {להוסיף # מקומות}} · {price} לחודש",
     "moreSeats": "לקבל עוד מקומות"
   },
+  "agentState": {
+    "working": "עובד",
+    "needsYou": "צריך אותך",
+    "thinking": "חושב",
+    "seen": "נצפה",
+    "later": "יקרא בפעם הבאה",
+    "notRunning": "לא מופעל",
+    "typeAnswer": "כתבו תשובה",
+    "forLater": "השאירו הודעה להמשך",
+    "askFor": "בקשו מ-{name} לבצע משימה",
+    "orType": "או כתבו את התשובה שלכם"
+  },
+  "agentPanel": {
+    "theirs": "{owner} מפעיל ב-{tool}",
+    "connect": "חיבור",
+    "itListens": "{name} מקשיב",
+    "severalListen": "{names} מקשיבים",
+    "itsOff": "{name} לא מופעל",
+    "stopTalking": "סיום שיחה עם {name}",
+    "doNext": "מה {name} יעשה עכשיו?",
+    "doWhat": "מה {name} יעשה?",
+    "startChanged": "מה השתנה מאתמול?",
+    "startBug": "בדיקת באג",
+    "startExplain": "הסבר איך משהו עובד"
+  },
+  "agentCard": {
+    "progress": "{done} מתוך {total}",
+    "steps": "{count, plural, one {שלב #} other {# שלבים}}",
+    "stoppedAt": "עצר בשלב {step} מתוך {total}"
+  },
   "desk": {
     "claimConfirm": "לעבור לכאן",
     "goTo": "ללכת לשולחן שלך",
@@ -1157,13 +1173,13 @@
   },
   "welcome": {
     "title": "ברוכים הבאים ל־{office}",
-    "walkIn": "להיכנס",
-    "close": "סגירה",
     "teamOne": "{name} עובד/ת כאן",
     "teamFew": "{names} עובדים כאן",
     "teamMany": "{names} ו-{count, plural, one {עוד אדם אחד} other {עוד # אנשים}} עובדים כאן",
     "talk": "גשו למישהו כדי לדבר",
-    "meet": "היכנסו לחדר ישיבות כדי להיפגש"
+    "meet": "היכנסו לחדר ישיבות כדי להיפגש",
+    "walkIn": "להיכנס",
+    "close": "סגירה"
   },
   "team": {
     "title": "הצוות שלך כבר כאן",
@@ -1187,7 +1203,6 @@
     "open": "פתיחה ב-Spotify",
     "joinJam": "הצטרפות ל-Jam",
     "jamOf": "ה-Jam של {name}",
-    "jamNote": "מאזינים יחד ב-Spotify",
     "kinds": {
       "track": "שיר",
       "album": "אלבום",
@@ -1197,6 +1212,7 @@
       "artist": "אמן",
       "jam": "Jam"
     },
+    "jamNote": "מאזינים יחד ב-Spotify",
     "playing": "מתנגן"
   },
   "music": {
@@ -1351,15 +1367,23 @@
       "areas": "אזורים"
     },
     "presets": {
+      "huddle": "חדר ישיבות קטן",
+      "team": "חדר צוות",
+      "office": "משרד פרטי",
+      "booth": "תא טלפון",
       "lounge": "אזור מנוחה",
       "quiet": "חדר שקט",
       "library": "ספרייה",
       "cafe": "בית קפה",
-      "office": "משרד פרטי",
-      "empty": "חדר ריק",
-      "huddle": "חדר ישיבות קטן",
-      "team": "חדר צוות",
-      "booth": "תא טלפון"
+      "empty": "חדר ריק"
+    },
+    "areas": {
+      "pair": "שני שולחנות",
+      "team": "צוות של 4",
+      "team6": "צוות של 6",
+      "desk": "שולחן בודד",
+      "table": "שולחן ל-4",
+      "sitting": "אזור ישיבה"
     },
     "woods": {
       "maple": "מייפל",
@@ -1413,6 +1437,7 @@
       "deskBlocked": "אין מקום לשבת ליד השולחן.",
       "deskOverlap": "שני שולחנות מונחים זה על זה.",
       "seatOverlap": "שני כיסאות מונחים זה על זה",
+      "onWall": "פריט כלשהו מונח על קיר.",
       "deskUnreachable": "לא ניתן להגיע לשולחן.",
       "meetingUnreachable": "לא ניתן להיכנס לחדר הישיבות.",
       "closedOff": "חלק מהרצפה חסום.",
@@ -1422,8 +1447,7 @@
       "roomTooSmall": "חדר קטן מדי.",
       "doorOut": "דלת חיצונית חסומה.",
       "walls": "שני קירות אינם נפגשים.",
-      "other": "משהו לא מתאים. בטל את הפעולה האחרונה.",
-      "onWall": "פריט כלשהו מונח על קיר."
+      "other": "משהו לא מתאים. בטל את הפעולה האחרונה."
     },
     "items": {
       "mini-fridge": "מקרר משקאות",
@@ -1502,6 +1526,8 @@
     "more": "עוד",
     "shortcuts": "קיצורי מקלדת",
     "discarded": "השינויים בוטלו",
+    "resetLayout": "איפוס לסידור ברירת המחדל",
+    "layoutReset": "הסידור אופס לברירת המחדל",
     "close": "סגירה",
     "cancel": "ביטול",
     "leave": "יציאה",
@@ -1540,11 +1566,11 @@
       "thingsAdded": "{count, plural, one {נוסף פריט} other {נוספו # פריטים}}",
       "thingsRemoved": "{count, plural, one {הוסר פריט} other {הוסרו # פריטים}}",
       "thingsMoved": "{count, plural, one {הוזז פריט} other {הוזזו # פריטים}}",
+      "thingsResized": "{count, plural, one {שונה גודל של שולחן} other {שונה גודל של # שולחנות}}",
       "thingsSwapped": "{count, plural, one {הוחלף פריט} other {הוחלפו # פריטים}}",
       "decorRemoved": "{count, plural, one {הוסר קישוט} other {הוסרו # קישוטים}}",
       "decorMoved": "{count, plural, one {הוזז קישוט} other {הוזזו # קישוטים}}",
-      "decorSwapped": "{count, plural, one {הוחלף קישוט} other {הוחלפו # קישוטים}}",
-      "thingsResized": "{count, plural, one {שונה גודל של שולחן} other {שונה גודל של # שולחנות}}"
+      "decorSwapped": "{count, plural, one {הוחלף קישוט} other {הוחלפו # קישוטים}}"
     },
     "keys": {
       "select": "בחירה",
@@ -1564,16 +1590,6 @@
       "dragKey": "גרירה",
       "scrollKey": "גלילה",
       "spaceKey": "רווח"
-    },
-    "resetLayout": "איפוס לסידור ברירת המחדל",
-    "layoutReset": "הסידור אופס לברירת המחדל",
-    "areas": {
-      "team": "צוות של 4",
-      "sitting": "אזור ישיבה",
-      "desk": "שולחן בודד",
-      "pair": "שני שולחנות",
-      "team6": "צוות של 6",
-      "table": "שולחן ל-4"
     },
     "carpet": "שטיח",
     "presetNotes": {
@@ -1638,40 +1654,5 @@
         "body": "ניתן להוסיף תמונה או להשאיר את ראשי התיבות שלך על רקע צבעוני לבחירתך, שיופיעו בצ'אט, בפגישות וברשימות אנשים."
       }
     }
-  },
-  "agentState": {
-    "working": "עובד",
-    "needsYou": "צריך אותך",
-    "ready": "מוכן להמשך",
-    "idle": "לא פעיל",
-    "thinking": "חושב",
-    "seen": "נצפה",
-    "later": "יקרא בפעם הבאה",
-    "forLater": "הודעה ל-{name} להרצה הבאה",
-    "answer": "תשובה ל-{name}"
-  },
-  "agentPanel": {
-    "ready": "כאן ומקשיב",
-    "notRunning": "לא מופעל",
-    "theirs": "{owner} מפעיל ב-{tool}",
-    "connect": "חיבור",
-    "itListens": "{name} מקשיב",
-    "severalListen": "{names} מקשיבים",
-    "itThinks": "{name} חושב",
-    "itWorks": "{name} עובד",
-    "itNeedsYou": "{name} צריך אותך",
-    "itsOff": "{name} לא מופעל",
-    "stopTalking": "סיום שיחה עם {name}"
-  },
-  "agentCard": {
-    "progress": "{done} מתוך {total}",
-    "doneSteps": "{count, plural, one {בוצע · שלב #} other {בוצע · # שלבים}}",
-    "somethingElse": "משהו אחר",
-    "writeAnswer": "כתבו תשובה",
-    "send": "שליחה",
-    "steps": "{count, plural, one {שלב #} other {# שלבים}}",
-    "underMinute": "פחות מדקה",
-    "minutes": "{count} דק'",
-    "hours": "{count} ש'"
   }
 }

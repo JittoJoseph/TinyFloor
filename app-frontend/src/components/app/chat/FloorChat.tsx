@@ -263,14 +263,14 @@ function Window({ id }: { id: string }) {
               open={open}
               title={name}
               compact
-              intro={(empty) => (
+              intro={(empty) => agent ? null : (
                 <div className="pt-2">
                   <ConversationIntro
                     mark={<Avatar id={id} size={56} />}
                     title={name}
                     body={place.kind === "lobby" ? t("lobbyDmIntro") : t("dmIntro", { name })}
                     actions={
-                      empty && !agent && (
+                      empty && (
                         <>
                           <Chip solid icon={<Hand />} onClick={() => chat.say(open, t("starterHi", { name: firstName(name) }))}>
                             {t("sayHi")}

@@ -131,7 +131,7 @@ export class Agent extends DurableObject<Env> {
           call.channel,
           call.text,
           call.mentions,
-          { kind: "ask", options: call.options },
+          { kind: "ask", options: call.options, ...(call.followUp ? { next: true } : {}) },
         );
         if (!posted.ok) return posted;
         await this.stopReplying(identity, call.channel);

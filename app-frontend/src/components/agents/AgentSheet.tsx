@@ -71,30 +71,27 @@ type Step = "tool" | "name" | "again" | "connect" | "schedule";
  * that tool. The stage shows when it has connected.
  */
 /**
- * Adding an agent, or with `again` one already here: connecting it again, or
- * (`start` "keep") straight to keeping it working, from its chat.
+ * Adding an agent, or with `again` one already here: connecting it again.
  */
 export function AgentSheet({
   open,
   again,
-  start,
   onClose,
 }: {
   open: boolean;
   again: string | null;
-  start?: "keep";
   onClose: () => void;
 }) {
   const t = useTranslations("office.agents.sheet");
   const tc = useTranslations("common");
   return (
     <Modal open={open} onClose={onClose} label={t("label")} closeLabel={tc("close")} closeButton={false} className="squircle rounded-t-[34px] sm:max-w-[28rem] sm:rounded-[34px]">
-      <AgentFlow again={again} keep={start === "keep"} onClose={onClose} />
+      <AgentFlow again={again} onClose={onClose} />
     </Modal>
   );
 }
 
-function AgentFlow({ again, keep, onClose }: { again: string | null; keep: boolean; onClose: () => void }) {
+function AgentFlow({ again, onClose }: { again: string | null; onClose: () => void }) {
   const t = useTranslations("office.agents.sheet");
   const tc = useTranslations("common");
   const tPeople = useTranslations("office.people");
@@ -104,9 +101,7 @@ function AgentFlow({ again, keep, onClose }: { again: string | null; keep: boole
   // Read once: the agent being connected again, as it was when the sheet opened.
   const [existing] = useState(() => (again ? (overview.agents?.find((one) => one.id === again) ?? null) : null));
 
-  // Opened to keep it working: that step alone, nothing behind it.
-  const [only] = useState(() => keep && !!existing);
-  const [step, setStep] = useState<Step>(only ? "schedule" : existing ? "again" : "tool");
+  const [step, setStep] = useState<Step>(existing ? "again" : "tool");
   const [backwards, setBackwards] = useState(false);
   const [tool, setTool] = useState<ClientMark | null>(isClientMark(existing?.client) ? existing.client : null);
   const [name, setName] = useState("");
@@ -204,9 +199,7 @@ function AgentFlow({ again, keep, onClose }: { again: string | null; keep: boole
   const back =
     step === "name"
       ? () => go("tool", true)
-      : only && step === "schedule"
-        ? null
-        : step === "schedule" || (step === "tool" && (address || signInAt !== null))
+      : step === "schedule" || (step === "tool" && (address || signInAt !== null))
         ? () => go("connect", true)
         : null;
 
@@ -294,8 +287,8 @@ function AgentFlow({ again, keep, onClose }: { again: string | null; keep: boole
       );
     }
   } else if (step === "schedule" && shown) {
-    title = t("scheduleTitle");
-    body = <ScheduleSteps every={shownTool === "claudeCode" ? "loop" : shownTool === "claude" ? "schedule" : null} />;
+    title = t("schedule");
+    body = <ScheduleSteps />;
   } else if (tool && ((agent && address) || signInAt !== null)) {
     if (connected && shown) {
       title = t("inTitle", { name: shown.displayName });
@@ -313,8 +306,12 @@ function AgentFlow({ again, keep, onClose }: { again: string | null; keep: boole
             {t("message", { name: shown.displayName })}
           </ActionButton>
           <div className="-mb-2 mt-2 flex items-center justify-center">
-            <QuietChoice onClick={() => go("schedule")}>{t("scheduleTitle")}</QuietChoice>
-            <span aria-hidden className="size-[3px] rounded-full bg-faint" />
+            {shownTool === "claude" && (
+              <>
+                <QuietChoice onClick={() => go("schedule")}>{t("schedule")}</QuietChoice>
+                <span aria-hidden className="size-[3px] rounded-full bg-faint" />
+              </>
+            )}
             <QuietChoice onClick={onClose}>{t("done")}</QuietChoice>
           </div>
         </>
@@ -464,78 +461,44 @@ function Quoted({ text }: { text: string }) {
 }
 
 /**
- * Keeping a connected agent working, two ways. Right away: words for its
- * conversation that keep it waiting for messages, so what's written reaches
- * it at once while that runs. On a schedule: in Claude a scheduled task, in
- * Claude Code (`loop`) its own /loop every ten minutes, checking in each time.
+ * Checking in while nobody has it open: a task in Claude that runs every
+ * hour. Within reach the rest of the time, it keeps itself (the MCP server
+ * says how).
  */
-function ScheduleSteps({ every }: { every: "loop" | "schedule" | null }) {
+function ScheduleSteps() {
   const t = useTranslations("office.agents.sheet");
-  const loop = every === "loop";
-  const [how, setHow] = useState<"now" | "every">("now");
-  const [copied, setCopied] = useState<string | null>(null);
-  const recipe = how === "now" ? t("listenRecipe") : loop ? `/loop 10m ${t("recipe")}` : t("recipe");
+  const [copied, setCopied] = useState(false);
+  const recipe = t("recipe");
   return (
     <>
-      {every && (
-      <div role="tablist" className="mb-4 grid grid-cols-2 rounded-full bg-muted p-1">
-        {(["now", "every"] as const).map((one) => (
-          <button
-            key={one}
-            type="button"
-            role="tab"
-            aria-selected={how === one}
-            onClick={() => setHow(one)}
-            className={cn(
-              "h-9 cursor-pointer rounded-full text-[13px] font-medium transition-colors",
-              how === one ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground",
-            )}
-          >
-            {one === "now" ? t("listenNow") : loop ? t("listenLoop") : t("listenSchedule")}
-          </button>
-        ))}
-      </div>
-      )}
-      <p className="mb-3 text-pretty text-[13px] leading-[19px] text-muted-foreground">
-        {how === "now" ? t("listenNowNote") : loop ? t("listenLoopNote") : t("listenScheduleNote")}
-      </p>
-      {how === "every" && !loop ? (
-        <>
-          <Paths rows={[t("scheduled1").split("|"), t("scheduled2").split("|")]} />
-          <Quoted text={recipe} />
-        </>
-      ) : loop && how === "every" ? (
-        <Shown text={recipe} />
-      ) : (
-        <Quoted text={recipe} />
-      )}
+      <p className="mb-3 text-pretty text-[13px] leading-[19px] text-muted-foreground">{t("listenScheduleNote")}</p>
+      <Paths rows={[t("scheduled1").split("|"), t("scheduled2").split("|")]} />
+      <Quoted text={recipe} />
       <ActionButton
         className={`w-full ${buttonClass}`}
-        icon={copied === how ? <Check /> : null}
-        shine={copied !== how}
+        icon={copied ? <Check /> : null}
+        shine={!copied}
         onClick={() =>
           void copyText(recipe).then((done) => {
             if (!done) return;
-            setCopied(how);
-            track("agent_schedule_copied", { client: every ?? "other", how });
+            setCopied(true);
+            track("agent_schedule_copied", { client: "claude", how: "every" });
           })
         }
       >
-        {copied === how ? t("copied") : loop && how === "every" ? t("copyCommand") : t("copyTask")}
+        {copied ? t("copied") : t("copyTask")}
       </ActionButton>
-      {how === "every" && !loop && (
-        <div className="-mb-2 mt-2 flex justify-center">
-          <a
-            href="https://claude.ai/scheduled-task"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex min-h-9 items-center gap-1 rounded-full px-3 text-[13px] text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline"
-          >
-            {t("open", { app: "Claude" })}
-            <ArrowUpRight className="size-3.5" />
-          </a>
-        </div>
-      )}
+      <div className="-mb-2 mt-2 flex justify-center">
+        <a
+          href="https://claude.ai/scheduled-task"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex min-h-9 items-center gap-1 rounded-full px-3 text-[13px] text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline"
+        >
+          {t("open", { app: "Claude" })}
+          <ArrowUpRight className="size-3.5" />
+        </a>
+      </div>
     </>
   );
 }

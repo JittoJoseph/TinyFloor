@@ -1,3 +1,4 @@
+import { runDurableObjectAlarm, runInDurableObject } from "cloudflare:test";
 import { env } from "cloudflare:workers";
 import { describe, expect, it } from "vitest";
 import { ChatClient, officeId } from "./chat-client";
@@ -196,5 +197,117 @@ describe("agents asking someone who isn't in", () => {
     await run.act(agent, { t: "ask", channel: dmChannelId("ben-away", agent.id), text: "Ship now?", options: [], mentions: [], wait: 0, note: null });
     await new Promise((resolve) => setTimeout(resolve, 200));
     expect(ava.messages.some((message) => message.t === "agent_visit")).toBe(false);
+  });
+});
+
+describe("agents waiting in the background", () => {
+  /** An agent in its office, with Ada in its chat and Ava on its floor. */
+  async function here(name: string) {
+    const office = officeId();
+    const agent = agentIn(office);
+    const ada = await ChatClient.open(office, { id: `ada-${name}`, name: "Ada" });
+    await ada.next("chat_ready");
+    const ava = await RoomClient.open(office, { sub: `ava-${name}`, name: "Ava" });
+    await ava.next("welcome");
+    const run = env.AGENT.getByName(agent.id);
+    await run.act(agent, { t: "hello" });
+    await ava.next("player_joined");
+    return { office, agent, ada, ava, run, channel: dmChannelId(`ada-${name}`, agent.id) };
+  }
+
+  /** As if its tool had last looked in `ms` ago. */
+  const quietFor = (run: ReturnType<typeof env.AGENT.getByName>, ms: number) =>
+    runInDurableObject(run, async (_, state) => {
+      const wait = (await state.storage.get<{ seenAt: number }>("wait"))!;
+      await state.storage.put({ wait: { ...wait, seenAt: Date.now() - ms }, lastCall: Date.now() - ms, listenUntil: Date.now() - ms });
+    });
+
+  it("answers at once and shows ready, then hands over what comes, again if asked again", async () => {
+    const { agent, ada, ava, run, channel } = await here("bg");
+    const begun = await run.act(agent, { t: "read", wait: 0, background: true });
+    expect(begun.ok && begun.wait).toMatchObject({ state: "open", everyMs: 3_000 });
+    const id = (begun.ok && begun.wait?.id) || "";
+    await expect.poll(() => ava.messages.filter((one) => one.t === "agent_state").at(-1)).toMatchObject({ state: "working", listening: true, ready: true });
+
+    const quiet = await run.act(agent, { t: "look", wait: id });
+    expect(quiet.ok && quiet.wait?.state).toBe("open");
+    expect(quiet.ok && quiet.messages).toBeFalsy();
+
+    ada.send({ t: "chat_send", channel, body: "Can you check the logs?" });
+    await ada.next("chat_new");
+    for (let time = 0; time < 2; time++) {
+      const heard = await run.act(agent, { t: "look", wait: id });
+      expect(heard.ok && heard.wait?.state).toBe("done");
+      expect(heard.ok && heard.messages?.map((one) => one.body)).toEqual(["Can you check the logs?"]);
+    }
+    await expect.poll(() => ava.messages.filter((one) => one.t === "agent_state").at(-1)).toMatchObject({ state: "working", ready: false });
+  });
+
+  it("gives what was written already instead of waiting", async () => {
+    const { agent, ada, run, channel } = await here("already");
+    ada.send({ t: "chat_send", channel, body: "Morning" });
+    await ada.next("chat_new");
+    const answer = await run.act(agent, { t: "read", wait: 0, background: true });
+    expect(answer.ok && answer.wait).toBeUndefined();
+    expect(answer.ok && answer.messages?.map((one) => one.body)).toEqual(["Morning"]);
+  });
+
+  it("keeps one wait: a question asked meanwhile is answered through it", async () => {
+    const { agent, ada, run, channel } = await here("one");
+    const first = await run.act(agent, { t: "read", wait: 0, background: true });
+    const id = (first.ok && first.wait?.id) || "";
+    const asked = await run.act(agent, { t: "ask", channel, text: "What next?", options: ["Tests"], mentions: [], wait: 0, note: null, followUp: true, background: true });
+    expect(asked.ok && asked.wait).toMatchObject({ id, already: true });
+    // Finishing doesn't end it, and neither does its tool connecting again.
+    await run.act(agent, { t: "done" });
+    await run.act(agent, { t: "hello" });
+    const question = await ada.next("chat_new");
+    ada.send({ t: "chat_send", channel, body: "Tests", replyTo: question.message.seq });
+    await ada.next("chat_card");
+    const heard = await run.act(agent, { t: "look", wait: id });
+    expect(heard.ok && heard.messages?.map((one) => one.body)).toEqual(["Tests"]);
+  });
+
+  it("goes idle once its app stops looking in, and picks up where it was when it's back", async () => {
+    const { agent, ada, ava, run, channel } = await here("closed");
+    const begun = await run.act(agent, { t: "read", wait: 0, background: true });
+    const id = (begun.ok && begun.wait?.id) || "";
+    // Looked in on, it stays, however long since it did anything.
+    await runInDurableObject(run, async (_, state) => void (await state.storage.put("lastCall", Date.now() - 3 * 60 * 60_000)));
+    await runDurableObjectAlarm(run);
+    const last = () => ava.messages.filter((one) => one.t === "agent_state").at(-1);
+    await expect.poll(last).toMatchObject({ state: "working", listening: true, ready: true });
+
+    await quietFor(run, 2 * 60_000);
+    await runDurableObjectAlarm(run);
+    await expect.poll(last).toMatchObject({ state: "idle", listening: false });
+
+    ada.send({ t: "chat_send", channel, body: "For later" });
+    await ada.next("chat_new");
+    const back = await run.act(agent, { t: "look", wait: id });
+    expect(back.ok && back.messages?.map((one) => one.body)).toEqual(["For later"]);
+    await expect.poll(last).toMatchObject({ state: "working" });
+  });
+
+  it("takes over from a session closed a moment ago", async () => {
+    const { agent, run } = await here("reopened");
+    const first = await run.act(agent, { t: "read", wait: 0, background: true });
+    await quietFor(run, 20_000);
+    await run.act(agent, { t: "hello" });
+    const second = await run.act(agent, { t: "read", wait: 0, background: true });
+    expect(second.ok && second.wait?.already).toBeUndefined();
+    expect(second.ok && second.wait?.id).not.toBe(first.ok && first.wait?.id);
+  });
+
+  it("stops when its tool lets go, and an older wait knows it's over", async () => {
+    const { agent, ava, run } = await here("stop");
+    const first = await run.act(agent, { t: "read", wait: 0, background: true });
+    const id = (first.ok && first.wait?.id) || "";
+    await run.act(agent, { t: "unwait", wait: id });
+    await expect.poll(() => ava.messages.filter((one) => one.t === "agent_state").at(-1)).toMatchObject({ state: "idle", listening: false });
+    const second = await run.act(agent, { t: "read", wait: 0, background: true });
+    expect(second.ok && second.wait?.id).not.toBe(id);
+    const old = await run.act(agent, { t: "look", wait: id });
+    expect(old.ok && old.wait?.state).toBe("gone");
   });
 });

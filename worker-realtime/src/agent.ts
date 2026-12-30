@@ -10,6 +10,7 @@ import {
   type AgentIdentity,
   type AgentResident,
   type AgentState,
+  type AgentWait,
   type ChatMessage,
   type StatusNote,
 } from "shared-protocol";
@@ -27,6 +28,33 @@ const LISTEN_MIN_MS = 5_000;
  * reads what came, answers, and waits again, and shouldn't flicker off between.
  */
 const LISTEN_GRACE_MS = 60_000;
+
+/**
+ * How often a wait in the background is looked in on, by how long it has been
+ * quiet: soon while someone is likely to be writing back, easier after that.
+ */
+const LOOKS = [
+  { within: 5 * 60_000, everyMs: 3_000 },
+  { within: 30 * 60_000, everyMs: 5_000 },
+  { within: Infinity, everyMs: 10_000 },
+];
+/** How late a look may come while its tool still follows the wait. */
+const LOOK_LATE_MS = 5_000;
+/** How long an agent stays beside whoever it asked while it waits in the background. */
+const VISIT_MOST_MS = 4 * 60_000;
+
+/** A wait in the background (AgentWait), kept until the next one: what came is handed over again if the tool asks again. */
+interface Wait {
+  id: string;
+  since: number;
+  /** When its tool last looked in. */
+  seenAt: number;
+  /** Beside whoever it asked, until then. */
+  visitUntil?: number;
+  messages?: ChatMessage[];
+}
+
+const lookEvery = (wait: Wait, now: number) => LOOKS.find((one) => now - wait.since < one.within)!.everyMs;
 
 /** A plan an agent posted in a conversation: its card, its steps, and the one it's on. */
 interface Plan {
@@ -59,6 +87,11 @@ export class Agent extends DurableObject<Env> {
       await this.ctx.storage.deleteAll();
       return { ok: true, desk: false };
     }
+    // Its tool looking in, not the agent doing something.
+    if (call.t === "look") return this.look(identity, call.wait, now);
+    if (call.t === "unwait") return this.unwait(identity, call.wait);
+    // Its tool connecting again while it waits: the same run.
+    if (call.t === "hello" && this.open(await this.waiting(), now)) return { ok: true, desk: true };
     await this.ctx.storage.put("lastCall", now);
     // Ready for what's next lasts while it offers follow-ups and waits; anything else it does ends it.
     if (call.t !== "read" && !(call.t === "ask" && call.followUp)) await this.ctx.storage.put("ready", false);
@@ -115,6 +148,10 @@ export class Agent extends DurableObject<Env> {
           const ask = { channel: call.channel, seq: posted.seq, text: call.text.slice(0, 280), options: call.options };
           await room.agentVisit(identity.id, asked, ask);
         }
+        if (call.background) {
+          const answer = await this.waitOn(identity, now, asked ? now + VISIT_MOST_MS : undefined);
+          return { ...answer, seq: posted.seq };
+        }
         const wait = Math.max(0, Math.min(AGENT_WAIT_LONG_S, call.wait)) * 1000;
         const messages = await this.inbox(identity, wait);
         // Answered: back at work on it, and back to its desk. Not answered yet: back to its desk all the same, still waiting (or ready).
@@ -137,6 +174,14 @@ export class Agent extends DurableObject<Env> {
         return { ok: true, seq: posted.seq, desk, messages: await this.inbox(identity, 0) };
       }
       case "read": {
+        if (call.background) {
+          // Nothing left to do but hear from people, unless it's still waiting for an answer.
+          if ((await this.state()) !== "waiting") {
+            await this.ctx.storage.put("ready", true);
+            await this.be(identity, "working", null);
+          }
+          return this.waitOn(identity, now);
+        }
         let desk = await this.be(identity, this.running(await this.state()), await this.note());
         const wait = Math.max(0, Math.min(AGENT_WAIT_LONG_S, call.wait)) * 1000;
         const messages = await this.inbox(identity, wait);
@@ -173,11 +218,89 @@ export class Agent extends DurableObject<Env> {
           await this.ctx.storage.put("last", { text: call.report.title, at: now } satisfies AgentLast);
         }
         await this.stopReplying(identity);
-        await this.ctx.storage.put("listenUntil", 0);
-        const desk = await this.be(identity, "idle", null);
+        // Still waiting in the background, it's done and it hears people: ready, not gone.
+        const open = this.open(await this.waiting(), now);
+        if (open) await this.ctx.storage.put("ready", true);
+        else await this.ctx.storage.put("listenUntil", 0);
+        const desk = await this.be(identity, open ? "working" : "idle", null);
         return { ok: true, desk };
       }
     }
+  }
+
+  private async waiting(): Promise<Wait | null> {
+    return (await this.ctx.storage.get<Wait>("wait")) ?? null;
+  }
+
+  /** Whether a wait is going on: nothing came yet, and its tool looked in lately (it stops when its app closes). */
+  private open(wait: Wait | null, now: number): boolean {
+    return !!wait && !wait.messages && now - wait.seenAt < lookEvery(wait, now) + LISTEN_GRACE_MS;
+  }
+
+  private said(wait: Wait, now: number, already = false): AgentWait {
+    return { id: wait.id, since: wait.since, everyMs: lookEvery(wait, now), state: wait.messages ? "done" : "open", ...(already ? { already } : {}) };
+  }
+
+  /** Waits in the background from here on, unless something was written already: then that's the answer. One wait at a time. */
+  private async waitOn(identity: AgentIdentity, now: number, visitUntil?: number): Promise<AgentAnswer & { ok: true }> {
+    const messages = await this.inbox(identity, 0);
+    if (messages.length) {
+      if (visitUntil) await this.env.ROOM.getByName(identity.officeId).agentBack(identity.id);
+      return { ok: true, desk: await this.heard(identity), messages };
+    }
+    const before = await this.waiting();
+    // Followed right now, not just lately: a session closed a moment ago leaves one nobody hears, so a new one takes over.
+    const already = !!before && this.open(before, now) && now - before.seenAt < lookEvery(before, now) + LOOK_LATE_MS;
+    const wait: Wait = already ? before : { id: crypto.randomUUID(), since: now, seenAt: now };
+    if (visitUntil) wait.visitUntil = visitUntil;
+    await this.ctx.storage.put({ wait, listenUntil: now + lookEvery(wait, now) });
+    const desk = await this.be(identity, await this.state(), await this.note());
+    return { ok: true, desk, wait: this.said(wait, now, already) };
+  }
+
+  /** Its tool looks in: what came since, or nothing yet. */
+  private async look(identity: AgentIdentity, id: string, now: number): Promise<AgentAnswer> {
+    const wait = await this.waiting();
+    if (!wait || wait.id !== id) return { ok: true, desk: false, wait: { id, since: now, everyMs: 0, state: "gone" } };
+    if (wait.messages) return { ok: true, desk: true, wait: this.said(wait, now), messages: wait.messages };
+    const lapsed = !this.open(wait, now);
+    wait.seenAt = now;
+    const messages = await this.inbox(identity, 0);
+    if (messages.length) wait.messages = messages;
+    const back = !!wait.visitUntil && (messages.length > 0 || now > wait.visitUntil);
+    if (back) delete wait.visitUntil;
+    await this.ctx.storage.put({ wait, listenUntil: now + (messages.length ? 0 : lookEvery(wait, now)) });
+    if (back) await this.env.ROOM.getByName(identity.officeId).agentBack(identity.id);
+    if (messages.length) {
+      await this.ctx.storage.put("lastCall", now);
+      return { ok: true, desk: await this.heard(identity), wait: this.said(wait, now), messages };
+    }
+    // Its app is open again after being closed or asleep: here, and ready.
+    if (lapsed && (await this.state()) === "idle") {
+      await this.ctx.storage.put("ready", true);
+      await this.be(identity, "working", null);
+    } else await this.schedule(now);
+    return { ok: true, desk: true, wait: this.said(wait, now) };
+  }
+
+  /** Its tool let go of the wait: nothing written reaches it until its next call. */
+  private async unwait(identity: AgentIdentity, id: string): Promise<AgentAnswer> {
+    const wait = await this.waiting();
+    if (wait?.id === id && !wait.messages) await this.endWait(identity, wait);
+    return { ok: true, desk: true };
+  }
+
+  private async endWait(identity: AgentIdentity, wait: Wait): Promise<void> {
+    // Kept, so an app that opens again goes on with it; not looked in on, it isn't open.
+    await this.ctx.storage.put({ wait: { ...wait, seenAt: 0, visitUntil: undefined }, listenUntil: 0, ready: false });
+    if (wait.visitUntil) await this.env.ROOM.getByName(identity.officeId).agentBack(identity.id);
+    await this.be(identity, "idle", null);
+  }
+
+  /** Something was written to it while it waited: back at work. */
+  private async heard(identity: AgentIdentity): Promise<boolean> {
+    await this.ctx.storage.put("ready", false);
+    return this.be(identity, "working", null);
   }
 
   /** Waiting for messages now, or a wait ended moments ago (LISTEN_GRACE_MS). */
@@ -294,9 +417,12 @@ export class Agent extends DurableObject<Env> {
     const last = (await this.ctx.storage.get<number>("lastCall")) ?? now;
     const replying = (await this.ctx.storage.get<Record<string, number>>("replying")) ?? {};
     const times: number[] = [];
-    if (state !== "idle") times.push(last + AGENT_IDLE_MS);
+    const wait = await this.waiting();
+    // Waiting in the background, it's here for as long as its tool looks in.
+    if (wait && this.open(wait, now)) times.push(wait.seenAt + lookEvery(wait, now) + LISTEN_GRACE_MS);
+    else if (state !== "idle") times.push(last + AGENT_IDLE_MS);
     const until = (await this.ctx.storage.get<number>("listenUntil")) ?? 0;
-    if (until > 0) times.push(until + LISTEN_GRACE_MS);
+    if (until > 0 && !this.open(wait, now)) times.push(until + LISTEN_GRACE_MS);
     if (Object.keys(replying).length) times.push(now + TYPING_EVERY_MS);
     if (!times.length) return this.ctx.storage.deleteAlarm();
     const next = Math.max(now + 1000, Math.min(...times));
@@ -308,9 +434,13 @@ export class Agent extends DurableObject<Env> {
     const identity = await this.ctx.storage.get<AgentIdentity>("identity");
     if (!identity) return;
     const now = Date.now();
-    // Quiet for a while: its run ended without saying so.
+    const wait = await this.waiting();
+    const open = this.open(wait, now);
     const last = (await this.ctx.storage.get<number>("lastCall")) ?? 0;
-    if ((await this.state()) !== "idle" && now - last >= AGENT_IDLE_MS) {
+    // Its tool stopped looking in, and it does nothing else: its app was closed, or the computer sleeps.
+    if (wait && !open && wait.seenAt && !wait.messages && now - last >= LISTEN_GRACE_MS) await this.endWait(identity, wait);
+    // Quiet for a while: its run ended without saying so.
+    if (!open && (await this.state()) !== "idle" && now - last >= AGENT_IDLE_MS) {
       await this.stopReplying(identity);
       await this.ctx.storage.put("listenUntil", 0);
       await this.be(identity, "idle", null);

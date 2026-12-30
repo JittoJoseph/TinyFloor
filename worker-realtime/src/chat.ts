@@ -752,6 +752,7 @@ export class Chat extends DurableObject<Env> {
     this.markRead(me.userId, channel, seq);
     this.deliver(channel, { t: "chat_new", message });
     this.reachAway(message);
+    this.ring(message, answered ? String(answered.author) : null);
     // An answer to an agent's question: its card shows which, and takes no other.
     if (answered && String(answered.author) !== me.userId && typeof answered.card === "string") {
       const asked = JSON.parse(answered.card) as AgentCard;
@@ -787,6 +788,22 @@ export class Chat extends DurableObject<Env> {
     const seq = Number(this.sql.exec<{ seq: number }>("SELECT last_insert_rowid() AS seq").one().seq);
     this.markRead(me.userId, channel, seq);
     this.deliver(channel, { t: "chat_new", message: { seq, channel, author: me.userId, authorName: me.name, body: "", at: now, talk: true } });
+  }
+
+  /**
+   * The agents a message is for (the ones agentInbox would give it to) have
+   * mail: said in their rows, where whoever waits for them looks. The number is
+   * the message's own, so writes crossing each other can't lose one, and an
+   * agent is asked for real now and then anyway (AGENT_CHECK_MS), should this fail.
+   */
+  private ring(message: ChatMessage, answered: string | null): void {
+    if (this.lobby) return;
+    const wanted = new Set([...(dmMembers(message.channel) ?? []), ...(message.mentions ?? []), ...(answered ? [answered] : [])]);
+    wanted.delete(message.author);
+    const agents = [...wanted].filter((id) => this.sql.exec("SELECT 1 FROM agents WHERE id = ?", id).toArray().length);
+    if (!agents.length) return;
+    const mail = this.env.DB.prepare("UPDATE agents SET mail = ?1 WHERE id = ?2 AND mail < ?1");
+    this.ctx.waitUntil(this.env.DB.batch(agents.map((id) => mail.bind(message.seq, id))).catch((error: unknown) => console.error("chat: couldn't tell an agent it has mail", error)));
   }
 
   /**

@@ -1,5 +1,7 @@
 import { WorkerEntrypoint } from "cloudflare:workers";
 import {
+  AGENT_CHECK_MS,
+  AGENT_WAIT_LONG_S,
   type AgentAnswer,
   type AgentCall,
   type AgentIdentity,
@@ -19,6 +21,15 @@ import { pushTo } from "./push";
 
 /** Faces the lobby door shows. */
 const FACES = 5;
+
+/** Between looks for an agent's mail while it waits in a call: soon at first, easier once it has been quiet a while. */
+const MAIL_EVERY_MS = 2_500;
+const MAIL_EASY_MS = 5_000;
+const MAIL_EASY_AFTER_MS = 60_000;
+
+/** How long an agent's call waits for an answer or a message; one in the background answers at once. */
+const waitOf = (call: AgentCall): number =>
+  (call.t === "read" || call.t === "ask") && !call.background ? Math.max(0, Math.min(AGENT_WAIT_LONG_S, call.wait)) * 1000 : 0;
 
 /**
  * What tinyfloor-api may do to rooms. Reachable only through the API's service
@@ -109,9 +120,56 @@ export class RealtimeAdmin extends WorkerEntrypoint<Env> implements RealtimeAdmi
     await this.env.CHAT.getByName(officeId).seatWaitChanged(officeId, joined);
   }
 
-  /** An agent doing something in its office: its own object keeps it on the floor and talks to the chat (agent.ts). */
+  /**
+   * An agent doing something in its office: its own object keeps it on the floor
+   * and talks to the chat (agent.ts). A call that waits is held here, not there:
+   * time spent waiting costs a Worker nothing, and an object is paid for by
+   * the second for as long as a call to it is open.
+   */
   async agent(identity: AgentIdentity, call: AgentCall): Promise<AgentAnswer> {
-    return this.env.AGENT.getByName(identity.id).act(identity, call);
+    const ends = Date.now() + waitOf(call);
+    const answer = await this.env.AGENT.getByName(identity.id).act(identity, call);
+    if (!answer.ok) return answer;
+    const came = answer.messages?.length ? null : await this.hold(identity, ends);
+    const last = came ?? answer;
+    // What it was given now. Nothing given though its row says there's mail: that was given before.
+    const heard = last.messages?.at(-1)?.seq ?? (call.t === "look" ? call.mail : undefined);
+    if (heard) await this.heard(identity.id, heard);
+    return came ? { ...answer, desk: came.desk, messages: came.messages } : answer;
+  }
+
+  /** Waits until something is written to an agent, or until `ends` (null). Its object sleeps meanwhile. */
+  private async hold(identity: AgentIdentity, ends: number): Promise<(AgentAnswer & { ok: true }) | null> {
+    const since = Date.now();
+    let checked = since;
+    for (;;) {
+      const every = Date.now() - since < MAIL_EASY_AFTER_MS ? MAIL_EVERY_MS : MAIL_EASY_MS;
+      if (Date.now() + every > ends) return null;
+      await scheduler.wait(every);
+      const mail = await this.mailOf(identity.id);
+      if (!mail && Date.now() - checked < AGENT_CHECK_MS) continue;
+      checked = Date.now();
+      const answer = await this.env.AGENT.getByName(identity.id).act(identity, { t: "check" });
+      if (answer.ok && answer.messages?.length) return answer;
+      if (mail) await this.heard(identity.id, mail);
+    }
+  }
+
+  /** The last message there is for an agent that it hasn't been given; 0 when there's none, or its row can't be read just now. */
+  private async mailOf(agentId: string): Promise<number> {
+    const row = await this.env.DB.prepare("SELECT mail FROM agents WHERE id = ? AND mail > heard")
+      .bind(agentId)
+      .first<{ mail: number }>()
+      .catch(() => null);
+    return row?.mail ?? 0;
+  }
+
+  /** It was given everything up to this message. Not written, it's only asked once more for nothing. */
+  private async heard(agentId: string, seq: number): Promise<void> {
+    await this.env.DB.prepare("UPDATE agents SET heard = ?1 WHERE id = ?2 AND heard < ?1")
+      .bind(seq, agentId)
+      .run()
+      .catch((error: unknown) => console.error("agent: couldn't note what it heard", error));
   }
 
   /** A membership ended: the floor and the office's chat both let go of them. */

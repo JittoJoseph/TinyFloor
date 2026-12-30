@@ -1,9 +1,9 @@
 import { runDurableObjectAlarm, runInDurableObject } from "cloudflare:test";
-import { env } from "cloudflare:workers";
-import { describe, expect, it } from "vitest";
+import { env, exports } from "cloudflare:workers";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { ChatClient, officeId } from "./chat-client";
 import { Client as RoomClient } from "./client";
-import { dmChannelId, type AgentIdentity } from "shared-protocol";
+import { dmChannelId, type AgentCall, type AgentIdentity } from "shared-protocol";
 
 let sequence = 0;
 
@@ -60,7 +60,7 @@ describe("agents in chat", () => {
     const run = env.AGENT.getByName(agent.id);
     await run.act(agent, { t: "hello" });
 
-    const asking = run.act(agent, { t: "ask", channel, text: "The build failed. Retry?", options: ["Retry", "Skip"], mentions: [], wait: 20, note: null });
+    const asking = exports.RealtimeAdmin.agent(agent, { t: "ask", channel, text: "The build failed. Retry?", options: ["Retry", "Skip"], mentions: [], wait: 20, note: null });
     const question = await ada.next("chat_new");
     expect(question.message.card).toEqual({ kind: "ask", options: ["Retry", "Skip"] });
 
@@ -184,6 +184,7 @@ describe("agents on the floor", () => {
     const reading = run.act(agent, { t: "read", wait: 5 });
     const listening = await ava.next("agent_state");
     expect(listening).toMatchObject({ id: agent.id, state: "working", listening: true });
+    // The wait itself is held elsewhere (admin.ts).
     await reading;
 
     // Done for now: idle, and not listening.
@@ -362,5 +363,112 @@ describe("agents waiting in the background", () => {
     expect(second.ok && second.wait?.id).not.toBe(id);
     const old = await run.act(agent, { t: "look", wait: id });
     expect(old.ok && old.wait?.state).toBe("gone");
+  });
+});
+
+describe("agents waiting in a call", () => {
+  let unwatch = () => {};
+  afterEach(() => {
+    vi.useRealTimers();
+    unwatch();
+  });
+
+  /** An agent with its row, someone to write to it, and the calls its object gets. */
+  async function here(row = true) {
+    const office = officeId();
+    const agent = agentIn(office);
+    const now = Date.now();
+    if (row) {
+      await env.DB.batch([
+        ...[`owner-${office}`, agent.id].map((id) => env.DB.prepare("INSERT INTO users (id, display_name, created_at, last_active_at) VALUES (?, 'One', ?, ?)").bind(id, now, now)),
+        env.DB.prepare("INSERT INTO offices (id, name, owner_id, created_at) VALUES (?, 'Studio', ?, ?)").bind(office, `owner-${office}`, now),
+        env.DB.prepare("INSERT INTO agents (id, office_id, owner_id, key_hash, created_at) VALUES (?, ?, ?, ?, ?)").bind(agent.id, office, `owner-${office}`, agent.id, now),
+      ]);
+    }
+    const ada = await ChatClient.open(office, { id: "ada", name: "Ada" });
+    await ada.next("chat_ready");
+    const run = env.AGENT.getByName(agent.id);
+    await run.act(agent, { t: "hello" });
+    const calls: string[] = [];
+    // Watched on the class: a call from outside reaches nothing else.
+    await runInDurableObject(run, (instance) => {
+      const kind = Object.getPrototypeOf(instance) as { act: typeof instance.act };
+      const { act } = kind;
+      kind.act = function (this: typeof instance, who: AgentIdentity, call: AgentCall) {
+        if (who.id === agent.id) calls.push(call.t);
+        return act.call(this, who, call);
+      };
+      unwatch = () => void (kind.act = act);
+    });
+    const mail = () => env.DB.prepare("SELECT mail, heard FROM agents WHERE id = ?").bind(agent.id).first<{ mail: number; heard: number }>();
+    const say = async (body: string, channel = dmChannelId("ada", agent.id)) => {
+      ada.send({ t: "chat_send", channel, body });
+      return (await ada.next("chat_new")).message.seq;
+    };
+    return { agent, ada, run, calls, mail, say };
+  }
+  const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+  it("leaves its object alone until something is written to it", async () => {
+    const { agent, calls, mail, say } = await here();
+    const reading = exports.RealtimeAdmin.agent(agent, { t: "read", wait: 30 });
+    await pause(3_000);
+    // Said to others: none of its business.
+    await say("morning all", "general");
+    await pause(3_000);
+    expect(calls).toEqual(["read"]);
+    const seq = await say("Can you check the logs?");
+    const heard = await reading;
+    expect(heard.ok && heard.messages?.map((one) => one.body)).toEqual(["Can you check the logs?"]);
+    expect(calls).toEqual(["read", "check"]);
+    expect(await mail()).toEqual({ mail: seq, heard: seq });
+  }, 20_000);
+
+  it("answers with nothing when the wait is over", async () => {
+    const { agent, calls } = await here();
+    const answer = await exports.RealtimeAdmin.agent(agent, { t: "read", wait: 5 });
+    expect(answer).toMatchObject({ ok: true, messages: [] });
+    expect(calls).toEqual(["read"]);
+  }, 20_000);
+
+  it("still gets a message its row was never told of", async () => {
+    const { agent, calls, say } = await here(false);
+    vi.useFakeTimers({ toFake: ["Date"], now: Date.now() });
+    const reading = exports.RealtimeAdmin.agent(agent, { t: "read", wait: 240 });
+    await pause(500);
+    await say("Anyone there?");
+    await pause(3_000);
+    expect(calls).toEqual(["read"]);
+    vi.setSystemTime(Date.now() + 56_000);
+    const heard = await reading;
+    expect(heard.ok && heard.messages?.map((one) => one.body)).toEqual(["Anyone there?"]);
+  }, 20_000);
+
+  it("isn't asked again and again for mail it was given in another call", async () => {
+    const { agent, run, calls, mail, say } = await here();
+    const reading = exports.RealtimeAdmin.agent(agent, { t: "read", wait: 9 });
+    await pause(500);
+    const seq = await say("Hello?");
+    // Handed over elsewhere, without its row hearing of it.
+    await run.act(agent, { t: "status", note: null, waiting: false });
+    await reading;
+    expect(calls).toEqual(["read", "status", "check"]);
+    expect(await mail()).toEqual({ mail: seq, heard: seq });
+  }, 20_000);
+
+  it("writes one thing for a quiet look at a wait in the background", async () => {
+    const { agent, run } = await here();
+    const begun = await run.act(agent, { t: "read", wait: 0, background: true });
+    const id = (begun.ok && begun.wait?.id) || "";
+    const puts: string[] = [];
+    await runInDurableObject(run, (_, state) => {
+      const put = state.storage.put.bind(state.storage) as (...args: unknown[]) => Promise<void>;
+      state.storage.put = ((...args: unknown[]) => {
+        puts.push(...(typeof args[0] === "string" ? [args[0]] : Object.keys(args[0] as object)));
+        return put(...args);
+      }) as typeof state.storage.put;
+    });
+    await run.act(agent, { t: "look", wait: id });
+    expect(puts).toEqual(["wait"]);
   });
 });

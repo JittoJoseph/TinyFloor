@@ -234,10 +234,10 @@
     "fileSlowDown": "Za dużo plików naraz. Spróbuj za minutę.",
     "fileFailed": "Ten plik się nie wysłał. Spróbuj ponownie.",
     "mentionSomeone": "Wspomnij kogoś",
-    "notifyTitle": "Włącz powiadomienia",
-    "notifyBody": "Wiadomości i wzmianki, nawet gdy TinyFloor jest zamknięty.",
-    "notifyOn": "Włącz",
-    "notNow": "Nie teraz",
+    "switchPerson": "Napisz do kogoś innego",
+    "findPerson": "Znajdź kogoś",
+    "recent": "Ostatnie",
+    "everyoneElse": "Wszyscy pozostali",
     "photo": "Zdjęcie",
     "file": "Plik",
     "reply": "Odpowiedz",
@@ -294,10 +294,11 @@
       "codeBlock": "Blok kodu"
     },
     "meetingBack": "Powrót do spotkania",
-    "switchPerson": "Napisz do kogoś innego",
-    "findPerson": "Znajdź kogoś",
-    "recent": "Ostatnie",
-    "everyoneElse": "Wszyscy pozostali"
+    "notifyReply": "Powiadom mnie, gdy {name} odpowie",
+    "notifyMention": "Powiadom mnie, gdy ktoś mnie oznaczy",
+    "notifyMessage": "Powiadom mnie, gdy ktoś napisze",
+    "notifyAllow": "Zezwól",
+    "notNow": "Nie teraz"
   },
   "proximity": {
     "talk": "Rozmowa",
@@ -1637,5 +1638,40 @@
         "body": "Dodaj zdjęcie lub zostaw swoje inicjały na wybranym kolorze, które będą widoczne na czacie, podczas spotkań i na listach osób."
       }
     }
+  },
+  "agentState": {
+    "working": "Pracuje",
+    "needsYou": "Potrzebuje Cię",
+    "ready": "Gotowy do działania",
+    "idle": "Bezczynny",
+    "thinking": "Myśli",
+    "seen": "Wyświetlono",
+    "later": "Odczyta to przy następnym uruchomieniu",
+    "forLater": "Wiadomość do {name} na następny raz",
+    "answer": "Odpowiedz {name}"
+  },
+  "agentPanel": {
+    "ready": "Czekam na Ciebie",
+    "notRunning": "Nieaktywny",
+    "theirs": "{owner} używa go w {tool}",
+    "connect": "Połącz",
+    "itListens": "{name} słucha",
+    "severalListen": "{names} słuchają",
+    "itThinks": "{name} myśli",
+    "itWorks": "{name} pracuje",
+    "itNeedsYou": "{name} potrzebuje Cię",
+    "itsOff": "{name} nie działa",
+    "stopTalking": "Zakończ rozmowę z {name}"
+  },
+  "agentCard": {
+    "progress": "{done} z {total}",
+    "doneSteps": "{count, plural, one {Gotowe · # krok} few {Gotowe · # kroki} many {Gotowe · # kroków} other {Gotowe · # kroku}}",
+    "somethingElse": "Coś innego",
+    "writeAnswer": "Napisz odpowiedź",
+    "send": "Wyślij",
+    "steps": "{count, plural, one {# krok} few {# kroki} many {# kroków} other {# kroku}}",
+    "underMinute": "poniżej minuty",
+    "minutes": "{count} min",
+    "hours": "{count} godz"
   }
 }

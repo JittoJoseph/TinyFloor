@@ -234,10 +234,10 @@
     "fileSlowDown": "ملفات كثيرة دفعة واحدة. حاول بعد دقيقة.",
     "fileFailed": "لم يُرفع الملف. حاول مرة أخرى.",
     "mentionSomeone": "الإشارة إلى شخص",
-    "notifyTitle": "فعّل الإشعارات",
-    "notifyBody": "الرسائل والإشارات، حتى عندما يكون TinyFloor مغلقًا.",
-    "notifyOn": "تفعيل",
-    "notNow": "ليس الآن",
+    "switchPerson": "مراسلة شخص آخر",
+    "findPerson": "ابحث عن شخص",
+    "recent": "الأحدث",
+    "everyoneElse": "بقية الفريق",
     "photo": "صورة",
     "file": "ملف",
     "reply": "رد",
@@ -294,10 +294,11 @@
       "codeBlock": "كتلة رمز"
     },
     "meetingBack": "العودة إلى الاجتماع",
-    "switchPerson": "مراسلة شخص آخر",
-    "findPerson": "ابحث عن شخص",
-    "recent": "الأحدث",
-    "everyoneElse": "بقية الفريق"
+    "notifyReply": "تلقي إشعار عند رد {name}",
+    "notifyMention": "تلقي إشعار عند ذكرك",
+    "notifyMessage": "تلقي إشعار عند وصول رسالة جديدة",
+    "notifyAllow": "سماح",
+    "notNow": "ليس الآن"
   },
   "proximity": {
     "talk": "تحدّث",
@@ -1637,5 +1638,40 @@
         "body": "أضف صورة شخصية، أو استخدم أحرف اسمك الأولى على لون من اختيارك، وستظهر في الدردشة والاجتماعات وقوائم الأشخاص."
       }
     }
+  },
+  "agentState": {
+    "working": "يعمل",
+    "needsYou": "يحتاج إليك",
+    "ready": "مستعد للمهمة التالية",
+    "idle": "خامل",
+    "thinking": "يفكر",
+    "seen": "تمت رؤيته",
+    "later": "سيقرأ هذا في المرة القادمة",
+    "forLater": "أرسل إلى {name} للتشغيل القادم",
+    "answer": "أجب {name}"
+  },
+  "agentPanel": {
+    "ready": "جاهز عندما تكون جاهزاً",
+    "notRunning": "لا يعمل",
+    "theirs": "{owner} يشغله في {tool}",
+    "connect": "اتصال",
+    "itListens": "{name} يستمع",
+    "severalListen": "{names} يستمعون",
+    "itThinks": "{name} يفكر",
+    "itWorks": "{name} يعمل",
+    "itNeedsYou": "{name} يحتاج إليك",
+    "itsOff": "{name} لا يعمل",
+    "stopTalking": "إيقاف المحادثة مع {name}"
+  },
+  "agentCard": {
+    "progress": "{done} من {total}",
+    "doneSteps": "{count, plural, zero {تمت المهمة} one {تم · خطوة واحدة} few {تم · # خطوات} many {تم · # خطوة} other {تم · # خطوة}}",
+    "somethingElse": "شيء آخر",
+    "writeAnswer": "اكتب إجابتك",
+    "send": "إرسال",
+    "steps": "{count, plural, one {خطوة واحدة} few {# خطوات} many {# خطوة} other {# خطوة}}",
+    "underMinute": "أقل من دقيقة",
+    "minutes": "{count} دقيقة",
+    "hours": "{count} ساعة"
   }
 }

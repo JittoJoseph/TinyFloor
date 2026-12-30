@@ -46,14 +46,14 @@ export function useNotifyPermission(): Permission {
 }
 
 /** Asks the browser, once: what it says can only be changed in the site's settings after. */
-export async function askToNotify(): Promise<Permission> {
+export async function askToNotify(from?: "chat"): Promise<Permission> {
   if (permission() === "default") {
     try {
       await Notification.requestPermission();
     } catch {
       // Older browsers take a callback; they're not worth a second path.
     }
-    track("notifications_asked", { answer: permission() });
+    track("notifications_asked", { answer: permission(), ...(from ? { from } : {}) });
     emit();
   }
   return permission();

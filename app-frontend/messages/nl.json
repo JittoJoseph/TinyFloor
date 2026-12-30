@@ -234,10 +234,10 @@
     "fileSlowDown": "Te veel bestanden tegelijk. Probeer het over een minuut opnieuw.",
     "fileFailed": "Dat bestand is niet geüpload. Probeer het opnieuw.",
     "mentionSomeone": "Iemand noemen",
-    "notifyTitle": "Meldingen aanzetten",
-    "notifyBody": "Berichten en vermeldingen, ook als TinyFloor dicht is.",
-    "notifyOn": "Aanzetten",
-    "notNow": "Niet nu",
+    "switchPerson": "Iemand anders berichten",
+    "findPerson": "Zoek iemand",
+    "recent": "Recent",
+    "everyoneElse": "Iedereen anders",
     "photo": "Foto",
     "file": "Bestand",
     "reply": "Beantwoorden",
@@ -294,10 +294,11 @@
       "codeBlock": "Codeblok"
     },
     "meetingBack": "Terug naar meeting",
-    "switchPerson": "Iemand anders berichten",
-    "findPerson": "Zoek iemand",
-    "recent": "Recent",
-    "everyoneElse": "Iedereen anders"
+    "notifyReply": "Ontvang meldingen als {name} antwoordt",
+    "notifyMention": "Ontvang meldingen als iemand je noemt",
+    "notifyMessage": "Ontvang meldingen als iemand je een bericht stuurt",
+    "notifyAllow": "Toestaan",
+    "notNow": "Niet nu"
   },
   "proximity": {
     "talk": "Praten",
@@ -1637,5 +1638,40 @@
         "body": "Voeg een foto toe of houd je initialen op een kleur naar keuze. Dit is zichtbaar in de chat, meetings en personenlijsten."
       }
     }
+  },
+  "agentState": {
+    "working": "Werkt",
+    "needsYou": "Heeft je nodig",
+    "ready": "Klaar voor de volgende stap",
+    "idle": "Inactief",
+    "thinking": "Denkt na",
+    "seen": "Gezien",
+    "later": "Leest dit bij de volgende run",
+    "forLater": "Bericht voor {name} bij volgende run",
+    "answer": "Beantwoord {name}"
+  },
+  "agentPanel": {
+    "ready": "Klaar wanneer jij dat bent",
+    "notRunning": "Niet actief",
+    "theirs": "{owner} gebruikt dit in {tool}",
+    "connect": "Verbinden",
+    "itListens": "{name} luistert mee",
+    "severalListen": "{names} luisteren mee",
+    "itThinks": "{name} denkt na",
+    "itWorks": "{name} is aan het werk",
+    "itNeedsYou": "{name} heeft je nodig",
+    "itsOff": "{name} is niet actief",
+    "stopTalking": "Stop gesprek met {name}"
+  },
+  "agentCard": {
+    "progress": "{done} van {total}",
+    "doneSteps": "{count, plural, one {Klaar · # stap} other {Klaar · # stappen}}",
+    "somethingElse": "Iets anders",
+    "writeAnswer": "Schrijf je antwoord",
+    "send": "Verstuur",
+    "steps": "{count, plural, one {# stap} other {# stappen}}",
+    "underMinute": "minder dan een minuut",
+    "minutes": "{count} min",
+    "hours": "{count} u"
   }
 }

@@ -234,10 +234,10 @@
     "fileSlowDown": "Слишком много файлов сразу. Попробуйте через минуту.",
     "fileFailed": "Файл не загрузился. Попробуйте ещё раз.",
     "mentionSomeone": "Упомянуть кого-то",
-    "notifyTitle": "Включите уведомления",
-    "notifyBody": "Сообщения и упоминания, даже когда TinyFloor закрыт.",
-    "notifyOn": "Включить",
-    "notNow": "Не сейчас",
+    "switchPerson": "Написать другому",
+    "findPerson": "Найти человека",
+    "recent": "Недавние",
+    "everyoneElse": "Остальные",
     "photo": "Фото",
     "file": "Файл",
     "reply": "Ответить",
@@ -294,10 +294,11 @@
       "codeBlock": "Блок кода"
     },
     "meetingBack": "Вернуться к встрече",
-    "switchPerson": "Написать другому",
-    "findPerson": "Найти человека",
-    "recent": "Недавние",
-    "everyoneElse": "Остальные"
+    "notifyReply": "Уведомлять об ответах {name}",
+    "notifyMention": "Уведомлять при упоминании",
+    "notifyMessage": "Уведомлять о новых сообщениях",
+    "notifyAllow": "Разрешить",
+    "notNow": "Не сейчас"
   },
   "proximity": {
     "talk": "Поговорить",
@@ -1637,5 +1638,40 @@
         "body": "Добавьте фото или оставьте инициалы на выбранном фоне — они будут видны в чатах, на встречах и в списках коллег."
       }
     }
+  },
+  "agentState": {
+    "working": "Работает",
+    "needsYou": "Нужна помощь",
+    "ready": "Готов к работе",
+    "idle": "Бездействует",
+    "thinking": "Думает",
+    "seen": "Просмотрено",
+    "later": "Прочитает при следующем запуске",
+    "forLater": "Сообщение для {name} на потом",
+    "answer": "Ответить {name}"
+  },
+  "agentPanel": {
+    "ready": "Готов, когда будете готовы вы",
+    "notRunning": "Не запущен",
+    "theirs": "{owner} использует его в {tool}",
+    "connect": "Подключить",
+    "itListens": "{name} слушает",
+    "severalListen": "{names} слушают",
+    "itThinks": "{name} думает",
+    "itWorks": "{name} работает",
+    "itNeedsYou": "{name} ждет вас",
+    "itsOff": "{name} не запущен",
+    "stopTalking": "Завершить диалог с {name}"
+  },
+  "agentCard": {
+    "progress": "{done} из {total}",
+    "doneSteps": "{count, plural, one {Готово · # шаг} few {Готово · # шага} other {Готово · # шагов}}",
+    "somethingElse": "Что-то другое",
+    "writeAnswer": "Напишите ответ",
+    "send": "Отправить",
+    "steps": "{count, plural, one {# шаг} few {# шага} other {# шагов}}",
+    "underMinute": "меньше минуты",
+    "minutes": "{count} мин",
+    "hours": "{count} ч"
   }
 }

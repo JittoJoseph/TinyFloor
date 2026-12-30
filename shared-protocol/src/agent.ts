@@ -152,7 +152,18 @@ export interface AgentWait {
   already?: boolean;
 }
 
+/**
+ * A message as an agent gets it. In a channel, `before` is the little that was
+ * said there just before it, oldest first, so "what do you think of that?"
+ * makes sense to it.
+ */
+export type AgentMail = ChatMessage & { before?: Array<{ author: string; authorName: string; body: string }> };
+
+/** How much of a channel comes with a message that names an agent: this many messages, from this long before it. */
+export const AGENT_BEFORE_MAX = 10;
+export const AGENT_BEFORE_MS = 24 * 60 * 60 * 1000;
+
 export type AgentAnswer =
   /** `messages`: what was written to it since it last looked, handed over with every answer. */
-  | { ok: true; seq?: number; messages?: ChatMessage[]; desk: boolean; wait?: AgentWait }
+  | { ok: true; seq?: number; messages?: AgentMail[]; desk: boolean; wait?: AgentWait }
   | { ok: false; code: "no_such_channel" | "empty" | "no_floor" };

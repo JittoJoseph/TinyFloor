@@ -33,6 +33,7 @@ import { FloorNudges } from "./FloorNudges";
 import { FloorTyping } from "@/components/room/FloorTyping";
 import { LaunchPill } from "web-shared/components/LaunchPill";
 import { DemoPrompts } from "./DemoPrompts";
+import { MessageAlerts } from "./DesktopAlerts";
 import { PlaceProvider, type OfficeFeature, type Place } from "./place";
 import { useAppUpdates } from "@/lib/updates";
 import { track } from "web-shared/lib/analytics";
@@ -151,6 +152,7 @@ export default function LobbyInside({
             />
             {!onChat && <FloorNudges chatPath={lobbyChatPath} />}
             <FloorTyping chatPath={lobbyChatPath} />
+            <MessageAlerts chatPath={lobbyChatPath} />
             <DemoPrompts />
             {/* The launch day's link, over the pop-out key on a wide screen and over the dock on a phone. */}
             <LaunchPill place="demo" className="absolute bottom-16 end-2 z-40 max-md:bottom-[4.5rem] max-md:end-3" />

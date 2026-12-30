@@ -234,10 +234,10 @@
     "fileSlowDown": "Demasiados archivos a la vez. Inténtalo en un minuto.",
     "fileFailed": "Ese archivo no se subió. Inténtalo de nuevo.",
     "mentionSomeone": "Mencionar a alguien",
-    "notifyTitle": "Activa las notificaciones",
-    "notifyBody": "Mensajes y menciones, incluso con TinyFloor cerrado.",
-    "notifyOn": "Activar",
-    "notNow": "Ahora no",
+    "switchPerson": "Mensajear a otra persona",
+    "findPerson": "Buscar a alguien",
+    "recent": "Recientes",
+    "everyoneElse": "El resto del equipo",
     "photo": "Foto",
     "file": "Archivo",
     "reply": "Responder",
@@ -294,10 +294,11 @@
       "codeBlock": "Bloque de código"
     },
     "meetingBack": "Volver a la reunión",
-    "switchPerson": "Mensajear a otra persona",
-    "findPerson": "Buscar a alguien",
-    "recent": "Recientes",
-    "everyoneElse": "El resto del equipo"
+    "notifyReply": "Recibir notificaciones cuando {name} responda",
+    "notifyMention": "Recibir notificaciones cuando alguien te mencione",
+    "notifyMessage": "Recibir notificaciones cuando alguien te escriba",
+    "notifyAllow": "Permitir",
+    "notNow": "Ahora no"
   },
   "proximity": {
     "talk": "Hablar",
@@ -1637,5 +1638,40 @@
         "body": "Añade una foto o mantén tus iniciales sobre un color a tu elección. Aparecerá en el chat, las reuniones y las listas de personas."
       }
     }
+  },
+  "agentState": {
+    "working": "Trabajando",
+    "needsYou": "Te necesita",
+    "ready": "Listo para lo siguiente",
+    "idle": "Inactivo",
+    "thinking": "Pensando",
+    "seen": "Visto",
+    "later": "Lo leerá en su próxima ejecución",
+    "forLater": "Mensaje para {name} en su próxima ejecución",
+    "answer": "Responder a {name}"
+  },
+  "agentPanel": {
+    "ready": "Listo cuando tú lo estés",
+    "notRunning": "No está en ejecución",
+    "theirs": "{owner} lo ejecuta en {tool}",
+    "connect": "Conectar",
+    "itListens": "{name} está escuchando",
+    "severalListen": "{names} están escuchando",
+    "itThinks": "{name} está pensando",
+    "itWorks": "{name} está trabajando",
+    "itNeedsYou": "{name} te necesita",
+    "itsOff": "{name} no está en ejecución",
+    "stopTalking": "Dejar de hablar con {name}"
+  },
+  "agentCard": {
+    "progress": "{done} de {total}",
+    "doneSteps": "{count, plural, one {Hecho · # paso} other {Hecho · # pasos}}",
+    "somethingElse": "Otra cosa",
+    "writeAnswer": "Escribe tu respuesta",
+    "send": "Enviar",
+    "steps": "{count, plural, one {# paso} other {# pasos}}",
+    "underMinute": "menos de un minuto",
+    "minutes": "{count} min",
+    "hours": "{count} h"
   }
 }

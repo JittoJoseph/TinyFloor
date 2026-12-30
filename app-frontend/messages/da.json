@@ -234,10 +234,10 @@
     "fileSlowDown": "For mange filer på én gang. Prøv igen om et minut.",
     "fileFailed": "Filen blev ikke uploadet. Prøv igen.",
     "mentionSomeone": "Nævn nogen",
-    "notifyTitle": "Slå notifikationer til",
-    "notifyBody": "Beskeder og omtaler, også når TinyFloor er lukket.",
-    "notifyOn": "Slå til",
-    "notNow": "Ikke nu",
+    "switchPerson": "Send besked til en anden",
+    "findPerson": "Find person",
+    "recent": "Seneste",
+    "everyoneElse": "Alle andre",
     "photo": "Foto",
     "file": "Fil",
     "reply": "Svar",
@@ -294,10 +294,11 @@
       "codeBlock": "Kodeblok"
     },
     "meetingBack": "Tilbage til mødet",
-    "switchPerson": "Send besked til en anden",
-    "findPerson": "Find person",
-    "recent": "Seneste",
-    "everyoneElse": "Alle andre"
+    "notifyReply": "Få besked når {name} svarer",
+    "notifyMention": "Få besked når nogen nævner dig",
+    "notifyMessage": "Få besked når nogen skriver til dig",
+    "notifyAllow": "Tillad",
+    "notNow": "Ikke nu"
   },
   "proximity": {
     "talk": "Snak",
@@ -1637,5 +1638,40 @@
         "body": "Tilføj et billede, eller behold dine initialer på en farve, du vælger. Det vises i chat, møder og på lister over personer."
       }
     }
+  },
+  "agentState": {
+    "working": "Arbejder",
+    "needsYou": "Har brug for dig",
+    "ready": "Klar til det næste",
+    "idle": "Inaktiv",
+    "thinking": "Tænker",
+    "seen": "Set",
+    "later": "Læser dette næste gang den kører",
+    "forLater": "Besked til {name} til næste kørsel",
+    "answer": "Svar {name}"
+  },
+  "agentPanel": {
+    "ready": "Klar når du er",
+    "notRunning": "Kører ikke",
+    "theirs": "{owner} kører den i {tool}",
+    "connect": "Forbind",
+    "itListens": "{name} lytter",
+    "severalListen": "{names} lytter",
+    "itThinks": "{name} tænker",
+    "itWorks": "{name} arbejder",
+    "itNeedsYou": "{name} har brug for dig",
+    "itsOff": "{name} kører ikke",
+    "stopTalking": "Stop samtalen med {name}"
+  },
+  "agentCard": {
+    "progress": "{done} af {total}",
+    "doneSteps": "{count, plural, one {Færdig · # trin} other {Færdig · # trin}}",
+    "somethingElse": "Noget andet",
+    "writeAnswer": "Skriv dit svar",
+    "send": "Send",
+    "steps": "{count, plural, one {# trin} other {# trin}}",
+    "underMinute": "under et minut",
+    "minutes": "{count} min",
+    "hours": "{count} t"
   }
 }

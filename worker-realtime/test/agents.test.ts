@@ -79,6 +79,48 @@ describe("agents in chat", () => {
     expect(heard.ok && heard.messages?.map((one) => one.body)).toEqual(["nice, thanks"]);
   });
 
+  it("gets the last few messages of a channel with one that names it, each once", async () => {
+    const office = officeId();
+    const agent = agentIn(office);
+    const ada = await ChatClient.open(office, { id: "ada", name: "Ada" });
+    const bo = await ChatClient.open(office, { id: "bo", name: "Bo" });
+    await ada.next("chat_ready");
+    await bo.next("chat_ready");
+    const run = env.AGENT.getByName(agent.id);
+    await run.act(agent, { t: "hello" });
+    const say = async (who: ChatClient, body: string, mentions?: string[]) => {
+      who.send({ t: "chat_send", channel: "general", body, ...(mentions ? { mentions } : {}) });
+      await ada.next("chat_new");
+    };
+    for (let index = 0; index < 12; index++) await say(bo, `line ${index}`);
+    await say(ada, "@Release bot what do you think?", [agent.id]);
+    await say(ada, "and the second one?", [agent.id]);
+
+    const heard = await run.act(agent, { t: "read", wait: 0 });
+    const mail = heard.ok ? heard.messages! : [];
+    expect(mail.map((one) => one.body)).toEqual(["@Release bot what do you think?", "and the second one?"]);
+    expect(mail[0].before?.map((one) => one.body)).toEqual(Array.from({ length: 10 }, (_, index) => `line ${index + 2}`));
+    expect(mail[0].before?.[0]).toMatchObject({ author: "bo", authorName: "Bo" });
+    // Nothing between the two of hers: nothing said twice.
+    expect(mail[1].before?.some((one) => one.body.startsWith("@Release bot")) ?? false).toBe(false);
+  });
+
+  it("stops seeming to write once it waits again without answering", async () => {
+    const office = officeId();
+    const agent = agentIn(office);
+    const ada = await ChatClient.open(office, { id: "ada", name: "Ada" });
+    await ada.next("chat_ready");
+    const channel = dmChannelId("ada", agent.id);
+    const run = env.AGENT.getByName(agent.id);
+    await run.act(agent, { t: "hello" });
+    ada.send({ t: "chat_send", channel, body: "thanks!" });
+    await ada.next("chat_new");
+    await run.act(agent, { t: "read", wait: 0 });
+    expect(await ada.next("chat_typing")).toMatchObject({ on: true });
+    await run.act(agent, { t: "read", wait: 0, background: true });
+    expect(await ada.next("chat_typing")).toMatchObject({ on: false });
+  });
+
   it("reports what it got done as a card, with its steps and links", async () => {
     const office = officeId();
     const agent = agentIn(office);

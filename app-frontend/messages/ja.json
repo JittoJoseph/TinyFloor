@@ -234,10 +234,10 @@
     "fileSlowDown": "一度に送るファイルが多すぎます。1 分後にもう一度お試しください。",
     "fileFailed": "ファイルをアップロードできませんでした。もう一度お試しください。",
     "mentionSomeone": "メンションする",
-    "notifyTitle": "通知をオンにする",
-    "notifyBody": "TinyFloor を閉じていても、メッセージとメンションが届きます。",
-    "notifyOn": "オンにする",
-    "notNow": "後で",
+    "switchPerson": "他のメンバーにメッセージ",
+    "findPerson": "メンバーを検索",
+    "recent": "最近の会話",
+    "everyoneElse": "その他のメンバー",
     "photo": "写真",
     "file": "ファイル",
     "reply": "返信",
@@ -294,10 +294,11 @@
       "codeBlock": "コードブロック"
     },
     "meetingBack": "ミーティングに戻る",
-    "switchPerson": "他のメンバーにメッセージ",
-    "findPerson": "メンバーを検索",
-    "recent": "最近の会話",
-    "everyoneElse": "その他のメンバー"
+    "notifyReply": "{name} からの返信を通知",
+    "notifyMention": "メンションを通知",
+    "notifyMessage": "メッセージの通知を受け取る",
+    "notifyAllow": "許可",
+    "notNow": "後で"
   },
   "proximity": {
     "talk": "話す",
@@ -1637,5 +1638,40 @@
         "body": "写真を追加するか、好きな色の背景にイニシャルを表示できます。チャットやミーティング、メンバーリストに表示されます。"
       }
     }
+  },
+  "agentState": {
+    "working": "作業中",
+    "needsYou": "対応待ち",
+    "ready": "次の準備完了",
+    "idle": "待機中",
+    "thinking": "考え中",
+    "seen": "既読",
+    "later": "次回実行時に読み込み",
+    "forLater": "{name} の次回実行用にメッセージ",
+    "answer": "{name} に回答"
+  },
+  "agentPanel": {
+    "ready": "準備完了",
+    "notRunning": "実行していません",
+    "theirs": "{owner} が {tool} で実行中",
+    "connect": "接続",
+    "itListens": "{name} が聞いています",
+    "severalListen": "{names} が聞いています",
+    "itThinks": "{name} が考え中",
+    "itWorks": "{name} が作業中",
+    "itNeedsYou": "{name} があなたを必要としています",
+    "itsOff": "{name} は実行されていません",
+    "stopTalking": "{name} との会話を終了"
+  },
+  "agentCard": {
+    "progress": "{done} / {total}",
+    "doneSteps": "{count, plural, other {完了 · # ステップ}}",
+    "somethingElse": "その他",
+    "writeAnswer": "回答を入力",
+    "send": "送信",
+    "steps": "{count, plural, other {# ステップ}}",
+    "underMinute": "1分未満",
+    "minutes": "{count}分",
+    "hours": "{count}時間"
   }
 }

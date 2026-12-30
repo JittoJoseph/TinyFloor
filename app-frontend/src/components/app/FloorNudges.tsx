@@ -469,13 +469,16 @@ function Message({
   onCancel: () => void;
 }) {
   const t = useTranslations("shell");
+  const place = usePlaceIfAny();
   const [text, setText] = useState("");
   const where = isDm(note.channel) ? null : `#${note.channel}`;
 
   const send = () => {
     const body = text.trim();
     if (!body) return;
-    chat.say(note.channel, body);
+    // Answering an agent in a channel reaches it, named or not.
+    const agent = where && place?.people.find((one) => one.id === note.author)?.agent;
+    chat.say(note.channel, body, [], [], undefined, agent ? [note.author] : []);
     setText("");
     onSent();
   };

@@ -234,10 +234,6 @@
     "fileSlowDown": "Too many files at once. Try again in a minute.",
     "fileFailed": "That file didn't upload. Try again.",
     "mentionSomeone": "Mention someone",
-    "notifyTitle": "Turn on notifications",
-    "notifyBody": "Messages and mentions, even when TinyFloor is closed.",
-    "notifyOn": "Turn on",
-    "notNow": "Not now",
     "switchPerson": "Message someone else",
     "findPerson": "Find someone",
     "recent": "Recent",
@@ -297,7 +293,12 @@
       "code": "Code",
       "codeBlock": "Code block"
     },
-    "meetingBack": "Back to meeting"
+    "meetingBack": "Back to meeting",
+    "notifyReply": "Get notified when {name} replies",
+    "notifyMention": "Get notified about mentions",
+    "notifyMessage": "Get notified when someone writes to you",
+    "notifyAllow": "Allow",
+    "notNow": "Not now"
   },
   "proximity": {
     "talk": "Talk",
@@ -1066,25 +1067,20 @@
     "seen": "Seen",
     "later": "Reads this next time it runs",
     "forLater": "Message {name} for its next run",
-    "answer": "Answer {name}",
-    "addTo": "Add to what it's doing",
-    "itsTool": "its app"
+    "answer": "Answer {name}"
   },
   "agentPanel": {
-    "working": "Working",
-    "needsYou": "Needs your answer",
-    "ready": "Ready for what's next",
-    "asks": "Asks: {question}",
+    "ready": "Ready when you are",
     "notRunning": "Not running",
-    "listening": "Listening. Your messages reach it right away",
-    "busy": "Busy elsewhere. It reads messages next time it checks in",
-    "idle": "It reads messages next time it runs",
-    "idleTheirs": "{owner} runs it in {tool}. It reads messages next time it runs",
-    "itsApp": "its app",
-    "last": "Last: {text}, {when}",
-    "seeDesk": "Walk to {name}'s desk",
-    "connectAgain": "Connect again",
-    "more": "More"
+    "theirs": "{owner} runs it in {tool}",
+    "connect": "Connect",
+    "itListens": "{name} is listening",
+    "severalListen": "{names} are listening",
+    "itThinks": "{name} is thinking",
+    "itWorks": "{name} is working",
+    "itNeedsYou": "{name} needs you",
+    "itsOff": "{name} isn't running",
+    "stopTalking": "Stop talking with {name}"
   },
   "agentCard": {
     "progress": "{done} of {total}",

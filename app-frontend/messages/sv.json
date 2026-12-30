@@ -234,10 +234,10 @@
     "fileSlowDown": "För många filer på en gång. Försök igen om en minut.",
     "fileFailed": "Filen laddades inte upp. Försök igen.",
     "mentionSomeone": "Nämn någon",
-    "notifyTitle": "Slå på aviseringar",
-    "notifyBody": "Meddelanden och omnämnanden, även när TinyFloor är stängt.",
-    "notifyOn": "Slå på",
-    "notNow": "Inte nu",
+    "switchPerson": "Meddela någon annan",
+    "findPerson": "Hitta någon",
+    "recent": "Senaste",
+    "everyoneElse": "Alla andra",
     "photo": "Foto",
     "file": "Fil",
     "reply": "Svara",
@@ -294,10 +294,11 @@
       "codeBlock": "Kodblock"
     },
     "meetingBack": "Tillbaka till mötet",
-    "switchPerson": "Meddela någon annan",
-    "findPerson": "Hitta någon",
-    "recent": "Senaste",
-    "everyoneElse": "Alla andra"
+    "notifyReply": "Få notis när {name} svarar",
+    "notifyMention": "Få notis när någon nämner dig",
+    "notifyMessage": "Få notis när någon skriver till dig",
+    "notifyAllow": "Tillåt",
+    "notNow": "Inte nu"
   },
   "proximity": {
     "talk": "Prata",
@@ -1637,5 +1638,40 @@
         "body": "Lägg till ett foto eller behåll dina initialer på en färg du väljer. Den visas i chatt, möten och personlistor."
       }
     }
+  },
+  "agentState": {
+    "working": "Arbetar",
+    "needsYou": "Behöver dig",
+    "ready": "Redo för nästa steg",
+    "idle": "Inaktiv",
+    "thinking": "Tänker",
+    "seen": "Sett",
+    "later": "Läser detta nästa gång den körs",
+    "forLater": "Meddela {name} inför nästa körning",
+    "answer": "Svara {name}"
+  },
+  "agentPanel": {
+    "ready": "Redo när du är",
+    "notRunning": "Körs inte",
+    "theirs": "{owner} kör den i {tool}",
+    "connect": "Anslut",
+    "itListens": "{name} lyssnar",
+    "severalListen": "{names} lyssnar",
+    "itThinks": "{name} tänker",
+    "itWorks": "{name} arbetar",
+    "itNeedsYou": "{name} behöver dig",
+    "itsOff": "{name} körs inte",
+    "stopTalking": "Sluta prata med {name}"
+  },
+  "agentCard": {
+    "progress": "{done} av {total}",
+    "doneSteps": "{count, plural, one {Klar · # steg} other {Klar · # steg}}",
+    "somethingElse": "Något annat",
+    "writeAnswer": "Skriv ditt svar",
+    "send": "Skicka",
+    "steps": "{count, plural, one {# steg} other {# steg}}",
+    "underMinute": "under en minut",
+    "minutes": "{count} min",
+    "hours": "{count} h"
   }
 }

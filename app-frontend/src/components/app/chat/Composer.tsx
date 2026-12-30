@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore, type ComponentType } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type ComponentType, type ReactNode } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import {
   ArrowUp,
@@ -123,6 +123,7 @@ export function Composer({
   onVoiceBlocked,
   onAttachBlocked,
   catchKeys = true,
+  above,
   compact = false,
 }: {
   placeholder: string;
@@ -158,6 +159,8 @@ export function Composer({
    * over the floor (its window there), where those keys walk you.
    */
   catchKeys?: boolean;
+  /** Something the box sits in front of, joined to its top edge (NotifyStrip). */
+  above?: ReactNode;
   /** In a small window: closer to its edges. */
   compact?: boolean;
 }) {
@@ -484,6 +487,7 @@ export function Composer({
         </p>
       )}
 
+      {above}
       <div
         className={cn(
           "squircle relative border border-border bg-card shadow-[0_1px_2px_rgb(0_0_0/0.04)] transition-colors focus-within:border-border-strong",

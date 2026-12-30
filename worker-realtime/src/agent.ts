@@ -7,11 +7,11 @@ import {
   type AgentCall,
   type AgentCard,
   type AgentLast,
+  type AgentMail,
   type AgentIdentity,
   type AgentResident,
   type AgentState,
   type AgentWait,
-  type ChatMessage,
   type StatusNote,
 } from "shared-protocol";
 
@@ -51,7 +51,7 @@ interface Wait {
   seenAt: number;
   /** Beside whoever it asked, until then. */
   visitUntil?: number;
-  messages?: ChatMessage[];
+  messages?: AgentMail[];
 }
 
 const lookEvery = (wait: Wait, now: number) => LOOKS.find((one) => now - wait.since < one.within)!.everyMs;
@@ -174,6 +174,9 @@ export class Agent extends DurableObject<Env> {
         return { ok: true, seq: posted.seq, desk, messages: await this.inbox(identity, 0) };
       }
       case "read": {
+        const wait = Math.max(0, Math.min(AGENT_WAIT_LONG_S, call.wait)) * 1000;
+        // Nothing left to say either: what it read and didn't answer ("thanks") needed no answer.
+        if (call.background || wait >= LISTEN_MIN_MS) await this.stopReplying(identity);
         if (call.background) {
           // Nothing left to do but hear from people, unless it's still waiting for an answer.
           if ((await this.state()) !== "waiting") {
@@ -183,7 +186,6 @@ export class Agent extends DurableObject<Env> {
           return this.waitOn(identity, now);
         }
         let desk = await this.be(identity, this.running(await this.state()), await this.note());
-        const wait = Math.max(0, Math.min(AGENT_WAIT_LONG_S, call.wait)) * 1000;
         const messages = await this.inbox(identity, wait);
         // The answer it was waiting for came: back at work.
         if (messages.length && (await this.state()) === "waiting") desk = await this.be(identity, "working", null);
@@ -354,7 +356,7 @@ export class Agent extends DurableObject<Env> {
   }
 
   /** What was written to it since it last looked: it's writing back there now, and the writer sees it was seen. */
-  private async inbox(identity: AgentIdentity, waitMs: number): Promise<ChatMessage[]> {
+  private async inbox(identity: AgentIdentity, waitMs: number): Promise<AgentMail[]> {
     // A real wait: listening from now until it ends, and a little after (LISTEN_GRACE_MS).
     const listens = waitMs >= LISTEN_MIN_MS;
     if (listens) {
@@ -372,7 +374,7 @@ export class Agent extends DurableObject<Env> {
   }
 
   /** What was said to it since it last looked, waiting up to `waitMs` for something. */
-  private async read(identity: AgentIdentity, waitMs: number): Promise<ChatMessage[]> {
+  private async read(identity: AgentIdentity, waitMs: number): Promise<AgentMail[]> {
     const chat = this.env.CHAT.getByName(identity.officeId);
     const ends = Date.now() + waitMs;
     for (;;) {
@@ -385,7 +387,7 @@ export class Agent extends DurableObject<Env> {
   }
 
   /** Where it was written to, it's now writing back: the team sees it typing there until it does, or gives up. */
-  private async startReplying(identity: AgentIdentity, messages: ChatMessage[]): Promise<void> {
+  private async startReplying(identity: AgentIdentity, messages: AgentMail[]): Promise<void> {
     if (!messages.length) return;
     const replying = (await this.ctx.storage.get<Record<string, number>>("replying")) ?? {};
     const now = Date.now();

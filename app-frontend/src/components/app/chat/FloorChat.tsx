@@ -136,7 +136,7 @@ function Window({ id }: { id: string }) {
   const profile = usePerson(id);
   const zone = profile?.timeZone;
   const time = zone && hoursAhead(zone) !== 0 ? timeIn(zone, locale) : null;
-  // An agent: the app it runs in. What it's doing is in the panel over the conversation.
+  // An agent: the app it runs in. What it's doing is in the conversation.
   const agent = person?.agent;
   const how: ReactNode = agent ? (
     <>
@@ -270,7 +270,7 @@ function Window({ id }: { id: string }) {
                     title={name}
                     body={place.kind === "lobby" ? t("lobbyDmIntro") : t("dmIntro", { name })}
                     actions={
-                      empty && (
+                      empty && !agent && (
                         <>
                           <Chip solid icon={<Hand />} onClick={() => chat.say(open, t("starterHi", { name: firstName(name) }))}>
                             {t("sayHi")}

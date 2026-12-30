@@ -1,97 +1,140 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
+import { AnimatePresence, motion } from "motion/react";
 import { useFormatter, useNow, useTranslations } from "next-intl";
-import { Footprints, Link2, MoreHorizontal } from "web-shared/components/ui/icons";
+import { X } from "web-shared/components/ui/icons";
 import { cn } from "web-shared/lib/utils";
 import { useAuth } from "@/contexts/AuthContext";
 import { useOffice } from "@/components/app/OfficeShell";
-import { useWalkTo } from "@/components/app/place";
-import { IconButton } from "@/components/ui/IconButton";
-import { Menu, MenuItem } from "@/components/ui/Menu";
 import { CLIENT_NAMES, isClientMark } from "@/lib/agentClients";
+import { EASE_OUT } from "@/lib/ease";
+import { OrbPlace } from "./AgentOrb";
 import { AgentSheet } from "./AgentSheet";
-import { DotWave, Sheen, type AgentNow } from "./AgentState";
+import { Sheen, type AgentNow } from "./AgentState";
+
+/** Opens and closes at its own height, keeping its words until it's shut. */
+export function Fold({ open, children }: { open: boolean; children: ReactNode }) {
+  return (
+    <AnimatePresence initial={false}>
+      {open && (
+        <motion.div
+          key="fold"
+          initial={{ height: 0, opacity: 0 }}
+          animate={{ height: "auto", opacity: 1 }}
+          exit={{ height: 0, opacity: 0, transition: { height: { duration: 0.28, ease: EASE_OUT }, opacity: { duration: 0.12 } } }}
+          transition={{ height: { duration: 0.34, ease: EASE_OUT }, opacity: { duration: 0.2, delay: 0.06 } }}
+          className="shrink-0 overflow-hidden"
+        >
+          {children}
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}
 
 /**
- * At the top of a conversation with an agent: what it's on, or what it needs
- * from you, and whether what you write reaches it now (it's waiting for
- * messages) or on its next call or run. Its desk is a press away, and whoever
- * may change it can connect it again from here.
+ * At the top of a conversation with an agent while it's busy with nothing, as
+ * small as its words: that it's ready, or that it isn't running, and what it
+ * last got done. What's under it fades out as it scrolls away.
+ * Whoever may, connects it from here when it isn't running.
  */
-export function AgentPanel({ id, name, now, compact = false }: { id: string; name: string; now: AgentNow; compact?: boolean }) {
+export function RestingCard({ id, now, compact = false }: { id: string; now: AgentNow; compact?: boolean }) {
   const t = useTranslations("agentPanel");
   const format = useFormatter();
   const clock = useNow({ updateInterval: 60_000 });
   const { user } = useAuth();
   const { office, overview } = useOffice();
-  const walkTo = useWalkTo();
   const [sheet, setSheet] = useState(false);
 
   const agent = overview.agents?.find((one) => one.id === id);
+  const off = now.state === "idle";
   const mine = !!agent && (agent.owner.id === user?.id || office.role === "admin");
   const tool = isClientMark(agent?.client) && agent.client !== "mcp" ? CLIENT_NAMES[agent.client] : null;
-  const owner = agent && agent.owner.id !== user?.id ? agent.owner.name : null;
-
-  // The first line: what it's doing, in its own words.
-  const headline = now.ready ? (
-    <span className="flex min-w-0 items-center gap-2 text-foreground">
-      <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-ok" />
-      <span className="truncate">{t("ready")}</span>
-    </span>
-  ) : now.state === "working" ? (
-    <span className="flex min-w-0 items-center gap-2">
-      <DotWave />
-      <Sheen className="truncate">{now.doing ?? t("working")}</Sheen>
-    </span>
-  ) : now.state === "waiting" ? (
-    <span className="flex min-w-0 items-center gap-2 font-medium text-foreground">
-      <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-foreground" />
-      <span className="truncate">{now.asking ? t("asks", { question: now.asking }) : t("needsYou")}</span>
-    </span>
-  ) : (
-    <span className="flex min-w-0 items-center gap-2 text-foreground">
-      <span aria-hidden className="size-1.5 shrink-0 rounded-full border border-muted-foreground/60" />
-      <span className="truncate">{t("notRunning")}</span>
-    </span>
-  );
-
-  // The second: whether what you write reaches it now, and when it doesn't, when it will.
-  const reach = now.listening
-    ? t("listening")
-    : now.state === "idle"
-      ? owner
-        ? t("idleTheirs", { owner, tool: tool ?? t("itsApp") })
-        : t("idle")
-      : t("busy");
-  // Idle, what it last got done says more than when it reads (the box and your message say that).
-  const last =
-    now.state === "idle" && now.last
-      ? t("last", { text: now.last.text, when: format.relativeTime(Math.min(now.last.at, clock.getTime()), { now: clock, style: "narrow" }) })
-      : null;
+  // Not running and someone else's: who to ask. Otherwise what it last got done, if it said.
+  const under =
+    off && agent && !mine && tool
+      ? { text: t("theirs", { owner: agent.owner.name, tool }) }
+      : now.last
+        ? { text: now.last.text, when: format.relativeTime(Math.min(now.last.at, clock.getTime()), { now: clock, style: "narrow" }) }
+        : null;
 
   return (
-    <div className={cn("shrink-0", compact ? "px-2.5 pt-2.5" : "px-4 pt-3 sm:px-5")}>
-      <div className="squircle flex items-center gap-3 rounded-[18px] border border-border bg-background py-2.5 pe-2 ps-3.5">
-        <div className="flex min-w-0 flex-1 flex-col gap-0.5 text-[13.5px] leading-[19px] text-muted-foreground">
-          {headline}
-          <span className="flex min-w-0 items-center gap-1.5 text-[12px] leading-[17px]">
-            {now.listening && <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-ok" />}
-            <span className="truncate">{last ?? reach}</span>
-          </span>
-        </div>
-        <div className="flex shrink-0 items-center gap-1">
-          <IconButton label={t("seeDesk", { name })} size="sm" bare icon={<Footprints />} onClick={() => walkTo(id)} />
-          {mine && (
-            <Menu align="end" width={220} trigger={<IconButton label={t("more")} size="sm" icon={<MoreHorizontal />} bare />}>
-              <MenuItem icon={<Link2 />} onSelect={() => setSheet(true)}>
-                {t("connectAgain")}
-              </MenuItem>
-            </Menu>
+    <div className={cn("flex justify-center px-4 pb-2.5", compact ? "pt-2.5" : "pt-3")}>
+      <div
+        className={cn(
+          "flex min-h-[52px] min-w-0 max-w-[26rem] items-center gap-3 rounded-full border border-border bg-card py-1.5 ps-2 shadow-[0_2px_6px_-2px_rgb(0_0_0/0.12)]",
+          off && mine ? "pe-2.5" : "pe-6",
+        )}
+      >
+        <OrbPlace slot="card" size={38} />
+        <div className="min-w-0">
+          <p className="truncate text-[14px] font-medium leading-[19px] text-foreground">{off ? t("notRunning") : t("ready")}</p>
+          {under && (
+            <p className="flex text-[12.5px] leading-[17px] text-muted-foreground">
+              <span className="min-w-0 truncate">{under.text}</span>
+              {"when" in under && <span className="shrink-0 whitespace-pre"> · {under.when}</span>}
+            </p>
           )}
         </div>
+        {off && mine && (
+          <button
+            type="button"
+            onClick={() => setSheet(true)}
+            className="ms-2 h-8 shrink-0 cursor-pointer rounded-full bg-foreground px-3.5 text-[13px] font-medium text-background transition-opacity hover:opacity-90 active:opacity-80"
+          >
+            {t("connect")}
+          </button>
+        )}
       </div>
       {sheet && <AgentSheet open again={id} onClose={() => setSheet(false)} />}
+    </div>
+  );
+}
+
+/**
+ * Over the box: what the agent you're talking with is up to now. While it
+ * shows in a channel, what you write reaches it without naming it; `onEnd`
+ * stops that.
+ */
+export function AgentLine({
+  words,
+  busy,
+  strong,
+  onEnd,
+  endLabel,
+  compact = false,
+}: {
+  words: string;
+  /** At something: the words have a sheen passing over them. */
+  busy: boolean;
+  /** It needs you. */
+  strong: boolean;
+  onEnd?: () => void;
+  endLabel?: string;
+  compact?: boolean;
+}) {
+  return (
+    <div role="status" className={cn("flex h-9 items-center gap-2.5 pb-2.5 text-[13.5px]", compact ? "pe-3 ps-4" : "pe-5 ps-6 sm:pe-6 sm:ps-7")}>
+      <OrbPlace slot="line" size={22} />
+      <motion.span key={words} initial={{ opacity: 0.35 }} animate={{ opacity: 1 }} transition={{ duration: 0.22 }} className="flex min-w-0 flex-1">
+        {busy ? (
+          <Sheen className="truncate">{words}</Sheen>
+        ) : (
+          <span className={cn("truncate", strong ? "font-medium text-foreground" : "text-muted-foreground")}>{words}</span>
+        )}
+      </motion.span>
+      {onEnd && (
+        <button
+          type="button"
+          aria-label={endLabel}
+          title={endLabel}
+          onClick={onEnd}
+          className="squircle flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-[9px] text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+        >
+          <X className="size-3.5" />
+        </button>
+      )}
     </div>
   );
 }

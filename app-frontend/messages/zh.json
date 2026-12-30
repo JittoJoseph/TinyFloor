@@ -234,10 +234,10 @@
     "fileSlowDown": "一次发送的文件太多，请一分钟后再试。",
     "fileFailed": "文件没有上传成功，请再试一次。",
     "mentionSomeone": "提及某人",
-    "notifyTitle": "开启通知",
-    "notifyBody": "即使关闭了 TinyFloor，也能收到消息和提及。",
-    "notifyOn": "开启",
-    "notNow": "暂不",
+    "switchPerson": "给其他人发消息",
+    "findPerson": "查找成员",
+    "recent": "最近联系",
+    "everyoneElse": "其他成员",
     "photo": "照片",
     "file": "文件",
     "reply": "回复",
@@ -294,10 +294,11 @@
       "codeBlock": "代码块"
     },
     "meetingBack": "回到会议",
-    "switchPerson": "给其他人发消息",
-    "findPerson": "查找成员",
-    "recent": "最近联系",
-    "everyoneElse": "其他成员"
+    "notifyReply": "{name} 回复时通知我",
+    "notifyMention": "有人提及我时通知我",
+    "notifyMessage": "有人给我发消息时通知我",
+    "notifyAllow": "允许",
+    "notNow": "暂不"
   },
   "proximity": {
     "talk": "说话",
@@ -1637,5 +1638,40 @@
         "body": "你可以上传照片，或选择喜欢的颜色作为姓名首字母背景，头像将显示在聊天、会议和人员列表中。"
       }
     }
+  },
+  "agentState": {
+    "working": "工作中",
+    "needsYou": "需要你",
+    "ready": "准备就绪",
+    "idle": "空闲",
+    "thinking": "思考中",
+    "seen": "已读",
+    "later": "下次运行时读取",
+    "forLater": "给 {name} 留言，下次运行时处理",
+    "answer": "回复 {name}"
+  },
+  "agentPanel": {
+    "ready": "随时待命",
+    "notRunning": "未运行",
+    "theirs": "{owner} 在 {tool} 中运行它",
+    "connect": "连接",
+    "itListens": "{name} 正在聆听",
+    "severalListen": "{names} 正在聆听",
+    "itThinks": "{name} 正在思考",
+    "itWorks": "{name} 正在工作",
+    "itNeedsYou": "{name} 需要你",
+    "itsOff": "{name} 未运行",
+    "stopTalking": "停止与 {name} 对话"
+  },
+  "agentCard": {
+    "progress": "{done} / {total}",
+    "doneSteps": "{count, plural, one {已完成 · # 步} other {已完成 · # 步}}",
+    "somethingElse": "其他事项",
+    "writeAnswer": "输入你的回答",
+    "send": "发送",
+    "steps": "{count, plural, one {# 步} other {# 步}}",
+    "underMinute": "不到一分钟",
+    "minutes": "{count} 分钟",
+    "hours": "{count} 小时"
   }
 }

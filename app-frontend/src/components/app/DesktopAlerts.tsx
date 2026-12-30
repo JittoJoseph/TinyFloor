@@ -15,6 +15,30 @@ import { help } from "@/lib/help";
 import { onSeatWait } from "@/lib/seatWait";
 import { playSound } from "@/lib/sounds";
 
+/** Messages meant for you, while you're in another window: a direct message, a mention. */
+export function MessageAlerts({ chatPath }: { chatPath: (channel: string) => string }) {
+  const router = useRouter();
+  // The path changes with every render of the shell; the subscription should not.
+  const open = useEffectEvent((channel: string) => router.push(chatPath(channel)));
+
+  useEffect(
+    () =>
+      chat.onIncoming((message) => {
+        const dm = isDm(message.channel);
+        if (!dm && !message.mentions?.includes(chat.getSnapshot().me)) return;
+        const body = plainMessage(message.body) || message.files?.map((file) => `📎 ${file.name}`).join(", ") || "";
+        notify({
+          title: dm ? message.authorName : `${message.authorName} · #${message.channel}`,
+          body: body.length > 160 ? `${body.slice(0, 160)}…` : body,
+          tag: `chat:${message.channel}`,
+          onClick: () => open(message.channel),
+        });
+      }),
+    [],
+  );
+  return null;
+}
+
 /**
  * What reaches you in another window (lib/notify.ts): a direct message, a
  * mention, the TinyFloor team writing, a call or an ask into a meeting, a
@@ -38,24 +62,6 @@ export function DesktopAlerts({
   const tMeetings = useTranslations("meetings");
   const router = useRouter();
   const { incoming, invite } = useCall("incoming", "invite");
-  // The path changes with every render of the shell; the subscription should not.
-  const open = useEffectEvent((channel: string) => router.push(chatPath(channel)));
-
-  useEffect(
-    () =>
-      chat.onIncoming((message) => {
-        const dm = isDm(message.channel);
-        if (!dm && !message.mentions?.includes(chat.getSnapshot().me)) return;
-        const body = plainMessage(message.body) || message.files?.map((file) => `📎 ${file.name}`).join(", ") || "";
-        notify({
-          title: dm ? message.authorName : `${message.authorName} · #${message.channel}`,
-          body: body.length > 160 ? `${body.slice(0, 160)}…` : body,
-          tag: `chat:${message.channel}`,
-          onClick: () => open(message.channel),
-        });
-      }),
-    [],
-  );
 
   // Someone waiting for a seat is a person kept outside: a sound, and a notification that stays until it's seen.
   const letIn = useEffectEvent((path: string) => router.push(path));
@@ -127,5 +133,5 @@ export function DesktopAlerts({
   }, [waiting]);
   useEffect(() => () => setBadge(0), []);
 
-  return null;
+  return <MessageAlerts chatPath={chatPath} />;
 }

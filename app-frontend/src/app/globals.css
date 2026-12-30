@@ -253,42 +253,11 @@
   animation: agent-sheen 2.4s linear infinite;
 }
 
-/* An agent at work: a 3x3 grid of dots with a wave crossing it (components/agents/AgentState DotWave). */
-.agent-wave {
-  display: inline-grid;
-  grid-template-columns: repeat(3, 3px);
-  gap: 2px;
-  flex: none;
-}
-
-.agent-wave > i {
-  width: 3px;
-  height: 3px;
-  border-radius: 50%;
-  background: currentColor;
-  opacity: 0.2;
-  animation: agent-wave 1.2s ease-in-out infinite;
-}
-
-@keyframes agent-wave {
-  0%,
-  100% {
-    opacity: 0.2;
-  }
-  35% {
-    opacity: 0.95;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .agent-sheen {
     animation: none;
     background: none;
     color: var(--color-muted-foreground);
-  }
-  .agent-wave > i {
-    animation: none;
-    opacity: 0.55;
   }
 }
 

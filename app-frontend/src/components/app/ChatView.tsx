@@ -40,7 +40,6 @@ import { cn } from "web-shared/lib/utils";
 import { track } from "web-shared/lib/analytics";
 import { ShellView } from "./AppShell";
 import { PresenceDock } from "./PresenceDock";
-import { NotifyCard } from "./chat/NotifyCard";
 import { usePlace, useWalkTo, type PlacePerson } from "./place";
 import { ConversationIntro } from "./chat/Conversation";
 import { ConversationPane } from "./chat/ConversationPane";
@@ -378,7 +377,6 @@ export function ChatView({ channel }: { channel?: string }) {
             </Section>
           </nav>
 
-          {!lobby && dms.length > 0 && <NotifyCard />}
           <PresenceDock place={place.name} settingsHref={place.paths.settings} />
           <CommandPalette
             items={items}
@@ -413,7 +411,7 @@ export function ChatView({ channel }: { channel?: string }) {
                 other.id,
                 other.displayName,
                 other.agent && otherAgentNow ? (
-                  // An agent: its mark by its name; what it's up to is in the panel over the conversation.
+                  // An agent: its mark by its name; what it's up to is in the conversation.
                   <button type="button" className="flex min-w-0 cursor-pointer items-center gap-2.5 squircle rounded-[11px] px-1 py-1 hover:bg-muted">
                     <AvatarOf id={other.id} size={24} />
                     <span className="truncate text-[15px] font-semibold text-foreground">{title}</span>
@@ -480,7 +478,7 @@ export function ChatView({ channel }: { channel?: string }) {
                 title={other.displayName}
                 body={lobby ? t("lobbyDmIntro") : t("dmIntro", { name: other.displayName })}
                 actions={
-                  empty && (
+                  empty && !other.agent && (
                     <>
                       <Chip solid icon={<Hand />} onClick={() => chat.say(open, t("starterHi", { name: firstName(other.displayName) }))}>
                         {t("sayHi")}

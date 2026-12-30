@@ -31,7 +31,10 @@ import {
   type ChatClientMessage,
   type ChatFile,
   type ChatMeeting,
+  AGENT_BEFORE_MAX,
+  AGENT_BEFORE_MS,
   type AgentCard,
+  type AgentMail,
   type ChatMessage,
   type ChatReply,
   type ChatServerMessage,
@@ -94,6 +97,8 @@ const COLUMNS = "seq, channel, author, author_name, body, files, mentions, at, e
 const UNSPACED = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}\p{Script=Thai}]/u;
 /** A message's id from its sender's app (ChatMessage.nonce): a short random string. */
 const NONCE = /^[A-Za-z0-9_-]{8,64}$/;
+/** How much of each message said before one an agent gets is shown to it. */
+const AGENT_BEFORE_BODY = 400;
 /** Lobby direct messages passed along lately, by sender and id, so one sent again isn't passed twice. */
 const PASSED_KEPT = 200;
 
@@ -461,9 +466,9 @@ export class Chat extends DurableObject<Env> {
   /**
    * What was said to an agent after `after` (a message's seq): direct messages
    * with it, mentions of it and replies to what it wrote, from people, oldest first. Its own messages,
-   * cards and meetings aren't for it to answer.
+   * cards and meetings aren't for it to answer. One that mentions it in a channel brings what was said just before.
    */
-  async agentInbox(agentId: string, after: number, limit = 20): Promise<{ messages: ChatMessage[]; last: number }> {
+  async agentInbox(agentId: string, after: number, limit = 20): Promise<{ messages: AgentMail[]; last: number }> {
     const rows = this.sql
       .exec<MessageRow>(
         `SELECT ${COLUMNS} FROM messages
@@ -480,7 +485,13 @@ export class Chat extends DurableObject<Env> {
       )
       .toArray();
     this.sql.exec("INSERT OR IGNORE INTO agents (id) VALUES (?)", agentId);
-    const messages = this.withReplies(rows, rows.map((row) => toMessage(row)));
+    const messages: AgentMail[] = this.withReplies(rows, rows.map((row) => toMessage(row)));
+    const given = new Set(messages.map((message) => message.seq));
+    for (const message of messages) {
+      if (isDm(message.channel) || !message.mentions?.includes(agentId)) continue;
+      const before = this.saidBefore(message, given);
+      if (before.length) message.before = before;
+    }
     const last = Number(this.sql.exec<{ seq: number | null }>("SELECT MAX(seq) AS seq FROM messages").one().seq ?? 0);
     const seen = new Map<string, number>();
     for (const message of messages) {
@@ -497,6 +508,25 @@ export class Chat extends DurableObject<Env> {
       }
     }
     return { messages, last: messages.length ? messages[messages.length - 1].seq : Math.max(after, last) };
+  }
+
+  /** The last few messages in a channel before this one, oldest first, without those `given` already (and those are given from here on). */
+  private saidBefore(message: ChatMessage, given: Set<number>): NonNullable<AgentMail["before"]> {
+    const rows = this.sql
+      .exec<{ seq: number; author: string; author_name: string; body: string }>(
+        `SELECT seq, author, author_name, body FROM messages
+         WHERE channel = ? AND seq < ? AND at >= ? AND meeting IS NULL AND talk IS NULL AND body != ''
+         ORDER BY seq DESC LIMIT ?`,
+        message.channel,
+        message.seq,
+        message.at - AGENT_BEFORE_MS,
+        AGENT_BEFORE_MAX,
+      )
+      .toArray()
+      .filter((row) => !given.has(Number(row.seq)))
+      .reverse();
+    for (const row of rows) given.add(Number(row.seq));
+    return rows.map((row) => ({ author: String(row.author), authorName: String(row.author_name), body: String(row.body).slice(0, AGENT_BEFORE_BODY) }));
   }
 
   /** In a direct message with an agent, the last message it has picked up. */

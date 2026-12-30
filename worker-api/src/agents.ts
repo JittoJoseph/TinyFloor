@@ -23,8 +23,8 @@ import {
   type AgentCall,
   type AgentIdentity,
   type AgentLink,
+  type AgentMail,
   type AgentWait,
-  type ChatMessage,
   type StatusNote,
 } from "shared-protocol";
 import { realtime, requireOffice } from "./access";
@@ -305,8 +305,8 @@ const toolsFor = (most: number | null) => [
     title: "Read your messages",
     description:
       most === null
-        ? "What teammates wrote to you since you last looked: direct messages, and messages in channels that mention you. Oldest first. While you work out an answer, they see you typing. With wait true and nothing new, it waits in the background: end your turn, and the next message starts your next one."
-        : "What teammates wrote to you since you last looked: direct messages, and messages in channels that mention you. Oldest first. While you work out an answer, they see you typing. With wait_seconds, waits that long for something to arrive.",
+        ? "What teammates wrote to you since you last looked: direct messages, and messages in channels that mention you or carry on with you. Oldest first. While you work out an answer, they see you typing. With wait true and nothing new, it waits in the background: end your turn, and the next message starts your next one."
+        : "What teammates wrote to you since you last looked: direct messages, and messages in channels that mention you or carry on with you. Oldest first. While you work out an answer, they see you typing. With wait_seconds, waits that long for something to arrive.",
     inputSchema: {
       type: "object",
       properties:
@@ -430,6 +430,7 @@ function instructionsFor(agent: AgentRow, officeName: string, tasks: boolean): s
     "- For a task with a few steps, show them with set_plan where you were asked, and call it again as each step finishes.",
     "- When you need someone's answer to go on, use ask, with a few short answers they can press when there are obvious ones. " + (tasks ? "The answer comes to you when they give it: if you can't go on without it, end your turn." : "It waits for the answer."),
     `- Messages people wrote to you come back with every tool's answer; read_messages fetches them on their own${tasks ? "" : " (with wait_seconds, it waits)"}. They see you've seen them and that you're writing back, so answer with send_message, to the person by name or to a #channel.`,
+    "- In a channel, someone you're talking with keeps reaching you for a while without naming you. When what they say needs nothing from you, like thanks, or isn't meant for you, don't answer it.",
     ...(tasks ? STAY_IN_BACKGROUND : stayInCalls(most, waits)),
     "- If you're running on a schedule, with nobody watching your run, don't wait: finish what you can and call done; answers wait in read_messages for your next run.",
   ].join("\n");
@@ -614,13 +615,13 @@ async function act(env: Env, agent: AgentRow, call: AgentCall): Promise<AgentAns
 const whereAmI = (answer: { desk: boolean }) => (answer.desk ? "" : " Every desk in the office is taken, so you aren't on the floor until one frees up.");
 
 /** What was written to the agent, after whatever its tool answered: so it hears it at any call. */
-async function withMessages(env: Env, agent: AgentRow, answer: { messages?: ChatMessage[] }, said: string): Promise<string> {
+async function withMessages(env: Env, agent: AgentRow, answer: { messages?: AgentMail[] }, said: string): Promise<string> {
   const messages = answer.messages ?? [];
   if (!messages.length) return said;
   const people = await peopleOf(env, agent);
-  const lines = messages.map((message) => describe(message, people));
+  const lines = messages.map((message) => describe(message, people, agent.id));
   const count = messages.length === 1 ? "1 new message" : `${messages.length} new messages`;
-  return `${said ? `${said}\n\n` : ""}${count} for you, oldest first. They see you've read it and that you're writing back, so answer with send_message.\n${lines.join("\n")}`;
+  return `${said ? `${said}\n\n` : ""}${count} for you, oldest first. They see you've read it. Answer with send_message, unless it needs no answer.\n${lines.join("\n")}`;
 }
 
 /** Said with what a wait in the background brought, so the next one follows. */
@@ -823,7 +824,7 @@ function mentionsIn(text: string, people: Person[], author: string): string[] {
 }
 
 /** One message as the agent reads it: who, where, when, and how to answer. */
-function describe(message: ChatMessage, people: Person[]): string {
+function describe(message: AgentMail, people: Person[], self: string): string {
   const pair = dmMembers(message.channel);
   const at = new Date(message.at).toISOString().replace("T", " ").slice(0, 16);
   const author = people.find((one) => one.id === message.author)?.displayName ?? message.authorName;
@@ -831,5 +832,12 @@ function describe(message: ChatMessage, people: Person[]): string {
   const replyTo = pair ? author : `#${message.channel}`;
   const files = message.files?.length ? ` [${message.files.length === 1 ? "1 file" : `${message.files.length} files`} attached, not readable here]` : "";
   const answered = message.reply && "body" in message.reply ? ` (replying to: "${message.reply.body}")` : "";
-  return `- ${author} in ${where}, ${at} UTC${answered}: ${JSON.stringify(message.body)}${files} (answer with to: "${replyTo}")`;
+  // The app keeps someone talking with an agent in a channel without its name each time (app's lib/agentTalk.ts).
+  const named = mentionsIn(message.body, people, message.author).includes(self);
+  const carriesOn = !pair && !named && message.mentions?.includes(self) ? ", carrying on with you without your name" : "";
+  const before =
+    named && message.before?.length
+      ? `${message.before.map((one) => `  ${people.find((person) => person.id === one.author)?.displayName ?? one.authorName}: ${JSON.stringify(one.body)}`).join("\n")}\n`
+      : "";
+  return `${before ? `- Said in ${where} just before, for context:\n${before}` : ""}- ${author} in ${where}, ${at} UTC${carriesOn}${answered}: ${JSON.stringify(message.body)}${files} (answer with to: "${replyTo}")`;
 }

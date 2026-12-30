@@ -225,9 +225,10 @@ class ChatSocket {
    * Says something; `replyTo` answers a message in the same conversation. It
    * shows at once, faded, and goes out now or as soon as the connection is
    * back; its id (`nonce`) lets the room's copy replace it, and stops it being
-   * posted twice when it has to go again.
+   * posted twice when it has to go again. `carriesOn`: agents it reaches
+   * without naming them, as you're talking with them there (lib/agentTalk).
    */
-  say(channel: string, body: string, files: ChatFile[] = [], mentions: string[] = [], replyTo?: number) {
+  say(channel: string, body: string, files: ChatFile[] = [], mentions: string[] = [], replyTo?: number, carriesOn: string[] = []) {
     const answering: { replyTo?: number; quote?: { author: string; body: string } } =
       replyTo !== undefined && Number.isFinite(replyTo) && replyTo !== 0 ? { replyTo } : {};
     // A lobby direct message (below zero) was never stored: the room can only quote it from what this page has.
@@ -244,7 +245,7 @@ class ChatSocket {
       body,
       at: Date.now(),
       ...(files.length ? { files } : {}),
-      ...(mentions.length ? { mentions } : {}),
+      ...(mentions.length || carriesOn.length ? { mentions: [...new Set([...mentions, ...carriesOn])] } : {}),
       ...answering,
     };
     this.setPending(channel, [...(this.state.pending[channel] ?? []), pending]);
@@ -256,6 +257,7 @@ class ChatSocket {
       voice: files.some((file) => file.duration !== undefined),
       file: files.some((file) => !file.type.startsWith("image/") && file.duration === undefined),
       mentions: mentions.length,
+      carries_on: carriesOn.length > 0,
       reply: "replyTo" in answering,
       // Said from the small window over the floor rather than in Chat.
       on_floor: !!floorChatWith() && channel.includes(floorChatWith()!),

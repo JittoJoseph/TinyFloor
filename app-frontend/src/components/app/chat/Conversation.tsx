@@ -2,6 +2,7 @@
 
 import { Fragment, memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useFormatter, useLocale, useNow, useTranslations } from "next-intl";
+import { AgentMark } from "@/lib/agentClients";
 import { AlertCircle, ArrowDown, Check, CheckCheck, Clock, Copy, Download, FileText, ImagePlus, Pencil, Reply, SmilePlus, Trash2 } from "web-shared/components/ui/icons";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { isPicture, isVoice, type AgentCard, type ChatFile, type ChatMeeting } from "shared-protocol/chat";
@@ -19,9 +20,10 @@ import { Formatted } from "./Formatted";
 import { formatKey } from "@/lib/chatEditing";
 import { plainMessage } from "shared-protocol/chatFormat";
 import { AvatarOf, AvatarStack } from "@/components/character/Avatar";
-import { DotWave, Sheen } from "@/components/agents/AgentState";
 
 export interface Line {
+  /** Said by an AI agent: the tool it runs in, whose mark goes by its name. */
+  agent?: { client?: string | null };
   id: string;
   /** What React knows it by, when that's not its id: a message keeps it from being shown to being sent. */
   key?: string;
@@ -188,6 +190,17 @@ export function Conversation({
     const element = box.current;
     if (element && typingKey && atEnd.current) element.scrollTop = element.scrollHeight;
   }, [typingKey]);
+
+  // Less room for them (the box growing, a line opening over it): what you were reading at the end stays in view.
+  useEffect(() => {
+    const element = box.current;
+    if (!element) return;
+    const watch = new ResizeObserver(() => {
+      if (atEnd.current) element.scrollTop = element.scrollHeight;
+    });
+    watch.observe(element);
+    return () => watch.disconnect();
+  }, []);
 
   // Older messages arrived above: keep what you were reading where it was.
   useLayoutEffect(() => {
@@ -446,8 +459,6 @@ function Arrive({ fresh, children }: { fresh: boolean; children: ReactNode }) {
 export interface Typist {
   id: string;
   name: string;
-  /** An AI agent: it shows as thinking, not typing. */
-  agent?: boolean;
 }
 
 /** Under your last message to an agent: picked up, or waiting for its next run. */
@@ -467,22 +478,6 @@ function Seen({ later }: { later: boolean }) {
  * Several show a few of their faces stacked, as a meeting card does.
  */
 function Typing({ people, label }: { people: Typist[]; label: string | null }) {
-  const t = useTranslations("agentState");
-  // An agent writing back: thinking, in words with a sheen, the way AI tools say it.
-  if (people.length === 1 && people[0].agent) {
-    return (
-      <div role="status" aria-label={label ?? undefined} className="flex items-center gap-3 px-[var(--chat-gutter)] pt-2">
-        <span className="flex w-9 shrink-0 justify-center">
-          <AvatarOf id={people[0].id} name={people[0].name} size={28} />
-        </span>
-        <span className="squircle flex h-8 items-center gap-2 rounded-[14px] bg-muted px-3 text-[13.5px]">
-          <DotWave className="text-foreground" />
-          <Sheen>{t("thinking")}</Sheen>
-          <Since className="text-muted-foreground" />
-        </span>
-      </div>
-    );
-  }
   return (
     <div role="status" aria-label={label ?? undefined} title={label ?? undefined} className="flex items-center gap-3 px-[var(--chat-gutter)] pt-2">
       {people.length === 1 ? (
@@ -501,14 +496,6 @@ function Typing({ people, label }: { people: Typist[]; label: string | null }) {
       </div>
     </div>
   );
-}
-
-/** Seconds since it showed: how long an agent has been thinking about what you wrote. */
-function Since({ className }: { className?: string }) {
-  const [from] = useState(() => Date.now());
-  const now = useNow({ updateInterval: 1000 });
-  const seconds = Math.max(0, Math.floor((now.getTime() - from) / 1000));
-  return <span className={cn("tabular-nums", className)}>· {seconds < 60 ? `${seconds}s` : `${Math.floor(seconds / 60)}m ${seconds % 60}s`}</span>;
 }
 
 /** How many faces a typing bubble shows; the rest go without saying. */
@@ -620,6 +607,7 @@ const Message = memo(function Message({
   onAnswer?: (line: Line, answer: string) => void;
 }) {
   const t = useTranslations("chat");
+  const tShell = useTranslations("shell");
   const format = useFormatter();
   const [copied, setCopied] = useState(false);
   // The words while they're being changed; opening the edit starts from what was sent.
@@ -680,6 +668,7 @@ const Message = memo(function Message({
                 {line.authorName}
               </button>,
             )}
+            {line.agent && <AgentMark client={line.agent.client} label={tShell("agent")} className="-ms-0.5 self-center" />}
             <span className="text-[11.5px] tabular-nums text-faint">{time}</span>
           </div>
         )}

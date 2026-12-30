@@ -234,10 +234,10 @@
     "fileSlowDown": "Liian monta tiedostoa kerralla. Yritä minuutin päästä uudelleen.",
     "fileFailed": "Tiedosto ei latautunut. Yritä uudelleen.",
     "mentionSomeone": "Mainitse joku",
-    "notifyTitle": "Ota ilmoitukset käyttöön",
-    "notifyBody": "Viestit ja maininnat, myös kun TinyFloor on suljettu.",
-    "notifyOn": "Ota käyttöön",
-    "notNow": "Ei nyt",
+    "switchPerson": "Viesti jollekin muulle",
+    "findPerson": "Etsi henkilöä",
+    "recent": "Viimeisimmät",
+    "everyoneElse": "Kaikki muut",
     "photo": "Kuva",
     "file": "Tiedosto",
     "reply": "Vastaa",
@@ -294,10 +294,11 @@
       "codeBlock": "Koodilohko"
     },
     "meetingBack": "Takaisin kokoukseen",
-    "switchPerson": "Viesti jollekin muulle",
-    "findPerson": "Etsi henkilöä",
-    "recent": "Viimeisimmät",
-    "everyoneElse": "Kaikki muut"
+    "notifyReply": "Ilmoita kun {name} vastaa",
+    "notifyMention": "Ilmoita kun joku mainitsee sinut",
+    "notifyMessage": "Ilmoita kun joku kirjoittaa sinulle",
+    "notifyAllow": "Salli",
+    "notNow": "Ei nyt"
   },
   "proximity": {
     "talk": "Puhu",
@@ -1637,5 +1638,40 @@
         "body": "Lisää valokuva tai käytä nimikirjaimiasi valitsemallasi taustavärillä. Se näkyy chatissa, kokouksissa ja ihmislistoissa."
       }
     }
+  },
+  "agentState": {
+    "working": "Työskentelee",
+    "needsYou": "Tarvitsee sinua",
+    "ready": "Valmiina seuraavaan",
+    "idle": "Toimeton",
+    "thinking": "Ajattelee",
+    "seen": "Luettu",
+    "later": "Lukee tämän seuraavalla kerralla",
+    "forLater": "Viesti {name} seuraavaa kertaa varten",
+    "answer": "Vastaa {name}"
+  },
+  "agentPanel": {
+    "ready": "Valmiina kun sinäkin",
+    "notRunning": "Ei käynnissä",
+    "theirs": "{owner} käyttää tätä sovelluksessa {tool}",
+    "connect": "Yhdistä",
+    "itListens": "{name} kuuntelee",
+    "severalListen": "{names} kuuntelevat",
+    "itThinks": "{name} ajattelee",
+    "itWorks": "{name} työskentelee",
+    "itNeedsYou": "{name} tarvitsee sinua",
+    "itsOff": "{name} ei ole käynnissä",
+    "stopTalking": "Lopeta keskustelu {name} kanssa"
+  },
+  "agentCard": {
+    "progress": "{done} / {total}",
+    "doneSteps": "{count, plural, one {Valmis · # vaihe} other {Valmis · # vaihetta}}",
+    "somethingElse": "Jotain muuta",
+    "writeAnswer": "Kirjoita vastaus",
+    "send": "Lähetä",
+    "steps": "{count, plural, one {# vaihe} other {# vaihetta}}",
+    "underMinute": "alle minuutti",
+    "minutes": "{count} min",
+    "hours": "{count} h"
   }
 }

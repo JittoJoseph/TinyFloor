@@ -234,10 +234,10 @@
     "fileSlowDown": "יותר מדי קבצים בבת אחת. נסו שוב בעוד דקה.",
     "fileFailed": "הקובץ לא הועלה. נסו שוב.",
     "mentionSomeone": "אזכור מישהו",
-    "notifyTitle": "הפעלת התראות",
-    "notifyBody": "הודעות ואזכורים, גם כש-TinyFloor סגור.",
-    "notifyOn": "הפעלה",
-    "notNow": "לא עכשיו",
+    "switchPerson": "שליחת הודעה למישהו אחר",
+    "findPerson": "חיפוש אדם",
+    "recent": "לאחרונה",
+    "everyoneElse": "כל השאר",
     "photo": "תמונה",
     "file": "קובץ",
     "reply": "להשיב",
@@ -294,10 +294,11 @@
       "codeBlock": "בלוק קוד"
     },
     "meetingBack": "חזרה לפגישה",
-    "switchPerson": "שליחת הודעה למישהו אחר",
-    "findPerson": "חיפוש אדם",
-    "recent": "לאחרונה",
-    "everyoneElse": "כל השאר"
+    "notifyReply": "לקבל התראה כש-{name} משיב",
+    "notifyMention": "לקבל התראה כשמישהו מתייג אותך",
+    "notifyMessage": "לקבל התראה כשמישהו כותב לך",
+    "notifyAllow": "אישור",
+    "notNow": "לא עכשיו"
   },
   "proximity": {
     "talk": "לדבר",
@@ -1637,5 +1638,40 @@
         "body": "ניתן להוסיף תמונה או להשאיר את ראשי התיבות שלך על רקע צבעוני לבחירתך, שיופיעו בצ'אט, בפגישות וברשימות אנשים."
       }
     }
+  },
+  "agentState": {
+    "working": "עובד",
+    "needsYou": "צריך אותך",
+    "ready": "מוכן להמשך",
+    "idle": "לא פעיל",
+    "thinking": "חושב",
+    "seen": "נצפה",
+    "later": "יקרא בפעם הבאה",
+    "forLater": "הודעה ל-{name} להרצה הבאה",
+    "answer": "תשובה ל-{name}"
+  },
+  "agentPanel": {
+    "ready": "כאן ומקשיב",
+    "notRunning": "לא מופעל",
+    "theirs": "{owner} מפעיל ב-{tool}",
+    "connect": "חיבור",
+    "itListens": "{name} מקשיב",
+    "severalListen": "{names} מקשיבים",
+    "itThinks": "{name} חושב",
+    "itWorks": "{name} עובד",
+    "itNeedsYou": "{name} צריך אותך",
+    "itsOff": "{name} לא מופעל",
+    "stopTalking": "סיום שיחה עם {name}"
+  },
+  "agentCard": {
+    "progress": "{done} מתוך {total}",
+    "doneSteps": "{count, plural, one {בוצע · שלב #} other {בוצע · # שלבים}}",
+    "somethingElse": "משהו אחר",
+    "writeAnswer": "כתבו תשובה",
+    "send": "שליחה",
+    "steps": "{count, plural, one {שלב #} other {# שלבים}}",
+    "underMinute": "פחות מדקה",
+    "minutes": "{count} דק'",
+    "hours": "{count} ש'"
   }
 }

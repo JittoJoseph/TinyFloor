@@ -5,6 +5,10 @@ import type { AgentLast, AgentState } from "shared-protocol/agent";
 import { cn } from "web-shared/lib/utils";
 import { usePlace } from "@/components/app/place";
 import { useFloor } from "@/lib/floor";
+import { AgentOrb } from "./AgentOrb";
+
+/** The orb's size in a line of small text. */
+const ORB = 16;
 
 export interface AgentNow {
   state: AgentState;
@@ -48,19 +52,8 @@ export function Sheen({ children, className }: { children: React.ReactNode; clas
   return <span className={cn("agent-sheen", className)}>{children}</span>;
 }
 
-/** Nine dots with a wave crossing them: an agent at work. */
-export function DotWave({ className }: { className?: string }) {
-  return (
-    <span aria-hidden className={cn("agent-wave", className)}>
-      {Array.from({ length: 9 }, (_, index) => (
-        <i key={index} style={{ animationDelay: `${((index % 3) + Math.floor(index / 3)) * 0.12}s` }} />
-      ))}
-    </span>
-  );
-}
-
 /**
- * An agent's state in a line: what it's working on (the wave, and the words
+ * An agent's state in a line, its orb first: what it's working on (the words
  * with a sheen), that it needs an answer (ink, the one that should catch the
  * eye), or idle (quiet).
  */
@@ -70,7 +63,7 @@ export function AgentStateLine({ now, className }: { now: AgentNow; className?: 
   if (now.state === "working") {
     return (
       <span className={cn("flex min-w-0 items-center gap-1.5 text-muted-foreground", className)}>
-        <DotWave />
+        <AgentOrb look="working" size={ORB} />
         <Sheen className="truncate">{now.doing ?? t("working")}</Sheen>
       </span>
     );
@@ -78,21 +71,21 @@ export function AgentStateLine({ now, className }: { now: AgentNow; className?: 
   if (now.state === "waiting") {
     return (
       <span className={cn("flex min-w-0 items-center gap-1.5 font-medium text-foreground", className)}>
-        <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-foreground" />
+        <AgentOrb look="asking" size={ORB} />
         <span className="truncate">{t("needsYou")}</span>
       </span>
     );
   }
   return (
     <span className={cn("flex min-w-0 items-center gap-1.5 text-muted-foreground", className)}>
-      <span aria-hidden className="size-1.5 shrink-0 rounded-full border border-muted-foreground/60" />
+      <AgentOrb look="off" size={ORB} />
       <span className="truncate">{t("idle")}</span>
     </span>
   );
 }
 
 /**
- * An agent's line in a list (People): what it's on, with the wave; Needs you
+ * An agent's line in a list (People): what it's on; Needs you
  * and what it asked; or, idle, what it last got done and when.
  */
 export function AgentLiveLine({ now, className }: { now: AgentNow; className?: string }) {
@@ -103,7 +96,7 @@ export function AgentLiveLine({ now, className }: { now: AgentNow; className?: s
   if (now.state === "working") {
     return (
       <span className={cn("flex min-w-0 items-center gap-1.5 text-muted-foreground", className)}>
-        <DotWave />
+        <AgentOrb look="working" size={ORB} />
         <Sheen className="truncate">{now.doing ?? t("working")}</Sheen>
       </span>
     );
@@ -111,7 +104,7 @@ export function AgentLiveLine({ now, className }: { now: AgentNow; className?: s
   if (now.state === "waiting") {
     return (
       <span className={cn("flex min-w-0 items-center gap-1.5", className)}>
-        <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-foreground" />
+        <AgentOrb look="asking" size={ORB} />
         <span className="shrink-0 font-medium text-foreground">{t("needsYou")}</span>
         {now.asking && <span className="truncate text-muted-foreground">· {now.asking}</span>}
       </span>
@@ -119,7 +112,7 @@ export function AgentLiveLine({ now, className }: { now: AgentNow; className?: s
   }
   return (
     <span className={cn("flex min-w-0 items-center gap-1.5 text-muted-foreground", className)}>
-      <span aria-hidden className="size-1.5 shrink-0 rounded-full border border-muted-foreground/60" />
+      <AgentOrb look="off" size={ORB} />
       <span className="truncate">
         {now.last ? `${now.last.text} · ${format.relativeTime(now.last.at, { now: clock, style: "narrow" })}` : t("idle")}
       </span>
@@ -127,11 +120,11 @@ export function AgentLiveLine({ now, className }: { now: AgentNow; className?: s
   );
 }
 
-/** Ready for what's next: a quiet line with the listening dot, nothing moving. */
+/** Ready for what's next: a quiet line. */
 function Ready({ label, className }: { label: string; className?: string }) {
   return (
     <span className={cn("flex min-w-0 items-center gap-1.5 text-muted-foreground", className)}>
-      <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-ok" />
+      <AgentOrb look="listening" size={ORB} />
       <span className="truncate">{label}</span>
     </span>
   );

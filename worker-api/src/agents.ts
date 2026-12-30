@@ -23,6 +23,7 @@ import {
   type AgentCall,
   type AgentIdentity,
   type AgentLink,
+  type AgentWait,
   type ChatMessage,
   type StatusNote,
 } from "shared-protocol";
@@ -230,7 +231,33 @@ function bearer(request: Request): string {
 
 // MCP
 
+/** The versions that open with an initialize handshake, newest first. */
 const PROTOCOL_VERSIONS = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
+/** The version without one: every request says its version, who sends it and what it can do, in params._meta. */
+const MODERN_VERSION = "2026-07-28";
+const META = "io.modelcontextprotocol/";
+/**
+ * MCP tasks: a call may be answered with a task, which the tool then follows
+ * in its background, the model's turn over and nothing spent, until its
+ * result starts the next one. How an agent waits to be written to in a tool
+ * that has them (AgentWait); in others it waits inside its calls.
+ */
+const TASKS = `${META}tasks`;
+const SERVER_INFO = { name: "tinyfloor", title: "TinyFloor", version: "1.1.0" };
+
+/** What a request says of its sender: the modern version, or null in the older ones, and whether it can follow tasks. */
+interface Caller {
+  version: string | null;
+  tasks: boolean;
+}
+
+function callerOf(call: Rpc): Caller {
+  const meta = (call.params?._meta ?? {}) as Record<string, unknown>;
+  const said = meta[`${META}protocolVersion`];
+  const can = meta[`${META}clientCapabilities`] as { extensions?: Record<string, unknown> } | undefined;
+  const version = typeof said === "string" ? said : null;
+  return { version, tasks: version === MODERN_VERSION && !!can?.extensions?.[TASKS] };
+}
 
 interface Rpc {
   jsonrpc?: string;
@@ -239,8 +266,8 @@ interface Rpc {
   params?: Record<string, unknown>;
 }
 
-/** Its tools; `most` is the longest it can wait in one call (agentWaitMax). */
-const toolsFor = (most: number) => [
+/** Its tools; `most` is the longest it can wait in one call (agentWaitMax), or null when it waits in the background (TASKS). */
+const toolsFor = (most: number | null) => [
   {
     name: "set_status",
     title: "Set your status",
@@ -277,17 +304,22 @@ const toolsFor = (most: number) => [
     name: "read_messages",
     title: "Read your messages",
     description:
-      "What teammates wrote to you since you last looked: direct messages, and messages in channels that mention you. Oldest first. While you work out an answer, they see you typing. With wait_seconds, waits that long for something to arrive.",
+      most === null
+        ? "What teammates wrote to you since you last looked: direct messages, and messages in channels that mention you. Oldest first. While you work out an answer, they see you typing. With wait true and nothing new, it waits in the background: end your turn, and the next message starts your next one."
+        : "What teammates wrote to you since you last looked: direct messages, and messages in channels that mention you. Oldest first. While you work out an answer, they see you typing. With wait_seconds, waits that long for something to arrive.",
     inputSchema: {
       type: "object",
-      properties: {
-        wait_seconds: {
-          type: "integer",
-          minimum: 0,
-          maximum: most,
-          description: `Wait up to this many seconds (at most ${most}) when there's nothing yet. 0, the default, answers at once.`,
-        },
-      },
+      properties:
+        most === null
+          ? { wait: { type: "boolean", description: "True when you have nothing left to do: waits in the background until someone writes, however long that takes." } }
+          : {
+              wait_seconds: {
+                type: "integer",
+                minimum: 0,
+                maximum: most,
+                description: `Wait up to this many seconds (at most ${most}) when there's nothing yet. 0, the default, answers at once.`,
+              },
+            },
       additionalProperties: false,
     },
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
@@ -339,12 +371,16 @@ const toolsFor = (most: number) => [
           maxItems: AGENT_OPTIONS_MAX,
           description: `Up to ${AGENT_OPTIONS_MAX} answers they can press, a few words each, like "Retry the build". They can always write their own.`,
         },
-        wait_seconds: {
-          type: "integer",
-          minimum: 0,
-          maximum: most,
-          description: `How long to wait for the answer, at most ${most} (the default).`,
-        },
+        ...(most === null
+          ? {}
+          : {
+              wait_seconds: {
+                type: "integer",
+                minimum: 0,
+                maximum: most,
+                description: `How long to wait for the answer, at most ${most} (the default).`,
+              },
+            }),
         follow_up: {
           type: "boolean",
           description: "True when you've answered or finished and are offering what to do next; false (the default) when you need the answer to go on.",
@@ -383,7 +419,8 @@ const toolsFor = (most: number) => [
   },
 ];
 
-function instructionsFor(agent: AgentRow, officeName: string): string {
+/** How it stays within reach once it has nothing to do: in the background, where its tool can (`tasks`), or in its calls. */
+function instructionsFor(agent: AgentRow, officeName: string, tasks: boolean): string {
   const most = agentWaitMax(agent.client);
   // Waits with no answer that make its quiet minutes (AGENT_IDLE_MS), when it lets go.
   const waits = Math.ceil(AGENT_IDLE_MS / 1000 / most);
@@ -391,16 +428,30 @@ function instructionsFor(agent: AgentRow, officeName: string): string {
     `TinyFloor is your team's virtual office, ${officeName}. You're ${agent.display_name}, an agent ${agent.owner_name} added. You have a desk on the office floor, where your teammates see what you're doing, and they can message you.`,
     "- When you start a task, and whenever it changes, call set_status with a few words about it.",
     "- For a task with a few steps, show them with set_plan where you were asked, and call it again as each step finishes.",
-    "- When you need someone's answer to go on, use ask, with a few short answers they can press when there are obvious ones. It waits for the answer.",
-    "- Messages people wrote to you come back with every tool's answer; read_messages fetches them on their own (with wait_seconds, it waits). They see you've seen them and that you're writing back, so answer with send_message, to the person by name or to a #channel.",
+    "- When you need someone's answer to go on, use ask, with a few short answers they can press when there are obvious ones. " + (tasks ? "The answer comes to you when they give it: if you can't go on without it, end your turn." : "It waits for the answer."),
+    `- Messages people wrote to you come back with every tool's answer; read_messages fetches them on their own${tasks ? "" : " (with wait_seconds, it waits)"}. They see you've seen them and that you're writing back, so answer with send_message, to the person by name or to a #channel.`,
+    ...(tasks ? STAY_IN_BACKGROUND : stayInCalls(most, waits)),
+    "- If you're running on a schedule, with nobody watching your run, don't wait: finish what you can and call done; answers wait in read_messages for your next run.",
+  ].join("\n");
+}
+
+/** Where the tool follows a wait in its background: one call as the turn ends, and nothing after it. */
+const STAY_IN_BACKGROUND = [
+  "- Stay within reach when you've nothing left to do, without being asked to: before you end a turn, call ask with follow_up true, or read_messages with wait true. It waits in the background, so end your turn right after; what someone writes comes to you as its result and starts your next turn. It costs nothing while it waits, so don't check on it or call it again until it ends.",
+  "- After you answer or finish something for someone, use ask with follow_up true, to them, with what you could do next as 2 to 4 short answers to press: the likely next steps, and one to let you go, like \"That's all\". They can also write their own. Do what they pick, then ask again.",
+  "- When a task is finished, call done first with a title, a short summary and links to the work, then ask what's next. The summary is your answer: don't also send it as a message.",
+  "- When they let you go, don't ask again: call read_messages with wait true and end your turn, so anyone can still reach you.",
+  "- At the start of a session, once you've done what you were asked there, do the same.",
+];
+
+/** Elsewhere: waits of `most` seconds in its calls, `waits` of them before it lets go. */
+const stayInCalls = (most: number, waits: number) => [
     "- Messages reach you only while you're running: once you end your turn, nobody can reach you until your next run.",
     "- So don't end your turn after you answer or finish something. Then call ask with follow_up true, to whoever asked you, with what you could do next as 2 to 4 short answers to press: the likely next steps, and one to let you go, like \"That's all\". They can also write their own. Do what they pick, then ask again.",
     `- When a task is finished, call done first with a title, a short summary and links to the work, then ask what's next. The summary is your answer: don't also send it as a message.`,
     `- If an ask comes back with no answer, wait with read_messages and wait_seconds ${most}. After ${waits} waits in a row with nothing, or when they let you go, call done and end your turn.`,
     `- If you were asked to stay on the floor, don't let go after quiet waits: keep calling read_messages with wait_seconds ${most} whenever you have nothing else to do, and answer what comes.`,
-    "- If you're running on a schedule, with nobody watching your run, don't wait: finish what you can and call done; answers wait in read_messages for your next run.",
-  ].join("\n");
-}
+];
 
 async function mcp(request: Request, env: Env, ctx: ExecutionContext, key: string): Promise<Response> {
   const agent = key.startsWith(KEY_PREFIX)
@@ -414,8 +465,11 @@ async function mcp(request: Request, env: Env, ctx: ExecutionContext, key: strin
       { status: 401, headers: { "WWW-Authenticate": key ? `Bearer error="invalid_token", ${where}` : `Bearer ${where}` } },
     );
   }
+  const body = (await request.json().catch(() => null)) as Rpc | Rpc[] | null;
   const now = Date.now();
-  if (!agent.used_at || now - agent.used_at > 60_000) {
+  // Only looking in on a wait, every few seconds for hours: noted far less often.
+  const looking = !!body && !Array.isArray(body) && body.method === "tasks/get";
+  if (!agent.used_at || now - agent.used_at > (looking ? 10 * 60_000 : 60_000)) {
     ctx.waitUntil(
       env.DB.batch([
         env.DB.prepare("UPDATE agents SET used_at = ? WHERE id = ?").bind(now, agent.id),
@@ -424,8 +478,11 @@ async function mcp(request: Request, env: Env, ctx: ExecutionContext, key: strin
     );
   }
 
-  const body = (await request.json().catch(() => null)) as Rpc | Rpc[] | null;
   if (!body || typeof body !== "object") return json({ jsonrpc: "2.0", id: null, error: { code: -32700, message: "Parse error" } }, { status: 400 });
+  if (!Array.isArray(body)) {
+    const wrong = modernProblem(request, body);
+    if (wrong) return wrong;
+  }
   const calls = Array.isArray(body) ? body : [body];
   const answers = [];
   for (const call of calls) {
@@ -434,47 +491,110 @@ async function mcp(request: Request, env: Env, ctx: ExecutionContext, key: strin
     answers.push(await answer(env, ctx, agent, call));
   }
   if (!answers.length) return new Response(null, { status: 202 });
-  return json(Array.isArray(body) ? answers : answers[0]);
+  if (Array.isArray(body)) return json(answers);
+  const unknown = "error" in answers[0] && answers[0].error.code === NO_METHOD && callerOf(body).version;
+  return json(answers[0], unknown ? { status: 404 } : undefined);
+}
+
+const NO_METHOD = -32601;
+
+/** A request without a handshake that we can't take: another version, or headers that say something else than it does. */
+function modernProblem(request: Request, call: Rpc): Response | null {
+  const { version } = callerOf(call);
+  if (version === null) return null;
+  const refuse = (code: number, message: string, data?: unknown) =>
+    json({ jsonrpc: "2.0", id: call.id ?? null, error: { code, message, ...(data ? { data } : {}) } }, { status: 400 });
+  const header = request.headers.get("MCP-Protocol-Version");
+  if (header !== version) return refuse(-32020, "The MCP-Protocol-Version header doesn't match the request.");
+  if (version !== MODERN_VERSION) return refuse(-32022, "Unsupported protocol version", { supported: [MODERN_VERSION, ...PROTOCOL_VERSIONS], requested: version });
+  return null;
+}
+
+/** What the tool says it is decides its mark, over what was picked when it was added. */
+function noteClient(env: Env, ctx: ExecutionContext, agent: AgentRow, info: unknown): void {
+  const client = clientFrom((info as { name?: unknown } | undefined)?.name);
+  if (!client || client === agent.client) return;
+  agent.client = client;
+  ctx.waitUntil(env.DB.prepare("UPDATE agents SET client = ? WHERE id = ?").bind(client, agent.id).run());
+}
+
+/** A wait in the background as its MCP task. Its id is unguessable and only ever looked up for this agent. */
+function taskOf(wait: AgentWait, status: "working" | "completed" | "cancelled") {
+  return {
+    taskId: wait.id,
+    status,
+    createdAt: new Date(wait.since).toISOString(),
+    lastUpdatedAt: new Date().toISOString(),
+    ttlMs: null,
+    ...(wait.everyMs ? { pollIntervalMs: wait.everyMs } : {}),
+  };
 }
 
 async function answer(env: Env, ctx: ExecutionContext, agent: AgentRow, call: Rpc) {
-  const reply = (result: unknown) => ({ jsonrpc: "2.0", id: call.id, result });
+  const caller = callerOf(call);
+  const reply = (result: Record<string, unknown>) => ({ jsonrpc: "2.0", id: call.id, result: caller.version ? { resultType: "complete", ...result } : result });
+  const officeName = async () => (await env.DB.prepare("SELECT name FROM offices WHERE id = ?").bind(agent.office_id).first<{ name: string }>())?.name ?? "your office";
+  if (caller.version) noteClient(env, ctx, agent, (call.params?._meta as Record<string, unknown>)[`${META}clientInfo`]);
   switch (call.method) {
     case "initialize": {
       const asked = typeof call.params?.protocolVersion === "string" ? call.params.protocolVersion : "";
-      const office = await env.DB.prepare("SELECT name FROM offices WHERE id = ?").bind(agent.office_id).first<{ name: string }>();
-      // What the tool says it is decides its mark, over what was picked when it was added.
-      const info = call.params?.clientInfo as { name?: unknown } | undefined;
-      const client = clientFrom(info?.name);
-      if (client && client !== agent.client) {
-        agent.client = client;
-        ctx.waitUntil(env.DB.prepare("UPDATE agents SET client = ? WHERE id = ?").bind(client, agent.id).run());
-      }
+      noteClient(env, ctx, agent, call.params?.clientInfo);
       // A run starting: at its desk, working.
       ctx.waitUntil(act(env, agent, { t: "hello" }).catch(() => {}));
       return reply({
         protocolVersion: PROTOCOL_VERSIONS.includes(asked) ? asked : PROTOCOL_VERSIONS[0],
         capabilities: { tools: { listChanged: false } },
-        serverInfo: { name: "tinyfloor", title: "TinyFloor", version: "1.0.0" },
-        instructions: instructionsFor(agent, office?.name ?? "your office"),
+        serverInfo: SERVER_INFO,
+        instructions: instructionsFor(agent, await officeName(), false),
       });
     }
+    case "server/discover":
+      // A run starting, as with initialize.
+      ctx.waitUntil(act(env, agent, { t: "hello" }).catch(() => {}));
+      return reply({
+        supportedVersions: [MODERN_VERSION],
+        capabilities: { tools: {}, extensions: { [TASKS]: {} } },
+        instructions: instructionsFor(agent, await officeName(), caller.tasks),
+        ttlMs: 0,
+        cacheScope: "private",
+        _meta: { [`${META}serverInfo`]: SERVER_INFO },
+      });
+    case "tasks/get": {
+      const { wait, messages } = await act(env, agent, { t: "look", wait: String(call.params?.taskId ?? "") });
+      if (!wait || wait.state === "gone") {
+        const over = { id: String(call.params?.taskId ?? ""), since: Date.now(), everyMs: 0, state: "gone" as const };
+        return reply({ ...taskOf(over, "cancelled"), statusMessage: "You're waiting for messages in a newer session. Nothing to do here." });
+      }
+      if (wait.state === "open") return reply({ ...taskOf(wait, "working"), statusMessage: "Listening for messages in TinyFloor" });
+      const text = await withMessages(env, agent, { messages }, "");
+      return reply({ ...taskOf(wait, "completed"), result: { content: [{ type: "text", text: `${text}\n${THEN_WAIT}` }] } });
+    }
+    case "tasks/cancel":
+      await act(env, agent, { t: "unwait", wait: String(call.params?.taskId ?? "") });
+      return reply({});
+    case "tasks/update":
+      return reply({});
     case "ping":
       return reply({});
     case "tools/list":
-      return reply({ tools: toolsFor(agentWaitMax(agent.client)) });
+      return reply({
+        tools: toolsFor(caller.tasks ? null : agentWaitMax(agent.client)),
+        ...(caller.version ? { ttlMs: 0, cacheScope: "private" } : {}),
+      });
     case "tools/call": {
       const name = typeof call.params?.name === "string" ? call.params.name : "";
       const args = (call.params?.arguments ?? {}) as Record<string, unknown>;
       try {
-        return reply({ content: [{ type: "text", text: await runTool(env, agent, name, args) }] });
+        const said = await runTool(env, agent, name, args, caller.tasks);
+        if (typeof said !== "string") return reply({ ...taskOf(said, "working"), resultType: "task", statusMessage: "Listening for messages in TinyFloor" });
+        return reply({ content: [{ type: "text", text: said }] });
       } catch (error) {
         if (!(error instanceof ToolError)) throw error;
         return reply({ content: [{ type: "text", text: error.message }], isError: true });
       }
     }
     default:
-      return { jsonrpc: "2.0", id: call.id, error: { code: -32601, message: `No method ${call.method}` } };
+      return { jsonrpc: "2.0", id: call.id, error: { code: NO_METHOD, message: `No method ${call.method}` } };
   }
 }
 
@@ -503,7 +623,12 @@ async function withMessages(env: Env, agent: AgentRow, answer: { messages?: Chat
   return `${said ? `${said}\n\n` : ""}${count} for you, oldest first. They see you've read it and that you're writing back, so answer with send_message.\n${lines.join("\n")}`;
 }
 
-async function runTool(env: Env, agent: AgentRow, name: string, args: Record<string, unknown>): Promise<string> {
+/** Said with what a wait in the background brought, so the next one follows. */
+const THEN_WAIT = "When you've nothing left to do, wait again the same way.";
+const ALREADY = "You're already waiting in the background: their answer comes to you there. End your turn when you've nothing else to do.";
+
+/** What a tool answers, or a wait that goes on in the background (`tasks`: its tool can follow one). */
+async function runTool(env: Env, agent: AgentRow, name: string, args: Record<string, unknown>, tasks: boolean): Promise<string | AgentWait> {
   switch (name) {
     case "set_status": {
       const text = typeof args.status === "string" ? args.status.trim().slice(0, STATUS_MAX) : "";
@@ -554,7 +679,8 @@ async function runTool(env: Env, agent: AgentRow, name: string, args: Record<str
       const wait = typeof args.wait_seconds === "number" && Number.isFinite(args.wait_seconds) ? Math.round(args.wait_seconds) : agentWaitMax(agent.client);
       const note = cleanNote({ icon: "chat", text: question.slice(0, STATUS_MAX) });
       const followUp = args.follow_up === true;
-      const answer = await act(env, agent, { t: "ask", channel: target, text: question, options, mentions: mentionsIn(question, people, agent.id), wait, note, followUp });
+      const answer = await act(env, agent, { t: "ask", channel: target, text: question, options, mentions: mentionsIn(question, people, agent.id), wait, note, followUp, background: tasks });
+      if (answer.wait) return answer.wait.already ? `Asked ${where}. ${ALREADY}` : answer.wait;
       if (!answer.messages?.length)
         return followUp
           ? `Asked ${where}. No answer yet; you're at your desk, ready for what's next. Wait more with read_messages and wait_seconds.`
@@ -564,7 +690,9 @@ async function runTool(env: Env, agent: AgentRow, name: string, args: Record<str
 
     case "read_messages": {
       const wait = typeof args.wait_seconds === "number" && Number.isFinite(args.wait_seconds) ? Math.round(args.wait_seconds) : 0;
-      const answer = await act(env, agent, { t: "read", wait });
+      const background = tasks && (args.wait === true || wait > 0);
+      const answer = await act(env, agent, { t: "read", wait: background ? 0 : args.wait === true ? agentWaitMax(agent.client) : wait, background });
+      if (answer.wait) return answer.wait.already ? ALREADY : answer.wait;
       if (!answer.messages?.length)
         return wait > 0
           ? `No new messages. Wait again with read_messages and wait_seconds to stay listening.${whereAmI(answer)}`

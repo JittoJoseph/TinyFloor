@@ -123,18 +123,36 @@ export type AgentCall =
   | { t: "status"; note: StatusNote | null; waiting: boolean }
   /** Writes into a channel or a direct message; mentions are ids, worked out by the API from the words. */
   | { t: "send"; channel: string; text: string; mentions: string[] }
-  /** What was said to it since it last asked, waiting up to `wait` seconds for something. */
-  | { t: "read"; wait: number }
+  /** What was said to it since it last asked, waiting up to `wait` seconds for something, or in the background (AgentWait). */
+  | { t: "read"; wait: number; background?: boolean }
   /** Its plan where it's working: posted the first time (with `text` over it), ticked on after; `at` is the step it's on. */
   | { t: "plan"; channel: string; text: string; steps: string[]; at: number; note: StatusNote | null }
-  /** A question for someone, with answers to press: it waits for an answer, up to `wait` seconds. */
-  | { t: "ask"; channel: string; text: string; options: string[]; mentions: string[]; wait: number; note: StatusNote | null; followUp?: boolean }
+  /** A question for someone, with answers to press: it waits for an answer, up to `wait` seconds, or in the background (AgentWait). */
+  | { t: "ask"; channel: string; text: string; options: string[]; mentions: string[]; wait: number; note: StatusNote | null; followUp?: boolean; background?: boolean }
+  /** Its tool looks in on a wait in the background: still quiet, or what came. */
+  | { t: "look"; wait: string }
+  /** Its tool lets go of a wait in the background. */
+  | { t: "unwait"; wait: string }
   /** Done for now: idle at its desk until its next run; with a report, what it got done, as a card where it says. */
   | { t: "done"; report?: { channel: string; text: string; title: string; links: AgentLink[] } }
   /** The agent is gone for good: off the floor, its desk let go. */
   | { t: "forget" };
 
+/**
+ * A wait that goes on after the call that began it, in the tool's background:
+ * the model's turn is over and it costs nothing, and the tool looks in every
+ * `everyMs` until something is written, which starts the model's next turn
+ * (an MCP task). `already`: one was open, so this call began no other.
+ */
+export interface AgentWait {
+  id: string;
+  since: number;
+  everyMs: number;
+  state: "open" | "done" | "gone";
+  already?: boolean;
+}
+
 export type AgentAnswer =
   /** `messages`: what was written to it since it last looked, handed over with every answer. */
-  | { ok: true; seq?: number; messages?: ChatMessage[]; desk: boolean }
+  | { ok: true; seq?: number; messages?: ChatMessage[]; desk: boolean; wait?: AgentWait }
   | { ok: false; code: "no_such_channel" | "empty" | "no_floor" };

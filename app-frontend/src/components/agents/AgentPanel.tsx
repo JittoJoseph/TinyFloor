@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useFormatter, useNow, useTranslations } from "next-intl";
-import { Footprints, Link2, MoreHorizontal, Radio } from "web-shared/components/ui/icons";
+import { Footprints, Link2, MoreHorizontal } from "web-shared/components/ui/icons";
 import { cn } from "web-shared/lib/utils";
 import { useAuth } from "@/contexts/AuthContext";
 import { useOffice } from "@/components/app/OfficeShell";
@@ -17,7 +17,7 @@ import { DotWave, Sheen, type AgentNow } from "./AgentState";
  * At the top of a conversation with an agent: what it's on, or what it needs
  * from you, and whether what you write reaches it now (it's waiting for
  * messages) or on its next call or run. Its desk is a press away, and whoever
- * may change it can keep it listening or connect it again from here.
+ * may change it can connect it again from here.
  */
 export function AgentPanel({ id, name, now, compact = false }: { id: string; name: string; now: AgentNow; compact?: boolean }) {
   const t = useTranslations("agentPanel");
@@ -26,7 +26,7 @@ export function AgentPanel({ id, name, now, compact = false }: { id: string; nam
   const { user } = useAuth();
   const { office, overview } = useOffice();
   const walkTo = useWalkTo();
-  const [sheet, setSheet] = useState<"keep" | "again" | null>(null);
+  const [sheet, setSheet] = useState(false);
 
   const agent = overview.agents?.find((one) => one.id === id);
   const mine = !!agent && (agent.owner.id === user?.id || office.role === "admin");
@@ -81,31 +81,17 @@ export function AgentPanel({ id, name, now, compact = false }: { id: string; nam
           </span>
         </div>
         <div className="flex shrink-0 items-center gap-1">
-          {mine && !now.listening && !compact && (
-            <button
-              type="button"
-              onClick={() => setSheet("keep")}
-              className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full border border-border px-3 text-[12.5px] font-medium text-foreground transition-colors hover:bg-muted"
-            >
-              {t("keep")}
-            </button>
-          )}
           <IconButton label={t("seeDesk", { name })} size="sm" bare icon={<Footprints />} onClick={() => walkTo(id)} />
           {mine && (
             <Menu align="end" width={220} trigger={<IconButton label={t("more")} size="sm" icon={<MoreHorizontal />} bare />}>
-              {compact && !now.listening && (
-                <MenuItem icon={<Radio />} onSelect={() => setSheet("keep")}>
-                  {t("keep")}
-                </MenuItem>
-              )}
-              <MenuItem icon={<Link2 />} onSelect={() => setSheet("again")}>
+              <MenuItem icon={<Link2 />} onSelect={() => setSheet(true)}>
                 {t("connectAgain")}
               </MenuItem>
             </Menu>
           )}
         </div>
       </div>
-      {sheet && <AgentSheet open again={id} start={sheet === "keep" ? "keep" : undefined} onClose={() => setSheet(null)} />}
+      {sheet && <AgentSheet open again={id} onClose={() => setSheet(false)} />}
     </div>
   );
 }

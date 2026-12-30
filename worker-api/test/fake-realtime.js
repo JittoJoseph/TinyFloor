@@ -3,6 +3,8 @@ import { WorkerEntrypoint } from "cloudflare:workers";
 
 const calls = [];
 const people = {};
+/** What agents are answered, by the kind of call. */
+const agentAnswers = {};
 /** Each office's layout as its room would keep it. */
 const layouts = {};
 
@@ -71,7 +73,15 @@ export class RealtimeAdmin extends WorkerEntrypoint {
     const kept = layouts[officeId];
     return kept ? { version: kept.version, floor: kept.floor } : null;
   }
+  // An agent's calls: answered with what the test set for that kind, else plainly.
+  async agent(identity, call) {
+    calls.push(["agent", identity.id, call]);
+    return agentAnswers[call.t] ?? { ok: true, desk: true };
+  }
   // Test helpers.
+  async answerAgent(kind, answer) {
+    agentAnswers[kind] = answer;
+  }
   async setPeople(roomId, count) {
     people[roomId] = count;
   }

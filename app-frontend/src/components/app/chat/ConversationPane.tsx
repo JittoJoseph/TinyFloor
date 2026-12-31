@@ -25,6 +25,9 @@ import { endTalk, reaches, talkEnded, talkIn, talkUntil } from "@/lib/agentTalk"
 /** An agent's own words for what's next head the block under the conversation when they're this short. */
 const HEADING_MAX = 90;
 
+/** At most 45rem across, and never closer to the sides than any other chat. */
+const AGENT_GUTTER = "[--chat-gutter:max(1rem,calc((100%-45rem)/2))] sm:[--chat-gutter:max(1.5rem,calc((100%-45rem)/2))]";
+
 /** Each message's row, kept with the message itself (the store replaces a message when it changes). */
 const rows = new WeakMap<ChatMessage, Line>();
 
@@ -341,7 +344,11 @@ export function ConversationPane({
     /* The whole conversation takes a dropped file, the way any chat does. */
     <div
       ref={pane}
-      className="relative flex min-h-0 flex-1 flex-col"
+      className={cn(
+        "relative flex min-h-0 flex-1 flex-col",
+        // One left and right edge for everything said and the box it's written in; an agent's talk is a column down the middle.
+        compact ? "[--chat-gutter:0.875rem]" : agent ? AGENT_GUTTER : "[--chat-gutter:1rem] sm:[--chat-gutter:1.5rem]",
+      )}
       onDragEnter={(event) => event.dataTransfer.types.includes("Files") && setDragging(true)}
       onDragOver={(event) => {
         if (!event.dataTransfer.types.includes("Files")) return;
@@ -389,7 +396,6 @@ export function ConversationPane({
             onDiscard={acts.discard}
             personCard={personCard}
             intro={intro(empty)}
-            compact={compact}
             typing={typists}
             typingLabel={typingLine}
             seen={atWork.length ? null : seen}
@@ -417,34 +423,35 @@ export function ConversationPane({
                     </Fold>
                   )}
                 </>
-              ) : atWork.length === 0 ? null : (
-                atWork.map((id) => <AgentAtWork key={id} id={id} words={wordsFor(id)} face />)
+              ) : lobby ? null : (
+                <>
+                  {atWork.map((id) => (
+                    <AgentAtWork key={id} id={id} words={wordsFor(id)} face />
+                  ))}
+                  {/* While the agent you're talking with is free: what you write next reaches it. */}
+                  <Fold open={!!talk && !busyWithIt}>
+                    {talk && (
+                      <AgentHears
+                        id={talk.agents[0]}
+                        words={
+                          talk.agents.length > 1
+                            ? tPanel("severalListen", { names: itsNames })
+                            : tPanel(floor.some((one) => one.id === talk.agents[0] && one.agentState !== "idle") ? "itListens" : "itsOff", { name: itsNames })
+                        }
+                        onEnd={() => {
+                          const seq = history?.at(-1)?.seq ?? 0;
+                          endTalk(open, seq);
+                          setEndedHere({ channel: open, seq });
+                        }}
+                        endLabel={tPanel("stopTalking", { name: itsNames })}
+                      />
+                    )}
+                  </Fold>
+                </>
               )
             }
           />
 
-          {/* In a channel, while the agent you're talking with is free: what you write next reaches it. */}
-          {!lobby && !agent && (
-            <Fold key={`hears-${open}`} open={!!talk && !busyWithIt}>
-              {talk && (
-                <AgentHears
-                  ids={talk.agents}
-                  words={
-                    talk.agents.length > 1
-                      ? tPanel("severalListen", { names: itsNames })
-                      : tPanel(floor.some((one) => one.id === talk.agents[0] && one.agentState !== "idle") ? "itListens" : "itsOff", { name: itsNames })
-                  }
-                  onEnd={() => {
-                    const seq = history?.at(-1)?.seq ?? 0;
-                    endTalk(open, seq);
-                    setEndedHere({ channel: open, seq });
-                  }}
-                  endLabel={tPanel("stopTalking", { name: itsNames })}
-                  compact={compact}
-                />
-              )}
-            </Fold>
-          )}
           <Composer
             key={`composer-${open}`}
             placeholder={placeholder ?? (pair ? t("sayTo", { name: title }) : t("say", { channel: named }))}

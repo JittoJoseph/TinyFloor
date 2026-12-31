@@ -202,7 +202,7 @@ function Window({ id }: { id: string }) {
     >
       {/* Who it's with, pressed to write to someone else instead; their keys and the window's on the right.
           While choosing, the same row is the search over everyone. */}
-      <header className="flex h-16 shrink-0 items-center gap-2 border-b border-border pe-3 ps-2.5">
+      <header className="flex h-16 shrink-0 items-center gap-2 border-b border-border pe-3 ps-2">
         {picking ? (
           <>
             <IconButton label={tRoom("ended.back")} size="sm" className={KEY} onClick={() => setPicking(false)} icon={<ArrowLeft className="rtl:-scale-x-100" />} />

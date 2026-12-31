@@ -20,6 +20,10 @@
   user-select: none;
   -webkit-user-select: none;
 }
+/* Under another page the floor keeps running, and its tags would show through that page's rounded edge. */
+[data-floor="under"] .plates {
+  visibility: hidden;
+}
 
 /* Follows the camera for every label in it (lib/plates): a point the labels are placed from, in floor coordinates. */
 .plates-world {

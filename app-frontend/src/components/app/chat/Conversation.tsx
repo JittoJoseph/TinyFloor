@@ -97,7 +97,6 @@ export function Conversation({
   loading = false,
   onResend,
   onDiscard,
-  compact = false,
   typing = [],
   typingLabel = null,
   seen = null,
@@ -136,8 +135,6 @@ export function Conversation({
   /** A message that wasn't sent: tried again, or let go of. */
   onResend?: (line: Line) => void;
   onDiscard?: (line: Line) => void;
-  /** In a small window: the messages closer to its edges. */
-  compact?: boolean;
   /** Who else is writing here now, and that said in words, for those who can't see the faces. */
   typing?: Typist[];
   typingLabel?: string | null;
@@ -287,10 +284,7 @@ export function Conversation({
 
   return (
     <div
-      className={cn(
-        "relative min-h-0 flex-1",
-        compact ? "[--chat-gutter:1rem]" : plain ? "[--chat-gutter:max(1.25rem,calc((100%-45rem)/2))]" : "[--chat-gutter:1.25rem] sm:[--chat-gutter:1.5rem]",
-      )}
+      className="relative min-h-0 flex-1 [container-type:inline-size]"
     >
       <div
         ref={box}
@@ -302,9 +296,10 @@ export function Conversation({
           lastTop.current = element.scrollTop;
           if (atEnd.current) setBehind(false);
         }}
-        className="absolute inset-0 overflow-y-auto overscroll-contain"
+        className="absolute inset-0 overflow-y-auto overflow-x-hidden overscroll-contain"
       >
-        <div ref={inside} className={cn("flex min-h-full flex-col", plain ? "justify-end pb-4" : "pb-3")}>
+        {/* As wide as the box under it: the scrollbar lies in the gutter instead of pushing everything in. */}
+        <div ref={inside} className={cn("flex min-h-full w-[100cqi] flex-col pb-4", plain && "justify-end")}>
         <div ref={top} />
         {loading ? (
           <Patiently />
@@ -321,7 +316,7 @@ export function Conversation({
             ) : (
               (held ??
                 (intro ? (
-                  <div className="px-[var(--chat-gutter)] pb-2 pt-10">{intro}</div>
+                  <div className="px-[var(--chat-gutter)] pb-1 pt-8">{intro}</div>
                 ) : (
                   // Room above the first day, so its sticky pill starts on its line rather than pushed off it.
                   <div className="h-2" />
@@ -355,6 +350,10 @@ export function Conversation({
                   }
                   // A reply always shows whose it is, under the message it answers.
                   const grouped = !!previous && !previous.meeting && !previous.talk && !line.reply && previous.author === line.author && line.at - previous.at < RUN_MS;
+                  // Right under a day's line, or the line where the new ones start: that line has the room already.
+                  const first = !previous || line.id === firstUnread;
+                  // After more than words (steps, answers, a picture), the next in the run stands a little further off.
+                  const apart = !!previous && !!(previous.card || previous.files?.length || Object.keys(previous.reactions ?? {}).length);
                   const fresh = settledAt !== null && line.at > settledAt;
                   // On its way, there is nothing to do to it yet: no reactions, edits or replies.
                   const settled = !line.sending;
@@ -367,6 +366,8 @@ export function Conversation({
                           line={line}
                           plain={plain}
                           grouped={grouped && (plain || line.id !== firstUnread)}
+                          first={first}
+                          apart={apart}
                           me={me}
                           onReact={settled ? onReact : undefined}
                           onEdit={settled && line.author === me ? onEdit : undefined}
@@ -518,7 +519,7 @@ function Seen({ later, plain }: { later: boolean; plain: boolean }) {
  */
 function Typing({ people, label }: { people: Typist[]; label: string | null }) {
   return (
-    <div role="status" aria-label={label ?? undefined} title={label ?? undefined} className="flex items-center gap-3 px-[var(--chat-gutter)] pt-2">
+    <div role="status" aria-label={label ?? undefined} title={label ?? undefined} className="flex items-center gap-3 px-[var(--chat-gutter)] pt-3">
       {people.length === 1 ? (
         <span className="flex w-9 shrink-0 justify-center">
           <AvatarOf id={people[0].id} name={people[0].name} size={28} />
@@ -608,7 +609,7 @@ function Stamp({ at, day: withDay = false }: { at: number; day?: boolean }) {
 /** Where the new messages start: a line across, the word in a small tag in its middle. */
 function NewLine({ label }: { label: string }) {
   return (
-    <div className="relative my-2 flex h-5 items-center gap-2 px-[var(--chat-gutter)]" role="separator">
+    <div className="relative my-2.5 flex h-5 items-center gap-2 px-[var(--chat-gutter)]" role="separator">
       <span className="h-px flex-1 bg-brand/25" />
       <span className="squircle rounded-[8px] bg-brand px-2 text-[11px] font-semibold leading-5 text-brand-foreground">{label}</span>
       <span className="h-px flex-1 bg-brand/25" />
@@ -620,6 +621,8 @@ function NewLine({ label }: { label: string }) {
 const Message = memo(function Message({
   line,
   grouped,
+  first,
+  apart,
   me,
   onReact,
   onEdit,
@@ -641,6 +644,10 @@ const Message = memo(function Message({
   /** With an agent: yours in a bubble on the right, its words as text. */
   plain?: boolean;
   grouped: boolean;
+  /** Right under a line across: no room of its own above it. */
+  first: boolean;
+  /** Under more than words, in the same run. */
+  apart: boolean;
   /** Whether a reply shows what it answers above it. */
   quoted?: boolean;
   me: string;
@@ -690,7 +697,7 @@ const Message = memo(function Message({
       className={cn(
         "group relative px-[var(--chat-gutter)] transition-colors duration-700",
         plain ? (grouped ? "pt-3" : "pt-5") : "py-0.5",
-        !plain && !grouped && "mt-2 pt-1.5",
+        !plain && (grouped ? apart && "mt-1.5" : !first && "mt-2 pt-1.5"),
         lit ? "bg-brand/[0.12]" : plain ? null : forMe ? "bg-brand/[0.06] hover:bg-brand/[0.09]" : "hover:bg-muted/50",
         !plain && forMe && "shadow-[inset_2px_0_0_var(--color-brand)]",
       )}
@@ -813,7 +820,7 @@ const Message = memo(function Message({
         )}
 
         {reactions.length > 0 && (
-          <div className="mt-1 flex flex-wrap gap-1">
+          <div className="mt-1.5 flex flex-wrap gap-1">
             {reactions.map(([emoji, people]) => {
               const mine = people.includes(me);
               return (
@@ -841,7 +848,7 @@ const Message = memo(function Message({
       </div>
 
       {/* What you can do to a message, on hover or focus; nothing yet while it's on its way. */}
-      <div className={cn("absolute z-[6]", "-top-3.5 hidden items-center gap-0.5 squircle rounded-[16px] border border-border bg-popover p-0.5 shadow-float", plain ? "end-[var(--chat-gutter)]" : "end-5", !line.sending && "focus-within:flex group-has-[:focus-visible]:flex group-hover:flex")}>
+      <div className={cn("absolute z-[6]", "-top-3.5 hidden items-center gap-0.5 squircle rounded-[16px] border border-border bg-popover p-0.5 shadow-float", "end-[var(--chat-gutter)]", !line.sending && "focus-within:flex group-has-[:focus-visible]:flex group-hover:flex")}>
         {onReact &&
           QUICK.slice(0, 4).map((emoji) => (
             <button
@@ -938,7 +945,7 @@ function Files({ files }: { files: ChatFile[] }) {
   const fit = single?.width && single.height ? Math.min(1, PICTURE.width / single.width, PICTURE.height / single.height) : 1;
 
   return (
-    <div className="mt-1.5 flex flex-col items-start gap-1.5">
+    <div className="mt-2 flex flex-col items-start gap-1.5">
       {voices.map((file) => (
         <VoiceMessage key={file.key} file={file} />
       ))}

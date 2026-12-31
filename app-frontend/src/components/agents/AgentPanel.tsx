@@ -91,7 +91,7 @@ export function AgentRest({
   const offered = off ? [] : first ? starts : picks;
 
   return (
-    <div className={cn("flex flex-col items-center gap-3.5 px-[var(--chat-gutter)] text-center", first ? "flex-1 justify-center py-6" : "pb-2 pt-[22px]")}>
+    <div className={cn("flex flex-col items-center gap-3.5 px-[var(--chat-gutter)] text-center", first ? "flex-1 justify-center py-6" : "pb-2 pt-7")}>
       <span className="relative" style={{ width: size, height: size }}>
         <AvatarOf id={id} name={name} size={size} className={cn("transition-opacity duration-300", off && "opacity-40")} />
         {client && (
@@ -149,23 +149,29 @@ export function AgentAtWork({ id, words, face }: { id: string; words: string; fa
 }
 
 /**
- * Over the box in a channel, while an agent you're talking with is free: what
- * you write next reaches it without naming it, and here's how to stop that.
+ * After the last message in a channel, while an agent you're talking with is
+ * free: what you write next reaches it without naming it, and here's how to
+ * stop that. It's in the conversation, on the messages' own columns, and
+ * scrolls with them.
  */
-export function AgentHears({ ids, words, onEnd, endLabel, compact = false }: { ids: string[]; words: string; onEnd: () => void; endLabel: string; compact?: boolean }) {
+export function AgentHears({ id, words, onEnd, endLabel }: { id: string; words: string; onEnd: () => void; endLabel: string }) {
   return (
-    <div className={cn("flex h-9 items-center gap-2.5 pb-2.5 text-[13px]", compact ? "pe-3 ps-4" : "pe-5 ps-6 sm:pe-6 sm:ps-7")}>
-      <AvatarOf id={ids[0]} size={20} />
-      <span className="min-w-0 flex-1 truncate text-muted-foreground">{words}</span>
-      <button
-        type="button"
-        aria-label={endLabel}
-        title={endLabel}
-        onClick={onEnd}
-        className="squircle flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-[9px] text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-      >
-        <X className="size-3.5" />
-      </button>
+    <div className="flex items-center gap-3 px-[var(--chat-gutter)] pt-3 text-[13px] leading-5">
+      <span className="flex w-9 shrink-0 justify-center">
+        <AvatarOf id={id} size={20} />
+      </span>
+      <span className="flex min-w-0 items-center gap-1">
+        <span className="min-w-0 truncate text-muted-foreground">{words}</span>
+        <button
+          type="button"
+          aria-label={endLabel}
+          title={endLabel}
+          onClick={onEnd}
+          className="squircle flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-[9px] text-faint transition-colors hover:bg-muted hover:text-foreground"
+        >
+          <X className="size-3.5" />
+        </button>
+      </span>
     </div>
   );
 }

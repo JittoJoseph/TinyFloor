@@ -193,7 +193,7 @@ const isPullRequest = (url: string) => /\/(pull|pull-requests|merge_requests)\/\
 /** Where to see what it got done, under its words. */
 function Links({ links }: { links: AgentLink[] }) {
   return (
-    <div className="mt-2.5 flex flex-wrap gap-1.5">
+    <div className="mt-2 flex flex-wrap gap-1.5">
       {links.map((link) => {
         const Icon = isPullRequest(link.url) ? GitPullRequest : ExternalLink;
         return (

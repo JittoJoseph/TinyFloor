@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { useLocale, useNow, useTranslations } from "next-intl";
+import { useNow, useTranslations } from "next-intl";
 import { ImagePlus } from "web-shared/components/ui/icons";
 import { dmMembers, type ChatFile, type ChatMessage } from "shared-protocol/chat";
 import { chat } from "@/lib/ChatSocket";
@@ -16,11 +16,11 @@ import { Held } from "./Held";
 import { addToComposer, Composer, focusComposer } from "./Composer";
 import { useAgentNow } from "@/components/agents/AgentState";
 import { useFloor } from "@/lib/floor";
-import { AgentAtWork, AgentHears, AgentRest, Fold } from "@/components/agents/AgentPanel";
+import { AgentLine, AgentRest, Fold } from "@/components/agents/AgentPanel";
 import { NotifyStrip } from "./NotifyStrip";
 import { splitQuestion } from "@/lib/agentAsk";
 import { plainMessage } from "shared-protocol/chatFormat";
-import { endTalk, reaches, talkEnded, talkIn, talkUntil } from "@/lib/agentTalk";
+import { reaches, talkIn, talkUntil } from "@/lib/agentTalk";
 
 /** An agent's own words for what's next head the block under the conversation when they're this short. */
 const HEADING_MAX = 90;
@@ -203,7 +203,6 @@ export function ConversationPane({
 
   // In a channel, the agent you're talking with, if you are (lib/agentTalk): named once, it hears what you say next.
   const clock = useNow({ updateInterval: 20_000 });
-  const [endedHere, setEndedHere] = useState<{ channel: string; seq: number } | null>(null);
   const direct = !!pair;
   const talking = useMemo(() => {
     if (direct || lobby || !history) return null;
@@ -213,8 +212,8 @@ export function ConversationPane({
       ...history,
       ...(pendingHere ?? []).map((one) => ({ author: me, at: one.at, mentions: one.mentions, reply: { author: authorOf(one.replyTo) } })),
     ];
-    return talkIn(said, me, isAgent, Math.max(talkEnded(open), endedHere?.channel === open ? endedHere.seq : 0));
-  }, [direct, lobby, history, pendingHere, personById, me, open, endedHere]);
+    return talkIn(said, me, isAgent);
+  }, [direct, lobby, history, pendingHere, personById, me]);
   const isAt = (id: string) => working.split(",").includes(id) || writing.some((one) => one.id === id);
   const busyWithIt = !!talking && talking.agents.some(isAt);
   const talk = talking && talkUntil(talking, busyWithIt) > clock.getTime() ? talking : null;
@@ -231,7 +230,6 @@ export function ConversationPane({
           : t("typingMany");
 
   const tPanel = useTranslations("agentPanel");
-  const locale = useLocale();
   const tAgent = useTranslations("agentState");
   const agent = other?.agent ? other : null;
   const agentNow = useAgentNow(agent?.id);
@@ -249,7 +247,11 @@ export function ConversationPane({
   const atWork = (agent ? [agent.id] : [...new Set([...(talk?.agents ?? []), ...writing.map((one) => one.id)])]).filter(
     (id) => personById.get(id)?.agent && isBusy(id) && !(lastLine?.author === id && lastLine.live && lastLine.card?.kind === "plan"),
   );
+  const isOff = (id: string) => (floor.find((one) => one.id === id)?.agentState ?? "idle") === "idle";
+  // In a channel, those you're talking with that are on nothing: what you write next reaches them.
+  const hearing = (talk?.agents ?? []).filter((id) => !isBusy(id));
   const wordsFor = (id: string) => {
+    if (hearing.includes(id)) return tPanel(isOff(id) ? "itsOff" : "itListens", { name: personById.get(id)?.displayName ?? "" });
     const now = floor.find((one) => one.id === id);
     return (now?.agentState === "working" && !now.agentReady && now.note?.text) || tAgent(writing.some((one) => one.id === id) ? "thinking" : "working");
   };
@@ -274,7 +276,6 @@ export function ConversationPane({
       : said || openAsk.files?.length
         ? [...lines.slice(0, -1), { ...openAsk, body: said }]
         : lines.slice(0, -1);
-  const itsNames = new Intl.ListFormat(locale, { type: "conjunction" }).format((talk?.agents ?? []).map((id) => personById.get(id)?.displayName ?? ""));
   // In a channel, its question is under its message, and what you write to it next answers it.
   const channelAsk = !agent && openAsk && talk?.agents.includes(openAsk.author) ? openAsk : null;
   const placeholder = askCard && (asking || channelAsk)
@@ -404,7 +405,7 @@ export function ConversationPane({
               agent && !lobby ? (
                 <>
                   {atWork.map((id) => (
-                    <AgentAtWork key={id} id={id} words={wordsFor(id)} face={false} />
+                    <AgentLine key={id} id={id} words={wordsFor(id)} face={false} />
                   ))}
                   {empty && resting ? (
                     <AgentRest id={agent.id} name={agent.displayName} off={off} first asks={null} picks={[]} onPick={say} compact={compact} />
@@ -424,30 +425,9 @@ export function ConversationPane({
                   )}
                 </>
               ) : lobby ? null : (
-                <>
-                  {atWork.map((id) => (
-                    <AgentAtWork key={id} id={id} words={wordsFor(id)} face />
-                  ))}
-                  {/* While the agent you're talking with is free: what you write next reaches it. */}
-                  <Fold open={!!talk && !busyWithIt}>
-                    {talk && (
-                      <AgentHears
-                        id={talk.agents[0]}
-                        words={
-                          talk.agents.length > 1
-                            ? tPanel("severalListen", { names: itsNames })
-                            : tPanel(floor.some((one) => one.id === talk.agents[0] && one.agentState !== "idle") ? "itListens" : "itsOff", { name: itsNames })
-                        }
-                        onEnd={() => {
-                          const seq = history?.at(-1)?.seq ?? 0;
-                          endTalk(open, seq);
-                          setEndedHere({ channel: open, seq });
-                        }}
-                        endLabel={tPanel("stopTalking", { name: itsNames })}
-                      />
-                    )}
-                  </Fold>
-                </>
+                [...atWork, ...hearing].map((id) => (
+                  <AgentLine key={id} id={id} words={wordsFor(id)} face off={hearing.includes(id) && isOff(id)} />
+                ))
               )
             }
           />

@@ -3,9 +3,8 @@ import assert from "node:assert/strict";
 import { TALK_QUIET_MS, TALK_WORKING_MS, reaches, talkIn, talkUntil, type Said } from "./agentTalk.ts";
 
 const isAgent = (id: string) => id.startsWith("bot");
-let seq = 0;
-const say = (author: string, at: number, more: Partial<Said> = {}): Said => ({ author, at, seq: ++seq, ...more });
-const talk = (said: Said[], ended = 0) => talkIn(said, "me", isAgent, ended);
+const say = (author: string, at: number, more: Partial<Said> = {}): Said => ({ author, at, ...more });
+const talk = (said: Said[]) => talkIn(said, "me", isAgent);
 
 test("naming an agent starts it, and what you say next reaches it", () => {
   const now = talk([say("me", 0, { mentions: ["bot"] })]);
@@ -31,14 +30,6 @@ test("naming or answering someone else ends it", () => {
   assert.deepEqual(reaches(now, ["maya"], undefined, "me"), []);
   assert.deepEqual(reaches(now, [], "maya", "me"), []);
   assert.deepEqual(reaches(now, [], "bot", "me"), ["bot"]);
-});
-
-test("ending it holds until you name it again", () => {
-  const said = [say("me", 0, { mentions: ["bot"] }), say("bot", 1)];
-  const ended = said[1].seq!;
-  assert.equal(talk(said, ended), null);
-  assert.equal(talk([...said, say("bot", 2)], ended), null);
-  assert.deepEqual(talk([...said, say("me", 3, { mentions: ["bot"] })], ended)?.agents, ["bot"]);
 });
 
 test("an agent naming or answering you starts it; its other messages don't", () => {

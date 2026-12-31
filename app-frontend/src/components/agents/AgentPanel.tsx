@@ -3,7 +3,6 @@
 import { useState, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { useTranslations } from "next-intl";
-import { X } from "web-shared/components/ui/icons";
 import { cn } from "web-shared/lib/utils";
 import { AvatarOf } from "@/components/character/Avatar";
 import { useAuth } from "@/contexts/AuthContext";
@@ -131,8 +130,12 @@ export function AgentRest({
   );
 }
 
-/** An agent at work, where what it writes will land: the thinking mark and what it's on, with its picture in a channel. */
-export function AgentAtWork({ id, words, face }: { id: string; words: string; face: boolean }) {
+/**
+ * An agent at the end of the conversation, where what it writes will land: at
+ * work (the mark, and what it's on) or listening to you, with its picture in a
+ * channel. `off`: it isn't running, so nothing moves.
+ */
+export function AgentLine({ id, words, face, off = false }: { id: string; words: string; face: boolean; off?: boolean }) {
   return (
     <div role="status" className={cn("flex min-w-0 items-center gap-3 px-[var(--chat-gutter)]", face ? "pt-3" : "pt-5")}>
       {face && (
@@ -141,36 +144,14 @@ export function AgentAtWork({ id, words, face }: { id: string; words: string; fa
         </span>
       )}
       <span className="flex min-w-0 items-center gap-2.5 text-[14px] leading-5 text-foreground">
-        <Comet />
-        <Sheen className="truncate">{words}</Sheen>
-      </span>
-    </div>
-  );
-}
-
-/**
- * After the last message in a channel, while an agent you're talking with is
- * free: what you write next reaches it without naming it, and here's how to
- * stop that. It's in the conversation, on the messages' own columns, and
- * scrolls with them.
- */
-export function AgentHears({ id, words, onEnd, endLabel }: { id: string; words: string; onEnd: () => void; endLabel: string }) {
-  return (
-    <div className="flex items-center gap-3 px-[var(--chat-gutter)] pt-3 text-[13px] leading-5">
-      <span className="flex w-9 shrink-0 justify-center">
-        <AvatarOf id={id} size={20} />
-      </span>
-      <span className="flex min-w-0 items-center gap-1">
-        <span className="min-w-0 truncate text-muted-foreground">{words}</span>
-        <button
-          type="button"
-          aria-label={endLabel}
-          title={endLabel}
-          onClick={onEnd}
-          className="squircle flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-[9px] text-faint transition-colors hover:bg-muted hover:text-foreground"
-        >
-          <X className="size-3.5" />
-        </button>
+        {off ? (
+          <span className="truncate text-muted-foreground">{words}</span>
+        ) : (
+          <>
+            <Comet />
+            <Sheen className="truncate">{words}</Sheen>
+          </>
+        )}
       </span>
     </div>
   );

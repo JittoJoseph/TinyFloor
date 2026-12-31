@@ -3,8 +3,8 @@ import type { ChatMessage } from "shared-protocol/chat";
 /**
  * Talking with an agent in a channel. Naming it ("@Atlas …") starts it, and
  * from there what you say reaches it without its name, the way a person you've
- * just turned to keeps listening. It ends when you name someone else, after a
- * few quiet minutes, or when you say so. Only what *you* say: the others in
+ * just turned to keeps listening. It ends when you name someone else, or after
+ * a few quiet minutes. Only what *you* say: the others in
  * the channel don't reach it unless they name it.
  *
  * Nothing about it is stored or sent: it's read from the conversation itself,
@@ -26,16 +26,12 @@ export interface Talk {
   owed: boolean;
 }
 
-export type Said = Pick<ChatMessage, "author" | "at" | "mentions"> & { seq?: number; reply?: { author?: string } };
+export type Said = Pick<ChatMessage, "author" | "at" | "mentions"> & { reply?: { author?: string } };
 
-/**
- * Who you were last talking with here, from what was said (oldest first).
- * `ended`: the last message there was when you ended it yourself.
- */
-export function talkIn(said: Said[], me: string, isAgent: (id: string) => boolean, ended = 0): Talk | null {
+/** Who you were last talking with here, from what was said (oldest first). */
+export function talkIn(said: Said[], me: string, isAgent: (id: string) => boolean): Talk | null {
   let talk = null as Talk | null;
   for (const one of said) {
-    if (one.seq !== undefined && one.seq <= ended) continue;
     const answered = one.reply?.author;
     if (one.author === me) {
       const named = one.mentions ?? [];
@@ -57,23 +53,4 @@ export const talkUntil = (talk: Talk, working: boolean) => talk.at + (talk.owed 
 export function reaches(talk: Talk | null, named: string[], answered: string | undefined, me: string): string[] {
   if (!talk || named.length || (answered && answered !== me && !talk.agents.includes(answered))) return [];
   return talk.agents;
-}
-
-const ENDED = "tf:talk-ended:";
-
-/** The last message there was in a channel when you ended a talk there, for as long as the tab is open. */
-export function talkEnded(channel: string): number {
-  try {
-    return Number(sessionStorage.getItem(ENDED + channel)) || 0;
-  } catch {
-    return 0;
-  }
-}
-
-export function endTalk(channel: string, seq: number) {
-  try {
-    sessionStorage.setItem(ENDED + channel, String(seq));
-  } catch {
-    // Private windows: it ends for now, and could come back on a reload.
-  }
 }

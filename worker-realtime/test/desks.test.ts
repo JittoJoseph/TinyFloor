@@ -294,6 +294,7 @@ describe("desks", () => {
     const stub = env.ROOM.getByName(room);
     await runInDurableObject(stub, (_room, state) => {
       state.storage.sql.exec("UPDATE pieces SET changed_at = ? WHERE key = ?", Date.now() - LOBBY_PIECE_MS - 1000, first.key);
+      state.storage.sql.exec("DELETE FROM room_state WHERE key = 'wake_at'");
     });
 
     // Gus leaving doesn't put them back; time does, one change at a time, and Ida sees it go.

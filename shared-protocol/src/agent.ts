@@ -30,6 +30,24 @@ export const AGENT_WAIT_MAX_S = 50;
 export const AGENT_WAIT_LONG_S = 240;
 
 /**
+ * However an agent waits, its own object (realtime agent.ts) is asked for real
+ * at least this often. In between, whoever waits for it reads only whether it
+ * has mail (its row's `mail` and `heard`), and the object sleeps.
+ */
+export const AGENT_CHECK_MS = 55_000;
+
+/**
+ * How often a wait in the background is looked in on, by how long it has been
+ * quiet: soon while someone is likely to be writing back, easier after that.
+ */
+const LOOKS = [
+  { within: 5 * 60_000, everyMs: 3_000 },
+  { within: 30 * 60_000, everyMs: 5_000 },
+  { within: Infinity, everyMs: 30_000 },
+];
+export const agentLookEvery = (since: number, now: number): number => LOOKS.find((one) => now - since < one.within)!.everyMs;
+
+/**
  * The tools an agent can run in, for its mark wherever it shows and for how
  * it connects. "mcp" is any other tool that takes a remote MCP server.
  */
@@ -129,8 +147,10 @@ export type AgentCall =
   | { t: "plan"; channel: string; text: string; steps: string[]; at: number; note: StatusNote | null }
   /** A question for someone, with answers to press: it waits for an answer, up to `wait` seconds, or in the background (AgentWait). */
   | { t: "ask"; channel: string; text: string; options: string[]; mentions: string[]; wait: number; note: StatusNote | null; followUp?: boolean; background?: boolean }
-  /** Its tool looks in on a wait in the background: still quiet, or what came. */
-  | { t: "look"; wait: string }
+  /** Its tool looks in on a wait in the background: still quiet, or what came. `mail`: the message its row says is there for it. */
+  | { t: "look"; wait: string; mail?: number }
+  /** During a wait held for it outside its object (realtime admin.ts): what came, if anything. Not the agent doing something. */
+  | { t: "check" }
   /** Its tool lets go of a wait in the background. */
   | { t: "unwait"; wait: string }
   /** Done for now: idle at its desk until its next run; with a report, what it got done, as a card where it says. */

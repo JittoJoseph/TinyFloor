@@ -1,4 +1,5 @@
 import {
+  AGENT_CHECK_MS,
   AGENT_IDLE_MS,
   AGENT_LINKS_MAX,
   AGENT_OPTION_MAX,
@@ -6,6 +7,7 @@ import {
   AGENT_PLAN_MAX,
   AGENT_STEP_MAX,
   AGENT_TITLE_MAX,
+  agentLookEvery,
   agentWaitMax,
   AGENTS_MAX,
   DOOR_CHARACTERS,
@@ -82,13 +84,20 @@ interface AgentRow {
   created_at: number;
   used_at: number | null;
   oauth_client: string | null;
+  /** The last message for it, and the last one it was given (realtime chat.ts, admin.ts). */
+  mail: number;
+  heard: number;
+  /** Its open wait in the background, and when its object was last asked about it (waitKept). */
+  wait_id: string | null;
+  wait_since: number | null;
+  looked_at: number;
   status_icon: string | null;
   status_text: string | null;
   status_until: number | null;
 }
 
 const AGENT_COLUMNS = `a.id, a.office_id, u.display_name, u.character, u.face, a.client, a.owner_id, ow.display_name AS owner_name,
-  a.created_at, a.used_at, a.oauth_client, u.status_icon, u.status_text, u.status_until`;
+  a.created_at, a.used_at, a.oauth_client, a.mail, a.heard, a.wait_id, a.wait_since, a.looked_at, u.status_icon, u.status_text, u.status_until`;
 const AGENT_FROM = "agents a JOIN users u ON u.id = a.id JOIN users ow ON ow.id = a.owner_id";
 
 function agentJson(row: AgentRow): AgentJson {
@@ -541,7 +550,7 @@ async function answer(env: Env, ctx: ExecutionContext, agent: AgentRow, call: Rp
       const asked = typeof call.params?.protocolVersion === "string" ? call.params.protocolVersion : "";
       noteClient(env, ctx, agent, call.params?.clientInfo);
       // A run starting: at its desk, working.
-      ctx.waitUntil(act(env, agent, { t: "hello" }).catch(() => {}));
+      ctx.waitUntil(hello(env, agent));
       return reply({
         protocolVersion: PROTOCOL_VERSIONS.includes(asked) ? asked : PROTOCOL_VERSIONS[0],
         capabilities: { tools: { listChanged: false } },
@@ -551,7 +560,7 @@ async function answer(env: Env, ctx: ExecutionContext, agent: AgentRow, call: Rp
     }
     case "server/discover":
       // A run starting, as with initialize.
-      ctx.waitUntil(act(env, agent, { t: "hello" }).catch(() => {}));
+      ctx.waitUntil(hello(env, agent));
       return reply({
         supportedVersions: [MODERN_VERSION],
         capabilities: { tools: {}, extensions: { [TASKS]: {} } },
@@ -561,18 +570,24 @@ async function answer(env: Env, ctx: ExecutionContext, agent: AgentRow, call: Rp
         _meta: { [`${META}serverInfo`]: SERVER_INFO },
       });
     case "tasks/get": {
-      const { wait, messages } = await act(env, agent, { t: "look", wait: String(call.params?.taskId ?? "") });
+      const id = String(call.params?.taskId ?? "");
+      const quiet = quietWait(agent, id, Date.now());
+      const { wait, messages } = quiet ? { wait: quiet } : await act(env, agent, { t: "look", wait: id, ...(agent.mail > agent.heard ? { mail: agent.mail } : {}) });
+      if (!quiet) await keepWait(env, agent, id, wait?.state === "open" ? wait : null);
       if (!wait || wait.state === "gone") {
-        const over = { id: String(call.params?.taskId ?? ""), since: Date.now(), everyMs: 0, state: "gone" as const };
+        const over = { id, since: Date.now(), everyMs: 0, state: "gone" as const };
         return reply({ ...taskOf(over, "cancelled"), statusMessage: "You're waiting for messages in a newer session. Nothing to do here." });
       }
       if (wait.state === "open") return reply({ ...taskOf(wait, "working"), statusMessage: "Listening for messages in TinyFloor" });
       const text = await withMessages(env, agent, { messages }, "");
       return reply({ ...taskOf(wait, "completed"), result: { content: [{ type: "text", text: `${text}\n${THEN_WAIT}` }] } });
     }
-    case "tasks/cancel":
-      await act(env, agent, { t: "unwait", wait: String(call.params?.taskId ?? "") });
+    case "tasks/cancel": {
+      const id = String(call.params?.taskId ?? "");
+      await act(env, agent, { t: "unwait", wait: id });
+      await keepWait(env, agent, id, null);
       return reply({});
+    }
     case "tasks/update":
       return reply({});
     case "ping":
@@ -587,6 +602,7 @@ async function answer(env: Env, ctx: ExecutionContext, agent: AgentRow, call: Rp
       const args = (call.params?.arguments ?? {}) as Record<string, unknown>;
       try {
         const said = await runTool(env, agent, name, args, caller.tasks);
+        if (typeof said !== "string") await keepWait(env, agent, said.id, said);
         if (typeof said !== "string") return reply({ ...taskOf(said, "working"), resultType: "task", statusMessage: "Listening for messages in TinyFloor" });
         return reply({ content: [{ type: "text", text: said }] });
       } catch (error) {
@@ -597,6 +613,33 @@ async function answer(env: Env, ctx: ExecutionContext, agent: AgentRow, call: Rp
     default:
       return { jsonrpc: "2.0", id: call.id, error: { code: NO_METHOD, message: `No method ${call.method}` } };
   }
+}
+
+/**
+ * A wait in the background that's still quiet, as the agent's row tells it: no
+ * mail, and its object asked about it lately. Its tool looks in every few
+ * seconds for hours, and nearly every look ends here, with nothing woken.
+ */
+function quietWait(agent: AgentRow, id: string, now: number): AgentWait | null {
+  if (!agent.wait_id || agent.wait_id !== id || agent.wait_since === null || agent.mail > agent.heard || now - agent.looked_at >= AGENT_CHECK_MS) return null;
+  return { id, since: agent.wait_since, everyMs: agentLookEvery(agent.wait_since, now), state: "open" };
+}
+
+/** What its object just said about a wait, for quietWait: open, or over (null; another one it has by now stays). Not kept, the next look asks again. */
+async function keepWait(env: Env, agent: AgentRow, id: string, wait: AgentWait | null): Promise<void> {
+  if (!wait && agent.wait_id !== id) return;
+  await (wait
+    ? env.DB.prepare("UPDATE agents SET wait_id = ?, wait_since = ?, looked_at = ? WHERE id = ?").bind(wait.id, wait.since, Date.now(), agent.id)
+    : env.DB.prepare("UPDATE agents SET wait_id = NULL WHERE id = ? AND wait_id = ?").bind(agent.id, id)
+  )
+    .run()
+    .catch((error: unknown) => console.error("agents: couldn't keep a wait", error));
+}
+
+/** A run starting. A wait left open is asked about again at its next look: that tells one still followed from one whose app was closed. */
+async function hello(env: Env, agent: AgentRow): Promise<void> {
+  await act(env, agent, { t: "hello" }).catch(() => {});
+  if (agent.wait_id) await env.DB.prepare("UPDATE agents SET looked_at = 0 WHERE id = ?").bind(agent.id).run();
 }
 
 /** A tool that couldn't do what it was asked: said to the agent in words, so it can try again. */

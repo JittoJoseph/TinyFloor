@@ -56,6 +56,8 @@ describe("meeting hours", () => {
     const { room } = await pair(uniqueRoom(), 30);
     await runInDurableObject(env.ROOM.getByName(room), async (instance, state) => {
       state.storage.sql.exec("INSERT INTO meeting_live (meeting, since) VALUES ('left-behind', ?)", Date.now() - 60_000);
+      // As if its next turn had come: before it, the alarm only sees to cameras.
+      state.storage.sql.exec("DELETE FROM room_state WHERE key = 'wake_at'");
       await (instance as unknown as { alarm(): Promise<void> }).alarm();
       expect(state.storage.sql.exec("SELECT meeting FROM meeting_live").toArray()).toEqual([]);
     });

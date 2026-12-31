@@ -140,6 +140,10 @@ interface Attachment {
   /** When this person joined their meeting, for usage totals and the meeting's clock. */
   meetingSince: number | null;
   speaking: boolean;
+  /** When they last started or stopped talking in this meeting: the stages are about to show them big. */
+  spokeAt?: number;
+  /** Quiet since, their camera still sends the layers kept for a speaker: worked out again then (syncLayers). */
+  trimAt?: number;
   /** Since when they've been in a call on the floor, and seeing video in it, as they report (docs/costs.md). */
   callSince?: number | null;
   videoSince?: number | null;
@@ -177,8 +181,9 @@ const uncounted = (me: Attachment, since: number) => Math.max(since, me.countedA
  * One workspace room, or one copy of the public lobby.
  *
  * Built for hibernation: everything needed after waking up lives in the
- * WebSocket attachments or the room's SQLite, and the few timers (a speaker's
- * layers, closing what someone who left still receives) only matter while people are active. The
+ * WebSocket attachments or the room's SQLite, and the few timers (closing what
+ * someone who left still receives) last seconds: a room with one running is
+ * awake and paid for, so what takes longer waits for the room's alarm. The
  * heartbeat is answered by the runtime without waking the room.
  */
 export class Room extends DurableObject<Env> {
@@ -188,10 +193,6 @@ export class Room extends DurableObject<Env> {
    * and only written back when something worth surviving hibernation changes.
    */
   private readonly attachments = new WeakMap<WebSocket, Attachment>();
-  /** When each person last started or stopped talking: who the stages are about to show big. */
-  private readonly spokeAt = new Map<string, number>();
-  /** A meeting's next look at its layers, once its last speaker stops counting as recent (forgetSpeakerLater). */
-  private readonly speakerTimers = new Map<string, ReturnType<typeof setTimeout>>();
   /** When the room last looked for sockets that went quiet, in memory only. */
   private sweptAt = 0;
   /** Started, or woken: just restarted, the room keeps its meetings for everyone to come back to (WAKE_GRACE_MS). */
@@ -1285,27 +1286,29 @@ export class Room extends DurableObject<Env> {
     // A stop is never refused: refused, they'd be shown talking until they next spoke.
     if ((on === true && me.speakingOps > LIMITS.speakingPerSecond) || !me.meeting || typeof on !== "boolean" || me.speaking === on) return;
     me.speaking = on;
-    this.spokeAt.set(me.userId, Date.now());
+    me.spokeAt = Date.now();
     this.broadcast({ t: "speaking", id: me.userId, on });
     this.syncLayers(me.meeting);
-    if (!on) this.forgetSpeakerLater(me.meeting);
   }
 
   /**
-   * Someone stopped talking: once RECENT_SPEAKER_MS has passed, the meeting's
-   * layers are worked out again, so theirs go back to what's watched even if
-   * nothing else happens meanwhile. One timer a meeting, started again by each stop.
+   * Cameras that kept a speaker's layers go back to what's watched once their
+   * person has been quiet for RECENT_SPEAKER_MS, even if nothing else happens
+   * meanwhile: by the room's alarm, so a meeting's talk doesn't keep the room
+   * awake. Already set for sooner, that one sets the next.
    */
-  private forgetSpeakerLater(meeting: string) {
-    const pending = this.speakerTimers.get(meeting);
-    if (pending !== undefined) clearTimeout(pending);
-    this.speakerTimers.set(
-      meeting,
-      setTimeout(() => {
-        this.speakerTimers.delete(meeting);
-        this.syncLayers(meeting);
-      }, RECENT_SPEAKER_MS + 1000),
+  private trimLater(at: number): void {
+    this.ctx.waitUntil(
+      this.ctx.storage.getAlarm().then((set) => {
+        if (set === null || set > at) return this.ctx.storage.setAlarm(at);
+      }),
     );
+  }
+
+  /** The next of them, if any. */
+  private nextTrim(): number | null {
+    const times = this.present().flatMap((socket) => this.attachmentOf(socket).trimAt ?? []);
+    return times.length ? Math.min(...times) : null;
   }
 
   /**
@@ -1330,7 +1333,8 @@ export class Room extends DurableObject<Env> {
     // they be coming straight back).
     for (const socket of this.meetingMembers(meeting)) this.unpull(socket, (pull) => pull.userId === me.userId);
     this.broadcastToMeeting(meeting, { t: "meeting_member_left", id: me.userId }, me.userId);
-    this.spokeAt.delete(me.userId);
+    delete me.spokeAt;
+    delete me.trimAt;
     this.syncLayers(meeting);
     if (announce) this.announceMeetings(me.room);
   }
@@ -1833,11 +1837,21 @@ export class Room extends DurableObject<Env> {
     const now = Date.now();
     for (const socket of members) {
       const me = this.attachmentOf(socket);
-      if (!me.media?.kinds.includes("camera")) continue;
-      const spoke = this.spokeAt.get(me.userId);
-      if (spoke !== undefined && !me.speaking && now - spoke >= RECENT_SPEAKER_MS) this.spokeAt.delete(me.userId);
-      const talking = me.speaking || (spoke !== undefined && now - spoke < RECENT_SPEAKER_MS);
-      const rids = [...new Set([...(watched.get(me.userId) ?? []), ...(talking ? speakerLayers : [RANKED.low])])].sort();
+      const trimAt = me.trimAt;
+      delete me.trimAt;
+      if (!me.media?.kinds.includes("camera")) {
+        if (trimAt !== undefined) this.remember(socket, me);
+        continue;
+      }
+      const recent = !me.speaking && me.spokeAt !== undefined && now - me.spokeAt < RECENT_SPEAKER_MS;
+      const wanted = new Set([...(watched.get(me.userId) ?? []), RANKED.low]);
+      // Only someone whose camera would send less once they've been quiet a while is looked at again then.
+      if (recent && speakerLayers.some((rid) => !wanted.has(rid))) {
+        me.trimAt = me.spokeAt! + RECENT_SPEAKER_MS;
+        this.trimLater(me.trimAt);
+      }
+      if (me.trimAt !== trimAt) this.remember(socket, me);
+      const rids = [...(me.speaking || recent ? new Set([...wanted, ...speakerLayers]) : wanted)].sort();
       const before = me.media.layers;
       if (before === rids.join("")) continue;
       me.media.layers = rids.join("");
@@ -1871,6 +1885,15 @@ export class Room extends DurableObject<Env> {
     const room = this.roomName();
     if (!room) return;
     const now = Date.now();
+    // Only for cameras to stop sending what they sent while their person talked: nothing else is due yet.
+    const trim = this.nextTrim();
+    if (trim !== null && trim <= now) {
+      for (const meeting of new Set(this.present().map((socket) => this.attachmentOf(socket)).filter((me) => (me.trimAt ?? Infinity) <= now).map((me) => me.meeting))) {
+        if (meeting) this.syncLayers(meeting);
+      }
+    }
+    const due = this.readState("wake_at");
+    if (due !== undefined && now < Number(due)) return this.wakeAt(Number(due), now);
     this.countHour(room, now);
     // Anyone gone quiet without closing is let go first: a meeting of people no longer there mustn't keep counting
     // its hours, or keep the room waking for it.
@@ -1893,7 +1916,15 @@ export class Room extends DurableObject<Env> {
     const room = this.roomName();
     const oldest = room && lobbyCopyNumber(room) !== null ? this.pieces.oldest() : null;
     const wakes = [this.clock()?.nextWake(now) ?? null, oldest === null ? null : oldest + LOBBY_PIECE_MS, this.people().length ? now - (now % HOUR_MS) + HOUR_MS : null].filter((at): at is number => at !== null);
-    if (wakes.length) this.ctx.waitUntil(this.ctx.storage.setAlarm(Math.max(Math.min(...wakes), now + 1000)));
+    if (!wakes.length) return;
+    const at = Math.max(Math.min(...wakes), now + 1000);
+    this.writeState("wake_at", String(at));
+    this.wakeAt(at, now);
+  }
+
+  /** Sets the alarm for `at`, or for a camera's layers when those come first (trimLater). */
+  private wakeAt(at: number, now: number): void {
+    this.ctx.waitUntil(this.ctx.storage.setAlarm(Math.max(Math.min(at, this.nextTrim() ?? Infinity), now + 1000)));
   }
 
   /** The office's plan changed (from the API): its hours take effect straight away. */

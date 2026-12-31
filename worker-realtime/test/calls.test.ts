@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { env } from "cloudflare:test";
+import { env, runDurableObjectAlarm, runInDurableObject } from "cloudflare:test";
 import { signSfu } from "../src/sfu-token";
 import { Client, settle, uniqueRoom } from "./client";
 
@@ -160,6 +160,44 @@ describe("meetings", () => {
     ava.send({ t: "speaking", on: false });
     await settle();
     expect(layersOf(ava)).toBe("bc");
+  });
+
+  it("lets a camera's layers go a minute after its person stopped talking, by the alarm, and nothing else with it", async () => {
+    const { room, ava, avaId } = await seated();
+    const stub = env.ROOM.getByName(room);
+    const alarm = () => runInDurableObject(stub, (_, state) => state.storage.getAlarm());
+    const regular = (await alarm())!;
+    // Voices only: talk leaves nothing to come back to.
+    ava.send({ t: "speaking", on: true });
+    ava.send({ t: "speaking", on: false });
+    await settle();
+    expect(await alarm()).toBe(regular);
+
+    ava.send({ t: "sfu", op: "tracks", session: await session("s1", avaId, room), kinds: ["camera"] });
+    await vi.waitFor(() => expect(layersOf(ava)).toBe("bc"));
+    ava.send({ t: "speaking", on: true });
+    ava.send({ t: "speaking", on: false });
+    await settle();
+    expect(layersOf(ava)).toBe("bc");
+    const soon = (await alarm())!;
+    expect(soon - Date.now()).toBeGreaterThan(50_000);
+    expect(soon - Date.now()).toBeLessThanOrEqual(60_000);
+
+    // A minute on, as if the room had slept through it.
+    const live = await runInDurableObject(stub, (instance, state) => {
+      const room = instance as unknown as { attachments: WeakMap<WebSocket, unknown> };
+      for (const socket of state.getWebSockets()) {
+        const kept = socket.deserializeAttachment() as { spokeAt?: number; trimAt?: number };
+        if (kept.spokeAt) socket.serializeAttachment({ ...kept, spokeAt: kept.spokeAt - 61_000, trimAt: kept.trimAt! - 61_000 });
+        room.attachments.delete(socket);
+      }
+      return state.storage.sql.exec("SELECT meeting, since FROM meeting_live").toArray();
+    });
+    await runDurableObjectAlarm(stub);
+    await vi.waitFor(() => expect(layersOf(ava)).toBe("c"));
+    // The meeting's clock wasn't settled for it, and has its own turn next.
+    expect(await runInDurableObject(stub, (_, state) => state.storage.sql.exec("SELECT meeting, since FROM meeting_live").toArray())).toEqual(live);
+    await vi.waitFor(async () => expect(await alarm()).toBeGreaterThan(soon));
   });
 
   it("keeps every layer for someone talking in a meeting past the grid", async () => {

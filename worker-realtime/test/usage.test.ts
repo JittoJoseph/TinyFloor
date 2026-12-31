@@ -110,11 +110,16 @@ describe("usage totals", () => {
     });
     const written = () =>
       env.DB.prepare("SELECT day, person_minutes, call_minutes, people FROM usage_daily WHERE office_id = ? ORDER BY day").bind(room).all<{ day: string; person_minutes: number; call_minutes: number; people: number }>();
-    await runDurableObjectAlarm(stub);
+    // As if the hour had come.
+    const onTheHour = async () => {
+      await runInDurableObject(stub, (_, state) => void state.storage.sql.exec("DELETE FROM room_state WHERE key = 'wake_at'"));
+      await runDurableObjectAlarm(stub);
+    };
+    await onTheHour();
     await vi.waitFor(async () => expect((await written()).results).toEqual([{ day: dayOf(hour - 1), person_minutes: 90, call_minutes: 30, people: 1 }]), { timeout: 5000 });
 
     // Woken again in the same hour, nothing is counted twice.
-    await runDurableObjectAlarm(stub);
+    await onTheHour();
     await settle();
     expect((await written()).results).toHaveLength(1);
     ava.socket.close(1000, "bye");

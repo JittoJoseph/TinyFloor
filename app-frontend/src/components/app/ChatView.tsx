@@ -281,16 +281,18 @@ export function ChatView({ channel }: { channel?: string }) {
             {newChannel(<IconButton label={t("newChannel")} size="sm" icon={<SquarePen />} bare className="[&_svg]:size-4" />)}
           </header>
 
-          <div className="px-3 pb-2">
+          <div className="px-2 pb-2">
             <button
               type="button"
               onClick={() => {
                 if (!jump) track("chat_jump_opened");
                 setJump(true);
               }}
-              className="flex h-9 w-full cursor-pointer items-center gap-2 squircle rounded-[14px] border border-border bg-card px-3 text-[13px] text-muted-foreground transition-colors hover:border-border-strong hover:text-foreground"
+              className="flex h-9 w-full cursor-pointer items-center gap-2.5 squircle rounded-[14px] border border-border bg-card px-[9px] text-[13px] text-muted-foreground transition-colors hover:border-border-strong hover:text-foreground"
             >
-              <Search className="size-4" />
+              <span className="flex w-5 shrink-0 justify-center">
+                <Search className="size-4" />
+              </span>
               <span className="flex-1 text-start">{t("jumpTo")}</span>
               <Kbd>⌘K</Kbd>
             </button>
@@ -406,14 +408,10 @@ export function ChatView({ channel }: { channel?: string }) {
     >
       {support ? null : (
       <div className="relative flex min-h-0 flex-1 flex-col">
-        <header className="flex h-14 shrink-0 items-center gap-2 border-b border-border px-3 sm:px-5">
-          <IconButton
-            label={ts("back")}
-            size="sm"
-            className="md:hidden"
-            onClick={() => router.push(place.paths.chat())}
-            icon={<ArrowLeft className="rtl:rotate-180" />}
-          />
+        <header className="flex h-14 shrink-0 items-center gap-2 border-b border-border pe-4 ps-2 sm:px-6">
+          <span className="flex md:hidden">
+            <IconButton label={ts("back")} size="sm" onClick={() => router.push(place.paths.chat())} icon={<ArrowLeft className="rtl:rotate-180" />} />
+          </span>
           {pair ? (
             other ? (
               personCard(
@@ -421,14 +419,14 @@ export function ChatView({ channel }: { channel?: string }) {
                 other.displayName,
                 other.agent ? (
                   // An agent: its mark by its name; what it's up to is in the conversation.
-                  <button type="button" className="flex min-w-0 cursor-pointer items-center gap-2.5 squircle rounded-[11px] px-1 py-1 hover:bg-muted">
+                  <button type="button" className="-ms-1 flex min-w-0 cursor-pointer items-center gap-2.5 squircle rounded-[11px] px-1 py-1 hover:bg-muted">
                     <AvatarOf id={other.id} size={24} />
                     <span className="truncate text-[15px] font-semibold text-foreground">{title}</span>
                     <AgentMark client={other.agent.client} label={ts("agent")} />
                     <ChevronDown className="size-3.5 shrink-0 text-muted-foreground" />
                   </button>
                 ) : (
-                  <button type="button" className="flex min-w-0 cursor-pointer items-center gap-2.5 squircle rounded-[11px] px-1 py-1 hover:bg-muted">
+                  <button type="button" className="-ms-1 flex min-w-0 cursor-pointer items-center gap-2.5 squircle rounded-[11px] px-1 py-1 hover:bg-muted">
                     <AvatarOf id={other.id} size={24} presence={presenceOf(other.id)} />
                     <span className="truncate text-[15px] font-semibold text-foreground">{title}</span>
                     <ChevronDown className="size-3.5 shrink-0 text-muted-foreground" />

@@ -493,7 +493,7 @@ export function Composer({
   if (asked && (asked.question !== kept?.question || asked.options.join("\n") !== kept.options.join("\n"))) setKept(asked);
 
   return (
-    <div className={cn("relative shrink-0", compact ? "px-2.5 pb-2.5" : "px-4 pb-4 sm:px-5 sm:pb-5", plain && !compact && "mx-auto w-full max-w-[47.5rem]")}>
+    <div className={cn("relative shrink-0", "px-[var(--chat-gutter)]", compact ? "pb-3.5" : "pb-4 sm:pb-6")}>
       {shownNote && (
         <p role="status" className="mb-2 px-1 text-[12px] text-muted-foreground">
           {shownNote}

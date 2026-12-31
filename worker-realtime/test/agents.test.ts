@@ -279,7 +279,7 @@ describe("agents waiting in the background", () => {
   it("answers at once and shows ready, then hands over what comes, again if asked again", async () => {
     const { agent, ada, ava, run, channel } = await here("bg");
     const begun = await run.act(agent, { t: "read", wait: 0, background: true });
-    expect(begun.ok && begun.wait).toMatchObject({ state: "open", everyMs: 3_000 });
+    expect(begun.ok && begun.wait).toMatchObject({ state: "open" });
     const id = (begun.ok && begun.wait?.id) || "";
     await expect.poll(() => ava.messages.filter((one) => one.t === "agent_state").at(-1)).toMatchObject({ state: "working", listening: true, ready: true });
 

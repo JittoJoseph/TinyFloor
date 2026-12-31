@@ -41,9 +41,8 @@ interface Wait {
   messages?: AgentMail[];
 }
 
-const lookEvery = (wait: Wait, now: number) => agentLookEvery(wait.since, now);
-/** How long after its tool was last known to look in a wait still counts as open. */
-const openFor = (wait: Wait, now: number) => AGENT_CHECK_MS + lookEvery(wait, now) + LISTEN_GRACE_MS;
+/** How long after its tool was last known to look in a wait still counts as open: at the slowest it looks, since who is around isn't known here. */
+const openFor = (wait: Wait, now: number) => AGENT_CHECK_MS + agentLookEvery(wait.since, now, false) + LISTEN_GRACE_MS;
 
 /** A plan an agent posted in a conversation: its card, its steps, and the one it's on. */
 interface Plan {
@@ -240,7 +239,7 @@ export class Agent extends DurableObject<Env> {
   }
 
   private said(wait: Wait, now: number, already = false): AgentWait {
-    return { id: wait.id, since: wait.since, everyMs: lookEvery(wait, now), state: wait.messages ? "done" : "open", ...(already ? { already } : {}) };
+    return { id: wait.id, since: wait.since, state: wait.messages ? "done" : "open", ...(already ? { already } : {}) };
   }
 
   /** Waits in the background from here on, unless something was written already: then that's the answer. One wait at a time. */
@@ -261,7 +260,7 @@ export class Agent extends DurableObject<Env> {
   /** Its tool looks in: what came since, or nothing yet. */
   private async look(identity: AgentIdentity, id: string, now: number): Promise<AgentAnswer> {
     const wait = await this.waiting();
-    if (!wait || wait.id !== id) return { ok: true, desk: false, wait: { id, since: now, everyMs: 0, state: "gone" } };
+    if (!wait || wait.id !== id) return { ok: true, desk: false, wait: { id, since: now, state: "gone" } };
     if (wait.messages) return { ok: true, desk: true, wait: this.said(wait, now), messages: wait.messages };
     const lapsed = !this.open(wait, now);
     wait.seenAt = now;

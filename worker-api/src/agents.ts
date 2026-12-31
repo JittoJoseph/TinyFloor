@@ -1,4 +1,5 @@
 import {
+  AGENT_AROUND_MS,
   AGENT_CHECK_MS,
   AGENT_IDLE_MS,
   AGENT_LINKS_MAX,
@@ -91,14 +92,16 @@ interface AgentRow {
   wait_id: string | null;
   wait_since: number | null;
   looked_at: number;
+  /** When its office was last in use (realtime usage.ts). */
+  office_active_at: number | null;
   status_icon: string | null;
   status_text: string | null;
   status_until: number | null;
 }
 
 const AGENT_COLUMNS = `a.id, a.office_id, u.display_name, u.character, u.face, a.client, a.owner_id, ow.display_name AS owner_name,
-  a.created_at, a.used_at, a.oauth_client, a.mail, a.heard, a.wait_id, a.wait_since, a.looked_at, u.status_icon, u.status_text, u.status_until`;
-const AGENT_FROM = "agents a JOIN users u ON u.id = a.id JOIN users ow ON ow.id = a.owner_id";
+  a.created_at, a.used_at, a.oauth_client, a.mail, a.heard, a.wait_id, a.wait_since, a.looked_at, o.active_at AS office_active_at, u.status_icon, u.status_text, u.status_until`;
+const AGENT_FROM = "agents a JOIN users u ON u.id = a.id JOIN users ow ON ow.id = a.owner_id JOIN offices o ON o.id = a.office_id";
 
 function agentJson(row: AgentRow): AgentJson {
   return {
@@ -529,14 +532,16 @@ function noteClient(env: Env, ctx: ExecutionContext, agent: AgentRow, info: unkn
 }
 
 /** A wait in the background as its MCP task. Its id is unguessable and only ever looked up for this agent. */
-function taskOf(wait: AgentWait, status: "working" | "completed" | "cancelled") {
+function taskOf(agent: AgentRow, wait: AgentWait, status: "working" | "completed" | "cancelled") {
+  const now = Date.now();
+  const around = now - (agent.office_active_at ?? 0) < AGENT_AROUND_MS;
   return {
     taskId: wait.id,
     status,
     createdAt: new Date(wait.since).toISOString(),
-    lastUpdatedAt: new Date().toISOString(),
+    lastUpdatedAt: new Date(now).toISOString(),
     ttlMs: null,
-    ...(wait.everyMs ? { pollIntervalMs: wait.everyMs } : {}),
+    ...(status === "working" ? { pollIntervalMs: agentLookEvery(wait.since, now, around) } : {}),
   };
 }
 
@@ -575,12 +580,12 @@ async function answer(env: Env, ctx: ExecutionContext, agent: AgentRow, call: Rp
       const { wait, messages } = quiet ? { wait: quiet } : await act(env, agent, { t: "look", wait: id, ...(agent.mail > agent.heard ? { mail: agent.mail } : {}) });
       if (!quiet) await keepWait(env, agent, id, wait?.state === "open" ? wait : null);
       if (!wait || wait.state === "gone") {
-        const over = { id, since: Date.now(), everyMs: 0, state: "gone" as const };
-        return reply({ ...taskOf(over, "cancelled"), statusMessage: "You're waiting for messages in a newer session. Nothing to do here." });
+        const over = { id, since: Date.now(), state: "gone" as const };
+        return reply({ ...taskOf(agent, over, "cancelled"), statusMessage: "You're waiting for messages in a newer session. Nothing to do here." });
       }
-      if (wait.state === "open") return reply({ ...taskOf(wait, "working"), statusMessage: "Listening for messages in TinyFloor" });
+      if (wait.state === "open") return reply({ ...taskOf(agent, wait, "working"), statusMessage: "Listening for messages in TinyFloor" });
       const text = await withMessages(env, agent, { messages }, "");
-      return reply({ ...taskOf(wait, "completed"), result: { content: [{ type: "text", text: `${text}\n${THEN_WAIT}` }] } });
+      return reply({ ...taskOf(agent, wait, "completed"), result: { content: [{ type: "text", text: `${text}\n${THEN_WAIT}` }] } });
     }
     case "tasks/cancel": {
       const id = String(call.params?.taskId ?? "");
@@ -603,7 +608,7 @@ async function answer(env: Env, ctx: ExecutionContext, agent: AgentRow, call: Rp
       try {
         const said = await runTool(env, agent, name, args, caller.tasks);
         if (typeof said !== "string") await keepWait(env, agent, said.id, said);
-        if (typeof said !== "string") return reply({ ...taskOf(said, "working"), resultType: "task", statusMessage: "Listening for messages in TinyFloor" });
+        if (typeof said !== "string") return reply({ ...taskOf(agent, said, "working"), resultType: "task", statusMessage: "Listening for messages in TinyFloor" });
         return reply({ content: [{ type: "text", text: said }] });
       } catch (error) {
         if (!(error instanceof ToolError)) throw error;
@@ -622,7 +627,7 @@ async function answer(env: Env, ctx: ExecutionContext, agent: AgentRow, call: Rp
  */
 function quietWait(agent: AgentRow, id: string, now: number): AgentWait | null {
   if (!agent.wait_id || agent.wait_id !== id || agent.wait_since === null || agent.mail > agent.heard || now - agent.looked_at >= AGENT_CHECK_MS) return null;
-  return { id, since: agent.wait_since, everyMs: agentLookEvery(agent.wait_since, now), state: "open" };
+  return { id, since: agent.wait_since, state: "open" };
 }
 
 /** What its object just said about a wait, for quietWait: open, or over (null; another one it has by now stays). Not kept, the next look asks again. */

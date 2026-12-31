@@ -37,15 +37,22 @@ export const AGENT_WAIT_LONG_S = 240;
 export const AGENT_CHECK_MS = 55_000;
 
 /**
- * How often a wait in the background is looked in on, by how long it has been
- * quiet: soon while someone is likely to be writing back, easier after that.
+ * How often a wait in the background is looked in on: soon while someone is
+ * likely to be writing back, and still soon enough to feel answered while
+ * anyone is around to write. Only a long quiet in an empty office is slower.
  */
-const LOOKS = [
-  { within: 5 * 60_000, everyMs: 3_000 },
-  { within: 30 * 60_000, everyMs: 5_000 },
-  { within: Infinity, everyMs: 30_000 },
-];
-export const agentLookEvery = (since: number, now: number): number => LOOKS.find((one) => now - since < one.within)!.everyMs;
+export function agentLookEvery(since: number, now: number, around: boolean): number {
+  const quiet = now - since;
+  if (quiet < 5 * 60_000) return 3_000;
+  return around || quiet < 30 * 60_000 ? 5_000 : 30_000;
+}
+
+/**
+ * How lately an office was used (its active_at) for someone to count as
+ * around: that's written as people come and go and every hour while they
+ * stay, so a little over the hour.
+ */
+export const AGENT_AROUND_MS = 75 * 60_000;
 
 /**
  * The tools an agent can run in, for its mark wherever it shows and for how
@@ -160,14 +167,13 @@ export type AgentCall =
 
 /**
  * A wait that goes on after the call that began it, in the tool's background:
- * the model's turn is over and it costs nothing, and the tool looks in every
- * `everyMs` until something is written, which starts the model's next turn
- * (an MCP task). `already`: one was open, so this call began no other.
+ * the model's turn is over and it costs nothing, and the tool looks in now and
+ * then (agentLookEvery) until something is written, which starts the model's
+ * next turn (an MCP task). `already`: one was open, so this call began no other.
  */
 export interface AgentWait {
   id: string;
   since: number;
-  everyMs: number;
   state: "open" | "done" | "gone";
   already?: boolean;
 }
